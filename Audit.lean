@@ -40969,6 +40969,8 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingSourceDensity.paired_density_openings_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.negative_from_rejected_density_runtime
 #print axioms PPAC.Migration.ForcingSourceDensity.rejected_density_runtime_kernel_certificate
+#print axioms PPAC.Migration.ForcingSourceDensity.counterexample_at_density_condition
+#print axioms PPAC.Migration.ForcingSourceDensity.counterexample_opening_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.atomicSentence
 #print axioms PPAC.Migration.ForcingSourceDensity.atomic_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.falsum_kernel_certificate
