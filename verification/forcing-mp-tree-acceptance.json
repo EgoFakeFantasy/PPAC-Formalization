@@ -1,0 +1,74 @@
+{
+  "baseline_commit": "1e26fb13a1003f2a4c81504ff66ab9f7be2c2aa2",
+  "recorded_at": "2026-11-12T05:39:22.474Z",
+  "original_stage": 10,
+  "source": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "file": "lean/OAI/SetTheory/PartitionConsistency/Forcing/ForcingTruth.lean",
+    "sha256": "aae3aff6d1a2583cd818db99450f6c775ff219d23d424272c8eaddaabe62f96b",
+    "declaration": "OAI.PartitionConsistency.ForcingQuotient.AtomicData.forcing_sound",
+    "case": "impE"
+  },
+  "declarations": [
+    "PPAC.Migration.ForcingSourceDensity.forcing_mp_preserves_node",
+    "PPAC.Migration.ForcingSourceDensity.forcing_mp_tree_kernel_certificate"
+  ],
+  "scope": "The modus-ponens branch of the original six-rule structural proof tree. Select the MP case from the original local acceptance table by incompatibility of the other constructor tags, then match all four payload fields to the actual structural node. Read the antecedent from the left predecessor and the actual implication from the right predecessor. Generate their internal reification, compiler output and substitution records at one shared condition table. Apply the hypotheses belonging to the actual predecessor nodes and the original forcing implication replay. The resulting native ZF sentence proves the pointwise property for every actual parent query, for either choice of the original theory test.",
+  "original_local_table_consumed": true,
+  "actual_constructor_and_both_predecessors_aligned": true,
+  "actual_predecessor_query_records_generated": true,
+  "parent_query_universally_quantified": true,
+  "native_zf_kernel_certificate": true,
+  "all_runtime_proof_tree_induction_proved": false,
+  "full_internal_proof_reduction_proved": false,
+  "final_internal_con_proved": false,
+  "verified": {
+    "environment": "Windows",
+    "full_commands_passed": 9,
+    "full_trust_zero_commands_passed": 5,
+    "full_build_jobs": 3380,
+    "audited_declarations": 40338,
+    "declarations_without_axioms": 2271,
+    "declarations_with_allowed_axioms": 38067,
+    "warning_lines": 0,
+    "source_and_dependency_preflight": true,
+    "compatibility_tests_passed": 16,
+    "normalized_staged_source_sha256": {
+      "Audit.lean": "d718be696705e9185495772ac386584366896f61ba7dea1e3546468aed53cda9",
+      "PPAC/Migration/ForcingSourceDensity.lean": "a1f908ba3d322e1e73ae3a19e2e835b208a2ffff9a600383750f6e38b7274c13",
+      "docs/AGENT_WORKFLOW.zh-CN.md": "24bbdd5866b0aaa17f6d8943edbd688be900b70dca75141998df703dba122461",
+      "docs/CURRENT_STATUS.zh-CN.md": "91a70d0692f680de2fc63afe990dc8a3a208e13d84acea44fb1dd74aedb0ad7c",
+      "docs/SOURCE_LOCK.json": "0ea912e9e3737d001e7414f69cc7ab1d22a46fdeba5c88a331151a8696e7ac80",
+      "scripts/verify.py": "d8ba919c542b84be2b09c0bfbfc3017b087fa77ea8c9e42e0fc0bf3dbbab621d"
+    }
+  },
+  "baseline_declarations_compared": 40336,
+  "all_baseline_footprints_identical": true,
+  "new_declaration_footprints": {
+    "PPAC.Migration.ForcingSourceDensity.forcing_mp_preserves_node": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ],
+    "PPAC.Migration.ForcingSourceDensity.forcing_mp_tree_kernel_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ]
+  },
+  "new_axioms": []
+}

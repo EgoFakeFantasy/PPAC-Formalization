@@ -6,6 +6,8 @@
 
 ## 最新实际验收
 
+原六规则的 MP 分支已接入实际证明树节点。对象证明从原局部检查表选出与节点标签一致的 MP 分支，再对齐作用域、结论和两个真实前驱。它从前驱字段生成重编码、编译及实际强迫查询，在同一条件消费两个归纳假设，得到任意实际父查询的证明码。已取得普通 `nativeZF` 原核闭句。[整仓验收](../verification/forcing-mp-tree-acceptance.json)
+
 OpenAI `forcing_sound.impI` 的后件对象归纳假设现在只要求在有效的所选运行记录上成立，并显式使用局部背景到该记录共同背景的 Root。两项输入均由原蕴涵的实际编译和共同运行记录在对象层生成；任意内部前提集按原单调性传输，再加入精确前件并返回原条件下实际蕴涵的 Root。新接口已取得普通 `nativeZF` 原核闭句。[整仓验收](../verification/forcing-impi-valid-runtime-acceptance.json)
 
 OpenAI `forcing_sound.impE` 已在对象层回放。入口消费实际源蕴含构造及三个实际编译记录，在同一条件及自由表上生成运行记录，以原预序和成员 Root 证明自反守卫，应用既有正向强迫蕴含并返回原背景下的后件 Root。已取得普通 `nativeZF` 的闭句。[整仓验收](../verification/forcing-mp-acceptance.json)
