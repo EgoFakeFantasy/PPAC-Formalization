@@ -41048,6 +41048,7 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingSourceDensity.logical_reflexivity_compiler_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_logical_reflexivity_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_logical_negation_kernel_certificate
+#print axioms PPAC.Migration.ForcingSourceDensity.forcing_logical_classical_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_logical_induction_branch_using
 #print axioms PPAC.Migration.ForcingSourceDensity.neg_compiler_rename_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.binary_compiler_rename_kernel_certificate
