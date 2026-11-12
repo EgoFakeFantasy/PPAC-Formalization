@@ -6,7 +6,9 @@
 
 ## 最新实际验收
 
-实际强迫编译的有界重命名已通过内部有界归纳覆盖全部十一类公式构造，取得普通 `nativeZF` 原核闭句 `ForcingSourceDensity.compiler_rename_kernel_certificate`。证明从两份父编译记录读取真实子编译与子重命名，量词分支在提升后的作用域应用归纳假设。缩域规则仍需消费该证书完成父查询的 Root 回传。[整仓验收](../verification/compiler-rename-induction-acceptance.json)
+原证明树的缩域分支已在普通 `nativeZF` 原核闭合。证书消费原检查表、存在量化的真实节点载荷和较小证明码归纳假设，在同一条件与参数表对齐实际编译及代入记录，取得原父查询的 Root。适用于原 ZF/U 两种公理测试。[整仓验收](../verification/forcing-strengthening-induction-acceptance.json)
+
+实际强迫编译的有界重命名已通过内部有界归纳覆盖全部十一类公式构造，取得普通 `nativeZF` 原核闭句 `ForcingSourceDensity.compiler_rename_kernel_certificate`。证明从两份父编译记录读取真实子编译与子重命名，量词分支在提升后的作用域应用归纳假设。该证书已被缩域分支消费。[整仓验收](../verification/compiler-rename-induction-acceptance.json)
 
 存在和全称的实际递归编译已在普通 `nativeZF` 原核中证明保持有界重命名，前提是实际子编译输出满足该关系。存在使用五项实际守卫、子编译和八个原构造，全称沿用原否定—存在—否定规范化。后两次图提升在同一组见证上内部生成。[整仓验收](../verification/quantified-compiler-rename-acceptance.json)
 

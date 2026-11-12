@@ -1,0 +1,68 @@
+{
+  "baseline_commit": "a686be4e",
+  "recorded_at": "2026-11-12T08:27:11.253Z",
+  "original_stage": 10,
+  "source": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "file": "lean/OAI/SetTheory/PartitionConsistency/Forcing/ForcingTruth.lean",
+    "sha256": "aae3aff6d1a2583cd818db99450f6c775ff219d23d424272c8eaddaabe62f96b",
+    "declaration": "OAI.PartitionConsistency.ForcingQuotient.AtomicData.forceFormula_rename"
+  },
+  "declaration": "PPAC.Migration.ForcingSourceDensity.forcing_strengthening_proof_induction_kernel_certificate",
+  "scope": "For both original axiom tests, the original accepted strengthening branch and smaller-code hypothesis imply the uniform forcing property of its actual parent. The original existential payload supplies the source projection and actual predecessor, the cons-extended list shares the condition and parameter table, and the all-internal compiler rename gives exact query equality and transports the child Root.",
+  "existential_and_universal_compiler_bound_rename_proved": true,
+  "all_compiler_constructor_steps_proved": true,
+  "full_compiler_bound_rename_induction_proved": true,
+  "strengthening_induction_branch_closed": true,
+  "full_internal_proof_reduction_proved": false,
+  "final_internal_con_proved": false,
+  "verified": {
+    "environment": "Windows",
+    "full_commands_passed": 9,
+    "full_trust_zero_commands_passed": 5,
+    "full_build_jobs": 3380,
+    "audited_declarations": 40356,
+    "declarations_without_axioms": 2271,
+    "declarations_with_allowed_axioms": 38085,
+    "warning_lines": 0,
+    "source_and_dependency_preflight": true,
+    "compatibility_tests_passed": 16,
+    "normalized_source_sha256": {
+      "Audit.lean": "be11994d4e1fa9567f10f76cd1c648123e3d7a627cdd650550147234ea83c17c",
+      "PPAC/Migration/ForcingSourceDensity.lean": "aa863538f9bd4de8113e55c370be46e83dedf0c13279aaa839c8d17cb54f059e",
+      "docs/AGENT_WORKFLOW.zh-CN.md": "d0c8b3b7b98216b575ed6529d7adbbefa7c89767248c12952dd5098b1f37361c",
+      "docs/CURRENT_STATUS.zh-CN.md": "33f65745e8a936ebcb4d11bb4460ddd5f71728f41b4d515e7b2dd8130bda6c0d",
+      "docs/SOURCE_LOCK.json": "289a039186808cd34743669b5b6a661bf50bf983227b34a5f2f9e45e96694686",
+      "scripts/verify.py": "17e419bd51358d63327c3c5cb8fb27bcf2b5c9ed6f34b9aa6f1fa6b06013ac14"
+    }
+  },
+  "baseline_declarations_compared": 40354,
+  "all_baseline_footprints_identical": true,
+  "new_declaration_footprints": {
+    "PPAC.Migration.ForcingSourceDensity.forcing_strengthening_induction_branch": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ],
+    "PPAC.Migration.ForcingSourceDensity.forcing_strengthening_proof_induction_kernel_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ]
+  },
+  "new_axioms": []
+}
