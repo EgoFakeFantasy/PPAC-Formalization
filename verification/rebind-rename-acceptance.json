@@ -1,0 +1,56 @@
+{
+  "baseline_commit": "2fe00be9",
+  "recorded_at": "2026-11-12T07:15:47.244Z",
+  "original_stage": 10,
+  "source": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "file": "lean/OAI/SetTheory/PartitionConsistency/Forcing/ForcingTruth.lean",
+    "sha256": "aae3aff6d1a2583cd818db99450f6c775ff219d23d424272c8eaddaabe62f96b",
+    "declaration": "OAI.PartitionConsistency.ForcingQuotient.AtomicData.forceFormula_rename"
+  },
+  "declaration": "PPAC.Migration.ForcingSourceDensity.rebind_rename_kernel_certificate",
+  "scope": "For the actual original condition rebind at two successive scopes, rebind followed by the lifted bound map gives the same code as the source bound map followed by rebind. The free map is the same identity in all four judgments. The two complete original compiler records and actual coded binder lift are consumed. The certificate generates the rename witness and realizes both original substitution paths using the existing all-internal-formula cancellation, including nonstandard internal codes.",
+  "rebind_bound_rename_proved": true,
+  "logical_compiler_bound_rename_proved": false,
+  "full_compiler_bound_rename_induction_proved": false,
+  "strengthening_induction_branch_closed": false,
+  "full_internal_proof_reduction_proved": false,
+  "final_internal_con_proved": false,
+  "verified": {
+    "environment": "Windows",
+    "full_commands_passed": 9,
+    "full_trust_zero_commands_passed": 5,
+    "full_build_jobs": 3380,
+    "audited_declarations": 40349,
+    "declarations_without_axioms": 2271,
+    "declarations_with_allowed_axioms": 38078,
+    "warning_lines": 0,
+    "source_and_dependency_preflight": true,
+    "compatibility_tests_passed": 16,
+    "normalized_source_sha256": {
+      "Audit.lean": "d11533e2a6e7f89528fe5beb733d9aba6f24fc41a5a9a28530834f138ba5dfba",
+      "PPAC/Migration/ForcingSourceDensity.lean": "cbac74cadb8b532807c8b0af192d7d81d3d3ba9ac8d5c141685ea8d8e46699b1",
+      "docs/AGENT_WORKFLOW.zh-CN.md": "473b0cbda40a8144217f9cdc80728349a5803467040a277947ddd16f01d1b3f6",
+      "docs/CURRENT_STATUS.zh-CN.md": "432d530d0baf962f9a4f7c9e904822ac909c52183acc41eb1493a69d6bf70996",
+      "docs/SOURCE_LOCK.json": "a71ee1d33b6265f3fc6f7347f8fcc8668f9ebfbce2706ce28bac02d1358e99d7",
+      "scripts/verify.py": "4879104b00d4b1cf01e31f82900c4d496c5694fc66187903dbb504a8220c0ac2"
+    }
+  },
+  "baseline_declarations_compared": 40348,
+  "all_baseline_footprints_identical": true,
+  "new_declaration_footprints": {
+    "PPAC.Migration.ForcingSourceDensity.rebind_rename_kernel_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ]
+  },
+  "new_axioms": []
+}
