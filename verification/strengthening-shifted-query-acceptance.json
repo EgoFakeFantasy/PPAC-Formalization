@@ -1,0 +1,56 @@
+{
+  "baseline_commit": "e0359066",
+  "recorded_at": "2026-11-12T06:40:42.717Z",
+  "original_stage": 10,
+  "source": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "file": "lean/OAI/SetTheory/PartitionConsistency/Forcing/ForcingTruth.lean",
+    "sha256": "aae3aff6d1a2583cd818db99450f6c775ff219d23d424272c8eaddaabe62f96b",
+    "declaration": "OAI.PartitionConsistency.ForcingQuotient.AtomicData.forceFormula_rename"
+  },
+  "declaration": "PPAC.Migration.ForcingSourceDensity.strengthening_shifted_query_kernel_certificate",
+  "scope": "For the actual original bound shift with a free-identity map, a cons-extended name list and the same free-parameter table, native ZF proves equality of the two actual substituted query codes and transports the child Root to the parent Root at the common background. All graph, list and substitution witnesses required for cancellation are object witnesses. The input rename judgment between the two codes is explicit. Forcing-compiler covariance is the remaining strengthening dependency.",
+  "query_codes_equal_given_original_bound_rename": true,
+  "child_root_transferred_given_original_bound_rename": true,
+  "forcing_compiler_bound_rename_proved": false,
+  "strengthening_induction_branch_closed": false,
+  "full_internal_proof_reduction_proved": false,
+  "final_internal_con_proved": false,
+  "verified": {
+    "environment": "Windows",
+    "full_commands_passed": 9,
+    "full_trust_zero_commands_passed": 5,
+    "full_build_jobs": 3380,
+    "audited_declarations": 40347,
+    "declarations_without_axioms": 2271,
+    "declarations_with_allowed_axioms": 38076,
+    "warning_lines": 0,
+    "source_and_dependency_preflight": true,
+    "compatibility_tests_passed": 16,
+    "normalized_source_sha256": {
+      "Audit.lean": "042fd404825aa3f72e07fcb6ab165fc190eac26ed14870aad69daf205324299e",
+      "PPAC/Migration/ForcingSourceDensity.lean": "ee796eee289d2b63d28c8b2cb7d07aef89aa4e8407e61e603280fcca937368ef",
+      "docs/AGENT_WORKFLOW.zh-CN.md": "f4392b2a5eff3bf88bca6f5bb4b46565a5587dcf874f949160f2f515ad815e78",
+      "docs/CURRENT_STATUS.zh-CN.md": "d2cfa46278fbc4e617c41eb50a13c3f0dfc445798366d4e40453985b858852ac",
+      "docs/SOURCE_LOCK.json": "88a81cfb1f8039395e1cd78cab9e0ede7802767caa27a64e5e5248546a3d2fe4",
+      "scripts/verify.py": "d90f4d736089dceeb5076886627c2bc5ce09f1ffbc64fa4f30e339c95ad05d66"
+    }
+  },
+  "baseline_declarations_compared": 40346,
+  "all_baseline_footprints_identical": true,
+  "new_declaration_footprints": {
+    "PPAC.Migration.ForcingSourceDensity.strengthening_shifted_query_kernel_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ]
+  },
+  "new_axioms": []
+}

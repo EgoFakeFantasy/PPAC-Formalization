@@ -6,7 +6,9 @@
 
 ## 最新实际验收
 
-缩域规则的父子重编码已在原核对齐。对任意合法内部公式码，真实子重编码等于用原位移码对真实父重编码执行有界变量重命名所得的码，重命名证书和实际映射在对象层构造。强迫编译和实际替换查询的传输仍待证明。[整仓验收](../verification/weakening-reification-commutes-acceptance.json)
+若两个编译输出满足原有界重命名关系，扩展名字表与同一参数表的实际替换查询在原核中证明为同一个码，并将子查询的 Root 传回父查询。证明使用原 cons 尾字段定律和全内部公式取消，覆盖任意合法内部码。缩域分支仍须从实际强迫编译推导该重命名关系。[整仓验收](../verification/strengthening-shifted-query-acceptance.json)
+
+缩域规则的父子重编码已在原核对齐。对任意合法内部公式码，真实子重编码等于用原位移码对真实父重编码执行有界变量重命名所得的码，重命名证书和实际映射在对象层构造。强迫编译对这一重命名的保持仍待证明。[整仓验收](../verification/weakening-reification-commutes-acceptance.json)
 
 原自由变量弱化后，真实子节点的重编码现可在对象层直接从父源码生成。它使用原程序的同一个位移码，把自由变量 `i` 映到有界变量 `i+1`，复用内部公式取消定理覆盖所有合法内部码。该替换已由上面的父子重编码对应消费。[整仓验收](../verification/weakening-reification-acceptance.json)
 
