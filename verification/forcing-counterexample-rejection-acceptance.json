@@ -1,0 +1,118 @@
+{
+  "baseline_commit": "f252d9621d99fb6d70a9dc810490a8af1e6f78d0",
+  "recorded_at": "2026-11-12T00:15:43.157678+00:00",
+  "original_stage": 10,
+  "source": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "file": "lean/OAI/SetTheory/PartitionConsistency/Forcing/ForcingTruth.lean",
+    "sha256": "aae3aff6d1a2583cd818db99450f6c775ff219d23d424272c8eaddaabe62f96b",
+    "declaration": "OAI.PartitionConsistency.ForcingQuotient.AtomicData.exists_force_neg"
+  },
+  "declarations": [
+    "PPAC.Migration.ForcingDensityGuards.apply_under_background",
+    "PPAC.Migration.ForcingRawNegTail.query_after_selected_replacement",
+    "PPAC.Migration.ForcingSourceDensity.counterexample_double_negation_kernel_certificate",
+    "PPAC.Migration.ForcingSourceDensity.counterexample_rejection_kernel_certificate",
+    "PPAC.Migration.ForcingSourceDensity.double_negation_of_counterexample_tail",
+    "PPAC.Migration.ForcingSourceDensity.reject_opened_counterexample"
+  ],
+  "scope": "Raise the actual outer existential rejection and use the actual witness opening to reject the negative conjunct at the same q under both original guards. Cancel the actual condition rebind against the selected replacement to get the direct negative query with the same output code. The prior negative universal proof produces that exact code from rejection of the density tail. Original MP gives falsum and currying discharges the temporary density-tail rejection to produce its actual double negation.",
+  "outer_rejection_transferred_to_actual_negative_conjunct": true,
+  "actual_negative_conjunct_identified_with_direct_query": true,
+  "actual_density_tail_double_negation_proved": true,
+  "density_tail_classical_elimination_proved": false,
+  "outer_exists_force_neg_condition_witness_proved": false,
+  "force_formula_imp_proved": false,
+  "forcing_modus_ponens_proved": false,
+  "final_internal_con_proved": false,
+  "verified": {
+    "environment": "Windows",
+    "full_commands_passed": 9,
+    "full_trust_zero_commands_passed": 5,
+    "full_build_jobs": 3380,
+    "audited_declarations": 40305,
+    "warning_lines": 0,
+    "source_and_dependency_preflight": true,
+    "compatibility_tests_passed": 16,
+    "normalized_staged_source_sha256": {
+      "Audit.lean": "42623289275722a53e0b56ea3a8b2426bb62b7a83cd513083964d75102ff38c8",
+      "PPAC/Migration/ForcingDensityGuards.lean": "49ff6b5599846be02b932a075763b678691b0ada9c5f18292880909fd62d37d8",
+      "PPAC/Migration/ForcingRawNegTail.lean": "28e0bb5e60d9290e4d149e26b0bfc0b6c93dec604d56ab4797c383f3a8ca609e",
+      "PPAC/Migration/ForcingSourceDensity.lean": "969642bc98b1f0c71ec8cb3c25974e49b34dca4f63d121226964673d748cd821",
+      "docs/AGENT_WORKFLOW.zh-CN.md": "ca1e01a0b679e850d67b4ef71ac7061f2a24a7a32ccb36a66a6707f246d615ee",
+      "docs/CURRENT_STATUS.zh-CN.md": "1690a143c951f9bbf9d09b4f1621646fd3249a55cc1fa5889f9c658f0311feef",
+      "docs/SOURCE_LOCK.json": "7f6ecfab36d566916105973252132efc4ea0015005b786434943daaeb0c3e1bf",
+      "scripts/verify.py": "66c1bacced956e4d358d97a358cfda147a9b77d78dcb7321271f993e36d4bf33"
+    }
+  },
+  "baseline_declarations_compared": 40299,
+  "all_baseline_footprints_identical": true,
+  "new_declaration_footprints": {
+    "PPAC.Migration.ForcingDensityGuards.apply_under_background": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ],
+    "PPAC.Migration.ForcingRawNegTail.query_after_selected_replacement": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "PPAC.Migration.ForcingSourceDensity.counterexample_double_negation_kernel_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ],
+    "PPAC.Migration.ForcingSourceDensity.counterexample_rejection_kernel_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ],
+    "PPAC.Migration.ForcingSourceDensity.double_negation_of_counterexample_tail": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ],
+    "PPAC.Migration.ForcingSourceDensity.reject_opened_counterexample": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ]
+  },
+  "new_axioms": []
+}

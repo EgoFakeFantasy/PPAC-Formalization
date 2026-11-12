@@ -6,6 +6,8 @@
 
 ## 最新实际验收
 
+原 `exists_force_neg` 的外层拒绝现已通过真实开式，转为对同一 `q` 处否定强迫合取项的 Root 拒绝。拒绝该处密度尾式则由已有的原否定全称证明推出同一个合取项。两个 Root 证明在共同背景中推出假，消去临时拒绝后得到密度尾式的双重否定。`counterexample_double_negation_kernel_certificate` 已回放到 nativeZF。仍需在原证明树内消去双重否定并全称化。[整仓验收](../verification/forcing-counterexample-rejection-acceptance.json)
+
 原 `exists_force_neg` 的外层反强迫存在式现已从原密度守卫和否定编译生成，并在密度全称式打开的同一个新鲜 `q` 上取得实际实例。两个开式的成员和顺序查询码已经在对象层证明相等。`counterexample_opening_kernel_certificate` 给出 nativeZF 原核证书。接下来用该实例闭合外层经典反证并推出原存在结论。[整仓验收](../verification/forcing-counterexample-opening-acceptance.json)
 
 原 `exists_force_neg` 的局部反证现在从原密度壳和旧查询选择同一新鲜条件，执行所选 `q` 的实际自由表更新，再用原否定编译生成另一侧开式。`rejected_density_runtime_kernel_certificate` 在 nativeZF 原核中生成这些记录并导出否定强迫全称式。外层 `q` 的存在见证与经典反证闭合仍待完成。[整仓验收](../verification/forcing-rejected-density-runtime-acceptance.json)

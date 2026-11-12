@@ -2789,8 +2789,8 @@ def main(source_check_only: bool = False) -> None:
                                 ('forcing_density_code', 'ForcingDensityCode', 37),
                                 ('forcing_source_density_constant', 'ForcingSourceDensityConstant', 10),
                                 ('forcing_density_instantiation', 'ForcingDensityInstantiation', 54),
-                                ('forcing_density_guards', 'ForcingDensityGuards', 34),
-                                ('forcing_source_density', 'ForcingSourceDensity', 45),
+                                ('forcing_density_guards', 'ForcingDensityGuards', 35),
+                                ('forcing_source_density', 'ForcingSourceDensity', 49),
                                 ('forcing_atomic_dense_template', 'ForcingAtomicDenseTemplate', 40),
                                 ('forcing_atomic_mono', 'ForcingAtomicMono', 15),
                                 ('forcing_atomic_mono_images', 'ForcingAtomicMonoImages', 13),
@@ -2799,7 +2799,7 @@ def main(source_check_only: bool = False) -> None:
                                 ('forcing_fresh_opening_inverse', 'ForcingFreshOpeningInverse', 23),
                                 ('forcing_fresh_parent_opening', 'ForcingFreshParentOpening', 41),
                                 ('forcing_raw_guard_opening', 'ForcingRawGuardOpening', 32),
-                                ('forcing_raw_negative_tail', 'ForcingRawNegTail', 2),
+                                ('forcing_raw_negative_tail', 'ForcingRawNegTail', 3),
                                 ('forcing_raw_modal_body', 'ForcingRawModalBody', 70),
                                 ('forcing_old_parent_instance', 'ForcingOldParentInstance', 6)):
         adapter_lock = source_lock["source_proof_adaptations"][key]
@@ -6216,6 +6216,7 @@ def main(source_check_only: bool = False) -> None:
         "object_rejected_density_field_equalities_from_paired_openings": True,
         "object_rejected_density_produces_paired_openings_and_selected_update": True,
         "object_counterexample_opened_at_outer_density_condition": True,
+        "object_outer_counterexample_rejection_yields_double_negated_density_tail": True,
         "object_source_atomic_density_scope": source_lock["source_proof_adaptations"]["forcing_atomic_dense_template"]["scope"],
         "object_source_mono_scope": source_lock["source_proof_adaptations"]["forcing_source_mono_induction"]["scope"],
         "object_literal_nested_guard_body_double_Curry_and_forall_consumed": True,

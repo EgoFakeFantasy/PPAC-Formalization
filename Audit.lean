@@ -40686,6 +40686,7 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingRawModalBody.transfer_existential_from_frames
 #print axioms PPAC.Migration.ForcingRawModalBody.transfer_existential_from_frames_kernel_certificate
 #print axioms PPAC.Migration.ForcingRawNegTail.canonical_code
+#print axioms PPAC.Migration.ForcingRawNegTail.query_after_selected_replacement
 #print axioms PPAC.Migration.ForcingRawModalBody.negativeFramesInput
 #print axioms PPAC.Migration.ForcingRawModalBody.transfer_negative_from_frames
 #print axioms PPAC.Migration.ForcingRawModalBody.transfer_negative_from_frames_kernel_certificate
@@ -40927,6 +40928,7 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingDensityGuards.falsum_from_compiled_query
 #print axioms PPAC.Migration.ForcingDensityGuards.falsum_from_reflexive_query
 #print axioms PPAC.Migration.ForcingDensityGuards.falsum_from_rejected_instance
+#print axioms PPAC.Migration.ForcingDensityGuards.apply_under_background
 #print axioms PPAC.Migration.ForcingDensityGuards.rejected_density_members_agree
 #print axioms PPAC.Migration.ForcingDensityGuards.rejected_density_orders_agree
 #print axioms PPAC.Migration.ForcingSourceDensity.transfer
@@ -40971,6 +40973,10 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingSourceDensity.rejected_density_runtime_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.counterexample_at_density_condition
 #print axioms PPAC.Migration.ForcingSourceDensity.counterexample_opening_kernel_certificate
+#print axioms PPAC.Migration.ForcingSourceDensity.reject_opened_counterexample
+#print axioms PPAC.Migration.ForcingSourceDensity.counterexample_rejection_kernel_certificate
+#print axioms PPAC.Migration.ForcingSourceDensity.double_negation_of_counterexample_tail
+#print axioms PPAC.Migration.ForcingSourceDensity.counterexample_double_negation_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.atomicSentence
 #print axioms PPAC.Migration.ForcingSourceDensity.atomic_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.falsum_kernel_certificate

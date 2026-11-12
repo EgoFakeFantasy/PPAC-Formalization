@@ -2289,9 +2289,9 @@ theorem introduce_from_instance {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
       (of_eq (implication_rename _ _ _ _ _ _ _) (lift pChildBody)) hIntroduced)
 
 
--- Apply a coded implication while keeping the actual background in both
--- premises. This is the original rule 0 and the original MP proof constructor.
-private theorem apply_under_background {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+/-- Apply a coded implication while keeping the actual background in both
+premises, using the original rule 0 and MP proof constructor. -/
+theorem apply_under_background {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z b G A B I : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (hG : Derives Γ (formulaCode w G z b)) (hA : Derives Γ (formulaCode w A z b))
     (hB : Derives Γ (formulaCode w B z b)) (hI : Derives Γ (binaryCode 2 w A B I))

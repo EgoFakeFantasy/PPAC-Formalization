@@ -328,6 +328,36 @@ private theorem operand {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 
 open SyntaxLogicalSyntax (binaryCode binaryCode_rename)
 
+/-- Cancel the selected-condition rebind in an actual opened query and
+recover the same output code in the direct query at the selected condition. -/
+theorem query_after_selected_replacement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z a A f B R D S Base j t Q E n q Y : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (ht : Derives Γ (SyntaxTermSyntax.term w z B t))
+    (hCons : Derives Γ (StructuralListSyntax.consCode w t R D))
+    (hCurrent : Derives Γ (ForcingReflexiveImages.replacement w f z B Base j Q S))
+    (hSelected : Derives Γ (ForcingReflexiveImages.replacement w f z B Base j t E))
+    (hType : Derives Γ (FormulaCodeSyntax.formulaCode w n a f))
+    (hRebind : Derives Γ (ForcingConditionRebind.compiled w a f A j n q))
+    (hOpened : Derives Γ (query w D S A f z B q Y))
+    (hLists : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w a f z B R E)) :
+    Derives Γ (query w R E a f z B n Y) := by
+  have he := SyntaxMixedFormulaOutputInduction.actual_exists hZ w R E a f z B n hw (.conjI hType hLists)
+  let out := query w R E a f z B n Y
+  refine NativeProofQuotation.eliminate_objects hZ 1 (fun r x =>
+    query (r w) (r R) (r E) (r a) (r f) (r z) (r B) (r n) (x 0)) he out ?_
+  intro l Δ r x hZ1 lift hx
+  have frame0 : Derives Γ (frame w z f B R D S Base j t Q E) :=
+    .conjI hw (.conjI hz (.conjI ht (.conjI hCons (.conjI hCurrent hSelected))))
+  have hf := of_eq (frame_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (lift frame0)
+  have hc := of_eq (ForcingConditionRebind.compiled_rename _ _ _ _ _ _ _ r) (lift hRebind)
+  have hRaw := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hOpened)
+  have eq := operand hZ1 (r w) (r z) (r a) (r A) (r f) (r B) (r R) (r D)
+    (r S) (r Base) (r j) (r t) (r Q) (r E) (r n) (r q) (r Y) (x 0) hf hc (.conjI hRaw hx)
+  exact of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r).symm
+    (SyntaxMixedFormulaJudgmentSubst.subst_q (r w) (r R) (r E) (r a) (r f) (r z) (r B)
+      (r n) (x 0) (r Y) (eq_symm eq) hx)
+
 /-- The literal negative tail is the implication from the original child
 at the freshly selected condition to the original falsum. -/
 theorem canonical_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
