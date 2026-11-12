@@ -41013,6 +41013,7 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_mp_induction_branch
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_mp_from_proof_induction
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_mp_proof_induction_kernel_certificate
+#print axioms PPAC.Migration.ForcingSourceDensity.strengthening_child_query_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_modus_ponens
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_modus_ponens_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.atomicSentence
