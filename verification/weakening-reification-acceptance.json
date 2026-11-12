@@ -1,0 +1,55 @@
+{
+  "baseline_commit": "756fe03b",
+  "recorded_at": "2026-11-12T06:22:26.429Z",
+  "original_stage": 10,
+  "source": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "file": "lean/OAI/SetTheory/PartitionConsistency/Forcing/ForcingTruth.lean",
+    "sha256": "aae3aff6d1a2583cd818db99450f6c775ff219d23d424272c8eaddaabe62f96b",
+    "declaration": "OAI.PartitionConsistency.ForcingQuotient.AtomicData.forceFormula_rename"
+  },
+  "declaration": "PPAC.Migration.ForcingSourceDensity.weakening_reification_kernel_certificate",
+  "scope": "For any internal legal original weakening execution and actual reified child, ordinary native ZF derives that the same shift index code, interpreted as bound variable terms, directly substitutes the parent source code to the actual reified child. The actual list, map, identity and substitution witnesses are produced internally. Full formula cancellation reuses the existing all-code theorem and covers nonstandard formula codes.",
+  "parent_reification_bound_shift_agrees": false,
+  "forcing_compiler_query_transfer_proved": false,
+  "strengthening_induction_branch_closed": false,
+  "full_internal_proof_reduction_proved": false,
+  "final_internal_con_proved": false,
+  "verified": {
+    "environment": "Windows",
+    "full_commands_passed": 9,
+    "full_trust_zero_commands_passed": 5,
+    "full_build_jobs": 3380,
+    "audited_declarations": 40345,
+    "declarations_without_axioms": 2271,
+    "declarations_with_allowed_axioms": 38074,
+    "warning_lines": 0,
+    "source_and_dependency_preflight": true,
+    "compatibility_tests_passed": 16,
+    "normalized_source_sha256": {
+      "Audit.lean": "25124432ea359714937456edca911d6801451e97b12e239e4ce5f7131d6be1d2",
+      "PPAC/Migration/ForcingSourceDensity.lean": "e790fa69f68cc1788073aaad74748696d201f3c187365b9209a6401917b69b5b",
+      "docs/AGENT_WORKFLOW.zh-CN.md": "4b7e44782c7ae7d1951053cfbc92dc8dcaf87a304849dde36a1801052524e808",
+      "docs/CURRENT_STATUS.zh-CN.md": "1116878dd05930d0d0ed67dc9cf6e15f8ccdcec31d1f3f89a7a75310f8af5f1f",
+      "docs/SOURCE_LOCK.json": "f11d0d86e6f8558c291516130e0a96957f987e6e9246b2428a797f95cffad32d",
+      "scripts/verify.py": "e8f122cfb1a2e37b7703febbe59b39509adfbe20051eb6f48805389198927a01"
+    }
+  },
+  "baseline_declarations_compared": 40344,
+  "all_baseline_footprints_identical": true,
+  "new_declaration_footprints": {
+    "PPAC.Migration.ForcingSourceDensity.weakening_reification_kernel_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ]
+  },
+  "new_axioms": []
+}
