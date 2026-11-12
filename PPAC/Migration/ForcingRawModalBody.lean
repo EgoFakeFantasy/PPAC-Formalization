@@ -2499,6 +2499,38 @@ private theorem with_global_runtime {k m} {Γ : Context m} (hZ : ZFContext.Evide
   simpa only [rho, after7, after10, rename_comp] using result
 
 
+
+/-- Expose the original modal runtime's two actual updates on one weak bound
+column. Consumers can keep the same column and fresh condition across both
+parent openings. -/
+theorem with_global_update_frames {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (test : Formula 1) (Reln : Formula (k+2))
+    (w z a f j b B R S T SOld SNew A1 A2 A3 K Extra : Fin m)
+    (raw : Fin 16 → Fin m) (images : Fin 10 → Fin m) (C Refl Pre U0 : Fin 2 → Fin m)
+    (P : Fin 2 → Fin 3 → Fin m) (rows : Fin 48 → Fin m) (layout : Fin 6 → Fin m)
+    (hr : Derives Γ (globalModalInput test Reln w z a f j b B R S T SOld SNew A1 A2 A3 K Extra
+      raw images C Refl Pre U0 P rows layout))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (y : Fin 7 → Fin l)
+      (base : Fin 10 → Fin l) (Old New : Fin l), ZFContext.Evidence Δ →
+      (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      base 9 = r (images 9) →
+      Derives Δ (ForcingGlobalWeakening.data test Reln (r w) (r z) (r A1) (r A2) (r A3) (r f)
+        (r b) (r B) (r R) (r S) (r K) (r Extra) (r ∘ raw) (r ∘ images) (r ∘ C) (r ∘ Refl)
+        (r ∘ Pre) (r ∘ U0) (fun i => r ∘ P i) (r ∘ rows) (r ∘ layout) y) →
+      Derives Δ (ForcingWeakenedOverwrite.frame (r w) (r a) (r f) (r z) (r b) (r B) (r T)
+        (r S) (r j) (r (P 0 2)) (r (P 1 2)) (r SOld) Old base) →
+      Derives Δ (ForcingWeakenedOverwrite.frame (r w) (r a) (r f) (r z) (r b) (r B) (r T)
+        (r S) (r j) (r (P 0 1)) (r (P 1 1)) (r SNew) New base) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  let p : ModalRunArgs m := ⟨w,z,a,f,j,b,B,R,S,T,SOld,SNew,A1,A2,A3,K,Extra,raw,images,
+    C,Refl,Pre,U0,P,rows,layout⟩
+  apply with_global_runtime hZ test Reln p hr out
+  intro l Δ r y bound pushed column Old New hZ1 lift live
+  let base := ForcingWeakenedImages.withBound (r ∘ images) bound pushed column
+  exact use r y base Old New hZ1 lift rfl (.conjL live) (.conjL (.conjR live))
+    (.conjL (.conjR (.conjR live)))
+
 private theorem ModalRunArgs.live_rename {k m l} (p : ModalRunArgs m) (test : Formula 1)
     (Reln : Source.Formula (k+2)) (y : Fin 7 → Fin m) (r g Tp Old New : Fin m) (rho : Fin m → Fin l) :
     (p.live test Reln y r g Tp Old New).rename rho =

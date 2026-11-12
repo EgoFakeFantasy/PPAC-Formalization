@@ -2790,7 +2790,7 @@ def main(source_check_only: bool = False) -> None:
                                 ('forcing_source_density_constant', 'ForcingSourceDensityConstant', 10),
                                 ('forcing_density_instantiation', 'ForcingDensityInstantiation', 55),
                                 ('forcing_density_guards', 'ForcingDensityGuards', 35),
-                                ('forcing_source_density', 'ForcingSourceDensity', 59),
+                                ('forcing_source_density', 'ForcingSourceDensity', 60),
                                 ('forcing_atomic_dense_template', 'ForcingAtomicDenseTemplate', 40),
                                 ('forcing_atomic_mono', 'ForcingAtomicMono', 15),
                                 ('forcing_atomic_mono_images', 'ForcingAtomicMonoImages', 13),
@@ -2800,7 +2800,7 @@ def main(source_check_only: bool = False) -> None:
                                 ('forcing_fresh_parent_opening', 'ForcingFreshParentOpening', 41),
                                 ('forcing_raw_guard_opening', 'ForcingRawGuardOpening', 32),
                                 ('forcing_raw_negative_tail', 'ForcingRawNegTail', 3),
-                                ('forcing_raw_modal_body', 'ForcingRawModalBody', 70),
+                                ('forcing_raw_modal_body', 'ForcingRawModalBody', 71),
                                 ('forcing_old_parent_instance', 'ForcingOldParentInstance', 6)):
         adapter_lock = source_lock["source_proof_adaptations"][key]
         retained_entries = list(adapter_lock.get("retained_existing_producers", []))
@@ -6221,6 +6221,7 @@ def main(source_check_only: bool = False) -> None:
         "object_exists_force_neg_from_common_runtime": True,
         "object_force_implication_from_actual_opened_witness": True,
         "object_normalized_implication_opening_at_counterexample_from_actual_update": True,
+        "object_implication_and_counterexample_share_runtime_with_transitive_root": True,
         "object_source_atomic_density_scope": source_lock["source_proof_adaptations"]["forcing_atomic_dense_template"]["scope"],
         "object_source_mono_scope": source_lock["source_proof_adaptations"]["forcing_source_mono_induction"]["scope"],
         "object_literal_nested_guard_body_double_Curry_and_forall_consumed": True,

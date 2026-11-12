@@ -1,0 +1,66 @@
+{
+  "baseline_commit": "797f4e93b82adde778bb2ea0e538209a974c026c",
+  "recorded_at": "2026-11-12T02:10:33.535941+00:00",
+  "original_stage": 10,
+  "source": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "file": "lean/OAI/SetTheory/PartitionConsistency/Forcing/ForcingTruth.lean",
+    "sha256": "aae3aff6d1a2583cd818db99450f6c775ff219d23d424272c8eaddaabe62f96b",
+    "declaration": "OAI.PartitionConsistency.ForcingQuotient.AtomicData.forceFormula_imp"
+  },
+  "declarations": [
+    "PPAC.Migration.ForcingRawModalBody.with_global_update_frames",
+    "PPAC.Migration.ForcingSourceDensity.with_implication_witness_from_runtime"
+  ],
+  "scope": "Reuse the actual modal runtime to produce both condition updates on the same weak bound column. Generate the original counterexample proof and normalized implication opening at the identical fresh term and prefix. Read membership and order from the actual counterexample, identify both with the same preorder row, and derive r-in-carrier and r<=p Root proofs under the local witness background by original transitivity. The consequent density and negative compiler records are inputs. The normalized implication guard-code matching, antecedent monotonicity replay, complete forcing implication and final internal consistency are pending.",
+  "actual_parent_and_counterexample_share_fresh_term_and_prefix": true,
+  "counterexample_guards_matched_to_preorder_row": true,
+  "preorder_transitivity_root_at_local_witness_proved": true,
+  "normalized_implication_guard_roots_proved": false,
+  "force_formula_imp_full_forward_runtime_proved": false,
+  "force_formula_imp_reverse_proved": false,
+  "force_formula_imp_proved": false,
+  "forcing_modus_ponens_proved": false,
+  "final_internal_con_proved": false,
+  "verified": {
+    "environment": "Windows",
+    "full_commands_passed": 9,
+    "full_trust_zero_commands_passed": 5,
+    "full_build_jobs": 3380,
+    "audited_declarations": 40318,
+    "warning_lines": 0,
+    "source_and_dependency_preflight": true,
+    "compatibility_tests_passed": 16,
+    "normalized_staged_source_sha256": {
+      "Audit.lean": "6f74666ba1bba17876d54f35f9fa0d00e3326ae607cc9a6fa1b7d1b95651dc1e",
+      "PPAC/Migration/ForcingRawModalBody.lean": "4ab8832e7120e59d67c836d08a7cfdce4c1ff9d0412afee1865c95d1aea3efc2",
+      "PPAC/Migration/ForcingSourceDensity.lean": "5d100049180bef8b6d4f8fc490ec4658d386d98e396bf2e900eff7109436c00d",
+      "docs/AGENT_WORKFLOW.zh-CN.md": "d4ca70979b94daeee5f7c8b4b3c9c8ce26eac328f4463c40a68d8b3c8837389e",
+      "docs/CURRENT_STATUS.zh-CN.md": "18011cbb7b68cb9ebec19457426c128d5b11cb5cadfea4d03d419c9c8a23f592",
+      "docs/SOURCE_LOCK.json": "b703f4ad72f32fe901a44df30036053a58109d32429e8d2b83ead30177924a4b",
+      "scripts/verify.py": "1351c4c0b429e74753ab4e4ab548d4749d033c04afbb158575805cde56d7433b"
+    }
+  },
+  "baseline_declarations_compared": 40316,
+  "all_baseline_footprints_identical": true,
+  "new_declaration_footprints": {
+    "PPAC.Migration.ForcingRawModalBody.with_global_update_frames": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "PPAC.Migration.ForcingSourceDensity.with_implication_witness_from_runtime": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ]
+  },
+  "new_axioms": []
+}

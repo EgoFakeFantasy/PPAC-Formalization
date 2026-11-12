@@ -40703,6 +40703,7 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingRawModalBody.globalModalInput_rename
 #print axioms PPAC.Migration.ForcingRawModalBody.transfer_negative_global
 #print axioms PPAC.Migration.ForcingRawModalBody.transfer_negative_global_kernel_certificate
+#print axioms PPAC.Migration.ForcingRawModalBody.with_global_update_frames
 #print axioms PPAC.Migration.ForcingRawModalBody.transfer_existential_global
 #print axioms PPAC.Migration.ForcingRawModalBody.transfer_existential_global_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceMono.modalInput
@@ -40988,6 +40989,7 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingSourceDensity.force_implication_opened_witness_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.normalized_implication_opening_from_update
 #print axioms PPAC.Migration.ForcingSourceDensity.normalized_implication_update_kernel_certificate
+#print axioms PPAC.Migration.ForcingSourceDensity.with_implication_witness_from_runtime
 #print axioms PPAC.Migration.ForcingSourceDensity.atomicSentence
 #print axioms PPAC.Migration.ForcingSourceDensity.atomic_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.falsum_kernel_certificate
