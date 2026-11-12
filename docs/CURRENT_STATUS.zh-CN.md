@@ -1,4 +1,4 @@
-# 当前工作入口（2026-11-12）
+# 当前工作入口（2026-11-13）
 
 当前为原1–11规划的第10阶段；第11阶段未开始。阶段表见[AGENT_WORKFLOW](AGENT_WORKFLOW.zh-CN.md)，对象规格见[OBJECT_TARGET](OBJECT_TARGET.zh-CN.md)。历史逐批验收保存在Git和不可改写的验收报告；旧报告中的待办不代表当前缺口。
 
@@ -6,7 +6,7 @@
 
 ## 最新实际验收
 
-逻辑公理叶已从原检查表读出实际逻辑查询和全部 27 个规范化分支。第 7 模式 ⊤ 复用原常元编译，第 8 模式 ⊥ → φ 复用 OpenAI 原强迫蕴含引入和原 Hilbert 爆炸律，覆盖任意内部后件码。两项均在实际父运行和查询上生成 ZF Root。普通 nativeZF 原核证书为 ForcingSourceDensity.forcing_logical_truth_and_explosion_kernel_certificate。逻辑叶分派已接入这两项，其余 25 个模式、理论公理叶及最终归约待完成。
+逻辑公理叶已从原检查表读出实际逻辑查询和全部 27 个规范化分支。第 7 模式 ⊤ 复用原常元编译，第 8 模式 ⊥ → φ 复用 OpenAI 原强迫蕴含引入和原 Hilbert 爆炸律，覆盖任意内部后件码。两项均在实际父运行和查询上生成 ZF Root。普通 nativeZF 原核证书为 ForcingSourceDensity.forcing_logical_truth_and_explosion_kernel_certificate。第 1、2 模式 A → (A → A) 与 A → (B → A) 复用两次原强迫蕴含引入，在所选条件用对象单例携带外层前件。普通 nativeZF 原核证书为 ForcingSourceDensity.forcing_logical_weakening_kernel_certificate。逻辑叶分派已接入这四项，其余 23 个模式、理论公理叶及最终归约待完成。
 
 原替换节点已接入统一的对象证明树归纳。实际 mode 3 参数映射同时连接前驱重编码与父重编码，以及独立作用域下的两份强迫编译。将该映射与父名字表复合后，两份实际求值查询在同一条件和自由参数表下得到同一个码，从较小码归纳的前驱 Root 回传父 Root。普通 `nativeZF` 原核证书为 `ForcingSourceDensity.forcing_substitution_proof_induction_kernel_certificate`，适用于两种原公理测试。
 
