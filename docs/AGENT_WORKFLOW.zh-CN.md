@@ -22,7 +22,7 @@
 
 ## 当前 agent 执行入口
 
-原缩域已在对象层消费实际合法名字的存在式，并以扩展后的名字表调用同一归纳谓词。具体装配还需把既有 HS 空名字接到 `availableNameAtEveryRuntime` 所要求的原 Dom 查询及 Root。
+原缩域已在对象层消费实际合法名字的存在式。现已把既有空 HS 名字证明实例化到同一运行的条件自由参数表，用背景前提的 Root 推出原 Dom Root，再以扩展名字表调用原缩域归纳。具体装配仍需在每个实际运行中给出这三个背景前提及其 Root。
 
 原全称概括已完成名字域接线。由内层条件和名字开式得到实际前驱尾表，以实际 Dom 守卫加入新名字，实例化较小证明码归纳并封闭原父查询。原核验收入口为 `ForcingSourceDensity.forcing_forall_proof_induction_kernel_certificate` 的 `withNames := true` 实例。
 

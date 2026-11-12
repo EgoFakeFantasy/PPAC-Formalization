@@ -1,4 +1,5 @@
 import PPAC.Migration.ForcingDensityGuards
+import PPAC.Migration.ForcingHS
 import PPAC.Migration.ForcingSourceDensityConstant
 import PPAC.Migration.ForcingAtomicDenseTemplate
 import PPAC.Migration.ForcingSourceMonoInduction
@@ -35419,5 +35420,221 @@ theorem forcing_logical_induction_branch_using {k m} {Γ : Context m} (hZ : ZFCo
   exact of_eq (proofTreeForcingProperty_at Reln Dom (r w) (r node) withNames).symm
     (OriginalUniversalBlock.intro_many 113 body hBody)
 
+
+section EmptyNameReplay
+open YesMetaZFC.SetTheory.Definitional.Project (fo_bound_context fo_bound_variable)
+
+private def emptyNamePremises {k : Nat} (A : Formula (k+2)) (G P F name : Fin k) : Formula k :=
+  (ForcingHS.actionFamily A id G P).conj
+    ((Formula.mem G F).conj (Formula.all ((Formula.mem (Fin.last k) name.castSucc).neg)))
+
+-- Repackage the existing empty-HS certificate with a single antecedent so
+-- the existing object MP can apply it to the actual coded background.
+private theorem empty_name_open_proof {k : Nat} (A : Formula (k+3)) (G P F name : Fin (k+1)) :
+    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
+      (ForcingExistDomainSource.source
+        ((emptyNamePremises A G P F name).imp (ForcingHS.hs A id G P F name))) := by
+  let E := emptyNamePremises A G P F name
+  let D := ForcingHS.hs A id G P F name
+  let original := (ForcingHS.actionFamily A id G P).imp ((Formula.mem G F).imp
+    ((Formula.all ((Formula.mem (Fin.last (k+1)) name.castSucc).neg)).imp D))
+  have hClosed := ReverseZFReplay.source_sentence (ForcingHS.empty_kernel_certificate A G P F name)
+  have hLift : Derives (SetLanguage.ZF.at (k+1)) (original.close.rename Fin.elim0) := by
+    apply Derives.weaken _ (of_eq (closed_rename original.close (fun _ : Fin 1 => P)) (Derives.rename (fun _ => P) hClosed))
+    rintro _ ⟨_, ⟨p, hp, rfl⟩, rfl⟩
+    exact ⟨p, hp, (closed_rename p (fun _ : Fin 1 => P)).symm⟩
+  have hOpen := of_eq (Reverse.source_rename_id original) (specialize_close original id hLift)
+  have hE : Derives (Context.add E (SetLanguage.ZF.at (k+1))) E := .hyp (Or.inl rfl)
+  exact ZFReplay.source_derives_at
+    (.impI (.impE (.impE (.impE (add hOpen E) (.conjL hE)) (.conjL (.conjR hE))) (.conjR (.conjR hE))))
+    (fun i => .fvar (fo_bound_variable i))
+
+private theorem empty_name_root_at_query {k m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (A : Formula (k+3)) (G P F : Fin (k+1)) (w z j b nil args Bg E N Q : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j))
+    (hBg : Derives Γ (formulaCode w Bg z b))
+    (hQuote : Derives Γ (PureQuotationSyntax.formula
+      (ForcingExistDomainSource.source (ForcingHS.hs A id G P F (Fin.last k))) w N))
+    (hDom : Derives Γ (substituted w nil args z j z b N Q))
+    (hPremises : Derives Γ (implication test w z b Bg E))
+    (hInst : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (C : Fin l),
+      ZFContext.Evidence Δ → (∀ {p : Formula m}, Derives Γ p → Derives Δ (p.rename r)) →
+      Derives Δ (PureQuotationSyntax.formula
+        (ForcingExistDomainSource.source (emptyNamePremises A G P F (Fin.last k))) (r w) C) →
+      Derives Δ (substituted (r w) (r nil) (r args) (r z) (r j) (r z) (r b) C (r E))) :
+    Derives Γ (implication test w z b Bg Q) := by
+  let pre := ForcingExistDomainSource.source (emptyNamePremises A G P F (Fin.last k))
+  let dom := ForcingExistDomainSource.source (ForcingHS.hs A id G P F (Fin.last k))
+  let rule := ForcingExistDomainSource.source
+    ((emptyNamePremises A G P F (Fin.last k)).imp (ForcingHS.hs A id G P F (Fin.last k)))
+  let trees : Fin 2 → PureSyntaxQuotation.Original.Tree :=
+    Fin.cases (PureSyntaxQuotation.formulaTree pre) (fun _ => PureSyntaxQuotation.formulaTree rule)
+  let out := implication test w z b Bg Q
+  refine ProjectCompilerQuotation.eliminate_quotations hZ 2 trees w hw out ?_
+  intro l Δ r v hZ1 lift hQuotes
+  have hw1 := of_eq (omega_rename _ r) (lift hw)
+  have hz1 := of_eq (empty_rename _ r) (lift hz)
+  have hLen : (fo_bound_context (k+1)).length = k+1 := List.length_replicate
+  have hj1 := of_eq ((SyntaxNumeralSyntax.numeral_rename _ _ r).trans
+    (congrArg (SyntaxNumeralSyntax.numeral · (r j)) hLen.symm)) (lift hj)
+  have hPre : Derives Δ (PureQuotationSyntax.formula pre (r w) (v 0)) := hQuotes 0
+  have hRule : Derives Δ (PureQuotationSyntax.formula rule (r w) (v 1)) := hQuotes 1
+  have hQuote1 := of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (lift hQuote)
+  have hRun := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hDom)
+  have hCode : Derives Δ (binaryCode 2 (r w) (v 0) (r N) (v 1)) :=
+    OriginalQuotationNodeFields.tree_to_constructor hZ1 7
+      [PureSyntaxQuotation.formulaTree pre, PureSyntaxQuotation.formulaTree dom] (r w) (v 1)
+      (SyntaxAtomSyntax.two (v 0) (r N)) hw1 (.conjI hPre (.conjI hQuote1 (.eqRefl _))) hRule
+  have hTyped := PureQuotationFormulaTyping.formula_type hZ1 rule (r w) (r z) (r j) (v 1) hw1 hz1 hj1 hRule
+  have lists := Derives.conjR (SyntaxMixedFormulaOutput.input_of_substituted hZ1
+    (r w) (r nil) (r args) (r z) (r j) (r z) (r b) (r N) (r Q) hw1 hRun)
+  have hPreRun := hInst r (v 0) hZ1 lift hPre
+  apply of_eq (implication_rename _ _ _ _ _ _ r).symm
+  refine ForcingAtomicMonoImages.with_chain hZ1 (r w) (r z) (r j) (r b) (r nil) (r args) (r Q) 1
+    (fun _ => v 0) (fun _ => r E) (SyntaxAtomSyntax.two (v 1) (r N)) hw1
+    (fun i => Fin.cases (.conjI hTyped lists) (fun j => j.elim0) i)
+    (fun i => Fin.cases hCode (fun j => j.elim0) i)
+    (fun i => Fin.cases hPreRun (fun j => j.elim0) i) hRun
+    (implication test (r w) (r z) (r b) (r Bg) (r Q)) ?_
+  intro l1 Δ1 s vals hZ2 move eQ hNodes hMix
+  have hw2 := of_eq (omega_rename _ s) (move hw1)
+  have hz2 := of_eq (empty_rename _ s) (move hz1)
+  have hj2 := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ s) (move hj1)
+  have hRule2 := of_eq (PureQuotationSyntax.formula_rename _ _ _ s) (move hRule)
+  have proof := NativeProofQuotation.instantiate_derives hZ2 (empty_name_open_proof A G P F (Fin.last k))
+    (s (r w)) (s (r z)) (s (r j)) (s (r b)) (s (r nil)) (s (r args)) (s (v 1)) (vals 0)
+    hw2 hz2 hj2 hRule2 hMix
+  have hBg2 := of_eq (formulaCode_rename _ _ _ _ s)
+    (move (of_eq (formulaCode_rename _ _ _ _ r) (lift hBg)))
+  have hA := SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ s) (move hPreRun))
+  have hB := SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ s) (move hRun))
+  have hI := SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ hMix
+  have pI := reflexivity_weaken_proof hZ2 (s (r w)) (s (r z)) (s (r b)) (s (r Bg)) (vals 0)
+    hw2 hz2 hBg2 hI proof
+  have pE := of_eq (implication_rename _ _ _ _ _ _ s)
+    (move (of_eq (implication_rename _ _ _ _ _ _ r) (lift hPremises)))
+  exact of_eq (implication_rename _ _ _ _ _ _ s).symm
+    (ForcingDensityGuards.apply_under_background hZ2 (s (r w)) (s (r z)) (s (r b)) (s (r Bg))
+      (s (r E)) (s (r Q)) (vals 0) hw2 hz2 hBg2 hA hB
+      (of_eq (congrArg (fun out => binaryCode 2 (s (r w)) (s (r E)) out (vals 0)) eQ) (hNodes 0)) pE pI)
+
+-- The three source premises are supplied as the actual extra query,
+-- on precisely the condition-free table of the chosen name.
+private def emptyNameBackgroundData {k m : Nat} (A : Formula (k+3)) (G P F : Fin (k+1))
+    (p : DensityFrame m) (v : Fin 6 → Fin m) : Formula m :=
+  (ForcingExistDomainImages.data k p.w p.f p.j p.z p.b p.S p.K (v 0) (v 1) (v 2) (v 3)).conj
+    ((PureQuotationSyntax.formula
+      (ForcingExistDomainSource.source (emptyNamePremises A G P F (Fin.last k))) p.w (v 4)).conj
+      ((substituted p.w p.R (v 3) p.z p.j p.z p.b (v 4) (v 5)).conj
+        (implication test p.w p.z p.b (p.layout 3) (v 5))))
+
+private theorem emptyNameBackgroundData_rename {k m l : Nat} (A : Formula (k+3)) (G P F : Fin (k+1))
+    (p : DensityFrame m) (v : Fin 6 → Fin m) (r : Fin m → Fin l) :
+    (emptyNameBackgroundData A G P F p v).rename r = emptyNameBackgroundData A G P F (p.map r) (r ∘ v) := by
+  simp only [emptyNameBackgroundData, Formula.rename, ForcingExistDomainImages.data_rename,
+    PureQuotationSyntax.formula_rename, substituted_rename, implication_rename, DensityFrame.map, Function.comp_apply]
+
+private def emptyNameBackground {k m : Nat} (A : Formula (k+3)) (G P F : Fin (k+1)) (p : DensityFrame m) : Formula m :=
+  existsMany 6 (emptyNameBackgroundData A G P F (p.map (old 6)) (slot 6))
+
+private theorem empty_name_from_background {k m : Nat} {Γ : Context m} {Reln : Formula (k+2)}
+    {p : DensityFrame m} (h : DensityInputs Γ Reln p) (A : Formula (k+3)) (G P F : Fin (k+1))
+    (hBg : Derives Γ (emptyNameBackground A G P F p)) :
+    Derives Γ (availableName (ForcingHS.hs A id G P F (Fin.last k)) p) := by
+  let Dom := ForcingHS.hs A id G P F (Fin.last k)
+  let out := availableName Dom p
+  refine eliminate_objects h.zf 6 (fun r v => emptyNameBackgroundData A G P F (p.map r) v) hBg out ?_
+  intro l Δ r v hZ lift he
+  let q := p.map r
+  have h1 := h.map r hZ lift
+  let code := ForcingExistDomainSource.source Dom
+  let trees : Fin 1 → PureSyntaxQuotation.Original.Tree := fun _ => PureSyntaxQuotation.formulaTree code
+  refine ProjectCompilerQuotation.eliminate_quotations hZ 1 trees q.w h1.omega (out.rename r) ?_
+  intro l1 Δ1 s u hZ1 move hQuotes
+  let e := s ∘ r
+  let p1 := p.map e
+  let data := s ∘ v
+  have carry {X : Formula m} (hp : Derives Γ X) :=
+    of_eq (SourceAlgebra.rename_comp X r s) (move (lift hp))
+  have h2 := h.map e hZ1 carry
+  have hE := of_eq (emptyNameBackgroundData_rename A G P F q v s) (move he)
+  have hArgs : Derives Δ1 (ForcingExistDomainImages.data k p1.w p1.f p1.j p1.z p1.b p1.S p1.K
+      (data 0) (data 1) (data 2) (data 3)) := .conjL hE
+  have hQuote : Derives Δ1 (PureQuotationSyntax.formula code p1.w (u 0)) := hQuotes 0
+  have hLen : (fo_bound_context (k+1)).length = k+1 := List.length_replicate
+  have hJ := of_eq (congrArg (SyntaxNumeralSyntax.numeral · p1.j) hLen.symm) h2.selected
+  have hType := PureQuotationFormulaTyping.formula_type hZ1 code p1.w p1.z p1.j (u 0) h2.omega h2.zero hJ hQuote
+  apply of_eq (SourceAlgebra.rename_comp out r s).symm
+  refine eliminate_objects hZ1 1 (fun t x =>
+    substituted (t p1.w) (t p1.R) (t (data 3)) (t p1.z) (t p1.j) (t p1.z) (t p1.b) (t (u 0)) (x 0))
+    (SyntaxMixedFormulaOutputInduction.actual_exists hZ1 p1.w p1.R (data 3) p1.z p1.j p1.z p1.b (u 0)
+      h2.omega (.conjI hType (.conjI (.conjL h2.domain_base)
+        (ForcingExistDomainImages.target_type _ _ _ _ _ _ _ _ _ _ _ hArgs)))) (out.rename e) ?_
+  intro l2 Δ2 t x hZ2 step hQuery
+  let a := t ∘ e
+  let p2 := p.map a
+  let d := t ∘ data
+  have pass {X : Formula m} (hp : Derives Γ X) :=
+    of_eq (SourceAlgebra.rename_comp X e t) (step (carry hp))
+  have h3 := h.map a hZ2 pass
+  have facts := of_eq (emptyNameBackgroundData_rename A G P F (p1) data t) (step hE)
+  have hD := of_eq (PureQuotationSyntax.formula_rename _ _ _ t) (step hQuote)
+  have hArg := Derives.conjL facts
+  have hPre := Derives.conjL (.conjR facts)
+  have hPreQuery := Derives.conjL (.conjR (.conjR facts))
+  have pPre := Derives.conjR (.conjR (.conjR facts))
+  have hRoot := empty_name_root_at_query hZ2 A G P F p2.w p2.z p2.j p2.b p2.R (d 3) (p2.layout 3)
+    (d 5) (t (u 0)) (x 0) h3.omega h3.zero h3.selected h3.background hD hQuery pPre
+    (fun r C hZ lift hC => by
+      have hw := of_eq (omega_rename _ r) (lift h3.omega)
+      have hN := of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (lift hPre)
+      have eq := PureQuotationSyntax.formula_unique hZ
+        (ForcingExistDomainSource.source (emptyNamePremises A G P F (Fin.last k))) (r p2.w) (r (d 4)) C hw hN hC
+      exact SyntaxMixedFormulaJudgmentSubst.subst_n _ _ _ _ _ _ _ _ _ _ eq
+        (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hPreQuery)))
+  let values : Fin 6 → Fin l2 := Fin.cases (d 0) (Fin.cases (t (u 0))
+    (Fin.cases (d 1) (Fin.cases (d 2) (SyntaxAtomSyntax.two (d 3) (x 0)))))
+  have result : Derives Δ2 (availableNameData Dom p2 values) :=
+    .conjI (.conjR (.conjR (.conjR (.conjR (.conjR (.conjL hArg))))))
+      (.conjI hD (.conjI hArg (.conjI hQuery hRoot)))
+  apply of_eq (SourceAlgebra.rename_comp out e t).symm
+  apply of_eq (availableName_rename Dom p a).symm
+  apply HornBinderRules.intro_many 6 _ values
+  exact of_eq (by simp only [availableNameData_rename, DensityFrame.map_comp, assign_old, assign_slot,
+    Function.comp_def]; rfl) result
+
+/-- Replay the existing empty-HS theorem at the actual name query and use
+the resulting witness to close the original checked strengthening node. -/
+theorem forcing_strengthening_empty_name_kernel_certificate {k m : Nat} (Reln : Formula (k+2))
+    (A : Formula (k+3)) (G P F : Fin (k+1)) (target : Bool) (w node : Fin m)
+    (runtime : Fin 113 → Fin m) (env : Fin 3 → Fin m) :
+    let p := proofTreeRuntimeFrame w runtime
+    let Dom := ForcingHS.hs A id G P F (Fin.last k)
+    let check := OriginalAxiomCodeTest.test target
+    let prop := proofTreeForcingProperty Reln Dom true
+    let E := (proofTreeForcingInput Reln Dom p true).conj ((emptyNameBackground A G P F p).conj
+      ((ProofAllNodeSyntax.table check w node).conj ((ProofTreeNodeSyntax.matrix check 4 w node env).conj
+        (ProofTreeInductionSyntax.allIH check prop w node))))
+    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence ((E.imp (proofNodeForcingAt Reln Dom p node)).close)) := by
+  intro p Dom check prop E
+  apply ZFReplay.replay
+  apply TheoryTransport.sentence
+  apply close_derives
+  apply Derives.impI
+  have hZ := ZFContext.add (ZFContext.source_ZF m) E
+  have he : Derives (Context.add E (Source.SetLanguage.ZF.at m)) E := .hyp (Or.inl rfl)
+  have input : Derives (Context.add E (Source.SetLanguage.ZF.at m)) (proofTreeForcingInput Reln Dom p true) := .conjL he
+  have hr := runtime_of_proof_tree_input Reln Dom p true input
+  have hR := Derives.conjR hr
+  have h := DensityInputs.of_runtime (p := p) hZ (.conjL hr) (.conjL hR) (.conjL (.conjR hR)) (.conjL (.conjR (.conjR hR)))
+  have available := empty_name_from_background h A G P F (.conjL (.conjR he))
+  have checked := Derives.conjR (.conjR he)
+  exact forcing_strengthening_at_runtime hZ Reln Dom target p node env input (fun _ => available)
+    (.conjL checked) (.conjL (.conjR checked)) (.conjR (.conjR checked))
+
+end EmptyNameReplay
 
 end PPAC.Migration.ForcingSourceDensity
