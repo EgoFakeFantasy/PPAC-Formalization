@@ -8340,7 +8340,7 @@ private def implicationWitnessFrame {m l} (p : DensityFrame m) (r : Fin m → Fi
 
 private theorem with_implication_witness_transition {k m} {Γ : Context m}
     {Reln : Formula (k+2)} (hZ : ZFContext.Evidence Γ) (Dom : Formula (k+1)) (p : DensityFrame m)
-    (Head Bound AtQ AtR n X QTable RTable GuardTable RawMember Member Weak Local : Fin m)
+    (guardSlot : Fin 3) (HeadA Head Bound AtQ AtR n X QTable RTable GuardTable RawMember Member Weak Local : Fin m)
     (row : Fin 24 → Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
     (hOne : Derives Γ (SyntaxNumeralSyntax.numeral 1 p.A1))
@@ -8350,16 +8350,16 @@ private theorem with_implication_witness_transition {k m} {Γ : Context m}
     (hK : Derives Γ (SyntaxNumeralSyntax.numeral k p.K))
     (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) p.j))
     (hc : Derives Γ (successor (p.Cr 1) p.z))
-    (hHead : Derives Γ (SyntaxTermSyntax.term p.w p.A p.f Head))
+    (hHead : Derives Γ (SyntaxTermSyntax.term p.w HeadA p.f Head))
     (hRow : Derives Γ (ForcingMemberRows.rowData test Reln p.w p.z p.A1 p.A2 p.A3 p.f p.Big
       (p.Cr 1) (p.images 8) (p.images 9) (p.Refl 1) (p.Pre 1) (p.U0 1) p.raw (p.P 1) row))
     (hPre : Derives Γ (substituted p.w (p.images 8) (p.images 9) p.z p.f p.z p.Big (p.raw 0) (p.Pre 1)))
     (hQTable : Derives Γ (ForcingReflexiveImages.replacement p.w p.f p.z p.Big (p.images 9) p.j (p.P 1 1) QTable))
     (hRTable : Derives Γ (ForcingReflexiveImages.replacement p.w p.f p.z p.Big (p.images 9) p.j (p.P 1 0) RTable))
     (hGuardTable : Derives Γ (ForcingReflexiveImages.replacement p.w p.f p.z p.Big
-      (p.images 9) p.j (p.P 1 2) GuardTable))
+      (p.images 9) p.j (p.P 1 guardSlot) GuardTable))
     (hMember : Derives Γ (ForcingGuardOpening.result false Reln p.w p.z p.f p.Big (p.P 1 0)
-      GuardTable p.A Head RawMember Member))
+      GuardTable HeadA Head RawMember Member))
     (hn : Derives Γ (formulaCode p.w n p.a p.z))
     (hX : Derives Γ (p.compiled Reln Dom n X))
     (hAtQ : Derives Γ (substituted p.w Bound QTable p.a p.f p.z p.Big X AtQ))
@@ -8385,14 +8385,14 @@ private theorem with_implication_witness_transition {k m} {Γ : Context m}
   have terms (i : Fin 3) := ForcingRelationWeakening.row_term test Reln p.w p.z p.A1 p.A2 p.A3 p.f p.Big
     (p.Cr 1) (p.images 8) (p.images 9) (p.Refl 1) (p.Pre 1) (p.U0 1) p.raw (p.P 1) row hRow i
   have hGuardType := ForcingReflexiveImages.target_type _ _ _ _ _ _ _ _ hGuardTable
-  refine with_direct_witness_guard hZ false Reln p.w p.z p.A p.f p.Big Head (p.P 1 1) GuardTable
+  refine with_direct_witness_guard hZ false Reln p.w p.z HeadA p.f p.Big Head (p.P 1 1) GuardTable
     hw hf hHead (terms 1) hGuardType out ?_
   intro l Δ r QM VQ hZ1 lift hMemberQ
   let pr := p.map r
   have hw1 := of_eq (omega_rename _ r) (lift hw)
   have hRTableType := ForcingReflexiveImages.target_type _ _ _ _ _ _ _ _ hRTable
   let rev := ForcingExistGuardsCode.reverseOrder Reln
-  refine with_direct_witness_guard hZ1 true rev pr.w pr.z pr.A pr.f pr.Big (r Head) (pr.P 1 1) (r RTable)
+  refine with_direct_witness_guard hZ1 true rev pr.w pr.z (r HeadA) pr.f pr.Big (r Head) (pr.P 1 1) (r RTable)
     hw1 (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (lift hf))
     (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift hHead))
     (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift (terms 1)))
@@ -8433,10 +8433,10 @@ private theorem with_implication_witness_transition {k m} {Γ : Context m}
   have term (i : Fin 3) := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ e) (carry (terms i))
   have eMem := ForcingDensityGuards.witness_member_from_updated_row hZ2 Reln 1 pe.w pe.z
     pe.A1 pe.A2 pe.A3 pe.f pe.Big (pe.Cr 1) (pe.images 8) (pe.images 9) (e GuardTable) (pe.Refl 1) (pe.Pre 1)
-    pe.A (e Head) (s QM) (s VQ) pe.K pe.j (pe.P 1 2) pe.raw G H U I (pe.P 1) N V
+    (e HeadA) (e Head) (s QM) (s VQ) pe.K pe.j (pe.P 1 guardSlot) pe.raw G H U I (pe.P 1) N V
     hw2 hz2 one two free carrier (.conjR hTables) hLeaves condition guardUpdate hMemQ
   have eOrder := ForcingDensityGuards.order_from_row hZ2 Reln 0 pe.w pe.z pe.A1 pe.A2 pe.A3 pe.f pe.Big
-    (pe.Cr 1) (pe.images 8) (pe.images 9) (pe.Refl 1) (pe.Pre 1) (e RTable) pe.A (e Head) OM VO pe.j
+    (pe.Cr 1) (pe.images 8) (pe.images 9) (pe.Refl 1) (pe.Pre 1) (e RTable) (e HeadA) (e Head) OM VO pe.j
     pe.raw G H U I (pe.P 1) N V hw2 hz2 one two three free condition term
     (.conjL hTables) (.conjR hTables) hLeaves rUpdate hOrder
   have pMemQ := witness_proof_output pe.w pe.z pe.Big (e Local) (H 1) (s VQ) eMem
@@ -8450,8 +8450,8 @@ private theorem with_implication_witness_transition {k m} {Γ : Context m}
   intro l2 Δ2 t B hZ3 move2 hB
   let a := t ∘ e
   let pa := p.map a
-  let memberQ : Fin 4 → Fin l2 := Fin.cases pa.A (Fin.cases (a Head) (SyntaxAtomSyntax.two (t (s QM)) (t (s VQ))))
-  let memberR : Fin 4 → Fin l2 := Fin.cases pa.A (Fin.cases (a Head) (SyntaxAtomSyntax.two (a RawMember) (a Member)))
+  let memberQ : Fin 4 → Fin l2 := Fin.cases (a HeadA) (Fin.cases (a Head) (SyntaxAtomSyntax.two (t (s QM)) (t (s VQ))))
+  let memberR : Fin 4 → Fin l2 := Fin.cases (a HeadA) (Fin.cases (a Head) (SyntaxAtomSyntax.two (a RawMember) (a Member)))
   have carry2 {A : Formula m} (ha : Derives Γ A) : Derives Δ2 (A.rename a) :=
     of_eq (SourceAlgebra.rename_comp A e t) (move2 (carry ha))
   have hw3 := of_eq (omega_rename _ t) (move2 hw2)
@@ -8459,8 +8459,8 @@ private theorem with_implication_witness_transition {k m} {Γ : Context m}
   refine of_eq (SourceAlgebra.rename_comp out e t).symm ?_
   refine with_witness_monotonicity hZ3 Reln Dom pa.w pa.z pa.a pa.f pa.j pa.Big B
     (pa.images 8) (pa.images 9) (a Bound) (a QTable) (a RTable) pa.A1 pa.A2 pa.A3 pa.K (pa.Cr 1)
-    (a Weak) (pa.P 1 1) (pa.P 1 0) (a n) (a X) (a AtQ) (a AtR) pa.A (a Head) (t OM) (t VO)
-    (a GuardTable) (pa.P 1 2) pa.raw (a Local) (pa.Pre 1) memberQ memberR
+    (a Weak) (pa.P 1 1) (pa.P 1 0) (a n) (a X) (a AtQ) (a AtR) (a HeadA) (a Head) (t OM) (t VO)
+    (a GuardTable) (pa.P 1 guardSlot) pa.raw (a Local) (pa.Pre 1) memberQ memberR
     hw3 hz3
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ t) (move2 one))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ t) (move2 two))
@@ -9047,7 +9047,7 @@ private theorem force_implication_at_frame_using {k m} {Γ : Context m} {Reln : 
   have shell := Derives.conjL (.conjR (.conjR data))
   refine of_eq (SourceAlgebra.rename_comp (out.rename r) s t).symm ?_
   refine of_eq (SourceAlgebra.rename_comp out r e).symm ?_
-  refine with_implication_witness_transition hZ2 Dom pe (e (nv 3)) (e (images 8))
+  refine with_implication_witness_transition hZ2 Dom pe 2 pe.A (e (nv 3)) (e (images 8))
     (t (ys 0)) (zs 0) (ρ nT) (ρ T) (e (images 9)) (e Selected) (e Old) (e (nv 5)) (e (gv 1))
     (e Weak) (e Local) (e ∘ row) hw2 hz2
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (carry hOne))
@@ -19028,6 +19028,8 @@ private theorem with_forall_condition_witness {k m} {Γ : Context m}
         (r (ForcingMemberRows.leafFields (fun i => q.rows (i.addNat 24)) 3))) →
       Derives Δ (implication test (r q.w) (r q.z) (r q.Big) LocalR (fields 3)) →
       Derives Δ (implication test (r q.w) (r q.z) (r q.Big) LocalR (r (q.Pre 1))) →
+      Derives Δ (implication test (r q.w) (r q.z) (r q.Big) LocalR
+        (r (ForcingMemberRows.leafFields (fun i => q.rows (i.addNat 24)) 1))) →
       Derives Δ (out.rename r)) : Derives Γ out := by
   let row : Fin 24 → Fin m := fun i => q.rows (i.addNat 24)
   have hGlobal := Derives.conjL hRun
@@ -19152,8 +19154,12 @@ private theorem with_forall_condition_witness {k m} {Γ : Context m}
   have hw2 := of_eq (omega_rename _ a) (main hw)
   have hz2 := of_eq (empty_rename _ a) (main hz)
   have hLayout := Derives.conjL (.conjR (.conjR hRaised1))
-  have pWidePre := Derives.conjL (ForcingAtomicMono.layout_proofs hZ3 p2.w p2.z p2.Big (y 0)
-    (p2.Pre 1) (ForcingMemberRows.leafFields (fun i => p2.rows (i.addNat 24))) ctx hw2 hz2 hExtra hLayout)
+  let H := ForcingMemberRows.leafFields (fun i => p2.rows (i.addNat 24))
+  have pWideRoots := ForcingAtomicMono.layout_proofs hZ3 p2.w p2.z p2.Big (y 0) (p2.Pre 1) H ctx
+    hw2 hz2 hExtra hLayout
+  have hMemberPair := Derives.conjL (.conjR hLayout)
+  have hMemberT := Derives.conjL (.conjR (.impE (.conjL (FormulaCodeKnownLogical.binary0_iff hZ3
+    p2.w p2.z p2.Big (H 1) (ctx 0) (ctx 1) hw2 (.conjL hMemberPair))) (.conjR hMemberPair)))
   have wideLayout := of_eq (ForcingProofContext.layoutData_rename _ _ _ _ _ _ _ b) (finish hLayout)
   have hWide := Derives.conjR (.conjL (.conjR (.conjR (.conjR wideLayout))))
   have hTarget := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR hFresh)))))
@@ -19161,7 +19167,12 @@ private theorem with_forall_condition_witness {k m} {Γ : Context m}
   have pPre := ForcingRelationGuardProof.chain hZ4 test (g q.w) (g q.z) (g q.Big) LocalR
     (b (y 4)) (g (q.Pre 1)) (of_eq (omega_rename _ g) (up hw)) (of_eq (empty_rename _ g) (up hz))
     (.conjR hLocalR) hWide (of_eq (formulaCode_rename _ _ _ _ g) (up hPreType)) pWide
-    (of_eq (implication_rename test _ _ _ _ _ b) (finish pWidePre))
+    (of_eq (implication_rename test _ _ _ _ _ b) (finish (.conjL pWideRoots)))
+  have pOldMember := ForcingRelationGuardProof.chain hZ4 test (g q.w) (g q.z) (g q.Big) LocalR
+    (b (y 4)) (g (ForcingMemberRows.leafFields row 1))
+    (of_eq (omega_rename _ g) (up hw)) (of_eq (empty_rename _ g) (up hz))
+    (.conjR hLocalR) hWide (of_eq (formulaCode_rename _ _ _ _ b) (finish hMemberT)) pWide
+    (of_eq (implication_rename test _ _ _ _ _ b) (finish (.conjL (.conjR pWideRoots))))
   exact of_eq (SourceAlgebra.rename_comp out a b).symm
     (use g Weak LocalR (b (y 4)) (m1 ∘ v) (m1 ∘ u) (m1 ∘ fields) hZ4 up
       (of_eq (ForcingFreshParentOpening.quantifiedData_rename false _ _ _ _ _ _ _ _ _ _ _ _ _ _ v u m1) (up1 ho))
@@ -19169,7 +19180,7 @@ private theorem with_forall_condition_witness {k m} {Γ : Context m}
       (of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ m1) (up1 hSelected1))
       hWeak hLocalR
       (of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ b) (finish (.conjR (.conjR (.conjR hRaised1)))))
-      pWide pM pO pName pPre)
+      pWide pM pO pName pPre pOldMember)
 
 -- The second existential has a single conjunction. Open its real body at
 -- a fresh name, project both literal queries, and discharge the witness
@@ -19351,7 +19362,17 @@ private def forallInnerWitnessData {m} (q : DensityFrame m) (Local Pfx Tail : Fi
     formulaCode q.w (name 3) q.z (name 0),
     implication test q.w q.z (name 0) (name 3) (name 4),
      implication test q.w q.z (name 0) (name 3) (name 5)].foldr Formula.conj
-       (implication test q.w q.z q.Big (cond 1) (q.Pre 1))
+       ((implication test q.w q.z q.Big (cond 1) (q.Pre 1)).conj
+         (implication test q.w q.z q.Big (cond 1) (ForcingMemberRows.leafFields (fun i => q.rows (i.addNat 24)) 1)))
+
+private theorem forallInnerWitnessData_rename {m l} (q : DensityFrame m) (Local Pfx Tail : Fin m)
+    (ec : Fin 8 → Fin m) (es : Fin 7 → Fin m) (cond : Fin 26 → Fin m) (name : Fin 25 → Fin m) (r : Fin m → Fin l) :
+    (forallInnerWitnessData q Local Pfx Tail ec es cond name).rename r =
+      forallInnerWitnessData (q.map r) (r Local) (r Pfx) (r Tail) (r ∘ ec) (r ∘ es) (r ∘ cond) (r ∘ name) := by
+  simp only [forallInnerWitnessData, Formula.rename, List.foldr, ForcingFreshParentOpening.quantifiedData_rename,
+    ForcingRawModalBody.nestedData_rename, ForcingReflexiveImages.replacement_rename, SyntaxWeakenFreeSyntax.weakened_rename,
+    FormulaCodeConstructSyntax.typedAt_rename, SyntaxAtomSyntax.two_map, implication_rename, ForcingFormulaDiagram.binaryData_rename,
+    binaryCode_rename, formulaCode_rename] <;> rfl
 
 private theorem discharge_forall_inner_witnesses {k m} {Γ : Context m}
     {Reln : Formula (k+2)} {q : DensityFrame m} (hZ : ZFContext.Evidence Γ)
@@ -19377,7 +19398,7 @@ private theorem discharge_forall_inner_witnesses {k m} {Γ : Context m}
   let out := implication test q.w q.z q.b Local Bot
   refine with_forall_condition_witness hZ Dom Xneg Ex Local Pfx Tail ec es hRun hA hB hEc hEs
     hPfx hTail hLocal pGlobal out ?_
-  intro l Δ r WeakR LocalR Wide rv ru rf hZ1 lift hOpenR hFieldsR hSelected hWeakR hLocalR hWeakWide pWide pM pO pName pPre
+  intro l Δ r WeakR LocalR Wide rv ru rf hZ1 lift hOpenR hFieldsR hSelected hWeakR hLocalR hWeakWide pWide pM pO pName pPre pOldMember
   let p := q.map r
   have hi := Derives.conjL hOpenR
   have hw := Derives.conjL hi
@@ -19420,12 +19441,13 @@ private theorem discharge_forall_inner_witnesses {k m} {Γ : Context m}
     have pM2 := of_eq (implication_rename test _ _ _ _ _ s) (move pM)
     have pO2 := of_eq (implication_rename test _ _ _ _ _ s) (move pO)
     have pPre2 := of_eq (implication_rename test _ _ _ _ _ s) (move pPre)
+    have pOldMember2 := of_eq (implication_rename test _ _ _ _ _ s) (move pOldMember)
     have hData : Derives Δ1 (forallInnerWitnessData (q.map e) (e Local) (e Pfx) (e Tail)
         (e ∘ ec) (e ∘ es) cond name) := by
       simp only [forallInnerWitnessData, cond, name, Fin.addCases_left, Fin.addCases_right, List.foldr]
       exact .conjI eqOpen (.conjI eqFields (.conjI eqSelected (.conjI eqWeak (.conjI eqLocal
         (.conjI eqWeakWide (.conjI pWide2 (.conjI pM2 (.conjI pO2 (.conjI hOpenX (.conjI hFieldsX
-          (.conjI hWeakX (.conjI hJoin (.conjI hTypeX (.conjI pDom (.conjI pNeg pPre2)))))))))))))))
+          (.conjI hWeakX (.conjI hJoin (.conjI hTypeX (.conjI pDom (.conjI pNeg (.conjI pPre2 pOldMember2))))))))))))))))
     exact refute e cond name hZ2 carry hData
   have hQ := Derives.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hOpenR))))))))
   exact of_eq (implication_rename test _ _ _ _ _ r).symm
@@ -19530,6 +19552,8 @@ private theorem with_opened_forall_name_tail {m} {Γ : Context m} (hZ : ZFContex
       Derives Δ (StructuralListSyntax.consCode (r w) condition tail (r (v 8))) →
       Derives Δ (.mem skipped (r w)) →
       Derives Δ (StructuralListSyntax.consCode (r w) skipped names tail) →
+      Derives Δ (SyntaxMixedImageCodeSyntax.termList (r w) (r A) (r z) (r d) tail) →
+      Derives Δ (SyntaxTermSyntax.term (r w) (r z) (r d) skipped) →
       Derives Δ (SyntaxMixedImageCodeSyntax.termList (r w) (r a) (r z) (r d) names) →
       Derives Δ (SyntaxRenameTermSyntax.renamed (r w) (r (v 2)) (r (v 3)) (r z) (r b) (r z) (r d)
         (r oldCondition) condition) →
@@ -19556,13 +19580,14 @@ private theorem with_opened_forall_name_tail {m} {Γ : Context m} (hZ : ZFContex
   have hShift := Derives.impE (.conjL hRead) (.conjI hz1 hHead)
   refine ForcingExistOrderOpening.with_successor_table hZ1 (r w) (r a) (r A) (r z) (r d) tail
     hw1 (of_eq (successor_rename _ _ r) (lift hA)) hNextTail (out.rename r) ?_
-  intro l1 Δ1 s skip names hZ2 move hSkip _ hRest _ hNames
+  intro l1 Δ1 s skip names hZ2 move hSkip _ hRest hSkipped hNames
   let rho := s ∘ r
   have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename rho) :=
     of_eq (SourceAlgebra.rename_comp F r s) (move (lift hF))
   exact of_eq (SourceAlgebra.rename_comp out r s).symm
     (use rho (s condition) (s tail) skip names hZ2 carry
-      (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (move hCons)) hSkip hRest hNames
+      (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (move hCons)) hSkip hRest
+      (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ s) (move hNextTail)) hSkipped hNames
       (of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ s) (move hShift)))
 
 private def forallNameTables {m} (p : DensityFrame m)
@@ -19608,6 +19633,12 @@ private theorem with_forall_diagonal_runtime {k m} {Γ : Context m} {Reln : Form
       Derives Δ (proofTreeRuntimeInput Reln p) →
       Derives Δ (substituted p.w p.R p.S p.z p.f p.z p.b (p.raw 0) (p.Pre 0)) →
       Derives Δ (implication test p.w p.z p.b (r Joined) (p.layout 3)) →
+      ∀ table : Fin 10 → Fin l,
+      table 2 = I → table 3 = J → table 9 = p.S →
+      Derives Δ (ForcingWeakenedImages.data p.w p.z p.f p.z (r q.Big) p.b
+        (r (q.images 8)) (r (q.images 9)) table) →
+      Derives Δ (SyntaxMixedImageCodeSyntax.termList p.w p.A p.z p.b tail) →
+      Derives Δ (SyntaxTermSyntax.term p.w p.z p.b skipped) →
       Derives Δ (out.rename r)) :
     Derives Γ out := by
   have hGlobal := Derives.conjL h.runtime
@@ -19623,7 +19654,7 @@ private theorem with_forall_diagonal_runtime {k m} {Γ : Context m} {Reln : Form
     (.conjL (.conjR (.conjR hRows))) 1
   refine with_opened_forall_name_tail h.zf q.w q.z q.a q.A q.B q.f q.Big Next RawInput RawSelected OldTail
     (q.P 1 0) nv h.first h.second h.zero hOldCons hOldTail hTerm hRawImages out ?_
-  intro l Δ r head tail skipped names hZ1 lift hRawCons hSkip hRestCons hNames hHeadShift
+  intro l Δ r head tail skipped names hZ1 lift hRawCons hSkip hRestCons hTailType hSkipped hNames hHeadShift
   let p := q.map r
   have hBase := of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ r) (lift hRaised)
   refine ForcingWeakenedOverwrite.with_base_of_update hZ1 p.w p.B p.f p.z p.Big (r Next) (r RawInput)
@@ -19809,7 +19840,14 @@ private theorem with_forall_diagonal_runtime {k m} {Γ : Context m} {Reln : Form
           (of_eq (by simp only [SourceAlgebra.rename_comp]; rfl) (last (finish1 (finish (advance hQUpdate))))))))
   exact of_eq (SourceAlgebra.rename_comp out e1 s1).symm
     (use rho p2 (s1 (v condition)) (table 2) (table 3) (final tail) (final skipped)
-      ((s1 ∘ v ∘ u ∘ t) selectedQ) hZ6 lift2 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl er eq hShift2 hTables hReady hPre pLocal)
+      ((s1 ∘ v ∘ u ∘ t) selectedQ) hZ6 lift2 rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl er eq hShift2 hTables hReady hPre pLocal
+      table rfl rfl rfl hBaseShift
+      (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ final)
+        (of_eq (by simp only [final, SourceAlgebra.rename_comp]; rfl)
+          (last (finish1 (finish (advance (move hTailType)))))))
+      (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ final)
+        (of_eq (by simp only [final, SourceAlgebra.rename_comp]; rfl)
+          (last (finish1 (finish (advance (move hSkipped))))))))
 
 /-- Reuse the diagonal runtime of the actual opened universal counterexample
 before selecting any proof of its positive body. -/
@@ -19831,6 +19869,12 @@ private theorem with_forall_name_runtime {k m} {Γ : Context m} {Reln : Formula 
       Derives Δ (proofTreeRuntimeInput Reln p) →
       Derives Δ (substituted p.w p.R p.S p.z p.f p.z p.b (p.raw 0) (p.Pre 0)) →
       Derives Δ (implication test p.w p.z p.b (r (name 3)) (p.layout 3)) →
+      ∀ table : Fin 10 → Fin l,
+      table 2 = I → table 3 = J → table 9 = p.S →
+      Derives Δ (ForcingWeakenedImages.data p.w p.z p.f p.z (r q.Big) p.b
+        (r (q.images 8)) (r (q.images 9)) table) →
+      Derives Δ (SyntaxMixedImageCodeSyntax.termList p.w p.A p.z p.b tail) →
+      Derives Δ (SyntaxTermSyntax.term p.w p.z p.b skipped) →
       Derives Δ (out.rename r)) :
     Derives Γ out := by
   have hCondition := Derives.conjL (.conjL hWitness)
@@ -19851,7 +19895,7 @@ private theorem with_forall_name_runtime {k m} {Γ : Context m} {Reln : Formula 
   have hBodyT : Derives Γ (formulaCode q.w Body q.z (name 0)) :=
     SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ hNameQuery
   have pPre : Derives Γ (implication test q.w q.z q.Big (cond 1) (q.Pre 1)) :=
-    .conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hBody))))))
+    .conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hBody)))))))
   have pMember : Derives Γ (implication test q.w q.z q.Big (cond 1)
       (ForcingMemberRows.leafFields (fun i => q.rows (i.addNat 24)) 0)) :=
     .conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hWitness)))))))
@@ -19907,7 +19951,7 @@ theorem with_forall_inner_predecessor {k m} {Γ : Context m} {Reln : Formula (k+
   have hNameTail := Derives.conjR (.conjR (.conjR (.conjR (.conjL (.conjL hBody)))))
   have hJoined := Derives.conjL (.conjR (.conjR (.conjR (.conjR hBody))))
   refine with_forall_name_runtime h Local Pfx Tail ec es cond name hWitness out ?_
-  intro l Δ r p condition I J tail skipped selectedQ hZ lift ew ez ea eb eExtra eA eB eC ef ej er eq hs hTables hr hp pLocal
+  intro l Δ r p condition I J tail skipped selectedQ hZ lift ew ez ea eb eExtra eA eB eC ef ej er eq hs hTables hr hp pLocal _ _ _ _ _ _ _
   have hTerm := Derives.conjL (.conjR (.conjR hNameTail))
   have atTerm : Derives Δ (SyntaxTermSyntax.term p.w p.z p.b (r (name 1))) := by
     rw [ew, ez, eb]
@@ -28621,9 +28665,6 @@ theorem forcing_logical_disjunction_elimination_kernel_certificate {k m}
 
 
 
-/-- Use the actual source weakening record to compare the two compiled
-queries at a supplied legal name. The extended table and query are produced
-inside the object proof. -/
 -- For A → ∀ A the raw body is the same code as the antecedent.
 -- Opening the binder at a free name weakens that code, and the existing
 -- weak/abstract cancellation recovers the literal raw body.
@@ -28793,6 +28834,7 @@ private theorem vacuous_forall_from_runtime {k m} {Γ : Context m}
       (cond : Fin 26 → Fin l) (name : Fin 25 → Fin l),
       DensityInputs Δ Reln q → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
       q.w = r p.w → q.z = r p.z → q.a = r p.a → q.A = r p.A → q.f = r p.f → q.j = r p.j →
+      Derives Δ (StructuralListSyntax.consCode q.w (q.P 0 1) q.T Pfx) →
       Derives Δ (ForcingNegCode.compiled Reln q.w q.A q.B q.f q.j (r Pos) Neg) →
       Derives Δ (ForcingExistCode.data Reln Dom q.w q.a q.A q.B q.C q.f q.j Neg Ex ec) →
       Derives Δ (SyntaxAtomSyntax.zeroScalar q.w Bot) →
@@ -28846,17 +28888,491 @@ private theorem vacuous_forall_from_runtime {k m} {Γ : Context m}
     (of_eq (formulaCode_rename _ _ _ _ e) (final hBody)) (final hMember)
     (of_eq (q.compiled_rename Reln Dom _ _ a) (carry hCode)) atA
   have hW : Derives Δ2 (forallInnerWitnessData qa (a Local) (a Pfx) (a Tail) (a ∘ ec) (a ∘ es) (t ∘ cond) (t ∘ name)) :=
-    of_eq (by simp only [forallInnerWitnessData, Formula.rename, List.foldr, ForcingFreshParentOpening.quantifiedData_rename,
-    ForcingRawModalBody.nestedData_rename, ForcingReflexiveImages.replacement_rename, SyntaxWeakenFreeSyntax.weakened_rename,
-    FormulaCodeConstructSyntax.typedAt_rename, SyntaxAtomSyntax.two_map, implication_rename, ForcingFormulaDiagram.binaryData_rename,
-    binaryCode_rename, formulaCode_rename] <;> rfl) (finish hWitness)
+    of_eq (forallInnerWitnessData_rename (q.map s) (s Local) (s Pfx) (s Tail) (s ∘ ec) (s ∘ es) cond name t) (finish hWitness)
   exact of_eq (implication_rename test _ _ _ _ _ t).symm
     (refute e qa (a Local) (a Pfx) (a Tail) (a Neg) (a Ex) (a (ns 0)) Aq (a ∘ ec) (a ∘ es)
       (t ∘ cond) (t ∘ name) h3 final rfl rfl rfl rfl rfl rfl
+      (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ a) (carry hPfx))
       (of_eq (ForcingNegCode.compiled_rename Reln _ _ _ _ _ _ _ a) (carry hNeg))
       (of_eq (ForcingExistCode.data_rename Reln Dom _ _ _ _ _ _ _ _ _ ec a) (carry hEc))
       (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ a) (carry hBot)) atA pA hW)
 
+-- Rebase the bound-name images of the condition opening on the inherited
+-- source names. The selected free image table is the actual opening output.
+private theorem with_forall_weakened_antecedent {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {q : DensityFrame m} (h : DensityInputs Γ Reln q) (Dom : Formula (k+1))
+    (x X Aq Local Pfx Weak : Fin m) (rv : Fin 10 → Fin m)
+    (hImages : Derives Γ (ForcingWeakenedImages.data q.w q.A q.f q.z q.b q.Big Pfx q.SNew rv))
+    (hPfx : Derives Γ (StructuralListSyntax.consCode q.w (q.P 0 1) q.T Pfx))
+    (hWeak : Derives Γ (SyntaxWeakenFreeSyntax.weakened q.w q.z q.b q.Big Local Weak))
+    (hX : Derives Γ (q.compiled Reln Dom x X))
+    (atA : Derives Γ (substituted q.w q.T q.SNew q.a q.f q.z q.b X Aq))
+    (pA : Derives Γ (implication test q.w q.z q.b Local Aq))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (v : Fin 10 → Fin l) (Aq' skipped : Fin l),
+      let p := q.map r
+      ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (ForcingWeakenedImages.data p.w p.a p.f p.z p.b p.Big p.T p.SNew v) →
+      v 9 = r (rv 9) →
+      Derives Δ (StructuralListSyntax.consCode p.w skipped (v 8) (r (rv 8))) →
+      Derives Δ (SyntaxTermSyntax.term p.w p.z p.Big skipped) →
+      Derives Δ (substituted p.w (v 8) (r (rv 9)) p.a p.f p.z p.Big (r X) Aq') →
+      Derives Δ (implication test p.w p.z p.Big (r Weak) Aq') →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  have hT := Derives.conjL (.conjR h.runtime)
+  have rebase := ForcingWeakenedImages.rebase_bound h.zf q.w q.A q.a q.f q.z q.b q.Big
+    Pfx q.SNew q.T rv hImages hT
+  refine eliminate_objects h.zf 3 (fun r y => let p := q.map r
+    ForcingWeakenedImages.data p.w p.a p.f p.z p.b p.Big p.T p.SNew
+      (ForcingWeakenedImages.withBound (r ∘ rv) (y 0) (y 1) (y 2))) rebase out ?_
+  intro l Δ r y hZ lift hI
+  let p := q.map r
+  let v := ForcingWeakenedImages.withBound (r ∘ rv) (y 0) (y 1) (y 2)
+  have h1 := h.map r hZ lift
+  have hX1 := of_eq (q.compiled_rename Reln Dom _ _ r) (lift hX)
+  have hXt := ForcingCodeRecursion.target_type Reln Dom p.w p.z p.f p.j p.a (r x) (r X) hX1
+  have hLists := SyntaxMixedImageCodePairs.term_lists p.w (v 6) (v 7) p.a p.f p.z p.Big
+    (v 8) (v 9) (.conjR (.conjR (.conjR (.conjR hI))))
+  have hOut := SyntaxMixedFormulaOutputInduction.actual_exists hZ p.w (v 8) (v 9) p.a p.f p.z p.Big
+    (r X) h1.omega (.conjI hXt hLists)
+  refine eliminate_objects hZ 1 (fun s y => substituted (s p.w) (s (v 8)) (s (v 9)) (s p.a) (s p.f)
+    (s p.z) (s p.Big) (s (r X)) (y 0)) hOut (out.rename r) ?_
+  intro l1 Δ1 s y hZ1 move hNew
+  let e := s ∘ r
+  let pe := q.map e
+  have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift hF))
+  have h2 := h.map e hZ1 carry
+  have hI1 := of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ v s) (move hI)
+  have hWeakA := ForcingWeakenedImages.from_queries hZ1 pe.w pe.a pe.f pe.z pe.b pe.Big pe.T pe.SNew
+    (e X) (e Aq) (y 0) (s ∘ v) (.conjI hI1
+      (.conjI (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (carry atA)) hNew))
+  have hOps := Derives.conjL (.conjR hI1)
+  have pNew := ForcingOldParentInstance.raise_implication hZ1 test pe.w pe.z pe.b pe.Big
+    (e Local) (e Aq) (e Weak) (y 0) (s (v 0)) (s (v 1)) h2.omega h2.zero
+    (.conjL (.conjR (.conjL hI1))) (.conjL hOps) (.conjL (.conjR hOps))
+    (of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ e) (carry hWeak)) hWeakA
+    (of_eq (implication_rename _ _ _ _ _ _ e) (carry pA))
+  have hImages1 := of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ rv e) (carry hImages)
+  have hPrefix := Derives.conjL (SyntaxMixedImageCodePairs.term_lists pe.w (e (rv 6)) (e (rv 7)) pe.A pe.f
+    pe.z pe.Big (e (rv 8)) (e (rv 9)) (.conjR (.conjR (.conjR (.conjR hImages1)))))
+  have hFi := Derives.conjL (.conjL (.conjR (.conjL h.runtime)))
+  have hOldTerm : Derives Γ (SyntaxTermSyntax.term q.w q.z q.b (q.P 0 1)) :=
+    .conjL (.conjR (.conjR (.conjR (.conjR hFi))))
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  refine ForcingExistOrderOpening.with_successor_table hZ1 pe.w pe.a pe.A pe.z pe.Big (e (rv 8))
+    h2.omega h2.first hPrefix (out.rename e) ?_
+  intro l2 Δ2 t skipped tail hZ2 finish _ _ hCons hTerm hTail
+  let ρ := t ∘ e
+  let pρ := q.map ρ
+  have carry2 {F : Formula m} (hF : Derives Γ F) : Derives Δ2 (F.rename ρ) :=
+    of_eq (SourceAlgebra.rename_comp F e t) (finish (carry hF))
+  have h3 := h.map ρ hZ2 carry2
+  have images := of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ (s ∘ v) t) (finish hI1)
+  have hTailEq := ForcingWeakenedImages.bound_tail_agrees hZ2 pρ.w pρ.a pρ.A pρ.f pρ.z pρ.b pρ.Big
+    pρ.T pρ.SNew (ρ Pfx) pρ.SNew (pρ.P 0 1) skipped tail (t ∘ s ∘ v) (ρ ∘ rv) h3.first
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ ρ) (carry2 hOldTerm)) hTerm hTail
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ ρ) (carry2 hPfx)) hCons images
+    (of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ rv ρ) (carry2 hImages))
+  have hCons1 := StructuralListCodeFields.tail_subst pρ.w skipped tail (t (s (v 8)))
+    (ρ (rv 8)) (eq_symm hTailEq) hCons
+  exact of_eq (SourceAlgebra.rename_comp out e t).symm
+    (use ρ (t ∘ s ∘ v) (t (y 0)) skipped hZ2 carry2 images rfl hCons1 hTerm
+      (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ t) (finish hNew))
+      (of_eq (implication_rename _ _ _ _ _ _ t) (finish pNew)))
+
+-- Replay monotonicity between the two actual conditions of the inner
+-- existential opening, keeping its old update as the member guard table.
+private theorem with_forall_condition_antecedent {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {q : DensityFrame m} (h : DensityInputs Γ Reln q) (Dom : Formula (k+1))
+    (x X Neg Ex Local Pfx Tail Bound AtQ : Fin m) (ec : Fin 8 → Fin m) (es : Fin 7 → Fin m)
+    (cond : Fin 26 → Fin m) (name : Fin 25 → Fin m)
+    (hEc : Derives Γ (ForcingExistCode.data Reln Dom q.w q.a q.A q.B q.C q.f q.j Neg Ex ec))
+    (hWitness : Derives Γ (forallInnerWitnessData q Local Pfx Tail ec es cond name))
+    (hx : Derives Γ (formulaCode q.w x q.a q.z))
+    (hX : Derives Γ (q.compiled Reln Dom x X))
+    (hAtQ : Derives Γ (substituted q.w Bound (cond (Fin.natAdd 3 ((9 : Fin 10).castAdd 13)))
+      q.a q.f q.z q.Big X AtQ))
+    (pAtQ : Derives Γ (implication test q.w q.z q.Big (cond 0) AtQ))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (New AtR : Fin l),
+      let p := q.map r
+      ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (ForcingReflexiveImages.replacement p.w p.f p.z p.Big (p.images 9) p.j (p.P 1 0) New) →
+      Derives Δ (substituted p.w (r Bound) New p.a p.f p.z p.Big (r X) AtR) →
+      Derives Δ (implication test p.w p.z p.Big (r (cond 1)) AtR) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  let rv : Fin 10 → Fin m := fun i => cond (Fin.natAdd 3 (i.castAdd 13))
+  let ru : Fin 9 → Fin m := fun i => cond (Fin.natAdd 3 (Fin.natAdd 10 (i.castAdd 4)))
+  let rf : Fin 4 → Fin m := fun i => cond (Fin.natAdd 3 (Fin.natAdd 10 (Fin.natAdd 9 i)))
+  let row : Fin 24 → Fin m := fun i => q.rows (i.addNat 24)
+  let H := ForcingMemberRows.leafFields row
+  have hOpen := Derives.conjL hWitness
+  have hFields := Derives.conjL (.conjR hWitness)
+  have hOld := Derives.conjL (.conjR (.conjR hWitness))
+  have hLocalFacts := Derives.conjR (.conjR (.conjR hWitness))
+  have hWeak := Derives.conjL hLocalFacts
+  have hLocal := Derives.conjL (.conjR hLocalFacts)
+  have hAfterWide := Derives.conjR (.conjR (.conjR (.conjR hLocalFacts)))
+  have pMemR := Derives.conjL hAfterWide
+  have pOrder := Derives.conjL (.conjR hAfterWide)
+  have pPreAndOld := Derives.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hAfterWide))))))))
+  have hGlobal := Derives.conjL h.runtime
+  have hReln := Derives.conjL hGlobal
+  have hMembers := Derives.conjL hReln
+  have hNums := Derives.conjL hMembers
+  have hRow : Derives Γ (ForcingMemberRows.rowData test Reln q.w q.z q.A1 q.A2 q.A3 q.f q.Big
+      (q.Cr 1) (q.images 8) (q.images 9) (q.Refl 1) (q.Pre 1) (q.U0 1) q.raw (q.P 1) row) :=
+    .conjL (.conjR (.conjR hMembers))
+  have hFresh := Derives.conjL (.conjR hGlobal)
+  have hTarget := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR hFresh)))))
+  have hPre := Derives.conjL (.conjR hTarget)
+  have hTables := Derives.conjR (SyntaxMixedFormulaOutput.input_of_substituted h.zf q.w
+    (q.images 8) (q.images 9) q.z q.f q.z q.Big (q.raw 0) (q.Pre 1) h.omega hPre)
+  have hAtType := ForcingCodeRecursion.target_type Reln Dom q.w q.z q.f q.j q.a x X hX
+  have hBound := Derives.conjL (.conjR (SyntaxMixedFormulaOutput.input_of_substituted h.zf q.w Bound
+    (rv 9) q.a q.f q.z q.Big X AtQ h.omega hAtQ))
+  have hi := Derives.conjL hOpen
+  have hc := Derives.conjL (.conjR (.conjR (.conjR hi)))
+  have hs := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hi))))))
+  have hCons := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hOpen)))))))
+  have hLift := Derives.conjL (.conjR (.conjR (.conjR hOpen)))
+  have hNames := Derives.conjL (SyntaxCodedMixedBinderTyping.input_lists q.w (rv 8) (rv 9)
+    q.A q.f q.z q.Big q.B (q.Cr 1) (ru 2) (ru 3) hLift)
+  have hField := StructuralListFieldCons.zero_value h.zf q.w (q.P 1 0) (rv 8) (ru 7) q.z h.omega
+    (SyntaxTerms.range h.zf q.w q.z q.Big (q.P 1 0) h.omega hs)
+    (.conjL (.conjL (.conjR (.conjR hNames)))) hCons h.zero
+  have hHead := Derives.conjL hEc
+  have eZero := OmegaUniversal.empty_unique (ec 0) q.z (ZFContext.arithmetic h.zf).base.extensionality
+    (.conjL hHead) h.zero
+  have hVar := SyntaxVariableImagePoint.code_subst_index true q.w (ec 0) (ec 1) q.z eZero
+    (.conjL (.conjR hHead))
+  have hzB := SyntaxIndexLiftOrder.zero_member h.zf q.w q.A q.B q.z h.omega (.conjL hNames) h.second h.zero
+  have hHeadTerm := SyntaxMixedImageHead.term_at_zero h.zf q.w q.A q.B q.f q.z (ec 1)
+    h.omega (.conjL hNames) (.conjR (.conjR (FormulaCodeProperties.guards _ _ _ _ hAtType)))
+    h.second h.zero hVar
+  have hMember := ForcingGuardOpening.from_lifted_at h.zf false Reln q.w q.z q.B q.f q.z q.Big
+    (ru 7) (rv 9) (ec 1) (q.P 1 0) (ec 4) (rf 1) h.omega h.zero hVar hzB hField
+    (.conjL (.conjR (.conjR (.conjR hEc)))) (.conjL (.conjR (.conjL hFields)))
+  have eMember := ForcingDensityGuards.witness_member_from_updated_row h.zf Reln 0 q.w q.z q.A1 q.A2 q.A3
+    q.f q.Big (q.Cr 1) (q.images 8) (q.images 9) (rv 9) (q.Refl 1) (q.Pre 1) q.B (ec 1) (ec 4) (rf 1)
+    q.K q.j (q.P 1 1) q.raw (ForcingMemberRows.backgroundFields row) H
+    (ForcingMemberRows.nativeFields (q.U0 1) row) (ForcingMemberRows.proofFields row) (q.P 1)
+    (ForcingMemberRows.tailFields row) (ForcingMemberRows.prefixFields row) h.omega h.zero
+    (.conjL (.conjR hNums)) (.conjL (.conjR (.conjR hNums))) h.free
+    (.conjL (.conjR (.conjR (.conjR hNums)))) (.conjR hTables) hRow h.selected hOld hMember
+  have pMember := witness_proof_output q.w q.z q.Big (cond 1) (H 0) (rf 1) eMember pMemR
+  have hWeakT := SyntaxWeakenFreeOutput.target_type _ _ _ _ _ _ hWeak
+  have hQuery := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hOpen))))))))
+  have pWeak := ForcingRelationGuardProof.project h.zf test false q.w q.z q.Big (cond 0) (ru 8) (cond 1)
+    h.omega h.zero hWeakT (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ hQuery)
+    (.conjR hLocal) (.conjL hLocal)
+  have hReplace := ForcingReflexiveImages.exists_replacement h.zf q.w q.f q.z q.Big
+    (q.images 9) q.j (q.P 1 0) h.omega (.conjR hTables) hs
+  refine eliminate_objects h.zf 1 (fun r y => let p := q.map r
+    ForcingReflexiveImages.replacement p.w p.f p.z p.Big (p.images 9) p.j (p.P 1 0) (y 0)) hReplace out ?_
+  intro l Δ r y hZ lift hNew
+  let p := q.map r
+  have h1 := h.map r hZ lift
+  have hOutput := SyntaxMixedFormulaOutputInduction.actual_exists hZ p.w (r Bound) (y 0) p.a p.f p.z p.Big
+    (r X) h1.omega (.conjI (of_eq (formulaCode_rename _ _ _ _ r) (lift hAtType))
+      (.conjI (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (lift hBound))
+        (ForcingReflexiveImages.target_type _ _ _ _ _ _ _ _ hNew)))
+  refine eliminate_objects hZ 1 (fun s v => substituted (s p.w) (s (r Bound)) (s (y 0)) (s p.a) (s p.f)
+    (s p.z) (s p.Big) (s (r X)) (v 0)) hOutput (out.rename r) ?_
+  intro l1 Δ1 s v hZ1 move hAtR
+  let e := s ∘ r
+  let pe := q.map e
+  have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift hF))
+  have h2 := h.map e hZ1 carry
+  have root {G A : Fin m} (hF : Derives Γ (implication test q.w q.z q.Big G A)) :=
+    of_eq (implication_rename _ _ _ _ _ _ e) (carry hF)
+  have old := of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ e) (carry hOld)
+  have new := of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ s) (move hNew)
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  refine with_implication_witness_transition hZ1 Dom pe 1 pe.B (e (ec 1)) (e Bound) (e AtQ) (v 0)
+    (e x) (e X) (e (rv 9)) (s (y 0)) (e (rv 9)) (e (ec 4)) (e (rf 1)) (e (cond 0)) (e (cond 1))
+    (e ∘ row) h2.omega h2.zero
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (carry (.conjL (.conjR hNums))))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (carry (.conjL (.conjR (.conjR hNums)))))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (carry (.conjR hReln)))
+    h2.free (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (carry (.conjL (.conjR (.conjR (.conjR hNums))))))
+    h2.selected (of_eq (successor_rename _ _ e) (carry hc))
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ e) (carry hHeadTerm))
+    (of_eq (ForcingMemberRows.rowData_rename test Reln _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ e) (carry hRow))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (carry hPre)) old new old
+    (of_eq (ForcingGuardOpening.result_rename false Reln _ _ _ _ _ _ _ _ _ _ e) (carry hMember))
+    (of_eq (formulaCode_rename _ _ _ _ e) (carry hx))
+    (of_eq (q.compiled_rename Reln Dom _ _ e) (carry hX))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (carry hAtQ)) hAtR
+    (of_eq (formulaCode_rename _ _ _ _ e) (carry hWeakT))
+    (of_eq (formulaCode_rename _ _ _ _ e) (carry (.conjR hLocal))) (root pAtQ) (root pWeak)
+    (root (.conjL pPreAndOld)) (root (.conjR pPreAndOld)) (root pMember) (root pOrder) (out.rename e) ?_
+  intro l2 Δ2 t _ _ _ _ _ _ _ _ _ hZ2 finish _ _ pAtR
+  let ρ := t ∘ e
+  have lift2 {F : Formula m} (hF : Derives Γ F) : Derives Δ2 (F.rename ρ) :=
+    of_eq (SourceAlgebra.rename_comp F e t) (finish (carry hF))
+  exact of_eq (SourceAlgebra.rename_comp out e t).symm
+    (use ρ (t (s (y 0))) (t (v 0)) hZ2 lift2
+      (of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ t) (finish new))
+      (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ t) (finish hAtR)) pAtR)
+
+-- Compare the two actual prefix removals with the inherited name list,
+-- using the original bound-tail agreement at each successor scope.
+private theorem with_forall_name_bound_images {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z a A B f b d R S L Prefix Raw RawS before current condition skipped Tail Names : Fin m)
+    (base raw : Fin 10 → Fin m)
+    (hA : Derives Γ (successor A a)) (hB : Derives Γ (successor B A))
+    (hBase : Derives Γ (ForcingWeakenedImages.data w z f z b d R S base))
+    (hRaw : Derives Γ (ForcingWeakenedImages.data w B f z b d Raw RawS raw))
+    (hBound : Derives Γ (SyntaxMixedImageCodeSyntax.termList w a z b L))
+    (hPrefix : Derives Γ (SyntaxMixedImageCodeSyntax.termList w A z b Prefix))
+    (hTail : Derives Γ (SyntaxMixedImageCodeSyntax.termList w A z d Tail))
+    (hNames : Derives Γ (SyntaxMixedImageCodeSyntax.termList w a z d Names))
+    (hBefore : Derives Γ (SyntaxTermSyntax.term w z b before))
+    (hCurrent : Derives Γ (SyntaxTermSyntax.term w z b current))
+    (hCond : Derives Γ (SyntaxTermSyntax.term w z d condition))
+    (hSkipped : Derives Γ (SyntaxTermSyntax.term w z d skipped))
+    (hOldOuter : Derives Γ (StructuralListSyntax.consCode w current Prefix Raw))
+    (hOldInner : Derives Γ (StructuralListSyntax.consCode w before L Prefix))
+    (hNewOuter : Derives Γ (StructuralListSyntax.consCode w condition Tail (raw 8)))
+    (hNewInner : Derives Γ (StructuralListSyntax.consCode w skipped Names Tail))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (v : Fin 10 → Fin l),
+      ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      v 2 = r (base 2) → v 3 = r (base 3) → v 9 = r (base 9) →
+      Derives Δ (ForcingWeakenedImages.data (r w) (r a) (r f) (r z) (r b) (r d) (r L) (r S) v) →
+      Derives Δ (.equal (v 8) (r Names)) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  have hPrefixImage := ForcingWeakenedImages.rebase_bound hZ w z A f z b d R S Prefix base hBase hPrefix
+  refine eliminate_objects hZ 3 (fun r v => ForcingWeakenedImages.data (r w) (r A) (r f) (r z)
+    (r b) (r d) (r Prefix) (r S) (ForcingWeakenedImages.withBound (r ∘ base) (v 0) (v 1) (v 2)))
+    hPrefixImage out ?_
+  intro l Δ r v hZ1 lift hI
+  let vv := ForcingWeakenedImages.withBound (r ∘ base) (v 0) (v 1) (v 2)
+  have hTailEq := ForcingWeakenedImages.bound_tail_agrees hZ1 (r w) (r A) (r B) (r f) (r z) (r b) (r d)
+    (r Prefix) (r S) (r Raw) (r RawS) (r current) (r condition) (r Tail) vv (r ∘ raw)
+    (of_eq (successor_rename _ _ r) (lift hB))
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift hCurrent))
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift hCond))
+    (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (lift hTail))
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ r) (lift hOldOuter))
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ r) (lift hNewOuter)) hI
+    (of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ raw r) (lift hRaw))
+  let C := StructuralListSyntax.consCode (r w).castSucc (r skipped).castSucc (r Names).castSucc (Fin.last l)
+  have inst (x : Fin l) : C.instantiate x = StructuralListSyntax.consCode (r w) (r skipped) (r Names) x := by
+    simp only [C, Formula.instantiate, StructuralListSyntax.consCode_rename, Fin.lastCases_castSucc,
+      Fin.lastCases_last, id_eq]
+  have hExact := of_eq (inst (vv 8)) (.eqSubst C (eq_symm hTailEq)
+    (of_eq (inst (r Tail)).symm (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ r) (lift hNewInner))))
+  have hBoundImage := ForcingWeakenedImages.rebase_bound hZ1 (r w) (r A) (r a) (r f) (r z) (r b) (r d)
+    (r Prefix) (r S) (r L) vv hI (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (lift hBound))
+  refine eliminate_objects hZ1 3 (fun s x => ForcingWeakenedImages.data (s (r w)) (s (r a)) (s (r f))
+    (s (r z)) (s (r b)) (s (r d)) (s (r L)) (s (r S))
+    (ForcingWeakenedImages.withBound (s ∘ vv) (x 0) (x 1) (x 2))) hBoundImage (out.rename r) ?_
+  intro l1 Δ1 s x hZ2 move hL
+  let e := s ∘ r
+  let vx := ForcingWeakenedImages.withBound (s ∘ vv) (x 0) (x 1) (x 2)
+  have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift hF))
+  have hNamesEq := ForcingWeakenedImages.bound_tail_agrees hZ2 (e w) (e a) (e A) (e f) (e z) (e b) (e d)
+    (e L) (e S) (e Prefix) (e S) (e before) (e skipped) (e Names) vx (s ∘ vv)
+    (of_eq (successor_rename _ _ e) (carry hA))
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ e) (carry hBefore))
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ e) (carry hSkipped))
+    (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ e) (carry hNames))
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ e) (carry hOldInner))
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (move hExact)) hL
+    (of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ vv s) (move hI))
+  exact of_eq (SourceAlgebra.rename_comp out r s).symm
+    (use e vx hZ2 carry rfl rfl rfl hL hNamesEq)
+
+-- The old condition update and its renamed instance give exactly the query
+-- at the actual diagonal name runtime. Raise the Root by the same maps.
+private theorem raise_forall_antecedent_root {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
+    (oldB Bound Base OldCondition Condition Old X OldQuery Query Local Weak Body Joined : Fin m)
+    (v : Fin 10 → Fin m) (free : v 9 = p.S)
+    (hBase : Derives Γ (ForcingWeakenedImages.data p.w p.a p.f p.z oldB p.b Bound Base v))
+    (hNames : Derives Γ (.equal (v 8) p.T))
+    (hOld : Derives Γ (ForcingReflexiveImages.replacement p.w p.f p.z oldB Base p.j OldCondition Old))
+    (hUpdate : Derives Γ (ForcingReflexiveImages.replacement p.w p.f p.z p.b p.S p.j Condition p.SOld))
+    (hShift : Derives Γ (SyntaxRenameTermSyntax.renamed p.w (v 2) (v 3) p.z oldB p.z p.b OldCondition Condition))
+    (hOldQ : Derives Γ (substituted p.w Bound Old p.a p.f p.z oldB X OldQuery))
+    (hQuery : Derives Γ (substituted p.w p.T p.SOld p.a p.f p.z p.b X Query))
+    (pOld : Derives Γ (implication test p.w p.z oldB Local OldQuery))
+    (hWeak : Derives Γ (SyntaxWeakenFreeSyntax.weakened p.w p.z oldB p.b Local Weak))
+    (hJoin : Derives Γ (binaryCode 0 p.w Weak Body Joined))
+    (hBody : Derives Γ (formulaCode p.w Body p.z p.b))
+    (hJoined : Derives Γ (formulaCode p.w Joined p.z p.b)) :
+    Derives Γ (implication test p.w p.z p.b Joined Query) := by
+  have hAt := SyntaxMixedFormulaJudgmentSubst.subst_r p.w p.T p.SOld p.a p.f p.z p.b X Query (v 8)
+    (eq_symm hNames) hQuery
+  have weakQuery := ForcingWeakenedOverwrite.from_queries h.zf p.w p.a p.f p.z oldB p.b Bound Base p.j
+    OldCondition Condition Old p.SOld X OldQuery Query v
+    (.conjI hBase (.conjI hOld (.conjI (free.symm ▸ hUpdate) hShift))) hOldQ hAt
+  have hOps := Derives.conjL (.conjR hBase)
+  have raised := ForcingOldParentInstance.raise_implication h.zf test p.w p.z oldB p.b Local OldQuery Weak Query
+    (v 0) (v 1) h.omega h.zero (.conjL (.conjR (.conjL hBase)))
+    (.conjL hOps) (.conjL (.conjR hOps)) hWeak weakQuery pOld
+  have hWeakT := SyntaxWeakenFreeOutput.target_type _ _ _ _ _ _ hWeak
+  have project := ForcingRelationGuardProof.project h.zf test false p.w p.z p.b Weak Body Joined
+    h.omega h.zero hWeakT hBody hJoined hJoin
+  exact ForcingRelationGuardProof.chain h.zf test p.w p.z p.b Joined Weak Query
+    h.omega h.zero hJoined hWeakT (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ hQuery) project raised
+
+private theorem with_forall_named_antecedent {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {q : DensityFrame m} (h : DensityInputs Γ Reln q) (Dom : Formula (k+1))
+    (x X Local Pfx Tail Bound Before New AtR : Fin m) (ec : Fin 8 → Fin m) (es : Fin 7 → Fin m)
+    (cond : Fin 26 → Fin m) (name : Fin 25 → Fin m)
+    (hW : Derives Γ (forallInnerWitnessData q Local Pfx Tail ec es cond name))
+    (hCode : Derives Γ (q.compiled Reln Dom x X))
+    (hBefore : Derives Γ (SyntaxTermSyntax.term q.w q.z q.Big Before))
+    (hBeforeCons : Derives Γ (StructuralListSyntax.consCode q.w Before Bound (cond (Fin.natAdd 3 ((8 : Fin 10).castAdd 13)))))
+    (hNew : Derives Γ (ForcingReflexiveImages.replacement q.w q.f q.z q.Big (q.images 9) q.j (q.P 1 0) New))
+    (hAtR : Derives Γ (substituted q.w Bound New q.a q.f q.z q.Big X AtR))
+    (pAtR : Derives Γ (implication test q.w q.z q.Big (cond 1) AtR))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (p : DensityFrame l)
+      (condition tail skipped selected Aq : Fin l),
+      ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      p.w = r q.w → p.z = r q.z → p.a = r q.a → p.b = r (name 0) →
+      p.A = r q.A → p.B = r q.B → p.C = r q.C → p.f = r q.f → p.j = r q.j →
+      p.P 0 1 = condition → p.P 0 2 = condition →
+      Derives Δ (SyntaxTermSyntax.term p.w p.z p.b condition) →
+      Derives Δ (forallNameTables p (r (name (Fin.natAdd 6 (8 : Fin 19))))
+        (r (name (Fin.natAdd 6 (9 : Fin 19)))) condition tail skipped selected) →
+      Derives Δ (proofTreeRuntimeInput Reln p) →
+      Derives Δ (substituted p.w p.R p.S p.z p.f p.z p.b (p.raw 0) (p.Pre 0)) →
+      Derives Δ (implication test p.w p.z p.b (r (name 3)) (p.layout 3)) →
+      Derives Δ (substituted p.w p.T p.SOld p.a p.f p.z p.b (r X) Aq) →
+      Derives Δ (implication test p.w p.z p.b (r (name 3)) Aq) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  let rv : Fin 10 → Fin m := fun i => cond (Fin.natAdd 3 (i.castAdd 13))
+  let ru : Fin 9 → Fin m := fun i => cond (Fin.natAdd 3 (Fin.natAdd 10 (i.castAdd 4)))
+  let nv : Fin 10 → Fin m := fun i => name (Fin.natAdd 6 (i.castAdd 9))
+  let Body := name (Fin.natAdd 6 (Fin.natAdd 10 (8 : Fin 9)))
+  have hOpen := Derives.conjL hW
+  have hInput := Derives.conjL hOpen
+  have hCurrent := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hInput))))))
+  have hOldCons := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hOpen)))))))
+  have hImages := Derives.conjL (.conjR hOpen)
+  have hPrefix := Derives.conjL (SyntaxMixedImageCodePairs.term_lists q.w (rv 6) (rv 7)
+    q.A q.f q.z q.Big (rv 8) (rv 9) (.conjR (.conjR (.conjR (.conjR hImages)))))
+  have hBound := Derives.conjL (.conjR (SyntaxMixedFormulaOutput.input_of_substituted h.zf
+    q.w Bound New q.a q.f q.z q.Big X AtR h.omega hAtR))
+  have hName := Derives.conjR (.conjR (.conjR (.conjR (.conjR (.conjR
+    (.conjR (.conjR (.conjR hW))))))))
+  have hNameOpen := Derives.conjL hName
+  have hRawImages := Derives.conjL (.conjR hNameOpen)
+  have hBodyQ := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hNameOpen))))))))
+  have hBody := SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ hBodyQ
+  have hWeak := Derives.conjL (.conjR (.conjR hName))
+  have hJoin := Derives.conjL (.conjR (.conjR (.conjR hName)))
+  have hJoined := Derives.conjL (.conjR (.conjR (.conjR (.conjR hName))))
+  refine with_forall_name_runtime h Local Pfx Tail ec es cond name hW out ?_
+  intro l Δ r p condition I J tail skipped selected hZ lift ew ez ea eb _ eA eB eC ef ej er1 er2
+    hShift hTables hRun hPre pLocal table eqI eqJ eqS hBase hTail hSkip
+  have hAux := Derives.conjR hRun
+  have h1 := DensityInputs.of_runtime (p := p) hZ (.conjL hRun)
+    (.conjL hAux) (.conjL (.conjR hAux)) (.conjL (.conjR (.conjR hAux)))
+  have hCond := SyntaxRenameTermTyping.target_term _ _ _ _ _ _ _ _ _ hShift
+  have hRawImages1 : Derives Δ (ForcingWeakenedImages.data p.w p.B p.f p.z (r q.Big) p.b
+      (r (ru 7)) (r (rv 9)) (r ∘ nv)) := by
+    rw [ew, eB, ef, ez, eb]
+    exact of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ nv r) (lift hRawImages)
+  have term {b x : Fin m} (ht : Derives Γ (SyntaxTermSyntax.term q.w q.z b x)) :
+      Derives Δ (SyntaxTermSyntax.term p.w p.z (r b) (r x)) := by
+    rw [ew, ez]
+    exact of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift ht)
+  have con {x y z : Fin m} (hc : Derives Γ (StructuralListSyntax.consCode q.w x y z)) :
+      Derives Δ (StructuralListSyntax.consCode p.w (r x) (r y) (r z)) := by
+    rw [ew]
+    exact of_eq (StructuralListSyntax.consCode_rename _ _ _ _ r) (lift hc)
+  have hPrefix1 : Derives Δ (SyntaxMixedImageCodeSyntax.termList p.w p.A p.z (r q.Big) (r (rv 8))) := by
+    rw [ew, eA, ez]
+    exact of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (lift hPrefix)
+  have hBound1 : Derives Δ (SyntaxMixedImageCodeSyntax.termList p.w p.a p.z (r q.Big) (r Bound)) := by
+    rw [ew, ea, ez]
+    exact of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (lift hBound)
+  refine with_forall_name_bound_images hZ p.w p.z p.a p.A p.B p.f (r q.Big) p.b
+    (r (q.images 8)) (r (q.images 9)) (r Bound) (r (rv 8)) (r (ru 7)) (r (rv 9))
+    (r Before) (r (q.P 1 0)) condition skipped tail p.T table (r ∘ nv)
+    h1.first h1.second hBase hRawImages1 hBound1 hPrefix1 hTail (.conjL (.conjR h1.runtime))
+    (term hBefore) (term hCurrent) hCond hSkip (con hOldCons) (con hBeforeCons) (.conjL hTables)
+    (.conjL (.conjR (.conjR hTables))) (out.rename r) ?_
+  intro l1 Δ1 s images hZ1 move eI eJ eS hRaised hNames
+  let p1 := p.map s
+  let e := s ∘ r
+  have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift hF))
+  have h2 := h1.map s hZ1 move
+  have hX : Derives Δ1 (p1.compiled Reln Dom (e x) (e X)) := by
+    change Derives Δ1 (ForcingCodeRecursion.compiled Reln Dom (s p.w) (s p.z) (s p.f) (s p.j) (s p.a) (e x) (e X))
+    rw [ew, ez, ef, ej, ea]
+    exact of_eq (q.compiled_rename Reln Dom _ _ e) (carry hCode)
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  refine with_old_compiled_query h2 (e x) (e X) hX (out.rename e) ?_
+  intro l2 Δ2 t Aq hZ2 finish hAq
+  let ρ := t ∘ e
+  let a := t ∘ s
+  let p2 := p.map a
+  have lift2 {F : Formula m} (hF : Derives Γ F) : Derives Δ2 (F.rename ρ) :=
+    of_eq (SourceAlgebra.rename_comp F e t) (finish (carry hF))
+  have fromName {F : Formula l} (hF : Derives Δ F) : Derives Δ2 (F.rename a) :=
+    of_eq (SourceAlgebra.rename_comp F s t) (finish (move hF))
+  have h3 := h1.map a hZ2 fromName
+  have hOld : Derives Δ2 (ForcingReflexiveImages.replacement p2.w p2.f p2.z (ρ q.Big)
+      (ρ (q.images 9)) p2.j (ρ (q.P 1 0)) (ρ New)) := by
+    change Derives Δ2 (ForcingReflexiveImages.replacement (a p.w) (a p.f) (a p.z) (ρ q.Big)
+      (ρ (q.images 9)) (a p.j) (ρ (q.P 1 0)) (ρ New))
+    rw [ew, ef, ez, ej]
+    exact of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ ρ) (lift2 hNew)
+  have hShift2 := of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ a) (fromName hShift)
+  have hShift3 : Derives Δ2 (SyntaxRenameTermSyntax.renamed p2.w (t (images 2)) (t (images 3))
+      p2.z (ρ q.Big) p2.z p2.b (ρ (q.P 1 0)) (a condition)) := by
+    rw [eI, eJ, eqI, eqJ]
+    exact hShift2
+  have atOld : Derives Δ2 (substituted p2.w (ρ Bound) (ρ New) p2.a p2.f p2.z (ρ q.Big) (ρ X) (ρ AtR)) := by
+    change Derives Δ2 (substituted (a p.w) (ρ Bound) (ρ New) (a p.a) (a p.f) (a p.z) (ρ q.Big) (ρ X) (ρ AtR))
+    rw [ew, ea, ef, ez]
+    exact of_eq (substituted_rename _ _ _ _ _ _ _ _ _ ρ) (lift2 hAtR)
+  have oldRoot : Derives Δ2 (implication test p2.w p2.z (ρ q.Big) (ρ (cond 1)) (ρ AtR)) := by
+    change Derives Δ2 (implication test (a p.w) (a p.z) (ρ q.Big) (ρ (cond 1)) (ρ AtR))
+    rw [ew, ez]
+    exact of_eq (implication_rename _ _ _ _ _ _ ρ) (lift2 pAtR)
+  have weakLocal : Derives Δ2 (SyntaxWeakenFreeSyntax.weakened p2.w p2.z (ρ q.Big) p2.b (ρ (cond 1)) (ρ (name 2))) := by
+    change Derives Δ2 (SyntaxWeakenFreeSyntax.weakened (a p.w) (a p.z) (ρ q.Big) (a p.b) (ρ (cond 1)) (ρ (name 2)))
+    rw [ew, ez, eb]
+    exact of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ ρ) (lift2 hWeak)
+  have localJoin : Derives Δ2 (binaryCode 0 p2.w (ρ (name 2)) (ρ Body) (ρ (name 3))) := by
+    change Derives Δ2 (binaryCode 0 (a p.w) (ρ (name 2)) (ρ Body) (ρ (name 3)))
+    rw [ew]
+    exact of_eq (binaryCode_rename _ _ _ _ _ ρ) (lift2 hJoin)
+  have typed {F : Fin m} (ht : Derives Γ (formulaCode q.w F q.z (name 0))) :
+      Derives Δ2 (formulaCode p2.w (ρ F) p2.z p2.b) := by
+    change Derives Δ2 (formulaCode (a p.w) (ρ F) (a p.z) (a p.b))
+    rw [ew, ez, eb]
+    exact of_eq (formulaCode_rename _ _ _ _ ρ) (lift2 ht)
+  have hUpdate := Derives.conjL (.conjR (.conjR (.conjR h3.runtime)))
+  have root := raise_forall_antecedent_root h3 (ρ q.Big) (ρ Bound) (ρ (q.images 9)) (ρ (q.P 1 0))
+    (a condition) (ρ New) (ρ X) (ρ AtR) Aq (ρ (cond 1)) (ρ (name 2)) (ρ Body) (ρ (name 3))
+    (t ∘ images) (congrArg t (eS.trans (congrArg s eqS)))
+    (of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ images t) (finish hRaised))
+    (finish hNames) hOld ((congrArg a er2) ▸ hUpdate) hShift3 atOld hAq oldRoot weakLocal localJoin (typed hBody) (typed hJoined)
+  exact of_eq (SourceAlgebra.rename_comp out e t).symm
+    (use ρ p2 (a condition) (a tail) (a skipped) (a selected) Aq hZ2 lift2
+      (congrArg a ew) (congrArg a ez) (congrArg a ea) (congrArg a eb)
+      (congrArg a eA) (congrArg a eB) (congrArg a eC) (congrArg a ef) (congrArg a ej)
+      (congrArg a er1) (congrArg a er2)
+      (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ a) (fromName hCond))
+      (of_eq (forallNameTables_rename _ _ _ _ _ _ _ a) (fromName hTables))
+      (of_eq (proofTreeRuntimeInput_rename Reln p a) (fromName hRun))
+      (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ a) (fromName hPre))
+      (of_eq (implication_rename _ _ _ _ _ _ a) (fromName pLocal)) hAq root)
+
+/-- Compare actual compiled queries after extending the name table at a legal name. -/
 private theorem with_weakened_query_at_name {k m} {Γ : Context m} {Reln : Formula (k+2)}
     {p : DensityFrame m} (h : DensityInputs Γ Reln p) (Dom : Formula (k+1))
     (head n child P N C Child Q : Fin m)
@@ -28990,8 +29506,415 @@ theorem forcing_weakened_query_at_name_kernel_certificate {k m}
       .conjI hCons (.conjI atChild (.conjI eq pChild)))
 
 
+-- Compare the actual positive and negative body queries at one name and
+-- one condition, then use the original reflexive refutation.
+private theorem refute_vacuous_forall_at_name {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p) (Dom : Formula (k+1))
+    (head n child P N C Pos Aq condition tail skipped selected rawBound rawTail rawFree Neg rawNeg Nq Joined Bot : Fin m)
+    (er1 : p.P 0 1 = condition) (er2 : p.P 0 2 = condition)
+    (hTerm : Derives Γ (SyntaxTermSyntax.term p.w p.z p.b head))
+    (hCond : Derives Γ (SyntaxTermSyntax.term p.w p.z p.b condition))
+    (hTables : Derives Γ (forallNameTables p rawTail rawFree condition tail skipped selected))
+    (hRun : Derives Γ (proofTreeRuntimeInput Reln p))
+    (hPre : Derives Γ (substituted p.w p.R p.S p.z p.f p.z p.b (p.raw 0) (p.Pre 0)))
+    (hWeak : Derives Γ (WeakenFreeProgramSyntax.executed p.w p.z p.a p.A n child))
+    (hP : Derives Γ (ForcingOpenCode.reified p.w p.z p.a n P))
+    (hN : Derives Γ (ForcingOpenCode.reified p.w p.z p.A child N))
+    (hC : Derives Γ (p.compiled Reln Dom P C))
+    (hPos : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.A N Pos))
+    (hAq : Derives Γ (substituted p.w p.T p.SOld p.a p.f p.z p.b C Aq))
+    (hNeg : Derives Γ (ForcingNegCode.compiled Reln p.w p.A p.B p.f p.j Pos Neg))
+    (hChild : Derives Γ (ForcingExistChildCode.compiled p.w p.a p.A p.B p.C p.f p.j Neg rawNeg))
+    (hRawCons : Derives Γ (StructuralListSyntax.consCode p.w head rawTail rawBound))
+    (hRawQ : Derives Γ (substituted p.w rawBound rawFree p.C p.f p.z p.b rawNeg Nq))
+    (hJoined : Derives Γ (formulaCode p.w Joined p.z p.b))
+    (hBot : Derives Γ (SyntaxAtomSyntax.zeroScalar p.w Bot))
+    (pGlobal : Derives Γ (implication test p.w p.z p.b Joined (p.layout 3)))
+    (pPositive : Derives Γ (implication test p.w p.z p.b Joined Aq))
+    (pNegative : Derives Γ (implication test p.w p.z p.b Joined Nq)) :
+    Derives Γ (implication test p.w p.z p.b Joined Bot) := by
+  let out := implication test p.w p.z p.b Joined Bot
+  have same := Derives.conjR (.conjR (.conjR (.conjR hRun)))
+  refine with_weakened_query_at_name h Dom head n child P N C Pos Aq hTerm same hWeak hP hN hC hPos hAq out ?_
+  intro l Δ r names _ PosQ hZ lift hCons hChildRun hPosQ ePos
+  let pr := p.map r
+  have h1 := h.map r hZ lift
+  have hAux := Derives.conjR (.conjL hChildRun)
+  have hNames : Derives Δ (SyntaxMixedImageCodeSyntax.termList pr.w pr.A pr.z pr.b names) := .conjL hAux
+  have hCnd := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift hCond)
+  have hFresh := Derives.conjL (.conjR (.conjL h1.runtime))
+  have hOne := Derives.conjL (.conjR (.conjL hFresh))
+  have hNegQ := forall_opened_negative_query hZ pr (r condition) (r tail) (r skipped) (r selected) (r head) (pr.Cr 1)
+    names (r rawBound) (r rawTail) (r rawFree) (r Neg) (r rawNeg) (r Nq)
+    (of_eq (proofTreeRuntimeInput_rename Reln p r) (lift hRun)) (congrArg r er2) hCnd
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift hTerm)) hOne
+    (of_eq (forallNameTables_rename _ _ _ _ _ _ _ r) (lift hTables))
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ r) (lift hRawCons)) hCons
+    (of_eq (ForcingExistChildCode.compiled_rename _ _ _ _ _ _ _ _ _ r) (lift hChild))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hRawQ)) hNames
+  have atRoot {A B : Fin m} (hr : Derives Γ (implication test p.w p.z p.b A B)) :=
+    of_eq (implication_rename _ _ _ _ _ _ r) (lift hr)
+  have pPos := witness_proof_output pr.w pr.z pr.b (r Joined) (r Aq) PosQ ePos (atRoot pPositive)
+  have hUpd := Derives.conjL (.conjR (.conjR (.conjR h1.runtime)))
+  have pFalse := refutation_at_runtime h1 pr.A pr.B names pr.SOld (r Pos) (r Neg) PosQ (r Nq) (r Joined) (r Bot)
+    h1.second (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hPre))
+    (show Derives Δ (SyntaxTermSyntax.term pr.w pr.z pr.b (r (p.P 0 1))) from (congrArg r er1).symm ▸ hCnd)
+    (show Derives Δ (ForcingReflexiveImages.replacement pr.w pr.f pr.z pr.b pr.S pr.j (r (p.P 0 1)) pr.SOld) from
+      (congrArg r (er2.trans er1.symm)) ▸ hUpd)
+    (of_eq (ForcingNegCode.compiled_rename Reln _ _ _ _ _ _ _ r) (lift hNeg)) hPosQ hNegQ
+    (of_eq (formulaCode_rename _ _ _ _ r) (lift hJoined))
+    (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ r) (lift hBot)) (atRoot pGlobal) pPos (atRoot pNegative)
+  exact of_eq (implication_rename test _ _ _ _ _ r).symm pFalse
+
+private theorem refute_vacuous_forall_inner {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {q : DensityFrame m} (h : DensityInputs Γ Reln q) (Dom : Formula (k+1))
+    (n child P N X Pos Neg Ex Bot Aq Local Pfx Tail : Fin m) (ec : Fin 8 → Fin m) (es : Fin 7 → Fin m)
+    (cond : Fin 26 → Fin m) (name : Fin 25 → Fin m)
+    (hWeak : Derives Γ (WeakenFreeProgramSyntax.executed q.w q.z q.a q.A n child))
+    (hP : Derives Γ (ForcingOpenCode.reified q.w q.z q.a n P))
+    (hN : Derives Γ (ForcingOpenCode.reified q.w q.z q.A child N))
+    (hX : Derives Γ (q.compiled Reln Dom P X))
+    (hPos : Derives Γ (ForcingCodeRecursion.compiled Reln Dom q.w q.z q.f q.j q.A N Pos))
+    (hNeg : Derives Γ (ForcingNegCode.compiled Reln q.w q.A q.B q.f q.j Pos Neg))
+    (hEc : Derives Γ (ForcingExistCode.data Reln Dom q.w q.a q.A q.B q.C q.f q.j Neg Ex ec))
+    (hPfx : Derives Γ (StructuralListSyntax.consCode q.w (q.P 0 1) q.T Pfx))
+    (hBot : Derives Γ (SyntaxAtomSyntax.zeroScalar q.w Bot))
+    (atA : Derives Γ (substituted q.w q.T q.SNew q.a q.f q.z q.b X Aq))
+    (pA : Derives Γ (implication test q.w q.z q.b Local Aq))
+    (hW : Derives Γ (forallInnerWitnessData q Local Pfx Tail ec es cond name)) :
+    Derives Γ (implication test q.w q.z (name 0) (name 3) Bot) := by
+  let rv : Fin 10 → Fin m := fun i => cond (Fin.natAdd 3 (i.castAdd 13))
+  let nv : Fin 10 → Fin m := fun i => name (Fin.natAdd 6 (i.castAdd 9))
+  let nu : Fin 9 → Fin m := fun i => name (Fin.natAdd 6 (Fin.natAdd 10 i))
+  let out := implication test q.w q.z (name 0) (name 3) Bot
+  have hBody := Derives.conjR (.conjR (.conjR (.conjR (.conjR (.conjR
+    (.conjR (.conjR (.conjR hW))))))))
+  have hOpening := Derives.conjL hBody
+  have hHead := Derives.conjR (.conjR (.conjR (.conjR (.conjL hOpening))))
+  have hTerm := Derives.conjL (.conjR (.conjR hHead))
+  have hRawCons := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hOpening)))))))
+  have hRawQ := Derives.conjR (.conjR (.conjL (.conjR hBody)))
+  have hJoined := Derives.conjL (.conjR (.conjR (.conjR (.conjR hBody))))
+  have pNegative := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hBody))))))
+  have hCompiler := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hEc))))))
+  have hTyped := ForcingOpenCode.reified_type _ _ _ _ _ hP
+  refine with_forall_weakened_antecedent h Dom P X Aq Local Pfx (cond 0) rv (.conjL (.conjR (.conjL hW)))
+    hPfx (.conjL (.conjR (.conjR (.conjR hW)))) hX atA pA out ?_
+  intro l Δ r v atQ before _ hZ lift _ _ hBeforeCons hBefore hAtQ pAtQ
+  let h1 := h.map r hZ lift
+  refine with_forall_condition_antecedent h1 Dom (r P) (r X) (r Neg) (r Ex) (r Local) (r Pfx) (r Tail)
+    (v 8) atQ (r ∘ ec) (r ∘ es) (r ∘ cond) (r ∘ name)
+    (of_eq (ForcingExistCode.data_rename Reln Dom _ _ _ _ _ _ _ _ _ ec r) (lift hEc))
+    (of_eq (forallInnerWitnessData_rename q Local Pfx Tail ec es cond name r) (lift hW))
+    (of_eq (formulaCode_rename _ _ _ _ r) (lift hTyped))
+    (of_eq (q.compiled_rename Reln Dom _ _ r) (lift hX)) hAtQ pAtQ (out.rename r) ?_
+  intro l1 Δ1 s New AtR _ hZ1 move hNew hAtR pAtR
+  let e := s ∘ r
+  have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift hF))
+  have h2 := h.map e hZ1 carry
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  refine with_forall_named_antecedent h2 Dom (e P) (e X) (e Local) (e Pfx) (e Tail) (s (v 8)) (s before)
+    New AtR (e ∘ ec) (e ∘ es) (e ∘ cond) (e ∘ name)
+    (of_eq (forallInnerWitnessData_rename q Local Pfx Tail ec es cond name e) (carry hW))
+    (of_eq (q.compiled_rename Reln Dom _ _ e) (carry hX))
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ s) (move hBefore))
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (move hBeforeCons))
+    hNew hAtR pAtR (out.rename e) ?_
+  intro l2 Δ2 t p condition tail skipped selected Aqp hZ2 finish ew ez ea eb eA eB eC ef ej er1 er2
+    hCond hTables hRun hPre pLocal hAqp pAqp
+  let ρ := t ∘ e
+  have up {F : Formula m} (hF : Derives Γ F) : Derives Δ2 (F.rename ρ) :=
+    of_eq (SourceAlgebra.rename_comp F e t) (finish (carry hF))
+  have hAux := Derives.conjR hRun
+  have h3 := DensityInputs.of_runtime (p := p) hZ2 (.conjL hRun)
+    (.conjL hAux) (.conjL (.conjR hAux)) (.conjL (.conjR (.conjR hAux)))
+  refine of_eq (SourceAlgebra.rename_comp out e t).symm ?_
+  refine of_eq (implication_rename test _ _ _ _ _ ρ).symm ?_
+  have ew' : p.w = ρ q.w := ew
+  have ez' : p.z = ρ q.z := ez
+  have eb' : p.b = ρ (name 0) := eb
+  rw [← ew', ← ez', ← eb']
+  refine refute_vacuous_forall_at_name h3 Dom (ρ (name 1)) (ρ n) (ρ child) (ρ P) (ρ N) (ρ X) (ρ Pos)
+    Aqp condition tail skipped selected (ρ (nu 7)) (ρ (nv 8)) (ρ (nv 9)) (ρ Neg) (ρ (ec 7))
+    (ρ (name 5)) (ρ (name 3)) (ρ Bot) er1 er2 ?_ hCond hTables hRun hPre ?_ ?_ ?_ ?_ ?_ hAqp
+    ?_ ?_ ?_ ?_ ?_ ?_ pLocal pAqp ?_
+  · rw [ew, ez, eb]
+    exact of_eq (SyntaxTermSyntax.term_rename _ _ _ _ ρ) (up hTerm)
+  · rw [ew, ez, ea, eA]
+    exact of_eq (WeakenFreeProgramSyntax.executed_rename _ _ _ _ _ _ ρ) (up hWeak)
+  · rw [ew, ez, ea]
+    exact of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ ρ) (up hP)
+  · rw [ew, ez, eA]
+    exact of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ ρ) (up hN)
+  · change Derives Δ2 (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.a (ρ P) (ρ X))
+    rw [ew, ez, ef, ej, ea]
+    exact of_eq (q.compiled_rename Reln Dom _ _ ρ) (up hX)
+  · rw [ew, ez, ef, ej, eA]
+    exact of_eq (ForcingCodeRecursion.compiled_rename Reln Dom _ _ _ _ _ _ _ ρ) (up hPos)
+  · rw [ew, eA, eB, ef, ej]
+    exact of_eq (ForcingNegCode.compiled_rename Reln _ _ _ _ _ _ _ ρ) (up hNeg)
+  · rw [ew, ea, eA, eB, eC, ef, ej]
+    exact of_eq (ForcingExistChildCode.compiled_rename _ _ _ _ _ _ _ _ _ ρ) (up hCompiler)
+  · rw [ew]
+    exact of_eq (StructuralListSyntax.consCode_rename _ _ _ _ ρ) (up hRawCons)
+  · rw [ew, eC, ef, ez, eb]
+    exact of_eq (substituted_rename _ _ _ _ _ _ _ _ _ ρ) (up hRawQ)
+  · rw [ew, ez, eb]
+    exact of_eq (formulaCode_rename _ _ _ _ ρ) (up hJoined)
+  · rw [ew]
+    exact of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ ρ) (up hBot)
+  · rw [ew, ez, eb]
+    exact of_eq (implication_rename _ _ _ _ _ _ ρ) (up pNegative)
+
+private theorem vacuous_forall_at_diagonal {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p) (Dom : Formula (k+1))
+    (n child P N X Pos U Q : Fin m)
+    (hWeak : Derives Γ (WeakenFreeProgramSyntax.executed p.w p.z p.a p.A n child))
+    (hP : Derives Γ (ForcingOpenCode.reified p.w p.z p.a n P))
+    (hN : Derives Γ (ForcingOpenCode.reified p.w p.z p.A child N))
+    (hX : Derives Γ (p.compiled Reln Dom P X))
+    (hPos : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.A N Pos))
+    (hAll : Derives Γ (ForcingLogicalCode.universal Reln Dom p.w p.a p.A p.B p.C p.f p.j Pos U))
+    (atA : Derives Γ (substituted p.w p.T p.SOld p.a p.f p.z p.b X p.Extra))
+    (atQ : Derives Γ (substituted p.w p.T p.SOld p.a p.f p.z p.b U Q)) :
+    Derives Γ (implication test p.w p.z p.b (p.layout 3) Q) := by
+  let out := implication test p.w p.z p.b (p.layout 3) Q
+  refine eliminate_objects h.zf 1 (fun r v => PairSyntax.pair (v 0) (r P) (r P))
+    (PairSyntax.pairing_instance P P (ZFContext.arithmetic h.zf).base.pairing) out ?_
+  intro l Δ r v hZ lift hSet
+  let q := p.map r
+  have h1 := h.map r hZ lift
+  have cX := of_eq (p.compiled_rename Reln Dom _ _ r) (lift hX)
+  have hOld := singleton_forced_premises h1 (v 0) (r P) (r P) (r X) q.Extra hSet cX
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift atA)) (layout_extra_root h1)
+  have hTyped := ForcingOpenCode.reified_type _ _ _ _ _ hP
+  refine of_eq (implication_rename test _ _ _ _ _ r).symm ?_
+  refine vacuous_forall_from_runtime h1 Dom (v 0) (r P) (r X) (r Pos) (r U) (r Q)
+    (of_eq (formulaCode_rename _ _ _ _ r) (lift hTyped)) (UnorderedPairLogic.member_left (v 0) (r P) (r P) hSet) cX
+    (of_eq (ForcingLogicalCode.universal_rename Reln Dom _ _ _ _ _ _ _ _ _ r) (lift hAll))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift atQ)) hOld ?_
+  intro l1 Δ1 s d Local Pfx Tail Neg Ex Bot Aq ec es cond name rt move ew ez ea eA ef ej
+    hPfx hNeg hEc hBot hAq pAq hWitness
+  let e := s ∘ r
+  have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift hF))
+  refine refute_vacuous_forall_inner rt Dom (e n) (e child) (e P) (e N) (e X) (e Pos) Neg Ex Bot Aq Local Pfx Tail
+    ec es cond name ?_ ?_ ?_ ?_ ?_ hNeg hEc hPfx hBot hAq pAq hWitness
+  · rw [ew, ez, ea, eA]
+    exact of_eq (WeakenFreeProgramSyntax.executed_rename _ _ _ _ _ _ e) (carry hWeak)
+  · rw [ew, ez, ea]
+    exact of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ e) (carry hP)
+  · rw [ew, ez, eA]
+    exact of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ e) (carry hN)
+  · change Derives Δ1 (ForcingCodeRecursion.compiled Reln Dom d.w d.z d.f d.j d.a (e P) (e X))
+    rw [ew, ez, ef, ej, ea]
+    exact of_eq (p.compiled_rename Reln Dom _ _ e) (carry hX)
+  · rw [ew, ez, ef, ej, eA]
+    exact of_eq (ForcingCodeRecursion.compiled_rename Reln Dom _ _ _ _ _ _ _ e) (carry hPos)
+
+private theorem vacuous_forall_child_at_runtime {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {Dom : Formula (k+1)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
+    (n child P N U X Pos Comp : Fin m)
+    (hWeak : Derives Γ (WeakenFreeProgramSyntax.executed p.w p.z p.a p.A n child))
+    (hP : Derives Γ (ForcingOpenCode.reified p.w p.z p.a n P))
+    (hN : Derives Γ (ForcingOpenCode.reified p.w p.z p.A child N))
+    (hU : Derives Γ (formulaCode p.w U p.a p.z))
+    (hX : Derives Γ (p.compiled Reln Dom P X))
+    (hComp : Derives Γ (p.compiled Reln Dom U Comp))
+    (hPos : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.A N Pos))
+    (hAll : Derives Γ (ForcingLogicalCode.universal Reln Dom p.w p.a p.A p.B p.C p.f p.j Pos Comp)) :
+    Derives Γ (implicationIntroChild Reln Dom p.w p.z p.a p.f p.j p.b p.T p.SNew p.z P U (some (p.layout 3))) := by
+  apply OriginalUniversalBlock.intro_many 3
+  let r := old (m := m) 3
+  let q := p.map r
+  let v := slot (m := m) 3
+  let G := v 0
+  let Support := implication test q.w q.z q.b G (q.layout 3)
+  let E := (formulaCode q.w G q.z q.b).conj
+    ((forcedPremisesAt Reln Dom true q.w q.z q.a q.f q.j q.b q.T q.SNew G q.z (r P)).conj
+      ((q.compiled Reln Dom (r U) (v 1)).conj
+        (substituted q.w q.T q.SNew q.a q.f q.z q.b (v 1) (v 2))))
+  change Derives (raisedContext 3 Γ) (Support.imp (E.imp (implication test q.w q.z q.b G (v 2))))
+  apply Derives.impI
+  apply Derives.impI
+  let Δ := Context.add E (Context.add Support (raisedContext 3 Γ))
+  have he : Derives Δ E := .hyp (Or.inl rfl)
+  have pSupport : Derives Δ Support := .hyp (Or.inr (Or.inl rfl))
+  have lift {H : Formula m} (hH : Derives Γ H) := add (HornBinderRules.under_body 3 hH Support) E
+  have h1 := h.map r (ZFContext.add (HornBinderRules.zf_body 3 h.zf Support) E) lift
+  have hUt := of_eq (formulaCode_rename _ _ _ _ r) (lift hU)
+  have same := ForcingCodeUnique.unique h1.zf Reln Dom q.w q.z q.f q.j q.a (r U) (v 1) (r Comp)
+    h1.omega (.conjL (FormulaCodeProperties.guards _ _ _ _ hUt))
+    (.conjL (.conjR (.conjR he))) (of_eq (p.compiled_rename Reln Dom _ _ r) (lift hComp))
+  have atU := SyntaxMixedFormulaJudgmentSubst.subst_n q.w q.T q.SNew q.a q.f q.z q.b
+    (v 1) (v 2) (r Comp) same (.conjR (.conjR (.conjR he)))
+  have hTyped := ForcingOpenCode.reified_type _ _ _ _ _ hP
+  let out := implication test q.w q.z q.b G (v 2)
+  refine with_selected_premise_query h1 q.z (r P) G (r P) (r X)
+    (of_eq (formulaCode_rename _ _ _ _ r) (lift hTyped))
+    (of_eq (p.compiled_rename Reln Dom _ _ r) (lift hX)) (.disjR (.eqRefl _)) (.conjL (.conjR he)) out ?_
+  intro l Θ s Aq hZ move atA pA
+  let h2 := h1.map s hZ move
+  have GType := of_eq (formulaCode_rename _ _ _ _ s) (move (.conjL he))
+  refine with_selected_diagonal h2 (s G) Aq GType (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atA)
+    (of_eq (implication_rename _ _ _ _ _ _ s) (move pSupport)) pA (out.rename s) ?_
+  intro l1 Θ1 t Refl Pre U0 P0 images rows layout raise h3 pLayout
+  let d := selectedDiagonal (q.map s) t Aq Refl Pre U0 P0 images rows layout
+  let a := t ∘ s
+  let e := a ∘ r
+  have fromPoint {F : Formula (m+3)} (hF : Derives Δ F) : Derives Θ1 (F.rename a) :=
+    of_eq (SourceAlgebra.rename_comp F s t) (raise (move hF))
+  have carry {F : Formula m} (hF : Derives Γ F) : Derives Θ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r a) (fromPoint (lift hF))
+  have atU1 := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ a) (fromPoint atU)
+  have step := vacuous_forall_at_diagonal h3 Dom (e n) (e child) (e P) (e N) (e X) (e Pos) (e Comp) (a (v 2))
+    (of_eq (WeakenFreeProgramSyntax.executed_rename _ _ _ _ _ _ e) (carry hWeak))
+    (of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ e) (carry hP))
+    (of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ e) (carry hN))
+    (of_eq (p.compiled_rename Reln Dom _ _ e) (carry hX))
+    (of_eq (ForcingCodeRecursion.compiled_rename Reln Dom _ _ _ _ _ _ _ e) (carry hPos))
+    (of_eq (ForcingLogicalCode.universal_rename Reln Dom _ _ _ _ _ _ _ _ _ e) (carry hAll))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ t) (raise atA)) atU1
+  refine of_eq (SourceAlgebra.rename_comp out s t).symm ?_
+  refine of_eq (implication_rename _ _ _ _ _ _ a).symm ?_
+  exact ForcingRelationGuardProof.chain h3.zf test d.w d.z d.b (a G) (layout 3) (a (v 2)) h3.omega h3.zero
+    (of_eq (formulaCode_rename _ _ _ _ t) (raise GType)) h3.background
+    (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atU1) pLayout step
+
+private theorem vacuous_forall_runtime_point {k m count} {Γ : Context m}
+    {Reln : Formula (k+2)} {Dom : Formula (k+1)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
+    (n child P N U X Pos Comp : Fin m) (v : Fin 86 → Fin (m+count))
+    (hWeak : Derives Γ (WeakenFreeProgramSyntax.executed p.w p.z p.a p.A n child))
+    (hP : Derives Γ (ForcingOpenCode.reified p.w p.z p.a n P))
+    (hN : Derives Γ (ForcingOpenCode.reified p.w p.z p.A child N))
+    (hU : Derives Γ (formulaCode p.w U p.a p.z))
+    (hX : Derives Γ (p.compiled Reln Dom P X))
+    (hComp : Derives Γ (p.compiled Reln Dom U Comp))
+    (hPos : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.A N Pos))
+    (hAll : Derives Γ (ForcingLogicalCode.universal Reln Dom p.w p.a p.A p.B p.C p.f p.j Pos Comp)) :
+    Derives (raisedContext count Γ) (implicationIntroRuntimeChildPoint Reln Dom (p.map (old count))
+      (old count p.z) (old count P) (old count U) v) := by
+  let r := old (m := m) count
+  let q := implicationIntroRuntimeFrame (p.map r) v
+  let R := q.runtime Reln
+  let Δ := Context.add R (raisedContext count Γ)
+  have hR : Derives Δ R := .hyp (Or.inl rfl)
+  have lift {F : Formula m} (hF : Derives Γ F) := HornBinderRules.under_body count hF R
+  have rt := DensityInputs.of_runtime (p := q) (HornBinderRules.zf_body count h.zf R) hR
+    (of_eq (successor_rename _ _ r) (lift h.first)) (of_eq (successor_rename _ _ r) (lift h.second))
+    (of_eq (successor_rename _ _ r) (lift h.third))
+  have childRoot : Derives Δ (implicationIntroChild Reln Dom q.w q.z q.a q.f q.j q.b q.T q.SNew
+      (r p.z) (r P) (r U) (some (q.layout 3))) :=
+    vacuous_forall_child_at_runtime rt (r n) (r child) (r P) (r N) (r U) (r X) (r Pos) (r Comp)
+      (of_eq (WeakenFreeProgramSyntax.executed_rename _ _ _ _ _ _ r) (lift hWeak))
+      (of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ r) (lift hP))
+      (of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ r) (lift hN))
+      (of_eq (formulaCode_rename _ _ _ _ r) (lift hU))
+      (of_eq (p.compiled_rename Reln Dom _ _ r) (lift hX))
+      (of_eq (p.compiled_rename Reln Dom _ _ r) (lift hComp))
+      (of_eq (ForcingCodeRecursion.compiled_rename Reln Dom _ _ _ _ _ _ _ r) (lift hPos))
+      (of_eq (ForcingLogicalCode.universal_rename Reln Dom _ _ _ _ _ _ _ _ _ r) (lift hAll))
+  exact .impI childRoot
+
+private theorem vacuous_forall_leaf_from_runtime {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {Dom : Formula (k+1)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
+    (n child P N U X Pos Comp root C Q : Fin m)
+    (hWeak : Derives Γ (WeakenFreeProgramSyntax.executed p.w p.z p.a p.A n child))
+    (hP : Derives Γ (ForcingOpenCode.reified p.w p.z p.a n P))
+    (hN : Derives Γ (ForcingOpenCode.reified p.w p.z p.A child N))
+    (hU : Derives Γ (formulaCode p.w U p.a p.z))
+    (hRoot : Derives Γ (formulaCode p.w root p.a p.z))
+    (hX : Derives Γ (p.compiled Reln Dom P X))
+    (hComp : Derives Γ (p.compiled Reln Dom U Comp))
+    (hPos : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.A N Pos))
+    (hAll : Derives Γ (ForcingLogicalCode.universal Reln Dom p.w p.a p.A p.B p.C p.f p.j Pos Comp))
+    (hImp : Derives Γ (binaryCode 2 p.w P U root))
+    (hC : Derives Γ (p.compiled Reln Dom root C))
+    (atQ : Derives Γ (substituted p.w p.T p.SOld p.a p.f p.z p.b C Q)) :
+    Derives Γ (implication test p.w p.z p.b (p.layout 3) Q) := by
+  have hIH : Derives Γ (implicationIntroChildAtValidRuntime Reln Dom p p.z P U) :=
+    OriginalUniversalBlock.intro_many 86
+      (implicationIntroRuntimeChildPoint Reln Dom (p.map (old 86)) (old 86 p.z) (old 86 P) (old 86 U) (slot 86))
+      (vacuous_forall_runtime_point h n child P N U X Pos Comp (slot 86) hWeak hP hN hU hX hComp hPos hAll)
+  exact forcing_implication_introduction_at_valid_runtime h p.z P U X Comp root C Q hX hComp hRoot hImp hC atQ
+    (empty_forced_premises Reln Dom p.w p.z p.a p.f p.j p.b p.T p.SOld (p.layout 3) P h.zero) hIH
+
+private theorem logicalVacuousForallPattern_rename {m l} (w z row : Fin m) (r : Fin m → Fin l) :
+    (logicalVacuousForallPattern w z row).rename r = logicalVacuousForallPattern (r w) (r z) (r row) := by
+  simp only [logicalVacuousForallPattern, LogicalStaticNodeSyntax.normalized, existsMany_rename,
+    LogicalStaticNodeSyntax.normalizedBody, LogicalStaticNodeSyntax.normalizedMatrix,
+    Formula.rename, HornExprSyntax.environmentNat_rename, LogicalRule22Head.normalized_rename,
+    LogicalStaticQueries.types, LogicalStaticQueries.typed, LogicalStaticQueries.conjoin,
+    HornRuleSyntax.truth, Bool.false_eq_true, if_false, formulaCode_rename, lift_old, lift_slot]
+
+private theorem logical_vacuous_forall_root_at_query {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p) (Dom : Formula (k+1))
+    (node row n N C Q : Fin m) (v : Fin 3 → Fin m)
+    (hNode : Derives Γ (SyntaxNodeSyntax.constructor 3 0 p.w v node))
+    (hRow : Derives Γ (SyntaxNodeSyntax.constructor 3 0 p.w (ProofLogicalSyntax.queryFields v) row))
+    (hPattern : Derives Γ (logicalVacuousForallPattern p.w p.z row))
+    (hQuery : Derives Γ (proofNodeForcingQuery Reln Dom p node n N C Q)) :
+    Derives Γ (implication test p.w p.z p.b (p.layout 3) Q) := by
+  let out := implication test p.w p.z p.b (p.layout 3) Q
+  refine with_logical_vacuous_forall_compiler h Dom node row n N C Q v hNode hRow hPattern hQuery out ?_
+  intro l Δ r body universal P U child F Pos _ hZ lift hBody hOuter hP hU hWeak hChild hPos hAll
+  let p1 := p.map r
+  have h1 := h.map r hZ lift
+  refine with_proof_node_query Dom h1 body hBody (out.rename r) ?_
+  intro l1 Δ1 s A X _ hZ1 move hA hX _
+  let e := s ∘ r
+  let p2 := p.map e
+  have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift hF))
+  have h2 := h.map e hZ1 carry
+  have parent := Derives.conjL (.conjR (.conjR hQuery))
+  have hParent := of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ e) (carry parent)
+  have hUniv := of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ s) (move hP)
+  have hImp := ForcingOpenCode.reified_binary hZ1 2 p2.w p2.z p2.a (e n) (s body) (s universal)
+    (e N) A (s P) h2.omega (of_eq (binaryCode_rename _ _ _ _ _ s) (move hOuter)) hParent hA hUniv
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  refine of_eq (implication_rename _ _ _ _ _ _ e).symm ?_
+  exact vacuous_forall_leaf_from_runtime h2 (s body) (s child) A (s F) (s P) X (s Pos) (s U) (e N) (e C) (e Q)
+    (of_eq (WeakenFreeProgramSyntax.executed_rename _ _ _ _ _ _ s) (move hWeak)) hA
+    (of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ s) (move hChild))
+    (ForcingOpenCode.reified_type _ _ _ _ _ hUniv) (ForcingOpenCode.reified_type _ _ _ _ _ hParent) hX
+    (of_eq (p1.compiled_rename Reln Dom _ _ s) (move hU))
+    (of_eq (ForcingCodeRecursion.compiled_rename Reln Dom _ _ _ _ _ _ _ s) (move hPos))
+    (of_eq (ForcingLogicalCode.universal_rename Reln Dom _ _ _ _ _ _ _ _ _ s) (move hAll)) hImp
+    (of_eq (p.compiled_rename Reln Dom _ _ e) (carry (.conjL (.conjR (.conjR (.conjR hQuery))))))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (carry (.conjR (.conjR (.conjR (.conjR hQuery))))))
+
+/-- Replay the original logical rule 22 at its actual checked query. -/
+theorem forcing_logical_vacuous_forall_kernel_certificate {k m}
+    (Reln : Formula (k+2)) (Dom : Formula (k+1))
+    (w node row : Fin m) (runtime : Fin 113 → Fin m) (v : Fin 3 → Fin m) :
+    let p := proofTreeRuntimeFrame w runtime
+    let input := (proofTreeRuntimeInput Reln p).conj
+      ((SyntaxNodeSyntax.constructor 3 0 p.w v node).conj
+        ((SyntaxNodeSyntax.constructor 3 0 p.w (ProofLogicalSyntax.queryFields v) row).conj
+          (logicalVacuousForallPattern p.w p.z row)))
+    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
+      (Translation.sentence ((input.imp (proofNodeForcingAt Reln Dom p node)).close)) := by
+  intro p input
+  apply ZFReplay.replay
+  apply TheoryTransport.sentence
+  apply close_derives
+  apply Derives.impI
+  have he : Derives (Context.add input (Source.SetLanguage.ZF.at m)) input := .hyp (Or.inl rfl)
+  have hZ := ZFContext.add (ZFContext.source_ZF m) input
+  refine intro_leaf_forcing_at hZ Reln Dom p node (.conjL he) ?_
+  intro l Δ r n N C Q carry h hQuery
+  have rowCtor := of_eq (SyntaxNodeSyntax.constructor_rename _ _ _ _ _ r)
+    (carry (.conjL (.conjR (.conjR he))))
+  have hNode := of_eq (SyntaxNodeSyntax.constructor_rename _ _ _ _ _ r) (carry (.conjL (.conjR he)))
+  have hRow := of_eq (congrArg (fun fields => SyntaxNodeSyntax.constructor 3 0 (r p.w) fields (r row))
+    (ProofLogicalSyntax.queryFields_map v r)) rowCtor
+  exact logical_vacuous_forall_root_at_query h Dom (r node) (r row) n N C Q (r ∘ v) hNode hRow
+    (of_eq (logicalVacuousForallPattern_rename _ _ _ r) (carry (.conjR (.conjR (.conjR he))))) hQuery
+
 -- Remaining patterns supply object derivations of the same Root. The
--- original table and query witnesses are read here, with rules 0–19 and 26 proved.
+-- original table and query witnesses are read here, with rules 0–19, 22 and 26 proved.
 private abbrev RemainingLogicalLeaves {k} (Reln : Formula (k+2)) (Dom : Formula (k+1)) : Prop :=
   ∀ {m} {Γ : Context m} {p : DensityFrame m}, DensityInputs Γ Reln p →
     (node row n N C Q : Fin m) → (v : Fin 3 → Fin m) → (pat : Formula m) →
@@ -29008,6 +29931,7 @@ private abbrev RemainingLogicalLeaves {k} (Reln : Formula (k+2)) (Dom : Formula 
     pat ≠ logicalDistributionPattern p.w p.z row → pat ≠ logicalReflexivityPattern p.w p.z row →
     pat ≠ logicalNegationPattern p.w p.z row → pat ≠ logicalClassicalPattern p.w p.z row →
     pat ≠ logicalCaseSplitPattern p.w p.z row → pat ≠ logicalDisjunctionElimPattern p.w p.z row →
+    pat ≠ logicalVacuousForallPattern p.w p.z row →
     Derives Γ (SyntaxNodeSyntax.constructor 3 0 p.w v node) →
     Derives Γ (SyntaxNodeSyntax.constructor 3 0 p.w (ProofLogicalSyntax.queryFields v) row) →
     Derives Γ pat → Derives Γ (proofNodeForcingQuery Reln Dom p node n N C Q) →
@@ -29120,11 +30044,15 @@ private theorem logical_root_at_query_using {k m} {Γ : Context m}
                                           · subst pat
                                             exact logical_disjunction_elim_root_at_query inputs Dom (r node) row (r n) (r N) (r C) (r Q) v
                                               (add hCtor _) (add hRow _) (.hyp (Or.inl rfl)) hQ
-                                          · exact remaining inputs (r node) row (r n) (r N) (r C) (r Q) v pat hPat isTruth isExplosion
-                                              isRepeated isGeneral isLeft isRight isIntro is3 is5 is10 is17 is18 is19 is14 is15 is0 is26 is9 is4 is6 is16
-                                              (add hCtor _) (add hRow _) (.hyp (Or.inl rfl)) hQ
+                                          · by_cases is22 : pat = logicalVacuousForallPattern pr.w pr.z row
+                                            · subst pat
+                                              exact logical_vacuous_forall_root_at_query inputs Dom (r node) row (r n) (r N) (r C) (r Q) v
+                                                (add hCtor _) (add hRow _) (.hyp (Or.inl rfl)) hQ
+                                            · exact remaining inputs (r node) row (r n) (r N) (r C) (r Q) v pat hPat isTruth isExplosion
+                                                isRepeated isGeneral isLeft isRight isIntro is3 is5 is10 is17 is18 is19 is14 is15 is0 is26 is9 is4 is6 is16 is22
+                                                (add hCtor _) (add hRow _) (.hyp (Or.inl rfl)) hQ
 
-/-- Original logical-leaf induction branch, with only the other 6 logical
+/-- Original logical-leaf induction branch, with only the other 5 logical
 patterns left to its caller. The supplied handlers return object proofs. -/
 theorem forcing_logical_induction_branch_using {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (Reln : Formula (k+2)) (Dom : Formula (k+1)) (target : Bool)
