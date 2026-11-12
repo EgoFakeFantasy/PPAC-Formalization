@@ -13232,16 +13232,6 @@ private theorem with_extended_name_runtime {k m} {Γ : Context m} {Reln : Formul
   · exact of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (move hCons1)
   · exact .conjI hRuntime (.conjI h2.second (.conjI h2.third (.conjI hNext (carry same))))
 
-private theorem with_strengthening_runtime {k m} {Γ : Context m} {Reln : Formula (k+2)}
-    {p : DensityFrame m} (h : DensityInputs Γ Reln p)
-    (same : Derives Γ (.equal p.SNew p.SOld)) (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (names next : Fin l),
-      ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
-      Derives Δ (StructuralListSyntax.consCode (r p.w) (r (p.P 0 2)) (r p.T) names) →
-      Derives Δ (proofTreeRuntimeInput Reln ((p.map r).strengtheningChild names next)) →
-      Derives Δ (out.rename r)) : Derives Γ out :=
-  with_extended_name_runtime h (p.P 0 2) (strengthening_head_term h) same out use
-
 private theorem replace_strengthening_field {m} {Γ : Context m}
     (w z : Fin m) (env : Fin 4 → Fin m) (i : Fin 4) (y : Fin m)
     (he : Derives Γ (.equal (env i) y)) (hs : Derives Γ (ProofStrengtheningSyntax.specification w z env)) :
@@ -13335,19 +13325,167 @@ private theorem strengtheningEnv_map {m l} (a n : Fin m) (env : Fin 3 → Fin m)
   have cases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
   rcases cases with rfl | rfl | rfl | rfl <;> rfl
 
+private theorem admissible_name_at_query {k m} {Γ : Context m} (Dom : Formula (k+1)) (p : DensityFrame m)
+    (G : Fin m) (v : Fin 8 → Fin m) (hNames : Derives Γ (admissibleNameTable Dom p G))
+    (hq : Derives Γ (nameAssignmentQuery Dom p v)) :
+    Derives Γ (implication test p.w p.z p.b G (v 7)) := by
+  have atPoint : Derives Γ (nameAssignmentPoint Dom p G v) := by
+    have hold : assign 8 v ∘ (old 8 : Fin m → Fin (m+8)) = id := funext (assign_old 8 v)
+    have hslot : assign 8 v ∘ slot (m := m) 8 = v := funext (assign_slot 8 v)
+    exact of_eq (by simp only [nameAssignmentPoint_rename, DensityFrame.map_comp, hold, hslot,
+      DensityFrame.map_id, assign_old]) (OriginalUniversalBlock.at_many 8 _ v hNames)
+  exact .impE atPoint hq
+
+private theorem canonical_name_queries_equal {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (Dom : Formula (k+1)) (p : DensityFrame m)
+    (head bare bare' whole whole' graph graph' args args' nil nil' Q Q' : Fin m)
+    (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
+    (hBare : Derives Γ (PureQuotationSyntax.formula (ForcingExistDomainSource.source Dom) p.w bare))
+    (hBare' : Derives Γ (PureQuotationSyntax.formula (ForcingExistDomainSource.source Dom) p.w bare'))
+    (hArgs : Derives Γ (ForcingExistDomainImages.data k p.w p.f p.j p.z p.b p.S p.K head whole graph args))
+    (hArgs' : Derives Γ (ForcingExistDomainImages.data k p.w p.f p.j p.z p.b p.S p.K head whole' graph' args'))
+    (hQ : Derives Γ (substituted p.w nil args p.z p.j p.z p.b bare Q))
+    (hQ' : Derives Γ (substituted p.w nil' args' p.z p.j p.z p.b bare' Q')) :
+    Derives Γ (.equal Q Q') := by
+  have argsAgree : Derives Γ (StructuralListCodeSyntax.agree p.w p.j args args') := by
+    apply Derives.allI
+    apply Derives.allI
+    apply Derives.impI
+    let r := old (m := m) 2
+    let v := slot (m := m) 2
+    let q := p.map r
+    let E := Formula.mem (v 0) q.j
+    let Δ := Context.add E (raisedContext 2 Γ)
+    have hE : Derives Δ E := .hyp (Or.inl rfl)
+    have lift {P : Formula m} (hF : Derives Γ P) := HornBinderRules.under_body 2 hF E
+    let hz' := HornBinderRules.zf_body 2 hZ E
+    have he := ForcingExistDomainImages.field_iff hz' q.w q.f q.j q.z q.b q.S q.K (r head) (r whole)
+      (r graph) (r args) (v 0) (v 1)
+      (of_eq (ForcingExistDomainImages.data_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (lift hArgs)) hE
+    have he' := ForcingExistDomainImages.field_iff hz' q.w q.f q.j q.z q.b q.S q.K (r head) (r whole')
+      (r graph') (r args') (v 0) (v 1)
+      (of_eq (ForcingExistDomainImages.data_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (lift hArgs')) hE
+    exact SyntaxTypeLocalTransfer.iff_trans he (.conjI (.conjR he') (.conjL he'))
+  have lengthOf {a D : Fin m} (ht : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w a p.z p.b D)) :
+      Derives Γ (StructuralListLengthSyntax.hasLength p.w D a) := .conjR (.conjL (.conjR (.conjR ht)))
+  have hArgsEq := StructuralListCodeInduction.unique hZ p.w p.j args args' hw
+    (lengthOf (ForcingExistDomainImages.target_type _ _ _ _ _ _ _ _ _ _ _ hArgs))
+    (lengthOf (ForcingExistDomainImages.target_type _ _ _ _ _ _ _ _ _ _ _ hArgs')) argsAgree
+  have nilList {R S n q : Fin m} (ht : Derives Γ (substituted p.w R S p.z p.j p.z p.b n q)) :
+      Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.z p.z p.b R) :=
+    .conjL (.conjR (SyntaxMixedFormulaOutput.input_of_substituted hZ _ _ _ _ _ _ _ _ _ hw ht))
+  have hNilEq := StructuralListCodeInduction.empty_point hZ p.w p.z nil nil' hw hz
+    (lengthOf (nilList hQ)) (lengthOf (nilList hQ'))
+  have hBareEq := PureQuotationSyntax.formula_unique hZ (ForcingExistDomainSource.source Dom)
+    p.w bare bare' hw hBare hBare'
+  have h1 := SyntaxMixedFormulaJudgmentSubst.subst_r _ _ _ _ _ _ _ _ _ _ hNilEq hQ
+  have h2 := SyntaxMixedFormulaJudgmentSubst.subst_s _ _ _ _ _ _ _ _ _ _ hArgsEq h1
+  have h3 := SyntaxMixedFormulaJudgmentSubst.subst_n _ _ _ _ _ _ _ _ _ _ hBareEq h2
+  exact SyntaxMixedFormulaOutputInduction.unique hZ p.w nil' args' p.z p.j p.z p.b bare' Q Q' hw h3 hQ'
+
+-- The actual fresh-name guard and the inherited domain roots establish
+-- admissibility for the cons table, including arbitrary internal indices.
+private theorem admissible_names_at_extended_table {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (Dom : Formula (k+1)) (p : DensityFrame m) (G A names head bare whole graph args nil Q : Fin m)
+    (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
+    (hA : Derives Γ (successor A p.a))
+    (hBase : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.a p.z p.b p.T))
+    (hHead : Derives Γ (.mem head p.w))
+    (hCons : Derives Γ (StructuralListSyntax.consCode p.w head p.T names))
+    (hNames : Derives Γ (admissibleNameTable Dom p G))
+    (hBare : Derives Γ (PureQuotationSyntax.formula (ForcingExistDomainSource.source Dom) p.w bare))
+    (hArgs : Derives Γ (ForcingExistDomainImages.data k p.w p.f p.j p.z p.b p.S p.K head whole graph args))
+    (hQuery : Derives Γ (substituted p.w nil args p.z p.j p.z p.b bare Q))
+    (pHead : Derives Γ (implication test p.w p.z p.b G Q)) :
+    Derives Γ (admissibleNameTable Dom {p with a := A, T := names} G) := by
+  apply OriginalUniversalBlock.intro_many 8
+  apply Derives.impI
+  let r := old (m := m) 8
+  let v := slot (m := m) 8
+  let q := p.map r
+  let child := ({p with a := A, T := names} : DensityFrame m).map r
+  let E := nameAssignmentQuery Dom child v
+  let Δ := Context.add E (raisedContext 8 Γ)
+  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  let hz' := HornBinderRules.zf_body 8 hZ E
+  have lift {P : Formula m} (hF : Derives Γ P) := HornBinderRules.under_body 8 hF E
+  have hw1 := of_eq (omega_rename _ r) (lift hw)
+  have hA1 := of_eq (successor_rename _ _ r) (lift hA)
+  have ha : Derives Δ (.mem q.a q.w) := lift (.conjL hBase)
+  have hList : Derives Δ (.mem q.T q.w) := lift (.conjL (.conjL (.conjR (.conjR hBase))))
+  have hANat := OmegaStructureAlgebra.successor_member q.w (r A) q.a
+    (ZFContext.arithmetic hz').base.extensionality hw1 ha hA1
+  have hi := StructuralListTraceOrder.member_member hz' q.w (v 0) (r A) hw1 hANat (.conjL (.conjL hE))
+  have hSplit := OmegaStructureInduction.decomposition q.w
+    (ZFContext.separation hz' OmegaStructureSyntax.splitMatrix) hw1
+  have hCons1 := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ r) (lift hCons)
+  let out := implication test q.w q.z q.b (r G) (v 7)
+  change Derives Δ out
+  apply Derives.disjE (OmegaStructureAlgebra.decomposition_at q.w (v 0) hSplit hi)
+  · let Z := empty (v 0)
+    let Δ0 := Context.add Z Δ
+    have hZero : Derives Δ0 Z := .hyp (Or.inl rfl)
+    let hZ0 := ZFContext.add hz' Z
+    have he := StructuralListFieldCons.zero_point hZ0 q.w (r head) q.T (r names) (v 0) (v 1)
+      (add hw1 Z) (add (lift hHead) Z) (add hList Z) (add hCons1 Z) hZero
+      (add (.conjR (.conjL hE)) Z)
+    let F := ForcingExistDomainImages.data k q.w.castSucc q.f.castSucc q.j.castSucc q.z.castSucc q.b.castSucc
+      q.S.castSucc q.K.castSucc (Fin.last (m+8)) (v 3).castSucc (v 4).castSucc (v 5).castSucc
+    have hImage : Derives Δ0 (ForcingExistDomainImages.data k q.w q.f q.j q.z q.b q.S q.K
+        (r head) (v 3) (v 4) (v 5)) := by
+      have hF : Derives Δ0 (F.instantiate (v 1)) := of_eq (by simp only [F, Formula.instantiate,
+        ForcingExistDomainImages.data_rename, Fin.lastCases_castSucc, Fin.lastCases_last, id_eq,
+        child, q, DensityFrame.map])
+        (add (.conjL (.conjR (.conjR hE))) Z)
+      exact of_eq (by simp only [F, Formula.instantiate, ForcingExistDomainImages.data_rename,
+        Fin.lastCases_castSucc, Fin.lastCases_last, id_eq]) (.eqSubst F he hF)
+    have hEq := canonical_name_queries_equal hZ0 Dom q (r head) (r bare) (v 2) (r whole) (v 3)
+      (r graph) (v 4) (r args) (v 5) (r nil) (v 6) (r Q) (v 7) (add hw1 Z)
+      (add (of_eq (empty_rename _ r) (lift hz)) Z)
+      (add (of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (lift hBare)) Z) (add (.conjL (.conjR hE)) Z)
+      (add (of_eq (ForcingExistDomainImages.data_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (lift hArgs)) Z) hImage
+      (add (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hQuery)) Z)
+      (add (.conjR (.conjR (.conjR hE))) Z)
+    exact witness_proof_output q.w q.z q.b (r G) (r Q) (v 7) hEq
+      (add (of_eq (implication_rename _ _ _ _ _ _ r) (lift pHead)) Z)
+  · let P := OmegaStructureSyntax.predecessor q.w (v 0)
+    have hp : Derives (Context.add P Δ) P := .hyp (Or.inl rfl)
+    refine eliminate_objects (ZFContext.add hz' P) 1 (fun s j =>
+      (Formula.mem (j 0) (s q.w)).conj (successor (s (v 0)) (j 0))) hp out ?_
+    intro l Δ1 s j hZ1 move hj
+    let e := s ∘ r
+    let q1 := p.map e
+    have up {F : Formula (m+8)} (hF : Derives Δ F) := move (add hF P)
+    have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename e) :=
+      of_eq (SourceAlgebra.rename_comp F r s) (up (lift hF))
+    have hw2 := of_eq (omega_rename _ s) (up hw1)
+    have hjA := SyntaxIndexLiftOrder.predecessor_member hZ1 q1.w q1.a (e A) (s (v 0)) (j 0) hw2
+      (up ha) (of_eq (successor_rename _ _ s) (up hA1)) (up (.conjL (.conjL hE))) (.conjR hj)
+    have hf := StructuralListFieldCons.successor_forward hZ1 q1.w (e head) q1.T (e names) (j 0) (s (v 0))
+      (s (v 1)) hw2 (carry hHead) (up hList) (.conjL hj) (.conjR hj)
+      (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (up hCons1))
+      (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ s) (up (.conjR (.conjL hE))))
+    have hData := of_eq (nameAssignmentQuery_rename Dom child v s) (up hE)
+    let vals : Fin 8 → Fin l := Fin.cases (j 0) (fun i => s (v i.succ))
+    have hActual : Derives Δ1 (nameAssignmentQuery Dom q1 vals) :=
+      .conjI (.conjI hjA hf) (.conjR hData)
+    exact of_eq (implication_rename _ _ _ _ _ _ s).symm
+      (admissible_name_at_query Dom q1 (e G) vals
+        (of_eq (admissibleNameTable_rename Dom p G e) (carry hNames)) hActual)
+
 private def strengtheningChildData {k m} (Reln : Formula (k+2)) (Dom : Formula (k+1))
-    (p : DensityFrame m) (env : Fin 3 → Fin m) (v : Fin 6 → Fin m) : Formula m :=
+    (p : DensityFrame m) (head : Fin m) (env : Fin 3 → Fin m) (v : Fin 6 → Fin m) : Formula m :=
   let child := p.strengtheningChild (v 1) (v 2)
   (ProofStrengtheningSyntax.atSuccessor p.w p.z p.A (strengtheningEnv p.a env (v 0))).conj
-    ((StructuralListSyntax.consCode p.w (p.P 0 2) p.T (v 1)).conj
+    ((StructuralListSyntax.consCode p.w head p.T (v 1)).conj
       ((proofTreeRuntimeInput Reln child).conj
         ((proofNodeForcingQuery Reln Dom child (env 2) (v 0) (v 3) (v 4) (v 5)).conj
           (implication test child.w child.z child.b (child.layout 3) (v 5)))))
 
 private theorem strengtheningChildData_rename {k m l} (Reln : Formula (k+2)) (Dom : Formula (k+1))
-    (p : DensityFrame m) (env : Fin 3 → Fin m) (v : Fin 6 → Fin m) (r : Fin m → Fin l) :
-    (strengtheningChildData Reln Dom p env v).rename r =
-      strengtheningChildData Reln Dom (p.map r) (r ∘ env) (r ∘ v) := by
+    (p : DensityFrame m) (head : Fin m) (env : Fin 3 → Fin m) (v : Fin 6 → Fin m) (r : Fin m → Fin l) :
+    (strengtheningChildData Reln Dom p head env v).rename r =
+      strengtheningChildData Reln Dom (p.map r) (r head) (r ∘ env) (r ∘ v) := by
   simp only [strengtheningChildData, Formula.rename, ProofStrengtheningSyntax.atSuccessor_rename,
     StructuralListSyntax.consCode_rename, proofTreeRuntimeInput_rename,
     proofNodeForcingQuery, RawCodeFieldSyntax.field_rename, ProofSubstitutionProjectionSyntax.atOne_rename,
@@ -13356,32 +13494,38 @@ private theorem strengtheningChildData_rename {k m l} (Reln : Formula (k+2)) (Do
   rfl
 
 private def strengtheningChildOutput {k m} (Reln : Formula (k+2)) (Dom : Formula (k+1))
-    (p : DensityFrame m) (env : Fin 3 → Fin m) : Formula m :=
-  existsMany 6 (strengtheningChildData Reln Dom (p.map (old 6)) (old 6 ∘ env) (slot 6))
+    (p : DensityFrame m) (head : Fin m) (env : Fin 3 → Fin m) : Formula m :=
+  existsMany 6 (strengtheningChildData Reln Dom (p.map (old 6)) (old 6 head) (old 6 ∘ env) (slot 6))
 
 private theorem strengtheningChildOutput_rename {k m l} (Reln : Formula (k+2)) (Dom : Formula (k+1))
-    (p : DensityFrame m) (env : Fin 3 → Fin m) (r : Fin m → Fin l) :
-    (strengtheningChildOutput Reln Dom p env).rename r =
-      strengtheningChildOutput Reln Dom (p.map r) (r ∘ env) := by
+    (p : DensityFrame m) (head : Fin m) (env : Fin 3 → Fin m) (r : Fin m → Fin l) :
+    (strengtheningChildOutput Reln Dom p head env).rename r =
+      strengtheningChildOutput Reln Dom (p.map r) (r head) (r ∘ env) := by
   have oldMap : lift 6 r ∘ old 6 = old 6 ∘ r := funext (lift_old 6 r)
   have slotMap : lift 6 r ∘ slot 6 = slot 6 := funext (lift_slot 6 r)
   have envMap : lift 6 r ∘ (old 6 ∘ env) = old 6 ∘ (r ∘ env) :=
     funext (fun i => lift_old 6 r (env i))
   simp only [strengtheningChildOutput, existsMany_rename, strengtheningChildData_rename, DensityFrame.map_comp,
-    oldMap, slotMap, envMap]
+    oldMap, slotMap, envMap, lift_old]
 
 private theorem strengthening_child_at_runtime {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (Reln : Formula (k+2)) (Dom : Formula (k+1)) (target : Bool)
-    (p : DensityFrame m) (node : Fin m) (env : Fin 3 → Fin m)
+    (p : DensityFrame m) (node head : Fin m) (env : Fin 3 → Fin m) {withNames : Bool}
     (hRuntime : Derives Γ (proofTreeRuntimeInput Reln p))
+    (hTerm : Derives Γ (SyntaxTermSyntax.term p.w p.z p.b head))
+    (admitChild : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (names next : Fin l),
+      ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (StructuralListSyntax.consCode (r p.w) (r head) (r p.T) names) →
+      withNames = true →
+      Derives Δ (admissibleNameTable Dom ((p.map r).strengtheningChild names next) (r (p.layout 3))))
     (hScope : Derives Γ (RawCodeFieldSyntax.field p.w node p.z p.a))
     (hTable : Derives Γ (ProofAllNodeSyntax.table (OriginalAxiomCodeTest.test target) p.w node))
     (hNode : Derives Γ (ProofTreeNodeSyntax.matrix (OriginalAxiomCodeTest.test target) 4 p.w node env))
     (hIH : Derives Γ (ProofTreeInductionSyntax.allIH (OriginalAxiomCodeTest.test target)
-      (proofTreeForcingProperty Reln Dom) p.w node)) :
-    Derives Γ (strengtheningChildOutput Reln Dom p env) := by
-  let P := proofTreeForcingProperty Reln Dom
-  let out := strengtheningChildOutput Reln Dom p env
+      (proofTreeForcingProperty Reln Dom withNames) p.w node)) :
+    Derives Γ (strengtheningChildOutput Reln Dom p head env) := by
+  let P := proofTreeForcingProperty Reln Dom withNames
+  let out := strengtheningChildOutput Reln Dom p head env
   have hR := Derives.conjR hRuntime
   have h := DensityInputs.of_runtime (p := p) hZ (.conjL hRuntime) (.conjL hR)
     (.conjL (.conjR hR)) (.conjL (.conjR (.conjR hR)))
@@ -13392,7 +13536,8 @@ private theorem strengthening_child_at_runtime {k m} {Γ : Context m} (hZ : ZFCo
   intro l Δ r n hZ1 lift hSpec
   let pr := p.map r
   have h1 := h.map r hZ1 lift
-  refine with_strengthening_runtime h1 (lift (.conjR (.conjR (.conjR hR)))) (out.rename r) ?_
+  refine with_extended_name_runtime h1 (r head)
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift hTerm)) (lift (.conjR (.conjR (.conjR hR)))) (out.rename r) ?_
   intro l1 Δ1 s names next hZ2 move hCons hc
   let e := s ∘ r
   let pe := p.map e
@@ -13408,8 +13553,12 @@ private theorem strengthening_child_at_runtime {k m} {Γ : Context m} (hZ : ZFCo
   have h2 := h.map e hZ2 carry
   have hType := WeakenFreeProgramValue.target_type hZ2 pe.w pe.z pe.a pe.A (e (env 1)) (s n) h2.omega
     (.conjR (.conjR (.conjR hA)))
-  have hChild := proof_tree_forcing_at_runtime Reln Dom pc (e (env 2)) (withNames := false)
-    (of_eq (ProofTreeInductionSyntax.property_rename P p.w (env 2) e) (carry child)) hChildRuntime
+  have hChildInput : Derives Δ1 (proofTreeForcingInput Reln Dom pc withNames) := by
+    cases active : withNames
+    · exact hChildRuntime
+    · exact .conjI hChildRuntime (admitChild e names next hZ2 carry hCons active)
+  have hChild := proof_tree_forcing_at_runtime Reln Dom pc (e (env 2)) (withNames := withNames)
+    (of_eq (ProofTreeInductionSyntax.property_rename P p.w (env 2) e) (carry child)) hChildInput
   have hC := Derives.conjR hChildRuntime
   have h3 := DensityInputs.of_runtime (p := pc) hZ2 (.conjL hChildRuntime) (.conjL hC)
     (.conjL (.conjR hC)) (.conjL (.conjR (.conjR hC)))
@@ -13432,11 +13581,11 @@ private theorem strengthening_child_at_runtime {k m} {Γ : Context m} (hZ : ZFCo
   let v : Fin 6 → Fin l2 :=
     Fin.cases (t (s n)) (Fin.cases (t names) (Fin.cases (t next) (Fin.cases N (SyntaxAtomSyntax.two C Q))))
   refine of_eq (SourceAlgebra.rename_comp out e t).symm ?_
-  refine of_eq (strengtheningChildOutput_rename Reln Dom p env ρ).symm ?_
+  refine of_eq (strengtheningChildOutput_rename Reln Dom p head env ρ).symm ?_
   apply HornBinderRules.intro_many 6 _ v
   have hCons1 := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ t) (finish hCons)
   have hr := of_eq (proofTreeRuntimeInput_rename Reln pc t) (finish hChildRuntime)
-  have result : Derives Δ2 (strengtheningChildData Reln Dom pρ (ρ ∘ env) v) :=
+  have result : Derives Δ2 (strengtheningChildData Reln Dom pρ (ρ head) (ρ ∘ env) v) :=
     .conjI hA1 (.conjI hCons1 (.conjI (of_eq (congrArg (proofTreeRuntimeInput Reln) hp) hr) (.conjI hQ hRoot)))
   exact of_eq (by simp only [strengtheningChildData_rename, DensityFrame.map_comp,
     assign_old, assign_slot, Function.comp_def]; rfl) result
@@ -13452,7 +13601,7 @@ theorem strengthening_child_query_kernel_certificate {k m} (Reln : Formula (k+2)
       ((ProofAllNodeSyntax.table check w node).conj ((ProofTreeNodeSyntax.matrix check 4 w node env).conj
         (ProofTreeInductionSyntax.allIH check (proofTreeForcingProperty Reln Dom) w node))))
     YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
-      (Translation.sentence ((E.imp (strengtheningChildOutput Reln Dom p env)).close)) := by
+      (Translation.sentence ((E.imp (strengtheningChildOutput Reln Dom p (p.P 0 2) env)).close)) := by
   intro p check E
   apply ZFReplay.replay
   apply TheoryTransport.sentence
@@ -13460,8 +13609,13 @@ theorem strengthening_child_query_kernel_certificate {k m} (Reln : Formula (k+2)
   apply Derives.impI
   have h : Derives (Context.add E (Source.SetLanguage.ZF.at m)) E := .hyp (Or.inl rfl)
   have row := Derives.conjR (.conjR h)
-  exact strengthening_child_at_runtime (ZFContext.add (ZFContext.source_ZF m) E) Reln Dom target p node env
-    (.conjL h) (.conjL (.conjR h)) (.conjL row) (.conjL (.conjR row)) (.conjR (.conjR row))
+  have hZ := ZFContext.add (ZFContext.source_ZF m) E
+  have rt := Derives.conjL h
+  have inputs := DensityInputs.of_runtime (p := p) hZ (.conjL rt)
+    (.conjL (.conjR rt)) (.conjL (.conjR (.conjR rt))) (.conjL (.conjR (.conjR (.conjR rt))))
+  exact strengthening_child_at_runtime hZ Reln Dom target p node (p.P 0 2) env (withNames := false)
+    rt (strengthening_head_term inputs) (fun _ _ _ _ _ _ active => by cases active)
+    (.conjL (.conjR h)) (.conjL row) (.conjL (.conjR row)) (.conjR (.conjR row))
 
 
 private def mappedReificationInputs {m} (w z a A : Fin m) (v : Fin 8 → Fin m) : Formula m :=
@@ -17669,9 +17823,10 @@ private theorem shifted_compiler_queries_equal {k m} {Γ : Context m}
 
 private theorem strengthening_root_at_shift {k m} {Γ : Context m}
     {Reln : Formula (k+2)} (Dom : Formula (k+1)) {p : DensityFrame m}
-    (h : DensityInputs Γ Reln p) (D names J K P N C Child Q ChildQ : Fin m)
+    (h : DensityInputs Γ Reln p) (head D names J K P N C Child Q ChildQ : Fin m)
+    (hTerm : Derives Γ (SyntaxTermSyntax.term p.w p.z p.b head))
     (hFourth : Derives Γ (successor D p.C))
-    (hNames : Derives Γ (StructuralListSyntax.consCode p.w (p.P 0 2) p.T names))
+    (hNames : Derives Γ (StructuralListSyntax.consCode p.w head p.T names))
     (hShift : Derives Γ (reifiedBoundShiftData p.w p.z p.a p.A P N (SyntaxAtomSyntax.two J K)))
     (hParent : Derives Γ (p.compiled Reln Dom P C))
     (hChild : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.A N Child))
@@ -17679,16 +17834,17 @@ private theorem strengthening_root_at_shift {k m} {Γ : Context m}
     (hChildQuery : Derives Γ (substituted p.w names p.SOld p.A p.f p.z p.b Child ChildQ))
     (hRoot : Derives Γ (implication test p.w p.z p.b (p.layout 3) ChildQ)) :
     Derives Γ (implication test p.w p.z p.b (p.layout 3) Q) := by
-  have eq := shifted_compiler_queries_equal Dom h (p.P 0 2) D names J K P N C Child Q ChildQ
-    (strengthening_head_term h) hFourth hNames hShift hParent hChild hParentQuery hChildQuery
+  have eq := shifted_compiler_queries_equal Dom h head D names J K P N C Child Q ChildQ
+    hTerm hFourth hNames hShift hParent hChild hParentQuery hChildQuery
   exact witness_proof_output p.w p.z p.b (p.layout 3) ChildQ Q (eq_symm eq) hRoot
 
 private theorem strengthening_root_from_child {k m} {Γ : Context m}
     {Reln : Formula (k+2)} (Dom : Formula (k+1)) {p : DensityFrame m}
-    (h : DensityInputs Γ Reln p) (node n P C Q : Fin m) (env : Fin 3 → Fin m)
+    (h : DensityInputs Γ Reln p) (node n P C Q head : Fin m) (env : Fin 3 → Fin m)
+    (hTerm : Derives Γ (SyntaxTermSyntax.term p.w p.z p.b head))
     (hQuery : Derives Γ (proofNodeForcingQuery Reln Dom p node n P C Q))
     (hSource : Derives Γ (.equal n (env 1)))
-    (hChild : Derives Γ (strengtheningChildOutput Reln Dom p env)) :
+    (hChild : Derives Γ (strengtheningChildOutput Reln Dom p head env)) :
     Derives Γ (implication test p.w p.z p.b (p.layout 3) Q) := by
   let out := implication test p.w p.z p.b (p.layout 3) Q
   have hParent := Derives.conjR (.conjR hQuery)
@@ -17697,7 +17853,7 @@ private theorem strengthening_root_from_child {k m} {Γ : Context m}
     simp only [R, Formula.instantiate, ForcingOpenCode.reified_rename, Fin.lastCases_castSucc,
       Fin.lastCases_last, id_eq]
   have hReify := of_eq (atCode (env 1)) (.eqSubst R hSource (of_eq (atCode n).symm (.conjL hParent)))
-  refine eliminate_objects h.zf 6 (fun r v => strengtheningChildData Reln Dom (p.map r) (r ∘ env) v)
+  refine eliminate_objects h.zf 6 (fun r v => strengtheningChildData Reln Dom (p.map r) (r head) (r ∘ env) v)
     hChild out ?_
   intro l Δ r v hZ1 lift hc
   let pr := p.map r
@@ -17715,14 +17871,15 @@ private theorem strengthening_root_from_child {k m} {Γ : Context m}
   have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename e) :=
     of_eq (SourceAlgebra.rename_comp F r s) (move (lift hF))
   have h2 := h.map e hZ2 carry
-  have hc1 := of_eq (strengtheningChildData_rename Reln Dom pr (r ∘ env) v s) (move hc)
+  have hc1 := of_eq (strengtheningChildData_rename Reln Dom pr (r head) (r ∘ env) v s) (move hc)
   have hRuntime1 := Derives.conjL (.conjR (.conjR hc1))
   have hQuery1 := Derives.conjR (.conjR (.conjL (.conjR (.conjR (.conjR hc1)))))
   have hChildRoot := Derives.conjR (.conjR (.conjR (.conjR hc1)))
   refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
   refine of_eq (implication_rename test _ _ _ _ _ e).symm ?_
-  exact strengthening_root_at_shift Dom h2 (s (v 2)) (s (v 1)) (u 0) (u 1) (e P)
+  exact strengthening_root_at_shift Dom h2 (e head) (s (v 2)) (s (v 1)) (u 0) (u 1) (e P)
     (s (v 3)) (e C) (s (v 4)) (e Q) (s (v 5))
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ e) (carry hTerm))
     (.conjL (.conjR (.conjR (.conjR hRuntime1)))) (.conjL (.conjR hc1))
     (show Derives Δ1 (reifiedBoundShiftData (s pr.w) (s pr.z) (s pr.a) (s pr.A)
       (s (r P)) (s (v 3)) u) from hShifted)
@@ -17731,14 +17888,65 @@ private theorem strengthening_root_from_child {k m} {Γ : Context m}
     (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (carry (.conjR (.conjR hParent))))
     (.conjR (.conjR hQuery1)) hChildRoot
 
+-- The original forcing interpretation has a nonempty name domain.
+-- Express the usable witness as an object existential over the actual
+-- name code, its condition-free query and the Root at this background.
+private def availableNameData {k m} (Dom : Formula (k+1)) (p : DensityFrame m) (v : Fin 6 → Fin m) : Formula m :=
+  (SyntaxTermSyntax.term p.w p.z p.b (v 0)).conj
+    ((PureQuotationSyntax.formula (ForcingExistDomainSource.source Dom) p.w (v 1)).conj
+      ((ForcingExistDomainImages.data k p.w p.f p.j p.z p.b p.S p.K (v 0) (v 2) (v 3) (v 4)).conj
+        ((substituted p.w p.R (v 4) p.z p.j p.z p.b (v 1) (v 5)).conj
+          (implication test p.w p.z p.b (p.layout 3) (v 5)))))
+
+private theorem availableNameData_rename {k m l} (Dom : Formula (k+1)) (p : DensityFrame m)
+    (v : Fin 6 → Fin m) (r : Fin m → Fin l) :
+    (availableNameData Dom p v).rename r = availableNameData Dom (p.map r) (r ∘ v) := by
+  simp only [availableNameData, Formula.rename, SyntaxTermSyntax.term_rename, PureQuotationSyntax.formula_rename,
+    ForcingExistDomainImages.data_rename, substituted_rename, implication_rename, DensityFrame.map, Function.comp_apply]
+
+private def availableName {k m} (Dom : Formula (k+1)) (p : DensityFrame m) : Formula m :=
+  existsMany 6 (availableNameData Dom (p.map (old 6)) (slot 6))
+
+private theorem availableName_rename {k m l} (Dom : Formula (k+1)) (p : DensityFrame m)
+    (r : Fin m → Fin l) :
+    (availableName Dom p).rename r = availableName Dom (p.map r) := by
+  have hOld : lift 6 r ∘ (old 6 : Fin m → Fin (m+6)) = old 6 ∘ r := funext (lift_old 6 r)
+  have hSlot : lift 6 r ∘ slot (m := m) 6 = slot (m := l) 6 := funext (lift_slot 6 r)
+  simp only [availableName, existsMany_rename, availableNameData_rename, DensityFrame.map_comp, hOld, hSlot]
+
+private def availableNameAtEveryRuntime {k m} (Reln : Formula (k+2)) (Dom : Formula (k+1)) (w : Fin m) : Formula m :=
+  let p := proofTreeRuntimeFrame (old 113 w) (slot 113)
+  OriginalUniversalBlock.allMany 113 ((proofTreeRuntimeInput Reln p).imp (availableName Dom p))
+
+private theorem availableNameAtEveryRuntime_rename {k m l} (Reln : Formula (k+2)) (Dom : Formula (k+1))
+    (w : Fin m) (r : Fin m → Fin l) :
+    (availableNameAtEveryRuntime Reln Dom w).rename r = availableNameAtEveryRuntime Reln Dom (r w) := by
+  have hs : lift 113 r ∘ slot (m := m) 113 = slot (m := l) 113 := funext (lift_slot 113 r)
+  simp only [availableNameAtEveryRuntime, OriginalUniversalBlock.allMany_rename, Formula.rename,
+    proofTreeRuntimeInput_rename, availableName_rename, proofTreeRuntimeFrame_map, lift_old, hs]
+
+private theorem available_name_at_runtime {k m} {Γ : Context m}
+    (Reln : Formula (k+2)) (Dom : Formula (k+1)) (p : DensityFrame m)
+    (h : Derives Γ (availableNameAtEveryRuntime Reln Dom p.w))
+    (hr : Derives Γ (proofTreeRuntimeInput Reln p)) : Derives Γ (availableName Dom p) := by
+  let q := proofTreeRuntimeFrame (old 113 p.w) (slot 113)
+  let v := proofTreeRuntimeValues p
+  have hs : assign 113 v ∘ slot 113 = v := funext (assign_slot 113 v)
+  have eq : q.map (assign 113 v) = p := by
+    simp only [q, proofTreeRuntimeFrame_map, assign_old, hs, v, proofTreeRuntimeFrame_values]
+  have all := OriginalUniversalBlock.at_many 113 ((proofTreeRuntimeInput Reln q).imp (availableName Dom q)) v h
+  exact .impE (of_eq (by
+    simp only [Formula.rename, proofTreeRuntimeInput_rename, availableName_rename, eq]) all) hr
+
 private theorem forcing_strengthening_at_runtime {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (Reln : Formula (k+2)) (Dom : Formula (k+1)) (target : Bool)
+    (Reln : Formula (k+2)) (Dom : Formula (k+1)) (target : Bool) {withNames : Bool}
     (p : DensityFrame m) (node : Fin m) (env : Fin 3 → Fin m)
-    (hRuntime : Derives Γ (proofTreeRuntimeInput Reln p))
+    (hInput : Derives Γ (proofTreeForcingInput Reln Dom p withNames))
+    (hAvailable : withNames = true → Derives Γ (availableName Dom p))
     (hTable : Derives Γ (ProofAllNodeSyntax.table (OriginalAxiomCodeTest.test target) p.w node))
     (hNode : Derives Γ (ProofTreeNodeSyntax.matrix (OriginalAxiomCodeTest.test target) 4 p.w node env))
     (hIH : Derives Γ (ProofTreeInductionSyntax.allIH (OriginalAxiomCodeTest.test target)
-      (proofTreeForcingProperty Reln Dom) p.w node)) :
+      (proofTreeForcingProperty Reln Dom withNames) p.w node)) :
     Derives Γ (proofNodeForcingAt Reln Dom p node) := by
   apply OriginalUniversalBlock.intro_many 4
   let r := old (m := m) 4
@@ -17752,79 +17960,139 @@ private theorem forcing_strengthening_at_runtime {k m} {Γ : Context m} (hZ : ZF
   have he : Derives Δ E := .hyp (Or.inl rfl)
   have carry {F : Formula m} (hF : Derives Γ F) := HornBinderRules.under_body 4 hF E
   have hZ1 := HornBinderRules.zf_body 4 hZ E
-  have hr := of_eq (proofTreeRuntimeInput_rename Reln p r) (carry hRuntime)
+  have input := of_eq (proofTreeForcingInput_rename Reln Dom p r withNames) (carry hInput)
+  have hr := runtime_of_proof_tree_input Reln Dom pr withNames input
   have hR := Derives.conjR hr
   have h := DensityInputs.of_runtime (p := pr) hZ1 (.conjL hr) (.conjL hR)
     (.conjL (.conjR hR)) (.conjL (.conjR (.conjR hR)))
   have hn := of_eq (ProofTreeNodeSyntax.matrix_rename check 4 p.w node env r) (carry hNode)
   have hSource := proof_node_source_at_constructor hZ1 pr.w (r node) (v 0) (r ∘ env)
     h.omega (.conjL (.conjR hn)) (.conjL (.conjR he)) (by decide)
-  have child := strengthening_child_at_runtime hZ1 Reln Dom target pr (r node) (r ∘ env) hr (.conjL he)
-    (of_eq (ProofAllTableRenaming.table_rename check p.w node r) (carry hTable)) hn
-    (of_eq (ProofTreeInductionSyntax.allIH_rename check (proofTreeForcingProperty Reln Dom) p.w node r) (carry hIH))
-  exact strengthening_root_from_child Dom h (r node) (v 0) (v 1) (v 2) (v 3) (r ∘ env) he hSource child
+  have ht := of_eq (ProofAllTableRenaming.table_rename check p.w node r) (carry hTable)
+  have hi := of_eq (ProofTreeInductionSyntax.allIH_rename check (proofTreeForcingProperty Reln Dom withNames) p.w node r)
+    (carry hIH)
+  cases active : withNames
+  · have hTerm := strengthening_head_term h
+    have child := strengthening_child_at_runtime hZ1 Reln Dom target pr (r node) (pr.P 0 2) (r ∘ env)
+      (withNames := false) hr hTerm (fun _ _ _ _ _ _ hf => by cases hf) (.conjL he) ht hn
+      (by simpa only [active, pr, check, DensityFrame.map] using hi)
+    exact strengthening_root_from_child Dom h (r node) (v 0) (v 1) (v 2) (v 3) (pr.P 0 2)
+      (r ∘ env) hTerm he hSource child
+  · have input1 : Derives Δ (proofTreeForcingInput Reln Dom pr true) := by simpa only [active] using input
+    have hNames : Derives Δ (admissibleNameTable Dom pr (pr.layout 3)) := .conjR input1
+    let out := implication test pr.w pr.z pr.b (pr.layout 3) (v 3)
+    refine eliminate_objects hZ1 6 (fun s fields => availableNameData Dom (pr.map s) fields)
+      (of_eq (availableName_rename Dom p r) (carry (hAvailable active))) out ?_
+    intro l Ξ s fields hZ2 move hf
+    let ps := pr.map s
+    let h1 := h.map s hZ2 move
+    let P := proofTreeForcingProperty Reln Dom true
+    have hTerm : Derives Ξ (SyntaxTermSyntax.term ps.w ps.z ps.b (fields 0)) := .conjL hf
+    have tail := Derives.conjR hf
+    have hi1 : Derives Δ (ProofTreeInductionSyntax.allIH check P pr.w (r node)) := by
+      simpa only [active, pr, P, DensityFrame.map] using hi
+    have hChild := strengthening_child_at_runtime hZ2 Reln Dom target ps (s (r node)) (fields 0) (s ∘ r ∘ env)
+      (withNames := true) (of_eq (proofTreeRuntimeInput_rename Reln pr s) (move hr)) hTerm
+      (fun t names _ hZ3 lift hCons _ => by
+        let pt := ps.map t
+        have h2 := h1.map t hZ3 lift
+        have head := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ t) (lift hTerm)
+        exact admissible_names_at_extended_table hZ3 Dom pt (t (ps.layout 3)) pt.A names (t (fields 0))
+          (t (fields 1)) (t (fields 2)) (t (fields 3)) (t (fields 4)) pt.R (t (fields 5))
+          h2.omega h2.zero h2.first (.conjL (.conjR h2.runtime))
+          (SyntaxTerms.range hZ3 pt.w pt.z pt.b (t (fields 0)) h2.omega head) hCons
+          (of_eq (admissibleNameTable_rename Dom pr (pr.layout 3) (t ∘ s))
+            (of_eq (SourceAlgebra.rename_comp _ s t) (lift (move hNames))))
+          (of_eq (PureQuotationSyntax.formula_rename _ _ _ t) (lift (.conjL tail)))
+          (of_eq (ForcingExistDomainImages.data_rename _ _ _ _ _ _ _ _ _ _ _ _ t) (lift (.conjL (.conjR tail))))
+          (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ t) (lift (.conjL (.conjR (.conjR tail)))))
+          (of_eq (implication_rename _ _ _ _ _ _ t) (lift (.conjR (.conjR (.conjR tail))))))
+      (of_eq (RawCodeFieldSyntax.field_rename _ _ _ _ s) (move (.conjL he)))
+      (of_eq (ProofAllTableRenaming.table_rename check _ _ s) (move ht))
+      (of_eq (ProofTreeNodeSyntax.matrix_rename check 4 _ _ (r ∘ env) s) (move hn))
+      (of_eq (ProofTreeInductionSyntax.allIH_rename check P _ _ s) (move hi1))
+    have hQuery : Derives Ξ (proofNodeForcingQuery Reln Dom ps (s (r node)) (s (v 0)) (s (v 1)) (s (v 2)) (s (v 3))) :=
+      of_eq (by simp only [E, proofNodeForcingQuery, Formula.rename, RawCodeFieldSyntax.field_rename,
+        ProofSubstitutionProjectionSyntax.atOne_rename, ForcingOpenCode.reified_rename,
+        DensityFrame.compiled_rename, substituted_rename]; rfl) (move he)
+    exact of_eq (implication_rename _ _ _ _ _ _ s).symm
+      (strengthening_root_from_child Dom h1 (s (r node)) (s (v 0)) (s (v 1)) (s (v 2)) (s (v 3))
+        (fields 0) (s ∘ r ∘ env) hTerm hQuery (move hSource) hChild)
 
 /-- The original accepted strengthening node preserves the same uniform
 forcing property as its actual predecessor, using smaller-code induction. -/
 private theorem forcing_strengthening_from_proof_induction {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (Reln : Formula (k+2)) (Dom : Formula (k+1)) (target : Bool)
+    (Reln : Formula (k+2)) (Dom : Formula (k+1)) (target : Bool) {withNames : Bool}
     (w node : Fin m) (env : Fin 3 → Fin m)
     (hTable : Derives Γ (ProofAllNodeSyntax.table (OriginalAxiomCodeTest.test target) w node))
     (hNode : Derives Γ (ProofTreeNodeSyntax.matrix (OriginalAxiomCodeTest.test target) 4 w node env))
+    (hAvailable : withNames = true → Derives Γ (availableNameAtEveryRuntime Reln Dom w))
     (hIH : Derives Γ (ProofTreeInductionSyntax.allIH (OriginalAxiomCodeTest.test target)
-      (proofTreeForcingProperty Reln Dom) w node)) :
-    Derives Γ (ProofTreeInductionSyntax.property (proofTreeForcingProperty Reln Dom) w node) := by
+      (proofTreeForcingProperty Reln Dom withNames) w node)) :
+    Derives Γ (ProofTreeInductionSyntax.property (proofTreeForcingProperty Reln Dom withNames) w node) := by
   let r := old (m := m) 113
   let p := proofTreeRuntimeFrame (r w) (slot 113)
-  let E := proofTreeRuntimeInput Reln p
-  let body := proofTreeForcingPoint Reln Dom false (r w) (r node) (slot 113)
+  let E := proofTreeForcingInput Reln Dom p withNames
+  let body := proofTreeForcingPoint Reln Dom withNames (r w) (r node) (slot 113)
   let check := OriginalAxiomCodeTest.test target
   have carry {F : Formula m} (hF : Derives Γ F) := HornBinderRules.under_body 113 hF E
+  have hRun := runtime_of_proof_tree_input Reln Dom p withNames
+    (.hyp (Or.inl rfl) : Derives (Context.add E (raisedContext 113 Γ)) E)
   have hBody : Derives (raisedContext 113 Γ) body :=
     .impI (forcing_strengthening_at_runtime (HornBinderRules.zf_body 113 hZ E) Reln Dom target p (r node)
       (r ∘ env) (.hyp (Or.inl rfl))
+      (fun active => available_name_at_runtime Reln Dom p
+        (of_eq (availableNameAtEveryRuntime_rename Reln Dom w r) (carry (hAvailable active))) hRun)
       (of_eq (ProofAllTableRenaming.table_rename check w node r) (carry hTable))
       (of_eq (ProofTreeNodeSyntax.matrix_rename check 4 w node env r) (carry hNode))
-      (of_eq (ProofTreeInductionSyntax.allIH_rename check (proofTreeForcingProperty Reln Dom) w node r) (carry hIH)))
-  exact of_eq (proofTreeForcingProperty_at Reln Dom w node).symm (OriginalUniversalBlock.intro_many 113 body hBody)
+      (of_eq (ProofTreeInductionSyntax.allIH_rename check (proofTreeForcingProperty Reln Dom withNames) w node r) (carry hIH)))
+  exact of_eq (proofTreeForcingProperty_at Reln Dom w node (withNames := withNames)).symm (OriginalUniversalBlock.intro_many 113 body hBody)
 
 /-- Close the original strengthening disjunct at an arbitrary accepted node.
 The actual payload and its smaller-code property are internal witnesses. -/
 theorem forcing_strengthening_induction_branch {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (Reln : Formula (k+2)) (Dom : Formula (k+1)) (target : Bool) (w node : Fin m)
+    (Reln : Formula (k+2)) (Dom : Formula (k+1)) (target : Bool) (w node : Fin m) {withNames : Bool}
     (hTable : Derives Γ (ProofAllNodeSyntax.table (OriginalAxiomCodeTest.test target) w node))
     (hBranch : Derives Γ (ProofTreeNodeSyntax.branch (OriginalAxiomCodeTest.test target) 4 w node))
+    (hAvailable : withNames = true → Derives Γ (availableNameAtEveryRuntime Reln Dom w))
     (hIH : Derives Γ (ProofTreeInductionSyntax.allIH (OriginalAxiomCodeTest.test target)
-      (proofTreeForcingProperty Reln Dom) w node)) :
-    Derives Γ (ProofTreeInductionSyntax.property (proofTreeForcingProperty Reln Dom) w node) := by
+      (proofTreeForcingProperty Reln Dom withNames) w node)) :
+    Derives Γ (ProofTreeInductionSyntax.property (proofTreeForcingProperty Reln Dom withNames) w node) := by
   let check := OriginalAxiomCodeTest.test target
-  let P := proofTreeForcingProperty Reln Dom
+  let P := proofTreeForcingProperty Reln Dom withNames
   refine eliminate_objects hZ 3 (fun r v => ProofTreeNodeSyntax.matrix check 4 (r w) (r node) v)
     hBranch (ProofTreeInductionSyntax.property P w node) ?_
   intro l Δ r v hZ1 lift hn
   exact of_eq (ProofTreeInductionSyntax.property_rename P w node r).symm
     (forcing_strengthening_from_proof_induction hZ1 Reln Dom target (r w) (r node) v
       (of_eq (ProofAllTableRenaming.table_rename check w node r) (lift hTable)) hn
+      (fun active => of_eq (availableNameAtEveryRuntime_rename Reln Dom w r) (lift (hAvailable active)))
       (of_eq (ProofTreeInductionSyntax.allIH_rename check P w node r) (lift hIH)))
 
 /-- Native ZF certificate for the original strengthening rule, quantified
 over every valid parent runtime and actual parent query. -/
 theorem forcing_strengthening_proof_induction_kernel_certificate {k m} (Reln : Formula (k+2))
-    (Dom : Formula (k+1)) (target : Bool) (w node : Fin m) :
+    (Dom : Formula (k+1)) (target : Bool) (w node : Fin m) (withNames : Bool := false) :
     let check := OriginalAxiomCodeTest.test target
-    let P := proofTreeForcingProperty Reln Dom
-    let E := (ProofAllNodeSyntax.table check w node).conj
+    let P := proofTreeForcingProperty Reln Dom withNames
+    let checked := (ProofAllNodeSyntax.table check w node).conj
       ((ProofTreeNodeSyntax.branch check 4 w node).conj (ProofTreeInductionSyntax.allIH check P w node))
+    let E := if withNames then checked.conj (availableNameAtEveryRuntime Reln Dom w) else checked
     YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
       (Translation.sentence ((E.imp (ProofTreeInductionSyntax.property P w node)).close)) := by
-  intro check P E
+  intro check P checked E
   apply ZFReplay.replay
   apply TheoryTransport.sentence
   apply close_derives
   apply Derives.impI
   have he : Derives (Context.add E (Source.SetLanguage.ZF.at m)) E := .hyp (Or.inl rfl)
+  have hChecked : Derives (Context.add E (Source.SetLanguage.ZF.at m)) checked := by
+    cases withNames
+    · exact he
+    · exact .conjL he
   exact forcing_strengthening_induction_branch (ZFContext.add (ZFContext.source_ZF m) E)
-    Reln Dom target w node (.conjL he) (.conjL (.conjR he)) (.conjR (.conjR he))
+    Reln Dom target w node (withNames := withNames) (.conjL hChecked) (.conjL (.conjR hChecked))
+    (fun active => by subst withNames; exact .conjR he) (.conjR (.conjR hChecked))
 
 
 private theorem forall_at_successor_scope {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -18882,17 +19150,6 @@ theorem forcing_forall_counterexample_kernel_certificate {k m} (Reln : Formula (
 
 -- These are the actual objects opened from the parent normalization.
 -- The final continuation retains the same runtime and the literal queries
-private theorem admissible_name_at_query {k m} {Γ : Context m} (Dom : Formula (k+1)) (p : DensityFrame m)
-    (G : Fin m) (v : Fin 8 → Fin m) (hNames : Derives Γ (admissibleNameTable Dom p G))
-    (hq : Derives Γ (nameAssignmentQuery Dom p v)) :
-    Derives Γ (implication test p.w p.z p.b G (v 7)) := by
-  have atPoint : Derives Γ (nameAssignmentPoint Dom p G v) := by
-    have hold : assign 8 v ∘ (old 8 : Fin m → Fin (m+8)) = id := funext (assign_old 8 v)
-    have hslot : assign 8 v ∘ slot (m := m) 8 = v := funext (assign_slot 8 v)
-    exact of_eq (by simp only [nameAssignmentPoint_rename, DensityFrame.map_comp, hold, hslot,
-      DensityFrame.map_id, assign_old]) (OriginalUniversalBlock.at_many 8 _ v hNames)
-  exact .impE atPoint hq
-
 -- The actual argument of the checked source rule is read from the same
 -- name table used by the instance query.
 private theorem with_instantiation_argument {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -19257,53 +19514,6 @@ private theorem with_raised_existential_domain {k m} {Γ : Context m}
     (use ρ (t (s (x 0))) (t (s (x 1))) (t (s (x 2))) (t (v 4)) (y 0) hZ3 finish
       (of_eq (ForcingExistDomainImages.data_rename _ _ _ _ _ _ _ _ _ _ _ _ t) (advance hNew2))
       (SyntaxMixedFormulaJudgmentSubst.subst_s _ _ _ _ _ _ _ _ _ _ (advance heq) hAt) pNew)
-
-private theorem canonical_name_queries_equal {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (Dom : Formula (k+1)) (p : DensityFrame m)
-    (head bare bare' whole whole' graph graph' args args' nil nil' Q Q' : Fin m)
-    (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
-    (hBare : Derives Γ (PureQuotationSyntax.formula (ForcingExistDomainSource.source Dom) p.w bare))
-    (hBare' : Derives Γ (PureQuotationSyntax.formula (ForcingExistDomainSource.source Dom) p.w bare'))
-    (hArgs : Derives Γ (ForcingExistDomainImages.data k p.w p.f p.j p.z p.b p.S p.K head whole graph args))
-    (hArgs' : Derives Γ (ForcingExistDomainImages.data k p.w p.f p.j p.z p.b p.S p.K head whole' graph' args'))
-    (hQ : Derives Γ (substituted p.w nil args p.z p.j p.z p.b bare Q))
-    (hQ' : Derives Γ (substituted p.w nil' args' p.z p.j p.z p.b bare' Q')) :
-    Derives Γ (.equal Q Q') := by
-  have argsAgree : Derives Γ (StructuralListCodeSyntax.agree p.w p.j args args') := by
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    let r := old (m := m) 2
-    let v := slot (m := m) 2
-    let q := p.map r
-    let E := Formula.mem (v 0) q.j
-    let Δ := Context.add E (raisedContext 2 Γ)
-    have hE : Derives Δ E := .hyp (Or.inl rfl)
-    have lift {P : Formula m} (hF : Derives Γ P) := HornBinderRules.under_body 2 hF E
-    let hz' := HornBinderRules.zf_body 2 hZ E
-    have he := ForcingExistDomainImages.field_iff hz' q.w q.f q.j q.z q.b q.S q.K (r head) (r whole)
-      (r graph) (r args) (v 0) (v 1)
-      (of_eq (ForcingExistDomainImages.data_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (lift hArgs)) hE
-    have he' := ForcingExistDomainImages.field_iff hz' q.w q.f q.j q.z q.b q.S q.K (r head) (r whole')
-      (r graph') (r args') (v 0) (v 1)
-      (of_eq (ForcingExistDomainImages.data_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (lift hArgs')) hE
-    exact SyntaxTypeLocalTransfer.iff_trans he (.conjI (.conjR he') (.conjL he'))
-  have lengthOf {a D : Fin m} (ht : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w a p.z p.b D)) :
-      Derives Γ (StructuralListLengthSyntax.hasLength p.w D a) := .conjR (.conjL (.conjR (.conjR ht)))
-  have hArgsEq := StructuralListCodeInduction.unique hZ p.w p.j args args' hw
-    (lengthOf (ForcingExistDomainImages.target_type _ _ _ _ _ _ _ _ _ _ _ hArgs))
-    (lengthOf (ForcingExistDomainImages.target_type _ _ _ _ _ _ _ _ _ _ _ hArgs')) argsAgree
-  have nilList {R S n q : Fin m} (ht : Derives Γ (substituted p.w R S p.z p.j p.z p.b n q)) :
-      Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.z p.z p.b R) :=
-    .conjL (.conjR (SyntaxMixedFormulaOutput.input_of_substituted hZ _ _ _ _ _ _ _ _ _ hw ht))
-  have hNilEq := StructuralListCodeInduction.empty_point hZ p.w p.z nil nil' hw hz
-    (lengthOf (nilList hQ)) (lengthOf (nilList hQ'))
-  have hBareEq := PureQuotationSyntax.formula_unique hZ (ForcingExistDomainSource.source Dom)
-    p.w bare bare' hw hBare hBare'
-  have h1 := SyntaxMixedFormulaJudgmentSubst.subst_r _ _ _ _ _ _ _ _ _ _ hNilEq hQ
-  have h2 := SyntaxMixedFormulaJudgmentSubst.subst_s _ _ _ _ _ _ _ _ _ _ hArgsEq h1
-  have h3 := SyntaxMixedFormulaJudgmentSubst.subst_n _ _ _ _ _ _ _ _ _ _ hBareEq h2
-  exact SyntaxMixedFormulaOutputInduction.unique hZ p.w nil' args' p.z p.j p.z p.b bare' Q Q' hw h3 hQ'
 
 -- Transport every actual field of the name table across the source free shift.
 -- The source lookup is recovered at the same internal index, and the
@@ -20993,96 +21203,6 @@ private theorem with_forall_name_runtime {k m} {Γ : Context m} {Reln : Formula 
   exact with_forall_diagonal_runtime h (name 0) (cond 1) (name 2) (name 3) Body (ru 7) (rv 9) (rv 8) nv
     hRawImages hRawSelected hOldCons hOldTail
     (.conjL hNameTail) hJoined hWeak hJoin hBodyT pPre pMember (.conjL hConditionTail) out use
-
--- The actual fresh-name guard and the inherited domain roots establish
--- admissibility for the cons table, including arbitrary internal indices.
-private theorem admissible_names_at_extended_table {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (Dom : Formula (k+1)) (p : DensityFrame m) (G A names head bare whole graph args nil Q : Fin m)
-    (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
-    (hA : Derives Γ (successor A p.a))
-    (hBase : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.a p.z p.b p.T))
-    (hHead : Derives Γ (.mem head p.w))
-    (hCons : Derives Γ (StructuralListSyntax.consCode p.w head p.T names))
-    (hNames : Derives Γ (admissibleNameTable Dom p G))
-    (hBare : Derives Γ (PureQuotationSyntax.formula (ForcingExistDomainSource.source Dom) p.w bare))
-    (hArgs : Derives Γ (ForcingExistDomainImages.data k p.w p.f p.j p.z p.b p.S p.K head whole graph args))
-    (hQuery : Derives Γ (substituted p.w nil args p.z p.j p.z p.b bare Q))
-    (pHead : Derives Γ (implication test p.w p.z p.b G Q)) :
-    Derives Γ (admissibleNameTable Dom {p with a := A, T := names} G) := by
-  apply OriginalUniversalBlock.intro_many 8
-  apply Derives.impI
-  let r := old (m := m) 8
-  let v := slot (m := m) 8
-  let q := p.map r
-  let child := ({p with a := A, T := names} : DensityFrame m).map r
-  let E := nameAssignmentQuery Dom child v
-  let Δ := Context.add E (raisedContext 8 Γ)
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
-  let hz' := HornBinderRules.zf_body 8 hZ E
-  have lift {P : Formula m} (hF : Derives Γ P) := HornBinderRules.under_body 8 hF E
-  have hw1 := of_eq (omega_rename _ r) (lift hw)
-  have hA1 := of_eq (successor_rename _ _ r) (lift hA)
-  have ha : Derives Δ (.mem q.a q.w) := lift (.conjL hBase)
-  have hList : Derives Δ (.mem q.T q.w) := lift (.conjL (.conjL (.conjR (.conjR hBase))))
-  have hANat := OmegaStructureAlgebra.successor_member q.w (r A) q.a
-    (ZFContext.arithmetic hz').base.extensionality hw1 ha hA1
-  have hi := StructuralListTraceOrder.member_member hz' q.w (v 0) (r A) hw1 hANat (.conjL (.conjL hE))
-  have hSplit := OmegaStructureInduction.decomposition q.w
-    (ZFContext.separation hz' OmegaStructureSyntax.splitMatrix) hw1
-  have hCons1 := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ r) (lift hCons)
-  let out := implication test q.w q.z q.b (r G) (v 7)
-  change Derives Δ out
-  apply Derives.disjE (OmegaStructureAlgebra.decomposition_at q.w (v 0) hSplit hi)
-  · let Z := empty (v 0)
-    let Δ0 := Context.add Z Δ
-    have hZero : Derives Δ0 Z := .hyp (Or.inl rfl)
-    let hZ0 := ZFContext.add hz' Z
-    have he := StructuralListFieldCons.zero_point hZ0 q.w (r head) q.T (r names) (v 0) (v 1)
-      (add hw1 Z) (add (lift hHead) Z) (add hList Z) (add hCons1 Z) hZero
-      (add (.conjR (.conjL hE)) Z)
-    let F := ForcingExistDomainImages.data k q.w.castSucc q.f.castSucc q.j.castSucc q.z.castSucc q.b.castSucc
-      q.S.castSucc q.K.castSucc (Fin.last (m+8)) (v 3).castSucc (v 4).castSucc (v 5).castSucc
-    have hImage : Derives Δ0 (ForcingExistDomainImages.data k q.w q.f q.j q.z q.b q.S q.K
-        (r head) (v 3) (v 4) (v 5)) := by
-      have hF : Derives Δ0 (F.instantiate (v 1)) := of_eq (by simp only [F, Formula.instantiate,
-        ForcingExistDomainImages.data_rename, Fin.lastCases_castSucc, Fin.lastCases_last, id_eq,
-        child, q, DensityFrame.map])
-        (add (.conjL (.conjR (.conjR hE))) Z)
-      exact of_eq (by simp only [F, Formula.instantiate, ForcingExistDomainImages.data_rename,
-        Fin.lastCases_castSucc, Fin.lastCases_last, id_eq]) (.eqSubst F he hF)
-    have hEq := canonical_name_queries_equal hZ0 Dom q (r head) (r bare) (v 2) (r whole) (v 3)
-      (r graph) (v 4) (r args) (v 5) (r nil) (v 6) (r Q) (v 7) (add hw1 Z)
-      (add (of_eq (empty_rename _ r) (lift hz)) Z)
-      (add (of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (lift hBare)) Z) (add (.conjL (.conjR hE)) Z)
-      (add (of_eq (ForcingExistDomainImages.data_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (lift hArgs)) Z) hImage
-      (add (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hQuery)) Z)
-      (add (.conjR (.conjR (.conjR hE))) Z)
-    exact witness_proof_output q.w q.z q.b (r G) (r Q) (v 7) hEq
-      (add (of_eq (implication_rename _ _ _ _ _ _ r) (lift pHead)) Z)
-  · let P := OmegaStructureSyntax.predecessor q.w (v 0)
-    have hp : Derives (Context.add P Δ) P := .hyp (Or.inl rfl)
-    refine eliminate_objects (ZFContext.add hz' P) 1 (fun s j =>
-      (Formula.mem (j 0) (s q.w)).conj (successor (s (v 0)) (j 0))) hp out ?_
-    intro l Δ1 s j hZ1 move hj
-    let e := s ∘ r
-    let q1 := p.map e
-    have up {F : Formula (m+8)} (hF : Derives Δ F) := move (add hF P)
-    have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename e) :=
-      of_eq (SourceAlgebra.rename_comp F r s) (up (lift hF))
-    have hw2 := of_eq (omega_rename _ s) (up hw1)
-    have hjA := SyntaxIndexLiftOrder.predecessor_member hZ1 q1.w q1.a (e A) (s (v 0)) (j 0) hw2
-      (up ha) (of_eq (successor_rename _ _ s) (up hA1)) (up (.conjL (.conjL hE))) (.conjR hj)
-    have hf := StructuralListFieldCons.successor_forward hZ1 q1.w (e head) q1.T (e names) (j 0) (s (v 0))
-      (s (v 1)) hw2 (carry hHead) (up hList) (.conjL hj) (.conjR hj)
-      (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (up hCons1))
-      (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ s) (up (.conjR (.conjL hE))))
-    have hData := of_eq (nameAssignmentQuery_rename Dom child v s) (up hE)
-    let vals : Fin 8 → Fin l := Fin.cases (j 0) (fun i => s (v i.succ))
-    have hActual : Derives Δ1 (nameAssignmentQuery Dom q1 vals) :=
-      .conjI (.conjI hjA hf) (.conjR hData)
-    exact of_eq (implication_rename _ _ _ _ _ _ s).symm
-      (admissible_name_at_query Dom q1 (e G) vals
-        (of_eq (admissibleNameTable_rename Dom p G e) (carry hNames)) hActual)
 
 -- Compare the raw Dom conjunct of the name opening with the condition-free
 -- query on the very same name. Use both the actual condition overwrite and

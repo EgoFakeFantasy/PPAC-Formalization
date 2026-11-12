@@ -178140,6 +178140,7 @@
         "OAI.PartitionConsistency.ForcingQuotient.AtomicData.forcing_sound.allI"
       ],
       "reuse_producers": [
+        "The original weakening node uses an object existential for a legal filler name, admissible_names_at_extended_table for the actual cons and shifted_compiler_queries_equal to transfer the child Root back to the parent",
         "ForcingReindexedImages.field_iff recovers the actual inherited name at each internal index; ForcingExistDomainImages and ForcingOldParentInstance.raise_implication identify and transport its canonical domain Root under the original outer allI counterexample",
         "ForcingAtomicDenseTemplate.transfer_from_new_query and ForcingAtomCode.member_output/equal_output",
         "ForcingCodeStep.binaryData and ForcingCodeRecursion.read_to_compiled for both lower source codes",
@@ -178288,7 +178289,7 @@
         "PPAC/Migration/ForcingSourceMonoInduction.lean": "7c657a72a22f8b29bcfbe08a759893ae5b50956779930235108d1d037f066535",
         "PPAC/Migration/ForcingAtomicDenseTemplate.lean": "3bb7bca74f27911270106a2d4259e884e1cf44974b89e315bd1d14239361526e",
         "PPAC/Migration/ForcingSourceMono.lean": "89cd0e31bf2f4712d52a5df363ca2f2943757e2d934172fc7d142a6ccbf7af70",
-        "PPAC/Migration/ForcingSourceDensity.lean": "985f83fd7d3a6229b3ab8d3c9f9268a03edc50deeb4750ad3f37b9217b66c300",
+        "PPAC/Migration/ForcingSourceDensity.lean": "c8d2d5d0fcc07b2e7b04921bb5c3af7eebb73ffdd8ed60ec743fe87272e20f2a",
         "PPAC/Migration/Internal/ProofTreeInductionSyntax.lean": "f10b8a8d17ddcc4d6069a4af265ae92563d07547918fcfc00cfbaff123b440a1",
         "PPAC/Migration/Internal/ProofTreeInductionChildren.lean": "40b2daa5f4c832985276367e5e3db4d58d63f93ac296bcd97e8c7eb6e409050a",
         "PPAC/Migration/Internal/ProofAllNodes.lean": "05038f31bf457fd9b13c19440e4575b0b9ba3ed72a967a7d738ecd0d34b1ca1f",
