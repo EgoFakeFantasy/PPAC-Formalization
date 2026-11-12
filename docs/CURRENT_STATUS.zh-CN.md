@@ -6,7 +6,7 @@
 
 ## 最新实际验收
 
-OpenAI `forcing_sound.impI` 已在实际新鲜开式及所选运行记录上取得原核闭句。原条件的任意内部前提集先按实际弱化提升，再用原全码单调性传到所选条件；精确加入源前件后实例化后件的对象归纳假设。柯里化所得 Root 直接进入既有反向闭合，并与原源蕴含的实际编译查询对齐。仍需把既有运行记录生成器接到这个入口。[整仓验收](../verification/forcing-impi-acceptance.json)
+OpenAI `forcing_sound.impI` 已从共同运行记录和原蕴涵的实际编译与替换输出取得 `nativeZF` 原核闭句。先从实际源编译反演规范化子码，再用既有反向开式生成器取得新鲜条件、所选自由表和完整预序行。任意内部前提集经弱化与单调性传到所选条件，加入精确前件后，在实际表上实例化后件归纳假设，闭合原条件下的实际蕴涵 Root。[整仓验收](../verification/forcing-impi-runtime-acceptance.json)
 
 OpenAI `forcing_sound.impE` 已在对象层回放。入口消费实际源蕴含构造及三个实际编译记录，在同一条件及自由表上生成运行记录，以原预序和成员 Root 证明自反守卫，应用既有正向强迫蕴含并返回原背景下的后件 Root。已取得普通 `nativeZF` 的闭句。[整仓验收](../verification/forcing-mp-acceptance.json)
 
@@ -120,10 +120,9 @@ OpenAI 的 `force_of_dense.ex` 已接入原密度归纳谓词。`ForcingSourceDe
 
 ## 当前真正缺口与依赖顺序
 
-1. 将已验收的成员与相等分支接到统一实际密度查询，接完原 `ForcingTruth.force_of_dense` 的负式和存在式分支，并在全部内部公式码上闭合归纳。复用已通过原核检查的原子稠密性证书和单调性归纳。
-2. 按原源依赖完成 neg／imp 内部证明生成和实际规范化强迫MP；已有固定公式数学与模式证书继续复用，不能用宿主实例代替全部内部码。
-3. 接通全部内部／非标准ZF/U公理实例与完整六规则Proof保真，证明同一矛盾码的InternalConsistency.reduction，再取得goal。外部固定正文quotation模式不能替代此门。
-4. 所有最终对象主句、量词、依赖及固定源对应验收满足后进入原第11阶段终验。
+1. 将原强迫规则回放与全内部 ZF/U 公理实例接入已有六规则证明树归纳，覆盖任意内部／非标准证明码。已有逐实例公理证书、全码单调性与稠密性、否定存在见证及强迫蕴涵继续作为输入。
+2. 用同一具体系统消去证明背景，得到 `InternalConsistency.reduction`，再调用已验收的封闭门得到 `InternalConsistency.goal`。
+3. 原核主句、量词、依赖及固定源对应验收满足后进入原第 11 阶段终验。
 
 ## 当前可核验材料
 
