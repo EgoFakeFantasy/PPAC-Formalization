@@ -6,6 +6,8 @@
 
 ## 最新实际验收
 
+从原蕴含编译、父式 Root 和共同底表上的实际条件更新，在反强迫见证处生成原蕴含开式。后件否定与反强迫见证使用同一编译结果，成员与顺序的查询保留在同一前缀表，并已在 `nativeZF` 原核给出开式和 Root 的存在证书。[整仓验收](../verification/forcing-implication-update-acceptance.json)
+
 原 `forceFormula_imp` 正向已接通实际反强迫见证开式。从见证体提取反强迫分量，与传到同一条件的前件在同一表上构成原规范化合取。原蕴含开式推出矛盾，消去见证存在式和非强迫假设后，在 `nativeZF` 原核得到该点的后件。入口消费原蕴含开式、两项守卫证明和同点前件，仍须从共同运行记录装配。[整仓验收](../verification/forcing-implication-opened-witness-acceptance.json)
 
 已从共同强迫运行记录、合法源公式码及实际编译和替换记录，构造原 `exists_force_neg` 的密度与否定编译、实际密度开式及所选条件的自由表更新。已取得原推导的 Root 证明码及 nativeZF 原核闭句。下一步接入原 `forceFormula_imp`。[整仓验收](../verification/forcing-exists-force-neg-runtime-acceptance.json)

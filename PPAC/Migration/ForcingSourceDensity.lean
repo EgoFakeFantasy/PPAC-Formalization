@@ -7830,4 +7830,327 @@ theorem force_implication_opened_witness_kernel_certificate {k m}
     (.conjL h12) (.conjL h13) (.conjL h14) (.conjL h15) (.conjL h16) (.conjL h17)
     (.conjL h18) (.conjL h19) (.conjL h20) (.conjL h21) h22
 
+
+/-- Open the actual compiled implication at the counterexample's fresh
+condition. Its negative operand is identified with the very same negative
+compiler used by the counterexample. The parent Root is instantiated at
+that fresh term, then placed in the background containing the witness. -/
+private theorem with_normalized_implication_at_witness {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (Reln : Formula (k+2))
+    (w z a A f j b c d t R S X Y N Q Parent G Weak Witness Local Prefix : Fin m)
+    (images : Fin 10 → Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hA : Derives Γ (successor A a)) (hc : Derives Γ (successor c z)) (hd : Derives Γ (successor d b))
+    (hVar : Derives Γ (SyntaxVariableSyntax.code false w z t))
+    (ht : Derives Γ (SyntaxTermSyntax.term w z d t))
+    (hNeg : Derives Γ (ForcingNegCode.compiled Reln w a A f j Y N))
+    (hImp : Derives Γ (ForcingLogicalCode.binary 2 Reln w a A f j X Y Q))
+    (hParent : Derives Γ (substituted w R S a f z b Q Parent))
+    (hImages : Derives Γ (ForcingWeakenedImages.data w a f z b d R S images))
+    (hPrefix : Derives Γ (StructuralListSyntax.consCode w t (images 8) Prefix))
+    (hWeak : Derives Γ (SyntaxWeakenFreeSyntax.weakened w z b d G Weak))
+    (hWitness : Derives Γ (formulaCode w Witness z d))
+    (hLocal : Derives Γ (FormulaCodeConstructSyntax.typedAt 2 5 w (SyntaxAtomSyntax.two Weak Witness) Local z d))
+    (pParent : Derives Γ (implication test w z b G Parent))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (And Body : Fin l) (cv : Fin 5 → Fin l)
+      (shell : Fin 4 → Fin l), ZFContext.Evidence Δ →
+      (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (binaryCode 0 (r w) (r X) (r N) And) →
+      Derives Δ (ForcingNegCode.data Reln (r w) (r a) (r A) (r f) (r j) And (r Q) cv) →
+      Derives Δ (ForcingNegCode.shellData (r w) (r a) (r A) (r f) (cv 3) (cv 4) (cv 2) (r Q) shell) →
+      Derives Δ (substituted (r w) (r Prefix) (r (images 9)) (r A) (r f) (r z) (r d) (shell 3) Body) →
+      Derives Δ (ForcingRawModalBody.guarded Reln (r w) (r Prefix) (r (images 9)) (r A) (r f) (r z)
+        (r d) (r t) (cv 1) (cv 3) (cv 4) (shell 1) (shell 2) Body) →
+      Derives Δ (implication test (r w) (r z) (r d) (r Local) Body) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine eliminate_objects hZ 2 (fun r v =>
+    (ForcingNegCode.compiled Reln (r w) (r a) (r A) (r f) (r j) (r Y) (v 0)).conj
+      ((FormulaCodeConstructSyntax.typedAt 2 5 (r w) (SyntaxAtomSyntax.two (r X) (v 0))
+        (v 1) (r a) (r f)).conj
+        (ForcingNegCode.compiled Reln (r w) (r a) (r A) (r f) (r j) (v 1) (r Q))))
+    hImp out ?_
+  intro l Δ r v hZ1 lift hv
+  have hw1 := of_eq (omega_rename _ r) (lift hw)
+  have eNeg := ForcingNegCode.unique hZ1 Reln (r w) (r a) (r A) (r f) (r j)
+    (r Y) (v 0) (r N) hw1 (.conjL hv)
+    (of_eq (ForcingNegCode.compiled_rename _ _ _ _ _ _ _ _ r) (lift hNeg))
+  have hAnd := SyntaxRenameLogicalSubst.binary_y 0 (r w) (r X) (v 0) (v 1) (r N) eNeg
+    (.conjL (.conjL (.conjR hv)))
+  refine eliminate_objects hZ1 5 (fun s y => ForcingNegCode.data Reln (s (r w)) (s (r a)) (s (r A))
+    (s (r f)) (s (r j)) (s (v 1)) (s (r Q)) y) (.conjR (.conjR (.conjR hv))) (out.rename r) ?_
+  intro l1 Δ1 s cv hZ2 move hCompiler
+  let e := s ∘ r
+  have carry {F : Formula m} (h : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift h))
+  have hShell := Derives.conjR (.conjR (.conjR (.conjR hCompiler)))
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  refine eliminate_objects hZ2 4 (fun u sh => ForcingNegCode.shellData (u (e w)) (u (e a))
+    (u (e A)) (u (e f)) (u (cv 3)) (u (cv 4)) (u (cv 2)) (u (e Q)) sh)
+    hShell (out.rename e) ?_
+  intro l2 Δ2 u shell hZ3 move2 hs
+  let ρ := u ∘ e
+  have carry2 {F : Formula m} (h : Derives Γ F) : Derives Δ2 (F.rename ρ) :=
+    of_eq (SourceAlgebra.rename_comp F e u) (move2 (carry h))
+  have hw2 := of_eq (omega_rename _ ρ) (carry2 hw)
+  have hz2 := of_eq (empty_rename _ ρ) (carry2 hz)
+  have hTrueInput : Derives Δ2 (ForcingFreshParentOpening.input (ρ w) (ρ z) (ρ a) (ρ f) (ρ A)
+      (ρ b) (ρ c) (ρ d) (ρ t) (ρ R) (ρ S) (ρ Q) (shell 3) (ρ Parent)) :=
+    .conjI hw2 (.conjI hz2 (.conjI (of_eq (successor_rename _ _ ρ) (carry2 hA))
+      (.conjI (of_eq (successor_rename _ _ ρ) (carry2 hc)) (.conjI (of_eq (successor_rename _ _ ρ) (carry2 hd))
+        (.conjI (of_eq (SyntaxVariableSyntax.code_rename _ _ _ _ ρ) (carry2 hVar))
+          (.conjI (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ ρ) (carry2 ht))
+            (.conjI (.conjL (.conjR (.conjR (.conjR (.conjR hs)))))
+              (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ ρ) (carry2 hParent)))))))))
+  have hOpen := ForcingFreshParentOpening.produce_at_images hZ3 (ρ w) (ρ z) (ρ a) (ρ f) (ρ A)
+    (ρ b) (ρ c) (ρ d) (ρ t) (ρ R) (ρ S) (ρ Q) (shell 3) (ρ Parent) (ρ ∘ images) hTrueInput
+    (of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ images ρ) (carry2 hImages))
+  refine of_eq (SourceAlgebra.rename_comp out e u).symm ?_
+  refine eliminate_objects hZ3 9 (fun σ x => ForcingFreshParentOpening.data (σ (ρ w)) (σ (ρ z))
+    (σ (ρ a)) (σ (ρ f)) (σ (ρ A)) (σ (ρ b)) (σ (ρ c)) (σ (ρ d)) (σ (ρ t)) (σ (ρ R)) (σ (ρ S))
+    (σ (ρ Q)) (σ (shell 3)) (σ (ρ Parent)) (σ ∘ ρ ∘ images) x) hOpen (out.rename ρ) ?_
+  intro l3 Δ3 σ x hZ4 finish hx
+  let Rn := σ ∘ ρ
+  have lift3 {F : Formula m} (h : Derives Γ F) : Derives Δ3 (F.rename Rn) :=
+    of_eq (SourceAlgebra.rename_comp F ρ σ) (finish (carry2 h))
+  have hw3 := of_eq (omega_rename _ Rn) (lift3 hw)
+  have hz3 := of_eq (empty_rename _ Rn) (lift3 hz)
+  have hWeak3 := of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ Rn) (lift3 hWeak)
+  have pOpen := ForcingOldParentInstance.from_opened hZ4 test (Rn w) (Rn z) (Rn a) (Rn f) (Rn A)
+    (Rn b) (Rn c) (Rn d) (Rn t) (Rn R) (Rn S) (Rn Q) (σ (shell 3)) (Rn Parent)
+    (Rn G) (Rn Weak) (Rn ∘ images) x hx hWeak3
+    (of_eq (implication_rename test _ _ _ _ _ Rn) (lift3 pParent))
+  have hImages3 := of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ images Rn) (lift3 hImages)
+  have hBound := Derives.conjL (SyntaxMixedImageCodePairs.term_lists (Rn w) (Rn (images 6)) (Rn (images 7))
+    (Rn a) (Rn f) (Rn z) (Rn d) (Rn (images 8)) (Rn (images 9))
+    (.conjR (.conjR (.conjR (.conjR hImages3)))))
+  have hTermNat := SyntaxTerms.range hZ4 (Rn w) (Rn z) (Rn d) (Rn t) hw3
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ Rn) (lift3 ht))
+  have hRest := Derives.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hx))))))
+  have ePrefix := StructuralConsUnique.unique hZ4 (Rn w) (Rn t) (Rn (images 8)) (x 7) (Rn Prefix)
+    hw3 hTermNat (.conjL (.conjL (.conjR (.conjR hBound)))) (.conjL hRest)
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ Rn) (lift3 hPrefix))
+  have hOpened := SyntaxMixedFormulaJudgmentSubst.subst_r (Rn w) (x 7) (Rn (images 9)) (Rn A) (Rn f)
+    (Rn z) (Rn d) (σ (shell 3)) (x 8) (Rn Prefix) ePrefix (.conjL (.conjR hRest))
+  have hWeakType := SyntaxWeakenFreeOutput.target_type (Rn w) (Rn z) (Rn b) (Rn d) (Rn G) (Rn Weak) hWeak3
+  have hLocal3 : Derives Δ3 (FormulaCodeConstructSyntax.typedAt 2 5 (Rn w)
+      (SyntaxAtomSyntax.two (Rn Weak) (Rn Witness)) (Rn Local) (Rn z) (Rn d)) :=
+    of_eq (by simp only [FormulaCodeConstructSyntax.typedAt_rename, SyntaxAtomSyntax.two_map]) (lift3 hLocal)
+  have pWeak := ForcingRelationGuardProof.project hZ4 test false (Rn w) (Rn z) (Rn d)
+    (Rn Weak) (Rn Witness) (Rn Local) hw3 hz3 hWeakType
+    (of_eq (formulaCode_rename _ _ _ _ Rn) (lift3 hWitness)) (.conjR hLocal3) (.conjL hLocal3)
+  have pLocal := ForcingRelationGuardProof.chain hZ4 test (Rn w) (Rn z) (Rn d) (Rn Local) (Rn Weak) (x 8)
+    hw3 hz3 (.conjR hLocal3) hWeakType (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ hOpened) pWeak pOpen
+  have moveShell {F : Formula l1} (h : Derives Δ1 F) : Derives Δ3 (F.rename (σ ∘ u)) :=
+    of_eq (SourceAlgebra.rename_comp F u σ) (finish (move2 h))
+  have hAnd3 := of_eq (binaryCode_rename 0 _ _ _ _ (σ ∘ u ∘ s))
+    (of_eq (SourceAlgebra.rename_comp _ s (σ ∘ u)) (moveShell (move hAnd)))
+  have hCompiler3 := of_eq (ForcingNegCode.data_rename Reln _ _ _ _ _ _ _ cv (σ ∘ u)) (moveShell hCompiler)
+  have hShell3 := of_eq (ForcingNegCode.shellData_rename _ _ _ _ _ _ _ _ shell σ) (finish hs)
+  let c3 := σ ∘ u ∘ cv
+  let s3 := σ ∘ shell
+  have hRawShell : Derives Δ3 (ForcingRawModalBody.shell (Rn w) (Rn Q) (c3 3) (c3 4) (s3 1) (s3 2) (s3 3)) :=
+    .conjI (.conjL (.conjR (.conjR (.conjR (.conjR hShell3)))))
+      (.conjI (.conjL (.conjL (.conjR (.conjR (.conjR hShell3))))) (.conjL (.conjL (.conjR (.conjR hShell3)))))
+  have hGuards := ForcingRawModalBody.from_shell hZ4 Reln (Rn w) (Rn z) (Rn a) (Rn f) (Rn A) (Rn b)
+    (Rn c) (Rn d) (Rn t) (Rn R) (Rn S) (Rn Q) (s3 3) (Rn Parent) (c3 0) (c3 1) (c3 3) (c3 4)
+    (s3 1) (s3 2) (s3 3) (Rn ∘ images) x hx hRawShell (.conjL hCompiler3)
+    (.conjL (.conjR (.conjR hCompiler3))) (.conjL (.conjR (.conjR (.conjR hCompiler3))))
+  let Guard := ForcingRawModalBody.guarded Reln (Rn w).castSucc (Fin.last l3) (Rn (images 9)).castSucc
+    (Rn A).castSucc (Rn f).castSucc (Rn z).castSucc (Rn d).castSucc (Rn t).castSucc (c3 1).castSucc
+    (c3 3).castSucc (c3 4).castSucc (s3 1).castSucc (s3 2).castSucc (x 8).castSucc
+  have match_prefix (F : Fin l3) : Guard.instantiate F = ForcingRawModalBody.guarded Reln (Rn w) F
+      (Rn (images 9)) (Rn A) (Rn f) (Rn z) (Rn d) (Rn t) (c3 1) (c3 3) (c3 4) (s3 1) (s3 2) (x 8) := by
+    simp only [Guard, Formula.instantiate, ForcingRawModalBody.guarded_rename, Fin.lastCases_last,
+      Fin.lastCases_castSucc, id_eq]
+  have hGuards3 := of_eq (match_prefix (Rn Prefix)) (.eqSubst Guard ePrefix (of_eq (match_prefix (x 7)).symm hGuards))
+  exact of_eq (SourceAlgebra.rename_comp out ρ σ).symm
+    (use Rn (σ (u (s (v 1)))) (x 8) (σ ∘ u ∘ cv) (σ ∘ shell) hZ4 lift3 hAnd3
+      hCompiler3 hShell3 hOpened hGuards3 pLocal)
+
+
+private def normalizedImplicationOpeningData {k m} (Reln : Formula (k+2))
+    (w z a A f j d t Prefix S X N Q Local : Fin m) (v : Fin 11 → Fin m) : Formula m :=
+  let cv : Fin 5 → Fin m := fun i => v (i.castAdd 4).succ.succ
+  let sh : Fin 4 → Fin m := fun i => v (i.natAdd 5).succ.succ
+  (binaryCode 0 w X N (v 0)).conj
+    ((ForcingNegCode.data Reln w a A f j (v 0) Q cv).conj
+      ((ForcingNegCode.shellData w a A f (cv 3) (cv 4) (cv 2) Q sh).conj
+        ((substituted w Prefix S A f z d (sh 3) (v 1)).conj
+          ((ForcingRawModalBody.guarded Reln w Prefix S A f z d t (cv 1) (cv 3) (cv 4)
+            (sh 1) (sh 2) (v 1)).conj
+            (implication test w z d Local (v 1))))))
+
+private theorem normalizedImplicationOpeningData_rename {k m l} (Reln : Formula (k+2))
+    (w z a A f j d t Prefix S X N Q Local : Fin m) (v : Fin 11 → Fin m) (r : Fin m → Fin l) :
+    (normalizedImplicationOpeningData Reln w z a A f j d t Prefix S X N Q Local v).rename r =
+      normalizedImplicationOpeningData Reln (r w) (r z) (r a) (r A) (r f) (r j) (r d) (r t)
+        (r Prefix) (r S) (r X) (r N) (r Q) (r Local) (r ∘ v) := by
+  simp only [normalizedImplicationOpeningData, Formula.rename, binaryCode_rename,
+    ForcingNegCode.data_rename, ForcingNegCode.shellData_rename, substituted_rename,
+    ForcingRawModalBody.guarded_rename, implication_rename, Function.comp_apply]
+
+private def normalizedImplicationOpening {k m} (Reln : Formula (k+2))
+    (w z a A f j d t Prefix S X N Q Local : Fin m) : Formula m :=
+  existsMany 11 (normalizedImplicationOpeningData Reln (old 11 w) (old 11 z) (old 11 a) (old 11 A)
+    (old 11 f) (old 11 j) (old 11 d) (old 11 t) (old 11 Prefix) (old 11 S) (old 11 X) (old 11 N)
+    (old 11 Q) (old 11 Local) (slot 11))
+
+private theorem normalizedImplicationOpening_rename {k m l} (Reln : Formula (k+2))
+    (w z a A f j d t Prefix S X N Q Local : Fin m) (r : Fin m → Fin l) :
+    (normalizedImplicationOpening Reln w z a A f j d t Prefix S X N Q Local).rename r =
+      normalizedImplicationOpening Reln (r w) (r z) (r a) (r A) (r f) (r j) (r d) (r t)
+        (r Prefix) (r S) (r X) (r N) (r Q) (r Local) := by
+  simp only [normalizedImplicationOpening, existsMany_rename, normalizedImplicationOpeningData_rename,
+    lift_old, lift_slot, Function.comp_def]
+
+/-- The actual normalized implication, with the compiled operands, opened
+guard queries and original Root retained at the counterexample condition. -/
+private theorem normalized_implication_opening_at_witness {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (Reln : Formula (k+2))
+    (w z a A f j b c d t R S X Y N Q Parent G Weak Witness Local Prefix : Fin m)
+    (images : Fin 10 → Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hA : Derives Γ (successor A a)) (hc : Derives Γ (successor c z)) (hd : Derives Γ (successor d b))
+    (hVar : Derives Γ (SyntaxVariableSyntax.code false w z t))
+    (ht : Derives Γ (SyntaxTermSyntax.term w z d t))
+    (hNeg : Derives Γ (ForcingNegCode.compiled Reln w a A f j Y N))
+    (hImp : Derives Γ (ForcingLogicalCode.binary 2 Reln w a A f j X Y Q))
+    (hParent : Derives Γ (substituted w R S a f z b Q Parent))
+    (hImages : Derives Γ (ForcingWeakenedImages.data w a f z b d R S images))
+    (hPrefix : Derives Γ (StructuralListSyntax.consCode w t (images 8) Prefix))
+    (hWeak : Derives Γ (SyntaxWeakenFreeSyntax.weakened w z b d G Weak))
+    (hWitness : Derives Γ (formulaCode w Witness z d))
+    (hLocal : Derives Γ (FormulaCodeConstructSyntax.typedAt 2 5 w (SyntaxAtomSyntax.two Weak Witness) Local z d))
+    (pParent : Derives Γ (implication test w z b G Parent)) :
+    Derives Γ (normalizedImplicationOpening Reln w z a A f j d t Prefix (images 9) X N Q Local) := by
+  refine with_normalized_implication_at_witness hZ Reln w z a A f j b c d t R S X Y N Q Parent G Weak
+    Witness Local Prefix images hw hz hA hc hd hVar ht hNeg hImp hParent hImages hPrefix hWeak hWitness
+    hLocal pParent _ ?_
+  intro l Δ r And Body cv shell _ _ hAnd hCode hShell hBody hGuard pBody
+  let values : Fin 11 → Fin l := Fin.cases And (Fin.cases Body (fun i => Fin.addCases (m := 5) (n := 4) (motive := fun _ => Fin l) cv shell i))
+  have first : values 0 = And := rfl
+  have second : values 1 = Body := rfl
+  have compiler (i : Fin 5) : values (i.castAdd 4).succ.succ = cv i := by
+    simp only [values, Fin.cases_succ, Fin.addCases_left]
+  have shellFields (i : Fin 4) : values (i.natAdd 5).succ.succ = shell i := by
+    simp only [values, Fin.cases_succ, Fin.addCases_right]
+  have compilerFn := funext compiler
+  have shellFn := funext shellFields
+  have result : Derives Δ (normalizedImplicationOpeningData Reln (r w) (r z) (r a) (r A) (r f) (r j)
+      (r d) (r t) (r Prefix) (r (images 9)) (r X) (r N) (r Q) (r Local) values) := by
+    simpa only [normalizedImplicationOpeningData, first, second, compilerFn, shellFn, compiler, shellFields]
+      using Derives.conjI hAnd (.conjI hCode (.conjI hShell (.conjI hBody (.conjI hGuard pBody))))
+  refine of_eq (normalizedImplicationOpening_rename Reln _ _ _ _ _ _ _ _ _ _ _ _ _ _ r).symm ?_
+  let B := normalizedImplicationOpeningData Reln (old 11 (r w)) (old 11 (r z)) (old 11 (r a))
+    (old 11 (r A)) (old 11 (r f)) (old 11 (r j)) (old 11 (r d)) (old 11 (r t))
+    (old 11 (r Prefix)) (old 11 (r (images 9))) (old 11 (r X)) (old 11 (r N)) (old 11 (r Q))
+    (old 11 (r Local)) (slot 11)
+  change Derives Δ (existsMany 11 B)
+  apply HornBinderRules.intro_many 11 B values
+  exact of_eq (by simp only [B, normalizedImplicationOpeningData_rename, assign_old, assign_slot,
+    Function.comp_def]) result
+
+
+/-- Use the common weak-image base and the actual update for p. The
+counterexample prefix is retained on that very bound column, while only
+the free column changes to the normalized parent condition. -/
+theorem normalized_implication_opening_from_update {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (Reln : Formula (k+2))
+    (w z a A f j b c d t R Base p Pn Old New X Y N Q Parent G Weak Witness Local Prefix : Fin m)
+    (images : Fin 10 → Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hA : Derives Γ (successor A a)) (hc : Derives Γ (successor c z)) (hd : Derives Γ (successor d b))
+    (hVar : Derives Γ (SyntaxVariableSyntax.code false w z t))
+    (ht : Derives Γ (SyntaxTermSyntax.term w z d t))
+    (hNeg : Derives Γ (ForcingNegCode.compiled Reln w a A f j Y N))
+    (hImp : Derives Γ (ForcingLogicalCode.binary 2 Reln w a A f j X Y Q))
+    (hParent : Derives Γ (substituted w R Old a f z b Q Parent))
+    (hFrame : Derives Γ (ForcingWeakenedOverwrite.frame w a f z b d R Base j p Pn Old New images))
+    (hPrefix : Derives Γ (StructuralListSyntax.consCode w t (images 8) Prefix))
+    (hWeak : Derives Γ (SyntaxWeakenFreeSyntax.weakened w z b d G Weak))
+    (hWitness : Derives Γ (formulaCode w Witness z d))
+    (hLocal : Derives Γ (FormulaCodeConstructSyntax.typedAt 2 5 w (SyntaxAtomSyntax.two Weak Witness) Local z d))
+    (pParent : Derives Γ (implication test w z b G Parent)) :
+    Derives Γ (normalizedImplicationOpening Reln w z a A f j d t Prefix New X N Q Local) := by
+  have hImages := ForcingWeakenedOverwrite.produce hZ w a f z b d R Base j p Pn Old New images hFrame
+  refine eliminate_objects hZ 2 (fun r x => ForcingWeakenedImages.data (r w) (r a) (r f) (r z) (r b) (r d)
+    (r R) (r Old) (ForcingRawGuardOpening.overwriteImages (r ∘ images) (x 0) (x 1) (r New)))
+    hImages (normalizedImplicationOpening Reln w z a A f j d t Prefix New X N Q Local) ?_
+  intro l Δ r x hZ1 lift hx
+  have hLocal1 : Derives Δ (FormulaCodeConstructSyntax.typedAt 2 5 (r w)
+      (SyntaxAtomSyntax.two (r Weak) (r Witness)) (r Local) (r z) (r d)) :=
+    of_eq (by simp only [FormulaCodeConstructSyntax.typedAt_rename, SyntaxAtomSyntax.two_map]) (lift hLocal)
+  refine of_eq (normalizedImplicationOpening_rename Reln _ _ _ _ _ _ _ _ _ _ _ _ _ _ r).symm ?_
+  exact normalized_implication_opening_at_witness hZ1 Reln (r w) (r z) (r a) (r A) (r f) (r j)
+    (r b) (r c) (r d) (r t) (r R) (r Old) (r X) (r Y) (r N) (r Q) (r Parent) (r G) (r Weak)
+    (r Witness) (r Local) (r Prefix) (ForcingRawGuardOpening.overwriteImages (r ∘ images) (x 0) (x 1) (r New))
+    (of_eq (omega_rename _ r) (lift hw)) (of_eq (empty_rename _ r) (lift hz))
+    (of_eq (successor_rename _ _ r) (lift hA)) (of_eq (successor_rename _ _ r) (lift hc))
+    (of_eq (successor_rename _ _ r) (lift hd)) (of_eq (SyntaxVariableSyntax.code_rename _ _ _ _ r) (lift hVar))
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift ht))
+    (of_eq (ForcingNegCode.compiled_rename _ _ _ _ _ _ _ _ r) (lift hNeg))
+    (of_eq (ForcingLogicalCode.binary_rename _ _ _ _ _ _ _ _ _ _ r) (lift hImp))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hParent)) hx
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ r) (lift hPrefix))
+    (of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ r) (lift hWeak))
+    (of_eq (formulaCode_rename _ _ _ _ r) (lift hWitness)) hLocal1
+    (of_eq (implication_rename test _ _ _ _ _ r) (lift pParent))
+
+private def normalizedImplicationUpdateInput {k m}
+    (Reln : Formula (k+2))
+    (w z a A f j b c d t R Base p Pn Old New X Y N Q Parent G Weak Witness Local Prefix : Fin m)
+    (images : Fin 10 → Fin m) : Formula m :=
+    (omega w).conj
+    ((empty z).conj
+    ((successor A a).conj
+    ((successor c z).conj
+    ((successor d b).conj
+    ((SyntaxVariableSyntax.code false w z t).conj
+    ((SyntaxTermSyntax.term w z d t).conj
+    ((ForcingNegCode.compiled Reln w a A f j Y N).conj
+    ((ForcingLogicalCode.binary 2 Reln w a A f j X Y Q).conj
+    ((substituted w R Old a f z b Q Parent).conj
+    ((ForcingWeakenedOverwrite.frame w a f z b d R Base j p Pn Old New images).conj
+    ((StructuralListSyntax.consCode w t (images 8) Prefix).conj
+    ((SyntaxWeakenFreeSyntax.weakened w z b d G Weak).conj
+    ((formulaCode w Witness z d).conj
+    ((FormulaCodeConstructSyntax.typedAt 2 5 w (SyntaxAtomSyntax.two Weak Witness) Local z d).conj
+    (implication test w z b G Parent)))))))))))))))
+
+/-- The original normalized implication opening and Root on the common updated table. -/
+theorem normalized_implication_update_kernel_certificate {k m}
+    (Reln : Formula (k+2))
+    (w z a A f j b c d t R Base p Pn Old New X Y N Q Parent G Weak Witness Local Prefix : Fin m)
+    (images : Fin 10 → Fin m) :
+    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
+      (Translation.sentence (((normalizedImplicationUpdateInput Reln w z a A f j b c d t R Base p Pn Old New X Y N Q Parent G Weak Witness Local Prefix images).imp
+        (normalizedImplicationOpening Reln w z a A f j d t Prefix New X N Q Local)).close)) := by
+  apply ZFReplay.replay
+  apply TheoryTransport.sentence
+  apply close_derives
+  apply Derives.impI
+  let Input := normalizedImplicationUpdateInput Reln w z a A f j b c d t R Base p Pn Old New X Y N Q Parent G Weak Witness Local Prefix images
+  let Γ := Context.add Input (Source.SetLanguage.ZF.at m)
+  have h0 : Derives Γ Input := .hyp (Or.inl rfl)
+  have h1 := Derives.conjR h0
+  have h2 := Derives.conjR h1
+  have h3 := Derives.conjR h2
+  have h4 := Derives.conjR h3
+  have h5 := Derives.conjR h4
+  have h6 := Derives.conjR h5
+  have h7 := Derives.conjR h6
+  have h8 := Derives.conjR h7
+  have h9 := Derives.conjR h8
+  have h10 := Derives.conjR h9
+  have h11 := Derives.conjR h10
+  have h12 := Derives.conjR h11
+  have h13 := Derives.conjR h12
+  have h14 := Derives.conjR h13
+  have h15 := Derives.conjR h14
+  exact normalized_implication_opening_from_update (ZFContext.add (ZFContext.source_ZF m) Input) Reln w z a A f j b c d t R Base p Pn Old New X Y N Q Parent G Weak Witness Local Prefix images
+    (.conjL h0) (.conjL h1) (.conjL h2) (.conjL h3) (.conjL h4) (.conjL h5)
+    (.conjL h6) (.conjL h7) (.conjL h8) (.conjL h9) (.conjL h10) (.conjL h11)
+    (.conjL h12) (.conjL h13) (.conjL h14) h15
+
 end PPAC.Migration.ForcingSourceDensity
