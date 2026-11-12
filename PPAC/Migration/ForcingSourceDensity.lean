@@ -5017,6 +5017,67 @@ theorem rejected_density_openings_kernel_certificate {k m}
 
 
 
+-- Close the original outer universal once its actual guarded tail is proved.
+private theorem existential_universal_from_opened_tail {m} {Γ : Context m}
+    (hZ : ZFContext.Evidence Γ) (w z a A f b c d t L S N body Parent G W M O Tail Inner : Fin m)
+    (images : Fin 10 → Fin m) (opened : Fin 9 → Fin m) (outputs : Fin 4 → Fin m)
+    (hOpening : Derives Γ (ForcingFreshParentOpening.data w z a f A b c d t L S N body Parent images opened))
+    (hQueries : Derives Γ (ForcingRawModalBody.data w (opened 7) (images 9) A f z d
+      M O Tail Inner (opened 8) outputs))
+    (hWeakG : Derives Γ (SyntaxWeakenFreeSyntax.weakened w z b d G W))
+    (proveTail : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (H : Fin l), ZFContext.Evidence Δ →
+      (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (formulaCode (r w) H (r z) (r d)) →
+      Derives Δ (implication test (r w) (r z) (r d) H (r W)) →
+      Derives Δ (implication test (r w) (r z) (r d) H (r (outputs 1))) →
+      Derives Δ (implication test (r w) (r z) (r d) H (r (outputs 2))) →
+      Derives Δ (implication test (r w) (r z) (r d) H (r (outputs 3)))) :
+    Derives Γ (implication test w z b G Parent) := by
+  have hi := Derives.conjL hOpening
+  have hw := Derives.conjL hi
+  have hz := Derives.conjL (.conjR hi)
+  have hW := SyntaxWeakenFreeOutput.target_type w z b d G W hWeakG
+  have typed (X Y : Fin m) (p : Derives Γ (substituted w (opened 7) (images 9) A f z d X Y)) :
+      Derives Γ (formulaCode w Y z d) :=
+    SyntaxMixedFormulaJudgment.target_type w (opened 7) (images 9) A f z d X Y p
+  have outer := Derives.conjL hQueries
+  have inner := Derives.conjR hQueries
+  have hM := typed M (outputs 1) (.conjL (.conjR outer))
+  have hO := typed O (outputs 2) (.conjL (.conjR inner))
+  have hTail := typed Tail (outputs 3) (.conjR (.conjR inner))
+  have hInner := typed Inner (outputs 0) (.conjR (.conjR outer))
+  let out := implication test w z b G Parent
+  refine with_outer_guard_context hZ w z d W (outputs 1) (outputs 2) hw hW hM hO out ?_
+  intro l Δ r H0 H hZ1 lift hAnd0 hAnd
+  have hw1 := of_eq (omega_rename _ r) (lift hw)
+  have hz1 := of_eq (empty_rename _ r) (lift hz)
+  have type1 {Y : Fin m} (h : Derives Γ (formulaCode w Y z d)) :
+      Derives Δ (formulaCode (r w) (r Y) (r z) (r d)) := of_eq (formulaCode_rename _ _ _ _ r) (lift h)
+  have hH0 := Derives.conjR hAnd0
+  have hH := Derives.conjR hAnd
+  have pH0 := ForcingRelationGuardProof.project hZ1 test false (r w) (r z) (r d)
+    H0 (r (outputs 2)) H hw1 hz1 hH0 (type1 hO) hH (.conjL hAnd)
+  have pO := ForcingRelationGuardProof.project hZ1 test true (r w) (r z) (r d)
+    H0 (r (outputs 2)) H hw1 hz1 hH0 (type1 hO) hH (.conjL hAnd)
+  have p0W := ForcingRelationGuardProof.project hZ1 test false (r w) (r z) (r d)
+    (r W) (r (outputs 1)) H0 hw1 hz1 (type1 hW) (type1 hM) hH0 (.conjL hAnd0)
+  have p0M := ForcingRelationGuardProof.project hZ1 test true (r w) (r z) (r d)
+    (r W) (r (outputs 1)) H0 hw1 hz1 (type1 hW) (type1 hM) hH0 (.conjL hAnd0)
+  have pW := ForcingRelationGuardProof.chain hZ1 test (r w) (r z) (r d) H H0 (r W)
+    hw1 hz1 hH hH0 (type1 hW) pH0 p0W
+  have pM := ForcingRelationGuardProof.chain hZ1 test (r w) (r z) (r d) H H0 (r (outputs 1))
+    hw1 hz1 hH hH0 (type1 hM) pH0 p0M
+  have pTail := proveTail r H hZ1 lift hH pW pM pO
+  exact of_eq (implication_rename _ _ _ _ _ _ r).symm
+    (close_guarded_universal hZ1 (r w) (r z) (r a) (r f) (r A) (r b) (r c) (r d) (r t)
+      (r L) (r S) (r N) (r body) (r Parent) (r G) (r W) (r (outputs 1)) (r (outputs 2))
+      (r (outputs 3)) (r (outputs 0)) H0 H (r ∘ images) (r ∘ opened) (of_eq (ForcingFreshParentOpening.data_rename _ _ _ _ _ _ _ _ _ _ _ _ _ _ images opened r) (lift hOpening))
+      (of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ r) (lift hWeakG))
+      (type1 hM) (type1 hO) (type1 hTail) (type1 hInner) hAnd0 hAnd
+      (of_eq (binaryCode_rename _ _ _ _ _ r) (lift (.conjL outer)))
+      (of_eq (binaryCode_rename _ _ _ _ _ r) (lift (.conjL inner))) pTail)
+
+
 -- Consume the original outer member and order guards and close its universal.
 private theorem existential_from_opened {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (Reln : Formula (k+2)) (Dom : Formula (k+1))
@@ -5044,55 +5105,28 @@ private theorem existential_from_opened {k m} {Γ : Context m} (hZ : ZFContext.E
     (hBaseUpdate : Derives Γ (ForcingReflexiveImages.replacement w f z d Base j Sel (images 9)))
     (pOldPre : Derives Γ (implication test w z d W OldPre)) :
     Derives Γ (implication test w z b G Parent) := by
-  have hOpening := Derives.conjL hExist
-  have hi := Derives.conjL hOpening
-  have hw := Derives.conjL hi
-  have hz := Derives.conjL (.conjR hi)
-  have hW := SyntaxWeakenFreeOutput.target_type w z b d G W hWeakG
-  have hPre := SyntaxMixedFormulaJudgment.target_type w R Base z f z d (raw 0) OldPre hOldPre
-  have typed (X Y : Fin m) (p : Derives Γ (substituted w (opened 7) (images 9) A f z d X Y)) :
-      Derives Γ (formulaCode w Y z d) :=
-    SyntaxMixedFormulaJudgment.target_type w (opened 7) (images 9) A f z d X Y p
-  have outer := Derives.conjL hQueries
-  have inner := Derives.conjR hQueries
-  have hM := typed (cv 2) (outputs 1) (.conjL (.conjR outer))
-  have hO := typed (cv 3) (outputs 2) (.conjL (.conjR inner))
-  have hTail := typed (sv 4) (outputs 3) (.conjR (.conjR inner))
-  have hInner := typed (sv 5) (outputs 0) (.conjR (.conjR outer))
-  let out := implication test w z b G Parent
-  refine with_outer_guard_context hZ w z d W (outputs 1) (outputs 2) hw hW hM hO out ?_
-  intro l Δ r H0 H hZ1 lift hAnd0 hAnd
-  have hw1 := of_eq (omega_rename _ r) (lift hw)
-  have hz1 := of_eq (empty_rename _ r) (lift hz)
-  have type1 {Y : Fin m} (h : Derives Γ (formulaCode w Y z d)) :
-      Derives Δ (formulaCode (r w) (r Y) (r z) (r d)) := of_eq (formulaCode_rename _ _ _ _ r) (lift h)
-  have hH0 := Derives.conjR hAnd0
-  have hH := Derives.conjR hAnd
-  have pH0 := ForcingRelationGuardProof.project hZ1 test false (r w) (r z) (r d)
-    H0 (r (outputs 2)) H hw1 hz1 hH0 (type1 hO) hH (.conjL hAnd)
-  have pO := ForcingRelationGuardProof.project hZ1 test true (r w) (r z) (r d)
-    H0 (r (outputs 2)) H hw1 hz1 hH0 (type1 hO) hH (.conjL hAnd)
-  have p0W := ForcingRelationGuardProof.project hZ1 test false (r w) (r z) (r d)
-    (r W) (r (outputs 1)) H0 hw1 hz1 (type1 hW) (type1 hM) hH0 (.conjL hAnd0)
-  have p0M := ForcingRelationGuardProof.project hZ1 test true (r w) (r z) (r d)
-    (r W) (r (outputs 1)) H0 hw1 hz1 (type1 hW) (type1 hM) hH0 (.conjL hAnd0)
-  have pW := ForcingRelationGuardProof.chain hZ1 test (r w) (r z) (r d) H H0 (r W)
-    hw1 hz1 hH hH0 (type1 hW) pH0 p0W
-  have pM := ForcingRelationGuardProof.chain hZ1 test (r w) (r z) (r d) H H0 (r (outputs 1))
-    hw1 hz1 hH hH0 (type1 hM) pH0 p0M
-  have pPre := ForcingRelationGuardProof.chain hZ1 test (r w) (r z) (r d) H (r W) (r OldPre)
-    hw1 hz1 hH (type1 hW) (type1 hPre) pW (of_eq (implication_rename _ _ _ _ _ _ r) (lift pOldPre))
+  refine existential_universal_from_opened_tail hZ w z a A f b c d t L S N body Parent G W
+    (cv 2) (cv 3) (sv 4) (sv 5) images opened outputs (.conjL hExist) hQueries hWeakG ?_
+  intro l Δ r H hZ1 lift hH pW pM pO
+  have hi := Derives.conjL (.conjL hExist)
+  have hw1 := of_eq (omega_rename _ r) (lift (.conjL hi))
+  have hz1 := of_eq (empty_rename _ r) (lift (.conjL (.conjR hi)))
   have hWeak := of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ r) (lift hWeakG)
+  have hW := SyntaxWeakenFreeOutput.target_type (r w) (r z) (r b) (r d) (r G) (r W) hWeak
+  have hPre := SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hOldPre))
+  have pPre := ForcingRelationGuardProof.chain hZ1 test (r w) (r z) (r d) H (r W) (r OldPre)
+    hw1 hz1 hH hW hPre pW (of_eq (implication_rename _ _ _ _ _ _ r) (lift pOldPre))
   have hExist1 := of_eq (ForcingRawModalBody.existentialRecord_rename Reln Dom
     w z a f A B C b c d t L S j Child N body Parent images opened cv sv r) (lift hExist)
-  have pTail := existential_at_condition hZ1 Reln Dom (r w) (r z) (r a) (r A) (r B) (r C) (r f) (r j)
+  exact existential_at_condition hZ1 Reln Dom (r w) (r z) (r a) (r A) (r B) (r C) (r f) (r j)
     (r N) (r Child) (r b) (r c) (r d) (r t) (r L) (r S) (r D) (r E) (r G) (r W) H (r body) (r Parent)
     (r A1) (r A2) (r A3) (r K) (r R) (r Base) (r Sel) (r OldPre) (r ∘ images) (r ∘ opened)
     (r ∘ cv) (r ∘ sv) (r ∘ outputs) (r ∘ raw) (of_eq (successor_rename _ _ r) (lift hB))
     hExist1 (of_eq (ForcingRawModalBody.data_rename _ _ _ _ _ _ _ _ _ _ _ _ outputs r) (lift hQueries))
     (of_eq (ForcingDensityCode.compiled_rename Reln w a A B f j N D r) (lift hCompiled))
     (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hQuery)) hWeak
-    (of_eq (implication_rename _ _ _ _ _ _ r) (lift hProof)) hH (type1 hW) pW pM pO
+    (of_eq (implication_rename _ _ _ _ _ _ r) (lift hProof)) hH hW pW pM pO
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (lift hA1)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (lift hA2))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (lift hA3)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (lift hf))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (lift hK)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (lift hj))
@@ -5100,13 +5134,6 @@ private theorem existential_from_opened {k m} {Γ : Context m} (hZ : ZFContext.E
     (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hOldPre))
     (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift hSel))
     (of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ r) (lift hBaseUpdate)) pPre
-  exact of_eq (implication_rename _ _ _ _ _ _ r).symm
-    (close_guarded_universal hZ1 (r w) (r z) (r a) (r f) (r A) (r b) (r c) (r d) (r t)
-      (r L) (r S) (r N) (r body) (r Parent) (r G) (r W) (r (outputs 1)) (r (outputs 2))
-      (r (outputs 3)) (r (outputs 0)) H0 H (r ∘ images) (r ∘ opened) (.conjL hExist1) hWeak
-      (type1 hM) (type1 hO) (type1 hTail) (type1 hInner) hAnd0 hAnd
-      (of_eq (binaryCode_rename _ _ _ _ _ r) (lift (.conjL outer)))
-      (of_eq (binaryCode_rename _ _ _ _ _ r) (lift (.conjL inner))) pTail)
 
 
 set_option maxHeartbeats 1000000 in
@@ -30760,7 +30787,8 @@ private theorem reflexive_existential_tail_guards {k m} {Γ : Context m}
 -- must therefore agree with the instance at the same diagonal condition.
 private theorem existential_tail_root_at_diagonal_argument {k m} {Γ : Context m}
     {Reln : Formula (k+2)} {Dom : Formula (k+1)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
-    (Pfx Tail head names Pos Qbody Qinst G guardHead bare whole domainGraph domainArgs Qdom : Fin m) (sc : Fin 9 → Fin m)
+    (Pfx Tail head names Pos Qbody Qinst G Exists bare whole domainGraph domainArgs Qdom : Fin m)
+    (cv : Fin 8 → Fin m) (sv : Fin 7 → Fin m)
     (diagonal : p.P 0 2 = p.P 0 1)
     (hG : Derives Γ (formulaCode p.w G p.z p.b))
     (pLayout : Derives Γ (implication test p.w p.z p.b G (p.layout 3)))
@@ -30768,14 +30796,10 @@ private theorem existential_tail_root_at_diagonal_argument {k m} {Γ : Context m
     (hName : Derives Γ (SyntaxTermSyntax.term p.w p.z p.b head))
     (hPfx : Derives Γ (StructuralListSyntax.consCode p.w (p.P 0 2) p.T Pfx))
     (hNames : Derives Γ (StructuralListSyntax.consCode p.w head p.T names))
-    (hSrc : Derives Γ (ForcingExistTailOpening.source p.w sc))
-    (hTail : Derives Γ (substituted p.w Pfx p.SOld p.A p.f p.z p.b (sc 0) Tail))
-    (hCompiler : Derives Γ (ForcingExistChildCode.compiled p.w p.a p.A p.B p.C p.f p.j Pos (sc 6)))
-    (hGuardHead : Derives Γ (SyntaxVariableSyntax.code true p.w p.z guardHead))
-    (hMCode : Derives Γ (ForcingGuardCode.compiled false Reln p.w p.B p.f guardHead (sc 7)))
-    (hOCode : Derives Γ (ForcingExistGuardsCode.compiled Reln p.w p.A p.B p.f p.j (sc 8)))
-    (hDCode : Derives Γ (ForcingGuardCode.compiled true (ForcingExistGuardsCode.domainOrder Dom)
-      p.w p.C p.f guardHead (sc 5)))
+    (hTail : Derives Γ (substituted p.w Pfx p.SOld p.A p.f p.z p.b (sv 4) Tail))
+    (hRecord : Derives Γ (ForcingExistCode.data Reln Dom p.w p.a p.A p.B p.C p.f p.j Pos Exists cv))
+    (hShell : Derives Γ (ForcingExistCode.shellData p.w p.a p.A p.B p.C p.f
+      (cv 2) (cv 3) (cv 4) (cv 5) (cv 6) (cv 7) Exists sv))
     (hBare : Derives Γ (PureQuotationSyntax.formula (ForcingExistDomainSource.source Dom) p.w bare))
     (hImages : Derives Γ (ForcingExistDomainImages.data k p.w p.f p.j p.z p.b p.S p.K
       head whole domainGraph domainArgs))
@@ -30786,6 +30810,23 @@ private theorem existential_tail_root_at_diagonal_argument {k m} {Γ : Context m
     (pInst : Derives Γ (implication test p.w p.z p.b G Qinst))
     (same : Derives Γ (.equal p.SNew p.SOld)) :
     Derives Γ (implication test p.w p.z p.b G Tail) := by
+  let sc := ForcingExistTailOpening.shellCodes (cv 4) (cv 5) (cv 6) (cv 7) sv
+  let guardHead := cv 1
+  have hSrc : Derives Γ (ForcingExistTailOpening.source p.w sc) :=
+    .conjI (.conjL (.conjL (.conjR (.conjR (.conjR (.conjR hShell))))))
+      (.conjI (.conjL (.conjL (.conjR (.conjR (.conjR hShell)))))
+        (.conjI (.conjL (.conjL (.conjR (.conjR hShell))))
+          (.conjI (.conjL (.conjL (.conjR hShell))) (.conjL (.conjL hShell)))))
+  have hHead := Derives.conjL hRecord
+  have eZero := OmegaUniversal.empty_unique (cv 0) p.z
+    (ZFContext.arithmetic h.zf).base.extensionality (.conjL hHead) h.zero
+  have hGuardHead := SyntaxVariableImagePoint.code_subst_index true p.w (cv 0) guardHead p.z
+    eZero (.conjL (.conjR hHead))
+  have inner := Derives.conjR (.conjR (.conjR hRecord))
+  have hMCode := Derives.conjL inner
+  have hOCode := Derives.conjL (.conjR inner)
+  have hDCode := Derives.conjL (.conjR (.conjR inner))
+  have hCompiler := Derives.conjL (.conjR (.conjR (.conjR inner)))
   refine existential_tail_root_at_terms h.zf p.w p.z p.A p.B p.C p.f p.b Pfx p.SOld
     (p.P 0 2) head G Tail sc h.omega h.zero h.second h.third hG hCond hName hSrc hTail ?_
   intro l Δ r Rr Rn Member Order Domain Child hZ lift hr hn hM hO hD hC
