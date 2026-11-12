@@ -41030,6 +41030,7 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_forall_counterexample_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_forall_counterexample_runtime_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.force_forall_from_inner_refutation
+#print axioms PPAC.Migration.ForcingSourceDensity.with_forall_inner_predecessor
 #print axioms PPAC.Migration.ForcingSourceDensity.neg_compiler_rename_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.binary_compiler_rename_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_modus_ponens
