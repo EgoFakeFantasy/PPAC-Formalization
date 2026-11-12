@@ -6,6 +6,8 @@
 
 ## 最新实际验收
 
+OpenAI `forceFormula_imp` 反向已从实际新鲜开式与该点的蕴含 Root 推回原强迫蕴含。证明对同一 `q` 复用自反实例，消去后件与其否定，再闭合原守卫和全称式。已取得普通 `nativeZF` 的原核闭句。还需从共同运行记录及全称右侧前提装配实际开式、预序行和点态 Root。[整仓验收](../verification/force-implication-reverse-opening-acceptance.json)
+
 OpenAI `forceFormula_imp` 正向已闭合。从共同运行记录及原编译、替换和 Root 输入内部生成密度、否定和假码。实际前件查询在同一绑定列上生成，先提升 `q` 处的 Root，再复用原全码单调性传到实际反强迫见证 `r`。该前件与两个实际守卫共同进入原反证。已取得普通 `nativeZF` 的原核闭句，反向及强迫 MP 仍待接入。[整仓验收](../verification/force-implication-forward-acceptance.json)
 
 从原蕴含编译、父式 Root 和共同底表上的实际条件更新，在反强迫见证处生成原蕴含开式。后件否定与反强迫见证使用同一编译结果，成员与顺序的查询保留在同一前缀表，并已在 `nativeZF` 原核给出开式和 Root 的存在证书。[整仓验收](../verification/forcing-implication-update-acceptance.json)
