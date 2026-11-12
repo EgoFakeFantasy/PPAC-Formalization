@@ -6,9 +6,11 @@
 
 ## 最新实际验收
 
-原缩域的空名字证书 `forcing_strengthening_empty_name_kernel_certificate` 复用既有 `ForcingHS.empty_kernel_certificate`。它在同一条件自由参数表上实例化行动族、群属于滤子和空名三个前提，使用已有对象层 Root 推出原 Dom Root，并以该名字闭合实际缩域节点。两种原公理测试均适用。具体解释仍需为每个实际运行提供这三项前提在同一参数表上的编码和 Root。 本地完整验收通过 3380 项构建、9 条验收命令、75 项源码锁、16 项兼容性及 Comparator 防护测试。公理审计共 40392 项，零警告，原有 40391 项依赖逐项一致。
+具体缩域证书 `forcing_concrete_strengthening_kernel_certificate` 采用与原目标公理证明相同的 40 槽 `ForcingConcreteSystem.Core`、实际偏序及 HS 域。从 Core 已有的乘积作用、滤子顶元和第 1 槽空集推出所选名字的 Dom，通过同表替换把对象推导接到实际缩域节点。节点仍要求运行背景的 Root 能推出同一参数表上实例化的 Core 和所选名字等于第 1 槽。具体运行生成器仍需统一提供该背景和表。 本地 3380 项整仓构建、9 条验收命令、75 项源码锁及 16 项兼容性和 Comparator 防护测试均通过。公理审计 40393 项，零警告，原有 40392 项依赖逐项一致。
 
-原缩域节点已接入带名字域条件的归纳。通用原核证书 `forcing_strengthening_proof_induction_kernel_certificate` 的 `withNames := true` 实例，在实际运行记录中消去合法填充名字的对象存在式，复用已有 cons 名字表和编译弱化定理，从较小证明码的 Root 闭合父查询。具体 HS 解释中已有的空名字证明仍需转成同一对象运行背景下的编码 Dom Root，才能解除该存在前提。本批通过 Windows 整仓构建 3380 项、9 条验收命令、16 项兼容性和 Comparator 防护测试。40391 项已审计声明的依赖与基线逐项一致。
+原缩域的空名字证书 `forcing_strengthening_empty_name_kernel_certificate` 复用既有 `ForcingHS.empty_kernel_certificate`。它在同一条件自由参数表上实例化行动族、群属于滤子和空名三个前提，使用已有对象层 Root 推出原 Dom Root，并以该名字闭合实际缩域节点。两种原公理测试均适用。这是通用入口的输入。 本地完整验收通过 3380 项构建、9 条验收命令、75 项源码锁、16 项兼容性及 Comparator 防护测试。公理审计共 40392 项，零警告，原有 40391 项依赖逐项一致。
+
+原缩域节点已接入带名字域条件的归纳。通用原核证书 `forcing_strengthening_proof_induction_kernel_certificate` 的 `withNames := true` 实例，在实际运行记录中消去合法填充名字的对象存在式，复用已有 cons 名字表和编译弱化定理，从较小证明码的 Root 闭合父查询。该通用归纳入口保留对象存在式前提。本批通过 Windows 整仓构建 3380 项、9 条验收命令、16 项兼容性和 Comparator 防护测试。40391 项已审计声明的依赖与基线逐项一致。
 
 原全称概括已接入带名字域条件的证明树归纳。原反例的两个内层开式逐次传输继承名字，剥离条件列后得到实际前驱尾表。新名字由同一开式的 Dom 守卫证明合法，再与尾表组合并用于较小证明码归纳。该分支消去原反例并闭合父 Root，对应 `forcing_forall_proof_induction_kernel_certificate` 的 `withNames := true` 实例，适用于两种原公理测试。本批 Windows 整仓构建 3380 项、9 条验收命令、16 项兼容性和 Comparator 防护测试均通过，40391 项已审计声明的公理依赖逐项一致。
 
