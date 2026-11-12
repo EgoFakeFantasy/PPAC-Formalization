@@ -138,7 +138,8 @@ theorem from_readers {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (of_eq (input_rename w z f b B R S K P Pn n N v Fin.castSucc) (under hi E)) (.conjR hE)
   exact of_eq (SyntaxWeakenFreeSyntax.weakened_rename w z b B n N Fin.castSucc).symm ho
 
-private theorem reader_from_row {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+/-- Read the literal membership query at a selected row position. -/
+theorem reader_from_row {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (test : Formula 1) (Reln : Source.Formula (k+2)) (i : Fin 3)
     (w z A1 A2 A3 f T C Bound S Refl Pre K : Fin m)
     (raw : Fin 16 → Fin m) (G : Fin 5 → Fin m) (H : Fin 6 → Fin m) (U F P : Fin 3 → Fin m)

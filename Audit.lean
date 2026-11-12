@@ -40436,6 +40436,7 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingMemberWeakening.input
 #print axioms PPAC.Migration.ForcingMemberWeakening.input_rename
 #print axioms PPAC.Migration.ForcingMemberWeakening.from_readers
+#print axioms PPAC.Migration.ForcingMemberWeakening.reader_from_row
 #print axioms PPAC.Migration.ForcingMemberWeakening.rowsFrame
 #print axioms PPAC.Migration.ForcingMemberWeakening.rowsFrame_rename
 #print axioms PPAC.Migration.ForcingMemberWeakening.from_rows

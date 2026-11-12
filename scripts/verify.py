@@ -2777,7 +2777,7 @@ def main(source_check_only: bool = False) -> None:
                                 ('forcing_weakened_images', 'ForcingWeakenedImages', 25),
                                 ('forcing_weakened_overwrite', 'ForcingWeakenedOverwrite', 18),
                                 ('forcing_fresh_preorder', 'ForcingFreshPreorder', 10),
-                                ('forcing_member_weakening', 'ForcingMemberWeakening', 10),
+                                ('forcing_member_weakening', 'ForcingMemberWeakening', 11),
                                 ('forcing_fresh_leaves', 'ForcingFreshLeaves', 10),
                                 ('forcing_member_rows', 'ForcingMemberRows', 18),
                                 ('forcing_relation_weakening', 'ForcingRelationWeakening', 7),
