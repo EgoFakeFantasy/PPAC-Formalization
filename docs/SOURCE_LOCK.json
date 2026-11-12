@@ -178140,7 +178140,7 @@
         "OAI.PartitionConsistency.ForcingQuotient.AtomicData.forcing_sound.allI"
       ],
       "reuse_producers": [
-        "ForcingConcreteSystem.coreFormula and its existing product-action family, filter top and empty slot supply the nativeZF derivation used at the actual concrete HS strengthening query",
+        "ForcingConcreteSystem.coreFormula and its existing product-action family, filter top and empty slot supply the nativeZF derivation used at the actual concrete HS strengthening query; the concrete branch gets the premise Root from the existing layout_extra_root projection when the actual substitution output is Extra",
         "ForcingHS.empty_kernel_certificate is replayed by NativeProofQuotation.instantiate_derives on the canonical condition-free HS arguments; actual background premises and object MP supply the filler name consumed by strengthening",
         "The original weakening node uses an object existential for a legal filler name, admissible_names_at_extended_table for the actual cons and shifted_compiler_queries_equal to transfer the child Root back to the parent",
         "ForcingReindexedImages.field_iff recovers the actual inherited name at each internal index; ForcingExistDomainImages and ForcingOldParentInstance.raise_implication identify and transport its canonical domain Root under the original outer allI counterexample",
@@ -178294,7 +178294,7 @@
         "PPAC/Migration/ForcingAtomicDenseTemplate.lean": "3bb7bca74f27911270106a2d4259e884e1cf44974b89e315bd1d14239361526e",
         "PPAC/Migration/ForcingSourceMono.lean": "89cd0e31bf2f4712d52a5df363ca2f2943757e2d934172fc7d142a6ccbf7af70",
         "PPAC/Migration/ForcingConcreteSystem.lean": "175b2c61454a17d2c0fddd50f61eb85c9132e0eeef79e26a6987762dbae6c1e0",
-        "PPAC/Migration/ForcingSourceDensity.lean": "980fc9a85274790bb89ab5556ea8b5d6f6165c6e4880d9362e7f122ae93466b1",
+        "PPAC/Migration/ForcingSourceDensity.lean": "d0f0d9fd57dd660e366fcb7a81bbb6965ae4b21b60a2d9a662ddf440a6908f0b",
         "PPAC/Migration/Internal/ProofTreeInductionSyntax.lean": "f10b8a8d17ddcc4d6069a4af265ae92563d07547918fcfc00cfbaff123b440a1",
         "PPAC/Migration/Internal/ProofTreeInductionChildren.lean": "40b2daa5f4c832985276367e5e3db4d58d63f93ac296bcd97e8c7eb6e409050a",
         "PPAC/Migration/Internal/ProofAllNodes.lean": "05038f31bf457fd9b13c19440e4575b0b9ba3ed72a967a7d738ecd0d34b1ca1f",

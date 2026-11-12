@@ -35743,6 +35743,39 @@ private theorem concrete_empty_name_open_proof :
   exact derived
 
 
+-- The original runtime layout already proves its Extra query. Keep
+-- only the quotation and actual substitution that identify it as the
+-- premise of the fixed empty-name proof.
+private def emptyNameExtraData {k m : Nat} (Premises : Formula (k+1))
+    (p : DensityFrame m) (v : Fin 5 → Fin m) : Formula m :=
+  (ForcingExistDomainImages.data k p.w p.f p.j p.z p.b p.S p.K (v 0) (v 1) (v 2) (v 3)).conj
+    ((PureQuotationSyntax.formula (ForcingExistDomainSource.source Premises) p.w (v 4)).conj
+      (substituted p.w p.R (v 3) p.z p.j p.z p.b (v 4) p.Extra))
+
+private def emptyNameExtra {k m : Nat} (Premises : Formula (k+1)) (p : DensityFrame m) : Formula m :=
+  existsMany 5 (emptyNameExtraData Premises (p.map (old 5)) (slot 5))
+
+private theorem empty_name_background_from_extra {k m : Nat} {Γ : Context m} {Reln : Formula (k+2)}
+    {p : DensityFrame m} (h : DensityInputs Γ Reln p) (Premises : Formula (k+1))
+    (hExtra : Derives Γ (emptyNameExtra Premises p)) :
+    Derives Γ (emptyNameBackground Premises p) := by
+  refine eliminate_objects h.zf 5 (fun r v => emptyNameExtraData Premises (p.map r) v)
+    hExtra (emptyNameBackground Premises p) ?_
+  intro l Δ r v hZ lift facts
+  let q := p.map r
+  let vals : Fin 6 → Fin l := Fin.lastCases q.Extra v
+  have extra := layout_extra_root (h.map r hZ lift)
+  have data : Derives Δ (emptyNameBackgroundData Premises q vals) := by
+    simp only [emptyNameBackgroundData, vals]
+    exact .conjI (.conjL facts) (.conjI (.conjL (.conjR facts)) (.conjI (.conjR (.conjR facts)) extra))
+  unfold emptyNameBackground
+  rw [existsMany_rename]
+  apply HornBinderRules.intro_many 6 _ vals
+  exact of_eq (by
+    simp only [emptyNameBackgroundData_rename, DensityFrame.map_comp, assign_old, assign_slot,
+      lift_old, lift_slot, Function.comp_def]
+    rfl) data
+
 /-- Use the Core already constructed by the source migration, with its own
 empty set as the filler at the original checked strengthening node. -/
 theorem forcing_concrete_strengthening_kernel_certificate {m : Nat}
@@ -35751,7 +35784,7 @@ theorem forcing_concrete_strengthening_kernel_certificate {m : Nat}
     let p := proofTreeRuntimeFrame w runtime
     let check := OriginalAxiomCodeTest.test target
     let prop := proofTreeForcingProperty Reln concreteDom true
-    let E := (proofTreeForcingInput Reln concreteDom p true).conj ((emptyNameBackground concreteEmptyPremise p).conj
+    let E := (proofTreeForcingInput Reln concreteDom p true).conj ((emptyNameExtra concreteEmptyPremise p).conj
       ((ProofAllNodeSyntax.table check w node).conj ((ProofTreeNodeSyntax.matrix check 4 w node env).conj
         (ProofTreeInductionSyntax.allIH check prop w node))))
     YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence ((E.imp (proofNodeForcingAt Reln concreteDom p node)).close)) := by
@@ -35766,7 +35799,8 @@ theorem forcing_concrete_strengthening_kernel_certificate {m : Nat}
   have hr := runtime_of_proof_tree_input Reln concreteDom p true input
   have hR := Derives.conjR hr
   have h := DensityInputs.of_runtime (p := p) hZ (.conjL hr) (.conjL hR) (.conjL (.conjR hR)) (.conjL (.conjR (.conjR hR)))
-  have available := empty_name_from_background h concreteEmptyPremise concreteDom concrete_empty_name_open_proof (.conjL (.conjR he))
+  have available := empty_name_from_background h concreteEmptyPremise concreteDom concrete_empty_name_open_proof
+    (empty_name_background_from_extra h concreteEmptyPremise (.conjL (.conjR he)))
   have checked := Derives.conjR (.conjR he)
   exact forcing_strengthening_at_runtime hZ Reln concreteDom target p node env input (fun _ => available)
     (.conjL checked) (.conjL (.conjR checked)) (.conjR (.conjR checked))

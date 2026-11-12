@@ -22,7 +22,7 @@
 
 ## 当前 agent 执行入口
 
-原缩域现在可从具体 `Core` 及所选名字等于第 1 槽的对象 Root 得到实际 Dom Root，再以扩展名字表调用原缩域归纳。行动族和滤子顶元由具体系统已有证明提供。统一装配仍需在每个实际运行中建立上述 Core 查询的 Root 及实际参数表。
+原缩域从现有运行布局投影取得 Extra 的对象 Root。只要实际条件自由参数表把具体 Core 与空名等式实例化为 Extra，即可推出该名的 Dom Root，再以扩展名字表调用原缩域归纳。统一装配仍需在实际运行中产生该参数表和替换记录。
 
 原全称概括已完成名字域接线。由内层条件和名字开式得到实际前驱尾表，以实际 Dom 守卫加入新名字，实例化较小证明码归纳并封闭原父查询。原核验收入口为 `ForcingSourceDensity.forcing_forall_proof_induction_kernel_certificate` 的 `withNames := true` 实例。
 

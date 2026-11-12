@@ -6,7 +6,7 @@
 
 ## 最新实际验收
 
-具体缩域证书 `forcing_concrete_strengthening_kernel_certificate` 采用与原目标公理证明相同的 40 槽 `ForcingConcreteSystem.Core`、实际偏序及 HS 域。从 Core 已有的乘积作用、滤子顶元和第 1 槽空集推出所选名字的 Dom，通过同表替换把对象推导接到实际缩域节点。节点仍要求运行背景的 Root 能推出同一参数表上实例化的 Core 和所选名字等于第 1 槽。具体运行生成器仍需统一提供该背景和表。 本地 3380 项整仓构建、9 条验收命令、75 项源码锁及 16 项兼容性和 Comparator 防护测试均通过。公理审计 40393 项，零警告，原有 40392 项依赖逐项一致。
+具体缩域证书 `forcing_concrete_strengthening_kernel_certificate` 采用与原目标公理证明相同的 40 槽 `ForcingConcreteSystem.Core`、实际偏序及 HS 域。从 Core 已有的乘积作用、滤子顶元和第 1 槽空集推出所选名字的 Dom，通过同表替换把对象推导接到实际缩域节点。具体缩域入口要求同一条件自由参数表上的 Core 与空名等式的替换输出为实际运行的 Extra。所需 Root 由现有布局投影生成。统一运行构造仍需产生这张参数表，并证明该替换输出就是 Extra。 本批 3380 项整仓构建、9 条验收命令、75 项源码锁及 16 项兼容性和 Comparator 防护测试均通过。40393 项公理审计结果与上一批逐项一致，零警告。
 
 原缩域的空名字证书 `forcing_strengthening_empty_name_kernel_certificate` 复用既有 `ForcingHS.empty_kernel_certificate`。它在同一条件自由参数表上实例化行动族、群属于滤子和空名三个前提，使用已有对象层 Root 推出原 Dom Root，并以该名字闭合实际缩域节点。两种原公理测试均适用。这是通用入口的输入。 本地完整验收通过 3380 项构建、9 条验收命令、75 项源码锁、16 项兼容性及 Comparator 防护测试。公理审计共 40392 项，零警告，原有 40391 项依赖逐项一致。
 
