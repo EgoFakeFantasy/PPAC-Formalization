@@ -1,0 +1,73 @@
+{
+  "baseline_commit": "a64d957ded7222392e10306372c03104e22f396d",
+  "recorded_at": "2026-11-12T01:26:33.740975+00:00",
+  "original_stage": 10,
+  "source": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "file": "lean/OAI/SetTheory/PartitionConsistency/Forcing/ForcingTruth.lean",
+    "sha256": "aae3aff6d1a2583cd818db99450f6c775ff219d23d424272c8eaddaabe62f96b",
+    "declaration": "OAI.PartitionConsistency.ForcingQuotient.AtomicData.forceFormula_imp"
+  },
+  "declarations": [
+    "PPAC.Migration.ForcingSourceDensity.force_implication_from_opened_witness",
+    "PPAC.Migration.ForcingSourceDensity.force_implication_opened_witness_kernel_certificate"
+  ],
+  "scope": "The original forward implication argument on the actual opened counterexample condition. Project the negative forcing operand from that same existential witness, match the direct queries under the same selected table, and obtain falsum from the actual normalized implication and its member/order guard proofs. Discharge the actual existential and the nonforcing hypothesis to obtain the Root of the original consequent at the chosen q. The entry consumes the actual opened witness, selected tables, normalized implication instance and guard proofs, and the transported antecedent. The common-runtime assembly, the reverse direction, and the final consistency theorem remain open.",
+  "negative_witness_extracted_from_actual_body": true,
+  "actual_normalized_implication_contradiction_at_witness_proved": true,
+  "original_counterexample_existential_discharged": true,
+  "nonforcing_hypothesis_eliminated": true,
+  "force_formula_imp_forward_from_actual_opened_witness_proved": true,
+  "force_formula_imp_full_forward_runtime_proved": false,
+  "force_formula_imp_reverse_proved": false,
+  "force_formula_imp_proved": false,
+  "forcing_modus_ponens_proved": false,
+  "final_internal_con_proved": false,
+  "verified": {
+    "environment": "Windows",
+    "full_commands_passed": 9,
+    "full_trust_zero_commands_passed": 5,
+    "full_build_jobs": 3380,
+    "audited_declarations": 40314,
+    "warning_lines": 0,
+    "source_and_dependency_preflight": true,
+    "compatibility_tests_passed": 16,
+    "normalized_staged_source_sha256": {
+      "Audit.lean": "79feff11ede7dcb675422fc4bf959daeedc869cdebb7e6571baf54280a4a5bad",
+      "PPAC/Migration/ForcingSourceDensity.lean": "3f2d3da5d654dd61565e9de821f974e95e716e246613f21de0b49d823cb98b8d",
+      "docs/AGENT_WORKFLOW.zh-CN.md": "eafab4e2bc1d01750c70b17c9035af920858c9d7e25b581d03fcdbdf70daa2c4",
+      "docs/CURRENT_STATUS.zh-CN.md": "357d5a679f2062c1247f440db5f12e208d5a25cef6db39f23e35d3ade95cf519",
+      "docs/SOURCE_LOCK.json": "790117a8f6b53a0510adc362a1ee4aafce952804f27d61f3e682c1a311cba3b0",
+      "scripts/verify.py": "0310fd472e2fe5375985feb8d5dec7eeda14629020a6bfe3ee6c01d0107b6eb3"
+    }
+  },
+  "baseline_declarations_compared": 40312,
+  "all_baseline_footprints_identical": true,
+  "new_declaration_footprints": {
+    "PPAC.Migration.ForcingSourceDensity.force_implication_from_opened_witness": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ],
+    "PPAC.Migration.ForcingSourceDensity.force_implication_opened_witness_kernel_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ]
+  },
+  "new_axioms": []
+}

@@ -40984,6 +40984,8 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingSourceDensity.exists_force_neg_condition_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.exists_force_neg_from_runtime
 #print axioms PPAC.Migration.ForcingSourceDensity.exists_force_neg_runtime_kernel_certificate
+#print axioms PPAC.Migration.ForcingSourceDensity.force_implication_from_opened_witness
+#print axioms PPAC.Migration.ForcingSourceDensity.force_implication_opened_witness_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.atomicSentence
 #print axioms PPAC.Migration.ForcingSourceDensity.atomic_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.falsum_kernel_certificate
