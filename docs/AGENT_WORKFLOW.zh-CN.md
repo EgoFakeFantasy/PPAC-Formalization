@@ -22,6 +22,8 @@
 
 ## 当前 agent 执行入口
 
+原全称概括的外层开式已把名字域条件传到同一新鲜条件和实际弱化名字表，原核验收入口为 `ForcingSourceDensity.forcing_forall_counterexample_runtime_kernel_certificate` 的 `withNames := true` 实例。全称前驱还需消费内层条件和名字的实际表，以及名字见证的 Dom 守卫。
+
 `ForcingSourceMono.atomic_kernel_certificate` 从实际原子编译记录和同一预序行生成所需替换。两个条件覆写的项像在对象层比较，四层蕴含在原 `oldCtx 3` 下消去。见[验收报告](../verification/forcing-atomic-source-induction-acceptance.json)。
 
 | 已有输入 | 当前消费者 | 真正的验收门 |
