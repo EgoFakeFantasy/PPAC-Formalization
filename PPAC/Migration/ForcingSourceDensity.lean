@@ -25144,6 +25144,155 @@ theorem forcing_logical_implication_distribution_kernel_certificate {k m}
   exact logical_distribution_root_at_query h Dom (r node) (r row) n N C Q (r ∘ v) hNode hRow
     (of_eq (logicalDistributionPattern_rename _ _ _ r) (carry (.conjR (.conjR (.conjR he))))) hQuery
 
+private def logicalReflexivityPattern {m} (w z row : Fin m) : Formula m :=
+  LogicalStaticNodeSyntax.normalized 1 true (@LogicalRule26Head.normalized) w z row
+
+private theorem reified_reflexivity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z b n t x : Fin m)
+    (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxAtomSyntax.equalCode w x x n))
+    (ht : Derives Γ (ForcingOpenCode.reified w z b n t)) :
+    Derives Γ (.ex (SyntaxAtomSyntax.equalAt w.castSucc b.castSucc z.castSucc (Fin.last m) (Fin.last m) t.castSucc)) := by
+  let out : Formula m :=
+    .ex (SyntaxAtomSyntax.equalAt w.castSucc b.castSucc z.castSucc (Fin.last m) (Fin.last m) t.castSucc)
+  have out_rename {l} (r : Fin m → Fin l) : out.rename r =
+      .ex (SyntaxAtomSyntax.equalAt (r w).castSucc (r b).castSucc (r z).castSucc (Fin.last l) (Fin.last l) (r t).castSucc) := by
+    simp only [out, Formula.rename, SyntaxAtomSyntax.equalAt_rename, Formula.liftRen, Fin.lastCases_last,
+      Fin.lastCases_castSucc]
+  refine eliminate_objects hZ 4 (fun r v =>
+    (SyntaxVariableTableSyntax.identity false (r w) (r b) (r z) (v 0)).conj
+      ((SyntaxVariableTableSyntax.identity true (r w) (r b) (r z) (v 1)).conj
+        ((SyntaxMixedImageCodeSyntax.encodings (r w) (v 0) (v 1) (r z) (r b) (r b) (r z) (v 2) (v 3)).conj
+          (substituted (r w) (v 2) (v 3) (r z) (r b) (r b) (r z) (r n) (r t))))) (.conjR ht) out ?_
+  intro l Δ r v hZ1 carry hEnv
+  have hw1 := of_eq (omega_rename w r) (carry hw)
+  have hc1 := of_eq (SyntaxAtomSyntax.equalCode_rename w x x n r) (carry hc)
+  have hAtom := ForcingFormulaAtoms.atom_output hZ1 false (r w) (r z) (v 2) (v 3)
+    (r z) (r b) (r b) (r z) (r n) (r x) (r x) (r t) hw1 hc1 (.conjR (.conjR (.conjR hEnv)))
+  refine eliminate_objects hZ1 2 (fun s u => ForcingFormulaAtoms.atomData false (s (r w)) (s (r z))
+    (s (v 2)) (s (v 3)) (s (r z)) (s (r b)) (s (r b)) (s (r z)) (s (r x)) (s (r x)) (s (r t))
+    (u 0) (u 1)) hAtom (out.rename r) ?_
+  intro l1 Δ1 s u hZ2 move hData
+  let e := s ∘ r
+  have hw2 := of_eq (omega_rename (r w) s) (move hw1)
+  have hX := Derives.conjL (.conjR hData)
+  have hY := Derives.conjR (.conjR hData)
+  have eq := SyntaxCodedMixedTermUnique.unique hZ2 (e w) (s (v 2)) (s (v 3)) (e z) (e b) (e b) (e z)
+    (e x) (u 1) (u 0) hw2 hY hX
+  have hcOut := SyntaxRenameAtomicSubst.equal_y (e w) (u 0) (u 1) (e t) (u 0) eq (.conjL hData)
+  have hTerm := SyntaxCodedMixedTermTyping.target_type (e w) (s (v 2)) (s (v 3)) (e z) (e b) (e b) (e z)
+    (e x) (u 0) hX
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm (of_eq (out_rename e).symm ?_)
+  apply Derives.exI (u 0)
+  let target := SyntaxAtomSyntax.equalAt (e w).castSucc (e b).castSucc (e z).castSucc
+    (Fin.last l1) (Fin.last l1) (e t).castSucc
+  have inst : target.instantiate (u 0) = SyntaxAtomSyntax.equalAt (e w) (e b) (e z) (u 0) (u 0) (e t) := by
+    simp only [target, Formula.instantiate, SyntaxAtomSyntax.equalAt_rename, Fin.lastCases_castSucc,
+      Fin.lastCases_last, id_eq]
+  exact of_eq inst.symm (.conjI (.conjI hTerm hTerm) hcOut)
+
+private theorem with_logical_reflexivity_at_query {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p) (Dom : Formula (k+1))
+    (node row n N C Q : Fin m) (v : Fin 3 → Fin m)
+    (hNode : Derives Γ (SyntaxNodeSyntax.constructor 3 0 p.w v node))
+    (hRow : Derives Γ (SyntaxNodeSyntax.constructor 3 0 p.w (ProofLogicalSyntax.queryFields v) row))
+    (hPattern : Derives Γ (logicalReflexivityPattern p.w p.z row))
+    (hQuery : Derives Γ (proofNodeForcingQuery Reln Dom p node n N C Q))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (x : Fin l),
+      ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (SyntaxTermSyntax.term (r p.w) (r p.a) (r p.z) x) →
+      Derives Δ (ForcingAtomicCode.compiled true Reln (r p.w) (r p.a) x x (r C)) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  have hn := proof_node_source_at_constructor h.zf p.w node n v h.omega hNode
+    (.conjL (.conjR hQuery)) (by decide)
+  refine eliminate_objects h.zf 2 (fun r u =>
+    LogicalStaticNodeSyntax.normalizedMatrix 1 true (@LogicalRule26Head.normalized)
+      (r p.w) (r p.z) (r row) u) hPattern out ?_
+  intro l Δ r u hZ1 lift hu
+  refine eliminate_objects hZ1 2 (fun s ys => LogicalRule26Head.atValues (s (r p.w)) (s (r row)) (s ∘ u) ys)
+    (.conjL (.conjR hu)) (out.rename r) ?_
+  intro l1 Δ1 s ys hZ2 move hy
+  let e := s ∘ r
+  let p1 := p.map e
+  have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift hF))
+  have h1 := h.map e hZ2 carry
+  have hRow1 := of_eq (SyntaxNodeSyntax.constructor_rename _ _ _ _ _ e) (carry hRow)
+  have eq : Derives Δ1 (.equal (e (v 1)) (ys 1)) :=
+    SyntaxNodeInjective.constructor_input_eq hZ2 3 0 0 p1.w (e ∘ ProofLogicalSyntax.queryFields v)
+      (LogicalRule26Head.fields2 (s ∘ u) (ys 0) (ys 1)) (e row) 2 h1.omega hRow1 (.conjR (.conjR hy))
+  let term := s (u 1)
+  have hRaw : Derives Δ1 (SyntaxAtomSyntax.equalCode p1.w term term (e n)) :=
+    HornExprConstructor.output_subst 2 3 p1.w (ys 1) (e n) (SyntaxAtomSyntax.two term term)
+      (eq_symm (eq_trans (carry hn) eq)) (.conjL (.conjR hy))
+  have qData := Derives.conjR (.conjR hQuery)
+  have hReified := of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ e) (carry (.conjL qData))
+  have hEq := reified_reflexivity hZ2 p1.w p1.z p1.a (e n) (e N) term h1.omega hRaw hReified
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  refine eliminate_objects hZ2 1 (fun t a => SyntaxAtomSyntax.equalAt
+    (t p1.w) (t p1.a) (t p1.z) (a 0) (a 0) (t (e N))) hEq (out.rename e) ?_
+  intro l2 Δ2 t a hZ3 finish hAt
+  let ρ := t ∘ e
+  let p2 := p.map ρ
+  have carry2 {F : Formula m} (hF : Derives Γ F) : Derives Δ2 (F.rename ρ) :=
+    of_eq (SourceAlgebra.rename_comp F e t) (finish (carry hF))
+  have h2 := h.map ρ hZ3 carry2
+  have hType := ForcingOpenCode.reified_type _ _ _ _ _
+    (of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ ρ) (carry2 (.conjL qData)))
+  have hAtomic : Derives Δ2 (SyntaxAtomSyntax.atomic p2.w p2.a p2.z (ρ N)) :=
+    .disjR (.disjR (SyntaxAtomLogic.intro_equality _ _ _ _ _ _ hAt))
+  have hCode := ForcingCodeUnary.atomic hZ3 Reln Dom p2.w p2.z p2.f p2.j p2.a p2.A p2.B p2.C (ρ N) (ρ C)
+    h2.omega (.conjL (FormulaCodeProperties.guards _ _ _ _ hType)) h2.first h2.second h2.third hAtomic
+    (of_eq (p.compiled_rename Reln Dom _ _ ρ) (carry2 (.conjL (.conjR qData))))
+  refine of_eq (SourceAlgebra.rename_comp out e t).symm ?_
+  exact use ρ (a 0) hZ3 carry2 (.conjL (.conjL hAt))
+    (ForcingAtomCode.equal_output hZ3 Reln p2.w p2.a p2.z (ρ N) (a 0) (a 0) (ρ C) h2.omega hAt hCode)
+
+private def reflexiveAtomicOutput {k m} (Reln : Formula (k+2))
+    (w a z C : Fin m) : Formula m :=
+  .ex ((SyntaxTermSyntax.term w.castSucc a.castSucc z.castSucc (Fin.last m)).conj
+    (ForcingAtomicCode.compiled true Reln w.castSucc a.castSucc (Fin.last m) (Fin.last m) C.castSucc))
+
+private theorem reflexiveAtomicOutput_rename {k m l} (Reln : Formula (k+2))
+    (w a z C : Fin m) (r : Fin m → Fin l) :
+    (reflexiveAtomicOutput Reln w a z C).rename r =
+      reflexiveAtomicOutput Reln (r w) (r a) (r z) (r C) := by
+  simp only [reflexiveAtomicOutput, Formula.rename, SyntaxTermSyntax.term_rename,
+    ForcingAtomicCode.compiled_rename, Formula.liftRen, Fin.lastCases_castSucc, Fin.lastCases_last]
+
+/-- The actual normalized rule-26 leaf compiles as forced equality of one
+internal term with itself, retaining the parent query's compiler output. -/
+theorem logical_reflexivity_compiler_kernel_certificate {k m}
+    (Reln : Formula (k+2)) (Dom : Formula (k+1))
+    (w node row n N C Q : Fin m) (runtime : Fin 113 → Fin m) (v : Fin 3 → Fin m) :
+    let p := proofTreeRuntimeFrame w runtime
+    let input := (proofTreeRuntimeInput Reln p).conj
+      ((SyntaxNodeSyntax.constructor 3 0 p.w v node).conj
+        ((SyntaxNodeSyntax.constructor 3 0 p.w (ProofLogicalSyntax.queryFields v) row).conj
+          ((logicalReflexivityPattern p.w p.z row).conj (proofNodeForcingQuery Reln Dom p node n N C Q))))
+    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
+      (Translation.sentence ((input.imp (reflexiveAtomicOutput Reln p.w p.a p.z C)).close)) := by
+  intro p input
+  apply ZFReplay.replay
+  apply TheoryTransport.sentence
+  apply close_derives
+  apply Derives.impI
+  have he : Derives (Context.add input (Source.SetLanguage.ZF.at m)) input := .hyp (Or.inl rfl)
+  have hZ := ZFContext.add (ZFContext.source_ZF m) input
+  have h := proof_tree_diagonal_inputs hZ Reln p (.conjL he)
+  have rest := Derives.conjR (.conjR (.conjR he))
+  refine with_logical_reflexivity_at_query h Dom node row n N C Q v (.conjL (.conjR he))
+    (.conjL (.conjR (.conjR he))) (.conjL rest) (.conjR rest) (reflexiveAtomicOutput Reln p.w p.a p.z C) ?_
+  intro l Δ r x _ _ hTerm hCode
+  rw [reflexiveAtomicOutput_rename]
+  apply Derives.exI x
+  let E := (SyntaxTermSyntax.term (r p.w).castSucc (r p.a).castSucc (r p.z).castSucc (Fin.last l)).conj
+    (ForcingAtomicCode.compiled true Reln (r p.w).castSucc (r p.a).castSucc (Fin.last l) (Fin.last l) (r C).castSucc)
+  have inst : E.instantiate x = (SyntaxTermSyntax.term (r p.w) (r p.a) (r p.z) x).conj
+      (ForcingAtomicCode.compiled true Reln (r p.w) (r p.a) x x (r C)) := by
+    simp only [E, Formula.instantiate, Formula.rename, SyntaxTermSyntax.term_rename,
+      ForcingAtomicCode.compiled_rename, Fin.lastCases_castSucc, Fin.lastCases_last, id_eq]
+  exact of_eq inst.symm (.conjI hTerm hCode)
+
 -- Remaining patterns supply object derivations of the same Root. The
 -- original table and query witnesses are read here, with rules 0–3, 5, 7, 8, 10–15 and 17–19 proved.
 private abbrev RemainingLogicalLeaves {k} (Reln : Formula (k+2)) (Dom : Formula (k+1)) : Prop :=
