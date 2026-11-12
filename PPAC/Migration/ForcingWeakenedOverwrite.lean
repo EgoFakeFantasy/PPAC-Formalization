@@ -253,6 +253,7 @@ theorem with_base_of_update {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (out : Formula m)
     (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (base : Fin 10 → Fin l) (p' : Fin l),
       ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      (base 2 = r (v 2) ∧ base 3 = r (v 3)) →
       Derives Δ (ForcingWeakenedImages.data (r w) (r a) (r f) (r c) (r d) (r D) (r R) (r S) base) →
       Derives Δ (SyntaxTermSyntax.term (r w) (r c) (r D) p') →
       Derives Δ (replacement (r w) (r f) (r c) (r D) (base 9) (r j) p' (r (v 9))) →
@@ -324,7 +325,7 @@ theorem with_base_of_update {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     simp only [F, Formula.instantiate, replacement_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   have hActual := of_eq (hAt (ρ (v 9)))
     (Derives.eqSubst F (eq_symm he) (of_eq (hAt (y 0)).symm hNew3))
-  exact of_eq (rename_comp out e u).symm (use ρ base3 (u (t 0)) hZ3 lift3 hBase3
+  exact of_eq (rename_comp out e u).symm (use ρ base3 (u (t 0)) hZ3 lift3 ⟨rfl, rfl⟩ hBase3
     (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ u) (move2 hType)) hActual)
 
 def doubleFrame {m} (k : Nat) (w a b c d D R S L Q Ln Qn i j M Old Mn New : Fin m) (v : Fin 10 → Fin m) : Formula m :=
