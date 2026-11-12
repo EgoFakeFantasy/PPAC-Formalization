@@ -6,7 +6,9 @@
 
 ## 最新实际验收
 
-原全称节点的实际重编码现已在普通 `nativeZF` 中证明以真实前驱的重编码为量词体。由原父编译图和子编译唯一性，已取得以真实前驱编译码为输入的父公式完整全称规范化。下一步用原 `forceFormula_all` 反向消去更强条件下的反例，闭合父查询的 Root。[整仓验收](../verification/forcing-forall-reification-acceptance.json)
+原 `forceFormula_all` 反向的反例开封已接到实际的选定条件记录。普通 `nativeZF` 证书识别原否定尾式为 `Exq → ⊥`，并在同一个 `q` 上对 `Exq` 作反身实例化。在加上 `Exq` 的守卫背景下，生成原嵌套存在查询及其 Root，并保留两个内层绑定的实际作用域和替换字段。证书入口消费实际选定条件、负式及存在式编译记录。接下来从父运行记录生成这些输入，消费嵌套 Root 打开 `r ≤ q` 及合法名字，调用真实前驱 Root 反证并闭合父查询。[整仓验收](../verification/forcing-forall-counterexample-acceptance.json)
+
+原全称节点的实际重编码现已在普通 `nativeZF` 中证明以真实前驱的重编码为量词体。由原父编译图和子编译唯一性，已取得以真实前驱编译码为输入的父公式完整全称规范化。[整仓验收](../verification/forcing-forall-reification-acceptance.json)
 
 原全称概括节点已在普通 `nativeZF` 中读出实际父全称码、抽象矩阵和真实前驱。任取同一参数作用域内合法的名字项，复用运行记录扩展名字表，从较小码归纳取得真实前驱查询及其 Root。[整仓验收](../verification/forcing-forall-predecessor-acceptance.json)
 
