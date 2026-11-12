@@ -40996,6 +40996,8 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingSourceDensity.force_implication_forward_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.force_implication_reverse_from_opening
 #print axioms PPAC.Migration.ForcingSourceDensity.force_implication_reverse_opening_kernel_certificate
+#print axioms PPAC.Migration.ForcingSourceDensity.force_implication_reverse_from_guarded_universal
+#print axioms PPAC.Migration.ForcingSourceDensity.force_implication_reverse_universal_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_modus_ponens
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_modus_ponens_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.atomicSentence

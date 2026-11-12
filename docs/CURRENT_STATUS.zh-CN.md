@@ -8,9 +8,9 @@
 
 OpenAI `forcing_sound.impE` 已在对象层回放。入口消费实际源蕴含构造及三个实际编译记录，在同一条件及自由表上生成运行记录，以原预序和成员 Root 证明自反守卫，应用既有正向强迫蕴含并返回原背景下的后件 Root。已取得普通 `nativeZF` 的闭句。[整仓验收](../verification/forcing-mp-acceptance.json)
 
-OpenAI `forceFormula_imp` 反向已从实际新鲜开式与该点的蕴含 Root 推回原强迫蕴含。证明对同一 `q` 复用自反实例，消去后件与其否定，再闭合原守卫和全称式。已取得普通 `nativeZF` 的原核闭句。还需从共同运行记录及全称右侧前提装配实际开式、预序行和点态 Root。[整仓验收](../verification/force-implication-reverse-opening-acceptance.json)
+OpenAI `forceFormula_imp` 反向现从实际右侧全称式的 Root，在归一化否定的同一新鲜条件和弱化表上生成局部蕴含 Root。两项守卫使用同一替换查询，两个蕴含子式分别与所选条件上的实际查询一致。所得蕴含码及其 Root 直接供给既有反向闭合，已取得普通 `nativeZF` 原核闭句。共同运行记录仍须生成反向开式及所选条件的预序行。[整仓验收](../verification/force-implication-reverse-universal-acceptance.json)
 
-OpenAI `forceFormula_imp` 正向已闭合。从共同运行记录及原编译、替换和 Root 输入内部生成密度、否定和假码。实际前件查询在同一绑定列上生成，先提升 `q` 处的 Root，再复用原全码单调性传到实际反强迫见证 `r`。该前件与两个实际守卫共同进入原反证。已取得普通 `nativeZF` 的原核闭句，反向及强迫 MP 仍待接入。[整仓验收](../verification/force-implication-forward-acceptance.json)
+OpenAI `forceFormula_imp` 正向已闭合。从共同运行记录及原编译、替换和 Root 输入内部生成密度、否定和假码。实际前件查询在同一绑定列上生成，先提升 `q` 处的 Root，再复用原全码单调性传到实际反强迫见证 `r`。该前件与两个实际守卫共同进入原反证。已取得普通 `nativeZF` 的原核闭句，并由上述强迫 MP 消费。[整仓验收](../verification/force-implication-forward-acceptance.json)
 
 从原蕴含编译、父式 Root 和共同底表上的实际条件更新，在反强迫见证处生成原蕴含开式。后件否定与反强迫见证使用同一编译结果，成员与顺序的查询保留在同一前缀表，并已在 `nativeZF` 原核给出开式和 Root 的存在证书。[整仓验收](../verification/forcing-implication-update-acceptance.json)
 

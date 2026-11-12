@@ -1,0 +1,71 @@
+{
+  "baseline_commit": "08a2c792053aef683e67c1b30ae08786fd8673d4",
+  "recorded_at": "2026-11-12T03:44:07.608Z",
+  "original_stage": 10,
+  "source": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "file": "lean/OAI/SetTheory/PartitionConsistency/Forcing/ForcingTruth.lean",
+    "sha256": "aae3aff6d1a2583cd818db99450f6c775ff219d23d424272c8eaddaabe62f96b",
+    "declaration": "OAI.PartitionConsistency.ForcingQuotient.AtomicData.forceFormula_imp",
+    "direction": "reverse"
+  },
+  "declarations": [
+    "PPAC.Migration.ForcingSourceDensity.force_implication_reverse_from_guarded_universal",
+    "PPAC.Migration.ForcingSourceDensity.force_implication_reverse_universal_kernel_certificate"
+  ],
+  "scope": "From the actual guarded universal query and its Root in the old scope, open the same fresh condition as the normalized negative parent. Identify both guard outputs in the common table, discharge them under the original guard background, and transport both rebound children to their actual selected-condition queries. Feed the resulting pointwise code and Root to the existing reverse opening consumer. The normalized negative opening and the selected preorder row remain inputs.",
+  "pointwise_implication_root_generated_from_universal": true,
+  "pointwise_rule_uses_actual_selected_queries": true,
+  "reverse_universal_native_zf_kernel_certificate": true,
+  "reverse_runtime_assembly_proved": false,
+  "final_internal_con_proved": false,
+  "verified": {
+    "environment": "Windows",
+    "full_commands_passed": 9,
+    "full_trust_zero_commands_passed": 5,
+    "full_build_jobs": 3380,
+    "audited_declarations": 40328,
+    "declarations_without_axioms": 2271,
+    "declarations_with_allowed_axioms": 38057,
+    "warning_lines": 0,
+    "source_and_dependency_preflight": true,
+    "compatibility_tests_passed": 16,
+    "normalized_staged_source_sha256": {
+      "Audit.lean": "aff1f018996e33a4b821f0b2775968224fecdbec3744bbcc29bd4f509bac6c00",
+      "PPAC/Migration/ForcingSourceDensity.lean": "8d16291d4a5be5fe74580cafd1bc20195b72704ddd47753d7bee1a31b6678692",
+      "docs/AGENT_WORKFLOW.zh-CN.md": "505786098b0e2c1a5961a25e5d4ff3f8be79f4a644c499db31a8156326e13da8",
+      "docs/CURRENT_STATUS.zh-CN.md": "68bc01a7efd360463ad9b04847cd0733f866c65762526f3ed2a0d4e68e2fab2d",
+      "docs/SOURCE_LOCK.json": "212f57f190cbe6c8023e685e94771b7c83ec7104ea73e3238d20b6cb9c36e947",
+      "scripts/verify.py": "7668b4bd1bbd7653332f140b7000c130a8aa58d51584b9ec80bb7a6306a91e05"
+    }
+  },
+  "baseline_declarations_compared": 40326,
+  "all_baseline_footprints_identical": true,
+  "new_declaration_footprints": {
+    "PPAC.Migration.ForcingSourceDensity.force_implication_reverse_from_guarded_universal": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ],
+    "PPAC.Migration.ForcingSourceDensity.force_implication_reverse_universal_kernel_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ]
+  },
+  "new_axioms": []
+}
