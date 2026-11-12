@@ -1,0 +1,54 @@
+{
+  "baseline_commit": "de2afbeb54ebfcfe4e697818ad5899e873fd259e",
+  "recorded_at": "2026-11-12T02:34:07.139091+00:00",
+  "original_stage": 10,
+  "source": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "file": "lean/OAI/SetTheory/PartitionConsistency/Forcing/ForcingTruth.lean",
+    "sha256": "aae3aff6d1a2583cd818db99450f6c775ff219d23d424272c8eaddaabe62f96b",
+    "declaration": "OAI.PartitionConsistency.ForcingQuotient.AtomicData.forceFormula_imp"
+  },
+  "declarations": [
+    "PPAC.Migration.ForcingSourceDensity.with_implication_witness_from_runtime",
+    "PPAC.Migration.ForcingRawModalBody.compare_order_on"
+  ],
+  "scope": "Eliminate the actual normalized implication opening and its guard data at the exact counterexample term and prefix. Use the inherited p replacement on the same preorder row to match actual member and order outputs to H0 and H5. Transport the original Root proofs of membership and transitivity to the actual output codes. Retain H0 and H3 for antecedent monotonicity, which remains open.",
+  "actual_parent_and_counterexample_share_fresh_term_and_prefix": true,
+  "counterexample_guards_matched_to_preorder_row": true,
+  "preorder_transitivity_root_at_local_witness_proved": true,
+  "normalized_implication_guard_roots_proved": true,
+  "force_formula_imp_full_forward_runtime_proved": false,
+  "force_formula_imp_reverse_proved": false,
+  "force_formula_imp_proved": false,
+  "forcing_modus_ponens_proved": false,
+  "final_internal_con_proved": false,
+  "verified": {
+    "environment": "Windows",
+    "full_commands_passed": 9,
+    "full_trust_zero_commands_passed": 5,
+    "full_build_jobs": 3380,
+    "audited_declarations": 40319,
+    "warning_lines": 0,
+    "source_and_dependency_preflight": true,
+    "compatibility_tests_passed": 16,
+    "normalized_staged_source_sha256": {
+      "Audit.lean": "33277dceff26c47b6b759f15617798d4353799b8c0260001ae013781343ff6bf",
+      "PPAC/Migration/ForcingRawModalBody.lean": "49d6fc458bc36e0fc657ec1c6cd9a92d1fcc5dc8d7d2a99e86d07884a4ccc598",
+      "PPAC/Migration/ForcingSourceDensity.lean": "41a7d34599b428b136bb49c8b71040a07bf2b5157094d8e01ef09799a7b37c5c",
+      "docs/AGENT_WORKFLOW.zh-CN.md": "5d5d58763d214fa06d7bb20940b848bb13278da900b2f3179a59620a924be6be",
+      "docs/CURRENT_STATUS.zh-CN.md": "9256fd868e656ad82b4ef0831b53a219cf05c85744ef0bdbbdd8252c58bc8c20",
+      "docs/SOURCE_LOCK.json": "7428c0fa997edb2e0db189498b6fb6512f430b6140c92f173b28f4f5dccf256a",
+      "scripts/verify.py": "74e2533c4ad5c43052739ecfcf1dd4d9336ffdf5d27b3097cba1608281a750a5"
+    }
+  },
+  "baseline_declarations_compared": 40318,
+  "all_baseline_footprints_identical": true,
+  "new_declaration_footprints": {
+    "PPAC.Migration.ForcingRawModalBody.compare_order_on": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "new_axioms": []
+}

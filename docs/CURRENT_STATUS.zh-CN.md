@@ -6,7 +6,7 @@
 
 ## 最新实际验收
 
-原蕴含和反强迫见证已在同一共同运行记录中打开，共用条件更新前的绑定列和新鲜条件。见证体的成员与顺序查询已经同预序行的 `r∈P`、`r≤q` 对齐，并从该行的原传递性取得见证背景下 `r≤p` 的 Root。尚须把这两个行上守卫证明送回原蕴含的实际守卫码，并把前件传到同一条件。[整仓验收](../verification/forcing-implication-runtime-acceptance.json)
+原蕴含和反强迫见证共用条件更新前的绑定列和新鲜条件。`with_implication_witness_from_runtime` 打开原蕴含的实际成员与顺序查询，在更新后的父条件表上分别与同一预序行的 `r∈P`、`r≤p` 对齐，并将两个 Root 证明传到实际守卫输出码。保留见证处的 `r∈P` 和 `r≤q` 以接入前件单调性。[整仓验收](../verification/forcing-implication-guards-acceptance.json)
 
 从原蕴含编译、父式 Root 和共同底表上的实际条件更新，在反强迫见证处生成原蕴含开式。后件否定与反强迫见证使用同一编译结果，成员与顺序的查询保留在同一前缀表，并已在 `nativeZF` 原核给出开式和 Root 的存在证书。[整仓验收](../verification/forcing-implication-update-acceptance.json)
 

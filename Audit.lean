@@ -40656,6 +40656,7 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingRawModalBody.member_atom
 #print axioms PPAC.Migration.ForcingRawModalBody.compare_member
 #print axioms PPAC.Migration.ForcingRawModalBody.compare_order
+#print axioms PPAC.Migration.ForcingRawModalBody.compare_order_on
 #print axioms PPAC.Migration.ForcingRawModalBody.compare_existential_tail
 #print axioms PPAC.Migration.ForcingRawModalBody.existentialRootInput
 #print axioms PPAC.Migration.ForcingRawModalBody.existentialRootInput_rename

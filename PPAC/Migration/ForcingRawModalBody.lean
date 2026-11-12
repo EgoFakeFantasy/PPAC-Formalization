@@ -688,7 +688,7 @@ private theorem order_at_guard_data {k m} {Γ : Context m} (test : Formula 1) (R
     h9 hs9 hL hd9
 
 /-- Compare the actual guard with the row’s R(r,p) or R(r,q) leaf. -/
-private theorem compare_order_on {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
+theorem compare_order_on {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
     (R : Source.Formula (k+2)) (oldSide : Bool) (w z A1 A2 A3 f T C B S Refl Pre j Sg a head q Y : Fin m)
     (v : Fin 16 → Fin m) (Gb : Fin 5 → Fin m) (H : Fin 6 → Fin m)
     (U F P : Fin 3 → Fin m) (N : Fin 5 → Fin m) (D : Fin 3 → Fin m)
