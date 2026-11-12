@@ -6,7 +6,7 @@
 
 ## 最新实际验收
 
-原蕴含和反强迫见证共用条件更新前的绑定列和新鲜条件。`with_implication_witness_from_runtime` 打开原蕴含的实际成员与顺序查询，在更新后的父条件表上分别与同一预序行的 `r∈P`、`r≤p` 对齐，并将两个 Root 证明传到实际守卫输出码。保留见证处的 `r∈P` 和 `r≤q` 以接入前件单调性。[整仓验收](../verification/forcing-implication-guards-acceptance.json)
+OpenAI `forceFormula_imp` 正向已闭合。从共同运行记录及原编译、替换和 Root 输入内部生成密度、否定和假码。实际前件查询在同一绑定列上生成，先提升 `q` 处的 Root，再复用原全码单调性传到实际反强迫见证 `r`。该前件与两个实际守卫共同进入原反证。已取得普通 `nativeZF` 的原核闭句，反向及强迫 MP 仍待接入。[整仓验收](../verification/force-implication-forward-acceptance.json)
 
 从原蕴含编译、父式 Root 和共同底表上的实际条件更新，在反强迫见证处生成原蕴含开式。后件否定与反强迫见证使用同一编译结果，成员与顺序的查询保留在同一前缀表，并已在 `nativeZF` 原核给出开式和 Root 的存在证书。[整仓验收](../verification/forcing-implication-update-acceptance.json)
 

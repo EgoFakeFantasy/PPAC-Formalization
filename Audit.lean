@@ -40991,6 +40991,8 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingSourceDensity.normalized_implication_opening_from_update
 #print axioms PPAC.Migration.ForcingSourceDensity.normalized_implication_update_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.with_implication_witness_from_runtime
+#print axioms PPAC.Migration.ForcingSourceDensity.force_implication_forward_from_runtime
+#print axioms PPAC.Migration.ForcingSourceDensity.force_implication_forward_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.atomicSentence
 #print axioms PPAC.Migration.ForcingSourceDensity.atomic_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.falsum_kernel_certificate
