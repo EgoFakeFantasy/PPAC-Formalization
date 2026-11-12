@@ -40211,6 +40211,7 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingExistDomainImages.target_type
 
 #print axioms PPAC.Migration.ForcingExistDomainOpening.compare
+#print axioms PPAC.Migration.ForcingExistDomainOpening.compare_actual_name
 #print axioms PPAC.Migration.ForcingExistDomainOpening.compare_prefixes
 #print axioms PPAC.Migration.ForcingExistDomainOpening.formula
 #print axioms PPAC.Migration.ForcingExistDomainOpening.frame

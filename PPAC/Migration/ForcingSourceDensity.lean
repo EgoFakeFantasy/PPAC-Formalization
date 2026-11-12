@@ -30759,8 +30759,8 @@ private theorem reflexive_existential_tail_guards {k m} {Γ : Context m}
 -- The original exI chooses the outer condition again. Its body query
 -- must therefore agree with the instance at the same diagonal condition.
 private theorem existential_tail_root_at_diagonal_argument {k m} {Γ : Context m}
-    {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
-    (Pfx Tail head names Pos Qbody Qinst G guardHead : Fin m) (sc : Fin 9 → Fin m)
+    {Reln : Formula (k+2)} {Dom : Formula (k+1)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
+    (Pfx Tail head names Pos Qbody Qinst G guardHead bare whole domainGraph domainArgs Qdom : Fin m) (sc : Fin 9 → Fin m)
     (diagonal : p.P 0 2 = p.P 0 1)
     (hG : Derives Γ (formulaCode p.w G p.z p.b))
     (pLayout : Derives Γ (implication test p.w p.z p.b G (p.layout 3)))
@@ -30774,17 +30774,17 @@ private theorem existential_tail_root_at_diagonal_argument {k m} {Γ : Context m
     (hGuardHead : Derives Γ (SyntaxVariableSyntax.code true p.w p.z guardHead))
     (hMCode : Derives Γ (ForcingGuardCode.compiled false Reln p.w p.B p.f guardHead (sc 7)))
     (hOCode : Derives Γ (ForcingExistGuardsCode.compiled Reln p.w p.A p.B p.f p.j (sc 8)))
+    (hDCode : Derives Γ (ForcingGuardCode.compiled true (ForcingExistGuardsCode.domainOrder Dom)
+      p.w p.C p.f guardHead (sc 5)))
+    (hBare : Derives Γ (PureQuotationSyntax.formula (ForcingExistDomainSource.source Dom) p.w bare))
+    (hImages : Derives Γ (ForcingExistDomainImages.data k p.w p.f p.j p.z p.b p.S p.K
+      head whole domainGraph domainArgs))
+    (hDomain : Derives Γ (substituted p.w p.R domainArgs p.z p.j p.z p.b bare Qdom))
+    (pDomain : Derives Γ (implication test p.w p.z p.b G Qdom))
     (hAtBody : Derives Γ (substituted p.w names p.SOld p.A p.f p.z p.b Pos Qbody))
     (hEq : Derives Γ (.equal Qbody Qinst))
     (pInst : Derives Γ (implication test p.w p.z p.b G Qinst))
-    (same : Derives Γ (.equal p.SNew p.SOld))
-    (domainRoot : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (Rr Rn Domain : Fin l),
-      let q := p.map r
-      ZFContext.Evidence Δ → (∀ {P : Formula m}, Derives Γ P → Derives Δ (P.rename r)) →
-      Derives Δ (StructuralListSyntax.consCode q.w (q.P 0 2) (r Pfx) Rr) →
-      Derives Δ (StructuralListSyntax.consCode q.w (r head) Rr Rn) →
-      Derives Δ (substituted q.w Rn q.SOld q.C q.f q.z q.b (r (sc 5)) Domain) →
-      Derives Δ (implication test q.w q.z q.b (r G) Domain)) :
+    (same : Derives Γ (.equal p.SNew p.SOld)) :
     Derives Γ (implication test p.w p.z p.b G Tail) := by
   refine existential_tail_root_at_terms h.zf p.w p.z p.A p.B p.C p.f p.b Pfx p.SOld
     (p.P 0 2) head G Tail sc h.omega h.zero h.second h.third hG hCond hName hSrc hTail ?_
@@ -30820,7 +30820,25 @@ private theorem existential_tail_root_at_diagonal_argument {k m} {Γ : Context m
     (of_eq (SyntaxVariableSyntax.code_rename _ _ _ _ r) (lift hGuardHead))
     (of_eq (ForcingGuardCode.compiled_rename _ _ _ _ _ _ _ r) (lift hMCode))
     (of_eq (ForcingExistGuardsCode.compiled_rename _ _ _ _ _ _ _ r) (lift hOCode)) hM hO
-  exact ⟨pM, pO, domainRoot r Rr Rn Domain hZ lift hr hn hD, pChild⟩
+  have hRr := Derives.conjL (.conjR (SyntaxMixedFormulaOutput.input_of_substituted hZ q.w Rr q.SOld
+    q.B q.f q.z q.b (r (sc 7)) Member h1.omega hM))
+  have hName1 := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift hName)
+  have hNameField := StructuralListFieldCons.zero_value hZ q.w (r head) Rr Rn q.z h1.omega
+    (SyntaxTerms.range hZ q.w q.z q.b (r head) h1.omega hName1)
+    (.conjL (.conjL (.conjR (.conjR hRr)))) hn h1.zero
+  have hBasis := Derives.conjL (.conjL (.conjL (.conjL h1.runtime)))
+  have hK := Derives.conjL (.conjR (.conjR (.conjR hBasis)))
+  have eDom := ForcingExistDomainOpening.compare_actual_name hZ Dom q.w q.z q.C q.f q.b Rn q.SOld q.S q.K
+    q.j (q.P 0 2) (r guardHead) (r head) (r whole) (r domainGraph) (r domainArgs) (r (sc 5)) Domain
+    q.R (r bare) (r Qdom) h1.omega h1.zero hK h1.selected h1.free
+    (of_eq (SyntaxVariableSyntax.code_rename _ _ _ _ r) (lift hGuardHead)) hNameField hUpdate
+    (of_eq (ForcingExistDomainImages.data_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (lift hImages))
+    (of_eq (ForcingGuardCode.compiled_rename _ _ _ _ _ _ _ r) (lift hDCode)) hD
+    (of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (lift hBare))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hDomain))
+  have pD := witness_proof_output q.w q.z q.b (r G) (r Qdom) Domain (eq_symm eDom)
+    (of_eq (implication_rename _ _ _ _ _ _ r) (lift pDomain))
+  exact ⟨pM, pO, pD, pChild⟩
 
 private theorem canonical_name_queries_equal {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (Dom : Formula (k+1)) (p : DensityFrame m)

@@ -172560,7 +172560,7 @@
         "PPAC/Migration/Internal/OriginalUniversalBlock.lean"
       ],
       "certificate_source_files": {
-        "PPAC/Migration/ForcingExistDomainOpening.lean": "883ce92611eda9f5b535ce8e4668b5794b41d654f1bf12be7412162b3503bf97",
+        "PPAC/Migration/ForcingExistDomainOpening.lean": "f38ae298bdc348ca42ac133fe1c4f8a996b7c567c7b262e2688eea3fd34434bb",
         "PPAC/Migration/ForcingExistDomainSource.lean": "9ee16ce203575caa730b61efeabd5faf9057cdd546240918f3e8e07ab799ea53",
         "PPAC/Migration/ForcingExistDomainImages.lean": "29828ebef9a2dcfa3ae59bca50caad9b09d698574f12ccb9472fd3be9922f485",
         "PPAC/Migration/ForcingExistChildOpening.lean": "5cbb15925f57302ebeae2dce5e1b5501754e7690cd818e143e7c0903ee645b9b",
@@ -172575,6 +172575,7 @@
       },
       "scope": "Actual complete DOMAIN guard cross-condition output comparison. SAME bare H native query -> SAME original domain compiler -> TWO actual binder openings equals canonical direct H query. Fixed source H arity classified internally by original numeral member_iff/below_imp; source bound-zero branch impossible by empty_at, name branch uses original singleton/head and zero_fields, parameter branch uses original identity/overwrite and TWO closed_fields applications. Existing full internal formula cancellation is unchanged. compare internally generates/erases THREE canonical image witnesses, consumes BOTH complete original domain compilers (derives their actual output equality using existing compiler uniqueness), eliminates original FOUR compiler plus THREE source-H witnesses, internally produces/erases direct candidates, and proves the TWO ACTUAL opened formula outputs equal. Source/query/output equality answers and canonical image tables are NOT theorem premises. Ordinary nativeZF original-kernel closed sentence. Opening operations, same typed original base, same actual name0 head and original numeral roles remain explicit operation hypotheses; runtime original a/A/B and target d/T plus codes are internal, including nonstandard. No guard/preorder truth, object Choice or new compiler/kernel/checker/recursor/induction. Whole original raw-tail component consumption and two EX packaging, canonical proof contexts/fresh forall, original joint mono/dense/MP/internal axioms/six-rule Proof/reduction/finalCon remain unproved. The same canonical domain comparison accepts two distinct actual bound prefixes.",
       "exact_declaration_footprints": {
+        "PPAC.Migration.ForcingExistDomainOpening.compare_actual_name": ["propext", "Classical.choice", "Quot.sound"],
         "PPAC.Migration.ForcingExistDomainOpening.compare_prefixes": ["propext", "Classical.choice", "Quot.sound"],
         "PPAC.Migration.ForcingExistDomainOpening.compare": [
           "Classical.choice",
@@ -172907,7 +172908,7 @@
         "PPAC/Migration/ForcingExistTailOpening.lean": "195e7da1c360466f5333c581d70d9f2525fb4f609c0fd3819e818785ed15434b",
         "PPAC/Migration/ForcingExistMemberOpening.lean": "0b9a9b53d649da2bf807ae036aec469d388a7b486b64c514056193e6b7091515",
         "PPAC/Migration/ForcingExistOrderOpening.lean": "8d092a82a92c1de5b927806c8c0ea5b8e8d73e786cf99a3c85394ce2912f1f20",
-        "PPAC/Migration/ForcingExistDomainOpening.lean": "883ce92611eda9f5b535ce8e4668b5794b41d654f1bf12be7412162b3503bf97",
+        "PPAC/Migration/ForcingExistDomainOpening.lean": "f38ae298bdc348ca42ac133fe1c4f8a996b7c567c7b262e2688eea3fd34434bb",
         "PPAC/Migration/ForcingExistChildOpening.lean": "5cbb15925f57302ebeae2dce5e1b5501754e7690cd818e143e7c0903ee645b9b",
         "PPAC/Migration/Internal/SyntaxLogicalFields.lean": "bf4dc4ea6aa62c67cc8f93bcb6704098a525be4e1a0bfc8c3dda745d27262a86",
         "PPAC/Migration/Internal/SyntaxConstructors.lean": "d1b4156ea6399f8b2c74a5bc071a58b1f6bf3a90112f009fa4843db82cff9d9e",
@@ -178282,7 +178283,7 @@
         "PPAC/Migration/ForcingSourceMonoInduction.lean": "7c657a72a22f8b29bcfbe08a759893ae5b50956779930235108d1d037f066535",
         "PPAC/Migration/ForcingAtomicDenseTemplate.lean": "3bb7bca74f27911270106a2d4259e884e1cf44974b89e315bd1d14239361526e",
         "PPAC/Migration/ForcingSourceMono.lean": "89cd0e31bf2f4712d52a5df363ca2f2943757e2d934172fc7d142a6ccbf7af70",
-        "PPAC/Migration/ForcingSourceDensity.lean": "6e70c5e414a2fc0e6da3a12ec0ebce55b16d5813348e18765678b4f6cc52cfb7",
+        "PPAC/Migration/ForcingSourceDensity.lean": "3abb60192300c7ccac5f94d315fa30393106b5604a3ce9a609f1b327f08321cf",
         "PPAC/Migration/Internal/ProofTreeInductionSyntax.lean": "f10b8a8d17ddcc4d6069a4af265ae92563d07547918fcfc00cfbaff123b440a1",
         "PPAC/Migration/Internal/ProofTreeInductionChildren.lean": "40b2daa5f4c832985276367e5e3db4d58d63f93ac296bcd97e8c7eb6e409050a",
         "PPAC/Migration/Internal/ProofAllNodes.lean": "05038f31bf457fd9b13c19440e4575b0b9ba3ed72a967a7d738ecd0d34b1ca1f",

@@ -2766,7 +2766,7 @@ def main(source_check_only: bool = False) -> None:
                                 ('forcing_exist_member_opening', 'ForcingExistMemberOpening', 12),
                                 ('forcing_exist_domain_source', 'ForcingExistDomainSource', 19),
                                 ('forcing_exist_domain_images', 'ForcingExistDomainImages', 12),
-                                ('forcing_exist_domain_opening', 'ForcingExistDomainOpening', 16),
+                                ('forcing_exist_domain_opening', 'ForcingExistDomainOpening', 17),
                                 ('forcing_exist_tail_opening', 'ForcingExistTailOpening', 38),
                                 ('forcing_exist_tail_comparison', 'ForcingExistTailComparison', 21),
                                 ('forcing_proof_context', 'ForcingProofContext', 22),
