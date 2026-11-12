@@ -6,6 +6,8 @@
 
 ## 最新实际验收
 
+原六规则归纳现已消费实际 MP 分支。统一二元对象性质量化所有有效的共同条件运行记录。原较小证明码归纳从实际节点取得两个真实前驱的性质，MP 矩阵在同一任意运行记录上实例化两者并证明父节点的统一性质。已取得适用于原 ZF/U 两种理论测试的普通 `nativeZF` 原核闭句。[整仓验收](../verification/forcing-mp-proof-induction-acceptance.json)
+
 原六规则的 MP 分支已接入实际证明树节点。对象证明从原局部检查表选出与节点标签一致的 MP 分支，再对齐作用域、结论和两个真实前驱。它从前驱字段生成重编码、编译及实际强迫查询，在同一条件消费两个归纳假设，得到任意实际父查询的证明码。已取得普通 `nativeZF` 原核闭句。[整仓验收](../verification/forcing-mp-tree-acceptance.json)
 
 OpenAI `forcing_sound.impI` 的后件对象归纳假设现在只要求在有效的所选运行记录上成立，并显式使用局部背景到该记录共同背景的 Root。两项输入均由原蕴涵的实际编译和共同运行记录在对象层生成；任意内部前提集按原单调性传输，再加入精确前件并返回原条件下实际蕴涵的 Root。新接口已取得普通 `nativeZF` 原核闭句。[整仓验收](../verification/forcing-impi-valid-runtime-acceptance.json)

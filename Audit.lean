@@ -41008,6 +41008,11 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_implication_introduction_valid_runtime_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_mp_preserves_node
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_mp_tree_kernel_certificate
+#print axioms PPAC.Migration.ForcingSourceDensity.proofTreeForcingProperty
+#print axioms PPAC.Migration.ForcingSourceDensity.forcing_mp_induction_matrix
+#print axioms PPAC.Migration.ForcingSourceDensity.forcing_mp_induction_branch
+#print axioms PPAC.Migration.ForcingSourceDensity.forcing_mp_from_proof_induction
+#print axioms PPAC.Migration.ForcingSourceDensity.forcing_mp_proof_induction_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_modus_ponens
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_modus_ponens_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.atomicSentence
