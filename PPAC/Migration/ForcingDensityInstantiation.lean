@@ -800,10 +800,10 @@ theorem direct_after_weakening {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       shift (s ∘ r) i I o hZ2 (fun hp => of_eq (SourceAlgebra.rename_comp _ r s) (move2 (move hp))) hiw hi hs ho)
     hPath
 
-/-- Open the actual density proof at the same fresh term and image tables
-used to open a modal parent. The guarded existential remains its exact output. -/
-theorem with_fresh_instance_records {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (Reln : Formula (k+2)) (w z a A B f j N b c d t L S D E G W : Fin m) (images : Fin 10 → Fin m)
+/-- Open the actual compiled density query using the supplied fresh term
+and actual image tables, retaining both compiler and point records. -/
+theorem with_fresh_density_opening {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (Reln : Formula (k+2)) (w z a A B f j N b c d t L S D E : Fin m) (images : Fin 10 → Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (hA : Derives Γ (successor A a)) (hc : Derives Γ (successor c z)) (hd : Derives Γ (successor d b))
     (hCode : Derives Γ (SyntaxVariableSyntax.code false w z t))
@@ -811,8 +811,6 @@ theorem with_fresh_instance_records {k m} {Γ : Context m} (hZ : ZFContext.Evide
     (hImages : Derives Γ (ForcingWeakenedImages.data w a f z b d L S images))
     (hCompiled : Derives Γ (ForcingDensityCode.compiled Reln w a A B f j N D))
     (hQuery : Derives Γ (substituted w L S a f z b D E))
-    (hWeakG : Derives Γ (SyntaxWeakenFreeSyntax.weakened w z b d G W))
-    (hProof : Derives Γ (implication test w z b G E))
     (out : Formula m)
     (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (v : Fin 7 → Fin l) (s : Fin 5 → Fin l)
       (u : Fin 9 → Fin l) (x : Fin 4 → Fin l), ZFContext.Evidence Δ →
@@ -823,7 +821,6 @@ theorem with_fresh_instance_records {k m} {Γ : Context m} (hZ : ZFContext.Evide
         (r L) (r S) (r D) (s 4) (r E) (r ∘ images) u) →
       Derives Δ (ForcingRawModalBody.nestedData 2 (r w) (u 7) (r (images 9)) (r A) (r f) (r z) (r d)
         (v 2) (v 3) (s 2) (s 3) (u 8) x) →
-      Derives Δ (implication test (r w) (r z) (r d) (r W) (u 8)) →
       Derives Δ (out.rename r)) :
     Derives Γ out := by
   refine eliminate_objects hZ 7 (fun r v => ForcingDensityCode.data Reln (r w) (r a) (r A) (r B)
@@ -858,10 +855,6 @@ theorem with_fresh_instance_records {k m} {Γ : Context m} (hZ : ZFContext.Evide
   let e := q ∘ p
   have carry2 {F : Formula m} (h : Derives Γ F) : Derives Ω (F.rename e) :=
     of_eq (SourceAlgebra.rename_comp F p q) (move3 (carry h))
-  have hW := ForcingOldParentInstance.from_opened hZ3 test (e w) (e z) (e a) (e f) (e A) (e b)
-    (e c) (e d) (e t) (e L) (e S) (e D) (q (nodes 4)) (e E) (e G) (e W) (e ∘ images) u hU
-    (of_eq (SyntaxWeakenFreeSyntax.weakened_rename w z b d G W e) (carry2 hWeakG))
-    (of_eq (implication_rename test w z b G E e) (carry2 hProof))
   have hU8 := Derives.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hU)))))))
   have hNested := ForcingRawModalBody.nested_from_query hZ3 2 (e w) (u 7) (e (images 9)) (e A) (e f) (e z) (e d)
     (q M) (q O) (q (nodes 2)) (q (nodes 3)) (q (nodes 4)) (u 8)
@@ -887,10 +880,44 @@ theorem with_fresh_instance_records {k m} {Γ : Context m} (hZ : ZFContext.Evide
     (of_eq (SourceAlgebra.rename_comp _ q h) (move4 (move3 hS)))
   have hU' := of_eq (ForcingFreshParentOpening.data_rename (e w) (e z) (e a) (e f) (e A) (e b) (e c) (e d)
     (e t) (e L) (e S) (e D) (q (nodes 4)) (e E) (e ∘ images) u h) (move4 hU)
-  have hP' := of_eq (implication_rename test (e w) (e z) (e d) (e W) (u 8) h) (move4 hW)
   exact of_eq ((SourceAlgebra.rename_comp ((out.rename r).rename s) q h).trans
     ((SourceAlgebra.rename_comp (out.rename r) s (h ∘ q)).trans (SourceAlgebra.rename_comp out r r'))).symm
-    (use e' (r' ∘ v) (h ∘ q ∘ nodes) (h ∘ u) x hZ4 carry0 hData' hS' hU' hX hP')
+    (use e' (r' ∘ v) (h ∘ q ∘ nodes) (h ∘ u) x hZ4 carry0 hData' hS' hU' hX)
+
+/-- Open the actual density proof at the same fresh term and image tables
+used to open a modal parent. The guarded existential remains its exact output. -/
+theorem with_fresh_instance_records {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (Reln : Formula (k+2)) (w z a A B f j N b c d t L S D E G W : Fin m) (images : Fin 10 → Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hA : Derives Γ (successor A a)) (hc : Derives Γ (successor c z)) (hd : Derives Γ (successor d b))
+    (hCode : Derives Γ (SyntaxVariableSyntax.code false w z t))
+    (ht : Derives Γ (SyntaxTermSyntax.term w z d t))
+    (hImages : Derives Γ (ForcingWeakenedImages.data w a f z b d L S images))
+    (hCompiled : Derives Γ (ForcingDensityCode.compiled Reln w a A B f j N D))
+    (hQuery : Derives Γ (substituted w L S a f z b D E))
+    (hWeakG : Derives Γ (SyntaxWeakenFreeSyntax.weakened w z b d G W))
+    (hProof : Derives Γ (implication test w z b G E))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (v : Fin 7 → Fin l) (s : Fin 5 → Fin l)
+      (u : Fin 9 → Fin l) (x : Fin 4 → Fin l), ZFContext.Evidence Δ →
+      (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (ForcingDensityCode.data Reln (r w) (r a) (r A) (r B) (r f) (r j) (r N) (r D) v) →
+      Derives Δ (ForcingDensityCode.shellData (r w) (r a) (r A) (r B) (r f) (v 2) (v 3) (v 4) (v 5) (v 6) (r D) s) →
+      Derives Δ (ForcingFreshParentOpening.data (r w) (r z) (r a) (r f) (r A) (r b) (r c) (r d) (r t)
+        (r L) (r S) (r D) (s 4) (r E) (r ∘ images) u) →
+      Derives Δ (ForcingRawModalBody.nestedData 2 (r w) (u 7) (r (images 9)) (r A) (r f) (r z) (r d)
+        (v 2) (v 3) (s 2) (s 3) (u 8) x) →
+      Derives Δ (implication test (r w) (r z) (r d) (r W) (u 8)) →
+      Derives Δ (out.rename r)) :
+    Derives Γ out := by
+  refine with_fresh_density_opening hZ Reln w z a A B f j N b c d t L S D E images
+    hw hz hA hc hd hCode ht hImages hCompiled hQuery out ?_
+  intro l Δ r v s u x hZ1 lift hData hShell hOpen hFields
+  have pInstance := ForcingOldParentInstance.from_opened hZ1 test (r w) (r z) (r a) (r f) (r A) (r b)
+    (r c) (r d) (r t) (r L) (r S) (r D) (s 4) (r E) (r G) (r W) (r ∘ images) u hOpen
+    (of_eq (SyntaxWeakenFreeSyntax.weakened_rename w z b d G W r) (lift hWeakG))
+    (of_eq (implication_rename test w z b G E r) (lift hProof))
+  exact use r v s u x hZ1 lift hData hShell hOpen hFields pInstance
 
 private theorem with_opened_density_tail {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (Reln : Formula (k+2)) (w z a A B f j N b c d t L S D E G W H body Parent

@@ -40851,6 +40851,7 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingDensityInstantiation.mixedNodes
 #print axioms PPAC.Migration.ForcingDensityInstantiation.with_mixed_shell
 #print axioms PPAC.Migration.ForcingDensityInstantiation.with_fresh_instance_records
+#print axioms PPAC.Migration.ForcingDensityInstantiation.with_fresh_density_opening
 #print axioms PPAC.Migration.ForcingDensityInstantiation.with_negative_density_tail
 #print axioms PPAC.Migration.ForcingDensityInstantiation.with_fresh_witness_records
 #print axioms PPAC.Migration.ForcingDensityInstantiation.with_fresh_existential_body
@@ -40981,6 +40982,8 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingSourceDensity.density_from_rejected_counterexample_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.exists_force_neg_at_density_condition
 #print axioms PPAC.Migration.ForcingSourceDensity.exists_force_neg_condition_kernel_certificate
+#print axioms PPAC.Migration.ForcingSourceDensity.exists_force_neg_from_runtime
+#print axioms PPAC.Migration.ForcingSourceDensity.exists_force_neg_runtime_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.atomicSentence
 #print axioms PPAC.Migration.ForcingSourceDensity.atomic_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.falsum_kernel_certificate
