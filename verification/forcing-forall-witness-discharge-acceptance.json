@@ -1,0 +1,56 @@
+{
+  "baseline_commit": "2c6b681f",
+  "recorded_at": "2026-11-12T10:18:06.835Z",
+  "original_stage": 10,
+  "source": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "file": "lean/OAI/SetTheory/PartitionConsistency/Forcing/ForcingTruth.lean",
+    "sha256": "aae3aff6d1a2583cd818db99450f6c775ff219d23d424272c8eaddaabe62f96b",
+    "declaration": "OAI.PartitionConsistency.ForcingQuotient.AtomicData.forceFormula_all",
+    "source_step": "reverse direction, open both actual witnesses and discharge both original existential rules from the local contradiction"
+  },
+  "declaration": "PPAC.Migration.ForcingSourceDensity.force_forall_from_inner_refutation",
+  "scope": "The exact condition witness is opened on the inherited fresh row. Its member and order queries are aligned to that row. The actual name witness yields the original domain and rebound negative child queries and Roots. Given a proof of the original falsum in the actual name context, this object derivation interface discharges both existential binders and the outer guards and closes the original parent query. Alignment with the actual positive predecessor Root and construction of the local contradiction are still open.",
+  "forall_condition_and_name_opened": true,
+  "forall_parent_root_from_local_refutation": true,
+  "forall_induction_branch_closed": false,
+  "full_internal_proof_reduction_proved": false,
+  "final_internal_con_proved": false,
+  "verified": {
+    "environment": "Windows",
+    "full_commands_passed": 9,
+    "full_trust_zero_commands_passed": 5,
+    "full_build_jobs": 3380,
+    "audited_declarations": 40362,
+    "declarations_without_axioms": 2271,
+    "declarations_with_allowed_axioms": 38091,
+    "warning_lines": 0,
+    "source_hashes_checked": 75,
+    "compatibility_tests_passed": 16,
+    "normalized_source_sha256": {
+      "Audit.lean": "aef6dc596979533145bbada3a399259e9c59996bab07159ce203a90fabe66542",
+      "PPAC/Migration/ForcingSourceDensity.lean": "7b644b627ebd78b00d132f27f8f9ed4936a6a103f689ae0fe8879fa5128c26c3",
+      "docs/AGENT_WORKFLOW.zh-CN.md": "0c8deb4c2923df3c96a92c64815838ca85b52b58b2c8dc871a8e40c3b5233fae",
+      "docs/CURRENT_STATUS.zh-CN.md": "d9d7955e4b2cd59cee8e47f65b6031699436d1cea2149418a3e80f9316f95c92",
+      "docs/SOURCE_LOCK.json": "668fb2048748c1c3578d460b573138bc4361cf82ab55c5e92d3d3125a19e6dba",
+      "scripts/verify.py": "342bc03b1fde612dfe192d3b70e253521f38d56d0517b6103c186ad306630ffc"
+    }
+  },
+  "baseline_declarations_compared": 40361,
+  "all_baseline_footprints_identical": true,
+  "new_declaration_footprints": {
+    "PPAC.Migration.ForcingSourceDensity.force_forall_from_inner_refutation": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ]
+  },
+  "new_axioms": []
+}

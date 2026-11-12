@@ -6,7 +6,9 @@
 
 ## 最新实际验收
 
-原 `forceFormula_all` 反向已从实际父运行记录和全称规范化内部生成外层反例开式。普通 `nativeZF` 证书读取 `Neg(Ex(Neg X))` 的三个真实编译，复用父条件的原预序和守卫，在同一选定 `q` 上生成存在查询、实际否定尾式及嵌套存在式的反身 Root，保留两层绑定的作用域和替换字段。接下来消费嵌套 Root 打开 `r ≤ q` 及合法名字，调用实际前驱 Root 反证并闭合父查询。[整仓验收](../verification/forcing-forall-counterexample-runtime-acceptance.json)
+原 `forceFormula_all` 反向已打开条件与名字两层见证。条件成员和顺序查询与继承预序行的实际叶相等，名字开式保留原合法性守卫和反强迫子查询及各自的 Root。给定在实际名字上下文中构造假式 Root 的推导接口，`force_forall_from_inner_refutation` 按原规则消去两个存在绑定，撤销外层否定的局部假设，并返回原父查询的对象推导。仍须从真实前驱归纳 Root 与同条件、同名字表的反强迫 Root 导出该局部矛盾。[整仓验收](../verification/forcing-forall-witness-discharge-acceptance.json)
+
+原 `forceFormula_all` 反向已从实际父运行记录和全称规范化内部生成外层反例开式。普通 `nativeZF` 证书读取 `Neg(Ex(Neg X))` 的三个真实编译，复用父条件的原预序和守卫，在同一选定 `q` 上生成存在查询、实际否定尾式及嵌套存在式的反身 Root，保留两层绑定的作用域和替换字段。[整仓验收](../verification/forcing-forall-counterexample-runtime-acceptance.json)
 
 原全称节点的实际重编码现已在普通 `nativeZF` 中证明以真实前驱的重编码为量词体。由原父编译图和子编译唯一性，已取得以真实前驱编译码为输入的父公式完整全称规范化。[整仓验收](../verification/forcing-forall-reification-acceptance.json)
 
