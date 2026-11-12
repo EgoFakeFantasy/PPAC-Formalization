@@ -40934,6 +40934,7 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingDensityGuards.apply_under_background
 #print axioms PPAC.Migration.ForcingDensityGuards.rejected_density_members_agree
 #print axioms PPAC.Migration.ForcingDensityGuards.rejected_density_orders_agree
+#print axioms PPAC.Migration.ForcingDensityGuards.reflexive_order_root
 #print axioms PPAC.Migration.ForcingSourceDensity.transfer
 #print axioms PPAC.Migration.ForcingSourceDensity.transfer_rename
 #print axioms PPAC.Migration.ForcingSourceDensity.apply_transfer
@@ -40995,6 +40996,8 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingSourceDensity.force_implication_forward_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.force_implication_reverse_from_opening
 #print axioms PPAC.Migration.ForcingSourceDensity.force_implication_reverse_opening_kernel_certificate
+#print axioms PPAC.Migration.ForcingSourceDensity.forcing_modus_ponens
+#print axioms PPAC.Migration.ForcingSourceDensity.forcing_modus_ponens_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.atomicSentence
 #print axioms PPAC.Migration.ForcingSourceDensity.atomic_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.falsum_kernel_certificate

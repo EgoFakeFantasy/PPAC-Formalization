@@ -3805,4 +3805,95 @@ theorem falsum_from_compiled_query {k m} {Γ : Context m} (hZ : ZFContext.Eviden
     (.conjL (.conjR (.conjR (.conjR hTarget)))) hExtra hLayout hN hD hP hY
 
 end FalsumFromCompiler
+/-- Apply the actual reflexive instance to a proved member at the same
+condition and identify the result with its actual order query. -/
+theorem reflexive_order_root {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (Reln : Formula (k+2)) (w z A1 A2 A3 f b Bd Base S j i V Pre Refl Transitive G
+      A head KnownMember Order OrderOut : Fin m)
+    (raw : Fin 16 → Fin m) (P : Fin 3 → Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j))
+    (hi : Derives Γ (SyntaxNumeralSyntax.numeral k i)) (ht : Derives Γ (SyntaxTermSyntax.term w z b (P 1)))
+    (hRaw : Derives Γ (ForcingPreorderCode.rawData Reln w z A1 A2 A3 f raw))
+    (hRun : Derives Γ (substituted w Bd Base z f z b (raw 1) Refl))
+    (hUpdate : Derives Γ (ForcingReflexiveImages.replacement w f z b Base j (P 1) S))
+    (hV : Derives Γ (field w Base i V))
+    (hh : Derives Γ (SyntaxVariableSyntax.code true w z head))
+    (hMember : Derives Γ (ForcingMemberGuardOpening.result w (P 1) V KnownMember))
+    (hOrder : Derives Γ (ForcingGuardOpening.result true Reln w z f b (P 1) S A head Order OrderOut))
+    (hG : Derives Γ (formulaCode w G z b)) (hPre : Derives Γ (formulaCode w Pre z b))
+    (hPreCode : Derives Γ (binaryCode 0 w Refl Transitive Pre))
+    (pPre : Derives Γ (implication test w z b G Pre))
+    (pMember : Derives Γ (implication test w z b G KnownMember)) :
+    Derives Γ (implication test w z b G OrderOut) := by
+  let out := implication test w z b G OrderOut
+  have hParts := Derives.conjR (.impE (.conjL (FormulaCodeKnownLogical.binary0_iff hZ w z b Refl Transitive Pre hw hPreCode)) hPre)
+  have pRefl := ForcingRelationGuardProof.chain hZ test w z b G Pre Refl hw hz hG hPre (.conjL hParts) pPre
+    (ForcingRelationGuardProof.project hZ test false w z b Refl Transitive Pre hw hz
+      (.conjL hParts) (.conjR hParts) hPre hPreCode)
+  refine with_reflexive_query_instances hZ Reln w z A1 A2 A3 f b Bd Base Refl raw P hw hRaw hRun ht out ?_
+  intro l Δ r hZ1 lift M O Ar C Kr Hr F Dm Do Im Io hM hO hLift hAll hBody hIm hIo
+  have hw1 := of_eq (omega_rename _ r) (lift hw)
+  have hz1 := of_eq (empty_rename _ r) (lift hz)
+  have ht1 := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift ht)
+  have hImResult := reflexive_member_at_instance hZ1 Reln (r w) (r z) Ar C (r f) (r b)
+    (r Bd) (r Base) Kr Hr (r (P 1)) (r head) M Dm Im (r i) (r V) hw1 hz1 ht1 hLift
+    (of_eq (SyntaxVariableSyntax.code_rename _ _ _ _ r) (lift hh))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (lift hi)) (of_eq (field_rename _ _ _ _ r) (lift hV))
+    hM (.conjL (.conjR hBody)) hIm
+  have eMember := ForcingPreorderMember.same_result hZ1 (r w) (r (P 1)) (r V) Im (r KnownMember) hw1
+    hImResult (of_eq (ForcingMemberGuardOpening.result_rename _ _ _ _ r) (lift hMember))
+  have eOrder := reflexive_order_agrees hZ1 Reln (r w) (r z) (r f) (r b) (r A) (r Base) (r S)
+    (r (P 1)) (r head) (r Order) (r OrderOut) Ar C (r Bd) Kr Hr O Do Io (r j) hw1 hz1
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (lift hf)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (lift hj)) ht1
+    (of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ r) (lift hUpdate))
+    (of_eq (ForcingGuardOpening.result_rename true Reln _ _ _ _ _ _ _ _ _ _ r) (lift hOrder))
+    hLift hO (.conjR (.conjR hBody)) hIo
+  have hMt := SyntaxTopFormulaTyping.instantiate_target_type (r w) (r z) (r b) C (r (P 1)) Dm Im hIm
+  have hOt := SyntaxTopFormulaTyping.instantiate_target_type (r w) (r z) (r b) C (r (P 1)) Do Io hIo
+  have hSrcM := SyntaxTopFormulaTyping.instantiate_source_type hZ1 (r w) (r z) (r b) C (r (P 1)) Dm Im hw1 hIm
+  have hSrcO := SyntaxTopFormulaTyping.instantiate_source_type hZ1 (r w) (r z) (r b) C (r (P 1)) Do Io hw1 hIo
+  have hF := Derives.impE (.conjR (FormulaCodeKnownLogical.binary2_iff hZ1 (r w) C (r b) Dm Do F hw1 (.conjL hBody)))
+    (.conjI (.conjR (FormulaCodeProperties.guards _ _ _ _ hSrcM)) (.conjI hSrcM hSrcO))
+  have hEnv := SyntaxTopFormulaTyping.instantiate_environment (r w) (r z) (r b) C (r (P 1)) Dm Im hIm
+  have hImIo := SyntaxConstructors.exists_constructor hZ1 2 7 (r w) (SyntaxAtomSyntax.two Im Io) hw1
+    (.conjI (.conjL (FormulaCodeProperties.guards _ _ _ _ hMt))
+      (.conjI (.conjL (FormulaCodeProperties.guards _ _ _ _ hOt)) (.eqRefl (r w))))
+  refine eliminate_objects hZ1 1 (fun s v => (Formula.mem (v 0) (s (r w))).conj
+    (binaryCode 2 (s (r w)) (s Im) (s Io) (v 0))) hImIo (out.rename r) ?_
+  intro l1 Δ1 s v hZ2 move hImp
+  let e := s ∘ r
+  have carry {A : Formula m} (ha : Derives Γ A) : Derives Δ1 (A.rename e) :=
+    of_eq (SourceAlgebra.rename_comp A r s) (move (lift ha))
+  have hw2 := of_eq (omega_rename _ s) (move hw1)
+  have hz2 := of_eq (empty_rename _ s) (move hz1)
+  have hG2 := of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ e) (carry hG)
+  have hM2 := of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ s) (move hMt)
+  have hO2 := of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ s) (move hOt)
+  have hImpT := Derives.impE (.conjR (FormulaCodeKnownLogical.binary2_iff hZ2 (e w) (e z) (e b)
+    (s Im) (s Io) (v 0) hw2 (.conjR hImp)))
+    (.conjI (.conjR (FormulaCodeProperties.guards _ _ _ _ hM2)) (.conjI hM2 hO2))
+  have hFullInst := Derives.impE (.conjR (SyntaxTopFormulaLogicalEndpoints.instantiate_binary_iff hZ2 2
+    (e w) (e z) (e b) (s C) (e (P 1)) (s F) (v 0) (s Dm) (s Do) (s Im) (s Io) hw2
+    (.conjI (of_eq (SyntaxTopEnvironmentSyntax.instantiateInput_rename _ _ _ _ _ s) (move hEnv))
+      (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ s) (move hF)))
+    (of_eq (SyntaxLogicalSyntax.binaryCode_rename 2 _ _ _ _ s) (move (.conjL hBody))) (.conjR hImp)))
+    (.conjI (of_eq (instantiated_rename _ _ _ _ _ _ _ s) (move hIm))
+      (of_eq (instantiated_rename _ _ _ _ _ _ _ s) (move hIo)))
+  have pImp := ForcingRelationGuardProof.instantiate hZ2 test (e w) (e z) (e b) (s C) (s F)
+    (e (P 1)) (v 0) (e Refl) (e G) hw2 hz2 hG2 hImpT hFullInst
+    (of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ s) (move hAll))
+    (of_eq (implication_rename test _ _ _ _ _ e) (carry pRefl))
+  let B := implication test (e w).castSucc (e z).castSucc (e b).castSucc (e G).castSucc (Fin.last l1)
+  have at_value (F : Fin l1) : B.instantiate F = implication test (e w) (e z) (e b) (e G) F := by
+    simp only [B, Formula.instantiate, implication_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
+  have pIm := of_eq (at_value (s Im)) (.eqSubst B (eq_symm (move eMember))
+    (of_eq (at_value (e KnownMember)).symm (of_eq (implication_rename test _ _ _ _ _ e) (carry pMember))))
+  have pIo := apply_under_background hZ2 (e w) (e z) (e b) (e G) (s Im) (s Io) (v 0)
+    hw2 hz2 hG2 hM2 hO2 (.conjR hImp) pIm pImp
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  refine of_eq (implication_rename test _ _ _ _ _ e).symm ?_
+  exact of_eq (at_value (e OrderOut)) (.eqSubst B (move eOrder) (of_eq (at_value (s Io)).symm pIo))
+
+
 end PPAC.Migration.ForcingDensityGuards
