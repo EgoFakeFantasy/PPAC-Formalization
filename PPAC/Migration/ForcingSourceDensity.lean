@@ -3499,25 +3499,29 @@ private def counterexampleData {m}
         ((SyntaxLogicalSyntax.singleCode 10 w (v 2) (v 3)).conj
           (substituted w L S a f z b (v 3) (v 4)))))
 
-private theorem with_counterexample_conjunction {m} {Γ : Context m}
-    (hZ : ZFContext.Evidence Γ) (w a f P Q : Fin m)
+private theorem with_coded_binary {m} {Γ : Context m}
+    (hZ : ZFContext.Evidence Γ) (imp : Bool) (w a f P Q : Fin m)
     (hw : Derives Γ (omega w))
     (hP : Derives Γ (formulaCode w P a f)) (hQ : Derives Γ (formulaCode w Q a f))
     (out : Formula m)
     (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (C : Fin l), ZFContext.Evidence Δ →
       (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
-      Derives Δ (binaryCode 0 (r w) (r P) (r Q) C) →
+      Derives Δ (binaryCode (if imp then 2 else 0) (r w) (r P) (r Q) C) →
       Derives Δ (formulaCode (r w) C (r a) (r f)) → Derives Δ (out.rename r)) :
     Derives Γ out := by
+  let tag := SyntaxLogicalSyntax.binaryTag (if imp then 2 else 0)
   let xs := SyntaxAtomSyntax.two P Q
   have hCtx := Derives.conjR (FormulaCodeProperties.guards w P a f hP)
-  have hFiber := FormulaCodeConstructors.binary0 hZ w a f P Q hw (.conjI hCtx (.conjI hP hQ))
+  have hFiber : Derives Γ (FormulaCodeConstructSyntax.typedFiber 2 tag w xs a f) := by
+    cases imp
+    · exact FormulaCodeConstructors.binary0 hZ w a f P Q hw (.conjI hCtx (.conjI hP hQ))
+    · exact FormulaCodeConstructors.binary2 hZ w a f P Q hw (.conjI hCtx (.conjI hP hQ))
   refine eliminate_objects hZ 1 (fun r v => (Formula.mem (v 0) (r w)).conj
-    (FormulaCodeConstructSyntax.typedAt 2 5 (r w) (fun i => r (xs i)) (v 0) (r a) (r f)))
-    (FormulaCodeConstruct.exists_of_fiber 2 5 w xs a f hFiber) out ?_
+    (FormulaCodeConstructSyntax.typedAt 2 tag (r w) (fun i => r (xs i)) (v 0) (r a) (r f)))
+    (FormulaCodeConstruct.exists_of_fiber 2 tag w xs a f hFiber) out ?_
   intro l Δ r v hZ1 lift hv
   exact use r (v 0) hZ1 lift
-    (of_eq (congrArg (fun args => SyntaxNodeSyntax.constructor 2 5 (r w) args (v 0))
+    (of_eq (congrArg (fun args => SyntaxNodeSyntax.constructor 2 tag (r w) args (v 0))
       (SyntaxAtomSyntax.two_map P Q r)) (.conjL (.conjR hv))) (.conjR (.conjR hv))
 
 private theorem with_counterexample_shell {m} {Γ : Context m}
@@ -3532,9 +3536,9 @@ private theorem with_counterexample_shell {m} {Γ : Context m}
       Derives Δ (SyntaxLogicalSyntax.singleCode 10 (r w) Body Ex) →
       Derives Δ (formulaCode (r w) Ex (r a) (r f)) → Derives Δ (out.rename r)) :
     Derives Γ out := by
-  refine with_counterexample_conjunction hZ w A f O N hw hO hN out ?_
+  refine with_coded_binary hZ false w A f O N hw hO hN out ?_
   intro l Δ r Mid hZ1 lift hMid htMid
-  refine with_counterexample_conjunction hZ1 (r w) (r A) (r f) (r M) Mid
+  refine with_coded_binary hZ1 false (r w) (r A) (r f) (r M) Mid
     (of_eq (omega_rename _ r) (lift hw)) (of_eq (formulaCode_rename _ _ _ _ r) (lift hM)) htMid (out.rename r) ?_
   intro l1 Δ1 s Body hZ2 move hBody htBody
   let e := s ∘ r
@@ -4199,7 +4203,7 @@ theorem double_negation_of_counterexample_tail {k m} {Γ : Context m} (hZ : ZFCo
     (FormulaCodeConstructSyntax.typedAt 2 7 (r w) (SyntaxAtomSyntax.two (r (point 3)) (r Bot)) (y 0) (r z) (r d)))
     he out ?_
   intro l Δ r y hZ1 lift hy
-  refine with_counterexample_conjunction hZ1 (r w) (r z) (r d) (r H1) (y 0)
+  refine with_coded_binary hZ1 false (r w) (r z) (r d) (r H1) (y 0)
     (of_eq (omega_rename _ r) (lift hw)) (of_eq (formulaCode_rename _ _ _ _ r) (lift hH1))
     (.conjR (.conjR hy)) (out.rename r) ?_
   intro l1 Δ1 s H hZ2 move hAnd hH
@@ -4304,6 +4308,466 @@ theorem counterexample_double_negation_kernel_certificate {k m}
     (.conjL h0) (.conjL h1) (.conjL h2) (.conjL h3) (.conjL h4) (.conjL h5)
     (.conjL h6) (.conjL h7) (.conjL h8) (.conjL h9) (.conjL h10) (.conjL h11)
     (.conjL h12) (.conjL h13) h14
+
+
+section ClassicalDensity
+open HornExprSyntax
+open YesMetaZFC.Automation
+open ObjectTreeTemplate (Template)
+
+private def atomTemplate : Template 2 := .hole 1
+private def negTemplate : Template 2 := .unary 4 atomTemplate
+private def botTemplate : Template 2 := .leaf 0
+
+private theorem binary_template_graph {m} {Γ : Context m} (P Q : Template 2)
+    (w X Y I : Fin m) (env : Fin 2 → Fin m)
+    (hX : Derives Γ (graph P.expr w env X)) (hY : Derives Γ (graph Q.expr w env Y))
+    (hI : Derives Γ (binaryCode 2 w X Y I)) :
+    Derives Γ (graph (Template.binary 7 P Q).expr w env I) := by
+  let es : Fin 2 → ObjectHorn.Expr 2 := Fin.cases P.expr (fun _ => Q.expr)
+  change Derives Γ (graph (ObjectHorn.Expr.node (.literal 7) (List.ofFn es)) w env I)
+  exact HornExprForest.constructor_graph 2 7 es w I env (SyntaxAtomSyntax.two X Y)
+    (fun i => Fin.cases hX (fun j => Fin.cases hY (fun e => Fin.elim0 e) j) i) hI
+
+-- Only the original unary propositional axioms are used here. The single
+-- hole can be any actual internal formula code in the current scope.
+private theorem unary_axiom_implication {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (tag : Nat) (P Q : Template 2)
+    (hAdmissible : InternalProofTemplates.admissible (.binary 7 P Q))
+    (hActual : ObjectLogicalAxiom.prop tag 1 (Template.binary 7 P Q).expr ∈ ObjectLogicalAxiom.shapes)
+    (hNoScope : 0 ∉ (Template.binary 7 P Q).expr.variables)
+    (w z b A L R : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hA : Derives Γ (formulaCode w A z b))
+    (hL : Derives Γ (formulaCode w L z b)) (hR : Derives Γ (formulaCode w R z b))
+    (gL : Derives Γ (graph P.expr w (SetLanguage.args2 b A) L))
+    (gR : Derives Γ (graph Q.expr w (SetLanguage.args2 b A) R)) :
+    Derives Γ (implication test w z b L R) := by
+  refine with_coded_binary hZ true w z b L R hw hL hR _ ?_
+  intro l Δ r I hZ1 lift hI _
+  let env := SetLanguage.args2 (r b) (r A)
+  have hA1 := of_eq (formulaCode_rename _ _ _ _ r) (lift hA)
+  have guards := FormulaCodeProperties.guards (r w) (r A) (r z) (r b) hA1
+  have hn : Derives Δ (environmentNat 2 (r w) env) :=
+    .conjI (.conjR (.conjR guards)) (.conjI (.conjL guards) HornRuleSyntax.truth_proved)
+  have hTypes : Derives Δ (LogicalStaticQueries.types 1 false (r w) (r z) env) :=
+    .conjI hA1 HornRuleSyntax.truth_proved
+  have hs : ∀ i, i ∈ (Template.binary 7 P Q).expr.variables →
+      Derives Δ (formulaCode (r w) (env i) (r z) (env 0)) := by
+    intro i
+    exact Fin.cases (fun h => False.elim (hNoScope h)) (fun j => Fin.cases (fun _ => hA1) (fun e => Fin.elim0 e) j) i
+  have gL1 : Derives Δ (graph P.expr (r w) env (r L)) :=
+    of_eq (by simp only [graph_rename, ProjectionTraceSyntax.args2_map, env]) (lift gL)
+  have gR1 : Derives Δ (graph Q.expr (r w) env (r R)) :=
+    of_eq (by simp only [graph_rename, ProjectionTraceSyntax.args2_map, env]) (lift gR)
+  have hp := InternalProofTemplates.template_axiom hZ1 test tag (.binary 7 P Q) hAdmissible hActual
+    (r w) (r z) I env (of_eq (omega_rename _ r) (lift hw)) (of_eq (empty_rename _ r) (lift hz))
+    (.conjR guards) hn hTypes hs (binary_template_graph P Q (r w) (r L) (r R) I env gL1 gR1 hI)
+  refine of_eq (implication_rename test _ _ _ _ _ r).symm ?_
+  apply Derives.exI I
+  exact of_eq (by simp only [Formula.instantiate, Formula.rename, SyntaxNodeSyntax.constructor_rename,
+    SyntaxAtomSyntax.two_map, InternalProofConjunction.proved_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]; rfl)
+    (.conjI hI hp : Derives Δ ((binaryCode 2 (r w) (r L) (r R) I).conj
+      (InternalProofConjunction.proved test (r w) (r z) (r b) I)))
+
+private theorem classical_axiom_at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z b A N NA : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hA : Derives Γ (formulaCode w A z b)) (hNA : Derives Γ (formulaCode w NA z b))
+    (hNeg : Derives Γ (SyntaxLogicalSyntax.singleCode 4 w A N))
+    (hNAc : Derives Γ (binaryCode 2 w N A NA)) :
+    Derives Γ (implication test w z b NA A) := by
+  let env := SetLanguage.args2 b A
+  have gA : Derives Γ (graph atomTemplate.expr w env A) :=
+    .conjI (.conjL (FormulaCodeProperties.guards w A z b hA)) (.eqRefl A)
+  have gN : Derives Γ (graph negTemplate.expr w env N) :=
+    HornExprForest.constructor_graph 1 4 (fun _ => atomTemplate.expr) w N env (fun _ => A) (fun _ => gA) hNeg
+  exact unary_axiom_implication hZ 4 (.binary 7 negTemplate atomTemplate) atomTemplate
+    (by simp [InternalProofTemplates.admissible, atomTemplate, negTemplate])
+    (by change ObjectLogicalAxiom.rule4 ∈ ObjectLogicalAxiom.shapes
+        simp only [ObjectLogicalAxiom.shapes, List.mem_cons, or_true, true_or]) (by decide) w z b A NA A hw hz hA hNA hA
+    (binary_template_graph negTemplate atomTemplate w N A NA env gN gA hNAc) gA
+
+private theorem double_negation_at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z b G A Bot Reject Double N NB : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hG : Derives Γ (formulaCode w G z b)) (hA : Derives Γ (formulaCode w A z b))
+    (hN : Derives Γ (formulaCode w N z b)) (hNB : Derives Γ (formulaCode w NB z b))
+    (hBot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (hNeg : Derives Γ (SyntaxLogicalSyntax.singleCode 4 w A N))
+    (hNBc : Derives Γ (binaryCode 2 w N Bot NB))
+    (hRc : Derives Γ (binaryCode 2 w A Bot Reject))
+    (hDc : Derives Γ (binaryCode 2 w Reject Bot Double))
+    (pDouble : Derives Γ (implication test w z b G Double)) :
+    Derives Γ (implication test w z b G A) := by
+  let env := SetLanguage.args2 b A
+  have guards := FormulaCodeProperties.guards w A z b hA
+  have hBotT := Derives.impE (.conjR (FormulaCodeKnownAtomic.nullary_iff hZ false w z b Bot hw hBot)) (.conjR guards)
+  have hR := Derives.impE (.conjR (FormulaCodeKnownLogical.binary2_iff hZ w z b A Bot Reject hw hRc))
+    (.conjI (.conjR guards) (.conjI hA hBotT))
+  have hD := Derives.impE (.conjR (FormulaCodeKnownLogical.binary2_iff hZ w z b Reject Bot Double hw hDc))
+    (.conjI (.conjR guards) (.conjI hR hBotT))
+  have gA : Derives Γ (graph atomTemplate.expr w env A) := .conjI (.conjL guards) (.eqRefl A)
+  have gN : Derives Γ (graph negTemplate.expr w env N) :=
+    HornExprForest.constructor_graph 1 4 (fun _ => atomTemplate.expr) w N env (fun _ => A) (fun _ => gA) hNeg
+  have gBot : Derives Γ (graph botTemplate.expr w env Bot) :=
+    HornExprForest.constructor_graph 0 0 Fin.elim0 w Bot env Fin.elim0 (fun i => Fin.elim0 i) hBot
+  have pBotA := unary_axiom_implication hZ 8 botTemplate atomTemplate
+    (by simp [InternalProofTemplates.admissible, atomTemplate, botTemplate])
+    (by change ObjectLogicalAxiom.rule8 ∈ ObjectLogicalAxiom.shapes
+        simp only [ObjectLogicalAxiom.shapes, List.mem_cons, or_true, true_or]) (by decide) w z b A Bot A hw hz hA hBotT hA gBot gA
+  have pANB := unary_axiom_implication hZ 10 atomTemplate (.binary 7 negTemplate botTemplate)
+    (by simp [InternalProofTemplates.admissible, atomTemplate, negTemplate, botTemplate])
+    (by change ObjectLogicalAxiom.rule10 ∈ ObjectLogicalAxiom.shapes
+        simp only [ObjectLogicalAxiom.shapes, List.mem_cons, or_true, true_or]) (by decide) w z b A A NB hw hz hA hA hNB gA
+    (binary_template_graph negTemplate botTemplate w N Bot NB env gN gBot hNBc)
+  -- Exchange the two hypotheses of rule 10 by projecting from N AND A.
+  have pNR : Derives Γ (implication test w z b N Reject) := by
+    refine with_coded_binary hZ false w z b N A hw hN hA _ ?_
+    intro l Δ r C hZ1 lift hC hCt
+    have hw1 := of_eq (omega_rename _ r) (lift hw)
+    have hz1 := of_eq (empty_rename _ r) (lift hz)
+    have typed {F : Fin m} (h : Derives Γ (formulaCode w F z b)) :
+        Derives Δ (formulaCode (r w) (r F) (r z) (r b)) :=
+      of_eq (formulaCode_rename _ _ _ _ r) (lift h)
+    have pN := ForcingRelationGuardProof.project hZ1 test false (r w) (r z) (r b)
+      (r N) (r A) C hw1 hz1 (typed hN) (typed hA) hCt hC
+    have pA := ForcingRelationGuardProof.project hZ1 test true (r w) (r z) (r b)
+      (r N) (r A) C hw1 hz1 (typed hN) (typed hA) hCt hC
+    have pNB := ForcingRelationGuardProof.chain hZ1 test (r w) (r z) (r b) C (r A) (r NB)
+      hw1 hz1 hCt (typed hA) (typed hNB) pA (of_eq (implication_rename test _ _ _ _ _ r) (lift pANB))
+    have pBot := ForcingDensityGuards.apply_under_background hZ1 (r w) (r z) (r b) C (r N) (r Bot) (r NB)
+      hw1 hz1 hCt (typed hN) (typed hBotT) (of_eq (binaryCode_rename 2 _ _ _ _ r) (lift hNBc)) pN pNB
+    exact of_eq (implication_rename test _ _ _ _ _ r).symm
+      (curry_into hZ1 (r w) (r z) (r b) (r N) (r A) C (r Bot) (r Reject) hw1 hz1
+        (typed hN) (typed hA) (typed hBotT) hC (of_eq (binaryCode_rename 2 _ _ _ _ r) (lift hRc)) pBot)
+  refine with_coded_binary hZ false w z b G N hw hG hN _ ?_
+  intro l Δ r H hZ1 lift hH hHt
+  have hw1 := of_eq (omega_rename _ r) (lift hw)
+  have hz1 := of_eq (empty_rename _ r) (lift hz)
+  have typed {F : Fin m} (h : Derives Γ (formulaCode w F z b)) :
+      Derives Δ (formulaCode (r w) (r F) (r z) (r b)) :=
+    of_eq (formulaCode_rename _ _ _ _ r) (lift h)
+  have pG := ForcingRelationGuardProof.project hZ1 test false (r w) (r z) (r b)
+    (r G) (r N) H hw1 hz1 (typed hG) (typed hN) hHt hH
+  have pN := ForcingRelationGuardProof.project hZ1 test true (r w) (r z) (r b)
+    (r G) (r N) H hw1 hz1 (typed hG) (typed hN) hHt hH
+  have pDH := ForcingRelationGuardProof.chain hZ1 test (r w) (r z) (r b) H (r G) (r Double)
+    hw1 hz1 hHt (typed hG) (typed hD) pG (of_eq (implication_rename test _ _ _ _ _ r) (lift pDouble))
+  have pRH := ForcingRelationGuardProof.chain hZ1 test (r w) (r z) (r b) H (r N) (r Reject)
+    hw1 hz1 hHt (typed hN) (typed hR) pN (of_eq (implication_rename test _ _ _ _ _ r) (lift pNR))
+  have pBH := ForcingDensityGuards.apply_under_background hZ1 (r w) (r z) (r b) H (r Reject) (r Bot) (r Double)
+    hw1 hz1 hHt (typed hR) (typed hBotT) (of_eq (binaryCode_rename 2 _ _ _ _ r) (lift hDc)) pRH pDH
+  have pAH := ForcingRelationGuardProof.chain hZ1 test (r w) (r z) (r b) H (r Bot) (r A)
+    hw1 hz1 hHt (typed hBotT) (typed hA) pBH (of_eq (implication_rename test _ _ _ _ _ r) (lift pBotA))
+  have pCurry := InternalProofCurry.from_implication hZ1 test (r w) (r z) (r b) (r G) (r N) H (r A)
+    hw1 hz1 (typed hG) (typed hN) (typed hA) hH pAH
+  refine of_eq (implication_rename test _ _ _ _ _ r).symm ?_
+  refine eliminate_objects hZ1 1 (fun s y => (binaryCode 2 (s (r w)) (s (r N)) (s (r A)) (y 0)).conj
+    (implication test (s (r w)) (s (r z)) (s (r b)) (s (r G)) (y 0))) pCurry _ ?_
+  intro l1 Δ1 s y hZ2 move hy
+  let e := s ∘ r
+  have carry {F : Formula m} (h : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift h))
+  have hw2 := of_eq (omega_rename _ e) (carry hw)
+  have hz2 := of_eq (empty_rename _ e) (carry hz)
+  have hA2 := of_eq (formulaCode_rename _ _ _ _ e) (carry hA)
+  have hN2 := of_eq (formulaCode_rename _ _ _ _ e) (carry hN)
+  have hNA := Derives.impE (.conjR (FormulaCodeKnownLogical.binary2_iff hZ2 (e w) (e z) (e b)
+    (e N) (e A) (y 0) hw2 (.conjL hy)))
+    (.conjI (.conjR (FormulaCodeProperties.guards (e w) (e A) (e z) (e b) hA2)) (.conjI hN2 hA2))
+  have pClassical := classical_axiom_at_codes hZ2 (e w) (e z) (e b) (e A) (e N) (y 0) hw2 hz2 hA2 hNA
+    (of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ e) (carry hNeg)) (.conjL hy)
+  exact of_eq (implication_rename test _ _ _ _ _ s).symm
+    (ForcingRelationGuardProof.chain hZ2 test (e w) (e z) (e b) (e G) (y 0) (e A) hw2 hz2
+      (of_eq (formulaCode_rename _ _ _ _ e) (carry hG)) hNA hA2 (.conjR hy) pClassical)
+
+-- Actual native negation is generated from the same code A, with original
+-- rules 10, 8 and 4 connecting it to the source implication-to-falsum form.
+private theorem eliminate_coded_double_negation {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z b G A Bot Reject Double : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hG : Derives Γ (formulaCode w G z b)) (hA : Derives Γ (formulaCode w A z b))
+    (hBot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (hRc : Derives Γ (binaryCode 2 w A Bot Reject))
+    (hDc : Derives Γ (binaryCode 2 w Reject Bot Double))
+    (pDouble : Derives Γ (implication test w z b G Double)) :
+    Derives Γ (implication test w z b G A) := by
+  have ctx := Derives.conjR (FormulaCodeProperties.guards w A z b hA)
+  have hBotT := Derives.impE (.conjR (FormulaCodeKnownAtomic.nullary_iff hZ false w z b Bot hw hBot)) ctx
+  have he := FormulaCodeConstruct.exists_of_fiber 1 4 w (fun _ => A) z b
+    (FormulaCodeConstructors.negation hZ w z b A hw (.conjI ctx hA))
+  let out := implication test w z b G A
+  refine eliminate_objects hZ 1 (fun r y => (Formula.mem (y 0) (r w)).conj
+    (FormulaCodeConstructSyntax.typedAt 1 4 (r w) (fun _ => r A) (y 0) (r z) (r b))) he out ?_
+  intro l Δ r y hZ1 lift hy
+  refine with_coded_binary hZ1 true (r w) (r z) (r b) (y 0) (r Bot)
+    (of_eq (omega_rename _ r) (lift hw)) (.conjR (.conjR hy))
+    (of_eq (formulaCode_rename _ _ _ _ r) (lift hBotT)) (out.rename r) ?_
+  intro l1 Δ1 s NB hZ2 move hNBc hNB
+  let ρ := s ∘ r
+  have carry {F : Formula m} (h : Derives Γ F) : Derives Δ1 (F.rename ρ) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift h))
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  exact of_eq (implication_rename test _ _ _ _ _ ρ).symm
+    (double_negation_at_codes hZ2 (ρ w) (ρ z) (ρ b) (ρ G) (ρ A) (ρ Bot) (ρ Reject) (ρ Double)
+      (s (y 0)) NB (of_eq (omega_rename _ ρ) (carry hw)) (of_eq (empty_rename _ ρ) (carry hz))
+      (of_eq (formulaCode_rename _ _ _ _ ρ) (carry hG)) (of_eq (formulaCode_rename _ _ _ _ ρ) (carry hA))
+      (of_eq (formulaCode_rename _ _ _ _ s) (move (.conjR (.conjR hy)))) hNB
+      (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ ρ) (carry hBot))
+      (of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ s) (move (.conjL (.conjR hy)))) hNBc
+      (of_eq (binaryCode_rename 2 _ _ _ _ ρ) (carry hRc)) (of_eq (binaryCode_rename 2 _ _ _ _ ρ) (carry hDc))
+      (of_eq (implication_rename test _ _ _ _ _ ρ) (carry pDouble)))
+
+
+-- Use the original conditional proof tree with an extra actual rejection
+-- hypothesis, then remove that hypothesis by the same classical rules.
+private theorem by_coded_contradiction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z b G A Bot : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hG : Derives Γ (formulaCode w G z b)) (hA : Derives Γ (formulaCode w A z b))
+    (hBot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (Reject H : Fin l), ZFContext.Evidence Δ →
+      (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (binaryCode 2 (r w) (r A) (r Bot) Reject) →
+      Derives Δ (formulaCode (r w) H (r z) (r b)) →
+      Derives Δ (implication test (r w) (r z) (r b) H (r G)) →
+      Derives Δ (implication test (r w) (r z) (r b) H Reject) →
+      Derives Δ (implication test (r w) (r z) (r b) H (r Bot))) :
+    Derives Γ (implication test w z b G A) := by
+  let out := implication test w z b G A
+  have hBotT := Derives.impE (.conjR (FormulaCodeKnownAtomic.nullary_iff hZ false w z b Bot hw hBot))
+    (.conjR (FormulaCodeProperties.guards w A z b hA))
+  refine with_coded_binary hZ true w z b A Bot hw hA hBotT out ?_
+  intro l Δ r R hZ1 lift hR hRt
+  refine with_coded_binary hZ1 false (r w) (r z) (r b) (r G) R
+    (of_eq (omega_rename _ r) (lift hw)) (of_eq (formulaCode_rename _ _ _ _ r) (lift hG)) hRt (out.rename r) ?_
+  intro l1 Δ1 s H hZ2 move hH hHt
+  let e := s ∘ r
+  have carry {F : Formula m} (h : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift h))
+  have hw2 := of_eq (omega_rename _ e) (carry hw)
+  have hz2 := of_eq (empty_rename _ e) (carry hz)
+  have hG2 := of_eq (formulaCode_rename _ _ _ _ e) (carry hG)
+  have hB2 := of_eq (formulaCode_rename _ _ _ _ e) (carry hBotT)
+  have hR2 := of_eq (formulaCode_rename _ _ _ _ s) (move hRt)
+  have hRc2 := of_eq (binaryCode_rename 2 _ _ _ _ s) (move hR)
+  have pG := ForcingRelationGuardProof.project hZ2 test false (e w) (e z) (e b)
+    (e G) (s R) H hw2 hz2 hG2 hR2 hHt hH
+  have pR := ForcingRelationGuardProof.project hZ2 test true (e w) (e z) (e b)
+    (e G) (s R) H hw2 hz2 hG2 hR2 hHt hH
+  have pBot := use e (s R) H hZ2 carry hRc2 hHt pG pR
+  have pC := InternalProofCurry.from_implication hZ2 test (e w) (e z) (e b) (e G) (s R) H (e Bot)
+    hw2 hz2 hG2 hR2 hB2 hH pBot
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  refine of_eq (implication_rename test _ _ _ _ _ e).symm ?_
+  refine eliminate_objects hZ2 1 (fun p x => (binaryCode 2 (p (e w)) (p (s R)) (p (e Bot)) (x 0)).conj
+    (implication test (p (e w)) (p (e z)) (p (e b)) (p (e G)) (x 0))) pC _ ?_
+  intro l2 Δ2 p x hZ3 move2 hx
+  let ρ := p ∘ e
+  have carry2 {F : Formula m} (h : Derives Γ F) : Derives Δ2 (F.rename ρ) :=
+    of_eq (SourceAlgebra.rename_comp F e p) (move2 (carry h))
+  exact of_eq (implication_rename test _ _ _ _ _ p).symm
+    (eliminate_coded_double_negation hZ3 (ρ w) (ρ z) (ρ b) (ρ G) (ρ A) (ρ Bot) (p (s R)) (x 0)
+      (of_eq (omega_rename _ ρ) (carry2 hw)) (of_eq (empty_rename _ ρ) (carry2 hz))
+      (of_eq (formulaCode_rename _ _ _ _ ρ) (carry2 hG)) (of_eq (formulaCode_rename _ _ _ _ ρ) (carry2 hA))
+      (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ ρ) (carry2 hBot))
+      (of_eq (binaryCode_rename 2 _ _ _ _ p) (move2 hRc2)) (.conjL hx) (.conjR hx))
+
+end ClassicalDensity
+
+
+private theorem close_counterexample_density {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z a A f b c d t L S D E G W Bot M O H0 H1 : Fin m) (nodes : Fin 5 → Fin m)
+    (images : Fin 10 → Fin m) (p : Fin 9 → Fin m) (point : Fin 4 → Fin m)
+    (hOpen : Derives Γ (ForcingFreshParentOpening.data w z a f A b c d t L S D (nodes 4) E images p))
+    (hPoint : Derives Γ (ForcingRawModalBody.nestedData 2 w (p 7) (images 9) A f z d
+      M O (nodes 2) (nodes 3) (p 8) point))
+    (hWeak : Derives Γ (SyntaxWeakenFreeSyntax.weakened w z b d G W))
+    (hBot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (hAnd0 : Derives Γ (FormulaCodeConstructSyntax.typedAt 2 5 w (SyntaxAtomSyntax.two W (point 1)) H0 z d))
+    (hAnd1 : Derives Γ (FormulaCodeConstructSyntax.typedAt 2 5 w (SyntaxAtomSyntax.two H0 (point 2)) H1 z d))
+    (hDouble : Derives Γ (counterexampleDoubleNegation w z d H1 (point 3) Bot)) :
+    Derives Γ (implication test w z b G E) := by
+  let out := implication test w z b G E
+  have hInput := Derives.conjL hOpen
+  have hw := Derives.conjL hInput
+  have hz := Derives.conjL (.conjR hInput)
+  have type {F Q : Fin m} (h : Derives Γ (substituted w (p 7) (images 9) A f z d F Q)) :
+      Derives Γ (formulaCode w Q z d) :=
+    SyntaxMixedFormulaJudgment.target_type w (p 7) (images 9) A f z d F Q h
+  have left := Derives.conjL hPoint
+  have right := Derives.conjR hPoint
+  have hMember := type (.conjL (.conjR left))
+  have hOrder := type (.conjL (.conjR right))
+  have hInner := type (.conjR (.conjR left))
+  have hTail := type (.conjR (.conjR right))
+  refine eliminate_objects hZ 1 (fun r x => (binaryCode 2 (r w) (r (point 3)) (r Bot) (x 0)).conj
+    (InternalProofCurry.result test (r w) (r z) (r d) (r H1) (x 0) (r Bot))) hDouble out ?_
+  intro l Δ r x hZ1 lift hx
+  refine eliminate_objects hZ1 1 (fun s y => (binaryCode 2 (s (r w)) (s (x 0)) (s (r Bot)) (y 0)).conj
+    (implication test (s (r w)) (s (r z)) (s (r d)) (s (r H1)) (y 0))) (.conjR hx) (out.rename r) ?_
+  intro l1 Δ1 s y hZ2 move hy
+  let ρ := s ∘ r
+  have carry {F : Formula m} (h : Derives Γ F) : Derives Δ1 (F.rename ρ) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift h))
+  have typed {F : Fin m} (h : Derives Γ (formulaCode w F z d)) :
+      Derives Δ1 (formulaCode (ρ w) (ρ F) (ρ z) (ρ d)) :=
+    of_eq (formulaCode_rename _ _ _ _ ρ) (carry h)
+  have and0 : Derives Δ1 (FormulaCodeConstructSyntax.typedAt 2 5 (ρ w)
+      (SyntaxAtomSyntax.two (ρ W) (ρ (point 1))) (ρ H0) (ρ z) (ρ d)) :=
+    of_eq (by simp only [FormulaCodeConstructSyntax.typedAt_rename, SyntaxAtomSyntax.two_map]) (carry hAnd0)
+  have and1 : Derives Δ1 (FormulaCodeConstructSyntax.typedAt 2 5 (ρ w)
+      (SyntaxAtomSyntax.two (ρ H0) (ρ (point 2))) (ρ H1) (ρ z) (ρ d)) :=
+    of_eq (by simp only [FormulaCodeConstructSyntax.typedAt_rename, SyntaxAtomSyntax.two_map]) (carry hAnd1)
+  have pTail := eliminate_coded_double_negation hZ2 (ρ w) (ρ z) (ρ d) (ρ H1) (ρ (point 3))
+    (ρ Bot) (s (x 0)) (y 0) (of_eq (omega_rename _ ρ) (carry hw)) (of_eq (empty_rename _ ρ) (carry hz))
+    (.conjR and1) (typed hTail) (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ ρ) (carry hBot))
+    (of_eq (binaryCode_rename 2 _ _ _ _ s) (move (.conjL hx))) (.conjL hy) (.conjR hy)
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  exact of_eq (implication_rename test _ _ _ _ _ ρ).symm
+    (close_guarded_universal hZ2 (ρ w) (ρ z) (ρ a) (ρ f) (ρ A) (ρ b) (ρ c) (ρ d) (ρ t)
+      (ρ L) (ρ S) (ρ D) (ρ (nodes 4)) (ρ E) (ρ G) (ρ W) (ρ (point 1)) (ρ (point 2))
+      (ρ (point 3)) (ρ (point 0)) (ρ H0) (ρ H1) (ρ ∘ images) (ρ ∘ p)
+      (of_eq (ForcingFreshParentOpening.data_rename _ _ _ _ _ _ _ _ _ _ _ _ _ _ images p ρ) (carry hOpen))
+      (of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ ρ) (carry hWeak))
+      (typed hMember) (typed hOrder) (typed hTail) (typed hInner) and0 and1
+      (of_eq (binaryCode_rename 2 _ _ _ _ ρ) (carry (.conjL left)))
+      (of_eq (binaryCode_rename 2 _ _ _ _ ρ) (carry (.conjL right))) pTail)
+
+/-- Rejecting the actual outer counterexample yields the actual density
+universal in the original Root calculus. The two guards are abstracted
+and discharged at the same fresh condition used by both openings. -/
+theorem density_from_rejected_counterexample {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (Reln : Formula (k+2))
+    (w z a A B f j i N C b c d t L S D E G W Bot Base Current Selected Reject : Fin m)
+    (density : Fin 7 → Fin m) (nodes : Fin 5 → Fin m)
+    (images : Fin 10 → Fin m) (p : Fin 9 → Fin m) (point : Fin 4 → Fin m)
+    (v : Fin 5 → Fin m) (u : Fin 9 → Fin m) (x : Fin 4 → Fin m)
+    (hB : Derives Γ (successor B A))
+    (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f))
+    (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j))
+    (hi : Derives Γ (SyntaxNumeralSyntax.numeral k i))
+    (hNeg : Derives Γ (ForcingNegCode.compiled Reln w a A f j C N))
+    (hDensity : Derives Γ (ForcingDensityCode.data Reln w a A B f j C D density))
+    (hShell : Derives Γ (ForcingDensityCode.shellData w a A B f
+      (density 2) (density 3) (density 4) (density 5) (density 6) D nodes))
+    (hOpen : Derives Γ (ForcingFreshParentOpening.data w z a f A b c d t L S D (nodes 4) E images p))
+    (hPoint : Derives Γ (ForcingRawModalBody.nestedData 2 w (p 7) (images 9) A f z d
+      (density 2) (density 3) (nodes 2) (nodes 3) (p 8) point))
+    (hRecord : Derives Γ (counterexampleAt w z a A f j N b c d t L S
+      (density 2) (density 3) images point v u x))
+    (hWeak : Derives Γ (SyntaxWeakenFreeSyntax.weakened w z b d G W))
+    (hBot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (hBase : Derives Γ (SyntaxMixedImageCodeSyntax.termList w f z d Base))
+    (hCurrent : Derives Γ (ForcingReflexiveImages.replacement w f z d Base j Current (images 9)))
+    (hSelected : Derives Γ (ForcingReflexiveImages.replacement w f z d (images 9) j t Selected))
+    (hReject : Derives Γ (binaryCode 2 w (v 4) Bot Reject))
+    (pReject : Derives Γ (implication test w z b G Reject)) :
+    Derives Γ (implication test w z b G E) := by
+  have hLocal := reject_opened_counterexample hZ w z a A f j N b c d t L S
+    (density 2) (density 3) G W Reject Bot images point v u x hRecord hWeak hBot hReject pReject
+  let out := implication test w z b G E
+  refine eliminate_objects hZ 2 (fun r h => counterexampleRejectionAt (r w) (r z) (r d) (r W)
+    (r (point 1)) (r (point 2)) (r (x 3)) (r Bot) (h 0) (h 1)) hLocal out ?_
+  intro l Δ r h hZ1 lift hRejectLocal
+  have hOpen1 := of_eq (ForcingFreshParentOpening.data_rename _ _ _ _ _ _ _ _ _ _ _ _ _ _ images p r) (lift hOpen)
+  have hPoint1 := of_eq (ForcingRawModalBody.nestedData_rename 2 _ _ _ _ _ _ _ _ _ _ _ _ point r) (lift hPoint)
+  have hBot1 := of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ r) (lift hBot)
+  have h6 := Derives.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hOpen1)))))
+  have hDouble := double_negation_of_counterexample_tail hZ1 Reln
+    (r w) (r z) (r a) (r A) (r B) (r f) (r j) (r i) (r N) (r C) (r b) (r c) (r d) (r t)
+    (r L) (r S) (r (density 2)) (r (density 3)) (r D) (r W) (r Bot) (h 0) (h 1)
+    (r Base) (r Current) (r Selected) (r (p 7)) (r ∘ density) (r ∘ nodes)
+    (r ∘ images) (r ∘ point) (r ∘ v) (r ∘ u) (r ∘ x)
+    (of_eq (counterexampleAt_rename _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ images point v u x r) (lift hRecord)) hRejectLocal
+    (of_eq (successor_rename _ _ r) (lift hB))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (lift hf))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (lift hj))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (lift hi))
+    (of_eq (ForcingNegCode.compiled_rename _ _ _ _ _ _ _ _ r) (lift hNeg))
+    (of_eq (ForcingDensityCode.data_rename _ _ _ _ _ _ _ _ _ _ r) (lift hDensity))
+    (of_eq (ForcingDensityCode.shellData_rename _ _ _ _ _ _ _ _ _ _ _ nodes r) (lift hShell))
+    (.conjR (.conjR (.conjR hPoint1))) (.conjL (.conjR h6))
+    (of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ r) (lift hCurrent))
+    (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (lift hBase))
+    (of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ r) (lift hSelected)) hBot1
+  exact of_eq (implication_rename test _ _ _ _ _ r).symm
+    (close_counterexample_density hZ1 (r w) (r z) (r a) (r A) (r f) (r b) (r c) (r d) (r t)
+      (r L) (r S) (r D) (r E) (r G) (r W) (r Bot) (r (density 2)) (r (density 3)) (h 0) (h 1)
+      (r ∘ nodes) (r ∘ images) (r ∘ p) (r ∘ point) hOpen1 hPoint1
+      (of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ r) (lift hWeak)) hBot1
+      (.conjL hRejectLocal) (.conjL (.conjR hRejectLocal)) hDouble)
+
+private def densityFromRejectedCounterexampleInput {k m}
+    (Reln : Formula (k+2))
+    (w z a A B f j i N C b c d t L S D E G W Bot Base Current Selected Reject : Fin m)
+    (density : Fin 7 → Fin m) (nodes : Fin 5 → Fin m)
+    (images : Fin 10 → Fin m) (p : Fin 9 → Fin m) (point : Fin 4 → Fin m)
+    (v : Fin 5 → Fin m) (u : Fin 9 → Fin m) (x : Fin 4 → Fin m) : Formula m :=
+    (successor B A).conj
+    ((SyntaxNumeralSyntax.numeral (k+2) f).conj
+    ((SyntaxNumeralSyntax.numeral (k+1) j).conj
+    ((SyntaxNumeralSyntax.numeral k i).conj
+    ((ForcingNegCode.compiled Reln w a A f j C N).conj
+    ((ForcingDensityCode.data Reln w a A B f j C D density).conj
+    ((ForcingDensityCode.shellData w a A B f
+      (density 2) (density 3) (density 4) (density 5) (density 6) D nodes).conj
+    ((ForcingFreshParentOpening.data w z a f A b c d t L S D (nodes 4) E images p).conj
+    ((ForcingRawModalBody.nestedData 2 w (p 7) (images 9) A f z d
+      (density 2) (density 3) (nodes 2) (nodes 3) (p 8) point).conj
+    ((counterexampleAt w z a A f j N b c d t L S
+      (density 2) (density 3) images point v u x).conj
+    ((SyntaxWeakenFreeSyntax.weakened w z b d G W).conj
+    ((SyntaxAtomSyntax.zeroScalar w Bot).conj
+    ((SyntaxMixedImageCodeSyntax.termList w f z d Base).conj
+    ((ForcingReflexiveImages.replacement w f z d Base j Current (images 9)).conj
+    ((ForcingReflexiveImages.replacement w f z d (images 9) j t Selected).conj
+    ((binaryCode 2 w (v 4) Bot Reject).conj
+    (implication test w z b G Reject))))))))))))))))
+
+/-- Native ZF obtains the actual guarded density universal from the rejected
+counterexample using the original classical and quantifier proof rules. -/
+theorem density_from_rejected_counterexample_kernel_certificate {k m}
+    (Reln : Formula (k+2))
+    (w z a A B f j i N C b c d t L S D E G W Bot Base Current Selected Reject : Fin m)
+    (density : Fin 7 → Fin m) (nodes : Fin 5 → Fin m)
+    (images : Fin 10 → Fin m) (p : Fin 9 → Fin m) (point : Fin 4 → Fin m)
+    (v : Fin 5 → Fin m) (u : Fin 9 → Fin m) (x : Fin 4 → Fin m) :
+    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
+      (Translation.sentence (((densityFromRejectedCounterexampleInput Reln
+        w z a A B f j i N C b c d t L S D E G W Bot Base Current Selected Reject
+        density nodes images p point v u x).imp
+        (implication test w z b G E)).close)) := by
+  apply ZFReplay.replay
+  apply TheoryTransport.sentence
+  apply close_derives
+  apply Derives.impI
+  let Input := densityFromRejectedCounterexampleInput Reln
+        w z a A B f j i N C b c d t L S D E G W Bot Base Current Selected Reject
+        density nodes images p point v u x
+  let Γ := Context.add Input (Source.SetLanguage.ZF.at m)
+  have h0 : Derives Γ Input := .hyp (Or.inl rfl)
+  have h1 := Derives.conjR h0
+  have h2 := Derives.conjR h1
+  have h3 := Derives.conjR h2
+  have h4 := Derives.conjR h3
+  have h5 := Derives.conjR h4
+  have h6 := Derives.conjR h5
+  have h7 := Derives.conjR h6
+  have h8 := Derives.conjR h7
+  have h9 := Derives.conjR h8
+  have h10 := Derives.conjR h9
+  have h11 := Derives.conjR h10
+  have h12 := Derives.conjR h11
+  have h13 := Derives.conjR h12
+  have h14 := Derives.conjR h13
+  have h15 := Derives.conjR h14
+  have h16 := Derives.conjR h15
+  exact density_from_rejected_counterexample (ZFContext.add (ZFContext.source_ZF m) Input) Reln
+        w z a A B f j i N C b c d t L S D E G W Bot Base Current Selected Reject
+        density nodes images p point v u x
+    (.conjL h0) (.conjL h1) (.conjL h2) (.conjL h3) (.conjL h4) (.conjL h5)
+    (.conjL h6) (.conjL h7) (.conjL h8) (.conjL h9) (.conjL h10) (.conjL h11)
+    (.conjL h12) (.conjL h13) (.conjL h14) (.conjL h15) h16
 
 private def rejectedDensityRuntimeInput {k m}
     (Reln : Formula (k+2)) (w z a A B f j i N C b c L S G Parent Bot DL DS OldE D q Reject : Fin m)
@@ -6277,5 +6741,345 @@ theorem density_implication_kernel_certificate {k m} (Reln : Formula (k+2)) (Dom
     (.conjL hRuntime) (.conjL hScopes) (.conjL (.conjR hScopes)) (.conjR (.conjR hScopes))
     (.conjL hQueries) (.conjL hCompiled) (.conjL hDensity) (.conjL hSubst) (.conjR hSubst)
 
+
+
+private theorem falsum_from_density_and_nonforcing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z b G H E F Bot NotF : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hG : Derives Γ (formulaCode w G z b)) (hH : Derives Γ (formulaCode w H z b))
+    (hE : Derives Γ (formulaCode w E z b)) (hF : Derives Γ (formulaCode w F z b))
+    (hBot : Derives Γ (formulaCode w Bot z b)) (hNotF : Derives Γ (binaryCode 2 w F Bot NotF))
+    (pHG : Derives Γ (implication test w z b H G))
+    (pE : Derives Γ (implication test w z b H E))
+    (pNotF : Derives Γ (implication test w z b H NotF))
+    (pDensity : Derives Γ (InternalProofCurry.result test w z b G E F)) :
+    Derives Γ (implication test w z b H Bot) := by
+  let out := implication test w z b H Bot
+  refine eliminate_objects hZ 1 (fun r y => (binaryCode 2 (r w) (r E) (r F) (y 0)).conj
+    (implication test (r w) (r z) (r b) (r G) (y 0))) pDensity out ?_
+  intro l Δ r y hZ1 lift hy
+  have hw1 := of_eq (omega_rename _ r) (lift hw)
+  have hz1 := of_eq (empty_rename _ r) (lift hz)
+  have typed {A : Fin m} (h : Derives Γ (formulaCode w A z b)) :
+      Derives Δ (formulaCode (r w) (r A) (r z) (r b)) :=
+    of_eq (formulaCode_rename _ _ _ _ r) (lift h)
+  have hI := Derives.impE (.conjR (FormulaCodeKnownLogical.binary2_iff hZ1 (r w) (r z) (r b)
+    (r E) (r F) (y 0) hw1 (.conjL hy)))
+    (.conjI (.conjR (FormulaCodeProperties.guards (r w) (r E) (r z) (r b) (typed hE)))
+      (.conjI (typed hE) (typed hF)))
+  have pI := ForcingRelationGuardProof.chain hZ1 test (r w) (r z) (r b) (r H) (r G) (y 0)
+    hw1 hz1 (typed hH) (typed hG) hI (of_eq (implication_rename test _ _ _ _ _ r) (lift pHG)) (.conjR hy)
+  have pF := ForcingDensityGuards.apply_under_background hZ1 (r w) (r z) (r b) (r H) (r E) (r F) (y 0)
+    hw1 hz1 (typed hH) (typed hE) (typed hF) (.conjL hy)
+    (of_eq (implication_rename test _ _ _ _ _ r) (lift pE)) pI
+  exact of_eq (implication_rename test _ _ _ _ _ r).symm
+    (ForcingDensityGuards.apply_under_background hZ1 (r w) (r z) (r b) (r H) (r F) (r Bot) (r NotF)
+      hw1 hz1 (typed hH) (typed hF) (typed hBot) (of_eq (binaryCode_rename 2 _ _ _ _ r) (lift hNotF))
+      pF (of_eq (implication_rename test _ _ _ _ _ r) (lift pNotF)))
+
+private def nonforcingCounterexample {m} (w z b G F X Bot : Fin m) : Formula m :=
+  .ex ((binaryCode 2 w.castSucc F.castSucc Bot.castSucc (Fin.last m)).conj
+    (InternalProofCurry.result test w.castSucc z.castSucc b.castSucc G.castSucc (Fin.last m) X.castSucc))
+
+private theorem nonforcingCounterexample_rename {m l}
+    (w z b G F X Bot : Fin m) (r : Fin m → Fin l) :
+    (nonforcingCounterexample w z b G F X Bot).rename r =
+      nonforcingCounterexample (r w) (r z) (r b) (r G) (r F) (r X) (r Bot) := by
+  simp only [nonforcingCounterexample, Formula.rename, Formula.liftRen, Fin.lastCases_castSucc,
+    Fin.lastCases_last, binaryCode_rename, InternalProofCurry.result_rename]
+
+/-- The original exists_force_neg implication from the actual common
+opening and the already generated density-to-forcing Root. Both rejected
+hypotheses are introduced and discharged in the original proof calculus. -/
+private theorem exists_force_neg_from_openings {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (Reln : Formula (k+2))
+    (w z a A B f j i N C b c d t L S D E G F Bot Base Current Selected : Fin m)
+    (density : Fin 7 → Fin m) (nodes : Fin 5 → Fin m)
+    (images : Fin 10 → Fin m) (p : Fin 9 → Fin m) (point : Fin 4 → Fin m)
+    (v : Fin 5 → Fin m) (u : Fin 9 → Fin m) (x : Fin 4 → Fin m)
+    (hB : Derives Γ (successor B A))
+    (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f))
+    (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j))
+    (hi : Derives Γ (SyntaxNumeralSyntax.numeral k i))
+    (hNeg : Derives Γ (ForcingNegCode.compiled Reln w a A f j C N))
+    (hDensity : Derives Γ (ForcingDensityCode.data Reln w a A B f j C D density))
+    (hShell : Derives Γ (ForcingDensityCode.shellData w a A B f
+      (density 2) (density 3) (density 4) (density 5) (density 6) D nodes))
+    (hOpen : Derives Γ (ForcingFreshParentOpening.data w z a f A b c d t L S D (nodes 4) E images p))
+    (hPoint : Derives Γ (ForcingRawModalBody.nestedData 2 w (p 7) (images 9) A f z d
+      (density 2) (density 3) (nodes 2) (nodes 3) (p 8) point))
+    (hRecord : Derives Γ (counterexampleAt w z a A f j N b c d t L S
+      (density 2) (density 3) images point v u x))
+    (hBot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (hBase : Derives Γ (SyntaxMixedImageCodeSyntax.termList w f z d Base))
+    (hCurrent : Derives Γ (ForcingReflexiveImages.replacement w f z d Base j Current (images 9)))
+    (hSelected : Derives Γ (ForcingReflexiveImages.replacement w f z d (images 9) j t Selected))
+    (hG : Derives Γ (formulaCode w G z b))
+    (hForce : Derives Γ (substituted w L S a f z b C F))
+    (pDensity : Derives Γ (InternalProofCurry.result test w z b G E F)) :
+    Derives Γ (nonforcingCounterexample w z b G F (v 4) Bot) := by
+  let out := nonforcingCounterexample w z b G F (v 4) Bot
+  have hInput := Derives.conjL hOpen
+  have hw := Derives.conjL hInput
+  have hz := Derives.conjL (.conjR hInput)
+  have hScope := Derives.conjR (.conjR (.conjR (.conjR hInput)))
+  have hd := Derives.conjL hScope
+  have hE := SyntaxMixedFormulaJudgment.target_type w L S a f z b D E
+    (.conjR (.conjR (.conjR (.conjR hScope))))
+  have hX := SyntaxMixedFormulaJudgment.target_type w L S a f z b (v 3) (v 4)
+    (.conjR (.conjR (.conjR (.conjR (.conjL hRecord)))))
+  have hF := SyntaxMixedFormulaJudgment.target_type w L S a f z b C F hForce
+  have hBotT := Derives.impE (.conjR (FormulaCodeKnownAtomic.nullary_iff hZ false w z b Bot hw hBot))
+    (.conjR (FormulaCodeProperties.guards w G z b hG))
+  refine with_coded_binary hZ true w z b F Bot hw hF hBotT out ?_
+  intro l Δ r R hZ1 lift hRc hRt
+  refine with_coded_binary hZ1 false (r w) (r z) (r b) (r G) R
+    (of_eq (omega_rename _ r) (lift hw)) (of_eq (formulaCode_rename _ _ _ _ r) (lift hG)) hRt (out.rename r) ?_
+  intro l1 Δ1 s H0 hZ2 move hC hCt
+  let e := s ∘ r
+  have carry {P : Formula m} (h : Derives Γ P) : Derives Δ1 (P.rename e) :=
+    of_eq (SourceAlgebra.rename_comp P r s) (move (lift h))
+  have typed {P : Fin m} (h : Derives Γ (formulaCode w P z b)) :
+      Derives Δ1 (formulaCode (e w) (e P) (e z) (e b)) :=
+    of_eq (formulaCode_rename _ _ _ _ e) (carry h)
+  have hw2 := of_eq (omega_rename _ e) (carry hw)
+  have hz2 := of_eq (empty_rename _ e) (carry hz)
+  have hRt2 := of_eq (formulaCode_rename _ _ _ _ s) (move hRt)
+  have hRc2 := of_eq (binaryCode_rename 2 _ _ _ _ s) (move hRc)
+  have pG0 := ForcingRelationGuardProof.project hZ2 test false (e w) (e z) (e b)
+    (e G) (s R) H0 hw2 hz2 (typed hG) hRt2 hCt hC
+  have pR0 := ForcingRelationGuardProof.project hZ2 test true (e w) (e z) (e b)
+    (e G) (s R) H0 hw2 hz2 (typed hG) hRt2 hCt hC
+  have pX : Derives Δ1 (implication test (e w) (e z) (e b) H0 (e (v 4))) := by
+    refine by_coded_contradiction hZ2 (e w) (e z) (e b) H0 (e (v 4)) (e Bot) hw2 hz2 hCt (typed hX)
+      (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ e) (carry hBot)) ?_
+    intro l2 Δ2 t' RX H hZ3 move2 hRX hH pHH0 pRX
+    let q := t' ∘ e
+    have carry2 {P : Formula m} (h : Derives Γ P) : Derives Δ2 (P.rename q) :=
+      of_eq (SourceAlgebra.rename_comp P e t') (move2 (carry h))
+    have hW := SyntaxWeakenFreeOutput.exists_output hZ3 (q w) (q z) (q b) (q d) H
+      (of_eq (omega_rename _ q) (carry2 hw)) (.conjI hH (of_eq (successor_rename _ _ q) (carry2 hd)))
+    refine eliminate_objects hZ3 1 (fun k y => SyntaxWeakenFreeSyntax.weakened (k (q w)) (k (q z))
+      (k (q b)) (k (q d)) (k H) (y 0)) hW (implication test (q w) (q z) (q b) H (q Bot)) ?_
+    intro l3 Δ3 k y hZ4 move3 hWeak
+    let ρ := k ∘ q
+    let μ := k ∘ t'
+    have carry3 {P : Formula m} (h : Derives Γ P) : Derives Δ3 (P.rename ρ) :=
+      of_eq (SourceAlgebra.rename_comp P q k) (move3 (carry2 h))
+    have carryLocal {P : Formula l1} (h : Derives Δ1 P) : Derives Δ3 (P.rename μ) :=
+      of_eq (SourceAlgebra.rename_comp P t' k) (move3 (move2 h))
+    have type {P : Fin m} (h : Derives Γ (formulaCode w P z b)) :
+        Derives Δ3 (formulaCode (ρ w) (ρ P) (ρ z) (ρ b)) :=
+      of_eq (formulaCode_rename _ _ _ _ ρ) (carry3 h)
+    have hw4 := of_eq (omega_rename _ ρ) (carry3 hw)
+    have hz4 := of_eq (empty_rename _ ρ) (carry3 hz)
+    have hH4 := of_eq (formulaCode_rename _ _ _ _ k) (move3 hH)
+    have hH0 := of_eq (formulaCode_rename _ _ _ _ μ) (carryLocal hCt)
+    have pH0 := of_eq (implication_rename test _ _ _ _ _ k) (move3 pHH0)
+    have pHG := ForcingRelationGuardProof.chain hZ4 test (ρ w) (ρ z) (ρ b) (k H) (μ H0) (ρ G)
+      hw4 hz4 hH4 hH0 (type hG) pH0 (of_eq (implication_rename test _ _ _ _ _ μ) (carryLocal pG0))
+    have pHR := ForcingRelationGuardProof.chain hZ4 test (ρ w) (ρ z) (ρ b) (k H) (μ H0) (μ (s R))
+      hw4 hz4 hH4 hH0 (of_eq (formulaCode_rename _ _ _ _ μ) (carryLocal hRt2)) pH0
+      (of_eq (implication_rename test _ _ _ _ _ μ) (carryLocal pR0))
+    have pE := density_from_rejected_counterexample hZ4 Reln
+      (ρ w) (ρ z) (ρ a) (ρ A) (ρ B) (ρ f) (ρ j) (ρ i) (ρ N) (ρ C) (ρ b) (ρ c) (ρ d) (ρ t)
+      (ρ L) (ρ S) (ρ D) (ρ E) (k H) (y 0) (ρ Bot) (ρ Base) (ρ Current) (ρ Selected) (k RX)
+      (ρ ∘ density) (ρ ∘ nodes) (ρ ∘ images) (ρ ∘ p) (ρ ∘ point) (ρ ∘ v) (ρ ∘ u) (ρ ∘ x)
+      (of_eq (successor_rename _ _ ρ) (carry3 hB))
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ ρ) (carry3 hf))
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ ρ) (carry3 hj))
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ ρ) (carry3 hi))
+      (of_eq (ForcingNegCode.compiled_rename _ _ _ _ _ _ _ _ ρ) (carry3 hNeg))
+      (of_eq (ForcingDensityCode.data_rename _ _ _ _ _ _ _ _ _ _ ρ) (carry3 hDensity))
+      (of_eq (ForcingDensityCode.shellData_rename _ _ _ _ _ _ _ _ _ _ _ nodes ρ) (carry3 hShell))
+      (of_eq (ForcingFreshParentOpening.data_rename _ _ _ _ _ _ _ _ _ _ _ _ _ _ images p ρ) (carry3 hOpen))
+      (of_eq (ForcingRawModalBody.nestedData_rename 2 _ _ _ _ _ _ _ _ _ _ _ _ point ρ) (carry3 hPoint))
+      (of_eq (counterexampleAt_rename _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ images point v u x ρ) (carry3 hRecord)) hWeak
+      (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ ρ) (carry3 hBot))
+      (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ ρ) (carry3 hBase))
+      (of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ ρ) (carry3 hCurrent))
+      (of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ ρ) (carry3 hSelected))
+      (of_eq (binaryCode_rename 2 _ _ _ _ k) (move3 hRX))
+      (of_eq (implication_rename test _ _ _ _ _ k) (move3 pRX))
+    exact of_eq (implication_rename test _ _ _ _ _ k).symm
+      (falsum_from_density_and_nonforcing hZ4 (ρ w) (ρ z) (ρ b) (ρ G) (k H) (ρ E) (ρ F) (ρ Bot) (μ (s R))
+        hw4 hz4 (type hG) hH4 (type hE) (type hF) (type hBotT)
+        (of_eq (binaryCode_rename 2 _ _ _ _ μ) (carryLocal hRc2)) pHG pE pHR
+        (of_eq (InternalProofCurry.result_rename test _ _ _ _ _ _ ρ) (carry3 pDensity)))
+  have pResult := InternalProofCurry.from_implication hZ2 test (e w) (e z) (e b) (e G) (s R) H0 (e (v 4))
+    hw2 hz2 (typed hG) hRt2 (typed hX) hC pX
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  refine of_eq (nonforcingCounterexample_rename _ _ _ _ _ _ _ e).symm ?_
+  apply Derives.exI (s R)
+  exact of_eq (by simp only [Formula.instantiate, Formula.rename, binaryCode_rename, InternalProofCurry.result_rename,
+    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]; rfl) (.conjI hRc2 pResult)
+
+
+private def existsForceNegAt {m}
+    (w z a A f j N b L S M O G F Bot : Fin m) (v : Fin 5 → Fin m) : Formula m :=
+  (counterexampleData w a A f j N z b L S M O v).conj
+    (nonforcingCounterexample w z b G F (v 4) Bot)
+
+private theorem existsForceNegAt_rename {m l}
+    (w z a A f j N b L S M O G F Bot : Fin m) (v : Fin 5 → Fin m) (r : Fin m → Fin l) :
+    (existsForceNegAt w z a A f j N b L S M O G F Bot v).rename r =
+      existsForceNegAt (r w) (r z) (r a) (r A) (r f) (r j) (r N) (r b) (r L) (r S) (r M)
+        (r O) (r G) (r F) (r Bot) (r ∘ v) := by
+  simp only [existsForceNegAt, Formula.rename, counterexampleData_rename, nonforcingCounterexample_rename,
+    Function.comp_apply]
+
+private def existsForceNegConclusion {m} (w z a A f j N b L S M O G F Bot : Fin m) : Formula m :=
+  existsMany 5 (existsForceNegAt (old 5 w) (old 5 z) (old 5 a) (old 5 A) (old 5 f) (old 5 j)
+    (old 5 N) (old 5 b) (old 5 L) (old 5 S) (old 5 M) (old 5 O) (old 5 G) (old 5 F) (old 5 Bot) (slot 5))
+
+private theorem existsForceNegConclusion_rename {m l}
+    (w z a A f j N b L S M O G F Bot : Fin m) (r : Fin m → Fin l) :
+    (existsForceNegConclusion w z a A f j N b L S M O G F Bot).rename r =
+      existsForceNegConclusion (r w) (r z) (r a) (r A) (r f) (r j) (r N) (r b)
+        (r L) (r S) (r M) (r O) (r G) (r F) (r Bot) := by
+  simp only [existsForceNegConclusion, existsMany_rename, existsForceNegAt_rename,
+    Function.comp_def, lift_old, lift_slot]
+
+/-- Generate the actual original counterexample existential and its Root
+proof from nonforcing, using the original density opening and density
+implication. The selected update and counterexample opening are produced. -/
+theorem exists_force_neg_at_density_condition {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (Reln : Formula (k+2))
+    (w z a A B f j i N C b c d t L S D E G F Bot Base Current : Fin m)
+    (density : Fin 7 → Fin m) (nodes : Fin 5 → Fin m)
+    (images : Fin 10 → Fin m) (p : Fin 9 → Fin m) (point : Fin 4 → Fin m)
+    (hB : Derives Γ (successor B A))
+    (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f))
+    (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j))
+    (hi : Derives Γ (SyntaxNumeralSyntax.numeral k i))
+    (hNeg : Derives Γ (ForcingNegCode.compiled Reln w a A f j C N))
+    (hDensity : Derives Γ (ForcingDensityCode.data Reln w a A B f j C D density))
+    (hShell : Derives Γ (ForcingDensityCode.shellData w a A B f
+      (density 2) (density 3) (density 4) (density 5) (density 6) D nodes))
+    (hOpen : Derives Γ (ForcingFreshParentOpening.data w z a f A b c d t L S D (nodes 4) E images p))
+    (hPoint : Derives Γ (ForcingRawModalBody.nestedData 2 w (p 7) (images 9) A f z d
+      (density 2) (density 3) (nodes 2) (nodes 3) (p 8) point))
+    (hBot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (hBase : Derives Γ (SyntaxMixedImageCodeSyntax.termList w f z d Base))
+    (hCurrent : Derives Γ (ForcingReflexiveImages.replacement w f z d Base j Current (images 9)))
+    (hG : Derives Γ (formulaCode w G z b))
+    (hForce : Derives Γ (substituted w L S a f z b C F))
+    (pDensity : Derives Γ (InternalProofCurry.result test w z b G E F)) :
+    Derives Γ (existsForceNegConclusion w z a A f j N b L S (density 2) (density 3) G F Bot) := by
+  let out := existsForceNegConclusion w z a A f j N b L S (density 2) (density 3) G F Bot
+  have hInput := Derives.conjL hOpen
+  have hw := Derives.conjL hInput
+  have hs := Derives.conjR (.conjR (.conjR (.conjR (.conjR hInput))))
+  have ht := Derives.conjL (.conjR hs)
+  have hFree := ForcingReflexiveImages.target_type w f z d Base j Current (images 9) hCurrent
+  have hSelected := ForcingReflexiveImages.exists_replacement hZ w f z d (images 9) j t hw hFree ht
+  have hCounter := counterexample_at_density_condition hZ Reln w z a A B f j C N b c d t L S D E
+    density nodes images p point hNeg hDensity hOpen hPoint
+  refine eliminate_objects hZ 18 (fun r y => counterexampleAt (r w) (r z) (r a) (r A) (r f)
+    (r j) (r N) (r b) (r c) (r d) (r t) (r L) (r S) (r (density 2)) (r (density 3)) (r ∘ images) (r ∘ point)
+    (fun i => y (i.castAdd 13)) (fun i => y ((i.castAdd 4).natAdd 5)) (fun i => y ((i.natAdd 9).natAdd 5)))
+    hCounter out ?_
+  intro l Δ r y hZ1 lift hy
+  let v : Fin 5 → Fin l := fun i => y (i.castAdd 13)
+  let u : Fin 9 → Fin l := fun i => y ((i.castAdd 4).natAdd 5)
+  let x : Fin 4 → Fin l := fun i => y ((i.natAdd 9).natAdd 5)
+  refine eliminate_objects hZ1 1 (fun s q => ForcingReflexiveImages.replacement (s (r w)) (s (r f))
+    (s (r z)) (s (r d)) (s (r (images 9))) (s (r j)) (s (r t)) (q 0))
+    (of_eq (ForcingReflexiveImages.existsReplacement_rename _ _ _ _ _ _ _ r) (lift hSelected)) (out.rename r) ?_
+  intro l1 Δ1 s q hZ2 move hSelect
+  let ρ := s ∘ r
+  have carry {P : Formula m} (h : Derives Γ P) : Derives Δ1 (P.rename ρ) :=
+    of_eq (SourceAlgebra.rename_comp P r s) (move (lift h))
+  have hRecord := of_eq (counterexampleAt_rename _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (r ∘ images) (r ∘ point)
+    v u x s) (move hy)
+  have hp := exists_force_neg_from_openings hZ2 Reln (ρ w) (ρ z) (ρ a) (ρ A) (ρ B) (ρ f) (ρ j)
+    (ρ i) (ρ N) (ρ C) (ρ b) (ρ c) (ρ d) (ρ t) (ρ L) (ρ S) (ρ D) (ρ E) (ρ G) (ρ F) (ρ Bot) (ρ Base)
+    (ρ Current) (q 0) (ρ ∘ density) (ρ ∘ nodes) (ρ ∘ images) (ρ ∘ p) (ρ ∘ point) (s ∘ v) (s ∘ u) (s ∘ x)
+    (of_eq (successor_rename _ _ ρ) (carry hB))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ ρ) (carry hf))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ ρ) (carry hj))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ ρ) (carry hi))
+    (of_eq (ForcingNegCode.compiled_rename _ _ _ _ _ _ _ _ ρ) (carry hNeg))
+    (of_eq (ForcingDensityCode.data_rename _ _ _ _ _ _ _ _ _ _ ρ) (carry hDensity))
+    (of_eq (ForcingDensityCode.shellData_rename _ _ _ _ _ _ _ _ _ _ _ nodes ρ) (carry hShell))
+    (of_eq (ForcingFreshParentOpening.data_rename _ _ _ _ _ _ _ _ _ _ _ _ _ _ images p ρ) (carry hOpen))
+    (of_eq (ForcingRawModalBody.nestedData_rename 2 _ _ _ _ _ _ _ _ _ _ _ _ point ρ) (carry hPoint))
+    hRecord (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ ρ) (carry hBot))
+    (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ ρ) (carry hBase))
+    (of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ ρ) (carry hCurrent)) hSelect
+    (of_eq (formulaCode_rename _ _ _ _ ρ) (carry hG))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ ρ) (carry hForce))
+    (of_eq (InternalProofCurry.result_rename test _ _ _ _ _ _ ρ) (carry pDensity))
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  refine of_eq (existsForceNegConclusion_rename _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ ρ).symm ?_
+  apply HornBinderRules.intro_many 5 _ (s ∘ v)
+  exact of_eq (by simp only [existsForceNegAt_rename, assign_old, assign_slot, Function.comp_def])
+    (show Derives Δ1 (existsForceNegAt (ρ w) (ρ z) (ρ a) (ρ A) (ρ f) (ρ j) (ρ N) (ρ b)
+      (ρ L) (ρ S) (ρ (density 2)) (ρ (density 3)) (ρ G) (ρ F) (ρ Bot) (s ∘ v)) from .conjI (.conjL hRecord) hp)
+
+private def existsForceNegConditionInput {k m}
+    (Reln : Formula (k+2))
+    (w z a A B f j i N C b c d t L S D E G F Bot Base Current : Fin m)
+    (density : Fin 7 → Fin m) (nodes : Fin 5 → Fin m)
+    (images : Fin 10 → Fin m) (p : Fin 9 → Fin m) (point : Fin 4 → Fin m) : Formula m :=
+    (successor B A).conj
+    ((SyntaxNumeralSyntax.numeral (k+2) f).conj
+    ((SyntaxNumeralSyntax.numeral (k+1) j).conj
+    ((SyntaxNumeralSyntax.numeral k i).conj
+    ((ForcingNegCode.compiled Reln w a A f j C N).conj
+    ((ForcingDensityCode.data Reln w a A B f j C D density).conj
+    ((ForcingDensityCode.shellData w a A B f
+      (density 2) (density 3) (density 4) (density 5) (density 6) D nodes).conj
+    ((ForcingFreshParentOpening.data w z a f A b c d t L S D (nodes 4) E images p).conj
+    ((ForcingRawModalBody.nestedData 2 w (p 7) (images 9) A f z d
+      (density 2) (density 3) (nodes 2) (nodes 3) (p 8) point).conj
+    ((SyntaxAtomSyntax.zeroScalar w Bot).conj
+    ((SyntaxMixedImageCodeSyntax.termList w f z d Base).conj
+    ((ForcingReflexiveImages.replacement w f z d Base j Current (images 9)).conj
+    ((formulaCode w G z b).conj
+    ((substituted w L S a f z b C F).conj
+    (InternalProofCurry.result test w z b G E F))))))))))))))
+
+/-- Native ZF constructs the actual source counterexample and the Root of
+nonforcing implies that counterexample, on the actual density opening. -/
+theorem exists_force_neg_condition_kernel_certificate {k m}
+    (Reln : Formula (k+2))
+    (w z a A B f j i N C b c d t L S D E G F Bot Base Current : Fin m)
+    (density : Fin 7 → Fin m) (nodes : Fin 5 → Fin m)
+    (images : Fin 10 → Fin m) (p : Fin 9 → Fin m) (point : Fin 4 → Fin m) :
+    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
+      (Translation.sentence (((existsForceNegConditionInput Reln
+        w z a A B f j i N C b c d t L S D E G F Bot Base Current
+        density nodes images p point).imp
+        (existsForceNegConclusion w z a A f j N b L S (density 2) (density 3) G F Bot)).close)) := by
+  apply ZFReplay.replay
+  apply TheoryTransport.sentence
+  apply close_derives
+  apply Derives.impI
+  let Input := existsForceNegConditionInput Reln
+        w z a A B f j i N C b c d t L S D E G F Bot Base Current
+        density nodes images p point
+  let Γ := Context.add Input (Source.SetLanguage.ZF.at m)
+  have h0 : Derives Γ Input := .hyp (Or.inl rfl)
+  have h1 := Derives.conjR h0
+  have h2 := Derives.conjR h1
+  have h3 := Derives.conjR h2
+  have h4 := Derives.conjR h3
+  have h5 := Derives.conjR h4
+  have h6 := Derives.conjR h5
+  have h7 := Derives.conjR h6
+  have h8 := Derives.conjR h7
+  have h9 := Derives.conjR h8
+  have h10 := Derives.conjR h9
+  have h11 := Derives.conjR h10
+  have h12 := Derives.conjR h11
+  have h13 := Derives.conjR h12
+  have h14 := Derives.conjR h13
+  exact exists_force_neg_at_density_condition (ZFContext.add (ZFContext.source_ZF m) Input) Reln
+        w z a A B f j i N C b c d t L S D E G F Bot Base Current
+        density nodes images p point
+    (.conjL h0) (.conjL h1) (.conjL h2) (.conjL h3) (.conjL h4) (.conjL h5)
+    (.conjL h6) (.conjL h7) (.conjL h8) (.conjL h9) (.conjL h10) (.conjL h11)
+    (.conjL h12) (.conjL h13) h14
 
 end PPAC.Migration.ForcingSourceDensity

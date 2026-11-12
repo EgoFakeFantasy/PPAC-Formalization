@@ -6,6 +6,8 @@
 
 ## 最新实际验收
 
+原 `exists_force_neg` 的反证已在实际密度开式上闭合。原 Hilbert 规则消去局部双重否定并全称化；已有密度到强迫的 Root 与非强迫前提推出假，从而生成原存在式及其 Root 蕴含证明。本端点内部构造所选条件替换和反强迫存在开式。入口仍消费实际密度开式、原自由表更新记录及密度到强迫的 Root，下一步从完整共同运行记录装配这些输入。[整仓验收](../verification/forcing-exists-force-neg-condition-acceptance.json)
+
 原 `exists_force_neg` 的外层拒绝现已通过真实开式，转为对同一 `q` 处否定强迫合取项的 Root 拒绝。拒绝该处密度尾式则由已有的原否定全称证明推出同一个合取项。两个 Root 证明在共同背景中推出假，消去临时拒绝后得到密度尾式的双重否定。`counterexample_double_negation_kernel_certificate` 已回放到 nativeZF。仍需在原证明树内消去双重否定并全称化。[整仓验收](../verification/forcing-counterexample-rejection-acceptance.json)
 
 原 `exists_force_neg` 的外层反强迫存在式现已从原密度守卫和否定编译生成，并在密度全称式打开的同一个新鲜 `q` 上取得实际实例。两个开式的成员和顺序查询码已经在对象层证明相等。`counterexample_opening_kernel_certificate` 给出 nativeZF 原核证书。接下来用该实例闭合外层经典反证并推出原存在结论。[整仓验收](../verification/forcing-counterexample-opening-acceptance.json)

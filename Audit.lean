@@ -40977,6 +40977,10 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingSourceDensity.counterexample_rejection_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.double_negation_of_counterexample_tail
 #print axioms PPAC.Migration.ForcingSourceDensity.counterexample_double_negation_kernel_certificate
+#print axioms PPAC.Migration.ForcingSourceDensity.density_from_rejected_counterexample
+#print axioms PPAC.Migration.ForcingSourceDensity.density_from_rejected_counterexample_kernel_certificate
+#print axioms PPAC.Migration.ForcingSourceDensity.exists_force_neg_at_density_condition
+#print axioms PPAC.Migration.ForcingSourceDensity.exists_force_neg_condition_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.atomicSentence
 #print axioms PPAC.Migration.ForcingSourceDensity.atomic_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.falsum_kernel_certificate
