@@ -11227,53 +11227,59 @@ private theorem extend_forced_premises {k m} {Γ : Context m} (hZ : ZFContext.Ev
       (add (of_eq (implication_rename test _ _ _ _ _ r) (lift pX)) _)
 
 private def implicationIntroChildPoint {k m} (Reln : Formula (k+2)) (Dom : Formula (k+1))
-    (w z a f j b L S members Ante Consequent Local Y Yq : Fin m) : Formula m :=
-  ((formulaCode w Local z b).conj
+    (w z a f j b L S members Ante Consequent Local Y Yq : Fin m) (support : Option (Fin m)) : Formula m :=
+  let step := ((formulaCode w Local z b).conj
     ((forcedPremisesAt Reln Dom true w z a f j b L S Local members Ante).conj
       ((ForcingCodeRecursion.compiled Reln Dom w z f j a Consequent Y).conj
-        (substituted w L S a f z b Y Yq)))).imp
-    (implication test w z b Local Yq)
+        (substituted w L S a f z b Y Yq)))).imp (implication test w z b Local Yq)
+  match support with
+  | none => step
+  | some G => (implication test w z b Local G).imp step
 
 private theorem implicationIntroChildPoint_rename {k m l} (Reln : Formula (k+2)) (Dom : Formula (k+1))
-    (w z a f j b L S members Ante Consequent Local Y Yq : Fin m) (r : Fin m → Fin l) :
-    (implicationIntroChildPoint Reln Dom w z a f j b L S members Ante Consequent Local Y Yq).rename r =
+    (w z a f j b L S members Ante Consequent Local Y Yq : Fin m) (support : Option (Fin m)) (r : Fin m → Fin l) :
+    (implicationIntroChildPoint Reln Dom w z a f j b L S members Ante Consequent Local Y Yq support).rename r =
       implicationIntroChildPoint Reln Dom (r w) (r z) (r a) (r f) (r j) (r b) (r L) (r S)
-        (r members) (r Ante) (r Consequent) (r Local) (r Y) (r Yq) := by
-  simp only [implicationIntroChildPoint, Formula.rename, formulaCode_rename, forcedPremisesAt_rename,
-    ForcingCodeRecursion.compiled_rename, substituted_rename, implication_rename]
+        (r members) (r Ante) (r Consequent) (r Local) (r Y) (r Yq) (support.map r) := by
+  cases support <;> simp only [implicationIntroChildPoint, Option.map, Formula.rename, formulaCode_rename,
+    forcedPremisesAt_rename, ForcingCodeRecursion.compiled_rename, substituted_rename, implication_rename]
 
 private def implicationIntroChildBody {k m} (Reln : Formula (k+2)) (Dom : Formula (k+1))
-    (w z a f j b L S members Ante Consequent : Fin m) : Formula (m+3) :=
+    (w z a f j b L S members Ante Consequent : Fin m) (support : Option (Fin m)) : Formula (m+3) :=
   implicationIntroChildPoint Reln Dom (old 3 w) (old 3 z) (old 3 a) (old 3 f) (old 3 j) (old 3 b)
     (old 3 L) (old 3 S) (old 3 members) (old 3 Ante) (old 3 Consequent) (slot 3 0) (slot 3 1) (slot 3 2)
+    (support.map (old 3))
 
 private def implicationIntroChild {k m} (Reln : Formula (k+2)) (Dom : Formula (k+1))
-    (w z a f j b L S members Ante Consequent : Fin m) : Formula m :=
-  OriginalUniversalBlock.allMany 3 (implicationIntroChildBody Reln Dom w z a f j b L S members Ante Consequent)
+    (w z a f j b L S members Ante Consequent : Fin m) (support : Option (Fin m) := none) : Formula m :=
+  OriginalUniversalBlock.allMany 3 (implicationIntroChildBody Reln Dom w z a f j b L S members Ante Consequent support)
 
 private theorem implicationIntroChild_rename {k m l} (Reln : Formula (k+2)) (Dom : Formula (k+1))
-    (w z a f j b L S members Ante Consequent : Fin m) (r : Fin m → Fin l) :
-    (implicationIntroChild Reln Dom w z a f j b L S members Ante Consequent).rename r =
+    (w z a f j b L S members Ante Consequent : Fin m) (r : Fin m → Fin l) (support : Option (Fin m) := none) :
+    (implicationIntroChild Reln Dom w z a f j b L S members Ante Consequent support).rename r =
       implicationIntroChild Reln Dom (r w) (r z) (r a) (r f) (r j) (r b) (r L) (r S)
-        (r members) (r Ante) (r Consequent) := by
-  simp only [implicationIntroChild, OriginalUniversalBlock.allMany_rename, implicationIntroChildBody,
-    implicationIntroChildPoint_rename, lift_old, lift_slot]
+        (r members) (r Ante) (r Consequent) (support.map r) := by
+  cases support <;> simp only [implicationIntroChild, OriginalUniversalBlock.allMany_rename, implicationIntroChildBody,
+    implicationIntroChildPoint_rename, lift_old, lift_slot, Option.map]
 
-/-- Specialize the object induction hypothesis to the actual compiled
-consequent, with the inherited context and added antecedent proved locally. -/
-private theorem apply_implication_intro_child {k m} {Γ : Context m}
-    (Reln : Formula (k+2)) (Dom : Formula (k+1)) (w z a f j b L S members Ante Consequent Local Y Yq : Fin m)
-    (hi : Derives Γ (implicationIntroChild Reln Dom w z a f j b L S members Ante Consequent))
-    (hLocal : Derives Γ (formulaCode w Local z b))
-    (hp : Derives Γ (forcedPremisesAt Reln Dom true w z a f j b L S Local members Ante))
-    (hY : Derives Γ (ForcingCodeRecursion.compiled Reln Dom w z f j a Consequent Y))
-    (hYq : Derives Γ (substituted w L S a f z b Y Yq)) :
-    Derives Γ (implication test w z b Local Yq) := by
-  let v : Fin 3 → Fin m := Fin.cases Local (SyntaxAtomSyntax.two Y Yq)
-  have h : Derives Γ (implicationIntroChildPoint Reln Dom w z a f j b L S members Ante Consequent Local Y Yq) :=
-    of_eq (by simp only [implicationIntroChildBody, implicationIntroChildPoint_rename, assign_old, assign_slot]; rfl)
-      (OriginalUniversalBlock.at_many 3 _ v hi)
-  exact .impE h (.conjI hLocal (.conjI hp (.conjI hY hYq)))
+private theorem implication_intro_child_instance {k m} {Γ : Context m}
+    (Reln : Formula (k+2)) (Dom : Formula (k+1)) (w z a f j b L S members Ante Consequent : Fin m)
+    (support : Option (Fin m)) (v : Fin 3 → Fin m)
+    (hi : Derives Γ (implicationIntroChild Reln Dom w z a f j b L S members Ante Consequent support)) :
+    Derives Γ (implicationIntroChildPoint Reln Dom w z a f j b L S members Ante Consequent (v 0) (v 1) (v 2) support) :=
+  of_eq (by cases support <;> simp only [implicationIntroChildBody, implicationIntroChildPoint_rename,
+    assign_old, assign_slot, Option.map]) (OriginalUniversalBlock.at_many 3 _ v hi)
+
+private theorem guard_implication_intro_child {k m} {Γ : Context m}
+    (Reln : Formula (k+2)) (Dom : Formula (k+1)) (w z a f j b L S members Ante Consequent G : Fin m)
+    (hi : Derives Γ (implicationIntroChild Reln Dom w z a f j b L S members Ante Consequent)) :
+    Derives Γ (implicationIntroChild Reln Dom w z a f j b L S members Ante Consequent (some G)) := by
+  apply OriginalUniversalBlock.intro_many 3
+  have hRaised := of_eq (implicationIntroChild_rename Reln Dom w z a f j b L S members Ante Consequent (old 3))
+    (HornBinderRules.under_many 3 hi)
+  have hAt := implication_intro_child_instance Reln Dom (old 3 w) (old 3 z) (old 3 a) (old 3 f) (old 3 j)
+    (old 3 b) (old 3 L) (old 3 S) (old 3 members) (old 3 Ante) (old 3 Consequent) none (slot 3) hRaised
+  exact .impI (SourceLogic.add hAt _)
 
 private theorem with_implication_intro_rule {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (Reln : Formula (k+2)) (Dom : Formula (k+1)) (p : DensityFrame m)
@@ -11287,7 +11293,7 @@ private theorem with_implication_intro_rule {k m} {Γ : Context m} (hZ : ZFConte
     (hXq : Derives Γ (substituted p.w p.T p.SNew p.a p.f p.z p.b X Xq))
     (hYq : Derives Γ (substituted p.w p.T p.SNew p.a p.f p.z p.b Y Yq))
     (hOld : Derives Γ (forcedPremisesAt Reln Dom false p.w p.z p.a p.f p.j p.b p.T p.SOld p.Extra members Ante))
-    (hIH : Derives Γ (implicationIntroChild Reln Dom p.w p.z p.a p.f p.j p.b p.T p.SNew members Ante Consequent))
+    (hIH : Derives Γ (implicationIntroChild Reln Dom p.w p.z p.a p.f p.j p.b p.T p.SNew members Ante Consequent (some (p.layout 3))))
     (out : Formula m)
     (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (Rule : Fin l), ZFContext.Evidence Δ →
       (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
@@ -11318,11 +11324,14 @@ private theorem with_implication_intro_rule {k m} {Γ : Context m} (hZ : ZFConte
     (of_eq (forcedPremisesAt_rename Reln Dom false _ _ _ _ _ _ _ _ _ _ _ r) (lift hOld))
     (of_eq (ForcingCodeRecursion.compiled_rename Reln Dom _ _ _ _ _ _ _ r) (lift hX))
     (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hXq)) pX
-  have pY := apply_implication_intro_child Reln Dom pr.w pr.z pr.a pr.f pr.j pr.b pr.T pr.SNew
-    (r members) (r Ante) (r Consequent) Local (r Y) (r Yq)
-    (of_eq (implicationIntroChild_rename Reln Dom _ _ _ _ _ _ _ _ _ _ _ r) (lift hIH))
-    hLocal hExtended (of_eq (ForcingCodeRecursion.compiled_rename Reln Dom _ _ _ _ _ _ _ r) (lift hY))
-    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hYq))
+  have hChild := of_eq (implicationIntroChild_rename Reln Dom _ _ _ _ _ _ _ _ _ _ _ r
+    (some (p.layout 3))) (lift hIH)
+  have hStep := implication_intro_child_instance Reln Dom pr.w pr.z pr.a pr.f pr.j pr.b pr.T pr.SNew
+    (r members) (r Ante) (r Consequent) (some (pr.layout 3))
+    (Fin.cases Local (SyntaxAtomSyntax.two (r Y) (r Yq))) hChild
+  have pY := Derives.impE (Derives.impE hStep pLocalGlobal) (.conjI hLocal (.conjI hExtended
+    (.conjI (of_eq (ForcingCodeRecursion.compiled_rename Reln Dom _ _ _ _ _ _ _ r) (lift hY))
+      (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hYq)))))
   refine with_coded_binary hZ1 true pr.w pr.z pr.b (r Xq) (r Yq) hw1 hXT1 hYT1 (out.rename r) ?_
   intro l1 Δ1 s Rule hZ2 move hRule _
   let e := s ∘ r
@@ -11359,7 +11368,7 @@ private theorem forcing_implication_introduction_at_opening {k m} {Γ : Context 
     (hY : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.a Consequent Y))
     (hOld : Derives Γ (forcedPremisesAt Reln Dom false p.w p.z p.a p.f p.j p.b
       p.T p.SOld p.Extra members Ante))
-    (hIH : Derives Γ (implicationIntroChild Reln Dom p.w p.z p.a p.f p.j p.b p.T p.SNew members Ante Consequent)) :
+    (hIH : Derives Γ (implicationIntroChild Reln Dom p.w p.z p.a p.f p.j p.b p.T p.SNew members Ante Consequent (some (p.layout 3)))) :
     Derives Γ (implication test p.w p.z b G Parent) := by
   let row : Fin 24 → Fin m := fun i => p.rows (i.castAdd 24)
   have hOpen := Derives.conjL (Derives.conjL hInput)
@@ -11389,14 +11398,14 @@ private theorem forcing_implication_introduction_at_opening {k m} {Γ : Context 
 
 private def implicationIntroOpeningInput {k m} (Reln : Formula (k+2)) (Dom : Formula (k+1)) (p : DensityFrame m)
     (b R Old ParentCondition X Y Neg And Q Parent G H0 H1 Xq Yq Nq members Ante Consequent : Fin m)
-    (images : Fin 10 → Fin m) (opened : Fin 9 → Fin m) (cv : Fin 5 → Fin m) (sv point : Fin 4 → Fin m) : Formula m :=
+    (images : Fin 10 → Fin m) (opened : Fin 9 → Fin m) (cv : Fin 5 → Fin m) (sv point : Fin 4 → Fin m) (supported : Bool) : Formula m :=
   (p.runtime Reln).conj
     (((implicationIntroOpeningPrefix Reln p b R Old ParentCondition X Y Neg And Q Parent G H0 H1 Xq Yq Nq
       images opened cv sv point).foldr Formula.conj (implication test p.w p.z p.b H1 (p.layout 3))).conj
       ((ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.a Ante X).conj
       ((ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.a Consequent Y).conj
       ((forcedPremisesAt Reln Dom false p.w p.z p.a p.f p.j b R Old G members Ante).conj
-        (implicationIntroChild Reln Dom p.w p.z p.a p.f p.j p.b p.T p.SNew members Ante Consequent)))))
+        (implicationIntroChild Reln Dom p.w p.z p.a p.f p.j p.b p.T p.SNew members Ante Consequent (if supported then some (p.layout 3) else none))))))
 
 /-- Compare the normalized implication used by the reverse opening with the
 original source constructor's recorded compilation. -/
@@ -11424,9 +11433,9 @@ private theorem normalized_implication_from_record {k m} {Γ : Context m}
 private def implicationIntroductionInput {k m} (Reln : Formula (k+2)) (Dom : Formula (k+1)) (p : DensityFrame m)
     (b R Old ParentCondition X Y Neg And Q Parent G H0 H1 Xq Yq Nq members Ante Consequent
       SourceImp ActualCode ActualParent : Fin m)
-    (images : Fin 10 → Fin m) (opened : Fin 9 → Fin m) (cv : Fin 5 → Fin m) (sv point : Fin 4 → Fin m) : Formula m :=
+    (images : Fin 10 → Fin m) (opened : Fin 9 → Fin m) (cv : Fin 5 → Fin m) (sv point : Fin 4 → Fin m) (supported : Bool := false) : Formula m :=
   [ implicationIntroOpeningInput Reln Dom p b R Old ParentCondition X Y Neg And Q Parent
-      G H0 H1 Xq Yq Nq members Ante Consequent images opened cv sv point,
+      G H0 H1 Xq Yq Nq members Ante Consequent images opened cv sv point supported,
     successor p.B p.A,
     successor p.C p.B,
     formulaCode p.w SourceImp p.a p.z,
@@ -11434,16 +11443,15 @@ private def implicationIntroductionInput {k m} (Reln : Formula (k+2)) (Dom : For
     ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.a SourceImp ActualCode ].foldr Formula.conj
       (substituted p.w R Old p.a p.f p.z b ActualCode ActualParent)
 
-/-- Replay forcing_sound.impI at its actual compiled opening and return
-the proof for the original source implication's recorded query. -/
-theorem forcing_implication_introduction {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private theorem forcing_implication_introduction_with_support {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (Reln : Formula (k+2)) (Dom : Formula (k+1)) (p : DensityFrame m)
     (b R Old ParentCondition X Y Neg And Q Parent G H0 H1 Xq Yq Nq members Ante Consequent
       SourceImp ActualCode ActualParent : Fin m)
     (images : Fin 10 → Fin m) (opened : Fin 9 → Fin m) (cv : Fin 5 → Fin m) (sv point : Fin 4 → Fin m)
     (eBound : p.T = images 8) (eFree : p.SOld = images 9)
+    (supported : Bool)
     (hInput : Derives Γ (implicationIntroductionInput Reln Dom p b R Old ParentCondition X Y Neg And Q Parent
-      G H0 H1 Xq Yq Nq members Ante Consequent SourceImp ActualCode ActualParent images opened cv sv point)) :
+      G H0 H1 Xq Yq Nq members Ante Consequent SourceImp ActualCode ActualParent images opened cv sv point supported)) :
     Derives Γ (implication test p.w p.z b G ActualParent) := by
   have hOpening := Derives.conjL hInput
   have h1 := Derives.conjR hInput
@@ -11472,9 +11480,14 @@ theorem forcing_implication_introduction {k m} {Γ : Context m} (hZ : ZFContext.
     rw [eBound, eFree]
     exact weaken_forced_premises hZ Reln Dom p.w p.z p.a p.f p.j b p.b R Old G p.Extra members Ante
       images (.conjL (.conjR hi)) (.conjL (.conjR hOpen)) hWeak (.conjL hProofs)
+  have hChild : Derives Γ (implicationIntroChild Reln Dom p.w p.z p.a p.f p.j p.b p.T p.SNew
+      members Ante Consequent (some (p.layout 3))) := by
+    cases supported
+    · exact guard_implication_intro_child Reln Dom _ _ _ _ _ _ _ _ _ _ _ _ (.conjR hProofs)
+    · exact .conjR hProofs
   have pParent := forcing_implication_introduction_at_opening hZ Reln Dom p b R Old ParentCondition
     X Y Neg And Q Parent G H0 H1 Xq Yq Nq members Ante Consequent images opened cv sv point
-    eBound (.conjL hOpening) hFrame hX hY hOldWeak (.conjR hProofs)
+    eBound (.conjL hOpening) hFrame hX hY hOldWeak hChild
   have hAnd := Derives.conjL (.conjR (.conjR hFrame))
   have hNeg := Derives.conjL (.conjR (.conjR (.conjR hFrame)))
   have hXT := ForcingCodeRecursion.target_type Reln Dom p.w p.z p.f p.j p.a Ante X hX
@@ -11495,6 +11508,21 @@ theorem forcing_implication_introduction {k m} {Γ : Context m} (hZ : ZFContext.
   have eParent := SyntaxMixedFormulaOutputInduction.unique hZ p.w R Old p.a p.f p.z b ActualCode Parent ActualParent
     hw hParentAt h6
   exact witness_proof_output p.w p.z b G Parent ActualParent eParent pParent
+
+/-- Replay forcing_sound.impI at its actual compiled opening and return
+the proof for the original source implication's recorded query. -/
+theorem forcing_implication_introduction {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (Reln : Formula (k+2)) (Dom : Formula (k+1)) (p : DensityFrame m)
+    (b R Old ParentCondition X Y Neg And Q Parent G H0 H1 Xq Yq Nq members Ante Consequent
+      SourceImp ActualCode ActualParent : Fin m)
+    (images : Fin 10 → Fin m) (opened : Fin 9 → Fin m) (cv : Fin 5 → Fin m) (sv point : Fin 4 → Fin m)
+    (eBound : p.T = images 8) (eFree : p.SOld = images 9)
+    (hInput : Derives Γ (implicationIntroductionInput Reln Dom p b R Old ParentCondition X Y Neg And Q Parent
+      G H0 H1 Xq Yq Nq members Ante Consequent SourceImp ActualCode ActualParent images opened cv sv point)) :
+    Derives Γ (implication test p.w p.z b G ActualParent) :=
+  forcing_implication_introduction_with_support hZ Reln Dom p b R Old ParentCondition
+    X Y Neg And Q Parent G H0 H1 Xq Yq Nq members Ante Consequent SourceImp ActualCode ActualParent
+    images opened cv sv point eBound eFree false hInput
 
 /-- Native ZF replay of the source implication-introduction case from its
 actual fresh opening. The selected runtime uses the same bound and current
@@ -11540,12 +11568,141 @@ private theorem implicationIntroChildAtAnyTables_rename {k m l} (Reln : Formula 
       implicationIntroChildAtAnyTables Reln Dom (r w) (r z) (r a) (r f) (r j)
         (r members) (r Ante) (r Consequent) := by
   simp only [implicationIntroChildAtAnyTables, OriginalUniversalBlock.allMany_rename,
-    implicationIntroChild_rename, lift_old, lift_slot]
+    implicationIntroChild_rename, lift_old, lift_slot, Option.map]
 
-/-- Replay the original implication-introduction rule from the common runtime
-and its actual source compilation. The normalized compiler records and the
-selected runtime are opened internally. -/
-theorem forcing_implication_introduction_from_runtime {k m} {Γ : Context m}
+
+/-- The varying fields of the generated runtime. The source compiler and raw
+preorder code stay fixed across the condition change. -/
+private def implicationIntroRuntimeFrame {m} (p : DensityFrame m) (v : Fin 86 → Fin m) : DensityFrame m :=
+  let scalar (i : Fin 8) := v (i.castAdd 78)
+  { p with
+    b := scalar 0
+    Big := scalar 1
+    R := scalar 2
+    S := scalar 3
+    T := scalar 4
+    SOld := scalar 5
+    SNew := scalar 6
+    Extra := scalar 7
+    images := fun i => v ((i.castAdd 68).natAdd 8)
+    Cr := fun i => v (((i.castAdd 66).natAdd 10).natAdd 8)
+    Refl := fun i => v ((((i.castAdd 64).natAdd 2).natAdd 10).natAdd 8)
+    Pre := fun i => v (((((i.castAdd 62).natAdd 2).natAdd 2).natAdd 10).natAdd 8)
+    U0 := fun i => v ((((((i.castAdd 60).natAdd 2).natAdd 2).natAdd 2).natAdd 10).natAdd 8)
+    P := Fin.cases (fun i => v (((((((i.castAdd 57).natAdd 2).natAdd 2).natAdd 2).natAdd 2).natAdd 10).natAdd 8)) (fun _ i => v ((((((((i.castAdd 54).natAdd 3).natAdd 2).natAdd 2).natAdd 2).natAdd 2).natAdd 10).natAdd 8))
+    rows := fun i => v (((((((((i.castAdd 6).natAdd 3).natAdd 3).natAdd 2).natAdd 2).natAdd 2).natAdd 2).natAdd 10).natAdd 8)
+    layout := fun i => v (((((((((i.natAdd 48).natAdd 3).natAdd 3).natAdd 2).natAdd 2).natAdd 2).natAdd 2).natAdd 10).natAdd 8) }
+
+private def implicationIntroRuntimeValues {m} (p : DensityFrame m) : Fin 86 → Fin m :=
+  let header : Fin 8 → Fin m :=
+    Fin.cases p.b (Fin.cases p.Big (Fin.cases p.R (Fin.cases p.S (Fin.cases p.T
+      (Fin.cases p.SOld (SyntaxAtomSyntax.two p.SNew p.Extra))))))
+  Fin.addCases (motive := fun _ => Fin m) (header)
+    (Fin.addCases (motive := fun _ => Fin m) (p.images)
+    (Fin.addCases (motive := fun _ => Fin m) (p.Cr)
+    (Fin.addCases (motive := fun _ => Fin m) (p.Refl)
+    (Fin.addCases (motive := fun _ => Fin m) (p.Pre)
+    (Fin.addCases (motive := fun _ => Fin m) (p.U0)
+    (Fin.addCases (motive := fun _ => Fin m) (p.P 0)
+    (Fin.addCases (motive := fun _ => Fin m) (p.P 1)
+    (Fin.addCases (motive := fun _ => Fin m) (p.rows) (p.layout)))))))))
+
+private theorem implicationIntroRuntimeFrame_values {m} (p q : DensityFrame m) :
+    implicationIntroRuntimeFrame p (implicationIntroRuntimeValues q) =
+      {p with
+        b := q.b
+        Big := q.Big
+        R := q.R
+        S := q.S
+        T := q.T
+        SOld := q.SOld
+        SNew := q.SNew
+        Extra := q.Extra
+        images := q.images
+        Cr := q.Cr
+        Refl := q.Refl
+        Pre := q.Pre
+        U0 := q.U0
+        P := q.P
+        rows := q.rows
+        layout := q.layout} := by
+  have hp : (Fin.cases (q.P 0) (fun _ => q.P 1)) = q.P := by
+    funext i
+    refine Fin.cases rfl (fun j => ?_) i
+    have : j = 0 := Fin.eq_of_val_eq (Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ j.isLt))
+    subst j
+    rfl
+  simp only [implicationIntroRuntimeFrame, implicationIntroRuntimeValues, Fin.addCases_left, Fin.addCases_right, hp] <;> rfl
+
+private def implicationIntroRuntimeChildPoint {k m} (Reln : Formula (k+2)) (Dom : Formula (k+1))
+    (p : DensityFrame m) (members Ante Consequent : Fin m) (v : Fin 86 → Fin m) : Formula m :=
+  let q := implicationIntroRuntimeFrame p v
+  (q.runtime Reln).imp (implicationIntroChild Reln Dom q.w q.z q.a q.f q.j q.b q.T q.SNew
+    members Ante Consequent (some (q.layout 3)))
+
+private theorem implicationIntroRuntimeChildPoint_rename {k m l}
+    (Reln : Formula (k+2)) (Dom : Formula (k+1)) (p : DensityFrame m)
+    (members Ante Consequent : Fin m) (v : Fin 86 → Fin m) (r : Fin m → Fin l) :
+    (implicationIntroRuntimeChildPoint Reln Dom p members Ante Consequent v).rename r =
+      implicationIntroRuntimeChildPoint Reln Dom (p.map r) (r members) (r Ante) (r Consequent) (r ∘ v) := by
+  have frameEq : (implicationIntroRuntimeFrame p v).map r =
+      implicationIntroRuntimeFrame (p.map r) (r ∘ v) := by
+    have hp : (fun i => r ∘ (implicationIntroRuntimeFrame p v).P i) =
+        (implicationIntroRuntimeFrame (p.map r) (r ∘ v)).P := by
+      funext i
+      exact Fin.cases rfl (fun _ => rfl) i
+    simp only [DensityFrame.map, implicationIntroRuntimeFrame] at hp ⊢
+    rw [hp]
+    rfl
+  simp only [implicationIntroRuntimeChildPoint, Formula.rename, DensityFrame.runtime_rename,
+    implicationIntroChild_rename, Option.map_some]
+  let statement (q : DensityFrame l) := (q.runtime Reln).imp
+    (implicationIntroChild Reln Dom q.w q.z q.a q.f q.j q.b q.T q.SNew
+      (r members) (r Ante) (r Consequent) (some (q.layout 3)))
+  exact congrArg statement frameEq
+
+/-- The child is required only under a valid runtime and a local proof of
+that runtime's global background. -/
+private def implicationIntroChildAtValidRuntime {k m} (Reln : Formula (k+2)) (Dom : Formula (k+1))
+    (p : DensityFrame m) (members Ante Consequent : Fin m) : Formula m :=
+  OriginalUniversalBlock.allMany 86 (implicationIntroRuntimeChildPoint Reln Dom (p.map (old 86))
+    (old 86 members) (old 86 Ante) (old 86 Consequent) (slot 86))
+
+private theorem implicationIntroChildAtValidRuntime_rename {k m l} (Reln : Formula (k+2))
+    (Dom : Formula (k+1)) (p : DensityFrame m) (members Ante Consequent : Fin m) (r : Fin m → Fin l) :
+    (implicationIntroChildAtValidRuntime Reln Dom p members Ante Consequent).rename r =
+      implicationIntroChildAtValidRuntime Reln Dom (p.map r) (r members) (r Ante) (r Consequent) := by
+  have hp : (p.map (old 86)).map (lift 86 r) = (p.map r).map (old 86) := by
+    simp only [DensityFrame.map, Function.comp_def, lift_old]
+  let body := implicationIntroRuntimeChildPoint Reln Dom (p.map (old 86))
+    (old 86 members) (old 86 Ante) (old 86 Consequent) (slot 86)
+  have hv : lift 86 r ∘ slot 86 = slot 86 := funext (lift_slot 86 r)
+  have hb : body.rename (lift 86 r) = implicationIntroRuntimeChildPoint Reln Dom
+      ((p.map r).map (old 86)) (old 86 (r members)) (old 86 (r Ante)) (old 86 (r Consequent)) (slot 86) := by
+    simp only [body, implicationIntroRuntimeChildPoint_rename, hp, lift_old, hv]
+  exact (OriginalUniversalBlock.allMany_rename 86 body r).trans (congrArg (OriginalUniversalBlock.allMany 86) hb)
+
+private theorem implication_intro_child_at_valid_runtime {k m} {Γ : Context m}
+    (Reln : Formula (k+2)) (Dom : Formula (k+1)) (p : DensityFrame m)
+    (members Ante Consequent : Fin m) (v : Fin 86 → Fin m)
+    (h : Derives Γ (implicationIntroChildAtValidRuntime Reln Dom p members Ante Consequent)) :
+    Derives Γ (implicationIntroRuntimeChildPoint Reln Dom p members Ante Consequent v) := by
+  have hp : (p.map (old 86)).map (assign 86 v) = p := by
+    cases p
+    simp only [DensityFrame.map, Function.comp_def, assign_old]
+  let body := implicationIntroRuntimeChildPoint Reln Dom (p.map (old 86))
+    (old 86 members) (old 86 Ante) (old 86 Consequent) (slot 86)
+  have hv : assign 86 v ∘ slot 86 = v := funext (assign_slot 86 v)
+  have hb : body.rename (assign 86 v) = implicationIntroRuntimeChildPoint Reln Dom p members Ante Consequent v := by
+    simp only [body, implicationIntroRuntimeChildPoint_rename, hp, assign_old, hv]
+  exact of_eq hb (OriginalUniversalBlock.at_many 86 body v h)
+
+private def implicationIntroRuntimeHypothesis {k m} (supported : Bool) (Reln : Formula (k+2))
+    (Dom : Formula (k+1)) (p : DensityFrame m) (members Ante Consequent : Fin m) : Formula m :=
+  if supported then implicationIntroChildAtValidRuntime Reln Dom p members Ante Consequent
+  else implicationIntroChildAtAnyTables Reln Dom p.w p.z p.a p.f p.j members Ante Consequent
+
+private theorem forcing_implication_introduction_from_runtime_using {k m} {Γ : Context m}
     {Reln : Formula (k+2)} {Dom : Formula (k+1)} {p : DensityFrame m}
     (h : DensityInputs Γ Reln p)
     (members Ante Consequent X Y SourceImp ActualCode ActualParent : Fin m)
@@ -11557,7 +11714,8 @@ theorem forcing_implication_introduction_from_runtime {k m} {Γ : Context m}
     (hAt : Derives Γ (substituted p.w p.T p.SOld p.a p.f p.z p.b ActualCode ActualParent))
     (hOld : Derives Γ (forcedPremisesAt Reln Dom false p.w p.z p.a p.f p.j
       p.b p.T p.SOld (p.layout 3) members Ante))
-    (hIH : Derives Γ (implicationIntroChildAtAnyTables Reln Dom p.w p.z p.a p.f p.j members Ante Consequent)) :
+    (supported : Bool)
+    (hIH : Derives Γ (implicationIntroRuntimeHypothesis supported Reln Dom p members Ante Consequent)) :
     Derives Γ (implication test p.w p.z p.b (p.layout 3) ActualParent) := by
   let out := implication test p.w p.z p.b (p.layout 3) ActualParent
   have hBound := Derives.conjL (FormulaCodeProperties.guards p.w SourceImp p.a p.z hSource)
@@ -11609,22 +11767,32 @@ theorem forcing_implication_introduction_from_runtime {k m} {Γ : Context m}
     σ p.A1,σ p.A2,σ p.A3,σ p.K,W,σ p.A,σ p.B,σ p.C,σ ∘ p.raw,runtimeImages,Cr,Refl,Pre,U0,P,rows,layout⟩
   have lift3 {F : Formula m} (hF : Derives Γ F) : Derives Δ3 (F.rename σ) :=
     of_eq (SourceAlgebra.rename_comp F ρ t) (advance (carry2 hF))
-  let tables : Fin 3 → Fin l3 := Fin.cases d (SyntaxAtomSyntax.two (images 8) Selected)
-  have hIH3 := of_eq (implicationIntroChildAtAnyTables_rename Reln Dom _ _ _ _ _ _ _ _ σ) (lift3 hIH)
   have hChild : Derives Δ3 (implicationIntroChild Reln Dom frame.w frame.z frame.a frame.f frame.j
-      frame.b frame.T frame.SNew (σ members) (σ Ante) (σ Consequent)) :=
-    of_eq (by simp only [implicationIntroChild_rename, assign_old, assign_slot]; rfl)
-      (OriginalUniversalBlock.at_many 3 _ tables hIH3)
+      frame.b frame.T frame.SNew (σ members) (σ Ante) (σ Consequent)
+        (if supported then some (frame.layout 3) else none)) := by
+    cases supported
+    · let tables : Fin 3 → Fin l3 := Fin.cases d (SyntaxAtomSyntax.two (images 8) Selected)
+      have hIH3 := of_eq (implicationIntroChildAtAnyTables_rename Reln Dom _ _ _ _ _ _ _ _ σ) (lift3 hIH)
+      exact of_eq (by simp only [implicationIntroChild_rename, assign_old, assign_slot]; rfl)
+        (OriginalUniversalBlock.at_many 3 _ tables hIH3)
+    · have hIH3 := of_eq (implicationIntroChildAtValidRuntime_rename Reln Dom p members Ante Consequent σ)
+        (lift3 hIH)
+      have hPoint := implication_intro_child_at_valid_runtime Reln Dom (p.map σ) (σ members) (σ Ante)
+        (σ Consequent) (implicationIntroRuntimeValues frame) hIH3
+      have same : implicationIntroRuntimeFrame (p.map σ) (implicationIntroRuntimeValues frame) = frame :=
+        (implicationIntroRuntimeFrame_values (p.map σ) frame).trans (by rfl)
+      simp only [implicationIntroRuntimeChildPoint, same] at hPoint
+      exact .impE hPoint hRuntime
   have hOpening := Derives.conjI hRuntime (.conjI hInputs
     (.conjI (of_eq (ForcingCodeRecursion.compiled_rename Reln Dom _ _ _ _ _ _ _ σ) (lift3 hX))
       (.conjI (of_eq (ForcingCodeRecursion.compiled_rename Reln Dom _ _ _ _ _ _ _ σ) (lift3 hY))
         (.conjI (of_eq (forcedPremisesAt_rename Reln Dom false _ _ _ _ _ _ _ _ _ _ _ σ) (lift3 hOld)) hChild))))
   refine of_eq (SourceAlgebra.rename_comp out ρ t).symm ?_
   refine of_eq (implication_rename test _ _ _ _ _ σ).symm ?_
-  refine forcing_implication_introduction hZ4 Reln Dom frame (σ p.b) (σ p.T) (σ p.SOld) Condition
+  refine forcing_implication_introduction_with_support hZ4 Reln Dom frame (σ p.b) (σ p.T) (σ p.SOld) Condition
     (σ X) (σ Y) (t (u (s (v 0)))) (t (u (s (v 1)))) (σ ActualCode) (σ ActualParent)
     (σ (p.layout 3)) H0 H1 Xq Yq Nq (σ members) (σ Ante) (σ Consequent)
-    (σ SourceImp) (σ ActualCode) (σ ActualParent) images opened (t ∘ u ∘ cv) (t ∘ sv) point rfl rfl ?_
+    (σ SourceImp) (σ ActualCode) (σ ActualParent) images opened (t ∘ u ∘ cv) (t ∘ sv) point rfl rfl supported ?_
   exact .conjI hOpening
     (.conjI (of_eq (successor_rename _ _ σ) (lift3 h.second))
       (.conjI (of_eq (successor_rename _ _ σ) (lift3 h.third))
@@ -11633,8 +11801,46 @@ theorem forcing_implication_introduction_from_runtime {k m} {Γ : Context m}
             (.conjI (of_eq (ForcingCodeRecursion.compiled_rename Reln Dom _ _ _ _ _ _ _ σ) (lift3 hCompile))
               (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ σ) (lift3 hAt)))))))
 
+/-- Replay the original implication-introduction rule from the common runtime
+and its actual source compilation. The normalized compiler records and the
+selected runtime are opened internally. -/
+theorem forcing_implication_introduction_from_runtime {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {Dom : Formula (k+1)} {p : DensityFrame m}
+    (h : DensityInputs Γ Reln p)
+    (members Ante Consequent X Y SourceImp ActualCode ActualParent : Fin m)
+    (hX : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.a Ante X))
+    (hY : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.a Consequent Y))
+    (hSource : Derives Γ (formulaCode p.w SourceImp p.a p.z))
+    (hImp : Derives Γ (binaryCode 2 p.w Ante Consequent SourceImp))
+    (hCompile : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.a SourceImp ActualCode))
+    (hAt : Derives Γ (substituted p.w p.T p.SOld p.a p.f p.z p.b ActualCode ActualParent))
+    (hOld : Derives Γ (forcedPremisesAt Reln Dom false p.w p.z p.a p.f p.j
+      p.b p.T p.SOld (p.layout 3) members Ante))
+    (hIH : Derives Γ (implicationIntroChildAtAnyTables Reln Dom p.w p.z p.a p.f p.j members Ante Consequent)) :
+    Derives Γ (implication test p.w p.z p.b (p.layout 3) ActualParent) :=
+  forcing_implication_introduction_from_runtime_using h members Ante Consequent X Y SourceImp ActualCode ActualParent
+    hX hY hSource hImp hCompile hAt hOld false hIH
+
+/-- Replay impI using only the consequent hypothesis at valid runtimes. -/
+theorem forcing_implication_introduction_at_valid_runtime {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {Dom : Formula (k+1)} {p : DensityFrame m}
+    (h : DensityInputs Γ Reln p)
+    (members Ante Consequent X Y SourceImp ActualCode ActualParent : Fin m)
+    (hX : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.a Ante X))
+    (hY : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.a Consequent Y))
+    (hSource : Derives Γ (formulaCode p.w SourceImp p.a p.z))
+    (hImp : Derives Γ (binaryCode 2 p.w Ante Consequent SourceImp))
+    (hCompile : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.a SourceImp ActualCode))
+    (hAt : Derives Γ (substituted p.w p.T p.SOld p.a p.f p.z p.b ActualCode ActualParent))
+    (hOld : Derives Γ (forcedPremisesAt Reln Dom false p.w p.z p.a p.f p.j
+      p.b p.T p.SOld (p.layout 3) members Ante))
+    (hIH : Derives Γ (implicationIntroChildAtValidRuntime Reln Dom p members Ante Consequent)) :
+    Derives Γ (implication test p.w p.z p.b (p.layout 3) ActualParent) :=
+  forcing_implication_introduction_from_runtime_using h members Ante Consequent X Y SourceImp ActualCode ActualParent
+    hX hY hSource hImp hCompile hAt hOld true hIH
+
 private def implicationIntroductionRuntimeInput {k m} (Reln : Formula (k+2)) (Dom : Formula (k+1))
-    (p : DensityFrame m) (members Ante Consequent X Y SourceImp ActualCode ActualParent : Fin m) : Formula m :=
+    (p : DensityFrame m) (members Ante Consequent X Y SourceImp ActualCode ActualParent : Fin m) (supported : Bool := false) : Formula m :=
   [ p.runtime Reln,
     successor p.A p.a,
     successor p.B p.A,
@@ -11646,21 +11852,19 @@ private def implicationIntroductionRuntimeInput {k m} (Reln : Formula (k+2)) (Do
     ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.a SourceImp ActualCode,
     substituted p.w p.T p.SOld p.a p.f p.z p.b ActualCode ActualParent,
     forcedPremisesAt Reln Dom false p.w p.z p.a p.f p.j p.b p.T p.SOld (p.layout 3) members Ante
-  ].foldr Formula.conj (implicationIntroChildAtAnyTables Reln Dom p.w p.z p.a p.f p.j members Ante Consequent)
+  ].foldr Formula.conj (implicationIntroRuntimeHypothesis supported Reln Dom p members Ante Consequent)
 
-/-- Native ZF replay of the source implication-introduction rule using its
-actual compiled implication and the common original forcing runtime. -/
-theorem forcing_implication_introduction_runtime_kernel_certificate {k m}
+private theorem forcing_implication_introduction_runtime_kernel_certificate_using {k m}
     (Reln : Formula (k+2)) (Dom : Formula (k+1))
     (w z a f j b Big R S T SOld SNew A1 A2 A3 K Extra A B C
       members Ante Consequent X Y SourceImp ActualCode ActualParent : Fin m)
     (raw : Fin 16 → Fin m) (images : Fin 10 → Fin m) (Cr Refl Pre U0 : Fin 2 → Fin m)
-    (P : Fin 2 → Fin 3 → Fin m) (rows : Fin 48 → Fin m) (layout : Fin 6 → Fin m) :
+    (P : Fin 2 → Fin 3 → Fin m) (rows : Fin 48 → Fin m) (layout : Fin 6 → Fin m) (supported : Bool) :
     let p : DensityFrame m := ⟨w,z,a,f,j,b,Big,R,S,T,SOld,SNew,A1,A2,A3,K,Extra,A,B,C,
       raw,images,Cr,Refl,Pre,U0,P,rows,layout⟩
     YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
       (Translation.sentence (((implicationIntroductionRuntimeInput Reln Dom p members Ante Consequent
-        X Y SourceImp ActualCode ActualParent).imp (implication test w z b (layout 3) ActualParent)).close)) := by
+        X Y SourceImp ActualCode ActualParent supported).imp (implication test w z b (layout 3) ActualParent)).close)) := by
   dsimp only
   apply ZFReplay.replay
   apply TheoryTransport.sentence
@@ -11668,7 +11872,7 @@ theorem forcing_implication_introduction_runtime_kernel_certificate {k m}
   apply Derives.impI
   let p : DensityFrame m := ⟨w,z,a,f,j,b,Big,R,S,T,SOld,SNew,A1,A2,A3,K,Extra,A,B,C,
     raw,images,Cr,Refl,Pre,U0,P,rows,layout⟩
-  let Input := implicationIntroductionRuntimeInput Reln Dom p members Ante Consequent X Y SourceImp ActualCode ActualParent
+  let Input := implicationIntroductionRuntimeInput Reln Dom p members Ante Consequent X Y SourceImp ActualCode ActualParent supported
   have h0 : Derives (Context.add Input (Source.SetLanguage.ZF.at m)) Input := .hyp (Or.inl rfl)
   have h1 := Derives.conjR h0
   have h2 := Derives.conjR h1
@@ -11682,7 +11886,40 @@ theorem forcing_implication_introduction_runtime_kernel_certificate {k m}
   have h10 := Derives.conjR h9
   have runtime := DensityInputs.of_runtime (p := p) (ZFContext.add (ZFContext.source_ZF m) Input)
     (.conjL h0) (.conjL h1) (.conjL h2) (.conjL h3)
-  exact forcing_implication_introduction_from_runtime runtime members Ante Consequent X Y SourceImp ActualCode ActualParent
-    (.conjL h4) (.conjL h5) (.conjL h6) (.conjL h7) (.conjL h8) (.conjL h9) (.conjL h10) (.conjR h10)
+  exact forcing_implication_introduction_from_runtime_using runtime members Ante Consequent X Y SourceImp ActualCode ActualParent
+    (.conjL h4) (.conjL h5) (.conjL h6) (.conjL h7) (.conjL h8) (.conjL h9) (.conjL h10) supported (.conjR h10)
+
+/-- Native ZF replay of the source implication-introduction rule using its
+actual compiled implication and the common original forcing runtime. -/
+theorem forcing_implication_introduction_runtime_kernel_certificate {k m}
+    (Reln : Formula (k+2)) (Dom : Formula (k+1))
+    (w z a f j b Big R S T SOld SNew A1 A2 A3 K Extra A B C
+      members Ante Consequent X Y SourceImp ActualCode ActualParent : Fin m)
+    (raw : Fin 16 → Fin m) (images : Fin 10 → Fin m) (Cr Refl Pre U0 : Fin 2 → Fin m)
+    (P : Fin 2 → Fin 3 → Fin m) (rows : Fin 48 → Fin m) (layout : Fin 6 → Fin m) :
+    let p : DensityFrame m := ⟨w,z,a,f,j,b,Big,R,S,T,SOld,SNew,A1,A2,A3,K,Extra,A,B,C,
+      raw,images,Cr,Refl,Pre,U0,P,rows,layout⟩
+    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
+      (Translation.sentence (((implicationIntroductionRuntimeInput Reln Dom p members Ante Consequent
+        X Y SourceImp ActualCode ActualParent).imp (implication test w z b (layout 3) ActualParent)).close)) :=
+  forcing_implication_introduction_runtime_kernel_certificate_using Reln Dom w z a f j b Big R S T SOld SNew
+    A1 A2 A3 K Extra A B C members Ante Consequent X Y SourceImp ActualCode ActualParent
+    raw images Cr Refl Pre U0 P rows layout false
+
+/-- Native ZF replay of the source rule at the actual supported runtime. -/
+theorem forcing_implication_introduction_valid_runtime_kernel_certificate {k m}
+    (Reln : Formula (k+2)) (Dom : Formula (k+1))
+    (w z a f j b Big R S T SOld SNew A1 A2 A3 K Extra A B C
+      members Ante Consequent X Y SourceImp ActualCode ActualParent : Fin m)
+    (raw : Fin 16 → Fin m) (images : Fin 10 → Fin m) (Cr Refl Pre U0 : Fin 2 → Fin m)
+    (P : Fin 2 → Fin 3 → Fin m) (rows : Fin 48 → Fin m) (layout : Fin 6 → Fin m) :
+    let p : DensityFrame m := ⟨w,z,a,f,j,b,Big,R,S,T,SOld,SNew,A1,A2,A3,K,Extra,A,B,C,
+      raw,images,Cr,Refl,Pre,U0,P,rows,layout⟩
+    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
+      (Translation.sentence (((implicationIntroductionRuntimeInput Reln Dom p members Ante Consequent
+        X Y SourceImp ActualCode ActualParent true).imp (implication test w z b (layout 3) ActualParent)).close)) :=
+  forcing_implication_introduction_runtime_kernel_certificate_using Reln Dom w z a f j b Big R S T SOld SNew
+    A1 A2 A3 K Extra A B C members Ante Consequent X Y SourceImp ActualCode ActualParent
+    raw images Cr Refl Pre U0 P rows layout true
 
 end PPAC.Migration.ForcingSourceDensity

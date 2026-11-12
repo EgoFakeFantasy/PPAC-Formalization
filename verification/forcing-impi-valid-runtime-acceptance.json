@@ -1,0 +1,77 @@
+{
+  "baseline_commit": "e2f78fd905b9b0dcf83b8cbff62c6eae0245cfe9",
+  "recorded_at": "2026-11-12T05:22:23.602Z",
+  "original_stage": 10,
+  "source": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "file": "lean/OAI/SetTheory/PartitionConsistency/Forcing/ForcingTruth.lean",
+    "sha256": "aae3aff6d1a2583cd818db99450f6c775ff219d23d424272c8eaddaabe62f96b",
+    "declaration": "OAI.PartitionConsistency.ForcingQuotient.AtomicData.forcing_sound",
+    "case": "impI",
+    "lines": [
+      246,
+      252
+    ]
+  },
+  "declarations": [
+    "PPAC.Migration.ForcingSourceDensity.forcing_implication_introduction_at_valid_runtime",
+    "PPAC.Migration.ForcingSourceDensity.forcing_implication_introduction_valid_runtime_kernel_certificate"
+  ],
+  "scope": "The source impI replay consumes its consequent induction hypothesis at a generated valid runtime. The object hypothesis is instantiated with the actual runtime records and receives the coded Root from the local antecedent-extended background to the generated global background. Both premises are proved within the original replay. The returned Root has the actual compiled parent query in the original condition and background.",
+  "actual_child_runtime_generated": true,
+  "actual_child_runtime_proved_before_instantiating_consequent": true,
+  "root_from_local_background_to_selected_runtime_global_background_consumed": true,
+  "arbitrary_internal_inherited_premise_set": true,
+  "native_zf_kernel_certificate": true,
+  "full_internal_proof_reduction_proved": false,
+  "final_internal_con_proved": false,
+  "verified": {
+    "environment": "Windows",
+    "full_commands_passed": 9,
+    "full_trust_zero_commands_passed": 5,
+    "full_build_jobs": 3380,
+    "audited_declarations": 40336,
+    "declarations_without_axioms": 2271,
+    "declarations_with_allowed_axioms": 38065,
+    "warning_lines": 0,
+    "source_and_dependency_preflight": true,
+    "compatibility_tests_passed": 16,
+    "normalized_staged_source_sha256": {
+      "Audit.lean": "fd007fc1cc0e61bd20fdffb7c6e8828f24f288c257d1a6b71d27a11655ee0aaa",
+      "PPAC/Migration/ForcingSourceDensity.lean": "157df15b17648d7cd7c6c1ee6384c55588295ed177db450f7be70d2ed2efe65b",
+      "docs/AGENT_WORKFLOW.zh-CN.md": "33ddb65bb6aed7c708ec0f7a7306cfd82296e402b04fdd1712aa0c2419cae593",
+      "docs/CURRENT_STATUS.zh-CN.md": "9575ea273181b216d2569ea0ef76a8e1aabf50a646c6a3e97fe2c4919e212bd0",
+      "docs/SOURCE_LOCK.json": "b7187fe9b8e0730c16ff706eeca92fa7893730510143b53f3ceca9c3fbb91912",
+      "scripts/verify.py": "856e7dc242863f161340bdf12a47a503fd9dcf14091b051bdcc503d618bd8a25"
+    }
+  },
+  "baseline_declarations_compared": 40334,
+  "all_baseline_footprints_identical": true,
+  "new_declaration_footprints": {
+    "PPAC.Migration.ForcingSourceDensity.forcing_implication_introduction_at_valid_runtime": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ],
+    "PPAC.Migration.ForcingSourceDensity.forcing_implication_introduction_valid_runtime_kernel_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ]
+  },
+  "new_axioms": []
+}

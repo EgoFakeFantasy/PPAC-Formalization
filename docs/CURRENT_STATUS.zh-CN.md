@@ -6,7 +6,7 @@
 
 ## 最新实际验收
 
-OpenAI `forcing_sound.impI` 已从共同运行记录和原蕴涵的实际编译与替换输出取得 `nativeZF` 原核闭句。先从实际源编译反演规范化子码，再用既有反向开式生成器取得新鲜条件、所选自由表和完整预序行。任意内部前提集经弱化与单调性传到所选条件，加入精确前件后，在实际表上实例化后件归纳假设，闭合原条件下的实际蕴涵 Root。[整仓验收](../verification/forcing-impi-runtime-acceptance.json)
+OpenAI `forcing_sound.impI` 的后件对象归纳假设现在只要求在有效的所选运行记录上成立，并显式使用局部背景到该记录共同背景的 Root。两项输入均由原蕴涵的实际编译和共同运行记录在对象层生成；任意内部前提集按原单调性传输，再加入精确前件并返回原条件下实际蕴涵的 Root。新接口已取得普通 `nativeZF` 原核闭句。[整仓验收](../verification/forcing-impi-valid-runtime-acceptance.json)
 
 OpenAI `forcing_sound.impE` 已在对象层回放。入口消费实际源蕴含构造及三个实际编译记录，在同一条件及自由表上生成运行记录，以原预序和成员 Root 证明自反守卫，应用既有正向强迫蕴含并返回原背景下的后件 Root。已取得普通 `nativeZF` 的闭句。[整仓验收](../verification/forcing-mp-acceptance.json)
 
