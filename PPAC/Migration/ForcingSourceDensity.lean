@@ -13756,4 +13756,586 @@ theorem strengthening_shifted_query_kernel_certificate {m}
     (.conjL h) (.conjL hM) (.conjL (.conjR hM)) (.conjL hR) (.conjL (.conjR hR)) (.conjR (.conjR hR))
   exact .conjI hEq (.impI (shifted_name_root p G Q ChildQ (add hEq _) (.hyp (Or.inl rfl))))
 
+
+private structure BoundTemplateMap (m : Nat) where
+  w : Fin m
+  size : Fin m
+  a : Fin m
+  A : Fin m
+  f : Fin m
+  J : Fin m
+  I : Fin m
+  r : Fin m
+  s : Fin m
+  R : Fin m
+  S : Fin m
+  Rnew : Fin m
+  Snew : Fin m
+
+private def BoundTemplateMap.map {m l} (p : BoundTemplateMap m) (r : Fin m → Fin l) : BoundTemplateMap l :=
+  ⟨r p.w,r p.size,r p.a,r p.A,r p.f,r p.J,r p.I,r p.r,r p.s,r p.R,r p.S,r p.Rnew,r p.Snew⟩
+
+private def BoundTemplateMap.input {k m} (p : BoundTemplateMap m) (xs ys : Fin k → Fin m) : Formula m :=
+  (omega p.w).conj ((SyntaxNumeralSyntax.numeral k p.size).conj
+    ((SyntaxMapCodeSyntax.encoded p.w p.r p.a p.A p.J).conj
+      ((SyntaxMapCodeSyntax.encoded p.w p.s p.f p.f p.I).conj
+        ((SyntaxRenameTermIdentity.diagonal p.s).conj
+          ((SyntaxForestSyntax.forest k p.w xs p.R).conj ((SyntaxForestSyntax.forest k p.w ys p.Rnew).conj
+            ((ForcingAtomicCode.identityImages p.w p.a p.f p.S).conj
+              (ForcingAtomicCode.identityImages p.w p.A p.f p.Snew))))))))
+
+private theorem BoundTemplateMap.input_rename {k m l} (p : BoundTemplateMap m) (xs ys : Fin k → Fin m)
+    (r : Fin m → Fin l) :
+    (p.input xs ys).rename r = (p.map r).input (r ∘ xs) (r ∘ ys) := by
+  simp only [BoundTemplateMap.input, BoundTemplateMap.map, Formula.rename, omega_rename,
+    SyntaxNumeralSyntax.numeral_rename, SyntaxMapCodeSyntax.encoded_rename, SyntaxRenameTermIdentity.diagonal_rename,
+    SyntaxForestSyntax.forest_rename, ForcingAtomicCode.identityImages_rename, Function.comp_def]
+
+private def BoundTemplateMap.boundScopes {m} (p : BoundTemplateMap m) : Fin 4 → Fin m :=
+  reifyFour p.size p.a p.A p.A
+
+private def BoundTemplateMap.freeScopes {m} (p : BoundTemplateMap m) : Fin 4 → Fin m :=
+  fun _ => p.f
+
+private def BoundTemplateMap.boundLists {m} (p : BoundTemplateMap m) (U E : Fin m) : Fin 4 → Fin m :=
+  reifyFour p.R U E p.Rnew
+
+private def BoundTemplateMap.freeLists {m} (p : BoundTemplateMap m) (V F : Fin m) : Fin 4 → Fin m :=
+  reifyFour p.S V F p.Snew
+
+private theorem bound_template_term {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (p : BoundTemplateMap m) (xs ys : Fin k → Fin m) (U V x u t o : Fin m)
+    (hi : Derives Γ (p.input xs ys))
+    (hEnv : Derives Γ (IndexTermImageCodeSyntax.environment p.w p.J p.I U V p.a p.f p.A p.f))
+    (hArgs : ∀ j, Derives Γ (SyntaxRenameTermSyntax.renamed p.w p.r p.s p.a p.f p.A p.f (xs j) (ys j)))
+    (h0 : Derives Γ (SyntaxCodedMixedTermSyntax.substituted p.w p.R p.S p.size p.f p.a p.f x u))
+    (h1 : Derives Γ (SyntaxCodedMixedTermSyntax.substituted p.w U V p.a p.f p.A p.f u t))
+    (h3 : Derives Γ (SyntaxCodedMixedTermSyntax.substituted p.w p.Rnew p.Snew p.size p.f p.A p.f x o)) :
+    Derives Γ (.equal t o) := by
+  have ht := SyntaxCodedMixedTermTyping.source_type p.w p.R p.S p.size p.f p.a p.f x u h0
+  apply OriginalTermScopeElimination.eliminate p.w p.size p.f x (.equal t o) ht
+  intro bound
+  let B := SyntaxTermSyntax.branchWitness bound p.w (SyntaxTermSyntax.limit bound p.size p.f) x
+  let Δ := Context.add B (Context.image Formula.raise Γ)
+  let r : Fin m → Fin (m+1) := Fin.castSucc
+  let pr := p.map r
+  let i := Fin.last m
+  have hb : Derives Δ B := .hyp (Or.inl rfl)
+  have hZ1 := ZFContext.under hZ B
+  have carry {Q : Formula m} (hQ : Derives Γ Q) := under hQ B
+  have hv := of_eq (p.input_rename xs ys r) (carry hi)
+  have hw := Derives.conjL hv
+  have hMaps := Derives.conjR (.conjR hv)
+  have hr := Derives.conjL hMaps
+  have hs := Derives.conjL (.conjR hMaps)
+  have hDiag := Derives.conjL (.conjR (.conjR hMaps))
+  have hLists := Derives.conjR (.conjR (.conjR hMaps))
+  have hE := of_eq (IndexTermImageCodeSyntax.environment_rename _ _ _ _ _ _ _ _ _ r) (carry hEnv)
+  have h01 := of_eq (SyntaxCodedMixedTermSyntax.substituted_rename _ _ _ _ _ _ _ _ _ r) (carry h0)
+  have h11 := of_eq (SyntaxCodedMixedTermSyntax.substituted_rename _ _ _ _ _ _ _ _ _ r) (carry h1)
+  have h31 := of_eq (SyntaxCodedMixedTermSyntax.substituted_rename _ _ _ _ _ _ _ _ _ r) (carry h3)
+  have hCode : Derives Δ (SyntaxVariableSyntax.code bound pr.w i (r x)) := .conjR hb
+  have lists {R S a b c d n q : Fin (m+1)}
+      (hq : Derives Δ (SyntaxCodedMixedTermSyntax.substituted pr.w R S a b c d n q)) :=
+    Derives.conjL (SyntaxCodedMixedTermTyping.input_of_substituted _ _ _ _ _ _ _ _ _ hq)
+  have hOld := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ1 bound
+    pr.w pr.R pr.S pr.size pr.f pr.a pr.f (r x) (r u) i hw (lists h01) hCode)) h01
+  have hNew := Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ1 bound
+    pr.w pr.Rnew pr.Snew pr.size pr.f pr.A pr.f (r x) (r o) i hw (lists h31) hCode)) h31
+  have hp := Derives.impE (.conjR (TermTransformProgramCorrectness.checked_iff hZ1 pr.w
+    (r U) (r V) pr.a pr.f pr.A pr.f (r u) (r t) hw)) h11
+  have hRen := Derives.impE (.conjL (IndexTermImageEnvironment.term_program_iff hZ1 pr.w pr.J pr.I
+    (r U) (r V) pr.a pr.f pr.A pr.f pr.r pr.s (r u) (r t) hw hE hr hs)) hp
+  cases bound
+  · have hu := ForcingMemberGuard.identity_field hZ1 pr.w pr.a pr.f pr.S i (r u)
+      (.conjL (.conjR (.conjR hLists))) (.conjL hOld) (.conjR hOld)
+    have ho := ForcingMemberGuard.identity_field hZ1 pr.w pr.A pr.f pr.Snew i (r o)
+      (.conjR (.conjR (.conjR hLists))) (.conjL hNew) (.conjR hNew)
+    have hEdge := SyntaxIdentityUnique.diagonal_edge pr.w pr.f pr.s i (.conjR hs) hDiag (.conjL hOld)
+    have hOther := Derives.impE (.conjR (SyntaxRenameTermKnown.known_iff hZ1 false pr.w pr.r pr.s
+      pr.a pr.f pr.A pr.f (r u) (r o) i i hw (.conjI (.conjR hr) (.conjR hs)) hu ho))
+      (.conjI (.conjL hOld) hEdge)
+    exact SyntaxRenameTermUnique.unique hZ1 pr.w pr.r pr.s pr.a pr.f pr.A pr.f (r u) (r t) (r o)
+      hw hRen hOther
+  · have hBelow := Derives.impE (.conjL (SyntaxNumeralMembers.member_iff hZ1 k pr.size i
+      (.conjL (.conjR hv)))) (.conjL hOld)
+    refine .impE (SyntaxPositionSyntax.below_imp k i (.equal (r t) (r o)) ?_) hBelow
+    intro j
+    apply Derives.impI
+    let C := SyntaxNumeralSyntax.numeral j.val i
+    have hc : Derives (Context.add C Δ) C := .hyp (Or.inl rfl)
+    have hZ2 := ZFContext.add hZ1 C
+    have hw2 := add hw C
+    have hu := Derives.impE (.conjL (SyntaxForestFieldValues.field_at hZ2 k pr.w (r ∘ xs) pr.R j i (r u)
+      hw2 (add (.conjL hLists) C) hc)) (add (.conjR hOld) C)
+    have ho := Derives.impE (.conjL (SyntaxForestFieldValues.field_at hZ2 k pr.w (r ∘ ys) pr.Rnew j i (r o)
+      hw2 (add (.conjL (.conjR hLists)) C) hc)) (add (.conjR hNew) C)
+    have hArg := of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ r) (carry (hArgs j))
+    let M := SyntaxRenameTermSyntax.renamed pr.w.castSucc pr.r.castSucc pr.s.castSucc
+      pr.a.castSucc pr.f.castSucc pr.A.castSucc pr.f.castSucc (Fin.last (m+1)) (r (ys j)).castSucc
+    have atSource (n : Fin (m+1)) : M.instantiate n =
+        SyntaxRenameTermSyntax.renamed pr.w pr.r pr.s pr.a pr.f pr.A pr.f n (r (ys j)) := by
+      simp only [M, Formula.instantiate, SyntaxRenameTermSyntax.renamed_rename,
+        Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
+    have hArg1 := of_eq (atSource (r u)) (.eqSubst M (eq_symm hu)
+      (of_eq (atSource (r (xs j))).symm (add hArg C)))
+    have hOther := IndexTermRenameTransport.output_subst pr.w pr.r pr.s pr.a pr.f pr.A pr.f
+      (r u) (r (ys j)) (r o) (eq_symm ho) hArg1
+    exact SyntaxRenameTermUnique.unique hZ2 pr.w pr.r pr.s pr.a pr.f pr.A pr.f (r u) (r t) (r o)
+      hw2 (add hRen C) hOther
+
+private theorem bound_template_diagram {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (p : BoundTemplateMap m) (xs ys : Fin k → Fin m) (U V I E F : Fin m)
+    (hi : Derives Γ (p.input xs ys))
+    (hEnv : Derives Γ (IndexTermImageCodeSyntax.environment p.w p.J p.I U V p.a p.f p.A p.f))
+    (hI : Derives Γ (SyntaxIdentityMapSyntax.identityCode p.w p.A I))
+    (hJ : Derives Γ (SyntaxIdentityMapSyntax.identityCode p.w p.f p.I))
+    (hId : Derives Γ (IndexTermImageCodeSyntax.environment p.w I p.I E F p.A p.f p.A p.f))
+    (hArgs : ∀ j, Derives Γ (SyntaxRenameTermSyntax.renamed p.w p.r p.s p.a p.f p.A p.f (xs j) (ys j))) :
+    Derives Γ (ForcingTermDiagram.diagram p.w p.boundScopes p.freeScopes
+      (p.boundLists U E) (p.freeLists V F)) := by
+  apply OriginalUniversalBlock.intro_many 5
+  apply Derives.impI
+  let r := old (m := m) 5
+  let s := slot (m := m) 5
+  let pr := p.map r
+  let R := pr.boundLists (r U) (r E)
+  let S := pr.freeLists (r V) (r F)
+  let B := (ForcingTermDiagram.step pr.w pr.boundScopes pr.freeScopes R S 0 (s 0) (s 1)).conj
+    ((ForcingTermDiagram.step pr.w pr.boundScopes pr.freeScopes R S 1 (s 1) (s 2)).conj
+      ((ForcingTermDiagram.step pr.w pr.boundScopes pr.freeScopes R S 2 (s 2) (s 3)).conj
+        (ForcingTermDiagram.step pr.w pr.boundScopes pr.freeScopes R S 3 (s 0) (s 4))))
+  let Δ := Context.add B (raisedContext 5 Γ)
+  change Derives Δ (.equal (s 3) (s 4))
+  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  have carry {Q : Formula m} (hQ : Derives Γ Q) := HornBinderRules.under_body 5 hQ B
+  have hi1 := of_eq (p.input_rename xs ys r) (carry hi)
+  have hZ1 := HornBinderRules.zf_body 5 hZ B
+  have hIdentity := ForcingBinderFormula.identity_term_output hZ1 pr.w pr.A pr.f (r I) pr.I (r E) (r F)
+    (s 2) (s 3) (.conjL hi1)
+    (of_eq (SyntaxIdentityMapSyntax.identityCode_rename _ _ _ r) (carry hI))
+    (of_eq (SyntaxIdentityMapSyntax.identityCode_rename _ _ _ r) (carry hJ))
+    (of_eq (IndexTermImageCodeSyntax.environment_rename _ _ _ _ _ _ _ _ _ r) (carry hId))
+    (.conjL (.conjR (.conjR hB)))
+  exact eq_trans (eq_symm hIdentity) (bound_template_term hZ1 pr (r ∘ xs) (r ∘ ys) (r U) (r V)
+    (s 0) (s 1) (s 2) (s 4) hi1
+    (of_eq (IndexTermImageCodeSyntax.environment_rename _ _ _ _ _ _ _ _ _ r) (carry hEnv))
+    (fun j => of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ r) (carry (hArgs j)))
+    (.conjL hB) (.conjL (.conjR hB)) (.conjR (.conjR (.conjR hB))))
+
+
+private theorem bound_template_compare {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (p : BoundTemplateMap m) (xs ys : Fin k → Fin m) (U V N Q candidate result : Fin m)
+    (hi : Derives Γ (p.input xs ys))
+    (hJ : Derives Γ (SyntaxIdentityMapSyntax.identityCode p.w p.f p.I))
+    (hEnv : Derives Γ (IndexTermImageCodeSyntax.environment p.w p.J p.I U V p.a p.f p.A p.f))
+    (hArgs : ∀ j, Derives Γ (SyntaxRenameTermSyntax.renamed p.w p.r p.s p.a p.f p.A p.f (xs j) (ys j)))
+    (hOld : Derives Γ (substituted p.w p.R p.S p.size p.f p.a p.f N Q))
+    (hNew : Derives Γ (substituted p.w p.Rnew p.Snew p.size p.f p.A p.f N result))
+    (hCandidate : Derives Γ (SyntaxRenameJudgmentSyntax.renamed p.w p.J p.I p.a p.f p.A p.f Q candidate)) :
+    Derives Γ (.equal candidate result) := by
+  let out := Formula.equal candidate result
+  have hw := Derives.conjL hi
+  have hStep := IndexFormulaRenameInduction.forward hZ p.w p.J p.I U V p.a p.f p.A p.f Q candidate hw hEnv hCandidate
+  have hType := SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ hStep
+  have hA := Derives.conjL (.conjR (FormulaCodeProperties.guards p.w candidate p.A p.f hType))
+  refine with_reification_identity hZ p.w p.f p.A p.I hw hA hJ out ?_
+  intro l Δ r I E F hZ1 lift hI hId
+  let pr := p.map r
+  have hi1 := of_eq (p.input_rename xs ys r) (lift hi)
+  have hw1 := Derives.conjL hi1
+  have hJ1 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename _ _ _ r) (lift hJ)
+  have hSelf := SyntaxIdentityInduction.reflexive hZ1 pr.w I pr.I pr.A pr.f (r candidate)
+    hw1 hI hJ1 (of_eq (formulaCode_rename _ _ _ _ r) (lift hType))
+  have hIdentity := IndexFormulaRenameInduction.forward hZ1 pr.w I pr.I E F pr.A pr.f pr.A pr.f
+    (r candidate) (r candidate) hw1 hId hSelf
+  have hDiagram := bound_template_diagram hZ1 pr (r ∘ xs) (r ∘ ys) (r U) (r V) I E F hi1
+    (of_eq (IndexTermImageCodeSyntax.environment_rename _ _ _ _ _ _ _ _ _ r) (lift hEnv)) hI hJ1 hId
+    (fun j => of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ r) (lift (hArgs j)))
+  exact ForcingFormulaInduction.cancel hZ1 pr.w pr.boundScopes pr.freeScopes
+    (pr.boundLists (r U) E) (pr.freeLists (r V) F) (r N) (r Q) (r candidate) (r candidate) (r result) hw1 hDiagram
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hOld))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hStep)) hIdentity
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hNew))
+
+private theorem bound_template_rename {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (p : BoundTemplateMap m) (xs ys : Fin k → Fin m) (N Q result : Fin m)
+    (hi : Derives Γ (p.input xs ys))
+    (hJ : Derives Γ (SyntaxIdentityMapSyntax.identityCode p.w p.f p.I))
+    (hArgs : ∀ j, Derives Γ (SyntaxRenameTermSyntax.renamed p.w p.r p.s p.a p.f p.A p.f (xs j) (ys j)))
+    (hOld : Derives Γ (substituted p.w p.R p.S p.size p.f p.a p.f N Q))
+    (hNew : Derives Γ (substituted p.w p.Rnew p.Snew p.size p.f p.A p.f N result)) :
+    Derives Γ (SyntaxRenameJudgmentSyntax.renamed p.w p.J p.I p.a p.f p.A p.f Q result) := by
+  let out := SyntaxRenameJudgmentSyntax.renamed p.w p.J p.I p.a p.f p.A p.f Q result
+  have hw := Derives.conjL hi
+  have hr := SyntaxMapCodeSyntax.intro_code p.w p.r p.a p.A p.J (.conjL (.conjR (.conjR hi)))
+  have hs := SyntaxIdentityCode.map_code p.w p.f p.I hJ
+  have hType := SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ hOld
+  have hCandidate := SyntaxRenameOutputInduction.actual_exists hZ p.w p.J p.I p.a p.f p.A p.f Q hw
+    (.conjI hType (.conjI hr hs))
+  refine eliminate_objects hZ 1 (fun r v => SyntaxRenameJudgmentSyntax.renamed (r p.w) (r p.J) (r p.I)
+    (r p.a) (r p.f) (r p.A) (r p.f) (r Q) (v 0)) hCandidate out ?_
+  intro l Δ r v hZ1 lift hC
+  let pr := p.map r
+  have he := IndexTermImageEnvironment.exists_environment hZ1 pr.w pr.J pr.I pr.a pr.f pr.A pr.f
+    (of_eq (omega_rename _ r) (lift hw))
+    (of_eq (SyntaxMapCodeSyntax.mapCode_rename _ _ _ _ r) (lift hr))
+    (of_eq (SyntaxMapCodeSyntax.mapCode_rename _ _ _ _ r) (lift hs))
+  refine eliminate_objects hZ1 2 (fun s x => IndexTermImageCodeSyntax.environment (s pr.w) (s pr.J) (s pr.I)
+    (x 0) (x 1) (s pr.a) (s pr.f) (s pr.A) (s pr.f)) he (out.rename r) ?_
+  intro l1 Δ1 s x hZ2 move hE
+  let e := s ∘ r
+  let pe := p.map e
+  have carry {H : Formula m} (hH : Derives Γ H) : Derives Δ1 (H.rename e) :=
+    of_eq (SourceAlgebra.rename_comp H r s) (move (lift hH))
+  have hC2 := of_eq (SyntaxRenameJudgmentSyntax.renamed_rename _ _ _ _ _ _ _ _ _ s) (move hC)
+  have hEq := bound_template_compare hZ2 pe (e ∘ xs) (e ∘ ys) (x 0) (x 1)
+    (e N) (e Q) (s (v 0)) (e result) (of_eq (p.input_rename xs ys e) (carry hi))
+    (of_eq (SyntaxIdentityMapSyntax.identityCode_rename _ _ _ e) (carry hJ)) hE
+    (fun j => of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ e) (carry (hArgs j)))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (carry hOld))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (carry hNew)) hC2
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  exact of_eq (SyntaxRenameJudgmentSyntax.renamed_rename _ _ _ _ _ _ _ _ _ e).symm
+    (IndexFormulaRenameBridge.output_subst pe.w pe.J pe.I pe.a pe.f pe.A pe.f (e Q) (s (v 0)) (e result) hEq hC2)
+
+
+private theorem atomic_parameter_scope {m} {Γ : Context m} (w a b f size R S N Q : Fin m)
+    (he : Derives Γ (.equal b f))
+    (hi : Derives Γ (ForcingAtomicCode.identityImages w a b S))
+    (hq : Derives Γ (substituted w R S size b a b N Q)) :
+    Derives Γ ((ForcingAtomicCode.identityImages w a f S).conj (substituted w R S size f a f N Q)) := by
+  let E := (ForcingAtomicCode.identityImages w.castSucc a.castSucc (Fin.last m) S.castSucc).conj
+    (substituted w.castSucc R.castSucc S.castSucc size.castSucc (Fin.last m) a.castSucc
+      (Fin.last m) N.castSucc Q.castSucc)
+  have atScope (c : Fin m) : E.instantiate c =
+      (ForcingAtomicCode.identityImages w a c S).conj (substituted w R S size c a c N Q) := by
+    simp only [E, Formula.instantiate, Formula.rename, ForcingAtomicCode.identityImages_rename, substituted_rename,
+      Fin.lastCases_castSucc, Fin.lastCases_last, id_eq]
+  exact of_eq (atScope f) (.eqSubst E he (of_eq (atScope b).symm (.conjI hi hq)))
+
+private theorem atomic_templates_rename {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (equality : Bool) (Reln : Formula (k+2)) (w a A f J I r s x y X Y Q T : Fin m)
+    (hw : Derives Γ (omega w)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f))
+    (hr : Derives Γ (SyntaxMapCodeSyntax.encoded w r a A J))
+    (hs : Derives Γ (SyntaxMapCodeSyntax.encoded w s f f I))
+    (hi : Derives Γ (SyntaxIdentityMapSyntax.identityCode w f I))
+    (hd : Derives Γ (SyntaxRenameTermIdentity.diagonal s))
+    (hx : Derives Γ (SyntaxRenameTermSyntax.renamed w r s a f A f x X))
+    (hy : Derives Γ (SyntaxRenameTermSyntax.renamed w r s a f A f y Y))
+    (hOld : Derives Γ (ForcingAtomicCode.compiled equality Reln w a x y Q))
+    (hNew : Derives Γ (ForcingAtomicCode.compiled equality Reln w A X Y T)) :
+    Derives Γ (SyntaxRenameJudgmentSyntax.renamed w J I a f A f Q T) := by
+  let out := SyntaxRenameJudgmentSyntax.renamed w J I a f A f Q T
+  refine ForcingAtomicCode.eliminate_compiled hZ equality Reln w a x y Q hOld out ?_
+  intro l Δ ρ u hZ1 lift hSize hScope hQuote hForest hImages hQuery
+  have hNew1 := of_eq (ForcingAtomicCode.compiled_rename equality Reln w A X Y T ρ) (lift hNew)
+  refine ForcingAtomicCode.eliminate_compiled hZ1 equality Reln (ρ w) (ρ A) (ρ X) (ρ Y) (ρ T) hNew1 (out.rename ρ) ?_
+  intro l1 Δ1 σ v hZ2 move hSize1 hScope1 hQuote1 hForest1 hImages1 hQuery1
+  let e := σ ∘ ρ
+  let u1 := σ ∘ u
+  have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F ρ σ) (move (lift hF))
+  have hw1 := of_eq (omega_rename w e) (carry hw)
+  have hf1 := of_eq (SyntaxNumeralSyntax.numeral_rename _ f e) (carry hf)
+  have hSize0 := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ σ) (move hSize)
+  have hScope0 := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ σ) (move hScope)
+  have hQ0 := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ σ) (move hQuery)
+  have he0 := SyntaxNumerals.unique hZ2 (k+2) (u1 1) (e f) hScope0 hf1
+  have he1 := SyntaxNumerals.unique hZ2 (k+2) (v 1) (e f) hScope1 hf1
+  have hSameSize := SyntaxNumerals.unique hZ2 2 (v 0) (u1 0) hSize1 hSize0
+  have hQuote0 := of_eq (PureQuotationSyntax.formula_rename _ _ _ σ) (move (.conjL hQuote))
+  have hSameCode := PureQuotationSyntax.formula_unique hZ2 (ForcingAtomicCode.template equality Reln)
+    (e w) (v 2) (u1 2) hw1 (.conjL hQuote1) hQuote0
+  have hP0 := atomic_parameter_scope (e w) (e a) (u1 1) (e f) (u1 0) (u1 3) (u1 4) (u1 2) (e Q)
+    he0 (of_eq (ForcingAtomicCode.identityImages_rename _ _ _ _ σ) (move hImages)) hQ0
+  have hP1 := atomic_parameter_scope (e w) (e A) (v 1) (e f) (v 0) (v 3) (v 4) (v 2) (e T) he1 hImages1 hQuery1
+  have hN := SyntaxMixedFormulaJudgmentSubst.subst_n _ _ _ _ _ _ _ _ _ _ hSameCode (.conjR hP1)
+  have hNewQuery := SyntaxMixedFormulaJudgmentSubst.subst_a _ _ _ _ _ _ _ _ _ _ hSameSize hN
+  let p : BoundTemplateMap l1 :=
+    ⟨e w,u1 0,e a,e A,e f,e J,e I,e r,e s,u1 3,u1 4,v 3,v 4⟩
+  let xs := SetLanguage.args2 (e y) (e x)
+  let ys := SetLanguage.args2 (e Y) (e X)
+  have hF0 : Derives Δ1 (SyntaxForestSyntax.forest 2 (e w) xs (u1 3)) :=
+    of_eq (by simp only [SyntaxForestSyntax.forest_rename, ProofTreeEntryFacts.args2_map]; rfl) (move hForest)
+  have hInputs : Derives Δ1 (p.input xs ys) :=
+    .conjI hw1 (.conjI hSize0 (.conjI (of_eq (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ e) (carry hr))
+      (.conjI (of_eq (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ e) (carry hs))
+        (.conjI (of_eq (SyntaxRenameTermIdentity.diagonal_rename _ e) (carry hd))
+          (.conjI hF0 (.conjI hForest1 (.conjI (.conjL hP0) (.conjL hP1))))))))
+  have hArgs (j : Fin 2) : Derives Δ1 (SyntaxRenameTermSyntax.renamed p.w p.r p.s p.a p.f p.A p.f (xs j) (ys j)) := by
+    refine Fin.cases ?_ (fun i => ?_) j
+    · exact of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ e) (carry hy)
+    · have he : i = 0 := by omega
+      subst i
+      exact of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ e) (carry hx)
+  refine of_eq (SourceAlgebra.rename_comp out ρ σ).symm ?_
+  exact of_eq (SyntaxRenameJudgmentSyntax.renamed_rename _ _ _ _ _ _ _ _ _ e).symm
+    (bound_template_rename hZ2 p xs ys (u1 2) (e Q) (e T) hInputs
+      (of_eq (SyntaxIdentityMapSyntax.identityCode_rename _ _ _ e) (carry hi)) hArgs (.conjR hP0) hNewQuery)
+
+
+private structure AtomicRenameFrame (m : Nat) where
+  w : Fin m
+  z : Fin m
+  a : Fin m
+  A : Fin m
+  B : Fin m
+  C : Fin m
+  D : Fin m
+  f : Fin m
+  j : Fin m
+  J : Fin m
+  K : Fin m
+  I : Fin m
+  r : Fin m
+  s0 : Fin m
+  s : Fin m
+  n : Fin m
+  N : Fin m
+  Q : Fin m
+  T : Fin m
+
+private def AtomicRenameFrame.map {m l} (p : AtomicRenameFrame m) (r : Fin m → Fin l) : AtomicRenameFrame l :=
+  ⟨r p.w,r p.z,r p.a,r p.A,r p.B,r p.C,r p.D,r p.f,r p.j,r p.J,r p.K,r p.I,r p.r,r p.s0,r p.s,r p.n,r p.N,r p.Q,r p.T⟩
+
+private def AtomicRenameFrame.out {m} (p : AtomicRenameFrame m) : Formula m :=
+  SyntaxRenameJudgmentSyntax.renamed p.w p.J p.I p.a p.f p.A p.f p.Q p.T
+
+private theorem AtomicRenameFrame.out_rename {m l} (p : AtomicRenameFrame m) (r : Fin m → Fin l) :
+    p.out.rename r = (p.map r).out := SyntaxRenameJudgmentSyntax.renamed_rename _ _ _ _ _ _ _ _ _ r
+
+private structure AtomicRenameInputs {k m} (Γ : Context m) (Reln : Formula (k+2)) (Dom : Formula (k+1))
+    (p : AtomicRenameFrame m) : Prop where
+  zf : ZFContext.Evidence Γ
+  omega : Derives Γ (omega p.w)
+  zero : Derives Γ (empty p.z)
+  free : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) p.f)
+  first : Derives Γ (successor p.A p.a)
+  second : Derives Γ (successor p.B p.A)
+  third : Derives Γ (successor p.C p.B)
+  fourth : Derives Γ (successor p.D p.C)
+  boundMap : Derives Γ (SyntaxMapCodeSyntax.encoded p.w p.r p.a p.A p.J)
+  emptyMap : Derives Γ (SyntaxMapCodeSyntax.encoded p.w p.s0 p.z p.z p.K)
+  freeMap : Derives Γ (SyntaxMapCodeSyntax.encoded p.w p.s p.f p.f p.I)
+  identity : Derives Γ (SyntaxIdentityMapSyntax.identityCode p.w p.f p.I)
+  diagonal : Derives Γ (SyntaxRenameTermIdentity.diagonal p.s)
+  rename : Derives Γ (SyntaxRenameJudgmentSyntax.renamed p.w p.J p.K p.a p.z p.A p.z p.n p.N)
+  parent : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.a p.n p.Q)
+  child : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.A p.N p.T)
+
+private theorem AtomicRenameInputs.map {k m l} {Γ : Context m} {Δ : Context l} {Reln : Formula (k+2)}
+    {Dom : Formula (k+1)} {p : AtomicRenameFrame m} (h : AtomicRenameInputs Γ Reln Dom p)
+    (r : Fin m → Fin l) (hZ : ZFContext.Evidence Δ)
+    (carry : ∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) :
+    AtomicRenameInputs Δ Reln Dom (p.map r) :=
+  ⟨hZ, of_eq (omega_rename _ r) (carry h.omega), of_eq (empty_rename _ r) (carry h.zero),
+    of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (carry h.free),
+    of_eq (successor_rename _ _ r) (carry h.first), of_eq (successor_rename _ _ r) (carry h.second),
+    of_eq (successor_rename _ _ r) (carry h.third), of_eq (successor_rename _ _ r) (carry h.fourth),
+    of_eq (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ r) (carry h.boundMap),
+    of_eq (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ r) (carry h.emptyMap),
+    of_eq (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ r) (carry h.freeMap),
+    of_eq (SyntaxIdentityMapSyntax.identityCode_rename _ _ _ r) (carry h.identity),
+    of_eq (SyntaxRenameTermIdentity.diagonal_rename _ r) (carry h.diagonal),
+    of_eq (SyntaxRenameJudgmentSyntax.renamed_rename _ _ _ _ _ _ _ _ _ r) (carry h.rename),
+    of_eq (ForcingCodeRecursion.compiled_rename Reln Dom _ _ _ _ _ _ _ r) (carry h.parent),
+    of_eq (ForcingCodeRecursion.compiled_rename Reln Dom _ _ _ _ _ _ _ r) (carry h.child)⟩
+
+private theorem atomic_extend_term {k m} {Γ : Context m} {Reln : Formula (k+2)} {Dom : Formula (k+1)}
+    {p : AtomicRenameFrame m} (h : AtomicRenameInputs Γ Reln Dom p) (x X : Fin m)
+    (hx : Derives Γ (SyntaxRenameTermSyntax.renamed p.w p.r p.s0 p.a p.z p.A p.z x X)) :
+    Derives Γ (SyntaxRenameTermSyntax.renamed p.w p.r p.s p.a p.f p.A p.f x X) := by
+  apply Derives.disjE (.conjR hx)
+  · exact SyntaxRenameTermSyntax.intro_renamed true p.w p.r p.s p.a p.f p.A p.f x X
+      (.conjI (add (.conjR h.boundMap) _) (add (.conjR h.freeMap) _)) (.hyp (Or.inl rfl))
+  · let B := SyntaxRenameTermSyntax.branch false p.w p.s0 p.z x X
+    have hf : Derives (Context.add B Γ) B := .hyp (Or.inl rfl)
+    have hType := SyntaxRenameTermTyping.source_branch false p.w p.s0 p.z x X hf
+    let F := SyntaxTermSyntax.branchWitness false p.w p.z x
+    apply SyntaxTermSyntax.eliminate_branch false p.w p.z x _ hType
+    have hF : Derives (Context.add F (Context.image Formula.raise (Context.add B Γ))) F := .hyp (Or.inl rfl)
+    have hz := of_eq (empty_rename _ Fin.castSucc) (under (add h.zero B) F)
+    exact .botE (.impE (empty_at p.z.castSucc (Fin.last m) hz) (.conjL hF))
+
+private theorem atomic_compiler_cases {k m} {Γ : Context m} {Reln : Formula (k+2)} {Dom : Formula (k+1)}
+    {p : AtomicRenameFrame m} (h : AtomicRenameInputs Γ Reln Dom p)
+    (hn : Derives Γ (.mem p.n p.w)) (hN : Derives Γ (.mem p.N p.w))
+    (hOld : Derives Γ (SyntaxAtomSyntax.atomic p.w p.a p.z p.n))
+    (hNew : Derives Γ (SyntaxAtomSyntax.atomic p.w p.A p.z p.N)) :
+    Derives Γ ((ForcingAtomCode.compiled Reln p.w p.a p.z p.n p.Q).conj
+      (ForcingAtomCode.compiled Reln p.w p.A p.z p.N p.T)) :=
+  .conjI (ForcingCodeUnary.atomic h.zf Reln Dom p.w p.z p.f p.j p.a p.A p.B p.C p.n p.Q
+    h.omega hn h.first h.second h.third hOld h.parent)
+    (ForcingCodeUnary.atomic h.zf Reln Dom p.w p.z p.f p.j p.A p.B p.C p.D p.N p.T
+      h.omega hN h.second h.third h.fourth hNew h.child)
+
+private theorem compiler_renames_equality {k m} {Γ : Context m} {Reln : Formula (k+2)} {Dom : Formula (k+1)}
+    {p : AtomicRenameFrame m} (h : AtomicRenameInputs Γ Reln Dom p)
+    (x y X Y : Fin m) (hd : Derives Γ (SyntaxRenameAtomSyntax.equalityData
+      p.w p.r p.s0 p.a p.z p.A p.z p.n p.N x y X Y)) :
+    Derives Γ p.out := by
+  have hOld := Derives.conjL hd
+  have hNew := Derives.conjL (.conjR hd)
+  have hx := Derives.conjL (.conjR (.conjR hd))
+  have hy := Derives.conjR (.conjR (.conjR hd))
+  have hP : Derives Γ (SyntaxAtomSyntax.equalAt p.w p.a p.z x y p.n) :=
+    .conjI (.conjI (SyntaxRenameTermTyping.source_term _ _ _ _ _ _ _ _ _ hx)
+      (SyntaxRenameTermTyping.source_term _ _ _ _ _ _ _ _ _ hy)) hOld
+  have hC : Derives Γ (SyntaxAtomSyntax.equalAt p.w p.A p.z X Y p.N) :=
+    .conjI (.conjI (SyntaxRenameTermTyping.target_term _ _ _ _ _ _ _ _ _ hx)
+      (SyntaxRenameTermTyping.target_term _ _ _ _ _ _ _ _ _ hy)) hNew
+  have ha := atomic_compiler_cases h
+    (SyntaxNodeInjective.constructor_range h.zf _ _ _ _ _ h.omega hOld)
+    (SyntaxNodeInjective.constructor_range h.zf _ _ _ _ _ h.omega hNew)
+    (.disjR (.disjR (SyntaxAtomLogic.intro_equality _ _ _ _ _ _ hP)))
+    (.disjR (.disjR (SyntaxAtomLogic.intro_equality _ _ _ _ _ _ hC)))
+  exact atomic_templates_rename h.zf true Reln p.w p.a p.A p.f p.J p.I p.r p.s x y X Y p.Q p.T
+    h.omega h.free h.boundMap h.freeMap h.identity h.diagonal (atomic_extend_term h x X hx) (atomic_extend_term h y Y hy)
+    (ForcingAtomCode.equal_output h.zf Reln p.w p.a p.z p.n x y p.Q h.omega hP (.conjL ha))
+    (ForcingAtomCode.equal_output h.zf Reln p.w p.A p.z p.N X Y p.T h.omega hC (.conjR ha))
+
+private theorem compiler_renames_member {k m} {Γ : Context m} {Reln : Formula (k+2)} {Dom : Formula (k+1)}
+    {p : AtomicRenameFrame m} (h : AtomicRenameInputs Γ Reln Dom p)
+    (sym x y X Y : Fin m) (hd : Derives Γ (SyntaxRenameAtomSyntax.membershipData
+      p.w p.r p.s0 p.a p.z p.A p.z p.n p.N sym x y X Y)) :
+    Derives Γ p.out := by
+  have hOld := Derives.conjL (.conjR hd)
+  have hNew := Derives.conjL (.conjR (.conjR hd))
+  have hx := Derives.conjL (.conjR (.conjR (.conjR hd)))
+  have hy := Derives.conjR (.conjR (.conjR (.conjR hd)))
+  have hP : Derives Γ (SyntaxAtomSyntax.memberAt p.w p.a p.z sym x y p.n) :=
+    .conjI (.conjI (.conjL hd) (.conjI (SyntaxRenameTermTyping.source_term _ _ _ _ _ _ _ _ _ hx)
+      (SyntaxRenameTermTyping.source_term _ _ _ _ _ _ _ _ _ hy))) hOld
+  have hC : Derives Γ (SyntaxAtomSyntax.memberAt p.w p.A p.z sym X Y p.N) :=
+    .conjI (.conjI (.conjL hd) (.conjI (SyntaxRenameTermTyping.target_term _ _ _ _ _ _ _ _ _ hx)
+      (SyntaxRenameTermTyping.target_term _ _ _ _ _ _ _ _ _ hy))) hNew
+  have ha := atomic_compiler_cases h
+    (SyntaxNodeInjective.constructor_range h.zf _ _ _ _ _ h.omega hOld)
+    (SyntaxNodeInjective.constructor_range h.zf _ _ _ _ _ h.omega hNew)
+    (.disjR (.disjL (SyntaxAtomLogic.intro_member _ _ _ _ _ _ _ hP)))
+    (.disjR (.disjL (SyntaxAtomLogic.intro_member _ _ _ _ _ _ _ hC)))
+  exact atomic_templates_rename h.zf false Reln p.w p.a p.A p.f p.J p.I p.r p.s x y X Y p.Q p.T
+    h.omega h.free h.boundMap h.freeMap h.identity h.diagonal (atomic_extend_term h x X hx) (atomic_extend_term h y Y hy)
+    (ForcingAtomCode.member_output h.zf Reln p.w p.a p.z p.n sym x y p.Q h.omega hP (.conjL ha))
+    (ForcingAtomCode.member_output h.zf Reln p.w p.A p.z p.N sym X Y p.T h.omega hC (.conjR ha))
+
+
+private theorem AtomicRenameInputs.add {k m} {Γ : Context m} {Reln : Formula (k+2)} {Dom : Formula (k+1)}
+    {p : AtomicRenameFrame m} (h : AtomicRenameInputs Γ Reln Dom p) (F : Formula m) :
+    AtomicRenameInputs (Context.add F Γ) Reln Dom p :=
+  ⟨ZFContext.add h.zf F, SourceLogic.add h.omega F, SourceLogic.add h.zero F, SourceLogic.add h.free F, SourceLogic.add h.first F, SourceLogic.add h.second F,
+    SourceLogic.add h.third F, SourceLogic.add h.fourth F, SourceLogic.add h.boundMap F, SourceLogic.add h.emptyMap F, SourceLogic.add h.freeMap F, SourceLogic.add h.identity F,
+    SourceLogic.add h.diagonal F, SourceLogic.add h.rename F, SourceLogic.add h.parent F, SourceLogic.add h.child F⟩
+
+private theorem compiler_renames_nullary {k m} {Γ : Context m} {Reln : Formula (k+2)} {Dom : Formula (k+1)}
+    {p : AtomicRenameFrame m} (h : AtomicRenameInputs Γ Reln Dom p)
+    (truth : Bool) (hc : Derives Γ (SyntaxAtomSyntax.nullary truth p.w p.a p.z p.n)) :
+    Derives Γ p.out := by
+  have hBoth : Derives Γ (SyntaxRenameAtomSyntax.nullary truth p.w p.a p.z p.A p.z p.n p.N) := by
+    cases truth
+    · exact SyntaxRenameTagCases.of_renamed h.zf 0 0 p.w p.J p.K p.r p.s0 p.a p.z p.A p.z p.n p.N
+        Fin.elim0 h.omega h.boundMap h.emptyMap (.conjR hc) h.rename
+    · exact SyntaxRenameTagCases.of_renamed h.zf 1 0 p.w p.J p.K p.r p.s0 p.a p.z p.A p.z p.n p.N
+        Fin.elim0 h.omega h.boundMap h.emptyMap (.conjR hc) h.rename
+  have hOther := Derives.conjR hBoth
+  have typed (b n : Fin m) (hC : Derives Γ (SyntaxAtomSyntax.nullary truth p.w b p.z n)) :
+      Derives Γ (formulaCode p.w n b p.z) :=
+    .impE (.conjR (FormulaCodeKnownAtomic.nullary_iff h.zf truth p.w b p.z n h.omega (.conjR hC))) (.conjL hC)
+  have hQ := ForcingCodeUnary.nullary h.zf truth Reln Dom p.w p.z p.f p.j p.a p.A p.B p.C p.n p.Q
+    h.omega (typed p.a p.n hc) h.first h.second h.third (.conjR hc) h.parent
+  have hT := ForcingCodeUnary.nullary h.zf truth Reln Dom p.w p.z p.f p.j p.A p.B p.C p.D p.N p.T
+    h.omega (typed p.A p.N hOther) h.second h.third h.fourth (.conjR hOther) h.child
+  have hEq := Derives.impE (.conjL (SyntaxRenameKnownFields.nullary_iff h.zf truth p.w p.J p.K p.r p.s0
+    p.a p.z p.A p.z p.n p.N h.omega h.boundMap h.emptyMap (.conjR hc))) h.rename
+  have hRen := Derives.impE (.conjR (SyntaxRenameKnownFields.nullary_iff h.zf truth p.w p.J p.I p.r p.s
+    p.a p.f p.A p.f p.n p.N h.omega h.boundMap h.freeMap (.conjR hc))) hEq
+  have hSrc := SyntaxRenameJudgmentSubst.subst_n p.w p.J p.I p.a p.f p.A p.f p.n p.N p.Q (eq_symm hQ) hRen
+  exact IndexFormulaRenameBridge.output_subst p.w p.J p.I p.a p.f p.A p.f p.Q p.N p.T (eq_symm hT) hSrc
+
+private theorem compiler_renames_atom {k m} {Γ : Context m} {Reln : Formula (k+2)} {Dom : Formula (k+1)}
+    {p : AtomicRenameFrame m} (h : AtomicRenameInputs Γ Reln Dom p)
+    (ha : Derives Γ (SyntaxAtomSyntax.atomic p.w p.a p.z p.n)) : Derives Γ p.out := by
+  apply Derives.disjE ha
+  · let L := (SyntaxAtomSyntax.nullary false p.w p.a p.z p.n).disj
+      (SyntaxAtomSyntax.nullary true p.w p.a p.z p.n)
+    have hl : Derives (Context.add L Γ) L := .hyp (Or.inl rfl)
+    apply Derives.disjE hl
+    · exact compiler_renames_nullary ((h.add L).add _) false (.hyp (Or.inl rfl))
+    · exact compiler_renames_nullary ((h.add L).add _) true (.hyp (Or.inl rfl))
+  · let R := (SyntaxAtomSyntax.membership p.w p.a p.z p.n).disj (SyntaxAtomSyntax.equality p.w p.a p.z p.n)
+    have hr : Derives (Context.add R Γ) R := .hyp (Or.inl rfl)
+    apply Derives.disjE hr
+    · let M := SyntaxAtomSyntax.membership p.w p.a p.z p.n
+      have h1 := (h.add R).add M
+      have hm : Derives (Context.add M (Context.add R Γ)) M := .hyp (Or.inl rfl)
+      refine eliminate_objects h1.zf 3 (fun r v => SyntaxAtomSyntax.memberAt (r p.w) (r p.a) (r p.z)
+        (v 0) (v 1) (v 2) (r p.n)) (.conjR hm) p.out ?_
+      intro l Δ r v hZ1 lift hc
+      let pr := p.map r
+      have hp := h1.map r hZ1 lift
+      have hs := SyntaxRenameTagCases.of_renamed hZ1 2 3 pr.w pr.J pr.K pr.r pr.s0 pr.a pr.z pr.A pr.z
+        pr.n pr.N (SyntaxAtomSyntax.three (v 0) (v 1) (v 2)) hp.omega hp.boundMap hp.emptyMap (.conjR hc) hp.rename
+      refine of_eq (p.out_rename r).symm ?_
+      refine eliminate_objects hZ1 5 (fun s u => SyntaxRenameAtomSyntax.membershipData (s pr.w) (s pr.r)
+        (s pr.s0) (s pr.a) (s pr.z) (s pr.A) (s pr.z) (s pr.n) (s pr.N)
+        (u 0) (u 1) (u 2) (u 3) (u 4)) hs pr.out ?_
+      intro l1 Δ1 s u hZ2 move hd
+      exact of_eq (pr.out_rename s).symm (compiler_renames_member (hp.map s hZ2 move) (u 0) (u 1) (u 2) (u 3) (u 4) hd)
+    · let E := SyntaxAtomSyntax.equality p.w p.a p.z p.n
+      have h1 := (h.add R).add E
+      have he : Derives (Context.add E (Context.add R Γ)) E := .hyp (Or.inl rfl)
+      refine eliminate_objects h1.zf 2 (fun r v => SyntaxAtomSyntax.equalAt (r p.w) (r p.a) (r p.z)
+        (v 0) (v 1) (r p.n)) (.conjR he) p.out ?_
+      intro l Δ r v hZ1 lift hc
+      let pr := p.map r
+      have hp := h1.map r hZ1 lift
+      have hs := SyntaxRenameTagCases.of_renamed hZ1 3 2 pr.w pr.J pr.K pr.r pr.s0 pr.a pr.z pr.A pr.z
+        pr.n pr.N (SyntaxAtomSyntax.two (v 0) (v 1)) hp.omega hp.boundMap hp.emptyMap (.conjR hc) hp.rename
+      refine of_eq (p.out_rename r).symm ?_
+      refine eliminate_objects hZ1 4 (fun s u => SyntaxRenameAtomSyntax.equalityData (s pr.w) (s pr.r)
+        (s pr.s0) (s pr.a) (s pr.z) (s pr.A) (s pr.z) (s pr.n) (s pr.N) (u 0) (u 1) (u 2) (u 3))
+        hs pr.out ?_
+      intro l1 Δ1 s u hZ2 move hd
+      exact of_eq (pr.out_rename s).symm (compiler_renames_equality (hp.map s hZ2 move) (u 0) (u 1) (u 2) (u 3) hd)
+
+private def atomicCompilerRenameInput {k m} (Reln : Formula (k+2)) (Dom : Formula (k+1)) (p : AtomicRenameFrame m) :
+    Formula m :=
+  let scopes := (omega p.w).conj ((empty p.z).conj ((SyntaxNumeralSyntax.numeral (k+2) p.f).conj
+    ((successor p.A p.a).conj ((successor p.B p.A).conj ((successor p.C p.B).conj (successor p.D p.C))))))
+  let maps := (SyntaxMapCodeSyntax.encoded p.w p.r p.a p.A p.J).conj
+    ((SyntaxMapCodeSyntax.encoded p.w p.s0 p.z p.z p.K).conj ((SyntaxMapCodeSyntax.encoded p.w p.s p.f p.f p.I).conj
+      ((SyntaxIdentityMapSyntax.identityCode p.w p.f p.I).conj (SyntaxRenameTermIdentity.diagonal p.s))))
+  let runs := (SyntaxRenameJudgmentSyntax.renamed p.w p.J p.K p.a p.z p.A p.z p.n p.N).conj
+    ((ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.a p.n p.Q).conj
+      (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.A p.N p.T))
+  scopes.conj (maps.conj (runs.conj (SyntaxAtomSyntax.atomic p.w p.a p.z p.n)))
+
+/-- All four actual atomic cases of the forcing compiler preserve the given
+bound index map, with the identity on the compiler's free-parameter scope. -/
+theorem atomic_compiler_rename_kernel_certificate {k m} (Reln : Formula (k+2)) (Dom : Formula (k+1))
+    (w z a A B C D f j J K I r s0 s n N Q T : Fin m) :
+    let p : AtomicRenameFrame m := ⟨w,z,a,A,B,C,D,f,j,J,K,I,r,s0,s,n,N,Q,T⟩
+    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
+      (Translation.sentence (((atomicCompilerRenameInput Reln Dom p).imp p.out).close)) := by
+  intro p
+  apply ZFReplay.replay
+  apply TheoryTransport.sentence
+  apply close_derives
+  apply Derives.impI
+  let E := atomicCompilerRenameInput Reln Dom p
+  let Δ := Context.add E (Source.SetLanguage.ZF.at m)
+  have h : Derives Δ E := .hyp (Or.inl rfl)
+  have scope := Derives.conjL h
+  have steps := Derives.conjR (.conjR (.conjR scope))
+  have maps := Derives.conjL (.conjR h)
+  have identity := Derives.conjR (.conjR (.conjR maps))
+  have runs := Derives.conjL (.conjR (.conjR h))
+  have hp : AtomicRenameInputs Δ Reln Dom p :=
+    ⟨ZFContext.add (ZFContext.source_ZF m) E, .conjL scope, .conjL (.conjR scope), .conjL (.conjR (.conjR scope)),
+      .conjL steps, .conjL (.conjR steps), .conjL (.conjR (.conjR steps)), .conjR (.conjR (.conjR steps)),
+      .conjL maps, .conjL (.conjR maps), .conjL (.conjR (.conjR maps)), .conjL identity, .conjR identity,
+      .conjL runs, .conjL (.conjR runs), .conjR (.conjR runs)⟩
+  exact compiler_renames_atom hp (.conjR (.conjR (.conjR h)))
+
 end PPAC.Migration.ForcingSourceDensity
