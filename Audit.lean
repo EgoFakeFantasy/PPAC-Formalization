@@ -41035,6 +41035,8 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_forall_induction_branch
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_forall_proof_induction_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.with_substitution_predecessor_query
+#print axioms PPAC.Migration.ForcingSourceDensity.forcing_substitution_induction_branch
+#print axioms PPAC.Migration.ForcingSourceDensity.forcing_substitution_proof_induction_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.neg_compiler_rename_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.binary_compiler_rename_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_modus_ponens

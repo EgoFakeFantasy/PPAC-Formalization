@@ -6,7 +6,7 @@
 
 ## 最新实际验收
 
-原替换节点已从实际 mode 3 记录取得参数映射及前驱公式。将该映射与父节点名字表复合后，较小证明码归纳给出同一条件下的实际前驱查询和 Root。已证明同一个映射连接两份实际重编码。还需将重命名穿过两侧独立宽度的强迫编译，并证明两份求值查询相等，才能回传父 Root。
+原替换节点已接入统一的对象证明树归纳。实际 mode 3 参数映射同时连接前驱重编码与父重编码，以及独立作用域下的两份强迫编译。将该映射与父名字表复合后，两份实际求值查询在同一条件和自由参数表下得到同一个码，从较小码归纳的前驱 Root 回传父 Root。普通 `nativeZF` 原核证书为 `ForcingSourceDensity.forcing_substitution_proof_induction_kernel_certificate`，适用于两种原公理测试。
 
 原全称引入 `allI` 已接入统一的对象证明树归纳。`ForcingSourceDensity.forcing_forall_proof_induction_kernel_certificate` 在普通 `nativeZF` 原核中，从原公理测试的接受节点和较小证明码归纳推出父节点的强迫性质。证明在实际反例条件和名字下比较负子式的原打开查询与直接替换，按原四种变量规则和全内部公式归纳对齐，并与实际前驱 Root 导出假式。随后按原量词规则消去两层见证，恢复原父查询的 Root。
 
