@@ -1,0 +1,75 @@
+{
+  "baseline_commit": "ab29ff6e664be354d683122f5bd7bb5cec2dcde5",
+  "recorded_at": "2026-11-12T04:28:25.056Z",
+  "original_stage": 10,
+  "source": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "file": "lean/OAI/SetTheory/PartitionConsistency/Forcing/ForcingTruth.lean",
+    "sha256": "aae3aff6d1a2583cd818db99450f6c775ff219d23d424272c8eaddaabe62f96b",
+    "declaration": "OAI.PartitionConsistency.ForcingQuotient.AtomicData.forcing_sound",
+    "case": "impI"
+  },
+  "declarations": [
+    "PPAC.Migration.ForcingSourceDensity.forcing_implication_introduction",
+    "PPAC.Migration.ForcingSourceDensity.forcing_implication_introduction_kernel_certificate"
+  ],
+  "scope": "Replay source forcing_sound.impI at the actual fresh opening. Lift the old-scope premise invariant for an arbitrary internal set of source formula codes, then use all-code monotonicity on both actual queries for each inherited code. Add precisely the source antecedent by uniqueness of compilation and substitution. Instantiate the consequent object induction hypothesis with the extended premise set, curry its proof, and close the existing reverse opening. Check the resulting code against the original source implication constructor and return the Root at its actual query. The existing opening and selected runtime are explicit inputs.",
+  "arbitrary_internal_inherited_premise_set": true,
+  "premise_roots_raised_from_original_scope": true,
+  "original_monotonicity_consumed_for_inherited_premises": true,
+  "exact_source_antecedent_added": true,
+  "consequent_object_induction_hypothesis_consumed": true,
+  "actual_parent_compiler_and_substitution_matched": true,
+  "native_zf_kernel_certificate": true,
+  "runtime_generation_for_this_consumer_proved": false,
+  "final_internal_con_proved": false,
+  "verified": {
+    "environment": "Windows",
+    "full_commands_passed": 9,
+    "full_trust_zero_commands_passed": 5,
+    "full_build_jobs": 3380,
+    "audited_declarations": 40332,
+    "declarations_without_axioms": 2271,
+    "declarations_with_allowed_axioms": 38061,
+    "warning_lines": 0,
+    "source_and_dependency_preflight": true,
+    "compatibility_tests_passed": 16,
+    "normalized_staged_source_sha256": {
+      "Audit.lean": "00df973aee38371e113650870f5552ffd0e02d38172dd8b7a4252db7a60cded6",
+      "PPAC/Migration/ForcingSourceDensity.lean": "f91290351de8bd228b5d8d2c971cd8e5c6e5de2090983db4388a55829c79f364",
+      "docs/AGENT_WORKFLOW.zh-CN.md": "13da2de0741b33ee96f4e29824457aee09fd6f878f30aaa51498a44ccc11f92c",
+      "docs/CURRENT_STATUS.zh-CN.md": "067bb347b6a530443c678b0e5cd759d3041d08455b81d0ceb819e76e415195b5",
+      "docs/SOURCE_LOCK.json": "3a8fab637765554de3cc804f152964d59a651cf0a9b0447050a3ba3847215791",
+      "scripts/verify.py": "1687df2848976973b2403ccad3ecc33298a2d38b2f39ac0b07417ffec6a5b7b0"
+    }
+  },
+  "baseline_declarations_compared": 40330,
+  "all_baseline_footprints_identical": true,
+  "new_declaration_footprints": {
+    "PPAC.Migration.ForcingSourceDensity.forcing_implication_introduction": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ],
+    "PPAC.Migration.ForcingSourceDensity.forcing_implication_introduction_kernel_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ]
+  },
+  "new_axioms": []
+}
