@@ -30384,6 +30384,259 @@ private theorem with_instantiation_queries_at_argument {k m} {Γ : Context m}
       (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ u) (finish atBody))
       (finish hEq) hBare hDomain hAtDomain pDomain)
 
+-- Match the actual native instance at the selected term with the direct
+-- query on the prefixed table before introducing the original existential.
+private theorem introduce_existential_at_actual_term {m} {Γ : Context m}
+    (hZ : ZFContext.Evidence Γ) (w z a A f b R S n body Parent term names Q G : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hA : Derives Γ (successor A a))
+    (hTerm : Derives Γ (SyntaxTermSyntax.term w z b term))
+    (hG : Derives Γ (formulaCode w G z b))
+    (hCtor : Derives Γ (SyntaxLogicalSyntax.singleCode 10 w body n))
+    (hParent : Derives Γ (substituted w R S a f z b n Parent))
+    (hCons : Derives Γ (StructuralListSyntax.consCode w term R names))
+    (hBody : Derives Γ (substituted w names S A f z b body Q))
+    (pBody : Derives Γ (implication test w z b G Q)) :
+    Derives Γ (implication test w z b G Parent) := by
+  let out := implication test w z b G Parent
+  have hTables := Derives.conjR
+    (SyntaxMixedFormulaOutput.input_of_substituted hZ w R S a f z b n Parent hw hParent)
+  refine eliminate_objects hZ 5 (fun r v =>
+    ForcingExistTailOpening.quantifiedData false (r w) (r R) (r S) (r a) (r f) (r z) (r b)
+      (r body) (r Parent) v)
+    (ForcingExistTailOpening.quantified_output hZ false w R S a f z b n body Parent hw hCtor hParent) out ?_
+  intro l Δ r v hZ1 lift hOpen
+  have hw1 := of_eq (omega_rename _ r) (lift hw)
+  have hz1 := of_eq (empty_rename _ r) (lift hz)
+  have hLift := Derives.conjL (.conjR hOpen)
+  have hBound := Derives.conjR (.conjR hOpen)
+  have hInput := SyntaxCodedMixedBinderTyping.input_of_lifted (r w) (r R) (r S) (r a) (r f)
+    (r z) (r b) (v 1) (v 2) (v 3) (v 4) hLift
+  have hEq := OmegaUniversal.successor_unique (r A) (v 1) (r a)
+    (ZFContext.arithmetic hZ1).base.extensionality
+    (of_eq (successor_rename _ _ r) (lift hA)) (.conjL (.conjR hInput))
+  have hDirect := SyntaxMixedFormulaJudgmentSubst.subst_a _ _ _ _ _ _ _ _ _ _ hEq
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hBody))
+  have hT := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift hTerm)
+  have hBoundT := SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ hBound
+  refine eliminate_objects hZ1 1 (fun s x =>
+    SyntaxTopFormulaSyntax.instantiated (s (r w)) (s (r z)) (s (r b)) (s (v 2)) (s (r term)) (s (v 0)) (x 0))
+    (SyntaxTopFormulaExistence.instantiate_exists hZ1 (r w) (r z) (r b) (v 2) (r term) (v 0) hw1
+      (.conjI (.conjI hT (.conjR (.conjR hInput))) hBoundT)) (out.rename r) ?_
+  intro l1 Δ1 s x hZ2 move hInst
+  let e := s ∘ r
+  have carry {P : Formula m} (hp : Derives Γ P) : Derives Δ1 (P.rename e) :=
+    of_eq (SourceAlgebra.rename_comp P r s) (move (lift hp))
+  have hw2 := of_eq (omega_rename _ s) (move hw1)
+  have hAgree := ForcingBinderFormula.native hZ2 (e w) (e z) (e a) (e f) (e b) (s (v 1)) (s (v 2))
+    (e R) (e S) (s (v 3)) (s (v 4)) (e term) (e names) (e body) (s (v 0)) (x 0) (e Q)
+    hw2 (of_eq (empty_rename _ s) (move hz1))
+    (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ e) (carry hTables))
+    (of_eq (SyntaxCodedMixedBinderSyntax.lifted_rename _ _ _ _ _ _ _ _ _ _ _ s) (move hLift))
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ e) (carry hCons))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ s) (move hBound))
+    hInst (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ s) (move hDirect))
+  have pInstance := witness_proof_output (e w) (e z) (e b) (e G) (e Q) (x 0) (eq_symm hAgree)
+    (of_eq (implication_rename _ _ _ _ _ _ e) (carry pBody))
+  exact of_eq (SourceAlgebra.rename_comp out r s).symm
+    (of_eq (implication_rename _ _ _ _ _ _ e).symm
+      (ForcingDensityGuards.introduce_from_instance hZ2 (e w) (e z) (e b) (s (v 2)) (e term)
+        (e G) (x 0) (s (v 0)) (e Parent) hw2 (of_eq (empty_rename _ s) (move hz1))
+        (of_eq (formulaCode_rename _ _ _ _ e) (carry hG)) hInst
+        (of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ s) (move (.conjL hOpen))) pInstance))
+
+-- Close the literal source tail using the actual constructor records.
+private theorem introduce_existential_tail_at_actual_terms {m} {Γ : Context m}
+    (hZ : ZFContext.Evidence Γ) (w z a A B f b R S Rr Rn cond name G Tail Rbody Rest Ex NameBody
+      Member Order Domain Child : Fin m) (sc : Fin 9 → Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hA : Derives Γ (successor A a)) (hB : Derives Γ (successor B A))
+    (hG : Derives Γ (formulaCode w G z b))
+    (hc : Derives Γ (SyntaxTermSyntax.term w z b cond))
+    (hn : Derives Γ (SyntaxTermSyntax.term w z b name))
+    (hr : Derives Γ (StructuralListSyntax.consCode w cond R Rr))
+    (ht : Derives Γ (StructuralListSyntax.consCode w name Rr Rn))
+    (hSrc : Derives Γ (ForcingExistTailOpening.source w sc))
+    (hTail : Derives Γ (substituted w R S a f z b (sc 0) Tail))
+    (hRbody : Derives Γ (substituted w Rr S A f z b (sc 1) Rbody))
+    (hNameBody : Derives Γ (substituted w Rn S B f z b (sc 4) NameBody))
+    (hOuter : Derives Γ (ForcingFormulaDiagram.binaryData 0 w Rr S A f z b (sc 7) (sc 2) Rbody Member Rest))
+    (hMiddle : Derives Γ (ForcingFormulaDiagram.binaryData 0 w Rr S A f z b (sc 8) (sc 3) Rest Order Ex))
+    (hInner : Derives Γ (ForcingFormulaDiagram.binaryData 0 w Rn S B f z b (sc 5) (sc 6) NameBody Domain Child))
+    (pMember : Derives Γ (implication test w z b G Member))
+    (pOrder : Derives Γ (implication test w z b G Order))
+    (pDomain : Derives Γ (implication test w z b G Domain))
+    (pChild : Derives Γ (implication test w z b G Child)) :
+    Derives Γ (implication test w z b G Tail) := by
+  have join (a' R' L M Q X Y : Fin m)
+      (hData : Derives Γ (ForcingFormulaDiagram.binaryData 0 w R' S a' f z b L M Q X Y))
+      (pX : Derives Γ (implication test w z b G X))
+      (pY : Derives Γ (implication test w z b G Y)) :
+      Derives Γ (implication test w z b G Q) :=
+    ForcingProofContext.join hZ test w z b G X Y Q hw hz hG
+      (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ (.conjL (.conjR hData)))
+      (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ (.conjR (.conjR hData))) (.conjL hData) pX pY
+  have pNameBody := join B Rn (sc 5) (sc 6) NameBody Domain Child hInner pDomain pChild
+  have pEx := introduce_existential_at_actual_term hZ w z A B f b Rr S (sc 3) (sc 4)
+    Ex name Rn NameBody G hw hz hB hn hG (.conjL (.conjR (.conjR (.conjR hSrc))))
+    (.conjR (.conjR hMiddle)) ht hNameBody pNameBody
+  have pRest := join A Rr (sc 8) (sc 3) Rest Order Ex hMiddle pOrder pEx
+  have pRbody := join A Rr (sc 7) (sc 2) Rbody Member Rest hOuter pMember pRest
+  exact introduce_existential_at_actual_term hZ w z a A f b R S (sc 0) (sc 1)
+    Tail cond Rr Rbody G hw hz hA hc hG (.conjL hSrc) hTail hr hRbody pRbody
+
+private theorem with_actual_existential_body_query {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z a A f b R S n body Parent term : Fin m)
+    (hw : Derives Γ (omega w)) (hA : Derives Γ (successor A a))
+    (hTerm : Derives Γ (SyntaxTermSyntax.term w z b term))
+    (hCtor : Derives Γ (SyntaxLogicalSyntax.singleCode 10 w body n))
+    (hParent : Derives Γ (substituted w R S a f z b n Parent))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (names Q : Fin l),
+      ZFContext.Evidence Δ → (∀ {P : Formula m}, Derives Γ P → Derives Δ (P.rename r)) →
+      Derives Δ (StructuralListSyntax.consCode (r w) (r term) (r R) names) →
+      Derives Δ (substituted (r w) names (r S) (r A) (r f) (r z) (r b) (r body) Q) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  have hi := SyntaxMixedFormulaOutput.input_of_substituted hZ w R S a f z b n Parent hw hParent
+  have hBody := Derives.conjR (.impE (.conjL
+    (FormulaCodeKnownLogical.quantified_iff hZ false w a f body n A hw hCtor hA)) (.conjL hi))
+  have hR := Derives.conjL (.conjR hi)
+  have hS := Derives.conjR (.conjR hi)
+  refine eliminate_objects hZ 1 (fun r v => (Formula.mem (v 0) (r w)).conj
+    (StructuralListSyntax.consCode (r w) (r term) (r R) (v 0)))
+    (StructuralConsCore.exists_cons hZ w term R hw (SyntaxTerms.range hZ w z b term hw hTerm)
+      (.conjL (.conjL (.conjR (.conjR hR))))) out ?_
+  intro l Δ r v hZ1 lift hCons
+  have hw1 := of_eq (omega_rename _ r) (lift hw)
+  have names := TypedArgumentListConstruction.cons_list hZ1 (r w) (r a) (r A) (r z) (r b) (r term) (r R)
+    (v 0) hw1 (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift hTerm))
+    (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (lift hR))
+    (.conjR hCons) (of_eq (successor_rename _ _ r) (lift hA))
+  refine eliminate_objects hZ1 1 (fun s u => substituted (s (r w)) (s (v 0)) (s (r S)) (s (r A))
+    (s (r f)) (s (r z)) (s (r b)) (s (r body)) (u 0))
+    (SyntaxMixedFormulaOutputInduction.actual_exists hZ1 (r w) (v 0) (r S) (r A) (r f) (r z) (r b) (r body)
+      hw1 (.conjI (of_eq (formulaCode_rename _ _ _ _ r) (lift hBody))
+        (.conjI names (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (lift hS)))))
+    (out.rename r) ?_
+  intro l1 Δ1 s u hZ2 move hQ
+  let e := s ∘ r
+  have carry {P : Formula m} (hp : Derives Γ P) : Derives Δ1 (P.rename e) :=
+    of_eq (SourceAlgebra.rename_comp P r s) (move (lift hp))
+  exact of_eq (SourceAlgebra.rename_comp out r s).symm
+    (use e (s (v 0)) (u 0) hZ2 carry (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s)
+      (move (.conjR hCons))) hQ)
+
+private theorem with_actual_binary_queries {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z a f b R S n L M Q : Fin m)
+    (hw : Derives Γ (omega w)) (hCtor : Derives Γ (binaryCode 0 w L M n))
+    (hQ : Derives Γ (substituted w R S a f z b n Q)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (X Y : Fin l),
+      ZFContext.Evidence Δ → (∀ {P : Formula m}, Derives Γ P → Derives Δ (P.rename r)) →
+      Derives Δ (ForcingFormulaDiagram.binaryData 0 (r w) (r R) (r S) (r a) (r f) (r z) (r b)
+        (r L) (r M) (r Q) X Y) → Derives Δ (out.rename r)) : Derives Γ out := by
+  refine eliminate_objects hZ 2 (fun r v => ForcingFormulaDiagram.binaryData 0
+    (r w) (r R) (r S) (r a) (r f) (r z) (r b) (r L) (r M) (r Q) (v 0) (v 1))
+    (ForcingFormulaDiagram.binary_output hZ 0 w R S a f z b n L M Q hw hCtor hQ) out ?_
+  intro l Δ r v hZ1 lift hd
+  exact use r (v 0) (v 1) hZ1 lift hd
+
+-- Generate every actual tail query from the selected condition and name.
+-- Only the four leaf proof obligations are passed to the forcing rule.
+private theorem existential_tail_root_at_terms {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z a A B f b R S cond name G Tail : Fin m) (sc : Fin 9 → Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hA : Derives Γ (successor A a)) (hB : Derives Γ (successor B A))
+    (hG : Derives Γ (formulaCode w G z b))
+    (hc : Derives Γ (SyntaxTermSyntax.term w z b cond))
+    (hn : Derives Γ (SyntaxTermSyntax.term w z b name))
+    (hSrc : Derives Γ (ForcingExistTailOpening.source w sc))
+    (hTail : Derives Γ (substituted w R S a f z b (sc 0) Tail))
+    (roots : ∀ {l} {Δ : Context l} (r : Fin m → Fin l)
+      (Rr Rn Member Order Domain Child : Fin l), ZFContext.Evidence Δ →
+      (∀ {P : Formula m}, Derives Γ P → Derives Δ (P.rename r)) →
+      Derives Δ (StructuralListSyntax.consCode (r w) (r cond) (r R) Rr) →
+      Derives Δ (StructuralListSyntax.consCode (r w) (r name) Rr Rn) →
+      Derives Δ (substituted (r w) Rr (r S) (r A) (r f) (r z) (r b) (r (sc 7)) Member) →
+      Derives Δ (substituted (r w) Rr (r S) (r A) (r f) (r z) (r b) (r (sc 8)) Order) →
+      Derives Δ (substituted (r w) Rn (r S) (r B) (r f) (r z) (r b) (r (sc 5)) Domain) →
+      Derives Δ (substituted (r w) Rn (r S) (r B) (r f) (r z) (r b) (r (sc 6)) Child) →
+      Derives Δ (implication test (r w) (r z) (r b) (r G) Member) ∧
+      Derives Δ (implication test (r w) (r z) (r b) (r G) Order) ∧
+      Derives Δ (implication test (r w) (r z) (r b) (r G) Domain) ∧
+      Derives Δ (implication test (r w) (r z) (r b) (r G) Child)) :
+    Derives Γ (implication test w z b G Tail) := by
+  let out := implication test w z b G Tail
+  refine with_actual_existential_body_query hZ w z a A f b R S (sc 0) (sc 1) Tail cond hw hA hc
+    (.conjL hSrc) hTail out ?_
+  intro l Δ r Rr Rbody hZ1 lift hConsR hRbody
+  have src1 := of_eq (ForcingExistTailOpening.source_rename w sc r) (lift hSrc)
+  refine with_actual_binary_queries hZ1 (r w) (r z) (r A) (r f) (r b) Rr (r S)
+    (r (sc 1)) (r (sc 7)) (r (sc 2)) Rbody (of_eq (omega_rename _ r) (lift hw))
+    (.conjL (.conjR src1)) hRbody (out.rename r) ?_
+  intro l1 Δ1 s Member Rest hZ2 move hOuter
+  let e := s ∘ r
+  have carry {P : Formula m} (hp : Derives Γ P) : Derives Δ1 (P.rename e) :=
+    of_eq (SourceAlgebra.rename_comp P r s) (move (lift hp))
+  have src2 := of_eq (ForcingExistTailOpening.source_rename w sc e) (carry hSrc)
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  refine with_actual_binary_queries hZ2 (e w) (e z) (e A) (e f) (e b) (s Rr) (e S)
+    (e (sc 2)) (e (sc 8)) (e (sc 3)) Rest (of_eq (omega_rename _ e) (carry hw))
+    (.conjL (.conjR (.conjR src2))) (.conjR (.conjR hOuter)) (out.rename e) ?_
+  intro l2 Δ2 t Order Ex hZ3 step hMiddle
+  let e1 := t ∘ e
+  have pass {P : Formula m} (hp : Derives Γ P) : Derives Δ2 (P.rename e1) :=
+    of_eq (SourceAlgebra.rename_comp P e t) (step (carry hp))
+  have src3 := of_eq (ForcingExistTailOpening.source_rename w sc e1) (pass hSrc)
+  refine of_eq (SourceAlgebra.rename_comp out e t).symm ?_
+  refine with_actual_existential_body_query hZ3 (e1 w) (e1 z) (e1 A) (e1 B) (e1 f) (e1 b)
+    (t (s Rr)) (e1 S) (e1 (sc 3)) (e1 (sc 4)) Ex (e1 name)
+    (of_eq (omega_rename _ e1) (pass hw)) (of_eq (successor_rename _ _ e1) (pass hB))
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ e1) (pass hn))
+    (.conjL (.conjR (.conjR (.conjR src3)))) (.conjR (.conjR hMiddle)) (out.rename e1) ?_
+  intro l3 Δ3 u Rn NameBody hZ4 extend hConsN hNameBody
+  let e2 := u ∘ e1
+  have up {P : Formula m} (hp : Derives Γ P) : Derives Δ3 (P.rename e2) :=
+    of_eq (SourceAlgebra.rename_comp P e1 u) (extend (pass hp))
+  have src4 := of_eq (ForcingExistTailOpening.source_rename w sc e2) (up hSrc)
+  refine of_eq (SourceAlgebra.rename_comp out e1 u).symm ?_
+  refine with_actual_binary_queries hZ4 (e2 w) (e2 z) (e2 B) (e2 f) (e2 b) Rn (e2 S)
+    (e2 (sc 4)) (e2 (sc 5)) (e2 (sc 6)) NameBody (of_eq (omega_rename _ e2) (up hw))
+    (.conjR (.conjR (.conjR (.conjR src4)))) hNameBody (out.rename e2) ?_
+  intro l4 Δ4 v Domain Child hZ5 finish hInner
+  let p := v ∘ u
+  let q := p ∘ t
+  let r' := q ∘ s
+  let e3 := v ∘ e2
+  have base {P : Formula m} (hp : Derives Γ P) : Derives Δ4 (P.rename e3) :=
+    of_eq (SourceAlgebra.rename_comp P e2 v) (finish (up hp))
+  have up2 {P : Formula l2} (hp : Derives Δ2 P) : Derives Δ4 (P.rename p) :=
+    of_eq (SourceAlgebra.rename_comp P u v) (finish (extend hp))
+  have up1 {P : Formula l1} (hp : Derives Δ1 P) : Derives Δ4 (P.rename q) :=
+    of_eq (SourceAlgebra.rename_comp P t p) (up2 (step hp))
+  have up0 {P : Formula l} (hp : Derives Δ P) : Derives Δ4 (P.rename r') :=
+    of_eq (SourceAlgebra.rename_comp P s q) (up1 (move hp))
+  have consR := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ r') (up0 hConsR)
+  have consN := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ v) (finish hConsN)
+  have outer := of_eq (ForcingFormulaDiagram.binaryData_rename 0 _ _ _ _ _ _ _ _ _ _ _ _ q) (up1 hOuter)
+  have middle := of_eq (ForcingFormulaDiagram.binaryData_rename 0 _ _ _ _ _ _ _ _ _ _ _ _ p) (up2 hMiddle)
+  obtain ⟨pM, pO, pD, pC⟩ := roots e3 (r' Rr) (v Rn) (q Member) (p Order) Domain Child hZ5 base consR consN
+    (.conjL (.conjR outer)) (.conjL (.conjR middle)) (.conjL (.conjR hInner)) (.conjR (.conjR hInner))
+  exact of_eq (SourceAlgebra.rename_comp out e2 v).symm
+    (of_eq (implication_rename _ _ _ _ _ _ e3).symm
+      (introduce_existential_tail_at_actual_terms hZ5 (e3 w) (e3 z) (e3 a) (e3 A) (e3 B) (e3 f) (e3 b)
+        (e3 R) (e3 S) (r' Rr) (v Rn) (e3 cond) (e3 name) (e3 G) (e3 Tail) (r' Rbody) (q Rest) (p Ex)
+        (v NameBody) (q Member) (p Order) Domain Child (e3 ∘ sc)
+        (of_eq (omega_rename _ e3) (base hw)) (of_eq (empty_rename _ e3) (base hz))
+        (of_eq (successor_rename _ _ e3) (base hA)) (of_eq (successor_rename _ _ e3) (base hB))
+        (of_eq (formulaCode_rename _ _ _ _ e3) (base hG))
+        (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ e3) (base hc))
+        (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ e3) (base hn)) consR consN
+        (of_eq (ForcingExistTailOpening.source_rename _ _ e3) (base hSrc))
+        (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e3) (base hTail))
+        (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r') (up0 hRbody))
+        (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ v) (finish hNameBody))
+        outer middle hInner pM pO pD pC))
+
 private theorem canonical_name_queries_equal {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (Dom : Formula (k+1)) (p : DensityFrame m)
     (head bare bare' whole whole' graph graph' args args' nil nil' Q Q' : Fin m)
