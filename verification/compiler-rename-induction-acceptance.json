@@ -1,0 +1,56 @@
+{
+  "baseline_commit": "3636a020",
+  "recorded_at": "2026-11-12T08:16:31.868Z",
+  "original_stage": 10,
+  "source": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "file": "lean/OAI/SetTheory/PartitionConsistency/Forcing/ForcingTruth.lean",
+    "sha256": "aae3aff6d1a2583cd818db99450f6c775ff219d23d424272c8eaddaabe62f96b",
+    "declaration": "OAI.PartitionConsistency.ForcingQuotient.AtomicData.forceFormula_rename"
+  },
+  "declaration": "PPAC.Migration.ForcingSourceDensity.compiler_rename_kernel_certificate",
+  "scope": "All eleven internal formula constructors preserve the original bound rename between actual compiler outputs. Internal bounded induction consumes the actual parent and child records and uses the first lifted map with both successor scopes under quantifiers.",
+  "existential_and_universal_compiler_bound_rename_proved": true,
+  "all_compiler_constructor_steps_proved": true,
+  "full_compiler_bound_rename_induction_proved": true,
+  "strengthening_induction_branch_closed": false,
+  "full_internal_proof_reduction_proved": false,
+  "final_internal_con_proved": false,
+  "verified": {
+    "environment": "Windows",
+    "full_commands_passed": 9,
+    "full_trust_zero_commands_passed": 5,
+    "full_build_jobs": 3380,
+    "audited_declarations": 40354,
+    "declarations_without_axioms": 2271,
+    "declarations_with_allowed_axioms": 38083,
+    "warning_lines": 0,
+    "source_and_dependency_preflight": true,
+    "compatibility_tests_passed": 16,
+    "normalized_source_sha256": {
+      "Audit.lean": "23d660230a7b88cc1d515ae2802ffaa6b04af906c3bea8f042bb50a5b14fc4e3",
+      "PPAC/Migration/ForcingSourceDensity.lean": "7f987d851e62d294ab43e8fab9924793777383244e76f7c347ac1ed4b0fb9c35",
+      "docs/AGENT_WORKFLOW.zh-CN.md": "45b2bc01841932e46e0f335784d1cbdf7b0cec84fa27dc3963dafc77263dcfa4",
+      "docs/CURRENT_STATUS.zh-CN.md": "3a6be10b89d3028459d57c8736be19d038a716c0e0ebe819d164e642ee575c0d",
+      "docs/SOURCE_LOCK.json": "b4f52913163353d5b1cc91dbf5ba53a42f053317bace28f3a20ef70ac80987a1",
+      "scripts/verify.py": "8ea565e2edf64b24dbeb482974088169814c09e95eba3802a0662dadc0eea8c0"
+    }
+  },
+  "baseline_declarations_compared": 40353,
+  "all_baseline_footprints_identical": true,
+  "new_declaration_footprints": {
+    "PPAC.Migration.ForcingSourceDensity.compiler_rename_kernel_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1",
+      "propext"
+    ]
+  },
+  "new_axioms": []
+}

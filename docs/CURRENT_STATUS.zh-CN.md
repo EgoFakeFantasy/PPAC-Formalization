@@ -6,15 +6,17 @@
 
 ## 最新实际验收
 
-存在和全称的实际递归编译已在普通 `nativeZF` 原核中证明保持有界重命名，前提是实际子编译输出满足该关系。存在使用五项实际守卫、子编译和八个原构造，全称沿用原否定—存在—否定规范化。后两次图提升在同一组见证上内部生成。各构造步骤已具备，全码归纳仍待闭合。[整仓验收](../verification/quantified-compiler-rename-acceptance.json)
+实际强迫编译的有界重命名已通过内部有界归纳覆盖全部十一类公式构造，取得普通 `nativeZF` 原核闭句 `ForcingSourceDensity.compiler_rename_kernel_certificate`。证明从两份父编译记录读取真实子编译与子重命名，量词分支在提升后的作用域应用归纳假设。缩域规则仍需消费该证书完成父查询的 Root 回传。[整仓验收](../verification/compiler-rename-induction-acceptance.json)
+
+存在和全称的实际递归编译已在普通 `nativeZF` 原核中证明保持有界重命名，前提是实际子编译输出满足该关系。存在使用五项实际守卫、子编译和八个原构造，全称沿用原否定—存在—否定规范化。后两次图提升在同一组见证上内部生成。[整仓验收](../verification/quantified-compiler-rename-acceptance.json)
 
 存在子编译的两次实际运行现已在普通 `nativeZF` 原核中证明保持有界重命名。证明读取两份完整的十二见证记录，覆盖新绑定名字、旧有界名字、被选自由条件及其余自由项。条件重绑定与存在子编译共用实际替换表推送和内部公式比较。该定理已被上述存在分支消费。[整仓验收](../verification/exist-child-rename-acceptance.json)
 
-否定、合取、析取、蕴含和双条件的实际递归强迫编译现已在普通 `nativeZF` 原核中证明保持有界重命名。否定消费两次原重绑定、成员与顺序守卫和实际外层构造。析取、蕴含与双条件按各自原规范化记录复用否定与合取。这些步骤将与量词步骤一同接入全码归纳。[整仓验收](../verification/boolean-compiler-rename-acceptance.json)
+否定、合取、析取、蕴含和双条件的实际递归强迫编译现已在普通 `nativeZF` 原核中证明保持有界重命名。否定消费两次原重绑定、成员与顺序守卫和实际外层构造。析取、蕴含与双条件按各自原规范化记录复用否定与合取。[整仓验收](../verification/boolean-compiler-rename-acceptance.json)
 
 原条件重绑定在普通 `nativeZF` 原核中证明与有界重命名交换。输入为同一个自由参数恒等码、原映射及其真实提升、两个完整原重绑定记录。证明直接生成真实图及替换见证，经已有内部公式消去覆盖任意合法内部码。该定理已被上述否定分支消费。[整仓验收](../verification/rebind-rename-acceptance.json)
 
-实际强迫编译的真、假、成员、相等四个原子分支已在对象层证明保持有界重命名。成员与相等从原重命名记录获得实际项像，再消费真实编译模板的两个项槽和恒等自由参数表。该证书覆盖任意内部合法原子码。这些原子分支将与上述逻辑分支一同接入全码归纳。[整仓验收](../verification/atomic-compiler-rename-acceptance.json)
+实际强迫编译的真、假、成员、相等四个原子分支已在对象层证明保持有界重命名。成员与相等从原重命名记录获得实际项像，再消费真实编译模板的两个项槽和恒等自由参数表。该证书覆盖任意内部合法原子码。[整仓验收](../verification/atomic-compiler-rename-acceptance.json)
 
 若两个编译输出满足原有界重命名关系，扩展名字表与同一参数表的实际替换查询在原核中证明为同一个码，并将子查询的 Root 传回父查询。证明使用原 cons 尾字段定律和全内部公式取消，覆盖任意合法内部码。缩域分支仍须从实际强迫编译推导该重命名关系。[整仓验收](../verification/strengthening-shifted-query-acceptance.json)
 
