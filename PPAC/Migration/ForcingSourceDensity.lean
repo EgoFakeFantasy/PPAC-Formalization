@@ -14915,4 +14915,507 @@ theorem rebind_rename_kernel_certificate {m} (w a A B f j I J L n N q Q : Fin m)
   exact rebind_preserves_rename (ZFContext.add (ZFContext.source_ZF m) _) w a A B f j I J L n N q Q
     (.hyp (Or.inl rfl))
 
+
+private theorem guard_template_rename {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (order : Bool) (R : Formula (k+2)) (w a A f I J r s x X q Q : Fin m)
+    (hw : Derives Γ (omega w))
+    (hr : Derives Γ (SyntaxMapCodeSyntax.encoded w r a A I))
+    (hs : Derives Γ (SyntaxMapCodeSyntax.encoded w s f f J))
+    (hi : Derives Γ (SyntaxIdentityMapSyntax.identityCode w f J))
+    (hx : Derives Γ (SyntaxRenameTermSyntax.renamed w r s a f A f x X))
+    (hOld : Derives Γ (ForcingGuardCode.compiled order R w a f x q))
+    (hNew : Derives Γ (ForcingGuardCode.compiled order R w A f X Q)) :
+    Derives Γ (SyntaxRenameJudgmentSyntax.renamed w I J a f A f q Q) := by
+  let out := SyntaxRenameJudgmentSyntax.renamed w I J a f A f q Q
+  refine eliminate_objects hZ 4 (fun ρ v => ForcingGuardCode.matrix order R
+    (ρ w) (ρ a) (ρ f) (ρ x) (ρ q) v) hOld out ?_
+  intro l Δ ρ u hZ1 lift hU
+  refine eliminate_objects hZ1 4 (fun σ v => ForcingGuardCode.matrix order R
+    (σ (ρ w)) (σ (ρ A)) (σ (ρ f)) (σ (ρ X)) (σ (ρ Q)) v)
+    (of_eq (ForcingGuardCode.compiled_rename _ _ _ _ _ _ _ ρ) (lift hNew)) (out.rename ρ) ?_
+  intro l1 Δ1 σ v hZ2 move hV
+  let e := σ ∘ ρ
+  let u1 := σ ∘ u
+  have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F ρ σ) (move (lift hF))
+  have hw1 := of_eq (omega_rename _ e) (carry hw)
+  have hU1 := of_eq (ForcingGuardCode.matrix_rename _ _ _ _ _ _ _ u σ) (move hU)
+  have hSize := SyntaxNumerals.unique hZ2 1 (v 0) (u1 0) (.conjL hV) (.conjL hU1)
+  have hCode := PureQuotationSyntax.formula_unique hZ2 (ForcingGuardCode.template order R)
+    (e w) (v 1) (u1 1) hw1 (.conjL (.conjL (.conjR hV))) (.conjL (.conjL (.conjR hU1)))
+  have hN := SyntaxMixedFormulaJudgmentSubst.subst_n _ _ _ _ _ _ _ _ _ _ hCode
+    (.conjR (.conjR (.conjR (.conjR (.conjR hV)))))
+  have hNewQuery := SyntaxMixedFormulaJudgmentSubst.subst_a _ _ _ _ _ _ _ _ _ _ hSize hN
+  let p : BoundTemplateMap l1 :=
+    ⟨e w,u1 0,e a,e A,e f,e I,e J,e r,e s,u1 2,u1 3,v 2,v 3⟩
+  let xs : Fin 1 → Fin l1 := fun _ => e x
+  let ys : Fin 1 → Fin l1 := fun _ => e X
+  have hs1 := of_eq (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ e) (carry hs)
+  have hi1 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename _ _ _ e) (carry hi)
+  have hDiag := SyntaxIdentityCode.at_graph hZ2 (e w) (e f) (e J) (e s) hi1 hs1
+  have hInputs : Derives Δ1 (p.input xs ys) :=
+    .conjI hw1 (.conjI (.conjL hU1) (.conjI (of_eq (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ e) (carry hr))
+      (.conjI hs1 (.conjI hDiag
+        (.conjI (.conjL (.conjR (.conjR hU1))) (.conjI (.conjL (.conjR (.conjR hV)))
+          (.conjI (.conjL (.conjR (.conjR (.conjR (.conjR hU1)))))
+            (.conjL (.conjR (.conjR (.conjR (.conjR hV))))))))))))
+  refine of_eq (SourceAlgebra.rename_comp out ρ σ).symm ?_
+  exact of_eq (SyntaxRenameJudgmentSyntax.renamed_rename _ _ _ _ _ _ _ _ _ e).symm
+    (bound_template_rename hZ2 p xs ys (u1 1) (e q) (e Q) hInputs hi1
+      (fun _ => of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ e) (carry hx))
+      (.conjR (.conjR (.conjR (.conjR (.conjR hU1))))) hNewQuery)
+
+private theorem lifted_head_rename {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w r s g a c u v f z Z x X : Fin m)
+    (hw : Derives Γ (omega w))
+    (hl : Derives Γ (SyntaxIndexLiftSyntax.lifted w r a c u v g))
+    (hs : Derives Γ (SyntaxIndexMapSyntax.indexMap w s f f))
+    (hx : Derives Γ (SyntaxMixedImageHead.head w u f z x))
+    (hX : Derives Γ (SyntaxMixedImageHead.head w v f Z X)) :
+    Derives Γ (SyntaxRenameTermSyntax.renamed w g s u f v f x X) := by
+  have hg := SyntaxIndexLift.target_map w r a c u v g hl
+  have hEdge := Derives.impE (.conjR (SyntaxIndexLiftEdges.zero_iff hZ w r a c u v g z Z hw hl
+    (.conjL hx))) (.conjL hX)
+  have hMem := SyntaxIndexMapSyntax.edge_source hZ w g u v z Z hg hEdge
+  exact .impE (.conjR (SyntaxRenameTermAtIndex.renamed_at hZ true w g s u f v f x X z Z hw
+    (.conjI hg hs) hMem hEdge (.conjL (.conjR hx)))) (.conjL (.conjR hX))
+
+
+private structure NegRenameFrame (m : Nat) where
+  w : Fin m
+  a : Fin m
+  c : Fin m
+  v : Fin m
+  f : Fin m
+  j : Fin m
+  I : Fin m
+  J : Fin m
+  L : Fin m
+  n : Fin m
+  N : Fin m
+  q : Fin m
+  Q : Fin m
+
+private def NegRenameFrame.map {m l} (p : NegRenameFrame m) (r : Fin m → Fin l) : NegRenameFrame l :=
+  ⟨r p.w, r p.a, r p.c, r p.v, r p.f, r p.j, r p.I, r p.J, r p.L, r p.n, r p.N, r p.q, r p.Q⟩
+
+private def NegRenameFrame.out {m} (p : NegRenameFrame m) : Formula m :=
+  SyntaxRenameJudgmentSyntax.renamed p.w p.I p.J p.a p.f p.c p.f p.q p.Q
+
+private theorem NegRenameFrame.out_rename {m l} (p : NegRenameFrame m) (r : Fin m → Fin l) :
+    p.out.rename r = (p.map r).out := SyntaxRenameJudgmentSyntax.renamed_rename _ _ _ _ _ _ _ _ _ r
+
+private def NegRenameFrame.maps {m} (p : NegRenameFrame m) : Formula m :=
+  (omega p.w).conj ((SyntaxMapLiftSyntax.codedLift p.w p.a p.c p.I p.c p.v p.L).conj
+    (SyntaxIdentityMapSyntax.identityCode p.w p.f p.J))
+
+private theorem NegRenameFrame.maps_rename {m l} (p : NegRenameFrame m) (r : Fin m → Fin l) :
+    p.maps.rename r = (p.map r).maps := by
+  simp only [NegRenameFrame.maps, NegRenameFrame.map, Formula.rename, omega_rename,
+    SyntaxMapLiftSyntax.codedLift_rename, SyntaxIdentityMapSyntax.identityCode_rename]
+
+private theorem neg_rename_shell_data {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (p : NegRenameFrame m) (g s M O C M' O' C' : Fin m) (D E : Fin 4 → Fin m)
+    (hm : Derives Γ p.maps)
+    (hg : Derives Γ (SyntaxMapCodeSyntax.encoded p.w g p.c p.v p.L))
+    (hs : Derives Γ (SyntaxMapCodeSyntax.encoded p.w s p.f p.f p.J))
+    (hd : Derives Γ (ForcingNegCode.shellData p.w p.a p.c p.f M O C p.q D))
+    (he : Derives Γ (ForcingNegCode.shellData p.w p.c p.v p.f M' O' C' p.Q E))
+    (hM : Derives Γ (SyntaxRenameJudgmentSyntax.renamed p.w p.L p.J p.c p.f p.v p.f M M'))
+    (hO : Derives Γ (SyntaxRenameJudgmentSyntax.renamed p.w p.L p.J p.c p.f p.v p.f O O'))
+    (hC : Derives Γ (SyntaxRenameJudgmentSyntax.renamed p.w p.L p.J p.c p.f p.v p.f C C')) :
+    Derives Γ p.out := by
+  have hw := Derives.conjL hm
+  have hLift := Derives.conjL (.conjR hm)
+  have hJ := SyntaxMapCodeSyntax.intro_code _ _ _ _ _ hs
+  have hEq := SyntaxConstructors.unique hZ 0 0 p.w Fin.elim0 (D 0) (E 0) hw
+    (.conjL (.conjL hd)) (.conjL (.conjL he))
+  have hBot := Derives.impE (.conjR (SyntaxRenameKnownFields.nullary_iff hZ false p.w p.L p.J g s
+    p.c p.f p.v p.f (D 0) (E 0) hw hg hs (.conjL (.conjL hd)))) hEq
+  have imp {x y X Y n N : Fin m}
+      (h : Derives Γ (binaryCode 2 p.w x y n)) (h' : Derives Γ (binaryCode 2 p.w X Y N))
+      (hx : Derives Γ (SyntaxRenameJudgmentSyntax.renamed p.w p.L p.J p.c p.f p.v p.f x X))
+      (hy : Derives Γ (SyntaxRenameJudgmentSyntax.renamed p.w p.L p.J p.c p.f p.v p.f y Y)) :
+      Derives Γ (SyntaxRenameJudgmentSyntax.renamed p.w p.L p.J p.c p.f p.v p.f n N) :=
+    .impE (.conjR (SyntaxRenameKnownFields.binary_iff hZ 2 p.w p.L p.J g s p.c p.f p.v p.f
+      n N x y X Y hw hg hs h h')) (.conjI hx hy)
+  have h1 := imp (.conjL (.conjL (.conjR hd))) (.conjL (.conjL (.conjR he))) hC hBot
+  have h2 := imp (.conjL (.conjL (.conjR (.conjR hd)))) (.conjL (.conjL (.conjR (.conjR he)))) hO h1
+  have h3 := imp (.conjL (.conjL (.conjR (.conjR (.conjR hd)))))
+    (.conjL (.conjL (.conjR (.conjR (.conjR he))))) hM h2
+  exact .impE (.conjR (SyntaxRenameCodeFields.quantified_at_lift hZ true p.w p.I p.J
+    p.a p.f p.c p.f p.q p.Q (D 3) (E 3) p.c p.v p.L hw hJ hLift
+    (.conjL (.conjR (.conjR (.conjR (.conjR hd))))) (.conjL (.conjR (.conjR (.conjR (.conjR he))))))) h3
+
+private theorem neg_rename_shell {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (p : NegRenameFrame m) (g s M O C M' O' C' : Fin m)
+    (hm : Derives Γ p.maps)
+    (hg : Derives Γ (SyntaxMapCodeSyntax.encoded p.w g p.c p.v p.L))
+    (hs : Derives Γ (SyntaxMapCodeSyntax.encoded p.w s p.f p.f p.J))
+    (hd : Derives Γ (existsMany 4 (ForcingNegCode.shellBody p.w p.a p.c p.f M O C p.q)))
+    (he : Derives Γ (existsMany 4 (ForcingNegCode.shellBody p.w p.c p.v p.f M' O' C' p.Q)))
+    (hM : Derives Γ (SyntaxRenameJudgmentSyntax.renamed p.w p.L p.J p.c p.f p.v p.f M M'))
+    (hO : Derives Γ (SyntaxRenameJudgmentSyntax.renamed p.w p.L p.J p.c p.f p.v p.f O O'))
+    (hC : Derives Γ (SyntaxRenameJudgmentSyntax.renamed p.w p.L p.J p.c p.f p.v p.f C C')) :
+    Derives Γ p.out := by
+  refine eliminate_objects hZ 4 (fun r D => ForcingNegCode.shellData
+    (r p.w) (r p.a) (r p.c) (r p.f) (r M) (r O) (r C) (r p.q) D) hd p.out ?_
+  intro l Δ r D hZ1 lift hD
+  have hE : Derives Δ (existsMany 4 (ForcingNegCode.shellBody (r p.w) (r p.c) (r p.v) (r p.f)
+      (r M') (r O') (r C') (r p.Q))) :=
+    of_eq (by simp only [existsMany_rename, ForcingNegCode.shellBody, ForcingNegCode.shellData_rename,
+      lift_old, lift_slot]) (lift he)
+  refine eliminate_objects hZ1 4 (fun z E => ForcingNegCode.shellData
+    (z (r p.w)) (z (r p.c)) (z (r p.v)) (z (r p.f)) (z (r M')) (z (r O')) (z (r C')) (z (r p.Q)) E)
+    hE (p.out.rename r) ?_
+  intro l1 Δ1 z E hZ2 move hE1
+  let e := z ∘ r
+  have carry {F : Formula m} (h : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r z) (move (lift h))
+  apply of_eq (SourceAlgebra.rename_comp p.out r z).symm
+  apply of_eq (p.out_rename e).symm
+  exact neg_rename_shell_data hZ2 (p.map e) (e g) (e s) (e M) (e O) (e C) (e M') (e O') (e C') (z ∘ D) E
+    (of_eq (p.maps_rename e) (carry hm))
+    (of_eq (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ e) (carry hg))
+    (of_eq (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ e) (carry hs))
+    (of_eq (ForcingNegCode.shellData_rename _ _ _ _ _ _ _ _ D z) (move hD)) hE1
+    (of_eq (SyntaxRenameJudgmentSyntax.renamed_rename _ _ _ _ _ _ _ _ _ e) (carry hM))
+    (of_eq (SyntaxRenameJudgmentSyntax.renamed_rename _ _ _ _ _ _ _ _ _ e) (carry hO))
+    (of_eq (SyntaxRenameJudgmentSyntax.renamed_rename _ _ _ _ _ _ _ _ _ e) (carry hC))
+
+private theorem neg_rename_at_records {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (R : Formula (k+2)) (p : NegRenameFrame m) (r g s : Fin m) (D E : Fin 5 → Fin m)
+    (hm : Derives Γ p.maps)
+    (hl : Derives Γ (SyntaxIndexLiftSyntax.lifted p.w r p.a p.c p.c p.v g))
+    (hg : Derives Γ (SyntaxMapCodeSyntax.encoded p.w g p.c p.v p.L))
+    (hs : Derives Γ (SyntaxMapCodeSyntax.encoded p.w s p.f p.f p.J))
+    (hn : Derives Γ (SyntaxRenameJudgmentSyntax.renamed p.w p.I p.J p.a p.f p.c p.f p.n p.N))
+    (hd : Derives Γ (ForcingNegCode.data R p.w p.a p.c p.f p.j p.n p.q D))
+    (he : Derives Γ (ForcingNegCode.data R p.w p.c p.v p.f p.j p.N p.Q E)) :
+    Derives Γ p.out := by
+  have hw := Derives.conjL hm
+  have hi := Derives.conjR (.conjR hm)
+  have hx := lifted_head_rename hZ p.w r s g p.a p.c p.c p.v p.f (D 0) (E 0) (D 1) (E 1)
+    hw hl (.conjR hs) (.conjL hd) (.conjL he)
+  have guard (order : Bool) (M M' : Fin m)
+      (hM : Derives Γ (ForcingGuardCode.compiled order R p.w p.c p.f (D 1) M))
+      (hM' : Derives Γ (ForcingGuardCode.compiled order R p.w p.v p.f (E 1) M')) :=
+    guard_template_rename hZ order R p.w p.c p.v p.f p.L p.J g s (D 1) (E 1) M M' hw hg hs hi hx hM hM'
+  have hM := guard false (D 3) (E 3) (.conjL (.conjR (.conjR hd))) (.conjL (.conjR (.conjR he)))
+  have hO := guard true (D 4) (E 4) (.conjL (.conjR (.conjR (.conjR hd)))) (.conjL (.conjR (.conjR (.conjR he))))
+  have hC := rebind_preserves_rename hZ p.w p.a p.c p.v p.f p.j p.I p.J p.L p.n p.N (D 2) (E 2)
+    (.conjI hw (.conjI (.conjL (.conjR hm)) (.conjI hi (.conjI hn
+      (.conjI (.conjL (.conjR hd)) (.conjL (.conjR he)))))))
+  exact neg_rename_shell hZ p g s (D 3) (D 4) (D 2) (E 3) (E 4) (E 2) hm hg hs
+    (.conjR (.conjR (.conjR (.conjR hd)))) (.conjR (.conjR (.conjR (.conjR he)))) hM hO hC
+
+
+private theorem neg_rename_at_graphs {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (R : Formula (k+2)) (p : NegRenameFrame m) (r g s : Fin m)
+    (hm : Derives Γ p.maps)
+    (hl : Derives Γ (SyntaxIndexLiftSyntax.lifted p.w r p.a p.c p.c p.v g))
+    (hg : Derives Γ (SyntaxMapCodeSyntax.encoded p.w g p.c p.v p.L))
+    (hs : Derives Γ (SyntaxMapCodeSyntax.encoded p.w s p.f p.f p.J))
+    (hn : Derives Γ (SyntaxRenameJudgmentSyntax.renamed p.w p.I p.J p.a p.f p.c p.f p.n p.N))
+    (hd : Derives Γ (ForcingNegCode.compiled R p.w p.a p.c p.f p.j p.n p.q))
+    (he : Derives Γ (ForcingNegCode.compiled R p.w p.c p.v p.f p.j p.N p.Q)) :
+    Derives Γ p.out := by
+  refine eliminate_objects hZ 5 (fun ρ D => ForcingNegCode.data R
+    (ρ p.w) (ρ p.a) (ρ p.c) (ρ p.f) (ρ p.j) (ρ p.n) (ρ p.q) D) (.conjR hd) p.out ?_
+  intro l Δ ρ D hZ1 lift hD
+  have hE := of_eq (ForcingNegCode.compiled_rename _ _ _ _ _ _ _ _ ρ) (lift he)
+  refine eliminate_objects hZ1 5 (fun σ E => ForcingNegCode.data R
+    (σ (ρ p.w)) (σ (ρ p.c)) (σ (ρ p.v)) (σ (ρ p.f)) (σ (ρ p.j)) (σ (ρ p.N)) (σ (ρ p.Q)) E)
+    (.conjR hE) (p.out.rename ρ) ?_
+  intro l1 Δ1 σ E hZ2 move hE1
+  let e := σ ∘ ρ
+  have carry {F : Formula m} (h : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F ρ σ) (move (lift h))
+  apply of_eq (SourceAlgebra.rename_comp p.out ρ σ).symm
+  apply of_eq (p.out_rename e).symm
+  exact neg_rename_at_records hZ2 R (p.map e) (e r) (e g) (e s) (σ ∘ D) E
+    (of_eq (p.maps_rename e) (carry hm))
+    (of_eq (SyntaxIndexLiftSyntax.lifted_rename _ _ _ _ _ _ _ e) (carry hl))
+    (of_eq (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ e) (carry hg))
+    (of_eq (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ e) (carry hs))
+    (of_eq (SyntaxRenameJudgmentSyntax.renamed_rename _ _ _ _ _ _ _ _ _ e) (carry hn))
+    (of_eq (ForcingNegCode.data_rename _ _ _ _ _ _ _ _ D σ) (move hD)) hE1
+
+private def NegRenameFrame.input {k m} (p : NegRenameFrame m) (R : Formula (k+2)) : Formula m :=
+  p.maps.conj ((SyntaxRenameJudgmentSyntax.renamed p.w p.I p.J p.a p.f p.c p.f p.n p.N).conj
+    ((ForcingNegCode.compiled R p.w p.a p.c p.f p.j p.n p.q).conj
+      (ForcingNegCode.compiled R p.w p.c p.v p.f p.j p.N p.Q)))
+
+private theorem neg_preserves_rename {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (R : Formula (k+2)) (p : NegRenameFrame m) (h : Derives Γ (p.input R)) : Derives Γ p.out := by
+  have hm := Derives.conjL h
+  have hL := Derives.conjL (.conjR hm)
+  have hJ := Derives.conjR (.conjR hm)
+  have hRuns := Derives.conjR h
+  refine eliminate_objects hZ 2 (fun ρ v => (SyntaxMapCodeSyntax.encoded (ρ p.w) (v 0) (ρ p.a) (ρ p.c) (ρ p.I)).conj
+    ((SyntaxIndexLiftSyntax.lifted (ρ p.w) (v 0) (ρ p.a) (ρ p.c) (ρ p.c) (ρ p.v) (v 1)).conj
+      (SyntaxMapCodeSyntax.encoded (ρ p.w) (v 1) (ρ p.c) (ρ p.v) (ρ p.L)))) hL p.out ?_
+  intro l Δ ρ v hZ1 lift hLift
+  refine eliminate_objects hZ1 1 (fun τ s =>
+    (SyntaxMapCodeSyntax.encoded (τ (ρ p.w)) (s 0) (τ (ρ p.f)) (τ (ρ p.f)) (τ (ρ p.J))).conj
+      (SyntaxRenameTermIdentity.diagonal (s 0)))
+    (of_eq (SyntaxIdentityMapSyntax.identityCode_rename _ _ _ ρ) (lift hJ)) (p.out.rename ρ) ?_
+  intro l1 Δ1 τ s hZ2 move hFree
+  let e := τ ∘ ρ
+  have carry {P : Formula m} (hP : Derives Γ P) : Derives Δ1 (P.rename e) :=
+    of_eq (SourceAlgebra.rename_comp P ρ τ) (move (lift hP))
+  apply of_eq (SourceAlgebra.rename_comp p.out ρ τ).symm
+  apply of_eq (p.out_rename e).symm
+  exact neg_rename_at_graphs hZ2 R (p.map e) (τ (v 0)) (τ (v 1)) (s 0)
+    (of_eq (p.maps_rename e) (carry hm))
+    (of_eq (SyntaxIndexLiftSyntax.lifted_rename _ _ _ _ _ _ _ τ) (move (.conjL (.conjR hLift))))
+    (of_eq (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ τ) (move (.conjR (.conjR hLift))))
+    (.conjL hFree) (of_eq (SyntaxRenameJudgmentSyntax.renamed_rename _ _ _ _ _ _ _ _ _ e) (carry (.conjL hRuns)))
+    (of_eq (ForcingNegCode.compiled_rename _ _ _ _ _ _ _ _ e) (carry (.conjL (.conjR hRuns))))
+    (of_eq (ForcingNegCode.compiled_rename _ _ _ _ _ _ _ _ e) (carry (.conjR (.conjR hRuns))))
+
+
+private theorem recursive_unary_output {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3)
+    (R : Formula (k+2)) (H : Formula (k+1)) (w z f j a A B C n Q x N : Fin m)
+    (h : Derives Γ (ForcingCodeUnary.input kind R H w z f j a A B C n Q x N)) :
+    Derives Γ (ForcingCodeUnary.output kind R H w a A B C f j N Q) := by
+  have step := Derives.conjR (.conjR h)
+  have shape := Derives.conjR (.conjR (.conjR step))
+  exact ForcingCodeUnary.unary hZ kind R H w z f j a A B C n Q x N
+    (.conjL h) (.conjL (.conjR h)) (.conjL step) (.conjL (.conjR step)) (.conjL (.conjR (.conjR step)))
+    (.conjL shape) (.conjL (.conjR shape)) (.conjR (.conjR shape))
+
+private def NegRenameFrame.recursiveInput {k m} (p : NegRenameFrame m) (R : Formula (k+2)) (H : Formula (k+1))
+    (z b c x X n N : Fin m) : Formula m :=
+  p.maps.conj ((SyntaxRenameJudgmentSyntax.renamed p.w p.I p.J p.a p.f p.c p.f p.n p.N).conj
+    ((ForcingCodeUnary.input 0 R H p.w z p.f p.j p.a p.c p.v b n p.q x p.n).conj
+      (ForcingCodeUnary.input 0 R H p.w z p.f p.j p.c p.v b c N p.Q X p.N)))
+
+private theorem neg_recursive_rename {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (R : Formula (k+2)) (H : Formula (k+1)) (p : NegRenameFrame m) (z b c x X n N : Fin m)
+    (h : Derives Γ (p.recursiveInput R H z b c x X n N)) : Derives Γ p.out := by
+  have hLeft := recursive_unary_output hZ 0 R H p.w z p.f p.j p.a p.c p.v b n p.q x p.n
+    (.conjL (.conjR (.conjR h)))
+  have hRight := recursive_unary_output hZ 0 R H p.w z p.f p.j p.c p.v b c N p.Q X p.N
+    (.conjR (.conjR (.conjR h)))
+  exact neg_preserves_rename hZ R p (.conjI (.conjL h) (.conjI (.conjL (.conjR h)) (.conjI hLeft hRight)))
+
+/-- Read both actual recursive negation outputs and transport the original
+child, both guards and the entire shell through the same bound lift. -/
+theorem neg_compiler_rename_kernel_certificate {k m} (R : Formula (k+2)) (H : Formula (k+1))
+    (w a c v f j I J L n N q Q z b d x X r S : Fin m) :
+    let p : NegRenameFrame m := ⟨w, a, c, v, f, j, I, J, L, n, N, q, Q⟩
+    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
+      (Translation.sentence (((p.recursiveInput R H z b d x X r S).imp p.out).close)) := by
+  intro p
+  apply ZFReplay.replay
+  apply TheoryTransport.sentence
+  apply close_derives
+  apply Derives.impI
+  exact neg_recursive_rename (ZFContext.add (ZFContext.source_ZF m) _) R H p z b d x X r S (.hyp (Or.inl rfl))
+
+private theorem recursive_binary_output {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
+    (R : Formula (k+2)) (H : Formula (k+1)) (w z f j a A B C n Q x y N M : Fin m)
+    (h : Derives Γ (ForcingCodeBinary.input kind R H w z f j a A B C n Q x y N M)) :
+    Derives Γ (ForcingLogicalCode.binary kind R w a A f j N M Q) := by
+  have step := Derives.conjR (.conjR h)
+  have shape := Derives.conjR (.conjR (.conjR step))
+  have runs := Derives.conjR shape
+  exact ForcingCodeBinary.binary hZ kind R H w z f j a A B C n Q x y N M
+    (.conjL h) (.conjL (.conjR h)) (.conjL step) (.conjL (.conjR step)) (.conjL (.conjR (.conjR step)))
+    (.conjL shape) (.conjL runs) (.conjL (.conjR runs)) (.conjR (.conjR runs))
+
+private theorem with_binary_rename_records {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat)
+    (D E : ∀ {l}, (Fin m → Fin l) → (Fin k → Fin l) → Formula l)
+    (hD : Derives Γ (existsMany k (D (old k) (slot k)))) (out : Formula m)
+    (hE : ∀ {l} {Δ : Context l} (r : Fin m → Fin l),
+      (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (existsMany k (E (old k ∘ r) (slot k))))
+    (use : ∀ {l} {Δ : Context l} {l'} {Δ' : Context l'}
+      (r : Fin m → Fin l) (s : Fin l → Fin l') (u : Fin k → Fin l) (v : Fin k → Fin l'),
+      ZFContext.Evidence Δ' →
+      (∀ {F : Formula m}, Derives Γ F → Derives Δ' (F.rename (s ∘ r))) →
+      (∀ {F : Formula l}, Derives Δ F → Derives Δ' (F.rename s)) →
+      Derives Δ (D r u) → Derives Δ' (E (s ∘ r) v) →
+      Derives Δ' (out.rename (s ∘ r))) : Derives Γ out := by
+  refine eliminate_objects hZ k (fun r u => D r u) hD out ?_
+  intro l Δ r u hZ1 lift hu
+  refine eliminate_objects hZ1 k (fun s v => E (s ∘ r) v) (hE r (fun h => lift h)) (out.rename r) ?_
+  intro l' Δ' s v hZ2 move hv
+  exact of_eq (SourceAlgebra.rename_comp out r s).symm
+    (use r s u v hZ2 (fun h => of_eq (SourceAlgebra.rename_comp _ r s) (move (lift h))) (fun h => move h) hu hv)
+
+private def NegRenameFrame.childRename {m} (p : NegRenameFrame m) (n N : Fin m) : Formula m :=
+  SyntaxRenameJudgmentSyntax.renamed p.w p.I p.J p.a p.f p.c p.f n N
+
+private theorem NegRenameFrame.childRename_rename {m l} (p : NegRenameFrame m) (n N : Fin m)
+    (r : Fin m → Fin l) : (p.childRename n N).rename r = (p.map r).childRename (r n) (r N) :=
+  SyntaxRenameJudgmentSyntax.renamed_rename _ _ _ _ _ _ _ _ _ r
+
+private theorem neg_rename_at {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (R : Formula (k+2)) (p : NegRenameFrame m) (n N q Q : Fin m)
+    (hm : Derives Γ p.maps) (hn : Derives Γ (p.childRename n N))
+    (hq : Derives Γ (ForcingNegCode.compiled R p.w p.a p.c p.f p.j n q))
+    (hQ : Derives Γ (ForcingNegCode.compiled R p.w p.c p.v p.f p.j N Q)) :
+    Derives Γ (p.childRename q Q) :=
+  neg_preserves_rename hZ R {p with n := n, N := N, q := q, Q := Q} (.conjI hm (.conjI hn (.conjI hq hQ)))
+
+private theorem and_rename_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (p : NegRenameFrame m) (x y X Y q Q : Fin m) (hm : Derives Γ p.maps)
+    (h : Derives Γ (binaryCode 0 p.w x y q)) (h' : Derives Γ (binaryCode 0 p.w X Y Q))
+    (hx : Derives Γ (p.childRename x X)) (hy : Derives Γ (p.childRename y Y)) :
+    Derives Γ (p.childRename q Q) := by
+  have hI := SyntaxMapLiftFiber.input_code p.w p.a p.c p.I p.c p.v p.L (.conjL (.conjR hm))
+  have hJ := SyntaxIdentityCode.map_code p.w p.f p.J (.conjR (.conjR hm))
+  exact .impE (.conjR (SyntaxRenameCodeFields.binary_iff hZ 0 p.w p.I p.J p.a p.f p.c p.f q Q x y X Y
+    (.conjL hm) hI hJ h h')) (.conjI hx hy)
+
+
+private def implicationRenameFields {k m} (R : Formula (k+2))
+    (w a A f j x y q : Fin m) (v : Fin 2 → Fin m) : Formula m :=
+  (ForcingNegCode.compiled R w a A f j y (v 0)).conj
+    ((FormulaCodeConstructSyntax.typedAt 2 5 w (SyntaxAtomSyntax.two x (v 0)) (v 1) a f).conj
+      (ForcingNegCode.compiled R w a A f j (v 1) q))
+
+private theorem implication_rename_at {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (R : Formula (k+2)) (p : NegRenameFrame m) (y Y : Fin m) (hm : Derives Γ p.maps)
+    (hx : Derives Γ (p.childRename p.n p.N)) (hy : Derives Γ (p.childRename y Y))
+    (hq : Derives Γ (ForcingLogicalCode.binary 2 R p.w p.a p.c p.f p.j p.n y p.q))
+    (hQ : Derives Γ (ForcingLogicalCode.binary 2 R p.w p.c p.v p.f p.j p.N Y p.Q)) :
+    Derives Γ p.out := by
+  let left := fun {l} (r : Fin m → Fin l) (v : Fin 2 → Fin l) =>
+    implicationRenameFields R (r p.w) (r p.a) (r p.c) (r p.f) (r p.j) (r p.n) (r y) (r p.q) v
+  let right := fun {l} (r : Fin m → Fin l) (v : Fin 2 → Fin l) =>
+    implicationRenameFields R (r p.w) (r p.c) (r p.v) (r p.f) (r p.j) (r p.N) (r Y) (r p.Q) v
+  refine with_binary_rename_records hZ 2 left right hq p.out
+    (fun r lift => of_eq (ForcingLogicalCode.binary_rename _ _ _ _ _ _ _ _ _ _ r) (lift hQ)) ?_
+  intro l Δ l1 Δ1 r s u v hZ1 carry move hu he
+  let e := s ∘ r
+  let u1 := s ∘ u
+  let pe := p.map e
+  have hm1 := of_eq (p.maps_rename e) (carry hm)
+  have hx0 := of_eq (p.childRename_rename _ _ e) (carry hx)
+  have hy0 := of_eq (p.childRename_rename _ _ e) (carry hy)
+  have hd : Derives Δ1 (left e u1) := of_eq (by simp only [left, implicationRenameFields,
+    Formula.rename, ForcingNegCode.compiled_rename, FormulaCodeConstructSyntax.typedAt_rename,
+    SyntaxAtomSyntax.two_map, e, u1, Function.comp_apply]) (move hu)
+  apply of_eq (p.out_rename e).symm
+  have hy1 := neg_rename_at hZ1 R pe (e y) (e Y) (u1 0) (v 0) hm1 hy0 (.conjL hd) (.conjL he)
+  have hAnd := and_rename_at hZ1 pe (e p.n) (u1 0) (e p.N) (v 0) (u1 1) (v 1) hm1
+    (.conjL (.conjL (.conjR hd))) (.conjL (.conjL (.conjR he))) hx0 hy1
+  exact neg_rename_at hZ1 R pe (u1 1) (v 1) pe.q pe.Q hm1 hAnd (.conjR (.conjR hd)) (.conjR (.conjR he))
+
+private def disjunctionRenameFields {k m} (R : Formula (k+2))
+    (w a A f j x y q : Fin m) (v : Fin 3 → Fin m) : Formula m :=
+  (ForcingNegCode.compiled R w a A f j x (v 0)).conj
+    ((ForcingNegCode.compiled R w a A f j y (v 1)).conj
+      ((FormulaCodeConstructSyntax.typedAt 2 5 w (SyntaxAtomSyntax.two (v 0) (v 1)) (v 2) a f).conj
+        (ForcingNegCode.compiled R w a A f j (v 2) q)))
+
+private theorem disjunction_rename_at {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (R : Formula (k+2)) (p : NegRenameFrame m) (y Y : Fin m) (hm : Derives Γ p.maps)
+    (hx : Derives Γ (p.childRename p.n p.N)) (hy : Derives Γ (p.childRename y Y))
+    (hq : Derives Γ (ForcingLogicalCode.binary 1 R p.w p.a p.c p.f p.j p.n y p.q))
+    (hQ : Derives Γ (ForcingLogicalCode.binary 1 R p.w p.c p.v p.f p.j p.N Y p.Q)) :
+    Derives Γ p.out := by
+  let left := fun {l} (r : Fin m → Fin l) (v : Fin 3 → Fin l) =>
+    disjunctionRenameFields R (r p.w) (r p.a) (r p.c) (r p.f) (r p.j) (r p.n) (r y) (r p.q) v
+  let right := fun {l} (r : Fin m → Fin l) (v : Fin 3 → Fin l) =>
+    disjunctionRenameFields R (r p.w) (r p.c) (r p.v) (r p.f) (r p.j) (r p.N) (r Y) (r p.Q) v
+  refine with_binary_rename_records hZ 3 left right hq p.out
+    (fun r lift => of_eq (ForcingLogicalCode.binary_rename _ _ _ _ _ _ _ _ _ _ r) (lift hQ)) ?_
+  intro l Δ l1 Δ1 r s u v hZ1 carry move hu he
+  let e := s ∘ r
+  let u1 := s ∘ u
+  let pe := p.map e
+  have hm1 := of_eq (p.maps_rename e) (carry hm)
+  have hx0 := of_eq (p.childRename_rename _ _ e) (carry hx)
+  have hy0 := of_eq (p.childRename_rename _ _ e) (carry hy)
+  have hd : Derives Δ1 (left e u1) := of_eq (by simp only [left, disjunctionRenameFields,
+    Formula.rename, ForcingNegCode.compiled_rename, FormulaCodeConstructSyntax.typedAt_rename,
+    SyntaxAtomSyntax.two_map, e, u1, Function.comp_apply]) (move hu)
+  apply of_eq (p.out_rename e).symm
+  have hx1 := neg_rename_at hZ1 R pe (e p.n) (e p.N) (u1 0) (v 0) hm1 hx0 (.conjL hd) (.conjL he)
+  have hy1 := neg_rename_at hZ1 R pe (e y) (e Y) (u1 1) (v 1) hm1 hy0 (.conjL (.conjR hd)) (.conjL (.conjR he))
+  have hAnd := and_rename_at hZ1 pe (u1 0) (u1 1) (v 0) (v 1) (u1 2) (v 2) hm1
+    (.conjL (.conjL (.conjR (.conjR hd)))) (.conjL (.conjL (.conjR (.conjR he)))) hx1 hy1
+  exact neg_rename_at hZ1 R pe (u1 2) (v 2) pe.q pe.Q hm1 hAnd
+    (.conjR (.conjR (.conjR hd))) (.conjR (.conjR (.conjR he)))
+
+private def biconditionalRenameFields {k m} (R : Formula (k+2))
+    (w a A f j x y q : Fin m) (v : Fin 2 → Fin m) : Formula m :=
+  (ForcingLogicalCode.binary 2 R w a A f j x y (v 0)).conj
+    ((ForcingLogicalCode.binary 2 R w a A f j y x (v 1)).conj
+      (FormulaCodeConstructSyntax.typedAt 2 5 w (SyntaxAtomSyntax.two (v 0) (v 1)) q a f))
+
+private theorem biconditional_rename_at {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (R : Formula (k+2)) (p : NegRenameFrame m) (y Y : Fin m) (hm : Derives Γ p.maps)
+    (hx : Derives Γ (p.childRename p.n p.N)) (hy : Derives Γ (p.childRename y Y))
+    (hq : Derives Γ (ForcingLogicalCode.binary 3 R p.w p.a p.c p.f p.j p.n y p.q))
+    (hQ : Derives Γ (ForcingLogicalCode.binary 3 R p.w p.c p.v p.f p.j p.N Y p.Q)) :
+    Derives Γ p.out := by
+  let left := fun {l} (r : Fin m → Fin l) (v : Fin 2 → Fin l) =>
+    biconditionalRenameFields R (r p.w) (r p.a) (r p.c) (r p.f) (r p.j) (r p.n) (r y) (r p.q) v
+  let right := fun {l} (r : Fin m → Fin l) (v : Fin 2 → Fin l) =>
+    biconditionalRenameFields R (r p.w) (r p.c) (r p.v) (r p.f) (r p.j) (r p.N) (r Y) (r p.Q) v
+  refine with_binary_rename_records hZ 2 left right hq p.out
+    (fun r lift => of_eq (ForcingLogicalCode.binary_rename _ _ _ _ _ _ _ _ _ _ r) (lift hQ)) ?_
+  intro l Δ l1 Δ1 r s u v hZ1 carry move hu he
+  let e := s ∘ r
+  let u1 := s ∘ u
+  let pe := p.map e
+  have hm1 := of_eq (p.maps_rename e) (carry hm)
+  have hx0 := of_eq (p.childRename_rename _ _ e) (carry hx)
+  have hy0 := of_eq (p.childRename_rename _ _ e) (carry hy)
+  have hd : Derives Δ1 (left e u1) := of_eq (by simp only [left, biconditionalRenameFields,
+    Formula.rename, ForcingLogicalCode.binary_rename, FormulaCodeConstructSyntax.typedAt_rename,
+    SyntaxAtomSyntax.two_map, e, u1, Function.comp_apply]) (move hu)
+  apply of_eq (p.out_rename e).symm
+  have hLeft := implication_rename_at hZ1 R {pe with q := u1 0, Q := v 0} (e y) (e Y) hm1 hx0 hy0
+    (.conjL hd) (.conjL he)
+  have hRight := implication_rename_at hZ1 R {pe with n := e y, N := e Y, q := u1 1, Q := v 1} pe.n pe.N
+    hm1 hy0 hx0 (.conjL (.conjR hd)) (.conjL (.conjR he))
+  exact and_rename_at hZ1 pe (u1 0) (u1 1) (v 0) (v 1) pe.q pe.Q hm1
+    (.conjL (.conjR (.conjR hd))) (.conjL (.conjR (.conjR he))) hLeft hRight
+
+private theorem binary_preserves_rename {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (kind : Fin 4) (R : Formula (k+2)) (p : NegRenameFrame m) (y Y : Fin m) (hm : Derives Γ p.maps)
+    (hx : Derives Γ (p.childRename p.n p.N)) (hy : Derives Γ (p.childRename y Y))
+    (hq : Derives Γ (ForcingLogicalCode.binary kind R p.w p.a p.c p.f p.j p.n y p.q))
+    (hQ : Derives Γ (ForcingLogicalCode.binary kind R p.w p.c p.v p.f p.j p.N Y p.Q)) :
+    Derives Γ p.out := by
+  have hk : kind = 0 ∨ kind = 1 ∨ kind = 2 ∨ kind = 3 := by omega
+  rcases hk with rfl | rfl | rfl | rfl
+  · exact and_rename_at hZ p p.n y p.N Y p.q p.Q hm (.conjL hq) (.conjL hQ) hx hy
+  · exact disjunction_rename_at hZ R p y Y hm hx hy hq hQ
+  · exact implication_rename_at hZ R p y Y hm hx hy hq hQ
+  · exact biconditional_rename_at hZ R p y Y hm hx hy hq hQ
+
+private def NegRenameFrame.binaryInput {k m} (p : NegRenameFrame m) (kind : Fin 4)
+    (R : Formula (k+2)) (H : Formula (k+1)) (z b d n N x y X Y M M' : Fin m) : Formula m :=
+  p.maps.conj ((p.childRename p.n p.N).conj ((p.childRename M M').conj
+    ((ForcingCodeBinary.input kind R H p.w z p.f p.j p.a p.c p.v b n p.q x y p.n M).conj
+      (ForcingCodeBinary.input kind R H p.w z p.f p.j p.c p.v b d N p.Q X Y p.N M'))))
+
+/-- All four original recursive binary outputs preserve the bound rename.
+Disjunction, implication and biconditional use their actual normalization records. -/
+theorem binary_compiler_rename_kernel_certificate {k m} (kind : Fin 4) (R : Formula (k+2)) (H : Formula (k+1))
+    (w a c v f j I J L n N q Q z b d r S x y X Y M M' : Fin m) :
+    let p : NegRenameFrame m := ⟨w, a, c, v, f, j, I, J, L, n, N, q, Q⟩
+    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
+      (Translation.sentence (((p.binaryInput kind R H z b d r S x y X Y M M').imp p.out).close)) := by
+  intro p
+  apply ZFReplay.replay
+  apply TheoryTransport.sentence
+  apply close_derives
+  apply Derives.impI
+  let F := p.binaryInput kind R H z b d r S x y X Y M M'
+  let Γ := Context.add F (Source.SetLanguage.ZF.at m)
+  have h : Derives Γ F := .hyp (Or.inl rfl)
+  have hZ := ZFContext.add (ZFContext.source_ZF m) F
+  have runs := Derives.conjR (.conjR (.conjR h))
+  exact binary_preserves_rename hZ kind R p M M' (.conjL h) (.conjL (.conjR h)) (.conjL (.conjR (.conjR h)))
+    (recursive_binary_output hZ kind R H w z f j a c v b r q x y n M (.conjL runs))
+    (recursive_binary_output hZ kind R H w z f j c v b d S Q X Y N M' (.conjR runs))
+
 end PPAC.Migration.ForcingSourceDensity

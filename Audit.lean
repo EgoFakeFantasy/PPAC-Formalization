@@ -41019,6 +41019,8 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingSourceDensity.strengthening_shifted_query_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.atomic_compiler_rename_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.rebind_rename_kernel_certificate
+#print axioms PPAC.Migration.ForcingSourceDensity.neg_compiler_rename_kernel_certificate
+#print axioms PPAC.Migration.ForcingSourceDensity.binary_compiler_rename_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_modus_ponens
 #print axioms PPAC.Migration.ForcingSourceDensity.forcing_modus_ponens_kernel_certificate
 #print axioms PPAC.Migration.ForcingSourceDensity.atomicSentence
