@@ -6,15 +6,15 @@
 
 ## 最新实际验收
 
-2026-11-18：本批在 WSL 2／Ubuntu 24.04 中通过固定 Lean 4.33.1（commit `819816b2e0a3bf405af45ae5c7af2491d8f5bee6`）完整验收。3380 项构建、9 条验收命令（其中 5 条 `--trust=0`）全部通过；40394 项声明审计零警告，原有 40393 项的公理依赖逐项一致，新增证书未引入新的公理依赖。已将真实日志回传本地。[本批验收报告](../verification/forcing-name-availability-invariant-acceptance.json)。第一轮主文件报错已按诊断修复；失败和中断均未记为通过。Windows 安全策略未改动。
+2026-11-18：固定 Lean 4.33.1 在 WSL 2／Ubuntu 24.04 中完成本批 3380 项构建、9 条验收命令（含 5 条 `--trust=0`）和 40394 项声明审计，零警告；全部 40394 项原有公理依赖逐项不变。[本批验收报告](../verification/forcing-named-universal-refutation-acceptance.json)。Windows 安全设置未改动，Linux 验证目录是与 Windows 源码逐字节核对的镜像，不声称是独立干净 Git 检出。
 
-统一证明树的名字域不变量现同时携带实际名字表合法性及同一背景中的可用名字见证。删除了不能由具体 HS 空名证书消去的 `availableNameAtEveryRuntime` 全称前提。缩域沿同一背景保留见证，全称节点从实际打开名字及 Dom Root 产生前驱见证，替换节点沿相同基参数／背景传输见证。上述修订均已编译验收。
+沿固定源 `forceFormula_all`／`forcing_sound` 的原存在式反证，现已把任意合法名字的实际体查询经原升域、尾表对齐和单调性传输，闭合原存在式 Root，再与同条件的全称外层否定得到假式 Root。新的 `refute_universal_at_named_body` 不要求名字来自旧参数索引。原第 20 模式的两个真实消费者均已改用此证明；原只处理参数实例的反证正文已替换，存在引入与任意名字分支共用原运行记录、开式及守卫生成器。源体类型和编译记录从原量词编译中读取，未添加对象公理或外部标准性限制。
 
-具体空名入口 `forcing_concrete_empty_runtime_kernel_certificate` 从不含非空见证的 `proofTreeAssignedInput` 出发，读取实际基表第 1 槽空名，将具体背景查询与原 Extra 合取，保留原合法名字表，构造带见证的新运行并应用原缩域节点。它给出扩充背景中的原核证书；实际根的背景消去仍未完成。
+第 21 模式的三个全称编译及共同开式蕴含此前已对齐；本批补完其任意名字反证子链，但第 21 模式 Root 及逻辑叶分派仍未闭合。逻辑模式 21、24、25、理论公理叶、完整证明树闭合、实际根背景消去、最终 reduction／Con 主句仍未完成。完整 ZF 模式、L/ZFC 解释和原核配套已存在，不重做。
 
-第 21 模式现已从原 `normalized21` 读取并编译三个实际全称码，并以已有 `ForcingOpenCode.reified_binary` 证明量化前件的重编码体恰为两侧重编码体的蕴含。原存在引入尾式改为直接消费实际名字的体查询，原第 23 模式继续使用它；外层存在引入及单调性消费者的守卫作用域已与体作用域分离。2026-11-18 本批 3380 项构建、9 条验收命令及 40394 项声明审计通过，零警告；全部 40394 项原有公理依赖逐项不变。[本批验收报告](../verification/forcing-forall-distribution-compilers-acceptance.json)。这些量词编译接线尚未闭合第 21 模式 Root 或接入逻辑叶分派；逻辑模式 21、24、25、理论公理叶、完整证明树闭合、实际根背景消去、最终 reduction／Con 主句仍未完成。
+下一接线：复用 `exists_force_neg_at_frame` 取得新条件上的负体见证，将同一全称前件及名字域证明传到该条件，调用已完成的任意名字反证，再用原 `force_from_opened_witness_refutation` 消去反例，闭合 `forceFormula_all` 正向并用于第 21 模式。上述见证与反例消去入口已有；待完成的是它们在当前量词体与父运行之间的实际连接。
 
-下一接线沿固定 OpenAI `forceFormula_all` 正向的原证明：对任意实际名字取反强迫见证，沿负体单调性构造同名存在式 Root，再与全称前件反证。既有 `rebase_bound`、`with_successor_table`、`bound_tail_agrees` 负责扩展名字表的实际升域及尾表对齐；不重做递归、替换或名字基础。
+统一证明树的名字域不变量仍携带同一背景中的可用名字见证及实际名字表合法性。缩域、全称、替换的接线已验收。`forcing_concrete_empty_runtime_kernel_certificate` 从不含该见证的输入构造扩充 Extra 的运行并保留旧名字表；它不等于消去了实际根的背景。此前验收见[名字域不变量报告](../verification/forcing-name-availability-invariant-acceptance.json)及[量词编译报告](../verification/forcing-forall-distribution-compilers-acceptance.json)。
 
 具体缩域证书 `forcing_concrete_strengthening_kernel_certificate` 采用与原目标公理证明相同的 40 槽 `ForcingConcreteSystem.Core`、实际偏序及 HS 域。从 Core 已有的乘积作用、滤子顶元和第 1 槽空集推出所选名字的 Dom，通过同表替换把对象推导接到实际缩域节点。具体缩域入口要求同一条件自由参数表上的 Core 与空名等式的替换输出为实际运行的 Extra。所需 Root 由现有布局投影生成。该固定运行入口保留替换记录前提。 本批 3380 项整仓构建、9 条验收命令、75 项源码锁及 16 项兼容性和 Comparator 防护测试均通过。40393 项公理审计结果与上一批逐项一致，零警告。
 
