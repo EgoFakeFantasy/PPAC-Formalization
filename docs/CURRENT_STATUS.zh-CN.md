@@ -6,7 +6,9 @@
 
 ## 最新实际验收
 
-2026-11-18：固定 Lean 4.33.1 在 WSL 2／Ubuntu 24.04 中完成本批 3380 项构建、9 条验收命令（含 5 条 `--trust=0`）和 40394 项声明审计，零警告；全部 40394 项原有公理依赖逐项不变。[本批验收报告](../verification/forcing-named-universal-refutation-acceptance.json)。Windows 安全设置未改动，Linux 验证目录是与 Windows 源码逐字节核对的镜像，不声称是独立干净 Git 检出。
+2026-11-18：固定 Lean 4.33.1 在 WSL 2／Ubuntu 24.04 中完成本批 3380 项构建、9 条验收命令（含 5 条 `--trust=0`）和 40394 项声明审计，零警告；全部 40394 项原有公理依赖逐项不变。[本批验收报告](../verification/forcing-negative-witness-producer-acceptance.json)。Windows 安全设置未改动，Linux 验证目录是与 Windows 源码按锁定换行规则核对一致的镜像，不声称是独立干净 Git 检出。
+
+本批把已有 `exists_force_neg` 反例记录及新条件守卫生成过程从蕴含专用入口中提取，原 `with_implication_witness_from_runtime` 已实际消费共用过程。保持同一绑定列的等式明确传递；121 个公共定理签名全部不变。此项是原证明的复用重构，尚未连接全称正向消费者，不增加已完成逻辑模式。
 
 沿固定源 `forceFormula_all`／`forcing_sound` 的原存在式反证，现已把任意合法名字的实际体查询经原升域、尾表对齐和单调性传输，闭合原存在式 Root，再与同条件的全称外层否定得到假式 Root。新的 `refute_universal_at_named_body` 不要求名字来自旧参数索引。原第 20 模式的两个真实消费者均已改用此证明；原只处理参数实例的反证正文已替换，存在引入与任意名字分支共用原运行记录、开式及守卫生成器。源体类型和编译记录从原量词编译中读取，未添加对象公理或外部标准性限制。
 
