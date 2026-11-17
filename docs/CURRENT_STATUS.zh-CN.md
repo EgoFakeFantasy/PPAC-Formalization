@@ -6,15 +6,15 @@
 
 ## 最新实际验收
 
-2026-11-18：固定 Lean 4.33.1 在 WSL 2／Ubuntu 24.04 中完成本批 3380 项构建、9 条验收命令（含 5 条 `--trust=0`）和 40394 项声明审计，零警告；全部 40394 项原有公理依赖逐项不变。[本批验收报告](../verification/forcing-negative-witness-producer-acceptance.json)。Windows 安全设置未改动，Linux 验证目录是与 Windows 源码按锁定换行规则核对一致的镜像，不声称是独立干净 Git 检出。
+2026-11-18：固定 Lean 4.33.1 在 WSL 2／Ubuntu 24.04 中完成本批 3380 项构建、9 条验收命令（含 5 条 `--trust=0`）和 40394 项声明审计，零警告；全部原有依赖逐项不变。四项新增私有证明另以 `--trust=0` 审计，依赖集合与既有量词证书相同；121 个公共定理签名不变。[本批验收报告](../verification/forcing-universal-named-body-acceptance.json)。Linux 验证目录是 Windows 源码镜像，不声称是独立干净 Git 检出；Windows 安全设置未改动。
 
-本批把已有 `exists_force_neg` 反例记录及新条件守卫生成过程从蕴含专用入口中提取，原 `with_implication_witness_from_runtime` 已实际消费共用过程。保持同一绑定列的等式明确传递；121 个公共定理签名全部不变。此项是原证明的复用重构，尚未连接全称正向消费者，不增加已完成逻辑模式。
+固定源 `forceFormula_all` 的任意合法名字正向现已闭合内部 Root 构造：从实际量词体运行生成原 `exists_force_neg` 反例，复用绑定列重定基、准确升域首项／继承尾表、名字域升域和条件单调性，把同一全称前件及域证明传到反例条件；调用已有同名反证，再以原 `force_from_opened_witness_refutation` 消去反例。入口 `universal_body_at_named_query` 消费实际全称编译记录，不要求名字来自旧参数索引，不假定所需负体反例或正体结论。
 
-沿固定源 `forceFormula_all`／`forcing_sound` 的原存在式反证，现已把任意合法名字的实际体查询经原升域、尾表对齐和单调性传输，闭合原存在式 Root，再与同条件的全称外层否定得到假式 Root。新的 `refute_universal_at_named_body` 不要求名字来自旧参数索引。原第 20 模式的两个真实消费者均已改用此证明；原只处理参数实例的反证正文已替换，存在引入与任意名字分支共用原运行记录、开式及守卫生成器。源体类型和编译记录从原量词编译中读取，未添加对象公理或外部标准性限制。
+第 21 模式的同名推理 `forall_distribution_body_at_named_query` 已实际消费两次上述正向证明及原蕴含消去，在同一名字和自由参数表上从 `∀(A→B)` 与 `∀A` 得到 `B` 的 Root。其实际量词编译、查询、同条件记录和名字域 Root 仍是明确输入；尚未连接第 21 模式的外层全称闭合、两层蕴含及逻辑叶分派。此前任意名字存在式 Root、同条件全称反证及第 20 模式两个消费者继续保留。
 
-第 21 模式的三个全称编译及共同开式蕴含此前已对齐；本批补完其任意名字反证子链，但第 21 模式 Root 及逻辑叶分派仍未闭合。逻辑模式 21、24、25、理论公理叶、完整证明树闭合、实际根背景消去、最终 reduction／Con 主句仍未完成。完整 ZF 模式、L/ZFC 解释和原核配套已存在，不重做。
+下一接线：复用已有全称反例生成与 `force_forall_from_inner_refutation`，在其实际名字运行中传输两个全称前件及域证明，消费已完成的同名 `B` Root 排除负体反例，再闭合外层蕴含和第 21 模式分派。原反向全称入口已经存在，不重做。
 
-下一接线：复用 `exists_force_neg_at_frame` 取得新条件上的负体见证，将同一全称前件及名字域证明传到该条件，调用已完成的任意名字反证，再用原 `force_from_opened_witness_refutation` 消去反例，闭合 `forceFormula_all` 正向并用于第 21 模式。上述见证与反例消去入口已有；待完成的是它们在当前量词体与父运行之间的实际连接。
+逻辑模式 21、24、25、理论公理叶、完整证明树闭合、实际根背景消去、最终 reduction／Con 主句仍未完成。完整 ZF 模式、L/ZFC 解释和原核配套已存在，不重做。
 
 统一证明树的名字域不变量仍携带同一背景中的可用名字见证及实际名字表合法性。缩域、全称、替换的接线已验收。`forcing_concrete_empty_runtime_kernel_certificate` 从不含该见证的输入构造扩充 Extra 的运行并保留旧名字表；它不等于消去了实际根的背景。此前验收见[名字域不变量报告](../verification/forcing-name-availability-invariant-acceptance.json)及[量词编译报告](../verification/forcing-forall-distribution-compilers-acceptance.json)。
 
