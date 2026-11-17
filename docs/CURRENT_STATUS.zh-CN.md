@@ -12,7 +12,9 @@
 
 具体空名入口 `forcing_concrete_empty_runtime_kernel_certificate` 从不含非空见证的 `proofTreeAssignedInput` 出发，读取实际基表第 1 槽空名，将具体背景查询与原 Extra 合取，保留原合法名字表，构造带见证的新运行并应用原缩域节点。它给出扩充背景中的原核证书；实际根的背景消去仍未完成。
 
-第 21 模式新增的三个私有消费者已编译通过：从原 `normalized21` 读取实际父码和两侧抽象，复用 `SyntaxTopFormulaLogicalEndpoints.abstract_binary_iff` 构造同一对开式的蕴含，并通过既有重编码及全称开式编译定理接入量化前件。尚未闭合第 21 模式 Root 或接入逻辑叶分派；逻辑模式 21、24、25、理论公理叶、完整证明树闭合、实际根背景消去、最终 reduction／Con 主句仍未完成。
+第 21 模式现已从原 `normalized21` 读取并编译三个实际全称码，并以已有 `ForcingOpenCode.reified_binary` 证明量化前件的重编码体恰为两侧重编码体的蕴含。原存在引入尾式改为直接消费实际名字的体查询，原第 23 模式继续使用它；外层存在引入及单调性消费者的守卫作用域已与体作用域分离。2026-11-18 本批 3380 项构建、9 条验收命令及 40394 项声明审计通过，零警告；全部 40394 项原有公理依赖逐项不变。[本批验收报告](../verification/forcing-forall-distribution-compilers-acceptance.json)。这些量词编译接线尚未闭合第 21 模式 Root 或接入逻辑叶分派；逻辑模式 21、24、25、理论公理叶、完整证明树闭合、实际根背景消去、最终 reduction／Con 主句仍未完成。
+
+下一接线沿固定 OpenAI `forceFormula_all` 正向的原证明：对任意实际名字取反强迫见证，沿负体单调性构造同名存在式 Root，再与全称前件反证。既有 `rebase_bound`、`with_successor_table`、`bound_tail_agrees` 负责扩展名字表的实际升域及尾表对齐；不重做递归、替换或名字基础。
 
 具体缩域证书 `forcing_concrete_strengthening_kernel_certificate` 采用与原目标公理证明相同的 40 槽 `ForcingConcreteSystem.Core`、实际偏序及 HS 域。从 Core 已有的乘积作用、滤子顶元和第 1 槽空集推出所选名字的 Dom，通过同表替换把对象推导接到实际缩域节点。具体缩域入口要求同一条件自由参数表上的 Core 与空名等式的替换输出为实际运行的 Extra。所需 Root 由现有布局投影生成。该固定运行入口保留替换记录前提。 本批 3380 项整仓构建、9 条验收命令、75 项源码锁及 16 项兼容性和 Comparator 防护测试均通过。40393 项公理审计结果与上一批逐项一致，零警告。
 

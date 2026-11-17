@@ -24,6 +24,8 @@
 
 本批已把同一背景中的可用名字加入统一证明树运行不变量，删除无法由具体 HS 空名消去的“任意运行均非空”前提。缩域、全称和替换的实际前驱接线已修订，并于 2026-11-18 通过固定 Lean 4.33.1 完整验收。具体空名入口从不含非空见证的输入出发，保留原名字表并构造扩充 Extra 的运行不变量；仍须在实际根上消去该背景，不能把扩充背景中的结论当作原背景的结论。
 
+第 21 模式三个实际全称编译及其共同开式蕴含已对齐并验收；直接名字尾式已被第 23 模式消费。继续复用原 `forceFormula_all` 正向证明，接通新名字上的负体传输与存在式反证；第 21 模式 Root 尚未闭合。
+
 原全称概括已完成名字域接线。由内层条件和名字开式得到实际前驱尾表，以实际 Dom 守卫加入新名字，实例化较小证明码归纳并封闭原父查询。原核验收入口为 `ForcingSourceDensity.forcing_forall_proof_induction_kernel_certificate` 的 `withNames := true` 实例。
 
 `ForcingSourceMono.atomic_kernel_certificate` 从实际原子编译记录和同一预序行生成所需替换。两个条件覆写的项像在对象层比较，四层蕴含在原 `oldCtx 3` 下消去。见[验收报告](../verification/forcing-atomic-source-induction-acceptance.json)。
@@ -39,7 +41,7 @@
 
 ## 工程执行约定
 
-- 权威当前状态见 STATUS，最新报告为 `verification/forcing-mp-proof-induction-acceptance.json`。
+- 权威当前状态见 CURRENT_STATUS，最新报告为 `verification/forcing-forall-distribution-compilers-acceptance.json`。
 - 对象语言、背景和内部Con规格见OBJECT_TARGET；不得把外部模式索引误当统一内部真值断言。
 - 固定源和供体哈希见SOURCE_LOCK；原4.34.1与目标4.33.1隔离。Lean/Lake串行。
 - 每批先将本批新增文件纳入暂存差异检查（git diff --cached --check），冻结源码后完成跨平台检查及九条完整验收命令，保留五条trust=0门；再统一提交；等待上一批远端CI终态成功并读实际日志后才推送下一批。本地完整通过不冒充Linux干净环境通过。
