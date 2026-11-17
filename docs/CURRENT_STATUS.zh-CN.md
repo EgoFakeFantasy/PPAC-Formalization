@@ -1,4 +1,4 @@
-# 当前工作入口（2026-11-13）
+# 当前工作入口（2026-11-18）
 
 当前为原1–11规划的第10阶段；第11阶段未开始。阶段表见[AGENT_WORKFLOW](AGENT_WORKFLOW.zh-CN.md)，对象规格见[OBJECT_TARGET](OBJECT_TARGET.zh-CN.md)。历史逐批验收保存在Git和不可改写的验收报告；旧报告中的待办不代表当前缺口。
 
@@ -6,7 +6,15 @@
 
 ## 最新实际验收
 
-具体缩域证书 `forcing_concrete_strengthening_kernel_certificate` 采用与原目标公理证明相同的 40 槽 `ForcingConcreteSystem.Core`、实际偏序及 HS 域。从 Core 已有的乘积作用、滤子顶元和第 1 槽空集推出所选名字的 Dom，通过同表替换把对象推导接到实际缩域节点。具体缩域入口要求同一条件自由参数表上的 Core 与空名等式的替换输出为实际运行的 Extra。所需 Root 由现有布局投影生成。统一运行构造仍需产生这张参数表，并证明该替换输出就是 Extra。 本批 3380 项整仓构建、9 条验收命令、75 项源码锁及 16 项兼容性和 Comparator 防护测试均通过。40393 项公理审计结果与上一批逐项一致，零警告。
+2026-11-18：本批在 WSL 2／Ubuntu 24.04 中通过固定 Lean 4.33.1（commit `819816b2e0a3bf405af45ae5c7af2491d8f5bee6`）完整验收。3380 项构建、9 条验收命令（其中 5 条 `--trust=0`）全部通过；40394 项声明审计零警告，原有 40393 项的公理依赖逐项一致，新增证书未引入新的公理依赖。已将真实日志回传本地。[本批验收报告](../verification/forcing-name-availability-invariant-acceptance.json)。第一轮主文件报错已按诊断修复；失败和中断均未记为通过。Windows 安全策略未改动。
+
+统一证明树的名字域不变量现同时携带实际名字表合法性及同一背景中的可用名字见证。删除了不能由具体 HS 空名证书消去的 `availableNameAtEveryRuntime` 全称前提。缩域沿同一背景保留见证，全称节点从实际打开名字及 Dom Root 产生前驱见证，替换节点沿相同基参数／背景传输见证。上述修订均已编译验收。
+
+具体空名入口 `forcing_concrete_empty_runtime_kernel_certificate` 从不含非空见证的 `proofTreeAssignedInput` 出发，读取实际基表第 1 槽空名，将具体背景查询与原 Extra 合取，保留原合法名字表，构造带见证的新运行并应用原缩域节点。它给出扩充背景中的原核证书；实际根的背景消去仍未完成。
+
+第 21 模式新增的三个私有消费者已编译通过：从原 `normalized21` 读取实际父码和两侧抽象，复用 `SyntaxTopFormulaLogicalEndpoints.abstract_binary_iff` 构造同一对开式的蕴含，并通过既有重编码及全称开式编译定理接入量化前件。尚未闭合第 21 模式 Root 或接入逻辑叶分派；逻辑模式 21、24、25、理论公理叶、完整证明树闭合、实际根背景消去、最终 reduction／Con 主句仍未完成。
+
+具体缩域证书 `forcing_concrete_strengthening_kernel_certificate` 采用与原目标公理证明相同的 40 槽 `ForcingConcreteSystem.Core`、实际偏序及 HS 域。从 Core 已有的乘积作用、滤子顶元和第 1 槽空集推出所选名字的 Dom，通过同表替换把对象推导接到实际缩域节点。具体缩域入口要求同一条件自由参数表上的 Core 与空名等式的替换输出为实际运行的 Extra。所需 Root 由现有布局投影生成。该固定运行入口保留替换记录前提。 本批 3380 项整仓构建、9 条验收命令、75 项源码锁及 16 项兼容性和 Comparator 防护测试均通过。40393 项公理审计结果与上一批逐项一致，零警告。
 
 原缩域的空名字证书 `forcing_strengthening_empty_name_kernel_certificate` 复用既有 `ForcingHS.empty_kernel_certificate`。它在同一条件自由参数表上实例化行动族、群属于滤子和空名三个前提，使用已有对象层 Root 推出原 Dom Root，并以该名字闭合实际缩域节点。两种原公理测试均适用。这是通用入口的输入。 本地完整验收通过 3380 项构建、9 条验收命令、75 项源码锁、16 项兼容性及 Comparator 防护测试。公理审计共 40392 项，零警告，原有 40391 项依赖逐项一致。
 
