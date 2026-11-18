@@ -1,0 +1,128 @@
+{
+  "recorded_at": "2026-11-18T07:29:09.922463+00:00",
+  "baseline_commit": "a6a773fe67acba558b0d25f111d8a337641e210c",
+  "original_stage": 10,
+  "upstream_commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+  "upstream_declaration": "ForcingTruth.force_tuple_congr",
+  "implemented": "At the actual selected witness condition, extend both name tables with the same name and prove the extended pairing. Cancel each literal child rebind against its actual extended table and apply strict child congruence to transport the coded body Root. The parent witness guards and the existential introduction still need to be connected, and strict child congruence remains an induction hypothesis.",
+  "environment": "WSL 2 Ubuntu 24.04, byte-checked Windows source mirror, Lean 4.33.1 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+  "targeted_build_jobs": 3186,
+  "full_build_jobs": 3380,
+  "commands": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_source_rules.py"
+      ],
+      "exit_code": 0,
+      "log": "source-rules.log"
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_source_theory.py"
+      ],
+      "exit_code": 0,
+      "log": "source-theory.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--version"
+      ],
+      "exit_code": 0,
+      "log": "lean-version.log"
+    },
+    {
+      "command": [
+        "lake",
+        "--no-cache",
+        "--wfail",
+        "build"
+      ],
+      "exit_code": 0,
+      "log": "build.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "Check.lean"
+      ],
+      "exit_code": 0,
+      "log": "check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "CheckStep2.lean"
+      ],
+      "exit_code": 0,
+      "log": "step2-check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "CheckStep3.lean"
+      ],
+      "exit_code": 0,
+      "log": "step3-check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "CheckStep4.lean"
+      ],
+      "exit_code": 0,
+      "log": "step4-check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "Audit.lean"
+      ],
+      "exit_code": 0,
+      "log": "audit.log"
+    }
+  ],
+  "warning_lines": 0,
+  "unchanged_declaration_footprints": 40398,
+  "private_endpoints_checked_at_trust_zero": 1,
+  "private_endpoint_footprints_within_existing_atomic_congruence": true,
+  "source_sha256": {
+    "PPAC/Migration/ForcingSourceDensity.lean": "44efb94e52e7fc9fb7f9b658835be0830fd494357bc8b6915dec67160576bf2e",
+    "docs/SOURCE_LOCK.json": "9b920dee204b75e70979cb3dc759727824db197e18c7bb81d49ec3c6a4ea1b48"
+  },
+  "log_sha256": {
+    "build.log": "ad5e345274d74a01613ddd8f61e08812e176ec2ad6ed1cf071c2cd20a7c165bb",
+    "mode25-existential-witness-body.log": "d5c4522eec77df2542170b113ae2c30fbfb75a8ba80ed0fb520d6a45cb4f9085",
+    "mode25-existential-witness-full.log": "97a61c85ba3051c9c903982b9225187268a3f66559b761ea9d4c5a155fd16933",
+    "mode25-existential-witness-audit.log": "f6a751f1a9e3e77dfefddc57bcfd96ce713d592b3f8bed1833c46ddcb89303da"
+  },
+  "rule25_atomic_bidirectional_at_selected_condition_proved": true,
+  "rule25_equality_query_condition_transport_proved": true,
+  "rule25_paired_name_invariant_at_actual_opened_condition_proved": true,
+  "rule25_negative_step_from_child_congruence_proved": true,
+  "rule25_existential_body_transfer_at_actual_witness_proved": true,
+  "rule25_existential_parent_step_proved": false,
+  "rule25_arbitrary_internal_formula_transport_proved": false,
+  "rule25_parent_and_dispatch_complete": false,
+  "name_aware_logical_modes_covered": 26,
+  "final_internal_con_proved": false
+}

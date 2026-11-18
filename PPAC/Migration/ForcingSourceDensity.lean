@@ -34089,6 +34089,103 @@ private theorem existential_tail_root_at_terms {m} {Γ : Context m} (hZ : ZFCont
         (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ v) (finish hNameBody))
         outer middle hInner pM pO pD pC))
 
+-- Read both literal rebound body queries at the already selected witness
+-- condition, extending both original assignments by the very same name.
+private theorem existential_child_congruence_at_witness {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
+    (R condition skipped prior Name One Pos Raw G Left Right : Fin m)
+    (leftTail rightTail leftPrefix rightPrefix leftNames rightNames leftFree rightFree : Fin m)
+    (chosen : EqualityQuery m)
+    (same : Derives Γ (.equal p.SNew p.SOld))
+    (selected : p.P 0 2 = condition)
+    (hCond : Derives Γ (SyntaxTermSyntax.term p.w p.z p.b condition))
+    (hName : Derives Γ (SyntaxTermSyntax.term p.w p.z p.b Name))
+    (hOne : Derives Γ (successor One p.z))
+    (hRight : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.a p.z p.b R))
+    (hLeftTables : Derives Γ (forallNameTables p leftPrefix leftFree condition leftTail skipped prior))
+    (hRightTables : Derives Γ (forallNameTables { p with T := R } rightPrefix rightFree condition
+      rightTail skipped prior))
+    (hLeftCons : Derives Γ (StructuralListSyntax.consCode p.w Name leftPrefix leftNames))
+    (hRightCons : Derives Γ (StructuralListSyntax.consCode p.w Name rightPrefix rightNames))
+    (hCompiler : Derives Γ (ForcingExistChildCode.compiled p.w p.a p.A p.B p.C p.f p.j Pos Raw))
+    (hLeftQuery : Derives Γ (substituted p.w leftNames leftFree p.C p.f p.z p.b Raw Left))
+    (hRightQuery : Derives Γ (substituted p.w rightNames rightFree p.C p.f p.z p.b Raw Right))
+    (hEquality : chosen.Trace Γ Reln p.w p.z p.f p.b p.SNew)
+    (pEquality : Derives Γ (implication test p.w p.z p.b (p.layout 3) chosen.output))
+    (pairs : Derives Γ (pairedNameTable p.w p.a p.T R chosen.left chosen.right))
+    (hG : Derives Γ (formulaCode p.w G p.z p.b))
+    (pGlobal : Derives Γ (implication test p.w p.z p.b G (p.layout 3)))
+    (pLeft : Derives Γ (implication test p.w p.z p.b G Left))
+    (child : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (frame : DensityFrame l),
+      let d := frame.withCompiler (r p.w) (r p.z) (r p.A) (r p.B) (r p.f) (r p.j)
+      DensityInputs Δ Reln d → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      PairedChildTransfer Δ Reln d d.T (r Pos)) :
+    Derives Γ (implication test p.w p.z p.b G Right) := by
+  let out := implication test p.w p.z p.b G Right
+  have termRange := SyntaxTerms.range h.zf p.w p.z p.b Name h.omega hName
+  have listRange := Derives.conjL (.conjL (.conjR (.conjR hRight)))
+  refine with_extended_name_runtime h Name hName same out ?_
+  intro l Δ r names next hZ lift consLeft runtimeLeft
+  let d := p.map r
+  have h1 := h.map r hZ lift
+  have pairExists := StructuralConsCore.exists_cons hZ d.w (r Name) (r R) h1.omega
+    (lift termRange) (lift listRange)
+  refine eliminate_objects hZ 1 (fun s xs => (Formula.mem (xs 0) (s d.w)).conj
+    (StructuralListSyntax.consCode (s d.w) (s (r Name)) (s (r R)) (xs 0))) pairExists (out.rename r) ?_
+  intro l1 Δ1 s xs hZ1 move hCons
+  let e := s ∘ r
+  let u := p.map e
+  let rightFrame : DensityFrame l1 := { u with T := e R }
+  let bodyFrame := u.strengtheningChild (s names) (s next)
+  let eq := chosen.map e
+  have carry {F : Formula m} (pr : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift pr))
+  have h2 := h.map e hZ1 carry
+  have oldRight := of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ e) (carry hRight)
+  have rRuntime : Derives Δ1 (rightFrame.runtime Reln) :=
+    .conjI (.conjL h2.runtime) (.conjI oldRight (.conjR (.conjR h2.runtime)))
+  have lRun := of_eq (proofTreeRuntimeInput_rename Reln _ s) (move runtimeLeft)
+  have lBody := DensityInputs.of_runtime (p := bodyFrame) hZ1 (.conjL lRun)
+    (.conjL (.conjR lRun)) (.conjL (.conjR (.conjR lRun))) (.conjL (.conjR (.conjR (.conjR lRun))))
+  have hName1 := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ e) (carry hName)
+  have hCond1 := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ e) (carry hCond)
+  have consRight := Derives.conjR hCons
+  have lcons := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (move consLeft)
+  have typedRight := TypedArgumentListConstruction.cons_list hZ1 u.w u.a u.A u.z u.b
+    (e Name) (e R) (xs 0) h2.omega hName1 oldRight consRight h2.first
+  have typedLeft := Derives.conjL (.conjR lBody.runtime)
+  have hTail := Derives.conjL (.conjR h2.runtime)
+  have pair := paired_names_cons hZ1 u.w u.a u.A u.T (e R) (s names) (xs 0) eq.left eq.right (e Name) (e Name)
+    h2.omega (.conjL hTail) h2.first (.conjL (.conjL (.conjR (.conjR hTail)))) (carry listRange)
+    (carry termRange) (carry termRange) lcons consRight (.disjL (.eqRefl _))
+    (of_eq (pairedNameTable_rename _ _ _ _ _ _ e) (carry pairs))
+  have baseInput := Derives.conjI h2.first (.conjI h2.second (.conjI h2.third (carry same)))
+  have compiler := of_eq (ForcingExistChildCode.compiled_rename _ _ _ _ _ _ _ _ _ e) (carry hCompiler)
+  have one := of_eq (successor_rename _ _ e) (carry hOne)
+  have atL := forall_opened_child_query hZ1 u (e condition) (e leftTail) (e skipped) (e prior) (e Name) (e One)
+    (s names) (e leftNames) (e leftPrefix) (e leftFree) (e Pos) (e Raw) (e Left)
+    (.conjI h2.runtime baseInput) (congrArg e selected) hCond1 hName1 one
+    (of_eq (forallNameTables_rename p _ _ _ _ _ _ e) (carry hLeftTables))
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ e) (carry hLeftCons)) lcons compiler
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (carry hLeftQuery)) typedLeft
+  have atR := forall_opened_child_query hZ1 rightFrame (e condition) (e rightTail) (e skipped) (e prior) (e Name)
+    (e One) (xs 0) (e rightNames) (e rightPrefix) (e rightFree) (e Pos) (e Raw) (e Right)
+    (.conjI rRuntime baseInput) (congrArg e selected) hCond1 hName1 one
+    (of_eq (forallNameTables_rename { p with T := R } _ _ _ _ _ _ e) (carry hRightTables))
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ e) (carry hRightCons)) consRight compiler
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (carry hRightQuery)) typedRight
+  have atSelected (T Q : Fin l1) (atQ : Derives Δ1 (substituted u.w T u.SOld u.A u.f u.z u.b (e Pos) Q)) :=
+    SyntaxMixedFormulaJudgmentSubst.subst_s u.w T u.SOld u.A u.f u.z u.b (e Pos) Q u.SNew
+      (eq_symm (carry same)) atQ
+  have result := child e bodyFrame lBody carry id (xs 0) (e Left) (e Right) (e G) eq lBody
+    (fun pr => of_eq (Reverse.source_rename_id _).symm pr)
+    pair (hEquality.map e carry) (of_eq (implication_rename _ _ _ _ _ _ e) (carry pEquality))
+    (atSelected (s names) (e Left) atL) (atSelected (xs 0) (e Right) atR)
+    (of_eq (formulaCode_rename _ _ _ _ e) (carry hG))
+    (of_eq (implication_rename _ _ _ _ _ _ e) (carry pGlobal))
+    (of_eq (implication_rename _ _ _ _ _ _ e) (carry pLeft))
+  exact of_eq (SourceAlgebra.rename_comp out r s).symm (of_eq (implication_rename _ _ _ _ _ _ e).symm result)
+
 -- At the original reflexive witness, compare both actual tail guards
 -- with the corresponding leaves of the diagonal preorder row.
 private theorem reflexive_existential_tail_guards {k m} {Γ : Context m}
