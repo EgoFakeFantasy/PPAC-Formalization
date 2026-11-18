@@ -2664,7 +2664,7 @@ def main(source_check_only: bool = False) -> None:
                                 ('forcing_slice_assembly', 'ForcingSliceAssembly', 18),
                                 ('forcing_slice_presentation', 'ForcingSlicePresentation', 5),
                                 ('forcing_reverse_injection', 'ForcingReverseInjection', 5),
-                                ('forcing_target_theory', 'ForcingTargetTheory', 11),
+                                ('forcing_target_theory', 'ForcingTargetTheory', 12),
                                 ('schema_axiom_assembly', 'SchemaAxiomAssembly', 17),
                                 ('schema_axiom_compilation', 'SchemaAxiomCompilation', 29),
                                 ('schema_closure_typing', 'SchemaClosureTyping', 19),

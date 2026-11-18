@@ -1,12 +1,12 @@
 {
-  "recorded_at": "2026-11-18T10:51:48.471646+00:00",
-  "baseline_commit": "303079ccc3f8088cf265e5382c31411519ffb1b5",
+  "recorded_at": "2026-11-18T11:03:00.593086+00:00",
+  "baseline_commit": "507bb42e7a9a357100462d8fdd8fa5e542684ae2",
   "original_stage": 10,
   "upstream_commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
   "upstream_declaration": "ForcingTruth.force_tuple_congr",
-  "implemented": "The existing target axiom proof is certified on a given concrete Core, with the original ground hypotheses as object antecedents. NativeProofQuotation replays the exact proof into the actual mixed substitution result. The theory-leaf query and arbitrary internal axiom codes still require integration. All 27 logical cases and the original six-rule induction under the theory-axiom premise are already verified.",
+  "implemented": "The native proof of a fixed target axiom on the given Core is instantiated at its actual mixed table. The original MP rule consumes the actual Core premise and certifies the all-conditions output. The relationship with the original theory-leaf compiler and uniform forcing of arbitrary internal schema codes remain open.",
   "environment": "WSL 2 Ubuntu 24.04, byte-checked Windows source mirror, Lean 4.33.1 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
-  "targeted_build_jobs": 3116,
+  "targeted_build_jobs": 3125,
   "full_build_jobs": 3380,
   "commands": [
     {
@@ -102,24 +102,24 @@
     }
   ],
   "warning_lines": 0,
-  "audited_declarations": 40405,
-  "unchanged_declaration_footprints": 40401,
-  "additional_endpoints_checked_at_trust_zero": 4,
+  "audited_declarations": 40406,
+  "unchanged_declaration_footprints": 40405,
+  "additional_endpoints_checked_at_trust_zero": 1,
   "same_core_endpoint_footprints_within_existing_target_proof_dependencies": true,
   "source_sha256": {
     "PPAC/Migration/ForcingSourceDensity.lean": "01348ca35f77f8f6ff4a9f71bcaac141538457f1c04a0aa548b12eb99f553357",
-    "PPAC/Migration/ForcingTargetTheory.lean": "f0d9594ffdbc146a5d9a251603e6d99c4d8b947f8f45c248bddaf1960edb17ea",
+    "PPAC/Migration/ForcingTargetTheory.lean": "80b3dd2f9a295ce359052d21f94d0a38573513957ee55eb287e0d02da4edb6f5",
     "PPAC/Migration/ForcingDensityGuards.lean": "76cbe64050a0ddd5032e0e889a85bbe5c2086b5148929c4a4d4d3aa689dfb4c6",
     "PPAC/Migration/ForcingAtomicMonoImages.lean": "4f855483313fed61eedc62e33fc41de55eb7b13ea37daacd086caedf0a310014",
-    "docs/SOURCE_LOCK.json": "d2460bfa27cce9fbc72a03b669c1f17854fb569434a821634724696e115b96ed",
-    "Audit.lean": "eb246fd62f702de37f7ac774282baf10f7f4ae796180a656e414e7150b83f712",
-    "scripts/verify.py": "f62128bec1c61650eb73490d9aa94a4c72dd1b19b0dd07a185bcabe5b0f77672"
+    "docs/SOURCE_LOCK.json": "625fc9665008d43a97c6ae7982b69331057652761c98c5e3fe241495cf52ff67",
+    "Audit.lean": "7cff35d26f04d7dcc8afd68683296540a709a96f2f65315c55a7df65399161a7",
+    "scripts/verify.py": "6f529f5de8e4446382de66669f9a9f807ad2e02ad4442240c715ed3ddffe7590"
   },
   "log_sha256": {
     "build.log": "1f0d108eb793c15e3040115a6aa68f22f010c2343a1b80cb176e45319a797569",
-    "theory-same-core-proof.log": "569b4fc6f30951228241a082b19feff8f765d97d0ce6da7dd8822889a07694f8",
-    "theory-same-core-proof-full.log": "7c212fbd1c193131a8508a2a9ec97b6ab93fce3bfc3a87f865c423a721cb55d3",
-    "theory-same-core-proof-audit.log": "d49511b2da6a9003fb2732482c8c324207c4f491c3f2917ed8469d23aab609f8"
+    "theory-same-core-mp.log": "ee6a60553999d89ee894969136febee8c524fb0e657af167781eecff76ad4e6c",
+    "theory-same-core-mp-full.log": "cc0bc46d6eed6be14affc37d1e671159a093fa2daa22d8ed29de42bdf6b44413",
+    "theory-same-core-mp-audit.log": "69e2cfbd11544dc9d7c6b427586c17168831f5960921d9bf8655bafb2e2f7500"
   },
   "rule25_atomic_bidirectional_at_selected_condition_proved": true,
   "rule25_atomic_preorder_root_obtained_from_runtime": true,
@@ -147,6 +147,7 @@
   "original_six_rule_internal_induction_assembled": true,
   "theory_axiom_table_aligned_with_the_actual_query": true,
   "same_core_fixed_axiom_conditional_native_proof_replayed_at_actual_substitution": true,
+  "same_core_all_conditions_query_replayed_by_original_mp_given_core_root": true,
   "uniform_object_theory_axiom_forcing_proved": false,
   "final_internal_con_proved": false
 }

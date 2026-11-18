@@ -38569,6 +38569,7 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingTargetTheory.sentence
 #print axioms PPAC.Migration.ForcingTargetTheory.models
 #print axioms PPAC.Migration.ForcingTargetTheory.kernel_certificate
+#print axioms PPAC.Migration.ForcingTargetTheory.on_core_all_conditions
 #print axioms PPAC.Migration.ForcingTargetTheory.onCoreBody
 #print axioms PPAC.Migration.ForcingTargetTheory.onCoreBody_freeClosed
 #print axioms PPAC.Migration.ForcingTargetTheory.on_core_kernel_certificate

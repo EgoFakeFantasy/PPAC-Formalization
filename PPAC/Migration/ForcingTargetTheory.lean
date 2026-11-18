@@ -5,6 +5,7 @@ import PPAC.Migration.ForcingReverseInjection
 import PPAC.Migration.ForcingActualOrdinalChoice
 import PPAC.Migration.ForcingZFAxioms
 import PPAC.Migration.NativeProofQuotation
+import PPAC.Migration.ForcingFormulaDiagram
 
 namespace PPAC.Migration.ForcingTargetTheory
 open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
@@ -116,18 +117,22 @@ theorem kernel_certificate (phi : Source.Sentence) (hphi : Source.SetLanguage.ta
   exact (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hL) _).mp
     (models phi hphi hL (ConstructionRoundSelection.l_order hN) hChoice)
 
+private def onCorePremise : Project.Formula 1 40 :=
+  .conj ForcingConcreteSystem.coreFormula
+    (.conj (InnerModel.js_universe_s.formula.rename Fin.elim0) ConstructionDirectedCardinality.choice)
+
+private theorem onCorePremise_freeClosed : onCorePremise.FreeClosed := by
+  simp only [onCorePremise, Definitional.Formula.FreeClosed,
+    ForcingConcreteSystem.coreFormula_freeClosed, Definitional.Formula.freeClosed_rename,
+    InnerModel.js_universe_s.freeClosed, ConstructionDirectedCardinality.choice_freeClosed, and_self]
+
 /-- The exact target axiom at every condition of the given concrete system,
 with the same ground hypotheses used by the source construction. -/
 def onCoreBody (phi : Source.Sentence) : Project.Formula 1 40 :=
-  .imp (.conj ForcingConcreteSystem.coreFormula
-    (.conj (InnerModel.js_universe_s.formula.rename Fin.elim0) ConstructionDirectedCardinality.choice))
-    (allForces phi)
+  .imp onCorePremise (allForces phi)
 
 theorem onCoreBody_freeClosed (phi : Source.Sentence) : (onCoreBody phi).FreeClosed := by
-  simp only [onCoreBody, Definitional.Formula.FreeClosed,
-    ForcingConcreteSystem.coreFormula_freeClosed, Definitional.Formula.freeClosed_rename,
-    InnerModel.js_universe_s.freeClosed, ConstructionDirectedCardinality.choice_freeClosed,
-    allForces_freeClosed, and_self]
+  simp only [onCoreBody, Definitional.Formula.FreeClosed, onCorePremise_freeClosed, allForces_freeClosed, and_self]
 
 private def onCoreSentence (phi : Source.Sentence) : Project.Sentence where
   formula := Project.Formula.forallClosure 40 (onCoreBody phi)
@@ -188,5 +193,93 @@ theorem on_core_actual_query {m : Nat} {Γ : Source.Context m}
     (on_core_kernel_certificate phi hphi) Syntax.variables
   exact NativeProofQuotation.instantiate_derives hZ native w z a b B L N F hw hz
     (Internal.SyntaxRenameQuerySyntax.of_eq (by rw [List.length_replicate]) ha) hN hF
+
+private theorem prove_mixed_implication_consequent {m : Nat} {Γ : Source.Context m}
+    {free : PureSyntaxQuotation.Ctx} (left right : PureSyntaxQuotation.Fm [] free)
+    (hZ : Internal.ZFContext.Evidence Γ) (w z a b B L P A N C Q F : Fin m)
+    (hw : Source.Derives Γ (OmegaSyntax.omega w))
+    (hz : Source.Derives Γ (OmegaSyntax.empty z))
+    (hP : Source.Derives Γ (Internal.PureQuotationSyntax.formula left w P))
+    (hA : Source.Derives Γ (Internal.PureQuotationSyntax.formula right w A))
+    (quote : Source.Derives Γ (Internal.PureQuotationSyntax.formula (.imp left right) w N))
+    (atC : Source.Derives Γ (Internal.SyntaxMixedFormulaJudgmentSyntax.substituted w B L z a z b P C))
+    (atQ : Source.Derives Γ (Internal.SyntaxMixedFormulaJudgmentSyntax.substituted w B L z a z b A Q))
+    (atF : Source.Derives Γ (Internal.SyntaxMixedFormulaJudgmentSyntax.substituted w B L z a z b N F))
+    (core : Source.Derives Γ (InternalProofConjunction.proved (OriginalAxiomCodeTest.test false) w z b C))
+    (derived : Source.Derives Γ (InternalProofConjunction.proved (OriginalAxiomCodeTest.test false) w z b F)) :
+    Source.Derives Γ (InternalProofConjunction.proved (OriginalAxiomCodeTest.test false) w z b Q) := by
+  let test := OriginalAxiomCodeTest.test false
+  let out := InternalProofConjunction.proved test w z b Q
+  have ctor : Source.Derives Γ (Internal.SyntaxLogicalSyntax.binaryCode 2 w P A N) :=
+    Internal.OriginalQuotationNodeFields.tree_to_constructor hZ 7
+      [PureSyntaxQuotation.formulaTree left, PureSyntaxQuotation.formulaTree right] w N
+      (Internal.SyntaxAtomSyntax.two P A) hw (.conjI hP (.conjI hA (.eqRefl w))) quote
+  have opened := ForcingFormulaDiagram.binary_output hZ 2 w B L z a z b N P A F hw ctor atF
+  refine NativeProofQuotation.eliminate_objects hZ 2 (fun r v =>
+    ForcingFormulaDiagram.binaryData 2 (r w) (r B) (r L) (r z) (r a) (r z) (r b)
+      (r P) (r A) (r F) (v 0) (v 1)) opened out ?_
+  intro l Δ r v hZ1 carry data
+  have hw1 := Internal.SyntaxRenameQuerySyntax.of_eq (OmegaSyntax.omega_rename _ r) (carry hw)
+  have atC1 := Internal.SyntaxRenameQuerySyntax.of_eq
+    (Internal.SyntaxMixedFormulaJudgmentSyntax.substituted_rename _ _ _ _ _ _ _ _ _ r) (carry atC)
+  have atQ1 := Internal.SyntaxRenameQuerySyntax.of_eq
+    (Internal.SyntaxMixedFormulaJudgmentSyntax.substituted_rename _ _ _ _ _ _ _ _ _ r) (carry atQ)
+  have leftAt := Source.Derives.conjL (.conjR data)
+  have rightAt := Source.Derives.conjR (.conjR data)
+  have eqC := Internal.SyntaxMixedFormulaOutputInduction.unique hZ1 (r w) (r B) (r L) (r z) (r a) (r z) (r b)
+    (r P) (r C) (v 0) hw1 atC1 leftAt
+  have eqQ := Internal.SyntaxMixedFormulaOutputInduction.unique hZ1 (r w) (r B) (r L) (r z) (r a) (r z) (r b)
+    (r A) (v 1) (r Q) hw1 rightAt atQ1
+  have substitute (X Y : Fin l) (e : Source.Derives Δ (.equal X Y))
+      (h : Source.Derives Δ (InternalProofConjunction.proved test (r w) (r z) (r b) X)) :
+      Source.Derives Δ (InternalProofConjunction.proved test (r w) (r z) (r b) Y) := by
+    let D := InternalProofConjunction.proved test (r w).castSucc (r z).castSucc (r b).castSucc (Fin.last l)
+    have atCode (t : Fin l) : D.instantiate t = InternalProofConjunction.proved test (r w) (r z) (r b) t := by
+      simp only [D, Source.Formula.instantiate, InternalProofConjunction.proved_rename,
+        Fin.lastCases_castSucc, Fin.lastCases_last, id_eq]
+    exact Internal.SyntaxRenameQuerySyntax.of_eq (atCode Y)
+      (.eqSubst D e (Internal.SyntaxRenameQuerySyntax.of_eq (atCode X).symm h))
+  have root := InternalProofConjunction.modus_ponens hZ1 test (r w) (r z) (r b) (v 0) (v 1) (r F)
+    hw1 (Internal.SyntaxRenameQuerySyntax.of_eq (OmegaSyntax.empty_rename _ r) (carry hz))
+    (Internal.SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ leftAt)
+    (Internal.SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ rightAt)
+    (.conjL data)
+    (substitute _ _ eqC (Internal.SyntaxRenameQuerySyntax.of_eq
+      (InternalProofConjunction.proved_rename test _ _ _ _ r) (carry core)))
+    (Internal.SyntaxRenameQuerySyntax.of_eq (InternalProofConjunction.proved_rename test _ _ _ _ r) (carry derived))
+  exact Internal.SyntaxRenameQuerySyntax.of_eq (InternalProofConjunction.proved_rename test _ _ _ _ r).symm
+    (substitute _ _ eqQ root)
+
+private theorem quotation_of_project_implication (P A : Project.Formula 1 40)
+    (hP : P.FreeClosed) (hA : A.FreeClosed) (h : (P.imp A).FreeClosed) :
+    Syntax.formula Syntax.variables (ProjectDecode.reverse (P.imp A) h) =
+      .imp (Syntax.formula Syntax.variables (ProjectDecode.reverse P hP))
+        (Syntax.formula Syntax.variables (ProjectDecode.reverse A hA)) := rfl
+
+/-- Eliminate the checked native implication at the same actual table,
+using the original mixed output comparison and the original MP rule. -/
+theorem on_core_all_conditions {m : Nat} {Γ : Source.Context m}
+    (hZ : Internal.ZFContext.Evidence Γ) (phi : Source.Sentence)
+    (hphi : Source.SetLanguage.targetTheory phi) (w z a b B L P A N C Q F : Fin m)
+    (hw : Source.Derives Γ (OmegaSyntax.omega w))
+    (hz : Source.Derives Γ (OmegaSyntax.empty z))
+    (ha : Source.Derives Γ (Internal.SyntaxNumeralSyntax.numeral 40 a))
+    (hP : Source.Derives Γ (Internal.PureQuotationSyntax.formula
+      (Syntax.formula Syntax.variables (ProjectDecode.reverse onCorePremise onCorePremise_freeClosed)) w P))
+    (hA : Source.Derives Γ (Internal.PureQuotationSyntax.formula
+      (Syntax.formula Syntax.variables (ProjectDecode.reverse (allForces phi) (allForces_freeClosed phi))) w A))
+    (hN : Source.Derives Γ (Internal.PureQuotationSyntax.formula
+      (Syntax.formula Syntax.variables (ProjectDecode.reverse (onCoreBody phi) (onCoreBody_freeClosed phi))) w N))
+    (atC : Source.Derives Γ (Internal.SyntaxMixedFormulaJudgmentSyntax.substituted w B L z a z b P C))
+    (atQ : Source.Derives Γ (Internal.SyntaxMixedFormulaJudgmentSyntax.substituted w B L z a z b A Q))
+    (atF : Source.Derives Γ (Internal.SyntaxMixedFormulaJudgmentSyntax.substituted w B L z a z b N F))
+    (core : Source.Derives Γ (InternalProofConjunction.proved (OriginalAxiomCodeTest.test false) w z b C)) :
+    Source.Derives Γ (InternalProofConjunction.proved (OriginalAxiomCodeTest.test false) w z b Q) := by
+  have eq := quotation_of_project_implication onCorePremise (allForces phi)
+    onCorePremise_freeClosed (allForces_freeClosed phi) (onCoreBody_freeClosed phi)
+  exact prove_mixed_implication_consequent _ _ hZ w z a b B L P A N C Q F hw hz hP hA
+    (Internal.SyntaxRenameQuerySyntax.of_eq
+      (congrArg (fun body => Internal.PureQuotationSyntax.formula body w N) eq) hN) atC atQ atF core
+    (on_core_actual_query hZ phi hphi w z a b B L N F hw hz ha hN atF)
 
 end PPAC.Migration.ForcingTargetTheory
