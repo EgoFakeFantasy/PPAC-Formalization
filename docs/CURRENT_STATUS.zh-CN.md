@@ -6,6 +6,8 @@
 
 ## 最新实际验收
 
+在给定的同一具体强迫系统上，逐实例目标公理证书现可直接将源构造的背景作为对象前提，并通过既有原核引用把证明重放到实际混合替换查询。仍需将该查询与理论叶的原编译输出对齐，并覆盖任意非标准内部公理模式码。[验收记录](../verification/forcing-existential-witness-congruence-acceptance.json)。
+
 第 25 模式已在原推导核闭合。对象归纳覆盖任意内部公式码，按原编译记录处理原子、否定、二元及量词构造。原检查行的强迫等式与左右两次实例共享所选条件，两张名字表保留实际替换项。用原有两次强迫蕴含引入闭合父查询。带名字域条件的原逻辑叶 27/27 已实现，forcing_logical_induction_branch 无需额外逻辑模式前提。[整仓验收](../verification/forcing-existential-witness-congruence-acceptance.json)。
 
 第 25 模式的否定递归步已在原推导核通过验收。它从实际父查询生成更强条件及守卫，用已验收的任意码单调性传输另一张名字表上的否定前提。子式相容性提供同一见证条件上的正查询传输，原反证、蕴含引入和受守卫全称规则闭合实际父查询。子式归纳假设仍待由完整内部公式归纳提供。[验收记录](../verification/forcing-negative-congruence-step-acceptance.json)。

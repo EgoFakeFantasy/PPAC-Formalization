@@ -4,6 +4,7 @@ External source-schema indices are retained; no all-internal Proof/Con claim. -/
 import PPAC.Migration.ForcingReverseInjection
 import PPAC.Migration.ForcingActualOrdinalChoice
 import PPAC.Migration.ForcingZFAxioms
+import PPAC.Migration.NativeProofQuotation
 
 namespace PPAC.Migration.ForcingTargetTheory
 open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
@@ -114,5 +115,78 @@ theorem kernel_certificate (phi : Source.Sentence) (hphi : Source.SetLanguage.ta
   apply ConstructibleGround.relative_models hN
   exact (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hL) _).mp
     (models phi hphi hL (ConstructionRoundSelection.l_order hN) hChoice)
+
+/-- The exact target axiom at every condition of the given concrete system,
+with the same ground hypotheses used by the source construction. -/
+def onCoreBody (phi : Source.Sentence) : Project.Formula 1 40 :=
+  .imp (.conj ForcingConcreteSystem.coreFormula
+    (.conj (InnerModel.js_universe_s.formula.rename Fin.elim0) ConstructionDirectedCardinality.choice))
+    (allForces phi)
+
+theorem onCoreBody_freeClosed (phi : Source.Sentence) : (onCoreBody phi).FreeClosed := by
+  simp only [onCoreBody, Definitional.Formula.FreeClosed,
+    ForcingConcreteSystem.coreFormula_freeClosed, Definitional.Formula.freeClosed_rename,
+    InnerModel.js_universe_s.freeClosed, ConstructionDirectedCardinality.choice_freeClosed,
+    allForces_freeClosed, and_self]
+
+private def onCoreSentence (phi : Source.Sentence) : Project.Sentence where
+  formula := Project.Formula.forallClosure 40 (onCoreBody phi)
+  freeClosed := by
+    simp only [Definitional.Formula.freeClosed_forallClosure, onCoreBody_freeClosed]
+
+theorem on_core_kernel_certificate (phi : Source.Sentence) (hphi : Source.SetLanguage.targetTheory phi) :
+    FirstOrder.Derives nativeZF []
+      (Translation.sentence (ProjectDecode.reverse (onCoreBody phi) (onCoreBody_freeClosed phi)).close) := by
+  let sent := onCoreSentence phi
+  have models (M : FirstOrder.Structure.{0,0,0,0} ℒ) (hM : FirstOrder.Theory.Models M nativeZF) :
+      (Project.fo_sentence sent).TrueIn M := by
+    rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) sent]
+    intro free
+    apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
+    intro bound
+    let raw := Project.FirstOrderSemantics.reduct M
+    let env : Env raw 40 := ⟨bound, free⟩
+    let closedEnv : Env raw 0 := env.reindex Fin.elim0
+    change Project.Formula.satisfies env (onCoreBody phi)
+    apply (Project.Formula.satisfies_imp_iff _ _ _).mpr
+    intro ground
+    obtain ⟨core, aux⟩ := (Project.Formula.satisfies_conj_iff _ _ _).mp ground
+    obtain ⟨order, choice⟩ := (Project.Formula.satisfies_conj_iff _ _ _).mp aux
+    have hCore := (ForcingConcreteSystem.coreFormula_semantics hM env).mp core
+    have order0 : Project.Formula.satisfies closedEnv InnerModel.js_universe_s.formula := by
+      rw [Project.Formula.satisfies_rename] at order
+      exact order
+    have hOrder := (Project.gw_sentence_sat_l (ModelTransfer.extensionality hM)
+      InnerModel.js_less_s.schema closedEnv).mp order0
+    have hOrder1 : Project.Gw_order_d (InnerModel.Js_lt_d (M := raw)) := by
+      simpa only [Project.Gw_order_d, InnerModel.js_less_sat_l (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM))]
+        using hOrder
+    apply (allForces_semantics hM env phi).mpr
+    intro p hp
+    exact forces_target hM hOrder1 ((ConstructionDirectedCardinality.choice_semantics hM env).mp choice)
+      bound hCore hp phi hphi
+  have native := ModelTransfer.derives models
+  have normalized := FirstOrder.Derives.iff_elim_left
+    (Normalization.equivalent (T := nativeZF) (Γ := []) (Project.fo_sentence sent)) native
+  rw [← ProjectDecode.close_formula (onCoreBody phi) (onCoreBody_freeClosed phi) sent.freeClosed]
+  exact Eq.mp (congrArg (FirstOrder.Derives nativeZF []) (ProjectDecode.closed_fo sent).symm) normalized
+
+/-- Instantiate the checked proof on the actual mixed table for the given
+core. The output code and ambient scope remain object values. -/
+theorem on_core_actual_query {m : Nat} {Γ : Source.Context m}
+    (hZ : Internal.ZFContext.Evidence Γ) (phi : Source.Sentence)
+    (hphi : Source.SetLanguage.targetTheory phi) (w z a b B L N F : Fin m)
+    (hw : Source.Derives Γ (OmegaSyntax.omega w))
+    (hz : Source.Derives Γ (OmegaSyntax.empty z))
+    (ha : Source.Derives Γ (Internal.SyntaxNumeralSyntax.numeral 40 a))
+    (hN : Source.Derives Γ (Internal.PureQuotationSyntax.formula
+      (Syntax.formula Syntax.variables (ProjectDecode.reverse (onCoreBody phi) (onCoreBody_freeClosed phi))) w N))
+    (hF : Source.Derives Γ (Internal.SyntaxMixedFormulaJudgmentSyntax.substituted w B L z a z b N F)) :
+    Source.Derives Γ (InternalProofConjunction.proved (OriginalAxiomCodeTest.test false) w z b F) := by
+  have native := NativeProofQuotation.from_source_closure
+    (ProjectDecode.reverse (onCoreBody phi) (onCoreBody_freeClosed phi)) 0
+    (on_core_kernel_certificate phi hphi) Syntax.variables
+  exact NativeProofQuotation.instantiate_derives hZ native w z a b B L N F hw hz
+    (Internal.SyntaxRenameQuerySyntax.of_eq (by rw [List.length_replicate]) ha) hN hF
 
 end PPAC.Migration.ForcingTargetTheory

@@ -1,12 +1,12 @@
 {
-  "recorded_at": "2026-11-18T10:41:28.864845+00:00",
-  "baseline_commit": "9fc89bc91b7a7d7fd40c8a8b9334266eda129ca6",
+  "recorded_at": "2026-11-18T10:51:48.471646+00:00",
+  "baseline_commit": "303079ccc3f8088cf265e5382c31411519ffb1b5",
   "original_stage": 10,
   "upstream_commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
   "upstream_declaration": "ForcingTruth.force_tuple_congr",
-  "implemented": "The existing internal member induction dispatches all six original rule branches, including the complete 27-mode logical leaf. It extracts the actual accepted theory certificate, aligns its formula with the actual node query, and yields the forcing property at any original root when uniform object proofs for the theory-axiom leaf are supplied. This premise and the final Con reduction remain open.",
+  "implemented": "The existing target axiom proof is certified on a given concrete Core, with the original ground hypotheses as object antecedents. NativeProofQuotation replays the exact proof into the actual mixed substitution result. The theory-leaf query and arbitrary internal axiom codes still require integration. All 27 logical cases and the original six-rule induction under the theory-axiom premise are already verified.",
   "environment": "WSL 2 Ubuntu 24.04, byte-checked Windows source mirror, Lean 4.33.1 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
-  "targeted_build_jobs": 3186,
+  "targeted_build_jobs": 3116,
   "full_build_jobs": 3380,
   "commands": [
     {
@@ -102,23 +102,24 @@
     }
   ],
   "warning_lines": 0,
-  "audited_declarations": 40401,
+  "audited_declarations": 40405,
   "unchanged_declaration_footprints": 40401,
   "additional_endpoints_checked_at_trust_zero": 4,
-  "private_endpoint_footprints_within_existing_atomic_congruence": true,
+  "same_core_endpoint_footprints_within_existing_target_proof_dependencies": true,
   "source_sha256": {
     "PPAC/Migration/ForcingSourceDensity.lean": "01348ca35f77f8f6ff4a9f71bcaac141538457f1c04a0aa548b12eb99f553357",
+    "PPAC/Migration/ForcingTargetTheory.lean": "f0d9594ffdbc146a5d9a251603e6d99c4d8b947f8f45c248bddaf1960edb17ea",
     "PPAC/Migration/ForcingDensityGuards.lean": "76cbe64050a0ddd5032e0e889a85bbe5c2086b5148929c4a4d4d3aa689dfb4c6",
     "PPAC/Migration/ForcingAtomicMonoImages.lean": "4f855483313fed61eedc62e33fc41de55eb7b13ea37daacd086caedf0a310014",
-    "docs/SOURCE_LOCK.json": "405a8b7c8edb862b109a152529daf7b1e29a0053d563e64fc1dc51db561976db",
-    "Audit.lean": "ad9eb68632b590065664f8d22f91ad475322e0cd63b9784268f6ce485df6062d",
-    "scripts/verify.py": "edc0a44915a44fba940adc60d533b6e2bfe33c8123468ec0a3a7b94d4e806edd"
+    "docs/SOURCE_LOCK.json": "d2460bfa27cce9fbc72a03b669c1f17854fb569434a821634724696e115b96ed",
+    "Audit.lean": "eb246fd62f702de37f7ac774282baf10f7f4ae796180a656e414e7150b83f712",
+    "scripts/verify.py": "f62128bec1c61650eb73490d9aa94a4c72dd1b19b0dd07a185bcabe5b0f77672"
   },
   "log_sha256": {
     "build.log": "1f0d108eb793c15e3040115a6aa68f22f010c2343a1b80cb176e45319a797569",
-    "internal-tree-branch-assembly.log": "f256474b15ff552a6a388af0d5c0b9432190d65bfa4c214558bb54359faea355",
-    "internal-tree-branch-assembly-full.log": "d461c7209b8326f77f73c7478a3fc473360d9e8822f50dd7f0451dc0cfc0ce0a",
-    "internal-tree-branch-assembly-audit.log": "db1109888a629ec8389c316b73238ceb35e4afd21eb1735fa3bd91a515419d79"
+    "theory-same-core-proof.log": "569b4fc6f30951228241a082b19feff8f765d97d0ce6da7dd8822889a07694f8",
+    "theory-same-core-proof-full.log": "7c212fbd1c193131a8508a2a9ec97b6ab93fce3bfc3a87f865c423a721cb55d3",
+    "theory-same-core-proof-audit.log": "d49511b2da6a9003fb2732482c8c324207c4f491c3f2917ed8469d23aab609f8"
   },
   "rule25_atomic_bidirectional_at_selected_condition_proved": true,
   "rule25_atomic_preorder_root_obtained_from_runtime": true,
@@ -145,6 +146,7 @@
   "name_aware_logical_modes_covered": 27,
   "original_six_rule_internal_induction_assembled": true,
   "theory_axiom_table_aligned_with_the_actual_query": true,
+  "same_core_fixed_axiom_conditional_native_proof_replayed_at_actual_substitution": true,
   "uniform_object_theory_axiom_forcing_proved": false,
   "final_internal_con_proved": false
 }
