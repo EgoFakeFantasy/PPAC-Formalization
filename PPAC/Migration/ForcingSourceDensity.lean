@@ -33017,6 +33017,186 @@ private theorem with_equality_at_runtime_target {k m} {Γ : Context m}
   exact of_eq (SourceAlgebra.rename_comp out r s).symm
     (use e (s (v 0)) hZ1 carry next (of_eq (implication_rename _ _ _ _ _ _ s) (move moved)))
 
+-- Reading the same source variable after the actual target-index push
+-- yields the renamed code of its old name, including at internal indices.
+private theorem raised_bound_image_renamed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z a f b B T S I J x X U : Fin m) (v : Fin 6 → Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hx : Derives Γ (SyntaxTermSyntax.term w a z x))
+    (images : Derives Γ (ForcingReindexedImages.data w a f z b z B T S I J v))
+    (atX : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w T S a f z b x X))
+    (atU : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w (v 4) (v 5) a f z B x U)) :
+    Derives Γ (SyntaxRenameTermSyntax.renamed w I J z b z B X U) := by
+  let out := SyntaxRenameTermSyntax.renamed w I J z b z B X U
+  apply OriginalTermScopeElimination.eliminate w a z x out hx
+  intro bound
+  cases bound with
+  | false =>
+    let E := SyntaxTermSyntax.branchWitness false w z x
+    have he : Derives (Context.add E (Context.image Formula.raise Γ)) E := .hyp (Or.inl rfl)
+    have hzero := of_eq (empty_rename z Fin.castSucc) (under hz E)
+    exact .botE (.impE (empty_at z.castSucc (Fin.last m) hzero) (.conjL he))
+  | true =>
+    let E := SyntaxTermSyntax.branchWitness true w a x
+    let Δ := Context.add E (Context.image Formula.raise Γ)
+    let r : Fin m → Fin (m+1) := Fin.castSucc
+    let i := Fin.last m
+    have he : Derives Δ E := .hyp (Or.inl rfl)
+    have hZ1 := ZFContext.under hZ E
+    have hw1 := of_eq (omega_rename w r) (under hw E)
+    have read (L F d n : Fin m)
+        (h : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w L F a f z d x n)) :
+        Derives Δ (StructuralListFieldSyntax.field (r w) (r L) i (r n)) := by
+      have atName := of_eq (SyntaxCodedMixedTermSyntax.substituted_rename _ _ _ _ _ _ _ _ _ r) (under h E)
+      have lists := Derives.conjL (SyntaxCodedMixedTermTyping.input_of_substituted _ _ _ _ _ _ _ _ _ atName)
+      exact .conjR (.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ1 true
+        (r w) (r L) (r F) (r a) (r f) (r z) (r d) (r x) (r n) i hw1 lists (.conjR he))) atName)
+    have relation := ForcingReindexedImages.field_iff hZ1 true (r w) (r a) (r f)
+      (r z) (r b) (r z) (r B) (r T) (r S) (r I) (r J) i (r X) (r U) (r ∘ v)
+      (of_eq (ForcingReindexedImages.data_rename _ _ _ _ _ _ _ _ _ _ _ v r) (under images E))
+      (.conjI (.conjL he) (read T S b X atX))
+    exact of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ r).symm
+      (.impE (.conjL relation) (.conjI (.conjL he) (read (v 4) (v 5) B U atU)))
+
+private def raisedImageRows {m} (v : Fin 10 → Fin m) : Fin 6 → Fin m :=
+  Fin.cases (v 4) (Fin.cases (v 5) (Fin.cases (v 6) (Fin.cases (v 7) (SyntaxAtomSyntax.two (v 8) (v 9)))))
+
+-- Lift the selected equality through the same original weak substitution
+-- and proof-tree renaming as the opened guard background.
+private theorem with_equality_raised_at_images {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (Reln : Formula (k+2)) (w z f b B S G W : Fin m) (q : EqualityQuery m) (v : Fin 10 → Fin m)
+    (hz : Derives Γ (empty z)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f))
+    (hd : Derives Γ (ForcingWeakenedImages.data w q.scope f z b B q.names S v))
+    (hWeak : Derives Γ (SyntaxWeakenFreeSyntax.weakened w z b B G W))
+    (trace : q.Trace Γ Reln w z f b S) (root : Derives Γ (implication test w z b G q.output))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (Q X Y : Fin l),
+      let raised : EqualityQuery l := ⟨r q.scope, r (v 8), r q.first, r q.second, r q.compiler, Q, X, Y⟩
+      ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      raised.Trace Δ Reln (r w) (r z) (r f) (r B) (r (v 9)) →
+      Derives Δ (SyntaxRenameTermSyntax.renamed (r w) (r (v 2)) (r (v 3)) (r z) (r b) (r z) (r B) (r q.left) X) →
+      Derives Δ (SyntaxRenameTermSyntax.renamed (r w) (r (v 2)) (r (v 3)) (r z) (r b) (r z) (r B) (r q.right) Y) →
+      Derives Δ (implication test (r w) (r z) (r B) (r W) Q) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  have hw := Derives.conjL (.conjL hd)
+  have code := SyntaxMixedFormulaJudgmentTyping.source_type hZ w q.names S q.scope f z b
+    q.compiler q.output hw trace.queried
+  have image := Derives.conjR (.conjR hd)
+  have lists := SyntaxMixedImageCodePairs.term_lists w (v 6) (v 7) q.scope f z B (v 8) (v 9)
+    (.conjR (.conjR image))
+  have existsQuery := SyntaxMixedFormulaOutputInduction.actual_exists hZ w (v 8) (v 9) q.scope f z B
+    q.compiler hw (.conjI code lists)
+  refine eliminate_objects hZ 1 (fun r x => substituted (r w) (r (v 8)) (r (v 9))
+    (r q.scope) (r f) (r z) (r B) (r q.compiler) (x 0)) existsQuery out ?_
+  intro l Δ r x hZ1 lift atRaised
+  let old := q.map r
+  have hw1 := of_eq (omega_rename _ r) (lift hw)
+  have hz1 := of_eq (empty_rename _ r) (lift hz)
+  have hf1 := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (lift hf)
+  have h1 := trace.map r lift
+  have data := of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ v r) (lift hd)
+  have weak := ForcingWeakenedImages.from_queries hZ1 (r w) old.scope (r f) (r z) (r b) (r B)
+    old.names (r S) old.compiler old.output (x 0) (r ∘ v) (.conjI data (.conjI h1.queried atRaised))
+  have ops := Derives.conjL (.conjR data)
+  have raisedRoot := ForcingOldParentInstance.raise_implication hZ1 test (r w) (r z) (r b) (r B)
+    (r G) old.output (r W) (x 0) (r (v 0)) (r (v 1)) hw1 hz1 (.conjL (.conjR (.conjL data)))
+    (.conjL ops) (.conjL (.conjR ops)) (of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ r) (lift hWeak))
+    weak (of_eq (implication_rename _ _ _ _ _ _ r) (lift root))
+  have opened := ForcingAtomicMono.direct_from_compiled hZ1 true Reln (r w) old.scope (r f) (r z) (r B)
+    (r (v 8)) (r (v 9)) old.first old.second old.compiler (x 0) hw1 hz1 hf1
+    h1.compiled h1.first_type h1.second_type atRaised
+  refine eliminate_objects hZ1 5 (fun s row => ForcingAtomicMono.directData true Reln (s (r w))
+    (s old.scope) (s (r f)) (s (r z)) (s (r B)) (s (r (v 8))) (s (r (v 9))) (s old.first) (s old.second)
+    (s (x 0)) row) opened (out.rename r) ?_
+  intro l1 Δ1 s row hZ2 move fields
+  let e := s ∘ r
+  let p := q.map e
+  have carry {F : Formula m} (pr : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift pr))
+  have typed := trace.map e carry
+  have i1 := Derives.conjL (.conjR (.conjR fields))
+  have i2 := Derives.conjL (.conjR (.conjR (.conjR fields)))
+  have hw2 := of_eq (omega_rename _ e) (carry hw)
+  have hz2 := of_eq (empty_rename _ e) (carry hz)
+  have d := of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ v e) (carry hd)
+  have images : Derives Δ1 (ForcingReindexedImages.data (e w) p.scope (e f) (e z) (e b)
+      (e z) (e B) p.names (e S) (e (v 2)) (e (v 3)) (raisedImageRows (e ∘ v))) := .conjR (.conjR d)
+  have rename (n N U : Fin l1) (ht : Derives Δ1 (SyntaxTermSyntax.term (e w) p.scope (e z) n))
+      (a : Derives Δ1 (SyntaxCodedMixedTermSyntax.substituted (e w) p.names (e S) p.scope (e f) (e z) (e b) n N))
+      (newImage : Derives Δ1 (SyntaxCodedMixedTermSyntax.substituted (e w) (e (v 8)) (e (v 9)) p.scope
+        (e f) (e z) (e B) n U)) :=
+    raised_bound_image_renamed hZ2 (e w) (e z) p.scope (e f) (e b) (e B) p.names (e S)
+      (e (v 2)) (e (v 3)) n N U (raisedImageRows (e ∘ v)) hw2 hz2 ht images a newImage
+  exact of_eq (SourceAlgebra.rename_comp out r s).symm (use e (s (x 0)) (row 2) (row 3) hZ2 carry
+    ⟨typed.first_type, typed.second_type, typed.compiled,
+      of_eq (substituted_rename _ _ _ _ _ _ _ _ _ s) (move atRaised), i1, i2⟩
+    (rename p.first p.left (row 2) typed.first_type typed.first_image i1)
+    (rename p.second p.right (row 3) typed.second_type typed.second_image i2)
+    (of_eq (implication_rename _ _ _ _ _ _ s) (move raisedRoot)))
+
+-- Follow the actual opening into the stronger runtime, retaining the
+-- opening's free column and index maps while rebasing the equality's own
+-- bound table. The raised guard background is the runtime's Extra.
+private theorem with_equality_from_opened_condition {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
+    (a b T S G : Fin m) (v : Fin 10 → Fin m) (q : EqualityQuery m)
+    (hd : Derives Γ (ForcingWeakenedImages.data p.w a p.f p.z b p.b T S v))
+    (oldFree : v 9 = p.SOld)
+    (hWeak : Derives Γ (SyntaxWeakenFreeSyntax.weakened p.w p.z b p.b G p.Extra))
+    (trace : q.Trace Γ Reln p.w p.z p.f b S)
+    (root : Derives Γ (implication test p.w p.z b G q.output))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (Names Q X Y : Fin l),
+      let moved : EqualityQuery l := ⟨r q.scope, Names, r q.first, r q.second, r q.compiler, Q, X, Y⟩
+      ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      moved.Trace Δ Reln (r p.w) (r p.z) (r p.f) (r p.b) (r p.SNew) →
+      Derives Δ (SyntaxRenameTermSyntax.renamed (r p.w) (r (v 2)) (r (v 3))
+        (r p.z) (r b) (r p.z) (r p.b) (r q.left) X) →
+      Derives Δ (SyntaxRenameTermSyntax.renamed (r p.w) (r (v 2)) (r (v 3))
+        (r p.z) (r b) (r p.z) (r p.b) (r q.right) Y) →
+      Derives Δ (implication test (r p.w) (r p.z) (r p.b) (r (p.layout 3)) Q) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  have terms := Derives.conjL (.conjL (SyntaxMixedFormulaJudgment.legal p.w q.names S q.scope
+    p.f p.z b q.compiler q.output trace.queried))
+  have rebased := ForcingWeakenedImages.rebase_bound h.zf p.w a q.scope p.f p.z b p.b T S q.names v hd terms
+  refine eliminate_objects h.zf 3 (fun r x => ForcingWeakenedImages.data (r p.w) (r q.scope) (r p.f)
+    (r p.z) (r b) (r p.b) (r q.names) (r S)
+    (ForcingWeakenedImages.withBound (r ∘ v) (x 0) (x 1) (x 2))) rebased out ?_
+  intro l Δ r x hZ lift hImage
+  let d := p.map r
+  let eq := q.map r
+  let images := ForcingWeakenedImages.withBound (r ∘ v) (x 0) (x 1) (x 2)
+  have run := h.map r hZ lift
+  have weak := of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ r) (lift hWeak)
+  refine with_equality_raised_at_images hZ Reln d.w d.z d.f (r b) d.b (r S) (r G) d.Extra eq images
+    run.zero run.free hImage weak (trace.map r lift)
+    (of_eq (implication_rename _ _ _ _ _ _ r) (lift root)) (out.rename r) ?_
+  intro l1 Δ1 s Q X Y raised hZ1 move hRaised hX hY pRaised
+  let e := s ∘ r
+  let u := p.map e
+  have carry {F : Formula m} (pr : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift pr))
+  have h1 := h.map e hZ1 carry
+  have eFree : s (images 9) = u.SOld := congrArg e oldFree
+  have hAtOld : raised.Trace Δ1 Reln u.w u.z u.f u.b u.SOld := by
+    rw [← eFree]
+    exact hRaised
+  have extra := SyntaxWeakenFreeOutput.target_type u.w u.z (e b) u.b (e G) u.Extra
+    (of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ e) (carry hWeak))
+  have rootOld := ForcingRelationGuardProof.chain hZ1 test u.w u.z u.b (u.layout 3) u.Extra Q
+    h1.omega h1.zero h1.background extra
+    (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ hAtOld.queried) (layout_extra_root h1) pRaised
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  refine with_equality_at_runtime_target h1 raised hAtOld rootOld (out.rename e) ?_
+  intro l2 Δ2 t V moved hZ2 next hMoved pMoved
+  let j := t ∘ e
+  have pass {F : Formula m} (pr : Derives Γ F) : Derives Δ2 (F.rename j) :=
+    of_eq (SourceAlgebra.rename_comp F e t) (next (carry pr))
+  exact of_eq (SourceAlgebra.rename_comp out e t).symm
+    (use j (t (s (x 2))) V (t X) (t Y) hZ2 pass hMoved
+      (of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ t) (next hX))
+      (of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ t) (next hY)) pMoved)
+
 private theorem renamed_term_from_equal_source {m} {Γ : Context m}
     (w I J c d C D x y X : Fin m)
     (eq : Derives Γ (.equal x y))
@@ -33106,6 +33286,61 @@ private theorem paired_names_reindexed {m} {Γ : Context m} (hZ : ZFContext.Evid
       (unique hRight (of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ e) (carry hy))
         _ (.conjR heads)))
 
+
+-- The child callback receives the actual two raised name tables and the
+-- designated equality at the opened stronger condition. The same opening
+-- maps and free column are used for both reindexed bound tables.
+private theorem with_paired_names_at_opened_condition {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
+    (a b L R S G : Fin m) (v : Fin 10 → Fin m) (q : EqualityQuery m)
+    (hd : Derives Γ (ForcingWeakenedImages.data p.w a p.f p.z b p.b L S v))
+    (oldFree : v 9 = p.SOld)
+    (hWeak : Derives Γ (SyntaxWeakenFreeSyntax.weakened p.w p.z b p.b G p.Extra))
+    (hRight : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w a p.z b R))
+    (trace : q.Trace Γ Reln p.w p.z p.f b S)
+    (root : Derives Γ (implication test p.w p.z b G q.output))
+    (pair : Derives Γ (pairedNameTable p.w a L R q.left q.right))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (Right EqNames Q X Y : Fin l),
+      let moved : EqualityQuery l := ⟨r q.scope, EqNames, r q.first, r q.second, r q.compiler, Q, X, Y⟩
+      ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (SyntaxMixedImageCodeSyntax.termList (r p.w) (r a) (r p.z) (r p.b) Right) →
+      Derives Δ (pairedNameTable (r p.w) (r a) (r (v 8)) Right X Y) →
+      moved.Trace Δ Reln (r p.w) (r p.z) (r p.f) (r p.b) (r p.SNew) →
+      Derives Δ (implication test (r p.w) (r p.z) (r p.b) (r (p.layout 3)) Q) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  have raised := ForcingWeakenedImages.rebase_bound h.zf p.w a a p.f p.z b p.b L S R v hd hRight
+  refine eliminate_objects h.zf 3 (fun r x => ForcingWeakenedImages.data (r p.w) (r a) (r p.f)
+    (r p.z) (r b) (r p.b) (r R) (r S)
+    (ForcingWeakenedImages.withBound (r ∘ v) (x 0) (x 1) (x 2))) raised out ?_
+  intro l Δ r x hZ lift hImage
+  let d := p.map r
+  let rhs := ForcingWeakenedImages.withBound (r ∘ v) (x 0) (x 1) (x 2)
+  have h1 := h.map r hZ lift
+  have hd1 := of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ v r) (lift hd)
+  refine with_equality_from_opened_condition h1 (r a) (r b) (r L) (r S) (r G) (r ∘ v) (q.map r) hd1
+    (congrArg r oldFree)
+    (of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ r) (lift hWeak)) (trace.map r lift)
+    (of_eq (implication_rename _ _ _ _ _ _ r) (lift root)) (out.rename r) ?_
+  intro l1 Δ1 s EqNames Q X Y moved hZ1 move hTrace hX hY pMoved
+  let e := s ∘ r
+  let u := p.map e
+  have carry {F : Formula m} (pr : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift pr))
+  have left : Derives Δ1 (ForcingReindexedImages.data u.w (e a) u.f u.z (e b) u.z u.b
+      (e L) (e S) (e (v 2)) (e (v 3)) (raisedImageRows (e ∘ v))) :=
+    .conjR (.conjR (of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ v e) (carry hd)))
+  have right : Derives Δ1 (ForcingReindexedImages.data u.w (e a) u.f u.z (e b) u.z u.b
+      (e R) (e S) (e (v 2)) (e (v 3)) (raisedImageRows (s ∘ rhs))) :=
+    .conjR (.conjR (of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ rhs s) (move hImage)))
+  have hw := of_eq (omega_rename _ e) (carry h.omega)
+  have paired := paired_names_reindexed hZ1 u.w (e a) u.f u.z (e b) u.z u.b (e L) (e R) (e S)
+    (e (v 2)) (e (v 3)) (e q.left) (e q.right) X Y (raisedImageRows (e ∘ v)) (raisedImageRows (s ∘ rhs))
+    hw left right hX hY (of_eq (pairedNameTable_rename _ _ _ _ _ _ e) (carry pair))
+  have typed := Derives.conjL (SyntaxMixedImageCodePairs.term_lists u.w (s (x 1)) (e (v 7))
+    (e a) u.f u.z u.b (s (x 2)) (e (v 9)) (.conjR (.conjR right)))
+  exact of_eq (SourceAlgebra.rename_comp out r s).symm
+    (use e (s (x 2)) EqNames Q X Y hZ1 carry typed paired hTrace pMoved)
 
 -- Open both checked instances on the same condition and the same old tail.
 -- Each body output is identified with its own actual instance query.
