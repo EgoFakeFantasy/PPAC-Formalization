@@ -1,10 +1,10 @@
 {
-  "recorded_at": "2026-11-18T07:29:09.922463+00:00",
-  "baseline_commit": "a6a773fe67acba558b0d25f111d8a337641e210c",
+  "recorded_at": "2026-11-18T07:53:07.108733+00:00",
+  "baseline_commit": "c68953a20b3339ffa67468d00aadf15c3cd8cf42",
   "original_stage": 10,
   "upstream_commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
   "upstream_declaration": "ForcingTruth.force_tuple_congr",
-  "implemented": "At the actual selected witness condition, extend both name tables with the same name and prove the extended pairing. Cancel each literal child rebind against its actual extended table and apply strict child congruence to transport the coded body Root. The parent witness guards and the existential introduction still need to be connected, and strict child congruence remains an induction hypothesis.",
+  "implemented": "At the actual selected witness condition, normalize both member and order queries using the same condition terms and free parameters. Use the existing canonical domain query for the same name, and use strict child congruence at the two actual rebound child queries. Rebuild both existential introductions of the opposite tail at the original witness condition and name. The outer opening and closure, full formula induction, and rule dispatch remain.",
   "environment": "WSL 2 Ubuntu 24.04, byte-checked Windows source mirror, Lean 4.33.1 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
   "targeted_build_jobs": 3186,
   "full_build_jobs": 3380,
@@ -102,24 +102,36 @@
     }
   ],
   "warning_lines": 0,
+  "audited_declarations": 40399,
   "unchanged_declaration_footprints": 40398,
-  "private_endpoints_checked_at_trust_zero": 1,
+  "new_declaration_footprint": {
+    "PPAC.Migration.ForcingDensityGuards.opened_guards_same_query": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "guard_and_tail_endpoints_checked_at_trust_zero": 3,
   "private_endpoint_footprints_within_existing_atomic_congruence": true,
   "source_sha256": {
-    "PPAC/Migration/ForcingSourceDensity.lean": "44efb94e52e7fc9fb7f9b658835be0830fd494357bc8b6915dec67160576bf2e",
-    "docs/SOURCE_LOCK.json": "9b920dee204b75e70979cb3dc759727824db197e18c7bb81d49ec3c6a4ea1b48"
+    "PPAC/Migration/ForcingSourceDensity.lean": "a29fd9e815c52d26a632726c666d713acc1db63e9fc4b0f66717569a8e1119be",
+    "PPAC/Migration/ForcingDensityGuards.lean": "76cbe64050a0ddd5032e0e889a85bbe5c2086b5148929c4a4d4d3aa689dfb4c6",
+    "docs/SOURCE_LOCK.json": "67d3f799b08b22a35d0c0b04ebf3fe0dbcc44d564b9f713a5ac555732612af9e",
+    "Audit.lean": "7cea94ab9b6fd7b086be8dc044b8c7cc5366b3ea6c8a9a7b06b3e27c306b6ee5",
+    "scripts/verify.py": "713e52b773e63571434146d4da1c25d1fdf38d90b72f2a75d649be53478336bb"
   },
   "log_sha256": {
-    "build.log": "ad5e345274d74a01613ddd8f61e08812e176ec2ad6ed1cf071c2cd20a7c165bb",
-    "mode25-existential-witness-body.log": "d5c4522eec77df2542170b113ae2c30fbfb75a8ba80ed0fb520d6a45cb4f9085",
-    "mode25-existential-witness-full.log": "97a61c85ba3051c9c903982b9225187268a3f66559b761ea9d4c5a155fd16933",
-    "mode25-existential-witness-audit.log": "f6a751f1a9e3e77dfefddc57bcfd96ce713d592b3f8bed1833c46ddcb89303da"
+    "build.log": "94c707878c8e7635cba55233843cd36a483f021203d0b9f14b5ee224ef5e3370",
+    "mode25-existential-tail-congruence-target.log": "62858ab225109d30873dd8a45ba63955858bba9a98e3e0b12fd491bc7b917bc5",
+    "mode25-existential-tail-congruence-full.log": "c2409a676934da57f25692fd7aaccfbbc48943daee3cf9e895579809087ad9d7",
+    "mode25-existential-tail-congruence-audit.log": "f501ab84250cd3de37159cf4355c7a78ba66a513c0aeeb5e897cc03629d91c17"
   },
   "rule25_atomic_bidirectional_at_selected_condition_proved": true,
   "rule25_equality_query_condition_transport_proved": true,
   "rule25_paired_name_invariant_at_actual_opened_condition_proved": true,
   "rule25_negative_step_from_child_congruence_proved": true,
   "rule25_existential_body_transfer_at_actual_witness_proved": true,
+  "rule25_existential_tail_reintroduction_at_same_witness_proved": true,
   "rule25_existential_parent_step_proved": false,
   "rule25_arbitrary_internal_formula_transport_proved": false,
   "rule25_parent_and_dispatch_complete": false,

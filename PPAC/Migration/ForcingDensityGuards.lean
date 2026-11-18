@@ -1069,18 +1069,18 @@ private theorem reverse_order_to_direct {k m} {Γ : Context m}
     (of_eq (replacement_rename _ _ _ _ _ _ _ _ s) (move hUpdate1)) hPath
 
 
-private theorem with_direct_order_guard {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (Reln : Formula (k+2)) (w z f b p S A head M Y : Fin m)
-    (hGuard : Derives Γ (ForcingGuardOpening.result true Reln w z f b p S A head M Y))
+private theorem with_direct_guard {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (order : Bool) (Reln : Formula (k+2)) (w z f b p S A head M Y : Fin m)
+    (hGuard : Derives Γ (ForcingGuardOpening.result order Reln w z f b p S A head M Y))
     (out : Formula m)
     (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (n raw V : Fin l), ZFContext.Evidence Δ →
       (∀ {P : Formula m}, Derives Γ P → Derives Δ (P.rename r)) →
       Derives Δ (SyntaxNumeralSyntax.numeral 1 n) →
-      Derives Δ (PureQuotationSyntax.formula (ForcingGuardCode.template true Reln) (r w) raw) →
+      Derives Δ (PureQuotationSyntax.formula (ForcingGuardCode.template order Reln) (r w) raw) →
       Derives Δ (SyntaxForestSyntax.forest 1 (r w) (fun _ => r p) V) →
       Derives Δ (substituted (r w) V (r S) n (r f) (r z) (r b) raw (r Y)) →
       Derives Δ (out.rename r)) : Derives Γ out := by
-  refine eliminate_objects hZ 4 (fun r u => ForcingGuardOpening.data true Reln
+  refine eliminate_objects hZ 4 (fun r u => ForcingGuardOpening.data order Reln
     (r w) (r z) (r f) (r b) (r p) (r S) (r A) (r head) (r M) (r Y) u) hGuard out ?_
   intro l Δ r u hZ1 lift h
   refine eliminate_objects hZ1 1 (fun s v => (SyntaxForestSyntax.forest 1 (s (r w)) (fun _ => s (r p)) (v 0)).conj
@@ -1090,10 +1090,42 @@ private theorem with_direct_order_guard {k m} {Γ : Context m} (hZ : ZFContext.E
   let ρ := s ∘ r
   have carry {P : Formula m} (hp : Derives Γ P) : Derives Δ' (P.rename ρ) :=
     of_eq (SourceAlgebra.rename_comp P r s) (move (lift hp))
-  have matrix := of_eq (ForcingGuardCode.matrix_rename true Reln _ _ _ _ _ u s) (move (.conjL h))
+  have matrix := of_eq (ForcingGuardCode.matrix_rename order Reln _ _ _ _ _ u s) (move (.conjL h))
   exact of_eq (SourceAlgebra.rename_comp out r s).symm
     (use ρ (s (u 0)) (s (u 1)) (v 0) hZ2 carry (.conjL matrix)
       (.conjL (.conjL (.conjR matrix))) (.conjL hv) (.conjR hv))
+
+/-- Two opened guard executions with the same actual condition and free
+table compute the same literal query. -/
+theorem opened_guards_same_query {k m} {Γ : Context m}
+    (hZ : ZFContext.Evidence Γ) (order : Bool) (Reln : Formula (k+2))
+    (w z f b condition S A B headL headR codeL codeR QL QR : Fin m)
+    (hw : Derives Γ (omega w))
+    (left : Derives Γ (ForcingGuardOpening.result order Reln w z f b condition S A headL codeL QL))
+    (right : Derives Γ (ForcingGuardOpening.result order Reln w z f b condition S B headR codeR QR)) :
+    Derives Γ (.equal QL QR) := by
+  let out := Formula.equal QL QR
+  refine with_direct_guard hZ order Reln w z f b condition S A headL codeL QL left out ?_
+  intro l Δ r n raw T hZ1 lift hN hRaw hT hQL
+  have right1 := of_eq (ForcingGuardOpening.result_rename order Reln _ _ _ _ _ _ _ _ _ _ r) (lift right)
+  refine with_direct_guard hZ1 order Reln (r w) (r z) (r f) (r b) (r condition)
+    (r S) (r B) (r headR) (r codeR) (r QR) right1 (out.rename r) ?_
+  intro l1 Δ1 s n1 raw1 T1 hZ2 move hN1 hRaw1 hT1 hQR
+  let e := s ∘ r
+  have hw1 := of_eq (omega_rename _ r) (lift hw)
+  have hw2 := of_eq (omega_rename _ s) (move hw1)
+  have en := SyntaxNumerals.unique hZ2 1 (s n) n1
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ s) (move hN)) hN1
+  have ef := SyntaxForests.unique hZ2 1 (e w) (fun _ => e condition) (s T) T1 hw2
+    (of_eq (SyntaxForestSyntax.forest_rename 1 _ _ _ s) (move hT)) hT1
+  have ec := PureQuotationSyntax.formula_unique hZ2 (ForcingGuardCode.template order Reln) (e w) (s raw) raw1 hw2
+    (of_eq (PureQuotationSyntax.formula_rename _ _ _ s) (move hRaw)) hRaw1
+  have atL := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ s) (move hQL)
+  have atL := SyntaxMixedFormulaJudgmentSubst.subst_r _ _ _ _ _ _ _ _ _ _ ef atL
+  have atL := SyntaxMixedFormulaJudgmentSubst.subst_a _ _ _ _ _ _ _ _ _ _ en atL
+  have atL := SyntaxMixedFormulaJudgmentSubst.subst_n _ _ _ _ _ _ _ _ _ _ ec atL
+  exact SyntaxMixedFormulaOutputInduction.unique hZ2 (e w) T1 (e S) n1 (e f) (e z) (e b)
+    raw1 (e QL) (e QR) hw2 atL hQR
 
 /-- The positive density order and the negative order at the same witness
 both compute the original relation with arguments r, q. -/
@@ -1142,11 +1174,11 @@ theorem rejected_density_orders_agree {k m} {Γ : Context m} (hZ : ZFContext.Evi
     _ _ _ _ _ _ _ _ _ _ s) (move hPos1)
   have hNeg2 := of_eq (ForcingGuardOpening.result_rename true Reln _ _ _ _ _ _ _ _ _ _ s) (move hNeg1)
   refine of_eq (SourceAlgebra.rename_comp out ρ s).symm ?_
-  refine with_direct_order_guard hZ2 (ForcingExistGuardsCode.reverseOrder Reln) (ρ' w) (ρ' z) (ρ' f)
+  refine with_direct_guard hZ2 true (ForcingExistGuardsCode.reverseOrder Reln) (ρ' w) (ρ' z) (ρ' f)
     (ρ' b) (ρ' q) (ρ' Pos) (ρ' B) (ρ' hm) (ρ' M) (ρ' Y) hPos2 _ ?_
   intro l2 Ξ t pn pRaw pV hZ3 carry hPN hPQ hPV hPY
   have hNeg3 := of_eq (ForcingGuardOpening.result_rename true Reln _ _ _ _ _ _ _ _ _ _ t) (carry hNeg2)
-  refine with_direct_order_guard hZ3 Reln (t (ρ' w)) (t (ρ' z)) (t (ρ' f)) (t (ρ' b))
+  refine with_direct_guard hZ3 true Reln (t (ρ' w)) (t (ρ' z)) (t (ρ' f)) (t (ρ' b))
     (t (ρ' r)) (t (ρ' Neg)) (t (ρ' A)) (t (ρ' hn)) (t (ρ' N)) (t (ρ' Z)) hNeg3 _ ?_
   intro l3 Λ u nn nRaw nV hZ4 carry1 hNN hNQ hNV hNY
   let η := u ∘ t ∘ s

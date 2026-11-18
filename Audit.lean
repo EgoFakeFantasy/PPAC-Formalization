@@ -40940,6 +40940,7 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingDensityGuards.apply_under_background
 #print axioms PPAC.Migration.ForcingDensityGuards.rejected_density_members_agree
 #print axioms PPAC.Migration.ForcingDensityGuards.rejected_density_orders_agree
+#print axioms PPAC.Migration.ForcingDensityGuards.opened_guards_same_query
 #print axioms PPAC.Migration.ForcingDensityGuards.reflexive_order_root
 #print axioms PPAC.Migration.ForcingSourceDensity.transfer
 #print axioms PPAC.Migration.ForcingSourceDensity.transfer_rename
