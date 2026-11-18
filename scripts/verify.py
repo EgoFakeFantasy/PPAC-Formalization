@@ -2793,7 +2793,7 @@ def main(source_check_only: bool = False) -> None:
                                 ('forcing_source_density', 'ForcingSourceDensity', 132),
                                 ('forcing_atomic_dense_template', 'ForcingAtomicDenseTemplate', 40),
                                 ('forcing_atomic_mono', 'ForcingAtomicMono', 16),
-                                ('forcing_atomic_mono_images', 'ForcingAtomicMonoImages', 16),
+                                ('forcing_atomic_mono_images', 'ForcingAtomicMonoImages', 17),
                                 ('forcing_atomic_mono_template', 'ForcingAtomicMonoTemplate', 20),
                                 ('forcing_nested_guard_proof', 'ForcingNestedGuardProof', 11),
                                 ('forcing_fresh_opening_inverse', 'ForcingFreshOpeningInverse', 23),

@@ -1,10 +1,10 @@
 {
-  "recorded_at": "2026-11-18T09:23:51.642874+00:00",
-  "baseline_commit": "c8b2dfd6a2df381fc4d4d86932626944f8dc0b13",
+  "recorded_at": "2026-11-18T09:42:34.009763+00:00",
+  "baseline_commit": "6838f9e922ac3ad70989c0a0e2f9ebf8a6363603",
   "original_stage": 10,
   "upstream_commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
   "upstream_declaration": "ForcingTruth.force_tuple_congr",
-  "implemented": "Open the target existential using its actual right prefix. Carry the source premise, paired name tables and generator equality into the selected outer condition. Use ForcingExistTailComparison.from_queries on the two actual replacements to identify the right tail queries, apply strict child transfer at the actual inner witness, then close the outer guarded universal. The directional existential constructor is proved given strict child transfer. Uniform internal formula induction and proof-leaf dispatch remain.",
+  "implemented": "The existential constructor retains the same condition and name witness through the strict child and closes the original outer parent. The atomic step now derives its preorder Root on the actual selected column from the runtime. The symmetry step reuses the original reflexivity and congruence replay and reverses the generator on its own bound table. Uniform internal formula induction and proof-leaf dispatch remain.",
   "environment": "WSL 2 Ubuntu 24.04, byte-checked Windows source mirror, Lean 4.33.1 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
   "targeted_build_jobs": 3186,
   "full_build_jobs": 3380,
@@ -102,24 +102,27 @@
     }
   ],
   "warning_lines": 0,
-  "audited_declarations": 40399,
+  "audited_declarations": 40400,
   "unchanged_declaration_footprints": 40399,
-  "private_name_transport_endpoints_checked_at_trust_zero": 6,
+  "additional_endpoints_checked_at_trust_zero": 6,
   "private_endpoint_footprints_within_existing_atomic_congruence": true,
   "source_sha256": {
-    "PPAC/Migration/ForcingSourceDensity.lean": "c30c8f97e78de7399194866dc136476b2a319dc448c14d92b433e0de5450f21c",
+    "PPAC/Migration/ForcingSourceDensity.lean": "b26f9804e92e336b85a711f73a8979c118777685b308e467244351317717693a",
     "PPAC/Migration/ForcingDensityGuards.lean": "76cbe64050a0ddd5032e0e889a85bbe5c2086b5148929c4a4d4d3aa689dfb4c6",
-    "docs/SOURCE_LOCK.json": "fbf424d45f18b268b2d2a55b83e78f17a8a7b919f600a7f8bfaa16b276916eda",
-    "Audit.lean": "7cea94ab9b6fd7b086be8dc044b8c7cc5366b3ea6c8a9a7b06b3e27c306b6ee5",
-    "scripts/verify.py": "713e52b773e63571434146d4da1c25d1fdf38d90b72f2a75d649be53478336bb"
+    "PPAC/Migration/ForcingAtomicMonoImages.lean": "4f855483313fed61eedc62e33fc41de55eb7b13ea37daacd086caedf0a310014",
+    "docs/SOURCE_LOCK.json": "2eac1d83b9d28a800c3d858bd567c9901d067fdc3cd832e9e43cb04179cfdac1",
+    "Audit.lean": "32b0c032720965a1f2155263f1390bbcc2b00ef4f062d89913a2ac1186b3e415",
+    "scripts/verify.py": "138c97e94ff41cc854bca1c4f8bafd9913302f66aa06b893f19d82aee7936074"
   },
   "log_sha256": {
     "build.log": "1f0d108eb793c15e3040115a6aa68f22f010c2343a1b80cb176e45319a797569",
-    "mode25-outer-existential-congruence.log": "b5fff5d7dfefa15c195df397162be3d1baaa492609da99709eb1c0cb0651ca77",
-    "mode25-outer-existential-congruence-full.log": "c2409a676934da57f25692fd7aaccfbbc48943daee3cf9e895579809087ad9d7",
-    "mode25-outer-existential-congruence-audit.log": "993cc960d872bbb7f2f23c8754f79daa5925f6622fcfe4bb4bbd6238921ddd8e"
+    "mode25-atomic-preorder-consumer.log": "71e6227d14f5b8489a7d55cba4a0224b0d06064e43790982afbb812a4c9d48e7",
+    "mode25-atomic-preorder-consumer-full.log": "e72b5ecc260116dac8ecad7f7b2630a7ac3ae25b8d2dd55c94ee8fc646c8d8c9",
+    "mode25-atomic-preorder-consumer-audit.log": "78182f6cbd6afd1ed345c4f076159da16b177f6f3a2ae85b6768de3739bffae5"
   },
   "rule25_atomic_bidirectional_at_selected_condition_proved": true,
+  "rule25_atomic_preorder_root_obtained_from_runtime": true,
+  "rule25_generator_symmetry_on_its_own_bound_table_proved": true,
   "rule25_equality_query_condition_transport_proved": true,
   "rule25_paired_name_invariant_at_actual_opened_condition_proved": true,
   "rule25_negative_step_from_child_congruence_proved": true,

@@ -1767,4 +1767,105 @@ theorem congruence_from_compiled_queries {k m} {Γ : Context m} (hZ : ZFContext.
       (of_eq (implication_rename _ _ _ _ _ _ r) (lift pX)) (of_eq (implication_rename _ _ _ _ _ _ r) (lift pY))
       (of_eq (implication_rename _ _ _ _ _ _ r) (lift pOld)))
 
+private def preorderPrefixSlot (k : Nat) (updated : Bool) (i : Fin (k+2)) : Fin (k+3) :=
+  if updated then Fin.lastCases 0 (fun j => j.castSucc.succ) i else i.succ
+
+private def preorderPrefixRouting (k : Nat) (updated : Bool) : SlotRouting :=
+  let fr := preorderPrefixSlot k updated
+  ⟨0, k+2, k+3, Fin.elim0, fr, ForcingRelationSource.emptyMap,
+    ForcingRelationSource.mapping (fun j => .fvar (fo_bound_variable (fr j))),
+    (fun i => Fin.elim0 i), ForcingRelationSource.mapping_at _⟩
+
+-- The preorder uses its k relation parameters and the carrier. It has
+-- no occurrence of the selected-condition slot.
+private theorem preorder_prefix_source {k : Nat} (R : Formula (k+2)) (updated : Bool) :
+    (ForcingPreorderCode.source R).rename (preorderPrefixSlot k updated) =
+      (ForcingPreorderCode.source R).rename Fin.succ := by
+  cases updated
+  · rfl
+  · simp only [ForcingPreorderCode.source, ForcingAtomicBasic.preorder,
+      Formula.rename, ReplacementPredicates.rel_rename, ReplacementPredicates.paramsUp, Formula.liftRen,
+      preorderPrefixSlot, if_true, Fin.lastCases_castSucc, Fin.lastCases_last]
+    <;> rfl
+
+private theorem preorder_prefix_transport {k : Nat} (R : Formula (k+2)) (updated : Bool) :
+    let s := preorderPrefixRouting k updated
+    (ForcingPreorderCode.template R).substituteMapped s.boundMap s.freeMap =
+      congruenceQuote ((ForcingPreorderCode.source R).rename Fin.succ) := by
+  let insert := preorderPrefixSlot k updated
+  change (ForcingPreorderCode.template R).substituteMapped ForcingRelationSource.emptyMap
+    (ForcingRelationSource.mapping (fun i => .fvar (fo_bound_variable (insert i)))) = _
+  rw [← preorder_prefix_source R updated, ForcingPreorderCode.template_as_source, congruenceQuote, Syntax.rename]
+  exact ForcingRelationSource.source_substitute (ForcingPreorderCode.source R)
+    (fun i => .fvar (fo_bound_variable (insert i)))
+
+set_option maxHeartbeats 1800000 in
+/-- Compare the two actual internal preorder queries across the original
+selected-slot replacement. Route both columns into one common table. -/
+theorem preorder_at_updated_column {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (R : Formula (k+2)) (w z f b Bound Base j Condition Selected Code Old New : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hf : Derives Γ (numeral (k+2) f)) (hj : Derives Γ (numeral (k+1) j))
+    (hCondition : Derives Γ (SyntaxTermSyntax.term w z b Condition))
+    (hUpdate : Derives Γ (ForcingReflexiveImages.replacement w f z b Base j Condition Selected))
+    (hCode : Derives Γ (PureQuotationSyntax.formula (ForcingPreorderCode.template R) w Code))
+    (hOld : Derives Γ (mixed w Bound Base z f z b Code Old))
+    (hNew : Derives Γ (mixed w Bound Selected z f z b Code New)) : Derives Γ (.equal Old New) := by
+  let E := Formula.equal Old New
+  have tables := Derives.conjL (SyntaxMixedFormulaJudgment.legal w Bound Base z f z b Code Old hOld)
+  refine with_prefix hZ w z b f Base [Condition] hw (.conjR tables) ?_ E ?_
+  · intro v hv
+    have e : v = Condition := by simpa only [List.mem_singleton] using hv
+    exact e.symm ▸ hCondition
+  intro l Δ r g L hZ1 lift pref
+  let F := congruenceQuote ((ForcingPreorderCode.source R).rename Fin.succ)
+  have hw1 := of_eq (omega_rename _ r) (lift hw)
+  have hf1 := of_eq (numeral_rename _ _ r) (lift hf)
+  have hg := pref.length_numeral hf1
+  have oldRoute (i : Fin (k+2)) : Derives Δ (route i.val (preorderPrefixSlot k false i).val (r w) (r Base) L) :=
+    of_eq (by simp only [preorderPrefixSlot, Bool.false_eq_true, if_false, Fin.val_succ]; rfl)
+      (route_tail hZ1 hw1 pref i.val)
+  have newRoute (i : Fin (k+2)) :
+      Derives Δ (route i.val (preorderPrefixSlot k true i).val (r w) (r Selected) L) := by
+    have hj1 := of_eq (numeral_rename _ _ r) (lift hj)
+    have hu := of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ r) (lift hUpdate)
+    refine Fin.lastCases ?_ (fun j0 => ?_) i
+    · let idx : Fin ([Condition].map r).length := ⟨0, by simp⟩
+      have route := route_overwrite_head hZ1 hw1 pref idx (r j) (r Selected) hf1 hj1 hu
+      simpa only [preorderPrefixSlot, if_true, Fin.lastCases_last, Fin.val_last, Fin.val_zero, idx] using route
+    · have ne : j0.castSucc.val ≠ k+1 := Nat.ne_of_lt j0.isLt
+      simpa only [preorderPrefixSlot, if_true, Fin.lastCases_castSucc, Fin.val_succ,
+        List.length_map, List.length_cons, List.length_nil, Nat.zero_add] using
+        route_overwrite_tail hZ1 hw1 pref j0.castSucc ne (r j) (r Condition) (r Selected) hf1 hj1 hu
+  refine ProjectCompilerQuotation.eliminate_quotations hZ1 1 (fun _ => PureSyntaxQuotation.formulaTree F)
+    (r w) hw1 (E.rename r) ?_
+  intro l1 Δ1 s values hZ2 move hValues
+  let e := s ∘ r
+  let Q := values 0
+  have carry {A : Formula m} (pr : Derives Γ A) : Derives Δ1 (A.rename e) :=
+    of_eq (rename_comp A r s) (move (lift pr))
+  have hw2 := of_eq (omega_rename _ s) (move hw1)
+  have hz2 := of_eq (empty_rename _ e) (carry hz)
+  have hf2 := of_eq (numeral_rename _ _ e) (carry hf)
+  have hg2 : Derives Δ1 (numeral (k+3) (s g)) := of_eq (numeral_rename _ _ s) (move hg)
+  have hm := Derives.conjI (of_eq (termList_rename _ _ _ _ _ e) (carry (.conjL tables)))
+    (pref.map s move).typed
+  have routeQuery (updated : Bool) (Column Out : Fin m)
+      (routes : ∀ i : Fin (k+2),
+        Derives Δ (route i.val (preorderPrefixSlot k updated i).val (r w) (r Column) L))
+      (output : Derives Γ (mixed w Bound Column z f z b Code Out)) :
+      Derives Δ1 (mixed (e w) (e Bound) (s L) (e z) (s g) (e z) (e b) Q (e Out)) := by
+    refine mixed_routed_leaf hZ2 (preorderPrefixRouting k updated) (ForcingPreorderCode.template R)
+      (e w) (e z) (e f) (e z) (s g) (e b) (e Bound) (s L) (e Bound) (e Column) (e Code) Q (e Out)
+      hw2 hz2 hf2 hz2 hg2 hm (of_eq (PureQuotationSyntax.formula_rename _ _ _ e) (carry hCode))
+      (of_eq (congrArg (fun form => PureQuotationSyntax.formula form (e w) Q)
+        (preorder_prefix_transport R updated).symm) (hValues 0)) ?_
+      (of_eq (mixed_rename _ _ _ _ _ _ _ _ _ e) (carry output))
+    intro bound idx
+    cases bound
+    · exact of_eq (route_rename _ _ _ _ _ s) (move (routes idx))
+    · exact idx.elim0
+  exact SyntaxMixedFormulaOutputInduction.unique hZ2 (e w) (e Bound) (s L) (e z) (s g) (e z) (e b) Q
+    (e Old) (e New) hw2 (routeQuery false Base Old oldRoute hOld) (routeQuery true Selected New newRoute hNew)
+
 end PPAC.Migration.ForcingAtomicMonoImages
