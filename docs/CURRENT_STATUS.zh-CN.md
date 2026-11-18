@@ -6,6 +6,8 @@
 
 ## 最新实际验收
 
+第 24 模式已经复用第 21 模式的条件和名字传输。全称前件和负后件通过同一原开式抵达实际存在见证。从同一名字的域守卫和正体推出 B，再与负后件得出假式。`refute_exists_elimination_with_pair` 将这个反证用于消去实际存在查询的两层见证，返回局部背景下的假式 Root。固定 Lean 4.33.1 在 WSL 2 的整仓验收通过，原有依赖逐项不变，新增私有证明的依赖与既有量词证书相同。[验收记录](../verification/forcing-exists-elimination-witness-discharge-acceptance.json)。
+
 第 24 模式的实际检查行、量词编译和同名后件推导已验收。全称前件与存在式共用同一份 A 编译，B 的弱化与抽象沿现有原核定理对齐。exists_elimination_at_opened_name 将原存在式开式中的 A 查询对齐到实际名字表，在同一条件实例化全称并推出旧作用域中的 B。refute_existential_query_at_runtime 从实际存在查询生成两层见证，并用给定的局部反证消去它们。整仓九项命令通过，40394 项原有依赖逐项相同，0 警告。四个端点另通过依赖审计。[本批验收报告](../verification/forcing-exists-elimination-opened-name-acceptance.json)。
 
 
@@ -15,7 +17,7 @@
 
 第 21 模式 ∀(A→B) → (∀A→∀B) 已接入实际逻辑叶分派。证明构造两前件的实际合取查询，沿原全称反例的条件和名字开式传输，在反例位置恢复两个全称前件及原 Dom 守卫。refute_forall_distribution_at_name 消费同名 B Root 并对齐原负体查询，forall_distribution_close_at_diagonal 消去原两层反例，既有嵌套蕴含接口闭合原父查询。消费者为 logical_root_at_query_using 和原 forcing_logical_induction_branch_using。剩余回调现排除第 21 模式。
 
-第 24 模式的剩余接线沿固定源 forcing_sound.exE。将全称前件和负后件传到存在式的实际开式，从原 Dom 守卫恢复名字域证明，调用已证的同名 B 与负后件相消，接通现有见证消去及两层蕴含。父查询和逻辑叶分派仍待闭合，当前覆盖保持 25/27。
+第 24 模式还需从实际父后件查询打开外层负见证，将两前件传到该条件，调用已验证的存在见证反证，再消去外层见证并复用两层蕴含引入接入分派。当前逻辑叶覆盖保持 25/27。
 
 逻辑模式 24、25、理论公理叶、完整证明树闭合、实际根背景消去及最终 reduction／Con 主句仍待完成。完整 ZF 模式与 L/ZFC 解释已有原核证书。
 

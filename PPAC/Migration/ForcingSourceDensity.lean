@@ -36517,6 +36517,64 @@ private theorem exists_elimination_at_opened_name {k m} {Γ : Context m}
     (of_eq (implication_rename _ _ _ _ _ _ e).symm
       (witness_proof_output a.w a.z a.b (a.layout 3) (s B1q) (e Bq) (eq_symm (move eqB)) pRight))
 
+-- The eliminated name witnesses A and transports the negative consequent.
+private theorem refute_exists_elimination_at_name {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p) (Dom : Formula (k+1))
+    (right weak U B I A B1 CU CB CI CA CB1 Uq Bq Head Bare Whole Graph Args DomQ Bot
+      Condition Tail Skipped Selected RawBound RawTail RawFree RawA Aq Neg NegQ Joined : Fin m)
+    (hRun : Derives Γ (proofTreeRuntimeInput Reln p))
+    (er1 : p.P 0 1 = Condition) (er2 : p.P 0 2 = Condition)
+    (hPre : Derives Γ (substituted p.w p.R p.S p.z p.f p.z p.b (p.raw 0) (p.Pre 0)))
+    (hCondition : Derives Γ (SyntaxTermSyntax.term p.w p.z p.b Condition))
+    (hTables : Derives Γ (forallNameTables p RawTail RawFree Condition Tail Skipped Selected))
+    (hRawCons : Derives Γ (StructuralListSyntax.consCode p.w Head RawTail RawBound))
+    (hRawCompiler : Derives Γ (ForcingExistChildCode.compiled p.w p.a p.A p.B p.C p.f p.j CA RawA))
+    (hRawQuery : Derives Γ (substituted p.w RawBound RawFree p.C p.f p.z p.b RawA Aq))
+    (hWeak : Derives Γ (WeakenFreeProgramSyntax.executed p.w p.z p.a p.A right weak))
+    (hB : Derives Γ (ForcingOpenCode.reified p.w p.z p.a right B))
+    (hB1 : Derives Γ (ForcingOpenCode.reified p.w p.z p.A weak B1))
+    (hU : Derives Γ (formulaCode p.w U p.a p.z))
+    (hI : Derives Γ (formulaCode p.w I p.A p.z))
+    (hA : Derives Γ (formulaCode p.w A p.A p.z))
+    (hBinary : Derives Γ (binaryCode 2 p.w A B1 I))
+    (cU : Derives Γ (p.compiled Reln Dom U CU))
+    (cB : Derives Γ (p.compiled Reln Dom B CB))
+    (cI : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.A I CI))
+    (cA : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.A A CA))
+    (cB1 : Derives Γ (ForcingCodeRecursion.compiled Reln Dom p.w p.z p.f p.j p.A B1 CB1))
+    (hAll : Derives Γ (ForcingLogicalCode.universal Reln Dom p.w p.a p.A p.B p.C p.f p.j CI CU))
+    (atU : Derives Γ (substituted p.w p.T p.SOld p.a p.f p.z p.b CU Uq))
+    (atB : Derives Γ (substituted p.w p.T p.SOld p.a p.f p.z p.b CB Bq))
+    (pU : Derives Γ (implication test p.w p.z p.b (p.layout 3) Uq))
+    (pA : Derives Γ (implication test p.w p.z p.b (p.layout 3) Aq))
+    (hBare : Derives Γ (PureQuotationSyntax.formula (ForcingExistDomainSource.source Dom) p.w Bare))
+    (hDom : Derives Γ (ForcingExistDomainImages.data k p.w p.f p.j p.z p.b p.S p.K Head Whole Graph Args))
+    (atDom : Derives Γ (substituted p.w p.R Args p.z p.j p.z p.b Bare DomQ))
+    (pDom : Derives Γ (implication test p.w p.z p.b (p.layout 3) DomQ))
+    (hNeg : Derives Γ (ForcingNegCode.compiled Reln p.w p.a p.A p.f p.j CB Neg))
+    (atNeg : Derives Γ (substituted p.w p.T p.SOld p.a p.f p.z p.b Neg NegQ))
+    (hJoined : Derives Γ (formulaCode p.w Joined p.z p.b))
+    (hBot : Derives Γ (SyntaxAtomSyntax.zeroScalar p.w Bot))
+    (pLocal : Derives Γ (implication test p.w p.z p.b Joined (p.layout 3)))
+    (pNeg : Derives Γ (implication test p.w p.z p.b Joined NegQ)) :
+    Derives Γ (implication test p.w p.z p.b Joined Bot) := by
+  have pB := exists_elimination_at_opened_name h Dom
+    right weak U B I A B1 CU CB CI CA CB1 Uq Bq Head Bare Whole Graph Args DomQ Bot
+    Condition Tail Skipped Selected RawBound RawTail RawFree RawA Aq hRun er2 hCondition hTables
+    hRawCons hRawCompiler hRawQuery hWeak hB hB1 hU hI hA hBinary cU cB cI cA cB1 hAll
+    atU atB pU pA hBare hDom atDom pDom hBot
+  have hUpdate : Derives Γ (ForcingReflexiveImages.replacement p.w p.f p.z p.b p.S p.j (p.P 0 2) p.SOld) :=
+    .conjL (.conjR (.conjR (.conjR h.runtime)))
+  have hUpdate1 : Derives Γ (ForcingReflexiveImages.replacement p.w p.f p.z p.b p.S p.j (p.P 0 1) p.SOld) := by
+    rw [er1.trans er2.symm]
+    exact hUpdate
+  have pPos := ForcingRelationGuardProof.chain h.zf test p.w p.z p.b Joined (p.layout 3) Bq
+    h.omega h.zero hJoined h.background (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atB)
+    pLocal pB
+  exact refutation_at_runtime h p.a p.A p.T p.SOld CB Neg Bq NegQ Joined Bot h.first hPre
+    (by rw [er1]; exact hCondition) hUpdate1 hNeg atB atNeg hJoined hBot pLocal pPos pNeg
+
+
 -- Refute the actual negative body opened by the reverse direction of
 -- forceFormula_all. The two transported universal premises and the domain
 -- guard are used at the same condition and on the same extended name list.
@@ -36707,22 +36765,45 @@ private theorem ForallDistributionProofs.map {k m l} {Γ : Context m} {Δ : Cont
 
 
 
-private theorem refute_forall_distribution_from_witness {k m} {Γ : Context m}
+private theorem with_pair_at_opened_existential_name {k m} {Γ : Context m}
     {Reln : Formula (k+2)} {q : DensityFrame m} (h : DensityInputs Γ Reln q) (Dom : Formula (k+1))
-    {n c : ForallDistributionCodes m}
-    (d : ForallDistributionProofs Γ Reln Dom q.w q.z q.a q.A q.B q.C q.f q.j n c)
-    (Both And Aq Neg Ex Bot Local Pfx Tail : Fin m) (ec : Fin 8 → Fin m) (es : Fin 7 → Fin m)
+    (Both And Left Right Aq X Ex Bot Local Pfx Tail : Fin m) (ec : Fin 8 → Fin m) (es : Fin 7 → Fin m)
     (cond : Fin 26 → Fin m) (name : Fin 25 → Fin m)
     (hBoth : Derives Γ (formulaCode q.w Both q.a q.z))
     (cBoth : Derives Γ (q.compiled Reln Dom Both And))
-    (hAnd : Derives Γ (binaryCode 0 q.w c.allBody c.allLeft And))
-    (hNeg : Derives Γ (ForcingNegCode.compiled Reln q.w q.A q.B q.f q.j c.right Neg))
-    (hEc : Derives Γ (ForcingExistCode.data Reln Dom q.w q.a q.A q.B q.C q.f q.j Neg Ex ec))
+    (hAnd : Derives Γ (binaryCode 0 q.w Left Right And))
+    (hEc : Derives Γ (ForcingExistCode.data Reln Dom q.w q.a q.A q.B q.C q.f q.j X Ex ec))
     (hPfx : Derives Γ (StructuralListSyntax.consCode q.w (q.P 0 1) q.T Pfx))
-    (hBot : Derives Γ (SyntaxAtomSyntax.zeroScalar q.w Bot))
     (atA : Derives Γ (substituted q.w q.T q.SNew q.a q.f q.z q.b And Aq))
     (pA : Derives Γ (implication test q.w q.z q.b Local Aq))
-    (hW : Derives Γ (forallInnerWitnessData q Local Pfx Tail ec es cond name)) :
+    (hW : Derives Γ (forallInnerWitnessData q Local Pfx Tail ec es cond name))
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (p : DensityFrame l)
+      (Condition Tail Skipped Selected Lq Rq Bare Whole Graph Args DomQ RawBound RawTail RawFree : Fin l),
+      ZFContext.Evidence Δ → (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      p.w = r q.w → p.z = r q.z → p.a = r q.a → p.A = r q.A → p.B = r q.B →
+      p.C = r q.C → p.f = r q.f → p.j = r q.j →
+      DensityInputs Δ Reln p →
+      p.P 0 1 = Condition → p.P 0 2 = Condition →
+      Derives Δ (proofTreeRuntimeInput Reln p) →
+      Derives Δ (SyntaxTermSyntax.term p.w p.z p.b Condition) →
+      Derives Δ (forallNameTables p RawTail RawFree Condition Tail Skipped Selected) →
+      Derives Δ (substituted p.w p.R p.S p.z p.f p.z p.b (p.raw 0) (p.Pre 0)) →
+      Derives Δ (substituted p.w p.T p.SOld p.a p.f p.z p.b (r Left) Lq) →
+      Derives Δ (substituted p.w p.T p.SOld p.a p.f p.z p.b (r Right) Rq) →
+      Derives Δ (implication test p.w p.z p.b (p.layout 3) Lq) →
+      Derives Δ (implication test p.w p.z p.b (p.layout 3) Rq) →
+      Derives Δ (PureQuotationSyntax.formula (ForcingExistDomainSource.source Dom) p.w Bare) →
+      Derives Δ (ForcingExistDomainImages.data k p.w p.f p.j p.z p.b p.S p.K (r (name 1)) Whole Graph Args) →
+      Derives Δ (substituted p.w p.R Args p.z p.j p.z p.b Bare DomQ) →
+      Derives Δ (implication test p.w p.z p.b (p.layout 3) DomQ) →
+      Derives Δ (ForcingExistChildCode.compiled p.w p.a p.A p.B p.C p.f p.j (r X) (r (ec 7))) →
+      Derives Δ (StructuralListSyntax.consCode p.w (r (name 1)) RawTail RawBound) →
+      Derives Δ (substituted p.w RawBound RawFree p.C p.f p.z p.b (r (ec 7)) (r (name 5))) →
+      Derives Δ (formulaCode p.w (r (name 3)) p.z p.b) →
+      Derives Δ (implication test p.w p.z p.b (r (name 3)) (p.layout 3)) →
+      Derives Δ (implication test p.w p.z p.b (r (name 3)) (r (name 5))) →
+      Derives Δ (implication test p.w p.z p.b (p.layout 3) (r (name 5))) →
+      Derives Δ (implication test p.w p.z p.b (r (name 3)) (r Bot))) :
     Derives Γ (implication test q.w q.z (name 0) (name 3) Bot) := by
   let out := implication test q.w q.z (name 0) (name 3) Bot
   let nv : Fin 10 → Fin m := fun i => name (Fin.natAdd 6 (i.castAdd 9))
@@ -36738,16 +36819,13 @@ private theorem refute_forall_distribution_from_witness {k m} {Γ : Context m}
   have hQueries := Derives.conjR (.conjL (.conjR hBody))
   have hJoined := Derives.conjL (.conjR (.conjR (.conjR (.conjR hBody))))
   have hRoots := Derives.conjR (.conjR (.conjR (.conjR (.conjR hBody))))
-  refine with_transported_forall_antecedent h Dom Both And Neg Ex Aq Local Pfx Tail ec es cond name
+  refine with_transported_forall_antecedent h Dom Both And X Ex Aq Local Pfx Tail ec es cond name
     hBoth cBoth hEc hPfx atA pA hW out ?_
   intro l Δ r p condition tail skipped selected Aqp hZ lift ew ez ea eb eExtra eA eB eC ef ej er1 er2
     hCond hTables hRun hPre pLocal atPair pPair
   have hRuntime := Derives.conjR hRun
   have hp := DensityInputs.of_runtime (p := p) hZ (.conjL hRun)
     (.conjL hRuntime) (.conjL (.conjR hRuntime)) (.conjL (.conjR (.conjR hRuntime)))
-  have data : ForallDistributionProofs Δ Reln Dom p.w p.z p.a p.A p.B p.C p.f p.j (n.map r) (c.map r) := by
-    rw [ew, ez, ea, eA, eB, eC, ef, ej]
-    exact d.map r lift
   have hTerm : Derives Δ (SyntaxTermSyntax.term p.w p.z p.b (r (name 1))) := by
     rw [ew, ez, eb]
     exact of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift (.conjL (.conjR (.conjR hHead))))
@@ -36779,19 +36857,13 @@ private theorem refute_forall_distribution_from_witness {k m} {Γ : Context m}
   have hJoined1 : Derives Δ (formulaCode p.w (r (name 3)) p.z p.b) := by
     rw [ew, ez, eb]
     exact of_eq (formulaCode_rename _ _ _ _ r) (lift hJoined)
-  have hNegative : Derives Δ (ForcingNegCode.compiled Reln p.w p.A p.B p.f p.j (r c.right) (r Neg)) := by
-    rw [ew, eA, eB, ef, ej]
-    exact of_eq (ForcingNegCode.compiled_rename Reln _ _ _ _ _ _ _ r) (lift hNeg)
-  have hChild : Derives Δ (ForcingExistChildCode.compiled p.w p.a p.A p.B p.C p.f p.j (r Neg) (r (ec 7))) := by
+  have hChild : Derives Δ (ForcingExistChildCode.compiled p.w p.a p.A p.B p.C p.f p.j (r X) (r (ec 7))) := by
     rw [ew, ea, eA, eB, eC, ef, ej]
     exact of_eq (ForcingExistChildCode.compiled_rename _ _ _ _ _ _ _ _ _ r)
       (lift (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hEc))))))))
-  have hAnd1 : Derives Δ (binaryCode 0 p.w (r c.allBody) (r c.allLeft) (r And)) := by
+  have hAnd1 : Derives Δ (binaryCode 0 p.w (r Left) (r Right) (r And)) := by
     rw [ew]
     exact of_eq (binaryCode_rename _ _ _ _ _ r) (lift hAnd)
-  have hBot1 : Derives Δ (SyntaxAtomSyntax.zeroScalar p.w (r Bot)) := by
-    rw [ew]
-    exact of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ r) (lift hBot)
   let localOut := implication test p.w p.z p.b (r (name 3)) (r Bot)
   have outEq : out.rename r = localOut := by
     rw [implication_rename]
@@ -36806,19 +36878,16 @@ private theorem refute_forall_distribution_from_witness {k m} {Γ : Context m}
   have atPair1 := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ s) (move atPair)
   refine eliminate_objects hZ1 2 (fun t v =>
     ForcingFormulaDiagram.binaryData 0 (t ps.w) (t ps.T) (t ps.SOld) (t ps.a) (t ps.f) (t ps.z) (t ps.b)
-      (t (s (r c.allBody))) (t (s (r c.allLeft))) (t (s Aqp)) (v 0) (v 1))
+      (t (s (r Left))) (t (s (r Right))) (t (s Aqp)) (v 0) (v 1))
     (ForcingFormulaDiagram.binary_output hZ1 0 ps.w ps.T ps.SOld ps.a ps.f ps.z ps.b
-      (s (r And)) (s (r c.allBody)) (s (r c.allLeft)) (s Aqp) hs.omega
+      (s (r And)) (s (r Left)) (s (r Right)) (s Aqp) hs.omega
       (of_eq (binaryCode_rename _ _ _ _ _ s) (move hAnd1)) atPair1) (localOut.rename s) ?_
   intro l2 Δ2 t v hZ2 finish hv
   let e := t ∘ s
   let p2 := p.map e
-  let n2 := (n.map r).map e
-  let c2 := (c.map r).map e
   have pass {F : Formula l} (pr : Derives Δ F) : Derives Δ2 (F.rename e) :=
     of_eq (SourceAlgebra.rename_comp F s t) (finish (move pr))
   have h2 := hp.map e hZ2 pass
-  have d2 := data.map e pass
   have root {A B : Fin l} (pr : Derives Δ (implication test p.w p.z p.b A B)) :=
     of_eq (implication_rename _ _ _ _ _ _ e) (pass pr)
   have atU := Derives.conjL (.conjR hv)
@@ -36844,14 +36913,14 @@ private theorem refute_forall_distribution_from_witness {k m} {Γ : Context m}
   have atDom2 := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ t) (finish atDom)
   refine of_eq (SourceAlgebra.rename_comp localOut s t).symm ?_
   refine of_eq (implication_rename _ _ _ _ _ _ e).symm ?_
-  exact refute_forall_distribution_at_name h2 Dom
-    n2.allBody n2.allLeft n2.body n2.left n2.right c2.allBody c2.allLeft c2.body c2.left c2.right (v 0) (v 1)
-    (e (r (name 1))) (t Bare) (t Whole) (t Graph) (t Args) (t DomQ) (e condition) (e tail) (e skipped) (e selected)
-    (e (r (nu 7))) (e (r (nv 8))) (e (r (nv 9))) (e (r Neg)) (e (r (ec 7)))
-    (e (r (name 5))) (e (r (name 3))) (e (r Bot))
-    d2.pType d2.lType d2.bodyType d2.leftType d2.rightType d2.binary d2.allBody d2.allLeft
-    d2.body d2.left d2.right d2.normBody d2.normLeft
-    (of_eq (proofTreeRuntimeInput_rename Reln p e) (pass hRun)) (congrArg e er1) (congrArg e er2)
+  have opened := openRoot _ (.conjL (.conjR hRoots))
+  have atChild := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (pass (rawQuery _ _ (.conjR hQueries)))
+  exact use (e ∘ r) p2 (e condition) (e tail) (e skipped) (e selected) (v 0) (v 1)
+    (t Bare) (t Whole) (t Graph) (t Args) (t DomQ) (e (r (nu 7))) (e (r (nv 8))) (e (r (nv 9)))
+    hZ2 (fun pr => of_eq (SourceAlgebra.rename_comp _ r e) (pass (lift pr)))
+    (congrArg e ew) (congrArg e ez) (congrArg e ea) (congrArg e eA) (congrArg e eB) (congrArg e eC)
+    (congrArg e ef) (congrArg e ej) h2 (congrArg e er1) (congrArg e er2)
+    (of_eq (proofTreeRuntimeInput_rename Reln p e) (pass hRun))
     (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ e) (pass hCond))
     (of_eq (forallNameTables_rename _ _ _ _ _ _ _ e) (pass hTables))
     (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (pass hPre)) atU atV
@@ -36860,13 +36929,219 @@ private theorem refute_forall_distribution_from_witness {k m} {Γ : Context m}
     (of_eq (ForcingExistDomainImages.data_rename _ _ _ _ _ _ _ _ _ _ _ _ t) (finish hArgs)) atDom2
     (fromJoined (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atDom2)
       (of_eq (implication_rename _ _ _ _ _ _ t) (finish pDom)))
-    (of_eq (ForcingNegCode.compiled_rename Reln _ _ _ _ _ _ _ e) (pass hNegative))
     (of_eq (ForcingExistChildCode.compiled_rename _ _ _ _ _ _ _ _ _ e) (pass hChild))
     (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ e) (pass hRawCons))
-    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (pass (rawQuery _ _ (.conjR hQueries))))
-    hJ (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ e) (pass hBot1)) (root pLocal)
-    (root (openRoot _ (.conjL (.conjR hRoots))))
+    atChild hJ (root pLocal) (root opened)
+    (fromJoined (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atChild) (root opened))
 
+
+private theorem refute_forall_distribution_from_witness {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {q : DensityFrame m} (h : DensityInputs Γ Reln q) (Dom : Formula (k+1))
+    {n c : ForallDistributionCodes m}
+    (d : ForallDistributionProofs Γ Reln Dom q.w q.z q.a q.A q.B q.C q.f q.j n c)
+    (Both And Aq Neg Ex Bot Local Pfx Tail : Fin m) (ec : Fin 8 → Fin m) (es : Fin 7 → Fin m)
+    (cond : Fin 26 → Fin m) (name : Fin 25 → Fin m)
+    (hBoth : Derives Γ (formulaCode q.w Both q.a q.z))
+    (cBoth : Derives Γ (q.compiled Reln Dom Both And))
+    (hAnd : Derives Γ (binaryCode 0 q.w c.allBody c.allLeft And))
+    (hNeg : Derives Γ (ForcingNegCode.compiled Reln q.w q.A q.B q.f q.j c.right Neg))
+    (hEc : Derives Γ (ForcingExistCode.data Reln Dom q.w q.a q.A q.B q.C q.f q.j Neg Ex ec))
+    (hPfx : Derives Γ (StructuralListSyntax.consCode q.w (q.P 0 1) q.T Pfx))
+    (hBot : Derives Γ (SyntaxAtomSyntax.zeroScalar q.w Bot))
+    (atA : Derives Γ (substituted q.w q.T q.SNew q.a q.f q.z q.b And Aq))
+    (pA : Derives Γ (implication test q.w q.z q.b Local Aq))
+    (hW : Derives Γ (forallInnerWitnessData q Local Pfx Tail ec es cond name)) :
+    Derives Γ (implication test q.w q.z (name 0) (name 3) Bot) := by
+  refine with_pair_at_opened_existential_name h Dom Both And c.allBody c.allLeft Aq Neg Ex Bot Local Pfx Tail
+    ec es cond name hBoth cBoth hAnd hEc hPfx atA pA hW ?_
+  intro l Δ r p Condition Tail1 Skipped Selected Uq Vq Bare Whole Graph Args DomQ RawBound RawTail RawFree
+    hZ lift ew ez ea eA eB eC ef ej hp er1 er2 hRun hCond hTables hPre atU atV pU pV
+    hBare hDom atDom pDom hChild hRawCons atChild hJoined pLocal pNegative _
+  let n1 := n.map r
+  let c1 := c.map r
+  have data : ForallDistributionProofs Δ Reln Dom p.w p.z p.a p.A p.B p.C p.f p.j n1 c1 := by
+    rw [ew, ez, ea, eA, eB, eC, ef, ej]
+    exact d.map r lift
+  have hNeg1 : Derives Δ (ForcingNegCode.compiled Reln p.w p.A p.B p.f p.j c1.right (r Neg)) := by
+    rw [ew, eA, eB, ef, ej]
+    exact of_eq (ForcingNegCode.compiled_rename Reln _ _ _ _ _ _ _ r) (lift hNeg)
+  have hBot1 : Derives Δ (SyntaxAtomSyntax.zeroScalar p.w (r Bot)) := by
+    rw [ew]
+    exact of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ r) (lift hBot)
+  exact refute_forall_distribution_at_name hp Dom
+    n1.allBody n1.allLeft n1.body n1.left n1.right c1.allBody c1.allLeft c1.body c1.left c1.right Uq Vq
+    (r (name 1)) Bare Whole Graph Args DomQ Condition Tail1 Skipped Selected RawBound RawTail RawFree
+    (r Neg) (r (ec 7)) (r (name 5)) (r (name 3)) (r Bot)
+    data.pType data.lType data.bodyType data.leftType data.rightType data.binary data.allBody data.allLeft
+    data.body data.left data.right data.normBody data.normLeft hRun er1 er2 hCond hTables hPre atU atV pU pV
+    hBare hDom atDom pDom hNeg1 hChild hRawCons atChild hJoined hBot1 pLocal pNegative
+
+
+private theorem refute_exists_elimination_from_witness {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {q : DensityFrame m} (h : DensityInputs Γ Reln q) (Dom : Formula (k+1))
+    (Both And right weak U B I A B1 CU CB CI CA CB1 Neg PairQ Ex Bot Local Pfx Tail : Fin m) (ec : Fin 8 → Fin m) (es : Fin 7 → Fin m)
+    (cond : Fin 26 → Fin m) (name : Fin 25 → Fin m)
+    (hBoth : Derives Γ (formulaCode q.w Both q.a q.z))
+    (cBoth : Derives Γ (q.compiled Reln Dom Both And))
+    (hAnd : Derives Γ (binaryCode 0 q.w CU Neg And))
+    (hEc : Derives Γ (ForcingExistCode.data Reln Dom q.w q.a q.A q.B q.C q.f q.j CA Ex ec))
+    (hPfx : Derives Γ (StructuralListSyntax.consCode q.w (q.P 0 1) q.T Pfx))
+    (atA : Derives Γ (substituted q.w q.T q.SNew q.a q.f q.z q.b And PairQ))
+    (pA : Derives Γ (implication test q.w q.z q.b Local PairQ))
+    (hWeak : Derives Γ (WeakenFreeProgramSyntax.executed q.w q.z q.a q.A right weak))
+    (hB : Derives Γ (ForcingOpenCode.reified q.w q.z q.a right B))
+    (hB1 : Derives Γ (ForcingOpenCode.reified q.w q.z q.A weak B1))
+    (hU : Derives Γ (formulaCode q.w U q.a q.z))
+    (hI : Derives Γ (formulaCode q.w I q.A q.z))
+    (hA : Derives Γ (formulaCode q.w A q.A q.z))
+    (hBinary : Derives Γ (binaryCode 2 q.w A B1 I))
+    (cU : Derives Γ (q.compiled Reln Dom U CU))
+    (cB : Derives Γ (q.compiled Reln Dom B CB))
+    (cI : Derives Γ (ForcingCodeRecursion.compiled Reln Dom q.w q.z q.f q.j q.A I CI))
+    (cA : Derives Γ (ForcingCodeRecursion.compiled Reln Dom q.w q.z q.f q.j q.A A CA))
+    (cB1 : Derives Γ (ForcingCodeRecursion.compiled Reln Dom q.w q.z q.f q.j q.A B1 CB1))
+    (hAll : Derives Γ (ForcingLogicalCode.universal Reln Dom q.w q.a q.A q.B q.C q.f q.j CI CU))
+    (hNeg : Derives Γ (ForcingNegCode.compiled Reln q.w q.a q.A q.f q.j CB Neg))
+    (hBot : Derives Γ (SyntaxAtomSyntax.zeroScalar q.w Bot))
+    (hW : Derives Γ (forallInnerWitnessData q Local Pfx Tail ec es cond name))
+    : Derives Γ (implication test q.w q.z (name 0) (name 3) Bot) := by
+  refine with_pair_at_opened_existential_name h Dom Both And CU Neg PairQ CA Ex Bot Local Pfx Tail
+    ec es cond name hBoth cBoth hAnd hEc hPfx atA pA hW ?_
+  intro l Δ r p Condition Tail1 Skipped Selected Uq NegQ Bare Whole Graph Args DomQ RawBound RawTail RawFree
+    hZ lift ew ez ea eA eB eC ef ej hp er1 er2 hRun hCond hTables hPre atU atNeg pU pNeg
+    hBare hDom atDom pDom hChild hRawCons atChild hJoined pLocal _ pOpened
+  let out := implication test p.w p.z p.b (r (name 3)) (r Bot)
+  have cB1' : Derives Δ (p.compiled Reln Dom (r B) (r CB)) := by
+    rw [DensityFrame.compiled, ew, ez, ea, ef, ej]
+    exact of_eq (q.compiled_rename Reln Dom _ _ r) (lift cB)
+  refine with_old_compiled_query hp (r B) (r CB) cB1' out ?_
+  intro l1 Δ1 t Bq hZ1 move atB
+  let frame := p.map t
+  let e := t ∘ r
+  have pass {F : Formula m} (pr : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r t) (move (lift pr))
+  have ew1 := congrArg t ew
+  have ez1 := congrArg t ez
+  have ea1 := congrArg t ea
+  have eA1 := congrArg t eA
+  have eB1 := congrArg t eB
+  have eC1 := congrArg t eC
+  have ef1 := congrArg t ef
+  have ej1 := congrArg t ej
+  change frame.w = e q.w at ew1
+  change frame.z = e q.z at ez1
+  change frame.a = e q.a at ea1
+  change frame.A = e q.A at eA1
+  change frame.B = e q.B at eB1
+  change frame.C = e q.C at eC1
+  change frame.f = e q.f at ef1
+  change frame.j = e q.j at ej1
+  have ty {X : Fin m}
+      (pr : Derives Γ (formulaCode q.w X q.A q.z)) :
+      Derives Δ1 (formulaCode frame.w (e X) frame.A frame.z) := by
+    rw [ew1, eA1, ez1]
+    exact of_eq (formulaCode_rename _ _ _ _ e) (pass pr)
+  have comp {X CX : Fin m} (pr : Derives Γ (q.compiled Reln Dom X CX)) :
+      Derives Δ1 (frame.compiled Reln Dom (e X) (e CX)) := by
+    rw [DensityFrame.compiled, ew1, ez1, ea1, ef1, ej1]
+    exact of_eq (q.compiled_rename Reln Dom _ _ e) (pass pr)
+  have child {X CX : Fin m}
+      (pr : Derives Γ (ForcingCodeRecursion.compiled Reln Dom q.w q.z q.f q.j q.A X CX)) :
+      Derives Δ1 (ForcingCodeRecursion.compiled Reln Dom frame.w frame.z frame.f frame.j frame.A (e X) (e CX)) := by
+    rw [ew1, ez1, ef1, ej1, eA1]
+    exact of_eq (ForcingCodeRecursion.compiled_rename Reln Dom _ _ _ _ _ _ _ e) (pass pr)
+  have root {X Y : Fin l} (pr : Derives Δ (implication test p.w p.z p.b X Y)) :=
+    of_eq (implication_rename _ _ _ _ _ _ t) (move pr)
+  have sub {T S d f X Y : Fin l} (pr : Derives Δ (substituted p.w T S d f p.z p.b X Y)) :=
+    of_eq (substituted_rename _ _ _ _ _ _ _ _ _ t) (move pr)
+  refine of_eq (implication_rename _ _ _ _ _ _ t).symm ?_
+  exact refute_exists_elimination_at_name (hp.map t hZ1 move) Dom
+    (e right) (e weak) (e U) (e B) (e I) (e A) (e B1) (e CU) (e CB) (e CI) (e CA) (e CB1)
+    (t Uq) Bq (e (name 1)) (t Bare) (t Whole) (t Graph) (t Args) (t DomQ) (e Bot)
+    (t Condition) (t Tail1) (t Skipped) (t Selected) (t RawBound) (t RawTail) (t RawFree)
+    (e (ec 7)) (e (name 5)) (e Neg) (t NegQ) (e (name 3))
+    (of_eq (proofTreeRuntimeInput_rename Reln p t) (move hRun))
+    (congrArg t er1) (congrArg t er2) (sub hPre)
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ t) (move hCond))
+    (of_eq (forallNameTables_rename _ _ _ _ _ _ _ t) (move hTables))
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ t) (move hRawCons))
+    (of_eq (ForcingExistChildCode.compiled_rename _ _ _ _ _ _ _ _ _ t) (move hChild)) (sub atChild)
+    (by rw [ew1, ez1, ea1, eA1]; exact of_eq (WeakenFreeProgramSyntax.executed_rename _ _ _ _ _ _ e) (pass hWeak))
+    (by rw [ew1, ez1, ea1]; exact of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ e) (pass hB))
+    (by rw [ew1, ez1, eA1]; exact of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ e) (pass hB1))
+    (by rw [ew1, ea1, ez1]; exact of_eq (formulaCode_rename _ _ _ _ e) (pass hU))
+    (ty hI) (ty hA) (by rw [ew1]; exact of_eq (binaryCode_rename _ _ _ _ _ e) (pass hBinary))
+    (comp cU) (comp cB) (child cI) (child cA) (child cB1)
+    (by rw [ew1, ea1, eA1, eB1, eC1, ef1, ej1]
+        exact of_eq (ForcingLogicalCode.universal_rename Reln Dom _ _ _ _ _ _ _ _ _ e) (pass hAll))
+    (sub atU) atB (root pU) (root pOpened)
+    (of_eq (PureQuotationSyntax.formula_rename _ _ _ t) (move hBare))
+    (of_eq (ForcingExistDomainImages.data_rename _ _ _ _ _ _ _ _ _ _ _ _ t) (move hDom))
+    (sub atDom) (root pDom)
+    (by rw [ew1, ea1, eA1, ef1, ej1]
+        exact of_eq (ForcingNegCode.compiled_rename Reln _ _ _ _ _ _ _ e) (pass hNeg))
+    (sub atNeg) (of_eq (formulaCode_rename _ _ _ _ t) (move hJoined))
+    (by rw [ew1]; exact of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ e) (pass hBot))
+    (root pLocal)
+    (ForcingRelationGuardProof.chain hZ1 test frame.w frame.z frame.b (e (name 3)) (frame.layout 3) (t NegQ)
+      (hp.map t hZ1 move).omega (hp.map t hZ1 move).zero
+      (of_eq (formulaCode_rename _ _ _ _ t) (move hJoined)) (hp.map t hZ1 move).background
+      (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ (sub atNeg)) (root pLocal) (root pNeg))
+
+
+private theorem refute_exists_elimination_with_pair {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {q : DensityFrame m} (h : DensityInputs Γ Reln q) (Dom : Formula (k+1))
+    (Both And right weak U B I A B1 CU CB CI CA CB1 Neg PairQ Ex ExQ Bot Local : Fin m)
+    (hBoth : Derives Γ (formulaCode q.w Both q.a q.z))
+    (cBoth : Derives Γ (q.compiled Reln Dom Both And))
+    (hAnd : Derives Γ (binaryCode 0 q.w CU Neg And))
+    (atA : Derives Γ (substituted q.w q.T q.SNew q.a q.f q.z q.b And PairQ))
+    (pA : Derives Γ (implication test q.w q.z q.b Local PairQ))
+    (hWeak : Derives Γ (WeakenFreeProgramSyntax.executed q.w q.z q.a q.A right weak))
+    (hB : Derives Γ (ForcingOpenCode.reified q.w q.z q.a right B))
+    (hB1 : Derives Γ (ForcingOpenCode.reified q.w q.z q.A weak B1))
+    (hU : Derives Γ (formulaCode q.w U q.a q.z))
+    (hI : Derives Γ (formulaCode q.w I q.A q.z))
+    (hA : Derives Γ (formulaCode q.w A q.A q.z))
+    (hBinary : Derives Γ (binaryCode 2 q.w A B1 I))
+    (cU : Derives Γ (q.compiled Reln Dom U CU))
+    (cB : Derives Γ (q.compiled Reln Dom B CB))
+    (cI : Derives Γ (ForcingCodeRecursion.compiled Reln Dom q.w q.z q.f q.j q.A I CI))
+    (cA : Derives Γ (ForcingCodeRecursion.compiled Reln Dom q.w q.z q.f q.j q.A A CA))
+    (cB1 : Derives Γ (ForcingCodeRecursion.compiled Reln Dom q.w q.z q.f q.j q.A B1 CB1))
+    (hAll : Derives Γ (ForcingLogicalCode.universal Reln Dom q.w q.a q.A q.B q.C q.f q.j CI CU))
+    (hNeg : Derives Γ (ForcingNegCode.compiled Reln q.w q.a q.A q.f q.j CB Neg))
+    (hBot : Derives Γ (SyntaxAtomSyntax.zeroScalar q.w Bot))
+    (hEx : Derives Γ (ForcingExistCode.compiled Reln Dom q.w q.a q.A q.B q.C q.f q.j CA Ex))
+    (atEx : Derives Γ (substituted q.w q.T q.SNew q.a q.f q.z q.b Ex ExQ))
+    (hLocal : Derives Γ (formulaCode q.w Local q.z q.b))
+    (pGlobal : Derives Γ (implication test q.w q.z q.b Local (q.layout 3)))
+    (pEx : Derives Γ (implication test q.w q.z q.b Local ExQ)) :
+    Derives Γ (implication test q.w q.z q.b Local Bot) := by
+  refine refute_existential_query_at_runtime h Dom CA Ex ExQ Local Bot hEx atEx hLocal hBot pGlobal pEx ?_
+  intro l Δ r Pfx Tail ec es cond name _frame hZ lift hPfx hEc _ hW
+  have hp := h.map r hZ lift
+  have ty {X a z : Fin m} (pr : Derives Γ (formulaCode q.w X a z)) :=
+    of_eq (formulaCode_rename _ _ _ _ r) (lift pr)
+  have comp {X CX : Fin m} (pr : Derives Γ (q.compiled Reln Dom X CX)) :=
+    of_eq (q.compiled_rename Reln Dom _ _ r) (lift pr)
+  have child {X CX : Fin m}
+      (pr : Derives Γ (ForcingCodeRecursion.compiled Reln Dom q.w q.z q.f q.j q.A X CX)) :=
+    of_eq (ForcingCodeRecursion.compiled_rename Reln Dom _ _ _ _ _ _ _ r) (lift pr)
+  exact refute_exists_elimination_from_witness hp Dom
+    (r Both) (r And) (r right) (r weak) (r U) (r B) (r I) (r A) (r B1)
+    (r CU) (r CB) (r CI) (r CA) (r CB1) (r Neg) (r PairQ) (r Ex) (r Bot) (r Local) Pfx Tail ec es cond name
+    (ty hBoth) (comp cBoth) (of_eq (binaryCode_rename _ _ _ _ _ r) (lift hAnd)) hEc hPfx
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift atA))
+    (of_eq (implication_rename _ _ _ _ _ _ r) (lift pA))
+    (of_eq (WeakenFreeProgramSyntax.executed_rename _ _ _ _ _ _ r) (lift hWeak))
+    (of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ r) (lift hB))
+    (of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ r) (lift hB1))
+    (ty hU) (ty hI) (ty hA) (of_eq (binaryCode_rename _ _ _ _ _ r) (lift hBinary))
+    (comp cU) (comp cB) (child cI) (child cA) (child cB1)
+    (of_eq (ForcingLogicalCode.universal_rename Reln Dom _ _ _ _ _ _ _ _ _ r) (lift hAll))
+    (of_eq (ForcingNegCode.compiled_rename Reln _ _ _ _ _ _ _ r) (lift hNeg))
+    (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ r) (lift hBot)) hW
 
 
 -- The conjunction keeps the two premises in one transport through the
