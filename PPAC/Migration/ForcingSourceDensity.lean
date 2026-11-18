@@ -10,7 +10,7 @@ import PPAC.Migration.ForcingReindexedImages
 import PPAC.Migration.ForcingExistChildTerms
 import PPAC.Migration.InternalFalseRoot
 import PPAC.Migration.Internal.ProofAllNodes
-import PPAC.Migration.Internal.ProofTreeInductionChildren
+import PPAC.Migration.Internal.ProofTreeInduction
 
 /-! The original force_of_dense clauses on actual internal compiler and
 substitution outputs. The proof code is generated in the same conditional
@@ -44561,6 +44561,171 @@ theorem forcing_logical_induction_branch {k m} {Γ : Context m} (hZ : ZFContext.
   · exact is24 h
   · exact is25 h
   · exact is26 h
+
+private abbrev TheoryLeafForcing {k} (Reln : Formula (k+2)) (Dom : Formula (k+1))
+    (target : Bool) : Prop :=
+  ∀ {m} {Γ : Context m} {p : DensityFrame m}, DensityInputs Γ Reln p →
+    (node n N C Q certificate : Fin m) →
+    Derives Γ (proofTreeForcingInput Reln Dom p true) →
+    Derives Γ (OriginalAxiomCodeTest.table target p.w certificate n) →
+    Derives Γ (proofNodeForcingQuery Reln Dom p node n N C Q) →
+    Derives Γ (implication test p.w p.z p.b (p.layout 3) Q)
+
+private theorem theory_leaf_root_at_query {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {Dom : Formula (k+1)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
+    (target : Bool) (axiomLeaf : TheoryLeafForcing Reln Dom target)
+    (node n N C Q : Fin m) (env : Fin 3 → Fin m)
+    (input : Derives Γ (proofTreeForcingInput Reln Dom p true))
+    (data : Derives Γ (ProofTheoryNodeSyntax.normalizedMatrix (OriginalAxiomCodeTest.test target) p.w p.z node env))
+    (query : Derives Γ (proofNodeForcingQuery Reln Dom p node n N C Q)) :
+    Derives Γ (implication test p.w p.z p.b (p.layout 3) Q) := by
+  let out := implication test p.w p.z p.b (p.layout 3) Q
+  let check := OriginalAxiomCodeTest.test target
+  have eq := proof_node_source_at_constructor h.zf p.w node n env h.omega (.conjL (.conjR data))
+    (.conjL (.conjR query)) (by decide)
+  refine eliminate_objects h.zf 1 (fun r v => (SyntaxNodeSyntax.constructor 2 0 (r p.w)
+    (SetLanguage.args2 (r (env 2)) (r (env 1))) (v 0)).conj (AxiomTestSyntax.holds check (v 0)))
+    (.conjR (.conjR (.conjR data))) out ?_
+  intro l Δ r v hZ carry proof
+  let d := p.map r
+  have h1 := h.map r hZ carry
+  have row := Derives.impE (.conjL (OriginalAxiomCodeTest.test_iff_row hZ target d.w (v 0) h1.omega))
+    (.conjR proof)
+  have table := Derives.impE (.conjL (OriginalAxiomCodeTest.row_at hZ target d.w (v 0) (r (env 2)) (r (env 1))
+    h1.omega (.conjL proof))) row
+  let F := OriginalAxiomCodeTest.table target d.w.castSucc (r (env 2)).castSucc (Fin.last l)
+  have atCode (x : Fin l) : F.instantiate x = OriginalAxiomCodeTest.table target d.w (r (env 2)) x := by
+    simp only [F, Formula.instantiate, OriginalAxiomCodeTest.table_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
+  have actual := of_eq (atCode (r n)) (.eqSubst F (eq_symm (carry eq)) (of_eq (atCode (r (env 1))).symm table))
+  have query1 : Derives Δ (proofNodeForcingQuery Reln Dom d (r node) (r n) (r N) (r C) (r Q)) :=
+    of_eq (by simp only [proofNodeForcingQuery, Formula.rename, RawCodeFieldSyntax.field_rename,
+      ProofSubstitutionProjectionSyntax.atOne_rename, ForcingOpenCode.reified_rename, DensityFrame.compiled_rename,
+      substituted_rename]; rfl) (carry query)
+  exact of_eq (implication_rename _ _ _ _ _ _ r).symm
+    (axiomLeaf h1 (r node) (r n) (r N) (r C) (r Q) (r (env 2))
+      (of_eq (proofTreeForcingInput_rename Reln Dom _ r true) (carry input)) actual query1)
+
+private theorem forcing_theory_induction_branch_using {k m} {Γ : Context m}
+    (hZ : ZFContext.Evidence Γ) (Reln : Formula (k+2)) (Dom : Formula (k+1)) (target : Bool)
+    (axiomLeaf : TheoryLeafForcing Reln Dom target) (w node : Fin m)
+    (hTable : Derives Γ (ProofAllNodeSyntax.table (OriginalAxiomCodeTest.test target) w node))
+    (hBranch : Derives Γ (ProofTreeNodeSyntax.branch (OriginalAxiomCodeTest.test target) 1 w node)) :
+    Derives Γ (ProofTreeInductionSyntax.property (proofTreeForcingProperty Reln Dom true) w node) := by
+  let check := OriginalAxiomCodeTest.test target
+  let prop := proofTreeForcingProperty Reln Dom true
+  let out := ProofTreeInductionSyntax.property prop w node
+  refine eliminate_objects hZ 3 (fun r v => ProofTreeNodeSyntax.matrix check 1 (r w) (r node) v) hBranch out ?_
+  intro l Δ r v hZ1 lift hNode
+  apply of_eq (ProofTreeInductionSyntax.property_rename prop w node r).symm
+  let s := old (m := l) 113
+  let p := proofTreeRuntimeFrame (s (r w)) (slot 113)
+  let E := proofTreeForcingInput Reln Dom p true
+  let body := proofTreeForcingPoint Reln Dom true (s (r w)) (s (r node)) (slot 113)
+  have hBody : Derives (raisedContext 113 Δ) body := by
+    apply Derives.impI
+    have he : Derives (Context.add E (raisedContext 113 Δ)) E := .hyp (Or.inl rfl)
+    have hZ2 := HornBinderRules.zf_body 113 hZ1 E
+    refine intro_leaf_forcing_at hZ2 Reln Dom p (s (r node))
+      (runtime_of_proof_tree_input Reln Dom p true he) ?_
+    intro l1 Δ1 t n N C Q move inputs hQuery
+    let d := p.map t
+    let tree := t (s (r node))
+    have hT1 := of_eq (ProofAllTableRenaming.table_rename check w node r) (lift hTable)
+    have hT2 := of_eq (ProofAllTableRenaming.table_rename check _ _ s) (HornBinderRules.under_body 113 hT1 E)
+    have hn := of_eq (ProofTreeNodeSyntax.matrix_rename check 1 _ _ v s) (HornBinderRules.under_body 113 hNode E)
+    have hInput := of_eq (proofTreeForcingInput_rename Reln Dom p t true) (move he)
+    have ctor := of_eq (ProofTreeNodeSyntax.matrix_rename check 1 _ _ _ t) (move hn)
+    have spec := checked_node_specification inputs.zf check 1 d.w d.z tree (t ∘ s ∘ v)
+      inputs.omega inputs.zero (.conjL (.conjR ctor))
+      (of_eq (ProofAllTableRenaming.table_rename check _ _ t) (move hT2))
+    let out := implication test d.w d.z d.b (d.layout 3) Q
+    refine eliminate_objects inputs.zf 3 (fun u v =>
+      ProofTheoryNodeSyntax.normalizedMatrix check (u d.w) (u d.z) (u tree) v) spec out ?_
+    intro l2 Δ2 u v hZ3 carry facts
+    have hQuery1 : Derives Δ2 (proofNodeForcingQuery Reln Dom (d.map u) (u tree) (u n) (u N) (u C) (u Q)) :=
+      of_eq (by simp only [proofNodeForcingQuery, Formula.rename, RawCodeFieldSyntax.field_rename,
+        ProofSubstitutionProjectionSyntax.atOne_rename, ForcingOpenCode.reified_rename, DensityFrame.compiled_rename,
+        substituted_rename]; rfl) (carry hQuery)
+    exact of_eq (implication_rename _ _ _ _ _ _ u).symm
+      (theory_leaf_root_at_query (inputs.map u hZ3 carry) target (@axiomLeaf) (u tree) (u n) (u N) (u C) (u Q) v
+        (of_eq (proofTreeForcingInput_rename Reln Dom d u true) (carry hInput)) facts hQuery1)
+  exact of_eq (proofTreeForcingProperty_at Reln Dom (r w) (r node) true).symm
+    (OriginalUniversalBlock.intro_many 113 body hBody)
+
+private theorem forcing_step_from_member_induction {k m} {Γ : Context m}
+    (hZ : ZFContext.Evidence Γ) (Reln : Formula (k+2)) (Dom : Formula (k+1)) (target : Bool)
+    (axiomLeaf : TheoryLeafForcing Reln Dom target) (w code : Fin m)
+    (hw : Derives Γ (omega w))
+    (hi : Derives Γ (ProofTreeInductionSyntax.allIH (OriginalAxiomCodeTest.test target)
+      (proofTreeForcingProperty Reln Dom true) w code)) :
+    Derives Γ (ProofTreeInductionSyntax.correct (OriginalAxiomCodeTest.test target)
+      (proofTreeForcingProperty Reln Dom true) w code) := by
+  let check := OriginalAxiomCodeTest.test target
+  let prop := proofTreeForcingProperty Reln Dom true
+  let E := ProofTreeEntrySyntax.node check w code
+  let Δ := Context.add E Γ
+  apply Derives.impI
+  have hZ1 := ZFContext.add hZ E
+  have hw1 := add hw E
+  have hi1 := add hi E
+  have accepted := Derives.impE (.conjL (ProofTreeNodeBackward.node_iff check hZ1 w code hw1))
+    (Derives.hyp (Γ := Δ) (Or.inl rfl))
+  have table := Derives.conjL accepted
+  apply ProofTreeRootSyntax.disjoin_elim
+    (ProofTreeRootSyntax.kinds.map (fun kind => ProofTreeNodeSyntax.branch check kind w code)) _
+    (.conjR accepted)
+  intro Q hQ
+  obtain ⟨kind, _, rfl⟩ := List.mem_map.mp hQ
+  apply Derives.impI
+  let B := ProofTreeNodeSyntax.branch check kind w code
+  let Ξ := Context.add B Δ
+  have hx := ZFContext.add hZ1 B
+  have hTable := add table B
+  have hBranch : Derives Ξ B := .hyp (Or.inl rfl)
+  have hInduction := add hi1 B
+  have hk : kind = 0 ∨ kind = 1 ∨ kind = 2 ∨ kind = 3 ∨ kind = 4 ∨ kind = 5 := by omega
+  rcases hk with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact forcing_logical_induction_branch hx Reln Dom target w code hTable hBranch
+  · exact forcing_theory_induction_branch_using hx Reln Dom target (@axiomLeaf) w code hTable hBranch
+  · let out := ProofTreeInductionSyntax.property prop w code
+    refine eliminate_objects hx 4 (fun r v => ProofTreeNodeSyntax.matrix check 2 (r w) (r code) v) hBranch out ?_
+    intro l Θ r v hZ2 lift data
+    exact of_eq (ProofTreeInductionSyntax.property_rename prop w code r).symm
+      (forcing_mp_from_proof_induction hZ2 Reln Dom target (r w) (r code) v (withNames := true)
+        (of_eq (omega_rename _ r) (lift (add hw1 B)))
+        (of_eq (ProofAllTableRenaming.table_rename check _ _ r) (lift hTable)) data
+        (of_eq (ProofTreeInductionSyntax.allIH_rename check prop _ _ r) (lift hInduction)))
+  · exact forcing_forall_induction_branch hx Reln Dom target w code hTable hBranch hInduction
+  · exact forcing_strengthening_induction_branch hx Reln Dom target w code hTable hBranch hInduction
+  · exact forcing_substitution_induction_branch hx Reln Dom target w code hTable hBranch hInduction
+
+private theorem forcing_at_original_root_using_theory {k m} {Γ : Context m}
+    (hZ : ZFContext.Evidence Γ) (Reln : Formula (k+2)) (Dom : Formula (k+1)) (target : Bool)
+    (axiomLeaf : TheoryLeafForcing Reln Dom target) (w code conclusion : Fin m)
+    (hw : Derives Γ (omega w))
+    (root : Derives Γ (ProofTreeEntrySyntax.root (OriginalAxiomCodeTest.test target) w code conclusion)) :
+    Derives Γ (ProofTreeInductionSyntax.property (proofTreeForcingProperty Reln Dom true) w code) := by
+  let check := OriginalAxiomCodeTest.test target
+  let prop := proofTreeForcingProperty Reln Dom true
+  let matrix := ProofTreeInduction.inductionMatrix check prop
+  have progress : Derives Γ (SetInductionSyntax.progressive matrix (fun _ : Fin 1 => w)) := by
+    simp only [matrix, SetInductionSyntax.progressive, SetInductionSyntax.below, ProofTreeInduction.matrix_pred,
+      ReplacementPredicates.paramsUp]
+    apply Derives.allI
+    apply Derives.impI
+    let I := ProofTreeInductionSyntax.allIH check prop w.castSucc (Fin.last m)
+    exact forcing_step_from_member_induction (ZFContext.under hZ I) Reln Dom target (@axiomLeaf)
+      w.castSucc (Fin.last m) (of_eq (omega_rename _ _) (under hw I)) (.hyp (Or.inl rfl))
+  have all := SetInduction.all_holds matrix (fun _ : Fin 1 => w)
+    (ZFContext.separation hZ matrix.neg) (ZFContext.arithmetic hZ).base.foundation
+    (ZFContext.closed hZ ObjectTransitiveCover.source_cover) progress
+  have hAll : Derives Γ (.all (ProofTreeInductionSyntax.correct check prop w.castSucc (Fin.last m))) :=
+    of_eq (by simp only [matrix, SetInductionSyntax.holds, ProofTreeInduction.matrix_pred,
+      ReplacementPredicates.paramsUp]) all
+  have atCode : Derives Γ (ProofTreeInductionSyntax.correct check prop w code) :=
+    of_eq (by simp only [Formula.instantiate, ProofTreeInductionSyntax.correct_rename,
+      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.allE code hAll)
+  exact .impE atCode (.conjL (.impE (.conjL (ProofTreeRootBackward.root_iff check hZ w code conclusion hw)) root))
 
 section EmptyNameReplay
 open YesMetaZFC.SetTheory.Definitional.Project (fo_bound_context fo_bound_variable)
