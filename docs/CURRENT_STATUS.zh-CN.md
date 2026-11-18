@@ -6,13 +6,16 @@
 
 ## 最新实际验收
 
+第 24 模式的实际检查行、量词编译和同名后件推导已验收。全称前件与存在式共用同一份 A 编译，B 的弱化与抽象沿现有原核定理对齐。exists_elimination_at_opened_name 将原存在式开式中的 A 查询对齐到实际名字表，在同一条件实例化全称并推出旧作用域中的 B。refute_existential_query_at_runtime 从实际存在查询生成两层见证，并用给定的局部反证消去它们。整仓九项命令通过，40394 项原有依赖逐项相同，0 警告。四个端点另通过依赖审计。[本批验收报告](../verification/forcing-exists-elimination-opened-name-acceptance.json)。
+
+
 2026-11-18：固定 Lean 4.33.1 在 WSL 2／Ubuntu 24.04 中完成本批 3380 项构建、9 条验收命令（含 5 条 `--trust=0`）和 40394 项声明审计，零警告；全部原有依赖逐项不变。四项新增私有证明及实际证明树分支另以 `--trust=0` 审计，依赖集合与既有量词证书相同；121 个公共定理的源码签名相同；剩余逻辑叶回调减少第 21 模式这一项义务。[本批验收报告](../verification/forcing-forall-distribution-acceptance.json)。Linux 验证目录是 Windows 源码镜像，不声称是独立干净 Git 检出；Windows 安全设置未改动。
 
 固定源 `forceFormula_all` 的任意合法名字正向现已闭合内部 Root 构造：从实际量词体运行生成原 `exists_force_neg` 反例，复用绑定列重定基、准确升域首项／继承尾表、名字域升域和条件单调性，把同一全称前件及域证明传到反例条件；调用已有同名反证，再以原 `force_from_opened_witness_refutation` 消去反例。入口 `universal_body_at_named_query` 消费实际全称编译记录，不要求名字来自旧参数索引，不假定所需负体反例或正体结论。
 
 第 21 模式 ∀(A→B) → (∀A→∀B) 已接入实际逻辑叶分派。证明构造两前件的实际合取查询，沿原全称反例的条件和名字开式传输，在反例位置恢复两个全称前件及原 Dom 守卫。refute_forall_distribution_at_name 消费同名 B Root 并对齐原负体查询，forall_distribution_close_at_diagonal 消去原两层反例，既有嵌套蕴含接口闭合原父查询。消费者为 logical_root_at_query_using 和原 forcing_logical_induction_branch_using。剩余回调现排除第 21 模式。
 
-下一步为第 24 模式的存在消去。复用固定源 forcing_sound.exE 的密度论证、已完成的任意名字全称实例化、原存在开式和完整 force_of_dense，保持实际名字域与父运行记录。
+第 24 模式的剩余接线沿固定源 forcing_sound.exE。将全称前件和负后件传到存在式的实际开式，从原 Dom 守卫恢复名字域证明，调用已证的同名 B 与负后件相消，接通现有见证消去及两层蕴含。父查询和逻辑叶分派仍待闭合，当前覆盖保持 25/27。
 
 逻辑模式 24、25、理论公理叶、完整证明树闭合、实际根背景消去及最终 reduction／Con 主句仍待完成。完整 ZF 模式与 L/ZFC 解释已有原核证书。
 
