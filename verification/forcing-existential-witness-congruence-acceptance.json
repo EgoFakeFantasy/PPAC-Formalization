@@ -1,10 +1,10 @@
 {
-  "recorded_at": "2026-11-18T07:53:07.108733+00:00",
-  "baseline_commit": "c68953a20b3339ffa67468d00aadf15c3cd8cf42",
+  "recorded_at": "2026-11-18T08:19:48.000184+00:00",
+  "baseline_commit": "93797c42fe0ca650d7c6a767295f578ea1d228d2",
   "original_stage": 10,
   "upstream_commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
   "upstream_declaration": "ForcingTruth.force_tuple_congr",
-  "implemented": "At the actual selected witness condition, normalize both member and order queries using the same condition terms and free parameters. Use the existing canonical domain query for the same name, and use strict child congruence at the two actual rebound child queries. Rebuild both existential introductions of the opposite tail at the original witness condition and name. The outer opening and closure, full formula induction, and rule dispatch remain.",
+  "implemented": "Use the same original existential compiler record and its actual two witnesses to discharge a rejection of the opposite tail. At the name opening, produce the actual lifted opposite query and its lifted rejection on exactly the original free table. Raise the original condition body and project the actual member and order Roots. A Root of the actual opposite tail in this scope suffices via the original code-level contradiction and the two original witness eliminations to derive the opposite tail at the outer selected condition. The existing same-witness reconstruction still needs its paired tables and transported equality in this scope.",
   "environment": "WSL 2 Ubuntu 24.04, byte-checked Windows source mirror, Lean 4.33.1 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
   "targeted_build_jobs": 3186,
   "full_build_jobs": 3380,
@@ -103,28 +103,21 @@
   ],
   "warning_lines": 0,
   "audited_declarations": 40399,
-  "unchanged_declaration_footprints": 40398,
-  "new_declaration_footprint": {
-    "PPAC.Migration.ForcingDensityGuards.opened_guards_same_query": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ]
-  },
-  "guard_and_tail_endpoints_checked_at_trust_zero": 3,
+  "unchanged_declaration_footprints": 40399,
+  "private_opening_and_discharge_endpoints_checked_at_trust_zero": 6,
   "private_endpoint_footprints_within_existing_atomic_congruence": true,
   "source_sha256": {
-    "PPAC/Migration/ForcingSourceDensity.lean": "a29fd9e815c52d26a632726c666d713acc1db63e9fc4b0f66717569a8e1119be",
+    "PPAC/Migration/ForcingSourceDensity.lean": "0d001070aafb17e11b8a8f7b28ab4b1d11f0d68edced1c0ab15917ba31789151",
     "PPAC/Migration/ForcingDensityGuards.lean": "76cbe64050a0ddd5032e0e889a85bbe5c2086b5148929c4a4d4d3aa689dfb4c6",
-    "docs/SOURCE_LOCK.json": "67d3f799b08b22a35d0c0b04ebf3fe0dbcc44d564b9f713a5ac555732612af9e",
+    "docs/SOURCE_LOCK.json": "5ee1bd85273504795116ffc0718824fc58ccee2449706ec7c142947e32ae6164",
     "Audit.lean": "7cea94ab9b6fd7b086be8dc044b8c7cc5366b3ea6c8a9a7b06b3e27c306b6ee5",
     "scripts/verify.py": "713e52b773e63571434146d4da1c25d1fdf38d90b72f2a75d649be53478336bb"
   },
   "log_sha256": {
-    "build.log": "94c707878c8e7635cba55233843cd36a483f021203d0b9f14b5ee224ef5e3370",
-    "mode25-existential-tail-congruence-target.log": "62858ab225109d30873dd8a45ba63955858bba9a98e3e0b12fd491bc7b917bc5",
-    "mode25-existential-tail-congruence-full.log": "c2409a676934da57f25692fd7aaccfbbc48943daee3cf9e895579809087ad9d7",
-    "mode25-existential-tail-congruence-audit.log": "f501ab84250cd3de37159cf4355c7a78ba66a513c0aeeb5e897cc03629d91c17"
+    "build.log": "463d9e57c015b73c678deea579689f0a11c91898057bc968ff0041d12d70e797",
+    "mode25-existential-witness-discharge.log": "809e591f52cefceb999d95da822cc6f610cf65836400a9db90b4d8b2d786bafc",
+    "mode25-existential-witness-discharge-full.log": "c2409a676934da57f25692fd7aaccfbbc48943daee3cf9e895579809087ad9d7",
+    "mode25-existential-witness-discharge-audit.log": "1f557cc5613c2ce189463dcb043e6120d166963fbfcc4e493b54f40129d0741b"
   },
   "rule25_atomic_bidirectional_at_selected_condition_proved": true,
   "rule25_equality_query_condition_transport_proved": true,
@@ -132,6 +125,9 @@
   "rule25_negative_step_from_child_congruence_proved": true,
   "rule25_existential_body_transfer_at_actual_witness_proved": true,
   "rule25_existential_tail_reintroduction_at_same_witness_proved": true,
+  "rule25_actual_guards_lifted_to_name_scope": true,
+  "rule25_target_tail_rejection_lifted_twice": true,
+  "rule25_actual_witness_elimination_from_target_tail_root_proved": true,
   "rule25_existential_parent_step_proved": false,
   "rule25_arbitrary_internal_formula_transport_proved": false,
   "rule25_parent_and_dispatch_complete": false,
