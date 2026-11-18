@@ -1,0 +1,124 @@
+{
+  "recorded_at": "2026-11-18T06:29:51.819304+00:00",
+  "baseline_commit": "88eb347c3d0fce76f246223bf49023175e2e8b48",
+  "original_stage": 10,
+  "upstream_commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+  "upstream_declaration": "ForcingTruth.force_tuple_congr",
+  "implemented": "Construct the reversed selected forced equality by replaying original congruence at the actual diagonal reflexivity query. Reverse the object-level paired table relation and invoke the original forward atom transfer with the actual new bound table. Separately transport any designated equality through the original condition update in the runtime, generating its new substitution and proving that both name codes are unchanged by the condition slot.",
+  "environment": "WSL 2 Ubuntu 24.04, byte-checked Windows source mirror, Lean 4.33.1 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+  "targeted_build_jobs": 3186,
+  "full_build_jobs": 3380,
+  "commands": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_source_rules.py"
+      ],
+      "exit_code": 0,
+      "log": "source-rules.log"
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_source_theory.py"
+      ],
+      "exit_code": 0,
+      "log": "source-theory.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--version"
+      ],
+      "exit_code": 0,
+      "log": "lean-version.log"
+    },
+    {
+      "command": [
+        "lake",
+        "--no-cache",
+        "--wfail",
+        "build"
+      ],
+      "exit_code": 0,
+      "log": "build.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "Check.lean"
+      ],
+      "exit_code": 0,
+      "log": "check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "CheckStep2.lean"
+      ],
+      "exit_code": 0,
+      "log": "step2-check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "CheckStep3.lean"
+      ],
+      "exit_code": 0,
+      "log": "step3-check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "CheckStep4.lean"
+      ],
+      "exit_code": 0,
+      "log": "step4-check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "Audit.lean"
+      ],
+      "exit_code": 0,
+      "log": "audit.log"
+    }
+  ],
+  "warning_lines": 0,
+  "unchanged_declaration_footprints": 40398,
+  "private_endpoints_checked_at_trust_zero": 4,
+  "private_endpoint_footprints_within_existing_atomic_congruence": true,
+  "source_sha256": {
+    "PPAC/Migration/ForcingSourceDensity.lean": "41b1002a10f4cb85e072245173dcc8564bcc756b008cc7f7de53a80d4a147a00",
+    "docs/SOURCE_LOCK.json": "a198ac6a0b9b49e85022b170e76bae94ead6f2e53aff614d7f8d95a3600da561"
+  },
+  "log_sha256": {
+    "build.log": "049724ba36ef26471a0803b23f9f3cb503baab3894af58da07141400fd26e4ff",
+    "mode25-equality-condition.log": "ad3e11e5037a78cca64032f38285bfe9cd6e5cafcf78f98bd2a4e71dfdc57fbc",
+    "mode25-reversed-condition-full.log": "97a61c85ba3051c9c903982b9225187268a3f66559b761ea9d4c5a155fd16933",
+    "mode25-reversed-condition-audit.log": "251eb4fd27a5895d15eb8293788b76a0ee4a2f803faaccacb916bb788aedd2e5"
+  },
+  "rule25_atomic_bidirectional_at_selected_condition_proved": true,
+  "rule25_equality_query_condition_transport_proved": true,
+  "rule25_arbitrary_internal_formula_transport_proved": false,
+  "rule25_parent_and_dispatch_complete": false,
+  "name_aware_logical_modes_covered": 26,
+  "final_internal_con_proved": false
+}

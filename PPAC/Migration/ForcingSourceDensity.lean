@@ -32295,6 +32295,26 @@ private theorem paired_name_at {m} {Γ : Context m}
     (OriginalUniversalBlock.at_many 3 _ vals h)
   exact .impE proof (.conjI hi (.conjI hx hy))
 
+private theorem paired_names_reverse {m} {Γ : Context m} (w a L R left right : Fin m)
+    (h : Derives Γ (pairedNameTable w a L R left right)) :
+    Derives Γ (pairedNameTable w a R L right left) := by
+  apply OriginalUniversalBlock.intro_many 3
+  apply Derives.impI
+  let r := old (m := m) 3
+  let v := slot (m := m) 3
+  let E := pairedNameInputs (r w) (r a) (r R) (r L) v
+  let Δ := Context.add E (raisedContext 3 Γ)
+  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  have table := of_eq (pairedNameTable_rename _ _ _ _ _ _ r) (HornBinderRules.under_body 3 h E)
+  have values := paired_name_at (r w) (r a) (r L) (r R) (r left) (r right) (v 0) (v 2) (v 1)
+    table (.conjL hE) (.conjR (.conjR hE)) (.conjL (.conjR hE))
+  change Derives Δ (pairedNameValues (r right) (r left) (v 1) (v 2))
+  apply Derives.disjE values
+  · exact .disjL (eq_symm (.hyp (Or.inl rfl)))
+  · have names : Derives (Context.add _ Δ)
+        ((Formula.equal (v 2) (r left)).conj (.equal (v 1) (r right))) := .hyp (Or.inl rfl)
+    exact .disjR (.conjI (.conjR names) (.conjL names))
+
 private theorem paired_names_same {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a L left right : Fin m) (hw : Derives Γ (omega w))
     (ha : Derives Γ (.mem a w)) :
@@ -32828,6 +32848,174 @@ private theorem atomic_congruence_from_paired_tables {k m} {Γ : Context m}
         (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (carry hPre))
         (of_eq (implication_rename _ _ _ _ _ _ e) (carry pPre))
         (of_eq (implication_rename _ _ _ _ _ _ e) (carry pOld))))
+
+-- Symmetry in the selected runtime: apply the original congruence proof
+-- to the diagonal Eq(X,X), changing only its first argument along Eq(X,Y).
+-- Both the diagonal and reversed queries come from the actual compiler.
+private theorem with_reversed_selected_equality {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
+    (same : Derives Γ (.equal p.SNew p.SOld))
+    (x y C Q X Y P Pre : Fin m)
+    (hEq : (EqualityQuery.mk p.a p.T x y C Q X Y).Trace Γ Reln p.w p.z p.f p.b p.SOld)
+    (pEq : Derives Γ (implication test p.w p.z p.b (p.layout 3) Q))
+    (hP : Derives Γ (PureQuotationSyntax.formula (ForcingPreorderCode.template Reln) p.w P))
+    (hPre : Derives Γ (substituted p.w p.R p.SOld p.z p.f p.z p.b P Pre))
+    (pPre : Derives Γ (implication test p.w p.z p.b (p.layout 3) Pre))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (D V : Fin l),
+      let reversed : EqualityQuery l := ⟨r p.a, r p.T, r y, r x, D, V, r Y, r X⟩
+      ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      reversed.Trace Δ Reln (r p.w) (r p.z) (r p.f) (r p.b) (r p.SOld) →
+      Derives Δ (implication test (r p.w) (r p.z) (r p.b) (r (p.layout 3)) V) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine with_equality_query_at_images h.zf Reln p.w p.z p.f p.b p.a p.T p.SOld x x X X
+    h.omega h.zero h.free hEq.first_type hEq.first_type hEq.first_image hEq.first_image out ?_
+  intro l Δ r Diag U diagonal hZ lift hDiagonal
+  let d := p.map r
+  have run := h.map r hZ lift
+  have pDiagonal := reflexivity_from_runtime run (lift same) (r x) Diag U
+    hDiagonal.first_type hDiagonal.compiled hDiagonal.queried
+  have forward := hEq.map r lift
+  refine with_equality_query_at_images hZ Reln d.w d.z d.f d.b d.a d.T d.SOld (r y) (r x) (r Y) (r X)
+    run.omega run.zero run.free forward.second_type forward.first_type forward.second_image forward.first_image
+    (out.rename r) ?_
+  intro l1 Δ1 s D V reversed hZ1 move hReversed
+  let e := s ∘ r
+  let q := p.map e
+  have carry {F : Formula m} (pr : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift pr))
+  have h1 := h.map e hZ1 carry
+  have main := hEq.map e carry
+  have diag := hDiagonal.map s move
+  have pDiag := of_eq (implication_rename _ _ _ _ _ _ s) (move pDiagonal)
+  let names : Fin 4 → Fin l1 := fun i => [e X, e Y, e X, e X][i]
+  let left : Fin 4 → Fin l1 := fun i => [e x, e x, e x, e y][i]
+  let right : Fin 4 → Fin l1 := fun i => [e y, e x, e x, e x][i]
+  let codes : Fin 4 → Fin l1 := fun i => [e C, s Diag, s Diag, D][i]
+  let outputs : Fin 4 → Fin l1 := fun i => [e Q, s U, s U, V][i]
+  have result := ForcingAtomicMonoImages.congruence_from_compiled_queries hZ1 true Reln q.w q.z q.f q.b
+    q.R q.SOld (e P) (e Pre) (q.layout 3) names (fun _ => q.a) (fun _ => q.T) left right codes outputs
+    h1.omega h1.zero h1.free
+    (Fin.cases main.first_type (Fin.cases diag.first_type
+      (Fin.cases diag.first_type (Fin.cases hReversed.first_type (fun i => Fin.elim0 i)))))
+    (Fin.cases main.second_type (Fin.cases diag.second_type
+      (Fin.cases diag.second_type (Fin.cases hReversed.second_type (fun i => Fin.elim0 i)))))
+    (Fin.cases main.first_image (Fin.cases diag.first_image
+      (Fin.cases diag.first_image (Fin.cases hReversed.first_image (fun i => Fin.elim0 i)))))
+    (Fin.cases main.second_image (Fin.cases diag.second_image
+      (Fin.cases diag.second_image (Fin.cases hReversed.second_image (fun i => Fin.elim0 i)))))
+    (Fin.cases main.compiled (Fin.cases diag.compiled
+      (Fin.cases diag.compiled (Fin.cases hReversed.compiled (fun i => Fin.elim0 i)))))
+    (Fin.cases main.queried (Fin.cases diag.queried
+      (Fin.cases diag.queried (Fin.cases hReversed.queried (fun i => Fin.elim0 i)))))
+    (of_eq (PureQuotationSyntax.formula_rename _ _ _ e) (carry hP))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (carry hPre)) h1.background
+    (of_eq (implication_rename _ _ _ _ _ _ e) (carry pPre))
+    (of_eq (implication_rename _ _ _ _ _ _ e) (carry pEq)) pDiag pDiag
+  exact of_eq (SourceAlgebra.rename_comp out r s).symm (use e D V hZ1 carry hReversed result)
+
+-- The reversal keeps the selected condition, free table and Root background.
+-- Only the source name table and the oriented selected equality change.
+private theorem atomic_congruence_reverse_from_paired_tables {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
+    (same : Derives Γ (.equal p.SNew p.SOld)) (equality : Bool)
+    (T x y C Old New P Pre : Fin m) (reversed : EqualityQuery m)
+    (hReversed : reversed.Trace Γ Reln p.w p.z p.f p.b p.SOld)
+    (pReversed : Derives Γ (implication test p.w p.z p.b (p.layout 3) reversed.output))
+    (pair : Derives Γ (pairedNameTable p.w p.a p.T T reversed.right reversed.left))
+    (hx : Derives Γ (SyntaxTermSyntax.term p.w p.a p.z x))
+    (hy : Derives Γ (SyntaxTermSyntax.term p.w p.a p.z y))
+    (hC : Derives Γ (ForcingAtomicCode.compiled equality Reln p.w p.a x y C))
+    (atOld : Derives Γ (substituted p.w p.T p.SOld p.a p.f p.z p.b C Old))
+    (atNew : Derives Γ (substituted p.w T p.SOld p.a p.f p.z p.b C New))
+    (hP : Derives Γ (PureQuotationSyntax.formula (ForcingPreorderCode.template Reln) p.w P))
+    (hPre : Derives Γ (substituted p.w p.R p.SOld p.z p.f p.z p.b P Pre))
+    (pPre : Derives Γ (implication test p.w p.z p.b (p.layout 3) Pre))
+    (pNew : Derives Γ (implication test p.w p.z p.b (p.layout 3) New)) :
+    Derives Γ (implication test p.w p.z p.b (p.layout 3) Old) := by
+  let q : DensityFrame m := { p with T := T }
+  have typed := Derives.conjL (.conjL (SyntaxMixedFormulaJudgment.legal p.w T p.SOld p.a p.f p.z p.b C New atNew))
+  have runtime : Derives Γ (q.runtime Reln) :=
+    .conjI (.conjL h.runtime) (.conjI typed (.conjR (.conjR h.runtime)))
+  have run : DensityInputs Γ Reln q :=
+    ⟨h.zf, runtime, h.omega, h.zero, h.background, h.free, h.selected, h.first, h.second, h.third⟩
+  exact atomic_congruence_from_paired_tables run same equality p.T x y C New Old P Pre
+    reversed hReversed pReversed (paired_names_reverse _ _ _ _ _ _ pair) hx hy hC atNew atOld hP hPre pPre pNew
+
+-- Reuse the original atomic monotonicity at the two actual condition
+-- tables. Preserve the operand codes even if the equality uses a different
+-- bound table from the formula whose negation or existential opened the run.
+private theorem with_equality_at_runtime_target {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
+    (equality : EqualityQuery m) (trace : equality.Trace Γ Reln p.w p.z p.f p.b p.SOld)
+    (root : Derives Γ (implication test p.w p.z p.b (p.layout 3) equality.output)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (V : Fin l),
+      let next := { equality.map r with output := V }
+      ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      next.Trace Δ Reln (r p.w) (r p.z) (r p.f) (r p.b) (r p.SNew) →
+      Derives Δ (implication test (r p.w) (r p.z) (r p.b) (r (p.layout 3)) V) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  have typed := SyntaxMixedFormulaJudgmentTyping.source_type h.zf p.w equality.names p.SOld
+    equality.scope p.f p.z p.b equality.compiler equality.output h.omega trace.queried
+  have names := Derives.conjL (.conjL (SyntaxMixedFormulaJudgment.legal p.w equality.names p.SOld
+    equality.scope p.f p.z p.b equality.compiler equality.output trace.queried))
+  have newTable := ForcingReflexiveImages.target_type p.w p.f p.z p.b p.S p.j (p.P 0 1) p.SNew
+    (.conjR (.conjR (.conjR (.conjR h.runtime))))
+  have actual := SyntaxMixedFormulaOutputInduction.actual_exists h.zf p.w equality.names p.SNew
+    equality.scope p.f p.z p.b equality.compiler h.omega (.conjI typed (.conjI names newTable))
+  refine eliminate_objects h.zf 1 (fun r v => substituted (r p.w) (r equality.names) (r p.SNew)
+    (r equality.scope) (r p.f) (r p.z) (r p.b) (r equality.compiler) (v 0)) actual out ?_
+  intro l Δ r v hZ lift hNew
+  let d := p.map r
+  let old := equality.map r
+  have h1 := h.map r hZ lift
+  have hOld := trace.map r lift
+  have bound := of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (lift names)
+  let runtime : DensityFrame l := { d with a := old.scope, T := old.names }
+  have rt : Derives Δ (runtime.runtime Reln) :=
+    .conjI (.conjL h1.runtime) (.conjI bound (.conjR (.conjR h1.runtime)))
+  have moved := ForcingAtomicMonoImages.from_runtime hZ true Reln d.w d.z old.scope d.f d.j d.b d.Big
+    d.R d.S old.names d.SOld d.SNew d.A1 d.A2 d.A3 d.K d.Extra old.first old.second old.compiler old.output (v 0)
+    d.raw d.images d.Cr d.Refl d.Pre d.U0 d.P d.rows d.layout rt h1.omega h1.zero h1.free
+    hOld.first_type hOld.second_type hOld.compiled hOld.queried hNew
+    (of_eq (implication_rename _ _ _ _ _ _ r) (lift root))
+  have direct := ForcingAtomicMono.direct_from_compiled hZ true Reln d.w old.scope d.f d.z d.b
+    old.names d.SNew old.first old.second old.compiler (v 0) h1.omega h1.zero h1.free hOld.compiled
+    hOld.first_type hOld.second_type hNew
+  refine eliminate_objects hZ 5 (fun s fields =>
+    ForcingAtomicMono.directData true Reln (s d.w) (s old.scope) (s d.f) (s d.z) (s d.b)
+      (s old.names) (s d.SNew) (s old.first) (s old.second) (s (v 0)) fields) direct (out.rename r) ?_
+  intro l1 Δ1 s fields hZ1 move row
+  let e := s ∘ r
+  let p1 := p.map e
+  let q := equality.map e
+  have carry {F : Formula m} (pr : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift pr))
+  have hw := of_eq (omega_rename _ e) (carry h.omega)
+  have hz := of_eq (empty_rename _ e) (carry h.zero)
+  have before := trace.map e carry
+  have image (x X Y : Fin l1) (ht : Derives Δ1 (SyntaxTermSyntax.term p1.w q.scope p1.z x))
+      (hX : Derives Δ1 (SyntaxCodedMixedTermSyntax.substituted p1.w q.names p1.SOld q.scope p1.f p1.z p1.b x X))
+      (hY : Derives Δ1 (SyntaxCodedMixedTermSyntax.substituted p1.w q.names p1.SNew q.scope p1.f p1.z p1.b x Y)) :
+      Derives Δ1 (SyntaxCodedMixedTermSyntax.substituted p1.w q.names p1.SNew q.scope p1.f p1.z p1.b x X) := by
+    have eq := ForcingAtomicMono.closed_image_agreement hZ1 p1.w q.scope p1.f p1.z p1.b q.names p1.SNew p1.SOld
+      x Y X hw hz ht hY hX
+    let F := SyntaxCodedMixedTermSyntax.substituted p1.w.castSucc q.names.castSucc p1.SNew.castSucc
+      q.scope.castSucc p1.f.castSucc p1.z.castSucc p1.b.castSucc x.castSucc (Fin.last l1)
+    have inst (u : Fin l1) : F.instantiate u =
+        SyntaxCodedMixedTermSyntax.substituted p1.w q.names p1.SNew q.scope p1.f p1.z p1.b x u := by
+      simp only [F, Formula.instantiate, SyntaxCodedMixedTermSyntax.substituted_rename,
+        Fin.lastCases_castSucc, Fin.lastCases_last, id_eq]
+    exact of_eq (inst X) (.eqSubst F eq (of_eq (inst Y).symm hY))
+  have next : ({ q with output := s (v 0) } : EqualityQuery l1).Trace Δ1
+      Reln p1.w p1.z p1.f p1.b p1.SNew :=
+    ⟨before.first_type, before.second_type, before.compiled,
+      of_eq (substituted_rename _ _ _ _ _ _ _ _ _ s) (move hNew),
+      image q.first q.left (fields 2) before.first_type before.first_image (.conjL (.conjR (.conjR row))),
+      image q.second q.right (fields 3) before.second_type before.second_image
+        (.conjL (.conjR (.conjR (.conjR row))))⟩
+  exact of_eq (SourceAlgebra.rename_comp out r s).symm
+    (use e (s (v 0)) hZ1 carry next (of_eq (implication_rename _ _ _ _ _ _ s) (move moved)))
 
 private theorem renamed_term_from_equal_source {m} {Γ : Context m}
     (w I J c d C D x y X : Fin m)
