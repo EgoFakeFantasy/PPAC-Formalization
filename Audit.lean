@@ -40734,6 +40734,7 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingAtomicMono.compile_identity_query
 #print axioms PPAC.Migration.ForcingAtomicMono.layout_proofs
 #print axioms PPAC.Migration.ForcingAtomicMono.at_instance
+#print axioms PPAC.Migration.ForcingAtomicMono.at_shared_proof
 #print axioms PPAC.Migration.ForcingAtomicMono.with_identity_images
 #print axioms PPAC.Migration.ForcingAtomicMono.compare_compiled
 #print axioms PPAC.Migration.ForcingAtomicMono.direct_at_pair
@@ -40799,6 +40800,9 @@ import PPAC.Auxiliary
 #print axioms PPAC.Migration.ForcingAtomicMonoImages.intro_route
 #print axioms PPAC.Migration.ForcingAtomicMonoImages.CanonicalFieldsConsumer
 #print axioms PPAC.Migration.ForcingAtomicMonoImages.with_runtime_fields
+#print axioms PPAC.Migration.ForcingAtomicMonoImages.congruenceArgs
+#print axioms PPAC.Migration.ForcingAtomicMonoImages.congruenceAtomTag
+#print axioms PPAC.Migration.ForcingAtomicMonoImages.congruence_from_compiled_queries
 #print axioms PPAC.Migration.ForcingDensityCode.weakened
 #print axioms PPAC.Migration.ForcingDensityCode.weakenData
 #print axioms PPAC.Migration.ForcingDensityCode.weakenData_rename

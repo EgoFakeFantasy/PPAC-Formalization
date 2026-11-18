@@ -174669,8 +174669,8 @@
         "PPAC/Migration/ForcingPreorderCode.lean": "ee8d2d0050e332baa211eec485f1cfd3eeea9ef2e173f529f171b97bde16bead",
         "PPAC/Migration/ForcingRelationWeakening.lean": "f731bb04a1e00ce8ddb50caae467b68588467d9fc89a04fe2e881c0fa259b5e0",
         "PPAC/Migration/NativeProofQuotation.lean": "32a247b74dabbb48011f71b748800f7468d985eeee0ee9e4ad464d6699cab978",
-        "PPAC/Migration/ForcingAtomicMono.lean": "e805175ee2ba7c9e89ae758e0c82383cfde42880e3124032aceb7967509fa896",
-        "PPAC/Migration/ForcingAtomicMonoImages.lean": "f18803e9832aadeba9aebca9ad99dff2837895e925e58b1b4e91db1f5e30d9e8",
+        "PPAC/Migration/ForcingAtomicMono.lean": "335a3b810a6246cd305a7b8fd4533c5e86df8ac4a9d5888ae9eb553d7c1b2ce5",
+        "PPAC/Migration/ForcingAtomicMonoImages.lean": "5f16c1be11d48e84473d2923181d71e4d43d69150e0177f4976d1676847012d4",
         "PPAC/Migration/ForcingAtomicMonoTemplate.lean": "9a84a4bfb96a31c757817377fae0d1481e11d3319475aad523981f19e263a6bd"
       },
       "exact_declaration_footprints": {
@@ -176317,14 +176317,22 @@
         "PPAC/Migration/ForcingRelationWeakening.lean": "f731bb04a1e00ce8ddb50caae467b68588467d9fc89a04fe2e881c0fa259b5e0",
         "PPAC/Migration/ForcingSourceMono.lean": "89cd0e31bf2f4712d52a5df363ca2f2943757e2d934172fc7d142a6ccbf7af70",
         "PPAC/Migration/NativeProofQuotation.lean": "32a247b74dabbb48011f71b748800f7468d985eeee0ee9e4ad464d6699cab978",
-        "PPAC/Migration/ForcingAtomicMono.lean": "e805175ee2ba7c9e89ae758e0c82383cfde42880e3124032aceb7967509fa896",
-        "PPAC/Migration/ForcingAtomicMonoImages.lean": "f18803e9832aadeba9aebca9ad99dff2837895e925e58b1b4e91db1f5e30d9e8",
+        "PPAC/Migration/ForcingAtomicMono.lean": "335a3b810a6246cd305a7b8fd4533c5e86df8ac4a9d5888ae9eb553d7c1b2ce5",
+        "PPAC/Migration/ForcingAtomicMonoImages.lean": "5f16c1be11d48e84473d2923181d71e4d43d69150e0177f4976d1676847012d4",
         "PPAC/Migration/ForcingAtomicMonoTemplate.lean": "9a84a4bfb96a31c757817377fae0d1481e11d3319475aad523981f19e263a6bd"
       },
-      "scope": "Reads the original atom compiler and its actual mixed term images, deriving the direct query and agreement between the condition overwrites. Discharges the four actual implications under the original canonical context.",
+      "scope": "Reads the original atom compiler and its actual mixed term images, deriving the direct query and agreement between the condition overwrites. Discharges the four actual implications under the original canonical context. The same native proof replay and four actual implication eliminations now serve the member/equality congruence proof.",
       "exact_declaration_footprints": {
-        "PPAC.Migration.ForcingAtomicMono.direct_from_typed_compiled": ["propext", "Classical.choice", "Quot.sound"],
-        "PPAC.Migration.ForcingAtomicMono.compile_identity_query": ["propext", "Classical.choice", "Quot.sound"],
+        "PPAC.Migration.ForcingAtomicMono.direct_from_typed_compiled": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "PPAC.Migration.ForcingAtomicMono.compile_identity_query": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
         "PPAC.Migration.ForcingAtomicMono.heads": [
           "propext"
         ],
@@ -176378,13 +176386,29 @@
           "Classical.choice",
           "Quot.sound"
         ],
-        "PPAC.Migration.ForcingAtomicMono.closed_image_agreement_at_scopes": ["propext", "Classical.choice", "Quot.sound"],
+        "PPAC.Migration.ForcingAtomicMono.closed_image_agreement_at_scopes": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
         "PPAC.Migration.ForcingAtomicMono.closed_image_agreement": [
           "propext",
           "Classical.choice",
           "Quot.sound"
         ],
         "PPAC.Migration.ForcingAtomicMono.layout_proofs": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound",
+          "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1"
+        ],
+        "PPAC.Migration.ForcingAtomicMono.at_shared_proof": [
           "propext",
           "Classical.choice",
           "Quot.sound",
@@ -176404,13 +176428,18 @@
       "adapter": "PPAC/Migration/ForcingAtomicMonoImages.lean",
       "source_declarations": [
         "AtomicForcing.mem_mono",
-        "AtomicForcing.eq_mono"
+        "AtomicForcing.eq_mono",
+        "AtomicForcing.eq_symm",
+        "AtomicForcing.eq_trans",
+        "AtomicForcing.mem_congr_left",
+        "AtomicForcing.mem_congr_right"
       ],
       "reuse_producers": [
         "ForcingAtomicBasic",
         "NativeProofQuotation",
         "ForcingFormulaInduction",
-        "ForcingPreorderLeaves"
+        "ForcingPreorderLeaves",
+        "ForcingAtomicLaws"
       ],
       "consumers": [
         "ForcingSourceMono.atomic",
@@ -176423,24 +176452,59 @@
         "PPAC/Migration/ForcingRelationWeakening.lean": "f731bb04a1e00ce8ddb50caae467b68588467d9fc89a04fe2e881c0fa259b5e0",
         "PPAC/Migration/ForcingSourceMono.lean": "89cd0e31bf2f4712d52a5df363ca2f2943757e2d934172fc7d142a6ccbf7af70",
         "PPAC/Migration/NativeProofQuotation.lean": "32a247b74dabbb48011f71b748800f7468d985eeee0ee9e4ad464d6699cab978",
-        "PPAC/Migration/ForcingAtomicMono.lean": "e805175ee2ba7c9e89ae758e0c82383cfde42880e3124032aceb7967509fa896",
-        "PPAC/Migration/ForcingAtomicMonoImages.lean": "f18803e9832aadeba9aebca9ad99dff2837895e925e58b1b4e91db1f5e30d9e8",
-        "PPAC/Migration/ForcingAtomicMonoTemplate.lean": "9a84a4bfb96a31c757817377fae0d1481e11d3319475aad523981f19e263a6bd"
+        "PPAC/Migration/ForcingAtomicMono.lean": "335a3b810a6246cd305a7b8fd4533c5e86df8ac4a9d5888ae9eb553d7c1b2ce5",
+        "PPAC/Migration/ForcingAtomicMonoImages.lean": "5f16c1be11d48e84473d2923181d71e4d43d69150e0177f4976d1676847012d4",
+        "PPAC/Migration/ForcingAtomicMonoTemplate.lean": "9a84a4bfb96a31c757817377fae0d1481e11d3319475aad523981f19e263a6bd",
+        "PPAC/Migration/ForcingAtomicLaws.lean": "035e2d2278ab6e7a5f3821cbe75f712ddf5b7fd0a8aa5d3631d35d039a9db794"
       },
-      "scope": "The unchanged runtime extraction and common-table routes serve both the paired atomic monotonicity proof and the atomic density consumer. Existing public monotonicity endpoints and their exact axiom footprints are retained.",
+      "scope": "The unchanged runtime extraction and common-table routes serve both the paired atomic monotonicity proof and the atomic density consumer. Existing public monotonicity endpoints and their exact axiom footprints are retained. The same mixed-query transport now moves the original atomic congruence laws to a shared valuation. It consumes four actual compiler outputs at one condition, with their actual term substitutions, and derives the changed membership or equality Root from the two forced equalities and the original Root.",
       "exact_declaration_footprints": {
-        "PPAC.Migration.ForcingAtomicMonoImages.route": ["propext", "Quot.sound"],
-        "PPAC.Migration.ForcingAtomicMonoImages.route_rename": ["propext", "Classical.choice", "Quot.sound"],
-        "PPAC.Migration.ForcingAtomicMonoImages.use_route": ["propext", "Classical.choice", "Quot.sound"],
-        "PPAC.Migration.ForcingAtomicMonoImages.intro_route": ["propext", "Classical.choice", "Quot.sound"],
+        "PPAC.Migration.ForcingAtomicMonoImages.route": [
+          "propext",
+          "Quot.sound"
+        ],
+        "PPAC.Migration.ForcingAtomicMonoImages.route_rename": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "PPAC.Migration.ForcingAtomicMonoImages.use_route": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "PPAC.Migration.ForcingAtomicMonoImages.intro_route": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
         "PPAC.Migration.ForcingAtomicMonoImages.with_chain": [
           "propext",
           "Classical.choice",
           "Quot.sound"
         ],
-        "PPAC.Migration.ForcingAtomicMonoImages.with_runtime_name_fields": ["propext", "Classical.choice", "Quot.sound", "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1", "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1", "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1", "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1", "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1", "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1", "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1"],
-        "PPAC.Migration.ForcingAtomicMonoImages.with_aligned_query_routes": ["propext", "Classical.choice", "Quot.sound"],
-        "PPAC.Migration.ForcingAtomicMonoImages.pair_forest_subst": ["propext", "Classical.choice", "Quot.sound"],
+        "PPAC.Migration.ForcingAtomicMonoImages.with_runtime_name_fields": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound",
+          "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1"
+        ],
+        "PPAC.Migration.ForcingAtomicMonoImages.with_aligned_query_routes": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
+        "PPAC.Migration.ForcingAtomicMonoImages.pair_forest_subst": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound"
+        ],
         "PPAC.Migration.ForcingAtomicMonoImages.with_aligned_queries": [
           "propext",
           "Classical.choice",
@@ -176485,6 +176549,22 @@
           "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
           "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
           "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1"
+        ],
+        "PPAC.Migration.ForcingAtomicMonoImages.congruenceArgs": [
+          "propext"
+        ],
+        "PPAC.Migration.ForcingAtomicMonoImages.congruenceAtomTag": [],
+        "PPAC.Migration.ForcingAtomicMonoImages.congruence_from_compiled_queries": [
+          "propext",
+          "Classical.choice",
+          "Quot.sound",
+          "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+          "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1"
         ]
       }
     },
@@ -176513,8 +176593,8 @@
         "PPAC/Migration/ForcingRelationWeakening.lean": "f731bb04a1e00ce8ddb50caae467b68588467d9fc89a04fe2e881c0fa259b5e0",
         "PPAC/Migration/ForcingSourceMono.lean": "89cd0e31bf2f4712d52a5df363ca2f2943757e2d934172fc7d142a6ccbf7af70",
         "PPAC/Migration/NativeProofQuotation.lean": "32a247b74dabbb48011f71b748800f7468d985eeee0ee9e4ad464d6699cab978",
-        "PPAC/Migration/ForcingAtomicMono.lean": "e805175ee2ba7c9e89ae758e0c82383cfde42880e3124032aceb7967509fa896",
-        "PPAC/Migration/ForcingAtomicMonoImages.lean": "f18803e9832aadeba9aebca9ad99dff2837895e925e58b1b4e91db1f5e30d9e8",
+        "PPAC/Migration/ForcingAtomicMono.lean": "335a3b810a6246cd305a7b8fd4533c5e86df8ac4a9d5888ae9eb553d7c1b2ce5",
+        "PPAC/Migration/ForcingAtomicMonoImages.lean": "5f16c1be11d48e84473d2923181d71e4d43d69150e0177f4976d1676847012d4",
         "PPAC/Migration/ForcingAtomicMonoTemplate.lean": "9a84a4bfb96a31c757817377fae0d1481e11d3319475aad523981f19e263a6bd"
       },
       "scope": "The literal preorder, q membership, q below p relation and two original atomic compiler templates are transported to one native open monotonicity derivation.",
@@ -177590,7 +177670,7 @@
         "PPAC/Migration/ForcingRawGuardOpening.lean": "aa56aef5bf96285452b1572c2537e12e62dde1fbafa35f50dbca82d5740826af",
         "PPAC/Migration/ForcingPreorderMember.lean": "625baeed535a5f70ce9d0cfa8ccc9f5aeb01271dae822859b423268c0082f89d",
         "PPAC/Migration/ForcingNegMemberProof.lean": "d6471b30c2c55822a1801429b15699c6a990399b719e3e28c3f2e666f7983347",
-        "PPAC/Migration/ForcingAtomicMono.lean": "e805175ee2ba7c9e89ae758e0c82383cfde42880e3124032aceb7967509fa896",
+        "PPAC/Migration/ForcingAtomicMono.lean": "335a3b810a6246cd305a7b8fd4533c5e86df8ac4a9d5888ae9eb553d7c1b2ce5",
         "PPAC/Migration/ForcingPreorderGuardTables.lean": "89c91931d377c912add0689f6831cd86fcc841c46f6a457f46a3fed13cabbf09",
         "PPAC/Migration/ForcingRelationGuardProof.lean": "4718ab469fa479f75beff7c1c054f3180b2474682cc38164ca37f6a6ddbc093c",
         "PPAC/Migration/ForcingPreorderCode.lean": "ee8d2d0050e332baa211eec485f1cfd3eeea9ef2e173f529f171b97bde16bead",
@@ -177874,8 +177954,8 @@
         "PPAC/Migration/ForcingAtomicDenseTemplate.lean": "3bb7bca74f27911270106a2d4259e884e1cf44974b89e315bd1d14239361526e",
         "PPAC/Migration/ForcingAtomicBasic.lean": "9b8301a4740a89ba2a59388ed51213a8acd25d26d6f8fb24d142f07dbfc8dd78",
         "PPAC/Migration/ForcingAtomicCode.lean": "cf248ebeee058a97a76a86f2fccec7edde27a7f2ce4f576e0798733c96959213",
-        "PPAC/Migration/ForcingAtomicMono.lean": "e805175ee2ba7c9e89ae758e0c82383cfde42880e3124032aceb7967509fa896",
-        "PPAC/Migration/ForcingAtomicMonoImages.lean": "f18803e9832aadeba9aebca9ad99dff2837895e925e58b1b4e91db1f5e30d9e8",
+        "PPAC/Migration/ForcingAtomicMono.lean": "335a3b810a6246cd305a7b8fd4533c5e86df8ac4a9d5888ae9eb553d7c1b2ce5",
+        "PPAC/Migration/ForcingAtomicMonoImages.lean": "5f16c1be11d48e84473d2923181d71e4d43d69150e0177f4976d1676847012d4",
         "PPAC/Migration/ForcingAtomicMonoTemplate.lean": "9a84a4bfb96a31c757817377fae0d1481e11d3319475aad523981f19e263a6bd",
         "PPAC/Migration/NativeProofQuotation.lean": "32a247b74dabbb48011f71b748800f7468d985eeee0ee9e4ad464d6699cab978",
         "PPAC/Migration/ForcingRawModalBody.lean": "49d6fc458bc36e0fc657ec1c6cd9a92d1fcc5dc8d7d2a99e86d07884a4ccc598"

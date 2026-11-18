@@ -6,6 +6,8 @@
 
 ## 最新实际验收
 
+第 25 模式的成员式和等式传输已通过原核验收。`ForcingAtomicMonoImages.congruence_from_compiled_queries` 读取同条件下四个实际编译查询，对齐两条等词与两侧原子式的实际操作数，复用源成员相容性、对称性、传递性和原蕴含消去，从两条强迫等词及原原子式的 Root 得到替换后 Root。[验收记录](../verification/forcing-atomic-congruence-acceptance.json)。
+
 第 25 模式的两次实际实例化已通过对象层验收。原检查行的两个 `InstantiateTop` 记录指向同一个公式体。两侧复用第 20、23 模式的有界重命名，并在同一条件下分别将实际实例查询对齐到「实际名字 :: 原尾表」上的同一公式体查询。从强迫等式传输 Root、闭合父查询及接入分派仍待完成。带名字域条件的分派覆盖保持 26/27。[验收记录](../verification/forcing-equality-instantiation-acceptance.json)。
 
 原逻辑第 24 模式 `∀(A→B) → (∃A→B)` 已闭合并接入实际逻辑叶分派。从实际负后件开式取得所选条件，沿已有单调性接口传输两项正前件，在同一条件消去原存在见证和外层负见证。两次原蕴含引入得到实际父查询的 Root。逻辑叶覆盖 26/27。[整仓验收记录](../verification/forcing-exists-elimination-acceptance.json)。
@@ -21,7 +23,7 @@
 
 第 21 模式 ∀(A→B) → (∀A→∀B) 已接入实际逻辑叶分派。证明构造两前件的实际合取查询，沿原全称反例的条件和名字开式传输，在反例位置恢复两个全称前件及原 Dom 守卫。refute_forall_distribution_at_name 消费同名 B Root 并对齐原负体查询，forall_distribution_close_at_diagonal 消去原两层反例，既有嵌套蕴含接口闭合原父查询。消费者为 logical_root_at_query_using 和原 forcing_logical_induction_branch_using。剩余回调现排除第 21 模式。
 
-第 25 模式的剩余义务是沿原 `forceFormula_tuple_congr` 传输同一公式体的 Root。两侧名字表和实例查询已对齐。接下来需在任意内部公式码上，从同条件强迫等式推出两侧查询间的传输，再以原蕴含引入闭合父查询并接入分派。
+第 25 模式的两侧名字表和实例查询已对齐，成员式与等式的实际查询传输已验收。仍需沿原 `forceFormula_tuple_congr` 把同条件传输推广到任意内部公式码，在否定和量词分支处理下移条件及扩展名字表，然后闭合父查询并接入分派。
 
 逻辑模式 25、理论公理叶、完整证明树闭合、实际根背景消去及最终 reduction／Con 主句仍待完成。完整 ZF 模式与 L/ZFC 解释已有原核证书。
 

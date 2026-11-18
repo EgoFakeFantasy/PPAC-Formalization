@@ -1,0 +1,164 @@
+{
+  "recorded_at": "2026-11-18T05:41:52.410Z",
+  "baseline_commit": "40659082e5b6f774efc89801cae291bc78517231",
+  "original_stage": 10,
+  "upstream": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "atomic_declarations": [
+      "eq_symm",
+      "eq_trans",
+      "mem_congr_left",
+      "mem_congr_right"
+    ],
+    "use": "ForcingTruth.force_tuple_congr, atomic membership and equality cases"
+  },
+  "implemented": "Derive the changed membership or equality Root from the original atomic Root and two forced-equality Roots at one selected condition. Read all four actual compiled queries and match their actual term substitutions. Place the unchanged free table and the four operand names in one native valuation. Reuse the original atomic laws, native proof quotation and exact implication replay.",
+  "environment": "WSL 2 Ubuntu 24.04, byte-checked Windows source mirror, Lean 4.33.1 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+  "full_verifier_exit_code": 0,
+  "full_build_jobs": 3380,
+  "commands": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_source_rules.py"
+      ],
+      "exit_code": 0,
+      "log": "source-rules.log"
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_source_theory.py"
+      ],
+      "exit_code": 0,
+      "log": "source-theory.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--version"
+      ],
+      "exit_code": 0,
+      "log": "lean-version.log"
+    },
+    {
+      "command": [
+        "lake",
+        "--no-cache",
+        "--wfail",
+        "build"
+      ],
+      "exit_code": 0,
+      "log": "build.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "Check.lean"
+      ],
+      "exit_code": 0,
+      "log": "check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "CheckStep2.lean"
+      ],
+      "exit_code": 0,
+      "log": "step2-check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "CheckStep3.lean"
+      ],
+      "exit_code": 0,
+      "log": "step3-check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "CheckStep4.lean"
+      ],
+      "exit_code": 0,
+      "log": "step4-check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "Audit.lean"
+      ],
+      "exit_code": 0,
+      "log": "audit.log"
+    }
+  ],
+  "audited_declarations": 40398,
+  "baseline_footprints_compared": 40394,
+  "all_baseline_footprints_identical": true,
+  "warning_lines": 0,
+  "new_declarations": {
+    "PPAC.Migration.ForcingAtomicMono.at_shared_proof": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1"
+    ],
+    "PPAC.Migration.ForcingAtomicMonoImages.congruenceArgs": [
+      "propext"
+    ],
+    "PPAC.Migration.ForcingAtomicMonoImages.congruenceAtomTag": [],
+    "PPAC.Migration.ForcingAtomicMonoImages.congruence_from_compiled_queries": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1"
+    ]
+  },
+  "source_sha256": {
+    "PPAC/Migration/ForcingAtomicMono.lean": "335a3b810a6246cd305a7b8fd4533c5e86df8ac4a9d5888ae9eb553d7c1b2ce5",
+    "PPAC/Migration/ForcingAtomicMonoImages.lean": "5f16c1be11d48e84473d2923181d71e4d43d69150e0177f4976d1676847012d4",
+    "Audit.lean": "3ac04f22a16428dc03610299748ef5eea74df58d9902c758ff61ce27d5e7a433",
+    "scripts/verify.py": "4b834d9f51adba87f250bc6873ce995b6d7b6c91d87c0061cb4cf9cc056e40e9",
+    "docs/SOURCE_LOCK.json": "83a5eda16626aa2fb4fc16702b3bfd8c042e1051242736efe4745d81f89ef17c"
+  },
+  "log_sha256": {
+    "build.log": "dab42fbe9339165e0a5598cb2d31eece41027f9789f9f38b935dba67b0bd840a",
+    "audit.log": "c40cffd09a2a12efea07865f2fc321bd4fc6404a8bd1e84ddd2ed6381a51b893",
+    "mode25-atomic-full.log": "97a61c85ba3051c9c903982b9225187268a3f66559b761ea9d4c5a155fd16933"
+  },
+  "rule25_atomic_membership_and_equality_transfer_proved": true,
+  "rule25_arbitrary_internal_formula_transport_proved": false,
+  "rule25_parent_and_dispatch_complete": false,
+  "name_aware_logical_modes_covered": 26,
+  "internal_reduction_proved": false,
+  "final_internal_con_proved": false
+}

@@ -62,6 +62,23 @@ private theorem discharge_chain {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have h3 := step 2 h2.1 h2.2
   exact (step 3 h3.1 h3.2).2
 
+/-- Replay a quoted native proof whose instantiated implication chain uses
+the four actual premise queries in the supplied background. -/
+theorem at_shared_proof {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx} {φ : PureSyntaxQuotation.Fm [] free}
+    (hZ : ZFContext.Evidence Γ) (hProof : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] φ)
+    (w z a b B L N G : Fin m) (heads : Fin 4 → Fin m) (tails : Fin 5 → Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (ha : Derives Γ (SyntaxNumeralSyntax.numeral free.length a))
+    (hN : Derives Γ (PureQuotationSyntax.formula φ w N))
+    (hF : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w B L z a z b N (tails 0)))
+    (hG : Derives Γ (formulaCode w G z b))
+    (hCtor : ∀ i : Fin 4, Derives Γ (SyntaxLogicalSyntax.binaryCode 2 w (heads i) (tails i.succ) (tails i.castSucc)))
+    (hGuards : ∀ i : Fin 4, Derives Γ (implication test w z b G (heads i))) :
+    Derives Γ (implication test w z b G (tails 4)) := by
+  have typed := SyntaxMixedFormulaJudgment.target_type w B L z a z b N (tails 0) hF
+  have proven := NativeProofQuotation.instantiate_derives hZ hProof w z a b B L N (tails 0) hw hz ha hN hF
+  exact discharge_chain hZ w z b G heads tails hw hz hG typed hCtor hGuards proven
+
 def heads {m} (Pre Fp : Fin m) (H : Fin 6 → Fin m) : Fin 4 → Fin m :=
   Fin.cases Pre (Fin.cases (H 1) (Fin.cases (H 4) (fun _ => Fp)))
 
@@ -120,15 +137,13 @@ theorem at_instance {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx} {φ : 
     (hLayout : Derives Γ (ForcingProofContext.layoutData w z b Extra Pre H layout))
     (hp : Derives Γ (implication (OriginalAxiomCodeTest.test false) w z b (layout 3) Fp)) :
     Derives Γ (implication (OriginalAxiomCodeTest.test false) w z b (layout 3) (tails 4)) := by
-  have typed := SyntaxMixedFormulaJudgment.target_type w B L z a z b N (tails 0) hF
   have hGuards := layout_proofs hZ w z b Extra Pre H layout hw hz hExtra hLayout
   have pPre := Derives.conjL hGuards
   have pMem := Derives.conjL (.conjR hGuards)
   have pOrder := Derives.conjR (.conjR hGuards)
   have t3 := Derives.conjR (.conjL (.conjR (.conjR (.conjR hLayout))))
-  have proven := NativeProofQuotation.instantiate_derives hZ hProof w z a b B L N (tails 0) hw hz ha hN hF
-  exact discharge_chain hZ w z b (layout 3) (heads Pre Fp H) tails hw hz t3 typed hCtor
-    (fun i => Fin.cases pPre (Fin.cases pMem (Fin.cases pOrder (fun _ => hp))) i) proven
+  exact at_shared_proof hZ hProof w z a b B L N (layout 3) (heads Pre Fp H) tails hw hz ha hN hF t3 hCtor
+    (fun i => Fin.cases pPre (Fin.cases pMem (Fin.cases pOrder (fun _ => hp))) i)
 
 private structure PairImages {m} (Γ : Context m) (w t a f z b B I D S V : Fin m)
     (xs ys : Fin 2 → Fin m) : Prop where
