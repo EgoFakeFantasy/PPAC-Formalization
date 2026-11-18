@@ -6,6 +6,8 @@
 
 ## 最新实际验收
 
+第 25 模式的两次实际实例化已通过对象层验收。原检查行的两个 `InstantiateTop` 记录指向同一个公式体。两侧复用第 20、23 模式的有界重命名，并在同一条件下分别将实际实例查询对齐到「实际名字 :: 原尾表」上的同一公式体查询。从强迫等式传输 Root、闭合父查询及接入分派仍待完成。带名字域条件的分派覆盖保持 26/27。[验收记录](../verification/forcing-equality-instantiation-acceptance.json)。
+
 原逻辑第 24 模式 `∀(A→B) → (∃A→B)` 已闭合并接入实际逻辑叶分派。从实际负后件开式取得所选条件，沿已有单调性接口传输两项正前件，在同一条件消去原存在见证和外层负见证。两次原蕴含引入得到实际父查询的 Root。逻辑叶覆盖 26/27。[整仓验收记录](../verification/forcing-exists-elimination-acceptance.json)。
 
 第 24 模式已经复用第 21 模式的条件和名字传输。全称前件和负后件通过同一原开式抵达实际存在见证。从同一名字的域守卫和正体推出 B，再与负后件得出假式。`refute_exists_elimination_with_pair` 将这个反证用于消去实际存在查询的两层见证，返回局部背景下的假式 Root。固定 Lean 4.33.1 在 WSL 2 的整仓验收通过，原有依赖逐项不变，新增私有证明的依赖与既有量词证书相同。[验收记录](../verification/forcing-exists-elimination-witness-discharge-acceptance.json)。
@@ -19,7 +21,7 @@
 
 第 21 模式 ∀(A→B) → (∀A→∀B) 已接入实际逻辑叶分派。证明构造两前件的实际合取查询，沿原全称反例的条件和名字开式传输，在反例位置恢复两个全称前件及原 Dom 守卫。refute_forall_distribution_at_name 消费同名 B Root 并对齐原负体查询，forall_distribution_close_at_diagonal 消去原两层反例，既有嵌套蕴含接口闭合原父查询。消费者为 logical_root_at_query_using 和原 forcing_logical_induction_branch_using。剩余回调现排除第 21 模式。
 
-第 25 模式需要在对象层证明原等词替换。可复用该模式已有的两项、两条实例化查询和父公式检查接口。
+第 25 模式的剩余义务是沿原 `forceFormula_tuple_congr` 传输同一公式体的 Root。两侧名字表和实例查询已对齐。接下来需在任意内部公式码上，从同条件强迫等式推出两侧查询间的传输，再以原蕴含引入闭合父查询并接入分派。
 
 逻辑模式 25、理论公理叶、完整证明树闭合、实际根背景消去及最终 reduction／Con 主句仍待完成。完整 ZF 模式与 L/ZFC 解释已有原核证书。
 

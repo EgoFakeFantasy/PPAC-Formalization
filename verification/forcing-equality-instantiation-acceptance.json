@@ -1,0 +1,157 @@
+{
+  "recorded_at": "2026-11-18T05:24:48.062Z",
+  "baseline_commit": "7c11e7218b28a124b07b539c3aba783f839f4959",
+  "original_stage": 10,
+  "source": {
+    "commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+    "declarations": [
+      "AtomicData.forceFormula_instantiate",
+      "AtomicData.forcing_sound.eqSubst"
+    ]
+  },
+  "implemented": "Read the actual checked rule 25 row, align its scope and parent formula with the actual proof query, and retain the equality and both implication constructors. Use one lifted body and compiler for the two checked InstantiateTop operations. Use the existing bound renaming and compiler transport to obtain both compiled instances. In one diagonal runtime, identify each instance query with the common compiler evaluated on its actual selected name followed by the unchanged old names.",
+  "environment": "WSL 2 Ubuntu 24.04, byte-checked Windows source mirror, Lean 4.33.1 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+  "full_verifier_exit_code": 0,
+  "full_build_jobs": 3380,
+  "commands": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_source_rules.py"
+      ],
+      "exit_code": 0,
+      "log": "source-rules.log"
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_source_theory.py"
+      ],
+      "exit_code": 0,
+      "log": "source-theory.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--version"
+      ],
+      "exit_code": 0,
+      "log": "lean-version.log"
+    },
+    {
+      "command": [
+        "lake",
+        "--no-cache",
+        "--wfail",
+        "build"
+      ],
+      "exit_code": 0,
+      "log": "build.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "Check.lean"
+      ],
+      "exit_code": 0,
+      "log": "check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "CheckStep2.lean"
+      ],
+      "exit_code": 0,
+      "log": "step2-check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "CheckStep3.lean"
+      ],
+      "exit_code": 0,
+      "log": "step3-check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "CheckStep4.lean"
+      ],
+      "exit_code": 0,
+      "log": "step4-check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "Audit.lean"
+      ],
+      "exit_code": 0,
+      "log": "audit.log"
+    }
+  ],
+  "audited_declarations": 40394,
+  "all_baseline_footprints_identical": true,
+  "warning_lines": 0,
+  "local_proof_audit": {
+    "kernel_trust": 0,
+    "declarations": [
+      "with_logical_instantiation_compiler",
+      "with_lifted_open_body_compilation",
+      "with_logical_equality_substitution_source",
+      "with_checked_instantiation_compilation",
+      "with_logical_equality_substitution_compilers",
+      "with_equality_substitution_body_queries"
+    ],
+    "same_existing_instantiation_dependencies": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound",
+      "YesMetaZFC.SetTheory.Axioms.emptySet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.extensionality._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.foundation._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.infinity._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.pairing._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.powerSet._native.native_decide.ax_1",
+      "YesMetaZFC.SetTheory.Axioms.union._native.native_decide.ax_1"
+    ]
+  },
+  "source_sha256": {
+    "PPAC/Migration/ForcingSourceDensity.lean": "16d7803cbb9ae91e16a694a23279c4cb7ea79908efda0ea1a12ba05e25ee1147",
+    "docs/SOURCE_LOCK.json": "6db0bbd3bb281abde2accf243b071dfe40ac79c4da41044e06bb51afe041b51c"
+  },
+  "log_sha256": {
+    "build.log": "463d9e57c015b73c678deea579689f0a11c91898057bc968ff0041d12d70e797",
+    "mode25-audit.log": "4140b26f157978bd014662e3138ebc9e017172f883be5170d3985c0abfef26cd",
+    "audit.log": "31934c7c7af4d66cf16a24f8c2254d7eacdb78e60295e9ec8639741f77540e9a",
+    "mode25-full.log": "bf1324b317461c876f5fc504f79c6227d91751f260bfaf028064b0ee56582962"
+  },
+  "rule25_checked_source_connected": true,
+  "rule25_both_compiler_renames_proved": true,
+  "rule25_both_body_queries_aligned": true,
+  "rule25_forced_equality_root_transport_proved": false,
+  "rule25_parent_and_dispatch_complete": false,
+  "name_aware_logical_modes_covered": 26,
+  "remaining_logical_modes": [
+    25
+  ],
+  "theory_leaves_closed": false,
+  "internal_reduction_proved": false,
+  "final_internal_con_proved": false
+}
