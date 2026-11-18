@@ -6,6 +6,8 @@
 
 ## 最新实际验收
 
+第 25 模式的两次实际实例查询现在提供逐位置的名字表关系。在任意内部位置，左右名字码相同，或分别等于原替换等式的两端。此关系通过实际项替换、两侧加入同一个绑定名字，以及使用同一对索引映射的实际重命名。后续需把此关系和强迫等式的 Root 一起用于原公式码归纳。[验收记录](../verification/forcing-equality-name-pairs-acceptance.json)。
+
 第 25 模式的成员式和等式传输已通过原核验收。`ForcingAtomicMonoImages.congruence_from_compiled_queries` 读取同条件下四个实际编译查询，对齐两条等词与两侧原子式的实际操作数，复用源成员相容性、对称性、传递性和原蕴含消去，从两条强迫等词及原原子式的 Root 得到替换后 Root。[验收记录](../verification/forcing-atomic-congruence-acceptance.json)。
 
 第 25 模式的两次实际实例化已通过对象层验收。原检查行的两个 `InstantiateTop` 记录指向同一个公式体。两侧复用第 20、23 模式的有界重命名，并在同一条件下分别将实际实例查询对齐到「实际名字 :: 原尾表」上的同一公式体查询。从强迫等式传输 Root、闭合父查询及接入分派仍待完成。带名字域条件的分派覆盖保持 26/27。[验收记录](../verification/forcing-equality-instantiation-acceptance.json)。

@@ -1,0 +1,122 @@
+{
+  "recorded_at": "2026-11-18T05:56:08.581752+00:00",
+  "baseline_commit": "57c39b5a183eb377b2b4dca5cb8c5d9492c9f991",
+  "original_stage": 10,
+  "upstream_commit": "1581d4cbdd69a0faf34b2089614fe2a814316a6a",
+  "upstream_declaration": "ForcingTruth.force_tuple_congr",
+  "implemented": "The two actual InstantiateTop queries return a paired name table. At every internal position the name codes are equal or are the ordered distinguished pair. The property is preserved by actual source term lookup, by adding the same binder name to both tables and by renaming both tables with the same internal bound and free maps. The corresponding proof objects are in the original kernel.",
+  "environment": "WSL 2 Ubuntu 24.04, byte-checked Windows source mirror, Lean 4.33.1 819816b2e0a3bf405af45ae5c7af2491d8f5bee6",
+  "targeted_build_jobs": 3186,
+  "full_build_jobs": 3380,
+  "commands": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_source_rules.py"
+      ],
+      "exit_code": 0,
+      "log": "source-rules.log"
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "scripts/check_source_theory.py"
+      ],
+      "exit_code": 0,
+      "log": "source-theory.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--version"
+      ],
+      "exit_code": 0,
+      "log": "lean-version.log"
+    },
+    {
+      "command": [
+        "lake",
+        "--no-cache",
+        "--wfail",
+        "build"
+      ],
+      "exit_code": 0,
+      "log": "build.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "Check.lean"
+      ],
+      "exit_code": 0,
+      "log": "check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "CheckStep2.lean"
+      ],
+      "exit_code": 0,
+      "log": "step2-check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "CheckStep3.lean"
+      ],
+      "exit_code": 0,
+      "log": "step3-check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "CheckStep4.lean"
+      ],
+      "exit_code": 0,
+      "log": "step4-check.log"
+    },
+    {
+      "command": [
+        "lake",
+        "env",
+        "lean",
+        "--trust=0",
+        "Audit.lean"
+      ],
+      "exit_code": 0,
+      "log": "audit.log"
+    }
+  ],
+  "warning_lines": 0,
+  "unchanged_declaration_footprints": 40398,
+  "private_endpoints_checked_at_trust_zero": 6,
+  "private_endpoint_footprints_within_existing_instantiation_proof": true,
+  "source_sha256": {
+    "PPAC/Migration/ForcingSourceDensity.lean": "56fce55a95665337ebf5770975f39aa6bdb1e1188190788426317326ba299b09",
+    "docs/SOURCE_LOCK.json": "7c424f2b1d2f13163ab77027487bd7478b4d22518ad245231a495092171de173"
+  },
+  "log_sha256": {
+    "build.log": "1f0d108eb793c15e3040115a6aa68f22f010c2343a1b80cb176e45319a797569",
+    "mode25-paired-name-reindex-retry.log": "7b140cc77def32422541cbf0eb878f16d4aa074842efb7f14ca447a661971fda",
+    "mode25-namepair-full.log": "97a61c85ba3051c9c903982b9225187268a3f66559b761ea9d4c5a155fd16933",
+    "mode25-namepair-audit.log": "2b15144944deebf6624725154486ce1498c7e536ba2b815425a913e18af30ecd"
+  },
+  "rule25_arbitrary_internal_formula_transport_proved": false,
+  "rule25_parent_and_dispatch_complete": false,
+  "name_aware_logical_modes_covered": 26,
+  "final_internal_con_proved": false
+}

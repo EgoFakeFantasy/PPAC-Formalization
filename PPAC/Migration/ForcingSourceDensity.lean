@@ -32244,6 +32244,274 @@ private theorem with_instantiation_queries_at_argument {k m} {Γ : Context m}
       (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ s) (move atBody))
       (move hEq) hBare hDomain hAtDomain pDomain)
 
+-- Name tables in the two instances agree except for the pair of names
+-- being replaced. The query ranges over every internal index in scope.
+private def pairedNameValues {m} (left right x y : Fin m) : Formula m :=
+  (Formula.equal x y).disj ((Formula.equal x left).conj (.equal y right))
+
+private theorem pairedNameValues_rename {m l} (left right x y : Fin m) (r : Fin m → Fin l) :
+    (pairedNameValues left right x y).rename r = pairedNameValues (r left) (r right) (r x) (r y) := by
+  rfl
+
+private def pairedNameInputs {m} (w a L R : Fin m) (v : Fin 3 → Fin m) : Formula m :=
+  (Formula.mem (v 0) a).conj
+    ((StructuralListFieldSyntax.field w L (v 0) (v 1)).conj
+      (StructuralListFieldSyntax.field w R (v 0) (v 2)))
+
+private theorem pairedNameInputs_rename {m l} (w a L R : Fin m) (v : Fin 3 → Fin m) (r : Fin m → Fin l) :
+    (pairedNameInputs w a L R v).rename r =
+      pairedNameInputs (r w) (r a) (r L) (r R) (r ∘ v) := by
+  simp only [pairedNameInputs, Formula.rename, StructuralListFieldSyntax.field_rename, Function.comp_apply]
+
+private def pairedNamePoint {m} (w a L R left right : Fin m) (v : Fin 3 → Fin m) : Formula m :=
+  (pairedNameInputs w a L R v).imp (pairedNameValues left right (v 1) (v 2))
+
+private theorem pairedNamePoint_rename {m l} (w a L R left right : Fin m) (v : Fin 3 → Fin m) (r : Fin m → Fin l) :
+    (pairedNamePoint w a L R left right v).rename r =
+      pairedNamePoint (r w) (r a) (r L) (r R) (r left) (r right) (r ∘ v) := by
+  simp only [pairedNamePoint, Formula.rename, pairedNameInputs_rename, pairedNameValues_rename, Function.comp_apply]
+
+private def pairedNameTable {m} (w a L R left right : Fin m) : Formula m :=
+  OriginalUniversalBlock.allMany 3
+    (pairedNamePoint (old 3 w) (old 3 a) (old 3 L) (old 3 R) (old 3 left) (old 3 right) (slot 3))
+
+private theorem pairedNameTable_rename {m l} (w a L R left right : Fin m) (r : Fin m → Fin l) :
+    (pairedNameTable w a L R left right).rename r =
+      pairedNameTable (r w) (r a) (r L) (r R) (r left) (r right) := by
+  have hs : lift 3 r ∘ slot (m := m) 3 = slot (m := l) 3 := funext (lift_slot 3 r)
+  simp only [pairedNameTable, OriginalUniversalBlock.allMany_rename, pairedNamePoint_rename, lift_old, hs]
+
+private theorem paired_name_at {m} {Γ : Context m}
+    (w a L R left right i x y : Fin m)
+    (h : Derives Γ (pairedNameTable w a L R left right))
+    (hi : Derives Γ (.mem i a))
+    (hx : Derives Γ (StructuralListFieldSyntax.field w L i x))
+    (hy : Derives Γ (StructuralListFieldSyntax.field w R i y)) :
+    Derives Γ (pairedNameValues left right x y) := by
+  let vals := SetLanguage.args3 i x y
+  have hs : assign 3 vals ∘ slot (m := m) 3 = vals := funext (assign_slot 3 vals)
+  have proof : Derives Γ (pairedNamePoint w a L R left right vals) := of_eq
+    (by simp only [pairedNamePoint_rename, assign_old, hs])
+    (OriginalUniversalBlock.at_many 3 _ vals h)
+  exact .impE proof (.conjI hi (.conjI hx hy))
+
+private theorem paired_names_same {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w a L left right : Fin m) (hw : Derives Γ (omega w))
+    (ha : Derives Γ (.mem a w)) :
+    Derives Γ (pairedNameTable w a L L left right) := by
+  apply OriginalUniversalBlock.intro_many 3
+  apply Derives.impI
+  let r := old (m := m) 3
+  let v := slot (m := m) 3
+  let E := pairedNameInputs (r w) (r a) (r L) (r L) v
+  let Δ := Context.add E (raisedContext 3 Γ)
+  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  have hZ1 := HornBinderRules.zf_body 3 hZ E
+  have hw1 := of_eq (omega_rename _ r) (HornBinderRules.under_body 3 hw E)
+  have hi := StructuralListTraceOrder.member_member hZ1 (r w) (v 0) (r a)
+    hw1 (HornBinderRules.under_body 3 ha E) (.conjL hE)
+  exact .disjL (StructuralListFieldValues.unique hZ1 (r w) (r L) (v 0) (v 1) (v 2)
+    hw1 hi (.conjL (.conjR hE)) (.conjR (.conjR hE)))
+
+-- The two prefixes may use the designated pair at the initial
+-- instantiations, or a shared new name under an actual formula binder.
+private theorem paired_names_cons {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w a A L R T U left right x y : Fin m)
+    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w))
+    (hA : Derives Γ (successor A a))
+    (hL : Derives Γ (.mem L w)) (hR : Derives Γ (.mem R w))
+    (hx : Derives Γ (.mem x w)) (hy : Derives Γ (.mem y w))
+    (hT : Derives Γ (StructuralListSyntax.consCode w x L T))
+    (hU : Derives Γ (StructuralListSyntax.consCode w y R U))
+    (heads : Derives Γ (pairedNameValues left right x y))
+    (tails : Derives Γ (pairedNameTable w a L R left right)) :
+    Derives Γ (pairedNameTable w A T U left right) := by
+  apply OriginalUniversalBlock.intro_many 3
+  apply Derives.impI
+  let r := old (m := m) 3
+  let v := slot (m := m) 3
+  let E := pairedNameInputs (r w) (r A) (r T) (r U) v
+  let Δ := Context.add E (raisedContext 3 Γ)
+  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  have hZ1 := HornBinderRules.zf_body 3 hZ E
+  have lift {F : Formula m} (pr : Derives Γ F) := HornBinderRules.under_body 3 pr E
+  have hw1 := of_eq (omega_rename _ r) (lift hw)
+  have hA1 := of_eq (successor_rename _ _ r) (lift hA)
+  have ha1 : Derives Δ (.mem (r a) (r w)) := lift ha
+  have hAn := OmegaStructureAlgebra.successor_member (r w) (r A) (r a)
+    (ZFContext.arithmetic hZ1).base.extensionality hw1 ha1 hA1
+  have hi := StructuralListTraceOrder.member_member hZ1 (r w) (v 0) (r A) hw1 hAn (.conjL hE)
+  have split := OmegaStructureAlgebra.decomposition_at (r w) (v 0)
+    (OmegaStructureInduction.decomposition (r w) (ZFContext.separation hZ1 OmegaStructureSyntax.splitMatrix) hw1) hi
+  have hT1 := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ r) (lift hT)
+  have hU1 := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ r) (lift hU)
+  have atT := Derives.conjL (.conjR hE)
+  have atU := Derives.conjR (.conjR hE)
+  let out := pairedNameValues (r left) (r right) (v 1) (v 2)
+  change Derives Δ out
+  apply Derives.disjE split
+  · let Z := empty (v 0)
+    have hz : Derives (Context.add Z Δ) Z := .hyp (Or.inl rfl)
+    have ex := StructuralListFieldCons.zero_point (ZFContext.add hZ1 Z)
+      (r w) (r x) (r L) (r T) (v 0) (v 1)
+      (add hw1 Z) (add (lift hx) Z) (add (lift hL) Z) (add hT1 Z) hz (add atT Z)
+    have ey := StructuralListFieldCons.zero_point (ZFContext.add hZ1 Z)
+      (r w) (r y) (r R) (r U) (v 0) (v 2)
+      (add hw1 Z) (add (lift hy) Z) (add (lift hR) Z) (add hU1 Z) hz (add atU Z)
+    have hp : Derives (Context.add Z Δ) (pairedNameValues (r left) (r right) (r x) (r y)) :=
+      of_eq (pairedNameValues_rename _ _ _ _ r) (add (lift heads) Z)
+    apply Derives.disjE hp
+    · exact .disjL (eq_trans (add ex _) (eq_trans (.hyp (Or.inl rfl)) (eq_symm (add ey _))))
+    · have pair : Derives (Context.add _ (Context.add Z Δ))
+          ((Formula.equal (r x) (r left)).conj (.equal (r y) (r right))) := .hyp (Or.inl rfl)
+      exact .disjR (.conjI (eq_trans (add ex _) (.conjL pair)) (eq_trans (add ey _) (.conjR pair)))
+  · let P := OmegaStructureSyntax.predecessor (r w) (v 0)
+    have hP : Derives (Context.add P Δ) P := .hyp (Or.inl rfl)
+    refine eliminate_objects (ZFContext.add hZ1 P) 1 (fun s j =>
+      (Formula.mem (j 0) (s (r w))).conj (successor (s (v 0)) (j 0))) hP out ?_
+    intro l Ξ s j hZ2 move hj
+    let e := s ∘ r
+    have up {F : Formula (m+3)} (pr : Derives Δ F) := move (add pr P)
+    have carry {F : Formula m} (pr : Derives Γ F) : Derives Ξ (F.rename e) :=
+      of_eq (SourceAlgebra.rename_comp F r s) (up (lift pr))
+    have hw2 := of_eq (omega_rename _ s) (up hw1)
+    have hjA := SyntaxIndexLiftOrder.predecessor_member hZ2 (e w) (e a) (e A)
+      (s (v 0)) (j 0) hw2 (carry ha) (of_eq (successor_rename _ _ s) (up hA1))
+      (up (.conjL hE)) (.conjR hj)
+    have atL := StructuralListFieldCons.successor_forward hZ2 (e w) (e x) (e L) (e T) (j 0) (s (v 0)) (s (v 1))
+      hw2 (carry hx) (carry hL) (.conjL hj) (.conjR hj)
+      (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (up hT1))
+      (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ s) (up atT))
+    have atR := StructuralListFieldCons.successor_forward hZ2 (e w) (e y) (e R) (e U) (j 0) (s (v 0)) (s (v 2))
+      hw2 (carry hy) (carry hR) (.conjL hj) (.conjR hj)
+      (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (up hU1))
+      (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ s) (up atU))
+    exact of_eq (pairedNameValues_rename _ _ _ _ s).symm
+      (paired_name_at (e w) (e a) (e L) (e R) (e left) (e right) (j 0) (s (v 1)) (s (v 2))
+        (of_eq (pairedNameTable_rename _ _ _ _ _ _ e) (carry tails)) hjA atL atR)
+
+-- Atomic source terms are closed on the free side. Read their actual common
+-- bound index and apply the name-table property to the two queried images.
+private theorem paired_name_term_images {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z a f b L R S left right t x y : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (d : Derives Γ (pairedNameTable w a L R left right))
+    (ht : Derives Γ (SyntaxTermSyntax.term w a z t))
+    (atL : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w L S a f z b t x))
+    (atR : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w R S a f z b t y)) :
+    Derives Γ (pairedNameValues left right x y) := by
+  have bound : Derives Γ (SyntaxTermSyntax.branch true w a t) := by
+    apply Derives.disjE (.conjR ht)
+    · exact .hyp (Or.inl rfl)
+    · exact .botE (.impE (add (SyntaxTermBranches.empty false w z t hz) _) (.hyp (Or.inl rfl)))
+  refine eliminate_objects hZ 1 (fun r v => (Formula.mem (v 0) (r a)).conj
+    (SyntaxVariableSyntax.code true (r w) (v 0) (r t))) bound
+    (pairedNameValues left right x y) ?_
+  intro l Δ r v hZ1 lift hv
+  have hw1 := of_eq (omega_rename _ r) (lift hw)
+  have lookup (T X : Fin m) (pr : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w T S a f z b t X)) :=
+    of_eq (SyntaxCodedMixedTermSyntax.substituted_rename _ _ _ _ _ _ _ _ _ r) (lift pr)
+  have fields (T X : Fin m) (pr : Derives Γ (SyntaxCodedMixedTermSyntax.substituted w T S a f z b t X)) :
+      Derives Δ (StructuralListFieldSyntax.field (r w) (r T) (v 0) (r X)) := by
+    have atQ := lookup T X pr
+    have tables := Derives.conjL (SyntaxCodedMixedTermTyping.input_of_substituted _ _ _ _ _ _ _ _ _ atQ)
+    exact .conjR (.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ1 true
+      (r w) (r T) (r S) (r a) (r f) (r z) (r b) (r t) (r X) (v 0) hw1 tables (.conjR hv))) atQ)
+  exact of_eq (pairedNameValues_rename _ _ _ _ r).symm
+    (paired_name_at (r w) (r a) (r L) (r R) (r left) (r right) (v 0) (r x) (r y)
+      (of_eq (pairedNameTable_rename _ _ _ _ _ _ r) (lift d)) (.conjL hv) (fields L x atL) (fields R y atR))
+
+
+private theorem renamed_term_from_equal_source {m} {Γ : Context m}
+    (w I J c d C D x y X : Fin m)
+    (eq : Derives Γ (.equal x y))
+    (hx : Derives Γ (SyntaxRenameTermSyntax.renamed w I J c d C D x X)) :
+    Derives Γ (SyntaxRenameTermSyntax.renamed w I J c d C D y X) := by
+  let F := SyntaxRenameTermSyntax.renamed w.castSucc I.castSucc J.castSucc c.castSucc d.castSucc
+    C.castSucc D.castSucc (Fin.last m) X.castSucc
+  have step (u : Fin m) : F.instantiate u = SyntaxRenameTermSyntax.renamed w I J c d C D u X := by
+    simp only [F, Formula.instantiate, SyntaxRenameTermSyntax.renamed_rename, Fin.lastCases_last,
+      Fin.lastCases_castSucc, id_eq]
+  exact of_eq (step y) (.eqSubst F eq (of_eq (step x).symm hx))
+
+-- The fresh-column operation applies one bound/free rename to both name
+-- tables and both distinguished names. All old field witnesses are eliminated.
+private theorem paired_names_reindexed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w a f c d C D L R S I J left right Left Right : Fin m) (lv rv : Fin 6 → Fin m)
+    (hw : Derives Γ (omega w))
+    (hL : Derives Γ (ForcingReindexedImages.data w a f c d C D L S I J lv))
+    (hR : Derives Γ (ForcingReindexedImages.data w a f c d C D R S I J rv))
+    (hx : Derives Γ (SyntaxRenameTermSyntax.renamed w I J c d C D left Left))
+    (hy : Derives Γ (SyntaxRenameTermSyntax.renamed w I J c d C D right Right))
+    (pair : Derives Γ (pairedNameTable w a L R left right)) :
+    Derives Γ (pairedNameTable w a (lv 4) (rv 4) Left Right) := by
+  have ha : Derives Γ (.mem a w) :=
+    .conjL (.conjL (SyntaxMixedImageCodePairs.term_lists w (lv 0) (lv 1) a f c d L S (.conjL hL)))
+  apply OriginalUniversalBlock.intro_many 3
+  apply Derives.impI
+  let r := old (m := m) 3
+  let v := slot (m := m) 3
+  let E := pairedNameInputs (r w) (r a) (r (lv 4)) (r (rv 4)) v
+  let Δ := Context.add E (raisedContext 3 Γ)
+  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  have hZ1 := HornBinderRules.zf_body 3 hZ E
+  have lift {F : Formula m} (pr : Derives Γ F) := HornBinderRules.under_body 3 pr E
+  have hw1 := of_eq (omega_rename _ r) (lift hw)
+  have hi := StructuralListTraceOrder.member_member hZ1 (r w) (v 0) (r a) hw1 (lift ha) (.conjL hE)
+  let out := pairedNameValues (r Left) (r Right) (v 1) (v 2)
+  change Derives Δ out
+  refine eliminate_objects hZ1 1 (fun s t => (Formula.mem (t 0) (s (r w))).conj
+    (StructuralListFieldSyntax.field (s (r w)) (s (r L)) (s (v 0)) (t 0))) (StructuralListFieldValues.exists_value hZ1 (r w) (r L) (v 0) hw1 hi) out ?_
+  intro l Δ1 s lval hZ2 move hl
+  have hw2 := of_eq (omega_rename _ s) (move hw1)
+  refine eliminate_objects hZ2 1 (fun t y => (Formula.mem (y 0) (t (s (r w)))).conj
+    (StructuralListFieldSyntax.field (t (s (r w))) (t (s (r R))) (t (s (v 0))) (y 0))) (StructuralListFieldValues.exists_value hZ2 (s (r w)) (s (r R)) (s (v 0)) hw2 (move hi))
+    (out.rename s) ?_
+  intro l1 Δ2 t rval hZ3 advance hr
+  let step := t ∘ s
+  let e := step ∘ r
+  have up {F : Formula (m+3)} (pr : Derives Δ F) : Derives Δ2 (F.rename step) :=
+    of_eq (SourceAlgebra.rename_comp F s t) (advance (move pr))
+  have carry {F : Formula m} (pr : Derives Γ F) : Derives Δ2 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r step) (up (lift pr))
+  have hw3 := of_eq (omega_rename _ step) (up hw1)
+  have hiA : Derives Δ2 (.mem (step (v 0)) (e a)) := up (.conjL hE)
+  have lfield := of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ t) (advance (.conjR hl))
+  have leftRun := ForcingReindexedImages.field_iff hZ3 true (e w) (e a) (e f) (e c) (e d)
+    (e C) (e D) (e L) (e S) (e I) (e J) (step (v 0)) (t (lval 0)) (step (v 1)) (e ∘ lv)
+    (of_eq (ForcingReindexedImages.data_rename _ _ _ _ _ _ _ _ _ _ _ lv e) (carry hL)) (.conjI hiA lfield)
+  have rightRun := ForcingReindexedImages.field_iff hZ3 true (e w) (e a) (e f) (e c) (e d)
+    (e C) (e D) (e R) (e S) (e I) (e J) (step (v 0)) (rval 0) (step (v 2)) (e ∘ rv)
+    (of_eq (ForcingReindexedImages.data_rename _ _ _ _ _ _ _ _ _ _ _ rv e) (carry hR)) (.conjI hiA (.conjR hr))
+  have hLeft := Derives.impE (.conjL leftRun) (.conjI hiA
+    (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ step) (up (.conjL (.conjR hE)))))
+  have hRight := Derives.impE (.conjL rightRun) (.conjI hiA
+    (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ step) (up (.conjR (.conjR hE)))))
+  have hPair := paired_name_at (e w) (e a) (e L) (e R) (e left) (e right)
+    (step (v 0)) (t (lval 0)) (rval 0)
+    (of_eq (pairedNameTable_rename _ _ _ _ _ _ e) (carry pair)) hiA lfield (.conjR hr)
+  have unique {u v X Y : Fin l1}
+      (hU : Derives Δ2 (SyntaxRenameTermSyntax.renamed (e w) (e I) (e J) (e c) (e d) (e C) (e D) u X))
+      (hV : Derives Δ2 (SyntaxRenameTermSyntax.renamed (e w) (e I) (e J) (e c) (e d) (e C) (e D) v Y))
+      (eq : Formula l1) (he : Derives (Context.add eq Δ2) (.equal u v)) :
+      Derives (Context.add eq Δ2) (.equal X Y) :=
+    SyntaxRenameTermUnique.unique (ZFContext.add hZ3 eq) (e w) (e I) (e J) (e c) (e d) (e C) (e D)
+      v X Y (add hw3 eq)
+      (renamed_term_from_equal_source (e w) (e I) (e J) (e c) (e d) (e C) (e D) u v X he (add hU eq))
+      (add hV eq)
+  refine of_eq (SourceAlgebra.rename_comp out s t).symm ?_
+  refine of_eq (pairedNameValues_rename _ _ _ _ step).symm ?_
+  apply Derives.disjE hPair
+  · exact .disjL (unique hLeft hRight _ (.hyp (Or.inl rfl)))
+  · have heads : Derives (Context.add _ Δ2)
+        ((Formula.equal (t (lval 0)) (e left)).conj (.equal (rval 0) (e right))) := .hyp (Or.inl rfl)
+    exact .disjR (.conjI
+      (unique hLeft (of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ e) (carry hx))
+        _ (.conjL heads))
+      (unique hRight (of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ e) (carry hy))
+        _ (.conjR heads)))
+
+
 -- Open both checked instances on the same condition and the same old tail.
 -- Each body output is identified with its own actual instance query.
 private theorem with_equality_substitution_body_queries {k m} {Γ : Context m}
@@ -32269,6 +32537,7 @@ private theorem with_equality_substitution_body_queries {k m} {Γ : Context m}
       Derives Δ (proofTreeRuntimeInput Reln (q.strengtheningChild RNames RNext)) →
       Derives Δ (substituted q.w LNames q.SOld q.A q.f q.z q.b (r Pos) LB) →
       Derives Δ (substituted q.w RNames q.SOld q.A q.f q.z q.b (r Pos) RB) →
+      Derives Δ (pairedNameTable q.w q.A LNames RNames Left Right) →
       Derives Δ (.equal LB (r Lq)) →
       Derives Δ (.equal RB (r Rq)) →
       Derives Δ (out.rename r)) : Derives Γ out := by
@@ -32287,13 +32556,27 @@ private theorem with_equality_substitution_body_queries {k m} {Γ : Context m}
   let e := s ∘ r
   have carry {F : Formula m} (pr : Derives Γ F) : Derives Δ1 (F.rename e) :=
     of_eq (SourceAlgebra.rename_comp F r s) (move (lift pr))
+  let frame := p.map e
+  have h2 := h.map e hZ1 carry
+  have oldNames : Derives Δ1 (SyntaxMixedImageCodeSyntax.termList frame.w frame.a frame.z frame.b frame.T) :=
+    .conjL (.conjR h2.runtime)
+  have oldScope := Derives.conjL oldNames
+  have oldList := Derives.conjL (.conjL (.conjR (.conjR oldNames)))
+  have htL1 := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ s) (move htL)
+  have hcL1 := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (move hcL)
+  have headNat {X : Fin l1} (pr : Derives Δ1 (SyntaxTermSyntax.term frame.w frame.z frame.b X)) :=
+    SyntaxTerms.range hZ1 frame.w frame.z frame.b X h2.omega pr
+  have pair := paired_names_cons hZ1 frame.w frame.a frame.A frame.T frame.T (s LNames) RNames
+    (s Left) Right (s Left) Right h2.omega oldScope h2.first oldList oldList (headNat htL1) (headNat htR)
+    hcL1 hcR (.disjR (.conjI (.eqRefl _) (.eqRefl _)))
+    (paired_names_same hZ1 frame.w frame.a frame.T (s Left) Right h2.omega oldScope)
   exact of_eq (SourceAlgebra.rename_comp out r s).symm
     (use e (s Left) Right (s LNames) RNames (s LNext) RNext (s LB) RB hZ1 carry
-      (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ s) (move htL)) htR
+      htL1 htR
       (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ s) (move hfL)) hfR
-      (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (move hcL)) hcR
+      hcL1 hcR
       (of_eq (proofTreeRuntimeInput_rename Reln _ s) (move rtL)) rtR
-      (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ s) (move atLB)) atRB (move eqL) eqR)
+      (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ s) (move atLB)) atRB pair (move eqL) eqR)
 
 
 -- Match the actual native instance at the selected term with the direct
