@@ -1,10 +1,100 @@
-# 当前工作入口（2026-11-18）
+# 当前工作入口（2026-11-21）
 
 当前为原1–11规划的第10阶段；第11阶段未开始。阶段表见[AGENT_WORKFLOW](AGENT_WORKFLOW.zh-CN.md)，对象规格见[OBJECT_TARGET](OBJECT_TARGET.zh-CN.md)。历史逐批验收保存在Git和不可改写的验收报告；旧报告中的待办不代表当前缺口。
 
-最终目标仍是纯集合语言／普通nativeZF中原推导核的 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`。`goal`准确为 `nativeCon false → nativeCon true`，目标理论为ZF+PP+ACwo+¬AC；Con覆盖全部内部／非标准ω证明码、完整公理测试及原六规则Root。最终主句与reduction尚未证明，`closing_kernel_certificate`只证明`reduction → goal`。
+最终目标仍是纯集合语言／普通nativeZF中原推导核的 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`。`goal`准确为 `nativeCon false → nativeCon true`，目标理论为ZF+PP+ACwo+¬AC；Con覆盖全部内部／非标准ω证明码、完整公理测试及原六规则Root。`reduction_from_theory_leaves` 已给出从完整理论叶到归约的原核推导，`closing_kernel_certificate` 已给出从归约到 `goal` 的原核推导。当前缺口是完整理论叶的分离实参，无条件的归约和最终主句均待接出。
 
-## 最新实际验收
+**当前在第 10 阶段，收集已验收，分离尚未闭合。** 本地提交 `84be1bf` 保存了实际消去收集的分派器和同版配套源码。WSL Lean 4.33.1（819816b2）完整编译 `PPAC/Migration/ForcingSourceDensity.lean` 退出 0。`target_theory_leaf_from_remaining_rows` 所需的 `RemainingTheoryRows` 仅覆盖 `schemaBranch false`。该候选的分派器源码 SHA-256 为 `d1956a816705150d4b87828e8fc6e79ff7fb5e6799065445e24ce523f0fc6272`，生成的 .olean 为 `c105b958fbc4305eb7291fb99bed302ed6486aef4d4116310b74ef0450bee08e`。本次是分派器定向验收，最终主句与全仓验收仍开放。
+
+分离父调用的源码（SHA-256 `348b57bc7ed3c7264ed9257c7494b768ed219034fc54cac3f44a4183484ca42b`）已通过固定版完整 `ForcingSourceDensity` 编译，退出 0。该版本沿乘积和过滤名字的两次开域传输原否定查询，在加强条件下把同一过滤名字代入原存在式。`refute_filtered_separation` 此时仍以 `FilteredSeparationPositive` 为参数。对象名字域仍须消费该名字在 L 中及在 L 内遗传对称的证明，源强迫成员等价的两个方向仍须由同一名字的成员方程导出。[剩余执行顺序](AGENT_WORKFLOW.zh-CN.md#剩余执行顺序)
+
+分离已有编译通过的 `ForcingSeparationConstructible` 和 `ForcingFilterAssignment`。前者在同一个 L 内产生以乘积为首个见证的查询。后者把地面分离实例用于这个乘积，再打开过滤集合见证，取得带任意内部正文的成员方程。最新一次固定版定向编译也已通过 `ForcingCollectionPoint` 和 `ForcingCollectionFamilyOpening`，包括该地面方程的双向读取。遗传对称性及源强迫的双向成员结论仍待接入。
+
+收集的父查询已从有效索引集 V 的成员方程取得全域前件，打开见证族 Y，并在同一个 Y 上打开界名 I。普通 nativeZF 的 `name_family_bound_native` 已直接给出原语言的 `Dom(I)`。当 η∈Y、`Dom(η)` 和 p∈P 三个条件同时成立时，界名同时提供轨道边及“p 强迫 η∈I”。这里的域、条件集及强迫关系都使用原父查询的 40 个参数。2026-11-20 在 WSL 固定版 Lean 4.33.1 串行编译了包含上述更改的 `ForcingCollectionGround` 和完整分派器 `ForcingSourceDensity`，两者均退出 0。
+
+在本次地面收集实例中，`FamilyIndex.refute_at_valid_equation` 用原规则 19 从“索引属于乘积”和“该索引存在初始种子”导出索引属于 V。它将 V 方程第 1 槽和 Y 公式第 2 槽读到的同一 V 对齐，随后在 Y 的实际存在量词下打开 η，给出 η∈Y 和同一 η 的第二处正文。该定理仍需实际父运行提供这两个前件及对应表项。
+
+收集分支中的 `ForcingCollectionEntry.dense_at_product` 已给出原条目、子名、强迫相等，以及每个 s≤r 对应的索引 ⟨edge,s⟩∈σ×P。`ForcingCollectionSeeds.at_index` 证明，在这个固定索引上，原种子守卫等价于条件是 s、子名是该条目的子名、见证满足 `Dom`。因此第一处正文和 Y 返回的第二处正文可以共用子名与条件。实际父分支把乘积密度的已证查询带过 V、Y 和 I 的开域，保留了每一步的项表映射。
+
+`close_collection_parent` 在原 [σ, 参数…] 表上打开收集蕴含，`collection_implication_at_query` 取得 Aq 的正证明和后件反驳，`reject_collection_bound` 产生局部 Bq → ⊥。`collection_bound_run` 给出存在正文及其编译数据。早期的 `raise_collection_queries` 检查覆盖乘积开域，现已沿 V、Y、I 接入同一次运行，当前接续点见页首。
+
+初始 ν 的固定索引查询、种子守卫和正矩阵已有原核传输。`PointMember.entry_inputs` 把 x∈σ、q∈P 和 q≤p 三项已有的原核证书传到实际条目的三个子查询。`PointMember.refute_at_product` 据此调用 `ProductDensity.refute_entry`。`close_named_collection_point` 已沿这次实际加强把条件载体的槽位对应 `proofTreeCarrier` 传入点态分支。11 月 20 日用固定 WSL Lean 4.33.1 串行编译 `ForcingCollectionGround` 和完整 `ForcingSourceDensity`，两者均退出 0。这两项传输仍须由右侧存在式的实际父运行提供赋值和加强条件。[剩余执行顺序](AGENT_WORKFLOW.zh-CN.md#当前从哪一处继续)
+
+编译通过的 `GroundInstance.refute_at_product` 保留原见证的弱化映射和参数项表。`ProductApplication.refute_at_filtered_name` 消费原结果的存在量词和证明码，将本地假设推进到过滤集合的成员方程。参数闭包沿用 `ForcingSchemaClosure.close`。完整分派器的当前验收状态见下文。
+
+`with_parameter_origin` 已从分离矩阵任意非零参数槽的实际查询找回原模式下标及两次绑定后的槽。`ForcingFilterAssignment.with_original_parameter` 继续从该槽读回原参数表中的项，给出两次实际自由变量重命名。父名字沿守卫自由表第 41 槽读取，第零槽的子名字已可由父名字及守卫推出。
+
+11 月 20 日，固定 WSL Lean 4.33.1 已串行编译 `ForcingCollectionFields`、`ForcingCollectionAssignment` 和完整的 `ForcingSourceDensity`，退出码均为 0。`target_theory_leaf_from_remaining_rows` 的收集分支实际调用 `collection_forced_matrices`、`at_same_names` 和 `common_output`，给父查询返回同一 Q；外层参数由 `force_closed_collection` 处理。`CollectionAtParent` 和分离分支的 `SeparationNameCase` 仍是两个开放前提。下方记录按发生时间排列。
+
+## 工作区实现记录（按推进顺序）
+
+原六规则归纳已接通，其理论公理叶仍带统一强迫前提。工作区已实现 `root_ground_available`、`inconsistent_of_open_ground_refutation` 和 `SchemaBodyReification.checked_schema`，分别提供同一内部 ω 的 L 背景、给定开反证码后的封闭、给定纯正文码后的地面模式公理根。
+
+`empty_fixed_leaf_kernel_certificate` 已从原空集表行和实际强迫查询给出任意内部作用域的原核证书。它复用原自由替换（空项表）和既有闭作用域推导，保留同一具体背景与实际条件。目标模块在 WSL Lean 4.33.1 构建通过，该声明的 `--trust=0` 审计通过。当前验收顺序见 [工程流程](AGENT_WORKFLOW.zh-CN.md#剩余执行顺序)。
+
+`concrete_inconsistent_at_closed_root` 直接消费该运行的 `availableName`，并在原根和理论叶使用同一条件序及名字域。给定同一四十槽 L 守卫到实际运行布局的原核蕴涵，它把根输出接到 `inconsistent_of_root_implication`，产生同一内部 ω 的 ZF 矛盾码。Lean 4.33.1 定向构建已通过。统一理论叶、初始运行布局及该对齐证书仍需从现有 L 见证接入。
+
+`root_background_at_codes` 已从同一四十槽 L 守卫生成原核可检查的 L 内 Core 前提及实际顶条件成员式（第 1 槽属于第 33 槽）。`root_empty_domain_at_code` 进一步证明同一根第 1 槽的空名属于 L 内 HS 域。`root_selected_at_queries` 复用固定源 `Main.forces_target` 的全条件证书，从同一代入表上的根守卫和选中条件成员式推出该选中条件上的 L 内强迫查询。两项均通过 WSL Lean 4.33.1 目标构建及 `--trust=0` 依赖审计。强迫证书的源句仍由外部索引指定，且查询回放需要从实际 `.hyp` 给出 L 内公式与原查询的对应。
+
+`original_empty_theory_leaf_kernel_certificate` 在 L 内 HS 域中回放固定源 `ForcingTruth.forcing_sound` 的 `.hyp` 和 `SymmetricNames.forces_emptySet` 的空集分支。它从实际运行输入的 `availableName` 取背景证明，从同一基表的第 1 槽取空名，保留 40 个背景槽，并从规范化公理行和实际编译查询生成原检查器的 `G → Q`。调用者提供原运行记录和空集标签即可交给该分支，无需另提供 `Extra` 的对齐证明。三个改动模块均通过固定 WSL Lean 4.33.1 定向编译，空集端点及空名重定向证书通过 `--trust=0` 检查。源文件预检当前在 `ForcingTargetTheory.lean` 的旧证书指纹处停止。
+
+`root_selected_constructible_kernel` 已将固定源目标公理在 L 中的强迫证书传到环境中的同一条件，以相对化条件序和实际 `constructibleNameDomain` 给出普通 nativeZF 原核推导。原子关系使用原内部名字对归纳，名字量词保持同一 L 内 HS 域。Lean 4.33.1 构建、PP 实例化及 `--trust=0` 均通过。`root_selected_constructible_at_queries` 可在同一实际代入表重放此证书。原 `.hyp` 仍需从 PP 公理表行及实际编译记录生产引文、代入和前提证明。
+
+`ForcingCompilerQuotation.sentence_output_as_source` 已把原编译器的完整输出与 `compilerForce` 的公式严格对齐。`ForcingPPLeaf.replay_at_fixed_query` 从原 PP 表行、实际重化和编译记录复用 `root_compiler_at_queries`。给定同一项表上的前提推导，它返回 `G → Q`。新增 `with_premise_from_runtime_queries` 复用同表替换、合取及载体字段定律，从空名查询、选中条件成员查询和两处载体槽的共同项码构造该前提。相关模块经 WSL Lean 4.33.1 定向编译，新前提和字段接口通过 `--trust=0`。
+
+`original_pp_theory_leaf_kernel_certificate` 已从原 PP 公理行和实际编译查询返回任意内部作用域下父查询的 `G → Q`。它从同一预序行读取第 41 槽的条件成员码，复用原空名背景及 `closed_leaf_at_query`，并显式接收第 33、40 槽读到同一项码的对象前提。PP 模块和实际父叶模块通过 WSL Lean 4.33.1 定向构建，PP 和空集的原核端点通过 `--trust=0`。PP 端点的依赖与已验收的 PP 回放一致。
+
+`with_initial_root_runtime` 已消费由四十个原自由变量引文构造的 42 槽基表。给定同一内部 ω 上的初始数码和 L 守卫引文，它生成原两行运行与空名字表，用一个顶条件覆写作为旧、新列，返回第 33、40 槽的共同载体字段及守卫到第一行实际预序查询的内部推导。预序证明复用同一 L 内载体上的 `ForcingProductPoset.preorder`，原生替换环境的引文及字段都取自该基表。根运行、实际预序查询、PP 和空集原核端点均通过 WSL Lean 4.33.1 定向编译与 `--trust=0` 检查。
+
+`with_initial_root_of_omega` 已在同一内部 ω 构造数码、守卫引文、`guardedRootPremise → layout[3]`、同一初始空名的实际 `availableName` 以及第 33、40 槽的载体不变量。域回放复用既有 L 内空名定理、原项表替换及输出唯一性。初始根及域回放已经通过 WSL Lean 4.33.1 定向验收。
+
+载体不变量已进入原六规则归纳。MP、缩域和自由代入保持原基项表，全称规则沿实际弱化记录传递两个字段。实际 U 公理表分派 `target_theory_leaf_from_remaining_rows` 已直接处理全部十条固定公理。空集保留已验收的回放，其余九条共用原生编译读回和固定源强迫证明。分离、收集是分派仅剩的强迫证明参数。
+
+`reduction_from_theory_leaves` 已把给定的完整理论叶处理器接到同一内部 ω 的初始根、原六规则归纳及矛盾码封闭，结论类型是原核的 `Derives nativeZF [] (Translation.sentence InternalConsistency.reduction)`。两种模式都接到实际分派后，即可用此归约和既有封闭门取得最终 `goal`。
+
+`native_output_realizes_reverse` 在每个模型和实际自由槽赋值上比较原生与规范化的强迫编译输出，处理原生真、否定和双条件。固定 YesMetaZFC 的 `derives_open_m` 把等价送回原推导核。实际查询回放使用这个证明及 `root_native_compiler_kernel` 的既有源证明。
+
+`SchemaBodyReification.branch_type_in_scope` 从实际分离／收集公理行得到编译器所用同一零作用域的闭句类型。实际分派调用已有 `closed_leaf_at_query`，把任意内部作用域的父查询归到零名字作用域。`with_forced_schema_matrix` 读取同一公理行的任意内部参数数目、原正文、未闭合公理外壳及原全称闭包，产生该行首个正文矩阵在实际内部绑定作用域上的强迫编译输出。分派已将这些数据和实际父查询交给模式处理器。
+
+`reified_at_zero` 复用索引重命名桥与内部公式恒等，把已闭公式的重化输出和原公式码对齐。`with_schema_matrix_reads` 据此取得一个原编译历史，同时读取实际父查询的编译输出和正文矩阵的编译输出。任意内部参数数目下的码界由原 ω 归纳得出。模式处理器还需生成强迫后的原核证明码，分离先复用原分离名字构造与精确成员方程。
+
+`with_filter_at_reads` 已把原分离行的守卫与实际强迫正文迁到同一内部作用域，生成原地面分离公理的证明码。结果保留同一编译历史中的父句读回与正文读回，以及过滤码的原项表、索引图和混合替换。`target_theory_leaf_from_remaining_rows` 的实际分离分支已构造并传递该结果。短模块和实际分派均通过 WSL Lean 4.33.1 定向编译与 `--trust=0` 审计。
+
+`ForcingInternalTupleStabilizer.kernel_certificate` 在普通 nativeZF 原核里证明，同一 L 内任意内部有限 HS 名字值图具有原正规滤子中的共同稳定子。沿原 `tupleStabilizer` 取交，归纳在模型的内部 ω 上进行。`action_in_L_kernel` 用已有行动图的唯一性证明，这个稳定子的任意元素通过实际给出的行动图固定参数图中的所有名字。两项均通过 WSL Lean 4.33.1 定向编译和 `--trust=0` 审计，仍需接入分离叶的实际赋值。
+
+`ForcingSeparationConstructible.with_guard_at_assignment` 已用实际项表回放固定守卫的原核证明。候选对属于同一 L 时，守卫读取的孩子名和条件也属于该 L。该入口通过 WSL Lean 4.33.1 定向检查和 `--trust=0` 依赖审计。分离模式仍须验证任意内部强迫正文的过滤闭合、协变、成员方程及实际父查询。
+
+`ForcingSeparationConstructible.with_atomic_agreement_at_query` 已从实际原子运行读出等词或成员的两个操作数项。它保留原参数项表，按原引文从表首计数的顺序接入两项，并用原替换唯一性对齐到同一个查询码 `Q`。在这份项表上生成环境强迫和同一 L 内强迫之间的有条件原核证明码。`ForcingAtomicMonoImages` 与直接消费者均通过 WSL Lean 4.33.1 定向编译，两个入口通过 `--trust=0` 审计。仍需沿实际编译记录把比较传到复合正文和 `RowFilter`。
+
+`ForcingConjunctionMono.source_step_between` 从原编译记录读出实际父合取及两个子项，复用原投影与合取证明构造，把子项的传输接到两份实际父查询上。`ForcingSeparationConstructible.with_filter_body_transfers` 消费 `RowFilter` 的内层合取，在同一内部作用域构造比较侧合取。给定守卫与正文各自的双向传输，它导出整个合取在同一 `G` 和项表上的双向传输。新入口和原合取端点均通过固定 Lean 4.33.1 定向验收与 `--trust=0` 审计。
+
+`ForcingSeparationConstructible.filter_predicate_transfer` 已消费 `RowFilter` 的 `conditionExists` 和 `childExists`。它在同一内部 ω 生成新鲜项及项表，逐层打开原谓词和比较侧谓词，给定打开后的内层合取传输，通过原存在引入和见证消去生成外层 `G → Q`。`ForcingExistentialTransfer.from_queries` 和该双绑定入口通过 WSL Lean 4.33.1 定向编译与 `--trust=0` 审计。
+
+`ForcingSeparationConstructible.with_comparison_filter_at_query` 已直接消费实际 `RowFilter` 及其内部源正文类型。它在同一 ω 中调用原递归器的 `typed_totalFor`，生成 L 相对化原子模板下的正文比较码，并将该码的 `compiledFor` 关系一路传到同表查询。守卫与正文复用原过滤记录的混合代入表，得到比较侧合取与两层存在码、地面分离公理证明和实际比较查询。入口已通过 WSL Lean 4.33.1 定向编译和 `--trust=0` 依赖审计。下一缺口是对这两份实际编译输出完成受守卫正文双向推导，继而闭合 L 内名字和实际父查询。
+
+`ForcingSeparationConstructible.with_atomic_transfer_at_query` 从实际等词或成员编译行读出同一项表上的 L 比较查询。两方向共用同一原查询 Q 和同一 L 查询 QL。原引文和代入唯一性对齐操作数，原核投影、蕴涵传递和 MP 在给定 `G → H` 时双向传输 `G → Q` 与 `G → QL`。`with_atomic_premise_at_query` 已在这张实际项表上构造 `A → H` 的原核证明码。A 要求两操作数通过实际名字域查询、载体等于地面第 33 槽、所选条件属于该载体。`ForcingTargetTheory.constructible_name_l_slots` 从名字域读出四十个参数及该名字的 L 条件，复用同一 L 的传递性取得所选条件的 L 条件。两个改动模块定向编译通过，两入口通过 `--trust=0`。还需将实际名字项表、载体项和成员项对齐到 A 的四个分量以得到 `G → A`，并将原子传输用于任意内部正文的比较归纳。
+
+`ForcingSeparationConstructible.with_atomic_guard_at_query` 已从 A 的实际代入树读出四个分量的引文及同表查询。给定 G 到各查询的原核蕴涵，它用 `ForcingProofContext.join` 按原合取树构造 `G → A`，并消费 `A → H` 得到 `G → H`。WSL Lean 4.33.1 定向编译及 `--trust=0` 依赖检查通过。
+
+`atomic_guard_selected_condition` 和 `atomic_guard_name` 保持所选条件及两个名字域查询的原输出码。`atomic_guard_carrier` 复用实际载体字段和原条件覆写，在原 42 槽项表上将 `.equal 40 33` 对齐到 `.equal 33 33` 的同一输出，回放原核等词自反，再送到实际 44 槽的守卫查询。`with_atomic_transfer_from_runtime` 接收原子在两侧编译器的输出。它将根据原操作数列表构造的 L 比较原子通过 `uniqueFor` 对齐到比较编译器的实际输出，再将同表查询送入同背景下的双向原核传输。`compiled_stepFor` 和原有分支选择函数已通用于两套原子模板，维持原子、否定、二元和量词的实际子行规则。两个分支模块和分离模块通过 WSL Lean 4.33.1 定向编译，审计声明无 `sorryAx`。
+
+本批 `ForcingAtomicMono`、`ForcingAtomicMonoImages` 和 `ForcingSeparationConstructible` 在 WSL Lean 4.33.1 定向编译通过。四项 `--trust=0` 通过，三个构造和查询对齐入口仅依赖 Lean 标准三项。实际运行入口还沿用同一 L 的固定供体证书。分离正文的全内部编译归纳仍须生成并回放复合比较码。
+
+`ForcingCodeUnary.with_compiled_childFor` 与 `ForcingCodeBinary.with_compiled_childrenFor` 从实际前缀图读回严格子式及其编译证明。原 `unary`、`binary` 继续使用这些读取证明同一计算律。`ForcingUniversalTransfer.from_negative_compilations` 将两侧原否定编译对齐到同一子式，在同一鲜条件和同一所选条件槽上消费反向子式传输。`ForcingConjunctionMono.from_conjunction_compilations` 在两个严格子式上实例化同一个传输入口，回放原合取证明。`nullary_query_agrees` 证明真、假常量在两侧同表查询的对象码相等。这批涉及六个模块的定向编译通过，已审计的新声明无 `sorryAx`。仍须完成全称、存在和其余归一化二元分支的受守卫传输，并把分支接入同一个全内部码归纳。
+
+`ForcingConjunctionMono.from_binary_compilations` 从两侧实际子行消费严格子式的对象比较推导，按原 `ForcingLogicalCode` 的析取、蕴涵、双条件记录组合否定与合取步骤。`guardedMatrix` 把双向比较量化到对象证明作用域、两张替换表和背景码，合取对这个矩阵的封闭已经证明。`negative_child_of_guarded_comparison` 消费开式的原弱化、所选条件替换、实际成员／顺序守卫查询以及子式的对象比较。在更新帧通过同一守卫的前提下，它生成所需的反向原核推导。三个相关模块通过 WSL Lean 4.33.1 定向编译，审计的声明无 `sorryAx`。下一实际证明义务是将名字表和载体条件作为分离帧的守卫，并证明其在上述记录下保持，再接量词分支和统一归纳。
+
+`carrier_guard_after_condition_opening` 复用 `ForcingPPLeaf` 的载体对齐及原成员守卫读回。弱化和覆盖所选条件槽后，原第 40 与第 33 槽仍读到同一载体，并在同一加强背景下得到新条件的规范成员查询和原核证明码。`negative_child_at_separation_frame` 已把这项证明接到实际否定子式。`ForcingExistDomainImages.with_query_before_condition_replacement` 证明规范名字域参数不依赖所选条件槽，更新后的实际查询可回到原表且保留同一输出码。三模块通过 WSL Lean 4.33.1 定向编译，已审计声明无 `sorryAx`。
+
+`ForcingUniversalTransfer.from_negative_queries` 从同一内部 ω 构造鲜条件项，在共用弱化表上打开两份实际否定编译输出。它复用 `ForcingRawModalBody.from_negative` 读取成员、序和反证尾，并用原编译器及混合替换唯一性对齐两边的实际守卫和假常元。该入口现在从当前自由项表生成一次实际条件槽更新，对两份尾部都调用 `ForcingRawNegTail.query_after_update`。它以原重绑定记录和对象层公式相消，把同一输出码读成更新表上原来两个子式的直接查询。子式回调取得这两个查询、共同更新记录和局部守卫证明。源与比较侧的同一条件序下，反向子式证明可经现有 Curry 和全称封闭收回实际父查询。
+
+`ForcingReflexiveImages.replacement_between` 从共基的两次实际更新推出两表之间的更新，复用已有全内部索引的编码外延性。原 `canonical_code` 及 `query_after_selected_replacement` 保留原输入类型并调用同一相消证明。本批 WSL Lean 4.33.1 编译了两个更新与相消模块、新否定入口及旧消费者 `ForcingRawModalBody`，五项 `--trust=0` 依赖检查通过。分离正文仍需从真实内部编译生成比较码并用反向归纳假设提供子式证明，随后闭合 `schema false` 的实际父查询。
+
+共用鲜变量的重构保留原存在传输入口。WSL Lean 4.33.1 串行通过 `ForcingExistentialTransfer`、`ForcingUniversalTransfer` 和 `ForcingSeparationConstructible`，五个实际声明的 `--trust=0` 检查均通过，依赖集合仍为标准三项及来自固定供体的七条 ZF 证书。
+
+WSL Lean 4.33.1 实际分派定向编译及十项 `--trust=0` 依赖检查通过。随后原闭包码界、实际正文提取、正文编译、重化恒等及同一历史读取五项短模块定向检查通过，只依赖 Lean 标准三项。两批均未发现 `sorryAx`。固定叶原核证明和查询回放与既有 `root_native_compiler_kernel` 的 41 项依赖集合逐项相同。整仓源码预检仍停在 `ForcingTargetTheory.lean` 的旧指纹。
+
+## 已提交基线与历史验收
 
 逐实例目标公理证书已在同一具体强迫系统的实际查询上接通原蕴涵消去。从原混合替换记录读取背景与全条件公理的两个输出，用同表唯一性对齐查询。给定背景的证明码后，原 MP 产生全条件公理的证明码。原理论叶的具体编译输出及任意内部公理模式仍需接入。[验收记录](../verification/forcing-existential-witness-congruence-acceptance.json)。
 
@@ -203,9 +293,12 @@ OpenAI 的 `force_of_dense.ex` 已接入原密度归纳谓词。`ForcingSourceDe
 
 ## 当前真正缺口与依赖顺序
 
-1. 用原 ZF/U 公理表中全部内部实例的实际强迫 Root，解除原六规则证明树归纳的理论叶前提。原归纳已经调用全部六条规则。当读取理论叶时，它保留实际公理证书并将原公理表对齐到查询公式码。已有的逐实例公理证书、L 相对化及完整 ZF 模式继续复用。
-2. 用同一具体系统消去证明背景，得到 `InternalConsistency.reduction`，再调用已验收的封闭门得到 `InternalConsistency.goal`。
-3. 原核主句、量词、依赖及固定源对应验收满足后进入原第 11 阶段终验。
+分离正文比较已覆盖任意内部公式码。当前接续点是把真实外层运行中的名字与载体前提送入过滤谓词的实际调用，并由过滤名字的成员方程回到整条分离公理。两种模式及主句的接续位置、完成条件和单机排期见[执行流程](AGENT_WORKFLOW.zh-CN.md#剩余执行顺序)。
+
+1. 先闭合收集。从同一次运行的初始赋值取得 Y 和拒绝表在任意内部参数上的对应，消费已编过的矩阵传递，在实际理论叶消去 `CollectionAtParent`。
+2. 再闭合分离。将已有过滤名字的成员方程、同一 L 中的遗传对称性及双向强迫接回 `schema false`，消去 `SeparationNameCase`。两步均处理任意内部正文码与参数数目。
+3. 将完整分派传给现有 `reduction_from_theory_leaves`，取得无附加前提的归约，再调用 `closing_kernel_certificate` 得到原核主句。
+4. 主句定向编译通过后进入第 11 阶段，在同一候选上运行现有全仓验收。
 
 ## 当前可核验材料
 
