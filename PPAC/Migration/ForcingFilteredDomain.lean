@@ -17,22 +17,7 @@ set_option autoImplicit false
 set_option maxRecDepth 16384
 attribute [local irreducible] ForcingTargetTheory.constructibleNameDomain
 
-/-- Every selected pair consists of an original child and a condition. -/
-def entries {m} (P parent filtered : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) filtered.castSucc).imp (.ex (.ex
-    ((PairSyntax.ordered (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2))).conj
-      ((Formula.mem (Fin.last (m+2)) P.castSucc.castSucc.castSucc).conj
-        (.ex (Source.SetLanguage.edge parent.castSucc.castSucc.castSucc.castSucc
-          (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+3)))))))))
-
-private theorem entries_semantics {M : FirstOrder.Structure.{0,0,0,0} ℒ} {m : Nat}
-    (v : Fin m → M.Carrier .set) (P parent filtered : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem v (entries P parent filtered) ↔
-      ∀ z, (Project.FirstOrderSemantics.reduct M).mem z (v filtered) →
-        ∃ child p, PureKuratowski.Code M z child p ∧ (Project.FirstOrderSemantics.reduct M).mem p (v P) ∧
-          ∃ oldCond, PureKuratowski.PairMember M child oldCond (v parent) := by
-  simp only [entries, KuratowskiZF.source_code (M := M), KuratowskiZF.source_edge (M := M),
-    Formula.Realize, Fin.lastCases_last, Fin.lastCases_castSucc] <;> rfl
+abbrev entries {m : Nat} (P parent filtered : Fin m) := ForcingSeparationConstructible.productEntries P parent filtered
 
 private def parentSlots : Fin 41 → Fin 42 :=
   Fin.lastCases (Fin.last 41) (fun i : Fin 40 => i.castSucc.castSucc)
@@ -69,7 +54,7 @@ private theorem realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ} (hM : FirstOrd
     Fin.lastCases τ.property (fun a => (ps a).property) i
   let values (i : Fin 41) : L.Carrier .set := ⟨v i, insideAll i⟩
   have supportRel := ConstructibleSource.relative_realize hM support values
-  have ambient := (entries_semantics (M := M) env _ _ _).mp selected
+  have ambient := (ForcingSeparationConstructible.productEntries_semantics (M := M) env _ _ _).mp selected
   obtain ⟨b, slots, core⟩ := ForcingTargetTheory.constructible_name_core hM _ qualified
   have align : b = ps := by
     funext i

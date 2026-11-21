@@ -664,4 +664,34 @@ theorem at_equation {m : Nat} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     (of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ s) (move child)) sameLeft
   exact use_operands _ _ _ _ _ _ (.conjL coll.queries) sameLeft sameRight
 
+/-- At an arbitrary element of the actual ground filter, produce the
+original coded implication from filtered membership to product membership. -/
+theorem filter_subset_point {m : Nat} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    {env : Fin 3 → Fin m} {w z b a T S raw Q G : Fin m}
+    (v : Reading Γ 3 pointEquation env w z b a T S raw Q)
+    (p : Reading Γ 0 (rightOf pointEquation) env w z b a T S v.rightRaw v.right)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hG : Derives Γ (formulaCode w G z b))
+    (typed : Derives Γ (formulaCode w Q z b)) (pos : Derives Γ (implication test w z b G Q)) :
+    Derives Γ (InternalProofCurry.result test w z b G v.left p.left) := by
+  have left := SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ (.conjL (.conjR v.queries))
+  have prod := SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ (.conjL (.conjR p.queries))
+  let out := InternalProofCurry.result test w z b G v.left p.left
+  refine eliminate_objects zf 1 (fun r x => (Formula.mem (x 0) (r w)).conj
+    (FormulaCodeConstructSyntax.typedAt 2 5 (r w) (SyntaxAtomSyntax.two (r G) (r v.left)) (x 0) (r z) (r b)))
+    (of_eq (by simp only [FormulaCodeConstructSyntax.typedExists, SyntaxAtomSyntax.two_map]; rfl)
+      (ForcingProofContext.and_exists zf w z b G v.left hw hG left)) out ?_
+  intro l Δ r x zf₁ move both
+  have wt := of_eq (omega_rename _ r) (move hw)
+  have zero := of_eq (empty_rename _ r) (move hz)
+  have ty {F : Fin m} (t : Derives Γ (formulaCode w F z b)) := of_eq (formulaCode_rename _ _ _ _ r) (move t)
+  have ht := Derives.conjR (.conjR both)
+  have node := Derives.conjL (.conjR both)
+  have toG := ForcingRelationGuardProof.project zf₁ test false _ _ _ _ _ _ wt zero (ty hG) (ty left) ht node
+  have member := ForcingRelationGuardProof.project zf₁ test true _ _ _ _ _ _ wt zero (ty hG) (ty left) ht node
+  have atQ := ForcingRelationGuardProof.chain zf₁ test _ _ _ _ _ _ wt zero ht (ty hG) (ty typed)
+    toG (of_eq (implication_rename _ _ _ _ _ _ r) (move pos))
+  have belongs := ((filter_membership_iff zf₁ (v.map r move) (p.map r move) wt zero ht (ty typed) atQ).mp member).1
+  exact of_eq (InternalProofCurry.result_rename _ _ _ _ _ _ _ r).symm
+    (InternalProofCurry.from_implication zf₁ test _ _ _ _ _ _ _ wt zero (ty hG) (ty left) (ty prod) node belongs)
+
 end PPAC.Migration.ForcingCollectionPoint

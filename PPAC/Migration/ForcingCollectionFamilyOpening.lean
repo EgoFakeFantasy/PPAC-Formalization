@@ -363,6 +363,7 @@ def FilterPointReads {m} (Γ : Context m) (w z b a T S matrix copy G : Fin m) :=
       Derives Θ (StructuralListSyntax.consCode (s (r w)) (s element) (s (r T)) table) →
       ∀ v : Reading Θ 3 ForcingFilterAssignment.pointEquation env (s (r w)) (s (r z)) (s (r b)) next table (s (r S)) raw Q,
       ∀ p : Reading Θ 0 (rightOf ForcingFilterAssignment.pointEquation) env (s (r w)) (s (r z)) (s (r b)) next table (s (r S)) v.rightRaw v.right,
+      Derives Θ (InternalProofCurry.result check (s (r w)) (s (r z)) (s (r b)) (s (r G)) v.left p.left) →
       (∀ H : Fin k, Derives Θ (formulaCode (s (r w)) H (s (r z)) (s (r b))) →
         Derives Θ (implication check (s (r w)) (s (r z)) (s (r b)) H (s (r G))) →
         (Derives Θ (implication check (s (r w)) (s (r z)) (s (r b)) H v.left) ↔
@@ -393,7 +394,11 @@ theorem FamilyLaw.filter_point_reads {m} {Γ : Context m} {w z a b T S matrix co
   apply of_eq (rename_comp out s t).symm
   refine use u (t v.next) (t v.table) (t v.raw) (t v.Q) (t ∘ env) zf₂ pass
     (ForcingSchemaSeparation.parentInputs_map _ _ t) (of_eq (successor_rename _ _ t) (lift v.succ_))
-    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ t) (lift v.cons)) v' pair ?_
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ t) (lift v.cons)) v' pair ?_ ?_
+  · exact ForcingCollectionPoint.filter_subset_point zf₂ v' pair (of_eq (omega_rename _ e) (send hw))
+      (of_eq (empty_rename _ e) (send hz)) (of_eq (formulaCode_rename _ _ _ _ e) (send hG))
+      (of_eq (formulaCode_rename _ _ _ _ t) (lift (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ v.query)))
+      (of_eq (implication_rename _ _ _ _ _ _ t) (lift v.positive))
   intro H tH toG
   have omega' := of_eq (omega_rename _ e) (send hw)
   have zero' := of_eq (empty_rename _ e) (send hz)

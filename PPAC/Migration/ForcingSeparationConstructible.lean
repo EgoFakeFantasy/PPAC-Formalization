@@ -158,59 +158,134 @@ private def reorderedProduct (D : Formula 1) (C : Formula 5) : Formula 42 :=
   (Relativization.domain D (Fin.last 41)).conj (.ex ((Relativization.domain D (Fin.last 42)).conj
     (.ex ((Relativization.domain D (Fin.last 43)).conj ((Relativization.formula D C).rename productSlots)))))
 
+/-- Every selected pair consists of an original child and a condition. -/
+def productEntries {m} (P parent filtered : Fin m) : Formula m :=
+  .all ((Formula.mem (Fin.last m) filtered.castSucc).imp (.ex (.ex
+    ((PairSyntax.ordered (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2))).conj
+      ((Formula.mem (Fin.last (m+2)) P.castSucc.castSucc.castSucc).conj
+        (.ex (Source.SetLanguage.edge parent.castSucc.castSucc.castSucc.castSucc
+          (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+3)))))))))
+
+theorem productEntries_semantics {M : FirstOrder.Structure.{0,0,0,0} ℒ} {m : Nat}
+    (v : Fin m → M.Carrier .set) (P parent filtered : Fin m) :
+    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem v (productEntries P parent filtered) ↔
+      ∀ z, (Project.FirstOrderSemantics.reduct M).mem z (v filtered) →
+        ∃ child p, PureKuratowski.Code M z child p ∧ (Project.FirstOrderSemantics.reduct M).mem p (v P) ∧
+          ∃ oldCond, PureKuratowski.PairMember M child oldCond (v parent) := by
+  simp only [productEntries, KuratowskiZF.source_code (M := M), KuratowskiZF.source_edge (M := M),
+    Formula.Realize, Fin.lastCases_last, Fin.lastCases_castSucc] <;> rfl
+
+/-- An old edge supplies its child; the new label may be any condition in P. -/
+def coversEntries {m : Nat} (sigma P product : Fin m) : Formula m :=
+  let up := fun i : Fin m => i.castSucc.castSucc.castSucc
+  let child := (Fin.last m).castSucc.castSucc
+  let p := (Fin.last (m+1)).castSucc
+  let pair := Fin.last (m+2)
+  .all (.all (.all ((Formula.ex (Source.SetLanguage.edge (up sigma).castSucc child.castSucc (Fin.last (m+3)))).imp
+    ((Formula.mem p (up P)).imp ((PairSyntax.ordered pair child p).imp (.mem pair (up product)))))))
+
 def candidateProductBody : Formula 42 :=
-  reorderedProduct ConstructibleSource.domain (ForcingSchemaSeparation.candidates 0 1 2 3 4)
+  (reorderedProduct ConstructibleSource.domain (ForcingSchemaSeparation.candidates 0 1 2 3 4)).conj
+    ((productEntries 33 40 41).conj (coversEntries 40 33 41))
 
 def nameCandidates : Formula 41 := .ex candidateProductBody
 
-private theorem last_domain {A : Type u} (E : A → A → Prop) (D : Formula 1)
-    {k} (env : Fin k → A) (x : A) :
-    Formula.Realize E (Fin.lastCases x env) (Relativization.domain D (Fin.last k)) ↔
-      Formula.Realize E (fun _ => x) D := by
-  unfold Relativization.domain
-  rw [DefinableMinimaChoice.realize_rename]
-  simp only [Fin.lastCases_last]
+private theorem coversEntries_semantics {N : FirstOrder.Structure.{0,0,0,0} ℒ} {m}
+    (v : Fin m → N.Carrier .set) (sigma P product : Fin m) :
+    Formula.Realize (reduct N).mem v (coversEntries sigma P product) ↔
+      ∀ x p z, (∃ c, PureKuratowski.PairMember N x c (v sigma)) →
+        (reduct N).mem p (v P) → PureKuratowski.Code N z x p → (reduct N).mem z (v product) := by
+  simp only [coversEntries, Formula.Realize, KuratowskiZF.source_edge (M := N),
+    KuratowskiZF.source_code (M := N), Fin.lastCases_castSucc, Fin.lastCases_last] <;> rfl
 
-private theorem reorder_product_witnesses {A : Type u} (E : A → A → Prop)
-    (D : Formula 1) (C : Formula 5) (v : Fin 41 → A)
-    (hn : Formula.Realize E (fun _ => v (Fin.last 40)) D)
-    (hp : Formula.Realize E (fun _ => v 33) D)
-    (closed : Formula.Realize E Fin.elim0
-      (Relativization.formula D (.all (.all (.ex (.ex (.ex C))))))) :
-    Formula.Realize E v (.ex (reorderedProduct D C)) := by
-  let first : Fin 1 → A := Fin.lastCases (v (Fin.last 40)) Fin.elim0
-  let pair : Fin 2 → A := Fin.lastCases (v 33) first
-  obtain ⟨family, hFamily, children, hChildren, product, hProduct, graph⟩ :=
-    closed (v (Fin.last 40)) ((last_domain E D Fin.elim0 _).mpr hn) (v 33) ((last_domain E D first _).mpr hp)
-  let aux : Fin 3 → A := Fin.lastCases family pair
-  let bounds : Fin 4 → A := Fin.lastCases children aux
-  let original : Fin 5 → A := Fin.lastCases product bounds
-  let atProduct : Fin 42 → A := Fin.lastCases product v
-  let atFamily : Fin 43 → A := Fin.lastCases family atProduct
-  let atChildren : Fin 44 → A := Fin.lastCases children atFamily
-  refine ⟨product, (last_domain E D v product).mpr ((last_domain E D bounds product).mp hProduct),
-    family, (last_domain E D atProduct family).mpr ((last_domain E D pair family).mp hFamily),
-    children, (last_domain E D atFamily children).mpr ((last_domain E D aux children).mp hChildren), ?_⟩
-  apply (DefinableMinimaChoice.realize_rename E _ productSlots atChildren).mpr
-  have entries : (fun i => atChildren (productSlots i)) = original := by
+private theorem ambient_product {N : FirstOrder.Structure.{0,0,0,0} ℒ} (hN : FirstOrder.Theory.Models N nativeZF)
+    (σ P F A B : ElemL hN) (fam : ForcingSeparation.Family (M := ConstructibleSource.model hN) σ F)
+    (rangeAt : ∀ x, (reduct (ConstructibleSource.model hN)).mem x A ↔
+      ∃ i, PureKuratowski.PairMember (ConstructibleSource.model hN) i x F)
+    (cart : ForcingCohenCoordinates.Cartesian (M := ConstructibleSource.model hN) A P B) :
+    (∀ z, (reduct N).mem z B.val → ∃ x p, PureKuratowski.Code N z x p ∧ (reduct N).mem p P.val ∧
+      ∃ c, PureKuratowski.PairMember N x c σ.val) ∧
+    (∀ x p z, (∃ c, PureKuratowski.PairMember N x c σ.val) → (reduct N).mem p P.val →
+      PureKuratowski.Code N z x p → (reduct N).mem z B.val) := by
+  have kp := ZF.models_kpi_l (ModelTransfer.project_models_iff.mp hN)
+  constructor
+  · intro entry inProd
+    let item : ElemL hN := ⟨entry, member_in_l hN B.property inProd⟩
+    obtain ⟨x, hx, p, hp, pair⟩ := (cart item).mp inProd
+    obtain ⟨old, value⟩ := (rangeAt x).mp hx
+    obtain ⟨hOld, c, code⟩ := (fam old x).mp value
+    exact ⟨x.val, p.val, (InnerModel.l_kpair_iff_l kp item x p).mp pair, hp,
+      c.val, old.val, (InnerModel.l_kpair_iff_l kp old x c).mp code, hOld⟩
+  · rintro child p pair ⟨label, oldPair, oldCode, inName⟩ inP newCode
+    let old : ElemL hN := ⟨oldPair, member_in_l hN σ.property inName⟩
+    let x : ElemL hN := ⟨child, (coordinates_in_l hN old.property oldCode).1⟩
+    let c : ElemL hN := ⟨label, (coordinates_in_l hN old.property oldCode).2⟩
+    let s : ElemL hN := ⟨p, member_in_l hN P.property inP⟩
+    have edge := (fam old x).mpr ⟨inName, c, (InnerModel.l_kpair_iff_l kp old x c).mpr oldCode⟩
+    obtain ⟨z, atPair⟩ := KuratowskiZF.exists_code (ConstructibleSource.model_zf hN) x s
+    rw [KuratowskiZF.code_unique hN newCode ((InnerModel.l_kpair_iff_l kp z x s).mp atPair)]
+    exact (cart z).mpr ⟨x, (rangeAt x).mpr ⟨old, edge⟩, s, inP, atPair⟩
+
+private theorem reordered_at {V : Type u} (E : V → V → Prop) (D : Formula 1) (C : Formula 5)
+    (v : Fin 41 → V) (B F A : V) (u : Fin 5 → V)
+    (slots : u 0 = v 40 ∧ u 1 = v 33 ∧ u 2 = F ∧ u 3 = A ∧ u 4 = B)
+    (hB : Formula.Realize E (fun _ => B) D) (hF : Formula.Realize E (fun _ => F) D)
+    (hA : Formula.Realize E (fun _ => A) D) (spec : Formula.Realize E u (Relativization.formula D C)) :
+    Formula.Realize E (Fin.lastCases B v) (reorderedProduct D C) := by
+  let ext : Fin 42 → V := Fin.lastCases B v
+  let withF : Fin 43 → V := Fin.lastCases F ext
+  let withA : Fin 44 → V := Fin.lastCases A withF
+  have layout : (fun i => withA (productSlots i)) = u := by
     funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))) i
-  rw [entries]
-  exact graph
+    exact Fin.cases slots.1.symm (Fin.cases slots.2.1.symm (Fin.cases slots.2.2.1.symm
+      (Fin.cases slots.2.2.2.1.symm (Fin.cases slots.2.2.2.2.symm (fun j => j.elim0))))) i
+  refine ⟨(DefinableMinimaChoice.realize_rename E D (fun _ => Fin.last 41) ext).mpr hB, F,
+    (DefinableMinimaChoice.realize_rename E D (fun _ => Fin.last 42) withF).mpr hF, A,
+    (DefinableMinimaChoice.realize_rename E D (fun _ => Fin.last 43) withA).mpr hA, ?_⟩
+  exact (DefinableMinimaChoice.realize_rename E (Relativization.formula D C) productSlots withA).mpr
+    (layout.symm ▸ spec)
+
+private theorem product_facts {N : FirstOrder.Structure.{0,0,0,0} ℒ}
+    (u : Fin 5 → N.Carrier .set) (spec : Formula.Realize (reduct N).mem u (ForcingSchemaSeparation.candidates 0 1 2 3 4)) :
+    ForcingSeparation.Family (M := N) (u 0) (u 2) ∧
+    (∀ x, (reduct N).mem x (u 3) ↔ ∃ i, PureKuratowski.PairMember N i x (u 2)) ∧
+    ForcingCohenCoordinates.Cartesian (M := N) (u 3) (u 1) (u 4) :=
+  ⟨(ForcingSeparation.family_semantics (M := N) u 0 2).mp spec.1,
+    (ForcingSchemaSeparation.childRange_iff (M := N) u 2 3).mp spec.2.1,
+    (ForcingCohenCoordinates.cartesian_semantics (M := N) u 3 1 4).mp spec.2.2⟩
+
+private theorem put_product {N : FirstOrder.Structure.{0,0,0,0} ℒ} (hN : FirstOrder.Theory.Models N nativeZF)
+    (v : Fin 41 → N.Carrier .set) (u : Fin 5 → ElemL hN) (hs : (u 0).val = v 40) (hp : (u 1).val = v 33)
+    (spec : Formula.Realize (reduct (ConstructibleSource.model hN)).mem u (ForcingSchemaSeparation.candidates 0 1 2 3 4)) :
+    Formula.Realize (reduct N).mem v nameCandidates := by
+  let C : Formula 5 := ForcingSchemaSeparation.candidates 0 1 2 3 4
+  have facts := product_facts (N := ConstructibleSource.model hN) u spec
+  have bounds := ambient_product hN (u 0) (u 1) (u 2) (u 3) (u 4) facts.1 facts.2.1 facts.2.2
+  rw [hs, hp] at bounds
+  let ext : Fin 42 → N.Carrier .set := Fin.lastCases (u 4).val v
+  have atD (x : ElemL hN) := (ConstructibleSource.domain_correct hN x.val).mpr x.property
+  exact ⟨(u 4).val, reordered_at (reduct N).mem ConstructibleSource.domain C v (u 4).val (u 2).val (u 3).val
+    (fun i => (u i).val) ⟨hs, hp, rfl, rfl, rfl⟩ (atD _) (atD _) (atD _)
+    ((ConstructibleSource.relative_realize hN C u).mpr spec),
+    (productEntries_semantics (M := N) ext 33 40 41).mpr bounds.1,
+    (coversEntries_semantics (N := N) ext 40 33 41).mpr bounds.2⟩
 
 private theorem name_candidates_realize {N : FirstOrder.Structure.{0,0,0,0} ℒ}
     (hN : FirstOrder.Theory.Models N nativeZF) (v : Fin 41 → N.Carrier .set)
     (guard : Formula.Realize (reduct N).mem v ForcingTargetTheory.constructibleNameDomain) :
     Formula.Realize (reduct N).mem v nameCandidates := by
   have inside := ForcingTargetTheory.constructible_name_l_slots hN v guard
-  exact reorder_product_witnesses (reduct N).mem ConstructibleSource.domain
-    (ForcingSchemaSeparation.candidates 0 1 2 3 4) v
-    ((ConstructibleSource.domain_correct hN _).mpr inside.2)
-    ((ConstructibleSource.domain_correct hN _).mpr (inside.1 33))
-    ((Translation.realizes_sentence N (relative ForcingSchemaSeparation.candidatesSentence)).mp
-      (ForcingSchemaSeparation.candidates_in_L_kernel.sound hN FirstOrder.Env.empty
-        (fun _ h => False.elim (List.not_mem_nil h))))
-
+  let σ : ElemL hN := ⟨v 40, inside.2⟩
+  let P : ElemL hN := ⟨v 33, inside.1 33⟩
+  let L := ConstructibleSource.model hN
+  let initial : Fin 2 → L.Carrier .set := Fin.cases σ (fun _ => P)
+  have allC := (GodelDefOutput.close_semantics (reduct L).mem _).mp
+    ((Translation.realizes_sentence L _).mp
+      (ForcingSchemaSeparation.candidates_kernel.sound (ConstructibleSource.model_zf hN)
+        FirstOrder.Env.empty (fun _ h => False.elim (List.not_mem_nil h))))
+  obtain ⟨F, A, B, spec⟩ := allC initial
+  let u : Fin 5 → L.Carrier .set := Fin.lastCases B (Fin.lastCases A (Fin.lastCases F initial))
+  exact put_product hN v u rfl rfl spec
 
 theorem source_from_realization {k : Nat} (body : Formula (k+1))
     (valid : ∀ (N : FirstOrder.Structure.{0,0,0,0} ℒ), FirstOrder.Theory.Models N nativeZF →

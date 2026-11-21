@@ -2525,6 +2525,42 @@ theorem IndexQuery.split {bs fs : PureSyntaxQuotation.Ctx} {m} {Γ : Context m}
   intro l Δ r x y X Y zf₁ move left right data_ px py
   exact use r zf₁ move ⟨x, X, left, .conjL (.conjR data_), px⟩ ⟨y, Y, right, .conjR (.conjR data_), py⟩
 
+/-- The ground filter's product supplies its L membership and the universal
+entry bound on the same assignment, before the filter subset opens. -/
+theorem with_separation_product_facts {m} {Γ : Context m} {w z j b nil args raw Q G : Fin m}
+    (p : ProductWitness Γ w z j b nil args raw Q G) (zf : ZFContext.Evidence Γ)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      IndexQuery Δ (andSide (andSide productMatrix false) false)
+        (r w) (r z) (r j) (r p.scope) (r p.one) (r (p.outputs 7)) (r (p.images 9)) (r p.localGuard) →
+      IndexQuery Δ (quotedMatrix (ForcingSeparationConstructible.productEntries 33 40 41))
+        (r w) (r z) (r j) (r p.scope) (r p.one) (r (p.outputs 7)) (r (p.images 9)) (r p.localGuard) →
+      IndexQuery Δ (quotedMatrix (ForcingSeparationConstructible.coversEntries 40 33 41))
+        (r w) (r z) (r j) (r p.scope) (r p.one) (r (p.outputs 7)) (r (p.images 9)) (r p.localGuard) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  have opened := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ p.opened
+  let pair : IndexQuery Γ (.conj (andSide productMatrix false)
+      (.conj (quotedMatrix (ForcingSeparationConstructible.productEntries 33 40 41))
+        (quotedMatrix (ForcingSeparationConstructible.coversEntries 40 33 41))))
+      w z j p.scope p.one (p.outputs 7) (p.images 9) p.localGuard :=
+    ⟨p.matrix, p.outputs 8, p.quoted, opened.query, p.propertyProof⟩
+  refine pair.split zf hw hz p.typed out ?_
+  intro l Δ r zf₁ move spec cover
+  let original : IndexQuery Δ (.conj (andSide (andSide productMatrix false) false)
+      (andSide (andSide productMatrix false) true)) _ _ _ _ _ _ _ _ := spec
+  refine original.split zf₁ (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+    (of_eq (formulaCode_rename _ _ _ _ r) (move p.typed)) (out.rename r) ?_
+  intro k Θ s zf₂ lift inside _
+  let e := s ∘ r
+  have pass {F : Formula m} (h : Derives Γ F) := of_eq (rename_comp F r s) (lift (move h))
+  apply of_eq (rename_comp out r s).symm
+  refine (cover.map s lift).split zf₂ (of_eq (omega_rename _ e) (pass hw)) (of_eq (empty_rename _ e) (pass hz))
+    (of_eq (formulaCode_rename _ _ _ _ e) (pass p.typed)) (out.rename e) ?_
+  intro d Λ t zf₃ carry entries covered
+  exact of_eq (rename_comp out e t).symm (use (t ∘ e) zf₃
+    (fun h => of_eq (rename_comp _ e t) (carry (pass h))) (inside.map t carry) entries covered)
+
 /-- Split the actual opened index witness once. Product membership, the seed
     guard equivalence, and the returned geometry use the very same index table. -/
 theorem with_index_facts {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)

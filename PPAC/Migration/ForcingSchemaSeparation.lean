@@ -17,13 +17,33 @@ set_option maxRecDepth 32768
 set_option autoImplicit false
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-/-- The family of children of the original name and the Cartesian set in
-which OpenAI's collected name is obtained by Separation. -/
+private def hasValue {m : Nat} (family child : Fin m) : Formula m :=
+  .ex (Source.SetLanguage.edge family.castSucc (Fin.last m) child.castSucc)
+
+private theorem hasValue_iff {M : YesMetaZFC.Logic.FirstOrder.Structure YesMetaZFC.SetTheory.PureSetLanguage}
+    {m : Nat} (v : Fin m → M.Carrier .set) (family child : Fin m) :
+    Formula.Realize (YesMetaZFC.SetTheory.Definitional.Project.FirstOrderSemantics.reduct M).mem v
+      (hasValue family child) ↔ ∃ i, PureKuratowski.PairMember M i (v child) (v family) := by
+  simp only [hasValue, Formula.Realize, KuratowskiZF.source_edge (M := M), Fin.lastCases_castSucc, Fin.lastCases_last]
+  rfl
+
+def childRange {m : Nat} (family children : Fin m) : Formula m :=
+  .all ((Formula.mem (Fin.last m) children.castSucc).iff (hasValue family.castSucc (Fin.last m)))
+
+theorem childRange_iff {M : YesMetaZFC.Logic.FirstOrder.Structure YesMetaZFC.SetTheory.PureSetLanguage}
+    {m : Nat} (v : Fin m → M.Carrier .set) (family children : Fin m) :
+    Formula.Realize (YesMetaZFC.SetTheory.Definitional.Project.FirstOrderSemantics.reduct M).mem v
+      (childRange family children) ↔ ∀ x,
+      (YesMetaZFC.SetTheory.Definitional.Project.FirstOrderSemantics.reduct M).mem x (v children) ↔
+        ∃ i, PureKuratowski.PairMember M i x (v family) := by
+  simp only [childRange, Formula.iff, Formula.Realize, hasValue_iff (M := M), Fin.lastCases_castSucc, Fin.lastCases_last]
+  exact ⟨fun h x => ⟨(h x).1, (h x).2⟩, fun h x => ⟨(h x).mp, (h x).mpr⟩⟩
+
+/-- Use exactly the children on the original edges. This makes every pair
+in the candidate product eligible for the hereditary-name check. -/
 def candidates {m : Nat} (sigma P family children product : Fin m) : Formula m :=
   (ForcingSeparation.family sigma family).conj
-    ((Formula.all (.all ((Source.SetLanguage.edge (old 2 family) (slot 2 0) (slot 2 1)).imp
-      (.mem (slot 2 1) (old 2 children))))).conj
-      (ForcingCohenCoordinates.cartesian children P product))
+    ((childRange family children).conj (ForcingCohenCoordinates.cartesian children P product))
 
 def candidatesSentence : Source.Sentence :=
   (existsMany 3 (candidates (old 3 (0 : Fin 2)) (old 3 (1 : Fin 2)) (slot 3 0) (slot 3 1) (slot 3 2))).close
@@ -38,7 +58,20 @@ theorem candidates_kernel :
   apply (GodelDefOutput.close_semantics _ _).mpr
   intro vals
   obtain ⟨family, hf⟩ := ForcingSeparation.exists_family hM (vals 0)
-  obtain ⟨children, hb⟩ := ForcingMapConditions.coordinate_bound hM family
+  obtain ⟨bound, hb⟩ := ForcingMapConditions.coordinate_bound hM family
+  let pred := hasValue (0 : Fin 1).castSucc (Fin.last 1)
+  have sep := (GodelDefOutput.separation_semantics _ pred).mp ((Translation.realizes_sentence M _).mp
+    ((SeparationSyntax.source_separation pred).semantically_entails M hM))
+  let parameters : Fin 1 → M.Carrier .set := fun _ => family
+  obtain ⟨children, hChildren⟩ := sep parameters bound
+  have rangeAt x : (YesMetaZFC.SetTheory.Definitional.Project.FirstOrderSemantics.reduct M).mem x children ↔
+      ∃ i, PureKuratowski.PairMember M i x family := by
+    have atValue := hasValue_iff (M := M) (Fin.lastCases x parameters) (0 : Fin 1).castSucc (Fin.last 1)
+    have eqn := (hChildren x).trans (and_congr_right fun _ => atValue)
+    constructor
+    · exact fun hx => ((eqn.mp hx).2)
+    · rintro ⟨i, edge⟩
+      exact eqn.mpr ⟨(hb i x edge).2, i, edge⟩
   obtain ⟨product, hp⟩ := ForcingCohenCoordinates.exists_cartesian hM children (vals 1)
   refine ⟨family, children, product, ?_⟩
   let env : Fin 5 → M.Carrier .set :=
@@ -55,17 +88,8 @@ theorem candidates_kernel :
   refine ⟨(ForcingSeparation.family_semantics env _ _).mpr ?_, ?_,
     (ForcingCohenCoordinates.cartesian_semantics env _ _ _).mpr ?_⟩
   · simpa only [oldValue, values.1] using hf
-  · intro i child edge
-    have edge₁ : PureKuratowski.PairMember M i child family := by
-      let v : Fin 7 → M.Carrier .set := Fin.lastCases child (Fin.lastCases i env)
-      change Source.Formula.Realize _ v (Source.SetLanguage.edge (old 2 (slot 3 0))
-        (slot 2 0) (slot 2 1)) at edge
-      have hf' : v (old 2 (slot 3 0)) = family := rfl
-      have hi : v (slot 2 0) = i := rfl
-      have hc : v (slot 2 1) = child := rfl
-      have hEdge := (KuratowskiZF.source_edge (M := M) v (old 2 (slot 3 0)) (slot 2 0) (slot 2 1)).mp edge
-      simpa only [hf', hi, hc] using hEdge
-    exact (hb i child edge₁).2
+  · apply (childRange_iff (M := M) env _ _).mpr
+    simpa only [values.1, values.2.1] using rangeAt
   · simpa only [oldValue, values.2.1, values.2.2] using hp
 
 /-- The actual candidate product is obtained in the same L used by the
