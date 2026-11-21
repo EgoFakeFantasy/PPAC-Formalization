@@ -2538,11 +2538,14 @@ theorem with_separation_product_facts {m} {Γ : Context m} {w z j b nil args raw
         (r w) (r z) (r j) (r p.scope) (r p.one) (r (p.outputs 7)) (r (p.images 9)) (r p.localGuard) →
       IndexQuery Δ (quotedMatrix (ForcingSeparationConstructible.coversEntries 40 33 41))
         (r w) (r z) (r j) (r p.scope) (r p.one) (r (p.outputs 7)) (r (p.images 9)) (r p.localGuard) →
+      IndexQuery Δ (quotedMatrix ForcingSeparationConstructible.productTrace)
+        (r w) (r z) (r j) (r p.scope) (r p.one) (r (p.outputs 7)) (r (p.images 9)) (r p.localGuard) →
       Derives Δ (out.rename r)) : Derives Γ out := by
   have opened := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ p.opened
   let pair : IndexQuery Γ (.conj (andSide productMatrix false)
       (.conj (quotedMatrix (ForcingSeparationConstructible.productEntries 33 40 41))
-        (quotedMatrix (ForcingSeparationConstructible.coversEntries 40 33 41))))
+        (.conj (quotedMatrix (ForcingSeparationConstructible.coversEntries 40 33 41))
+          (quotedMatrix ForcingSeparationConstructible.productTrace))))
       w z j p.scope p.one (p.outputs 7) (p.images 9) p.localGuard :=
     ⟨p.matrix, p.outputs 8, p.quoted, opened.query, p.propertyProof⟩
   refine pair.split zf hw hz p.typed out ?_
@@ -2558,8 +2561,15 @@ theorem with_separation_product_facts {m} {Γ : Context m} {w z j b nil args raw
   refine (cover.map s lift).split zf₂ (of_eq (omega_rename _ e) (pass hw)) (of_eq (empty_rename _ e) (pass hz))
     (of_eq (formulaCode_rename _ _ _ _ e) (pass p.typed)) (out.rename e) ?_
   intro d Λ t zf₃ carry entries covered
-  exact of_eq (rename_comp out e t).symm (use (t ∘ e) zf₃
-    (fun h => of_eq (rename_comp _ e t) (carry (pass h))) (inside.map t carry) entries covered)
+  let u := t ∘ e
+  have keep {F : Formula m} (pr : Derives Γ F) := of_eq (rename_comp F e t) (carry (pass pr))
+  apply of_eq (rename_comp out e t).symm
+  refine covered.split zf₃ (of_eq (omega_rename _ u) (keep hw)) (of_eq (empty_rename _ u) (keep hz))
+    (of_eq (formulaCode_rename _ _ _ _ u) (keep p.typed)) (out.rename u) ?_
+  intro h Ω v zf₄ push coverage traceLaw
+  exact of_eq (rename_comp out u v).symm (use (v ∘ u) zf₄
+    (fun pr => of_eq (rename_comp _ u v) (push (keep pr))) ((inside.map t carry).map v push)
+    (entries.map v push) coverage traceLaw)
 
 /-- Split the actual opened index witness once. Product membership, the seed
     guard equivalence, and the returned geometry use the very same index table. -/

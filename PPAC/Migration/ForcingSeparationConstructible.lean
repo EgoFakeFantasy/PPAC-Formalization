@@ -1,6 +1,7 @@
 /- OpenAI 1581d4c, the fixed part of SymmetricNames.separationTest.
 The filter uses the actual candidate pair and the ambient atomic compiler
 whose order is already relativized to the same constructible universe. -/
+import PPAC.Migration.ForcingSeparationTrace
 import PPAC.Migration.ForcingSchemaSeparation
 import PPAC.Migration.ForcingCodeTotal
 import PPAC.Migration.ForcingCodeUnary
@@ -184,9 +185,14 @@ def coversEntries {m : Nat} (sigma P product : Fin m) : Formula m :=
   .all (.all (.all ((Formula.ex (Source.SetLanguage.edge (up sigma).castSucc child.castSucc (Fin.last (m+3)))).imp
     ((Formula.mem p (up P)).imp ((PairSyntax.ordered pair child p).imp (.mem pair (up product)))))))
 
+/-- All four truth-table parameters are object variables. This statement
+refers to the same product bound by the original name opening. -/
+def productTrace : Formula 42 :=
+  (ForcingSeparationTrace.atProduct ForcingSeparationTrace.setTest).rename (fun _ => Fin.last 41)
+
 def candidateProductBody : Formula 42 :=
   (reorderedProduct ConstructibleSource.domain (ForcingSchemaSeparation.candidates 0 1 2 3 4)).conj
-    ((productEntries 33 40 41).conj (coversEntries 40 33 41))
+    ((productEntries 33 40 41).conj ((coversEntries 40 33 41).conj productTrace))
 
 def nameCandidates : Formula 41 := .ex candidateProductBody
 
@@ -268,7 +274,9 @@ private theorem put_product {N : FirstOrder.Structure.{0,0,0,0} ℒ} (hN : First
     (fun i => (u i).val) ⟨hs, hp, rfl, rfl, rfl⟩ (atD _) (atD _) (atD _)
     ((ConstructibleSource.relative_realize hN C u).mpr spec),
     (productEntries_semantics (M := N) ext 33 40 41).mpr bounds.1,
-    (coversEntries_semantics (N := N) ext 40 33 41).mpr bounds.2⟩
+    (coversEntries_semantics (N := N) ext 40 33 41).mpr bounds.2,
+    (DefinableMinimaChoice.realize_rename (reduct N).mem _ (fun _ => Fin.last 41) ext).mpr
+      (ForcingSeparationTrace.at_product hN (u 4) _)⟩
 
 private theorem name_candidates_realize {N : FirstOrder.Structure.{0,0,0,0} ℒ}
     (hN : FirstOrder.Theory.Models N nativeZF) (v : Fin 41 → N.Carrier .set)
