@@ -437,11 +437,11 @@ theorem consume_matched {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma) 
   exact ForcingFreshParentOpening.consume_opened hZ test w z a f alpha b A B t R S n x Parent
     G W M O Tail I J v u hp moved
 
-theorem member_atom_at {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
-    (w z D S a f c T head P i V q Y sym carrier : Fin m)
-    (hw : Derives Gamma (omega w)) (hz : Derives Gamma (empty z))
-    (hhead : Derives Gamma (SyntaxVariableSyntax.code true w z head))
-    (hzero : Derives Gamma (StructuralListFieldSyntax.field w D z P))
+theorem member_atom_at_index {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
+    (w index D S a f c T head P i V q Y sym carrier : Fin m)
+    (hw : Derives Gamma (omega w)) (natural : Derives Gamma (.mem index w))
+    (hhead : Derives Gamma (SyntaxVariableSyntax.code true w index head))
+    (boundField : Derives Gamma (StructuralListFieldSyntax.field w D index P))
     (hi : Derives Gamma (.mem i w)) (hvalue : Derives Gamma (StructuralListFieldSyntax.field w S i V))
     (hsrc : Derives Gamma (ForcingMemberGuard.data w head q i sym carrier))
     (hq : Derives Gamma (substituted w D S a f c T q Y)) :
@@ -454,19 +454,18 @@ theorem member_atom_at {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
   have he : Derives Delta E := .hyp (Or.inl rfl)
   have hZ2 := HornBinderRules.zf_body 2 hZ E
   have hw2 := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw E)
-  have hz2 := of_eq (empty_rename z (old 2)) (HornBinderRules.under_body 2 hz E)
   have hl2 := of_eq (SyntaxMixedImageCodeSyntax.termLists_rename w a f c T D S (old 2)) (HornBinderRules.under_body 2 hl E)
-  have hh2 := of_eq (SyntaxVariableSyntax.code_rename true w z head (old 2)) (HornBinderRules.under_body 2 hhead E)
+  have hh2 := of_eq (SyntaxVariableSyntax.code_rename true w index head (old 2)) (HornBinderRules.under_body 2 hhead E)
   have hc2 := of_eq (ForcingMemberGuard.data_rename w head q i sym carrier (old 2)) (HornBinderRules.under_body 2 hsrc E)
   have fieldP := Derives.conjR (Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ2 true
     (old 2 w) (old 2 D) (old 2 S) (old 2 a) (old 2 f) (old 2 c) (old 2 T)
-    (old 2 head) (slot 2 0) (old 2 z) hw2 hl2 hh2)) (.conjL (.conjR he)))
+    (old 2 head) (slot 2 0) (old 2 index) hw2 hl2 hh2)) (.conjL (.conjR he)))
   have fieldV := Derives.conjR (Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ2 false
     (old 2 w) (old 2 D) (old 2 S) (old 2 a) (old 2 f) (old 2 c) (old 2 T)
     (old 2 carrier) (slot 2 1) (old 2 i) hw2 hl2 (.conjL (.conjR hc2)))) (.conjR (.conjR he)))
-  have eP := StructuralListFieldValues.unique hZ2 (old 2 w) (old 2 D) (old 2 z) (slot 2 0) (old 2 P)
-    hw2 (OmegaStructureAlgebra.zero_member (old 2 w) (old 2 z) (ZFContext.arithmetic hZ2).base.extensionality hw2 hz2)
-    fieldP (of_eq (StructuralListFieldSyntax.field_rename w D z P (old 2)) (HornBinderRules.under_body 2 hzero E))
+  have eP := StructuralListFieldValues.unique hZ2 (old 2 w) (old 2 D) (old 2 index) (slot 2 0) (old 2 P)
+    hw2 (HornBinderRules.under_body 2 natural E)
+    fieldP (of_eq (StructuralListFieldSyntax.field_rename w D index P (old 2)) (HornBinderRules.under_body 2 boundField E))
   have eV := StructuralListFieldValues.unique hZ2 (old 2 w) (old 2 S) (old 2 i) (slot 2 1) (old 2 V)
     hw2 (HornBinderRules.under_body 2 hi E) fieldV
     (of_eq (StructuralListFieldSyntax.field_rename w S i V (old 2)) (HornBinderRules.under_body 2 hvalue E))
@@ -477,6 +476,18 @@ theorem member_atom_at {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, SyntaxAtomSyntax.zeroScalar_rename,
       SyntaxAtomSyntax.memberCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI (.conjL hc2) code)
   exact of_eq (ForcingMemberGuardOpening.result_rename w P V Y (old 2)).symm out
+
+theorem member_atom_at {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
+    (w z D S a f c T head P i V q Y sym carrier : Fin m)
+    (hw : Derives Gamma (omega w)) (hz : Derives Gamma (empty z))
+    (hhead : Derives Gamma (SyntaxVariableSyntax.code true w z head))
+    (hzero : Derives Gamma (StructuralListFieldSyntax.field w D z P))
+    (hi : Derives Gamma (.mem i w)) (hvalue : Derives Gamma (StructuralListFieldSyntax.field w S i V))
+    (hsrc : Derives Gamma (ForcingMemberGuard.data w head q i sym carrier))
+    (hq : Derives Gamma (substituted w D S a f c T q Y)) :
+    Derives Gamma (ForcingMemberGuardOpening.result w P V Y) :=
+  member_atom_at_index hZ w z D S a f c T head P i V q Y sym carrier hw
+    (OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic hZ).base.extensionality hw hz) hhead hzero hi hvalue hsrc hq
 
 theorem member_atom {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
     (w z D S a f T head P i V q Y sym carrier : Fin m)

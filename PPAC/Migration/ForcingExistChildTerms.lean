@@ -13,7 +13,8 @@ open SyntaxRenameQuerySyntax (of_eq)
 set_option maxRecDepth 32768
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-private theorem at_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool)
+/-- Relate a variable substitution on the actual child tables to its graph edge. -/
+theorem at_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool)
     (w a A B C f j N Q x y i : Fin m) (v : Fin 12 → Fin m)
     (hw : Derives Γ (omega w)) (hd : Derives Γ (ForcingExistChildCode.data w a A B C f j N Q v))
     (hx : Derives Γ (SyntaxVariableSyntax.code bound w i x)) :

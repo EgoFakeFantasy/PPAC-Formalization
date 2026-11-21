@@ -26,7 +26,7 @@ theorem diagonalCode_rename {m l} (w a c R : Fin m) (ρ : Fin m → Fin l) :
   simp only [diagonalCode, Formula.rename, encoded_rename, diagonal_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc]
 
-private theorem map_code {m} {Γ : Context m} (w a c R : Fin m) (hi : Derives Γ (diagonalCode w a c R)) :
+theorem map_code {m} {Γ : Context m} (w a c R : Fin m) (hi : Derives Γ (diagonalCode w a c R)) :
     Derives Γ (mapCode w a c R) := by
   let E := (encoded w.castSucc (Fin.last m) a.castSucc c.castSucc R.castSucc).conj (diagonal (Fin.last m))
   let Δ := Context.add E (Context.image Formula.raise Γ)
@@ -415,6 +415,33 @@ theorem target_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b
     (hs : Derives Γ (diagonalCode w b d S)) (hc : Derives Γ (formulaCode w n a b)) :
     Derives Γ (formulaCode w n c d) :=
   SyntaxRenameJudgment.target_type w R S a b c d n n (reflexive hZ w R S a b c d n hw hr hs hc)
+
+/-- The empty index graph embeds the zero scope into any internal scope. -/
+theorem empty_diagonal_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z a : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (ha : Derives Γ (.mem a w)) :
+    Derives Γ (.ex (diagonalCode w.castSucc z.castSucc a.castSucc (Fin.last m))) := by
+  have hzw := OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic hZ).base.extensionality hw hz
+  have hm : Derives Γ (SyntaxIndexMapSyntax.indexMap w z z a) :=
+    .conjI (.conjI hzw ha) (SequenceLogic.empty_sequence z a hz)
+  have hd : Derives Γ (diagonal z) := by
+    apply Derives.allI
+    apply Derives.allI
+    apply Derives.impI
+    let E := GraphSyntax.edge (old 2 z) (slot 2 0) (slot 2 1)
+    have hz1 := of_eq (empty_rename z (old 2)) (HornBinderRules.under_body 2 hz E)
+    exact .botE (SequenceLogic.no_empty_edge _ _ _ hz1 (.hyp (Or.inl rfl)))
+  let B := encoded w.castSucc z.castSucc z.castSucc a.castSucc (Fin.last m)
+  let Δ := Context.add B (Context.image Formula.raise Γ)
+  apply Derives.exE (p := B) (SyntaxMapCodeExistence.exists_code hZ w z z a hw hm)
+  apply Derives.exI (Fin.last m)
+  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  have hd1 := of_eq (diagonal_rename z Fin.castSucc) (under hd B)
+  have h : Derives Δ (diagonalCode w.castSucc z.castSucc a.castSucc (Fin.last m)) := by
+    apply Derives.exI z.castSucc
+    simpa only [Formula.instantiate, Formula.rename, encoded_rename, diagonal_rename,
+      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.conjI hB hd1
+  simpa only [Formula.raise, Formula.instantiate, Formula.rename, diagonalCode_rename, Formula.liftRen,
+    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
 
 private theorem empty_shift {m} {Γ : Context m} (w z A I : Fin m)
     (hz : Derives Γ (empty z)) (hI : Derives Γ (SyntaxFreeShiftSyntax.shiftCode w z A I)) :

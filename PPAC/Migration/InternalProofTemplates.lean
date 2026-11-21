@@ -38,7 +38,7 @@ private theorem binary_right_member {n} (tag : Nat) (t u : Template n) (i : Fin 
   simpa only [Template.expr, ObjectHorn.Expr.node, ObjectHorn.Expr.list, ObjectHorn.Expr.variables,
     List.nil_append, List.append_nil, List.mem_append] using (Or.inr hi : i ∈ t.expr.variables ∨ i ∈ u.expr.variables)
 
-private theorem quotation_graph {n} (t : Template n) (trees : Fin n → Tree)
+theorem quotation_graph {n} (t : Template n) (trees : Fin n → Tree)
     {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w F : Fin m) (env : Fin n → Fin m)
     (hw : Derives Γ (omega w))
     (hs : ∀ i, i ∈ t.expr.variables → Derives Γ (OriginalTreeQuotationSyntax.tree (trees i) w (env i)))
@@ -520,6 +520,30 @@ private theorem instantiate_quotation {m} {Γ : Context m} {free : PureSyntaxQuo
     (r w) (r z) (r b) A (r (fields 1)) (r (fields 0)) (r (fields 2)) hw2 hz2 hb2 (hs 1) (hs 0) hA (hs 2)
   exact of_eq (LogicalTableRenaming.listBundle_rename ObjectLogicalAxiom.rule20.queries w env r).symm
     (instantiation_queries hZ2 (r w) (r z) A env2 hw2 hz2 hn2 hA hBody hTerm (.conjL hInst))
+
+/-- Rule 26 at an actual substituted term, including nonstandard terms and scopes. -/
+theorem reflexivity_at_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
+    (w z b term F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (node : Derives Γ (SyntaxAtomSyntax.equalCode w term term F))
+    (typed : Derives Γ (formulaCode w F z b)) : Derives Γ (InternalProofConjunction.proved test w z b F) := by
+  let env := SyntaxAtomSyntax.two b term
+  have ht := Derives.conjL (Derives.impE (.conjL (FormulaCodeKnownAtomic.equal_iff hZ w z b term term F hw node)) typed)
+  have hterm := SyntaxTerms.range hZ w z b term hw ht
+  have hn : Derives Γ (environmentNat 2 w env) := .conjI (.conjR (.conjL ht)) (.conjI hterm HornRuleSyntax.truth_proved)
+  let args : Fin 1 → Fin 2 := fun _ => 1
+  let t : Template 2 := .binary 3 (.hole 1) (.hole 1)
+  have field : Derives Γ (graph (.var 1) w env term) := .conjI hterm (.eqRefl _)
+  let exprs : Fin 2 → ObjectHorn.Expr 2 := Fin.cases (.var 1) (fun _ => .var 1)
+  have hg : Derives Γ (graph t.expr w env F) :=
+    HornExprForest.constructor_graph 2 3 exprs w F env (SyntaxAtomSyntax.two term term)
+      (fun i => Fin.cases field (fun j => Fin.cases field (fun k => Fin.elim0 k) j) i) node
+  apply logical_shape hZ test 26 0 args t.expr ObjectLogicalAxiom.rule26.queries (by
+    change ObjectLogicalAxiom.rule26 ∈ ObjectLogicalAxiom.shapes
+    simp only [ObjectLogicalAxiom.shapes, List.mem_cons, true_or, or_true]) w z F env hw hz hn hg _ typed
+  have types : Derives Γ (LogicalStaticQueries.types 1 true w z env) := .conjI ht HornRuleSyntax.truth_proved
+  exact of_eq (LogicalStaticQueryList.original_bundle 1 true w env).symm
+    (.impE (.conjR (LogicalStaticQueries.bundle_iff hZ 1 true w z env hw hn hz)) types)
+
 
 private theorem reflexivity_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (test : Formula 1) (term : PureSyntaxQuotation.Tm [] free SetSort.set)

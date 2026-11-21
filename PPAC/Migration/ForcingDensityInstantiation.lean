@@ -158,7 +158,7 @@ theorem opened_rename {m l} (w z a f b L S E p G M O Tail I X : Fin m) (ρ : Fin
         (ρ M) (ρ O) (ρ Tail) (ρ I) (ρ X) := by
   simp only [opened, existsMany_rename, openedData_rename, lift_old, lift_slot]
 
-private theorem guarded_at_body {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+theorem guarded_at_body {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z b U E p G : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (hE : Derives Γ (formulaCode w E z b)) (hU : Derives Γ (singleCode 9 w U E))
     (ht : Derives Γ (SyntaxTermSyntax.term w z b p)) (hG : Derives Γ (formulaCode w G z b))

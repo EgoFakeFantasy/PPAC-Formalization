@@ -81,6 +81,11 @@ end Templates
 open Internal Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
+abbrev Template (n : Nat) :=
+  PureSyntaxQuotation.Fm (YesMetaZFC.SetTheory.Definitional.Project.fo_bound_context 2)
+    (YesMetaZFC.SetTheory.Definitional.Project.fo_bound_context (n+2))
+
+
 theorem closed_term_target {m} {Γ : Context m} (w a z b x : Fin m)
     (hz : Derives Γ (empty z)) (hc : Derives Γ (SyntaxTermSyntax.contexts w a b))
     (hx : Derives Γ (SyntaxTermSyntax.term w a z x)) :
@@ -200,47 +205,60 @@ private theorem freeImages_typed {m} {Γ : Context m} (w a f S : Fin m)
     (IndexTermImageCodeTyping.term_list false w.castSucc (Fin.last m) S.castSucc
       f.castSucc a.castSucc f.castSucc (.conjR hB))
 
-private def matrix {n m} (equality : Bool) (R : Source.Formula (n+2))
+private def matrix {n m} (φ : Template n)
     (w a x y q : Fin m) (v : Fin 5 → Fin m) : Formula m :=
   (SyntaxNumeralSyntax.numeral 2 (v 0)).conj
     ((SyntaxNumeralSyntax.numeral (n+2) (v 1)).conj
-      ((PureQuotationTypedSyntax.formulaValue (template equality R) w (v 0) (v 1) (v 2)).conj
+      ((PureQuotationTypedSyntax.formulaValue (φ) w (v 0) (v 1) (v 2)).conj
         ((SyntaxForestSyntax.forest 2 w (SetLanguage.args2 y x) (v 3)).conj
           ((SyntaxMixedImageCodeSyntax.termList w (v 0) a (v 1) (v 3)).conj
             ((freeImages w a (v 1) (v 4)).conj
               (SyntaxMixedFormulaJudgmentSyntax.substituted w (v 3) (v 4) (v 0) (v 1) a (v 1) (v 2) q))))))
 
-private theorem matrix_rename {n m l} (equality : Bool) (R : Source.Formula (n+2))
+private theorem matrix_rename {n m l} (φ : Template n)
     (w a x y q : Fin m) (v : Fin 5 → Fin m) (r : Fin m → Fin l) :
-    (matrix equality R w a x y q v).rename r =
-      matrix equality R (r w) (r a) (r x) (r y) (r q) (fun i => r (v i)) := by
+    (matrix φ w a x y q v).rename r =
+      matrix φ (r w) (r a) (r x) (r y) (r q) (fun i => r (v i)) := by
   simp only [matrix, Formula.rename, SyntaxNumeralSyntax.numeral_rename,
     PureQuotationTypedSyntax.formulaValue, PureQuotationSyntax.formula_rename,
     FormulaCodeSyntax.formulaCode_rename, SyntaxForestSyntax.forest_rename,
     ProofTreeEntryFacts.args2_map, SyntaxMixedImageCodeSyntax.termList_rename,
     freeImages_rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
 
-private def body {n m} (equality : Bool) (R : Source.Formula (n+2))
+private def body {n m} (φ : Template n)
     (w a x y q : Fin m) : Formula (m+5) :=
-  matrix equality R (old 5 w) (old 5 a) (old 5 x) (old 5 y) (old 5 q) (slot 5)
+  matrix φ (old 5 w) (old 5 a) (old 5 x) (old 5 y) (old 5 q) (slot 5)
 
-def compiled {n m} (equality : Bool) (R : Source.Formula (n+2))
-    (w a x y q : Fin m) : Formula m := existsMany 5 (body equality R w a x y q)
+def compiledFor {n m} (φ : Template n)
+    (w a x y q : Fin m) : Formula m := existsMany 5 (body φ w a x y q)
+
+theorem compiledFor_rename {n m l} (φ : Template n)
+    (w a x y q : Fin m) (r : Fin m → Fin l) :
+    (compiledFor φ w a x y q).rename r = compiledFor φ (r w) (r a) (r x) (r y) (r q) := by
+  simp only [compiledFor, existsMany_rename, body, matrix_rename, lift_old, lift_slot]
+
+def existsCompiledFor {n m} (φ : Template n)
+    (w a x y : Fin m) : Formula m := .ex
+  (compiledFor φ w.castSucc a.castSucc x.castSucc y.castSucc (Fin.last m))
+
+private theorem existsCompiledFor_rename {n m l} (φ : Template n)
+    (w a x y : Fin m) (r : Fin m → Fin l) :
+    (existsCompiledFor φ w a x y).rename r = existsCompiledFor φ (r w) (r a) (r x) (r y) := by
+  simp only [existsCompiledFor, Formula.rename, compiledFor_rename,
+    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+
+abbrev compiled {n m} (equality : Bool) (R : Source.Formula (n+2))
+    (w a x y q : Fin m) : Formula m :=
+  compiledFor (template equality R) w a x y q
 
 theorem compiled_rename {n m l} (equality : Bool) (R : Source.Formula (n+2))
     (w a x y q : Fin m) (r : Fin m → Fin l) :
-    (compiled equality R w a x y q).rename r = compiled equality R (r w) (r a) (r x) (r y) (r q) := by
-  simp only [compiled, existsMany_rename, body, matrix_rename, lift_old, lift_slot]
+    (compiled equality R w a x y q).rename r = compiled equality R (r w) (r a) (r x) (r y) (r q) :=
+  compiledFor_rename (template equality R) w a x y q r
 
-def existsCompiled {n m} (equality : Bool) (R : Source.Formula (n+2))
-    (w a x y : Fin m) : Formula m := .ex
-  (compiled equality R w.castSucc a.castSucc x.castSucc y.castSucc (Fin.last m))
-
-private theorem existsCompiled_rename {n m l} (equality : Bool) (R : Source.Formula (n+2))
-    (w a x y : Fin m) (r : Fin m → Fin l) :
-    (existsCompiled equality R w a x y).rename r = existsCompiled equality R (r w) (r a) (r x) (r y) := by
-  simp only [existsCompiled, Formula.rename, compiled_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+abbrev existsCompiled {n m} (equality : Bool) (R : Source.Formula (n+2))
+    (w a x y : Fin m) : Formula m :=
+  existsCompiledFor (template equality R) w a x y
 
 private structure Inputs (n m : Nat) (Γ : Context m) (w t f a x y : Fin m) : Prop where
   hw : Derives Γ (omega w)
@@ -260,39 +278,39 @@ private theorem underInputs {n m} {Γ : Context m} {w t f a x y : Fin m}
   hx := of_eq (SyntaxTermSyntax.term_rename w a f x Fin.castSucc) (under h.hx B)
   hy := of_eq (SyntaxTermSyntax.term_rename w a f y Fin.castSucc) (under h.hy B) }
 
-private theorem quotation_rename {n m l} (equality : Bool) (R : Source.Formula (n+2))
+private theorem quotation_rename {n m l} (φ : Template n)
     (w t f N : Fin m) (r : Fin m → Fin l) :
-    (PureQuotationTypedSyntax.formulaValue (template equality R) w t f N).rename r =
-      PureQuotationTypedSyntax.formulaValue (template equality R) (r w) (r t) (r f) (r N) := by
+    (PureQuotationTypedSyntax.formulaValue (φ) w t f N).rename r =
+      PureQuotationTypedSyntax.formulaValue (φ) (r w) (r t) (r f) (r N) := by
   simp only [PureQuotationTypedSyntax.formulaValue, Formula.rename,
     PureQuotationSyntax.formula_rename, FormulaCodeSyntax.formulaCode_rename]
 
 /-- Reassemble the compiler from its quoted template, actual argument forest,
 identity free images and exact mixed execution. -/
-theorem intro_compiled {n m} {Γ : Context m} (equality : Bool) (R : Source.Formula (n+2))
+theorem intro_compiledFor {n m} {Γ : Context m} (φ : Template n)
     (w a x y q t f N U V : Fin m)
     (ht : Derives Γ (SyntaxNumeralSyntax.numeral 2 t))
     (hf : Derives Γ (SyntaxNumeralSyntax.numeral (n+2) f))
-    (hN : Derives Γ (PureQuotationTypedSyntax.formulaValue (template equality R) w t f N))
+    (hN : Derives Γ (PureQuotationTypedSyntax.formulaValue (φ) w t f N))
     (hU : Derives Γ (SyntaxForestSyntax.forest 2 w (SetLanguage.args2 y x) U))
     (htU : Derives Γ (SyntaxMixedImageCodeSyntax.termList w t a f U))
     (hV : Derives Γ (freeImages w a f V))
     (hQ : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w U V t f a f N q)) :
-    Derives Γ (compiled equality R w a x y q) := by
+    Derives Γ (compiledFor φ w a x y q) := by
   let v : Fin 5 → Fin m := Fin.cases t (Fin.cases f (Fin.cases N (SetLanguage.args2 U V)))
-  have hm : Derives Γ (matrix equality R w a x y q v) :=
+  have hm : Derives Γ (matrix φ w a x y q v) :=
     .conjI ht (.conjI hf (.conjI hN (.conjI hU (.conjI htU (.conjI hV hQ)))))
   apply HornBinderRules.intro_many 5 _ v
   exact of_eq (by simp only [body, matrix_rename, assign_old, assign_slot]) hm
 
 private theorem assemble {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (equality : Bool) (R : Source.Formula (n+2)) (w t f a x y N U V : Fin m)
+    (φ : Template n) (w t f a x y N U V : Fin m)
     (h : Inputs n m Γ w t f a x y)
-    (hN : Derives Γ (PureQuotationTypedSyntax.formulaValue (template equality R) w t f N))
+    (hN : Derives Γ (PureQuotationTypedSyntax.formulaValue (φ) w t f N))
     (hU : Derives Γ (SyntaxForestSyntax.forest 2 w (SetLanguage.args2 y x) U))
     (htU : Derives Γ (SyntaxMixedImageCodeSyntax.termList w t a f U))
     (hV : Derives Γ (freeImages w a f V)) :
-    Derives Γ (existsCompiled equality R w a x y) := by
+    Derives Γ (existsCompiledFor φ w a x y) := by
   have hi : Derives Γ (SyntaxMixedFormulaOutputSyntax.input w U V t f a f N) :=
     .conjI (.conjR hN) (.conjI htU (freeImages_typed w a f V hV))
   let B := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc U.castSucc V.castSucc
@@ -302,45 +320,45 @@ private theorem assemble {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (SyntaxMixedFormulaOutputInduction.actual_exists hZ w U V t f a f N h.hw hi)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have h1 := underInputs h B
-  have hN1 := of_eq (quotation_rename equality R w t f N Fin.castSucc) (under hN B)
+  have hN1 := of_eq (quotation_rename φ w t f N Fin.castSucc) (under hN B)
   have hU1 := of_eq (by simpa only [ProofTreeEntryFacts.args2_map] using
     SyntaxForestSyntax.forest_rename 2 w (SetLanguage.args2 y x) U Fin.castSucc) (under hU B)
   have htU1 := of_eq (SyntaxMixedImageCodeSyntax.termList_rename w t a f U Fin.castSucc) (under htU B)
   have hV1 := of_eq (freeImages_rename w a f V Fin.castSucc) (under hV B)
-  have hc := intro_compiled equality R w.castSucc a.castSucc x.castSucc y.castSucc (Fin.last m)
+  have hc := intro_compiledFor φ w.castSucc a.castSucc x.castSucc y.castSucc (Fin.last m)
     t.castSucc f.castSucc N.castSucc U.castSucc V.castSucc h1.ht h1.hf hN1 hU1 htU1 hV1 hB
-  have ho : Derives Δ (existsCompiled equality R w.castSucc a.castSucc x.castSucc y.castSucc) := by
+  have ho : Derives Δ (existsCompiledFor φ w.castSucc a.castSucc x.castSucc y.castSucc) := by
     apply Derives.exI (Fin.last m)
-    exact of_eq (by simp only [Formula.instantiate, compiled_rename,
+    exact of_eq (by simp only [Formula.instantiate, compiledFor_rename,
       Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hc
-  exact of_eq (existsCompiled_rename equality R w a x y Fin.castSucc).symm ho
+  exact of_eq (existsCompiledFor_rename φ w a x y Fin.castSucc).symm ho
 
 private theorem with_free_images {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (equality : Bool) (R : Source.Formula (n+2)) (w t f a x y N U : Fin m)
+    (φ : Template n) (w t f a x y N U : Fin m)
     (h : Inputs n m Γ w t f a x y)
-    (hN : Derives Γ (PureQuotationTypedSyntax.formulaValue (template equality R) w t f N))
+    (hN : Derives Γ (PureQuotationTypedSyntax.formulaValue (φ) w t f N))
     (hU : Derives Γ (SyntaxForestSyntax.forest 2 w (SetLanguage.args2 y x) U))
     (htU : Derives Γ (SyntaxMixedImageCodeSyntax.termList w t a f U)) :
-    Derives Γ (existsCompiled equality R w a x y) := by
+    Derives Γ (existsCompiledFor φ w a x y) := by
   let B := freeImages w.castSucc a.castSucc f.castSucc (Fin.last m)
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B)
     (freeImages_exists hZ w a f h.hw (.conjL (.conjL h.hx)) (.conjR (.conjL h.hx)))
   have h1 := underInputs h B
-  have hN1 := of_eq (quotation_rename equality R w t f N Fin.castSucc) (under hN B)
+  have hN1 := of_eq (quotation_rename φ w t f N Fin.castSucc) (under hN B)
   have hU1 := of_eq (by simpa only [ProofTreeEntryFacts.args2_map] using
     SyntaxForestSyntax.forest_rename 2 w (SetLanguage.args2 y x) U Fin.castSucc) (under hU B)
   have htU1 := of_eq (SyntaxMixedImageCodeSyntax.termList_rename w t a f U Fin.castSucc) (under htU B)
-  have ho := assemble (ZFContext.under hZ B) equality R w.castSucc t.castSucc f.castSucc
+  have ho := assemble (ZFContext.under hZ B) φ w.castSucc t.castSucc f.castSucc
     a.castSucc x.castSucc y.castSucc N.castSucc U.castSucc (Fin.last m)
     h1 hN1 hU1 htU1 (.hyp (Or.inl rfl))
-  exact of_eq (existsCompiled_rename equality R w a x y Fin.castSucc).symm ho
+  exact of_eq (existsCompiledFor_rename φ w a x y Fin.castSucc).symm ho
 
 private theorem with_bound_images {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (equality : Bool) (R : Source.Formula (n+2)) (w t f a x y N : Fin m)
+    (φ : Template n) (w t f a x y N : Fin m)
     (h : Inputs n m Γ w t f a x y)
-    (hN : Derives Γ (PureQuotationTypedSyntax.formulaValue (template equality R) w t f N)) :
-    Derives Γ (existsCompiled equality R w a x y) := by
+    (hN : Derives Γ (PureQuotationTypedSyntax.formulaValue (φ) w t f N)) :
+    Derives Γ (existsCompiledFor φ w a x y) := by
   have hn : ∀ i, Derives Γ (.mem (SetLanguage.args2 y x i) w) := by
     intro i
     refine Fin.cases ?_ (fun j => ?_) i
@@ -356,7 +374,7 @@ private theorem with_bound_images {n m} {Γ : Context m} (hZ : ZFContext.Evidenc
     simp only [B, SyntaxForestSyntax.existsForest, ProofTreeEntryFacts.args2_map]) he)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have h1 := underInputs h B
-  have hN1 := of_eq (quotation_rename equality R w t f N Fin.castSucc) (under hN B)
+  have hN1 := of_eq (quotation_rename φ w t f N Fin.castSucc) (under hN B)
   have hterms : ∀ i, Derives Δ (SyntaxTermSyntax.term w.castSucc a.castSucc f.castSucc
       (SetLanguage.args2 y.castSucc x.castSucc i)) := by
     intro i
@@ -365,14 +383,14 @@ private theorem with_bound_images {n m} {Γ : Context m} (hZ : ZFContext.Evidenc
   have htU := forest_typed (ZFContext.under hZ B) w.castSucc t.castSucc a.castSucc f.castSucc
     (Fin.last m) (SetLanguage.args2 y.castSucc x.castSucc)
     h1.hw h1.ht (.conjL h1.hx) hterms (.conjR hB)
-  have ho := with_free_images (ZFContext.under hZ B) equality R w.castSucc t.castSucc f.castSucc
+  have ho := with_free_images (ZFContext.under hZ B) φ w.castSucc t.castSucc f.castSucc
     a.castSucc x.castSucc y.castSucc N.castSucc (Fin.last m) h1 hN1 (.conjR hB) htU
-  exact of_eq (existsCompiled_rename equality R w a x y Fin.castSucc).symm ho
+  exact of_eq (existsCompiledFor_rename φ w a x y Fin.castSucc).symm ho
 
 private theorem with_template {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (equality : Bool) (R : Source.Formula (n+2)) (w t f a x y : Fin m)
+    (φ : Template n) (w t f a x y : Fin m)
     (h : Inputs n m Γ w t f a x y) :
-    Derives Γ (existsCompiled equality R w a x y) := by
+    Derives Γ (existsCompiledFor φ w a x y) := by
   have ht : Derives Γ (SyntaxNumeralSyntax.numeral
       (YesMetaZFC.SetTheory.Definitional.Project.fo_bound_context 2).length t) := by
     have he : (YesMetaZFC.SetTheory.Definitional.Project.fo_bound_context 2).length = 2 := by
@@ -383,22 +401,22 @@ private theorem with_template {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     have he : (YesMetaZFC.SetTheory.Definitional.Project.fo_bound_context (n+2)).length = n+2 := by
       exact List.length_replicate ..
     exact Eq.mpr (congrArg (fun k => Derives Γ (SyntaxNumeralSyntax.numeral k f)) he) h.hf
-  have he := PureQuotationTypedFormulas.exists_typed hZ (template equality R) w t f h.hw ht hf
-  let B := PureQuotationTypedSyntax.formulaValue (template equality R)
+  have he := PureQuotationTypedFormulas.exists_typed hZ (φ) w t f h.hw ht hf
+  let B := PureQuotationTypedSyntax.formulaValue (φ)
     w.castSucc t.castSucc f.castSucc (Fin.last m)
   apply Derives.exE (p := B) he
-  have ho := with_bound_images (ZFContext.under hZ B) equality R w.castSucc t.castSucc f.castSucc
+  have ho := with_bound_images (ZFContext.under hZ B) φ w.castSucc t.castSucc f.castSucc
     a.castSucc x.castSucc y.castSucc (Fin.last m) (underInputs h B) (.hyp (Or.inl rfl))
-  exact of_eq (existsCompiled_rename equality R w a x y Fin.castSucc).symm ho
+  exact of_eq (existsCompiledFor_rename φ w a x y Fin.castSucc).symm ho
 
 /-- Construct every quotation, scope numeral, and substitution image internally.
 The input terms have zero free variables; their bound scope may be nonstandard. -/
-theorem total {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (equality : Bool) (R : Source.Formula (n+2)) (w a z x y : Fin m)
+theorem totalFor {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (φ : Template n) (w a z x y : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (hx : Derives Γ (SyntaxTermSyntax.term w a z x))
     (hy : Derives Γ (SyntaxTermSyntax.term w a z y)) :
-    Derives Γ (existsCompiled equality R w a x y) := by
+    Derives Γ (existsCompiledFor φ w a x y) := by
   let B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last m))
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) (SyntaxNumerals.exists_numeral hZ 2 w hw)
@@ -424,10 +442,30 @@ theorem total {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have h : Inputs n (m+2) Ξ w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
       a.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc :=
     ⟨hw2, ht2, .conjR hC, closed_term_target _ _ _ _ _ hz2 hc hx2, closed_term_target _ _ _ _ _ hz2 hc hy2⟩
-  have ho := with_template (ZFContext.under (ZFContext.under hZ B) C) equality R
+  have ho := with_template (ZFContext.under (ZFContext.under hZ B) C) φ
     w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc
     x.castSucc.castSucc y.castSucc.castSucc h
-  exact of_eq (by simp only [Formula.raise, existsCompiled_rename]) ho
+  exact of_eq (by simp only [Formula.raise, existsCompiledFor_rename]) ho
+
+theorem intro_compiled {n m} {Γ : Context m} (equality : Bool) (R : Source.Formula (n+2))
+    (w a x y q t f N U V : Fin m)
+    (ht : Derives Γ (SyntaxNumeralSyntax.numeral 2 t))
+    (hf : Derives Γ (SyntaxNumeralSyntax.numeral (n+2) f))
+    (hN : Derives Γ (PureQuotationTypedSyntax.formulaValue (template equality R) w t f N))
+    (hU : Derives Γ (SyntaxForestSyntax.forest 2 w (SetLanguage.args2 y x) U))
+    (htU : Derives Γ (SyntaxMixedImageCodeSyntax.termList w t a f U))
+    (hV : Derives Γ (freeImages w a f V))
+    (hQ : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w U V t f a f N q)) :
+    Derives Γ (compiled equality R w a x y q) :=
+  intro_compiledFor (template equality R) w a x y q t f N U V ht hf hN hU htU hV hQ
+
+theorem total {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (equality : Bool) (R : Source.Formula (n+2)) (w a z x y : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hx : Derives Γ (SyntaxTermSyntax.term w a z x))
+    (hy : Derives Γ (SyntaxTermSyntax.term w a z y)) :
+    Derives Γ (existsCompiled equality R w a x y) :=
+  totalFor hZ (template equality R) w a z x y hw hz hx hy
 
 def typed {m} (n : Nat) (w a q : Fin m) : Formula m := .ex
   ((SyntaxNumeralSyntax.numeral (n+2) (Fin.last m)).conj
@@ -439,10 +477,10 @@ private theorem typed_rename {m l} (n : Nat) (w a q : Fin m) (r : Fin m → Fin 
     FormulaCodeSyntax.formulaCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 /-- Every actual compiler output has the exact target bound/free scope. -/
-theorem compiled_type {n m} {Γ : Context m} (equality : Bool) (R : Source.Formula (n+2))
-    (w a x y q : Fin m) (h : Derives Γ (compiled equality R w a x y q)) :
+theorem compiledFor_type {n m} {Γ : Context m} (φ : Template n)
+    (w a x y q : Fin m) (h : Derives Γ (compiledFor φ w a x y q)) :
     Derives Γ (typed n w a q) := by
-  let B := body equality R w a x y q
+  let B := body φ w a x y q
   let Δ := Context.add B (raisedContext 5 Γ)
   apply HornBinderRules.eliminate_many 5 B (typed n w a q) h
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -456,6 +494,11 @@ theorem compiled_type {n m} {Γ : Context m} (equality : Bool) (R : Source.Formu
       SyntaxNumeralSyntax.numeral_rename, FormulaCodeSyntax.formulaCode_rename,
       Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI hf ht)
   exact of_eq (typed_rename n w a q (old 5)).symm ho
+
+theorem compiled_type {n m} {Γ : Context m} (equality : Bool) (R : Source.Formula (n+2))
+    (w a x y q : Fin m) (h : Derives Γ (compiled equality R w a x y q)) :
+    Derives Γ (typed n w a q) :=
+  compiledFor_type (template equality R) w a x y q h
 
 def sentence {n m} (equality : Bool) (R : Source.Formula (n+2)) (w a z x y : Fin m) : Source.Sentence :=
   ((omega w).imp ((empty z).imp ((SyntaxTermSyntax.term w a z x).imp
@@ -559,15 +602,15 @@ private theorem mixed_inputs_subst {m} {Γ : Context m} (w a q : Fin m)
   exact h5
 
 private theorem matrix_unique {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (equality : Bool) (R : Source.Formula (n+2)) (w a x y q v : Fin m)
+    (φ : Template n) (w a x y q v : Fin m)
     (xs ys : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hx : Derives Γ (matrix equality R w a x y q xs))
-    (hy : Derives Γ (matrix equality R w a x y v ys)) : Derives Γ (.equal q v) := by
+    (hx : Derives Γ (matrix φ w a x y q xs))
+    (hy : Derives Γ (matrix φ w a x y v ys)) : Derives Γ (.equal q v) := by
   have ht := SyntaxNumerals.unique hZ 2 (xs 0) (ys 0) (.conjL hx) (.conjL hy)
   have hf := SyntaxNumerals.unique hZ (n+2) (xs 1) (ys 1) (.conjL (.conjR hx)) (.conjL (.conjR hy))
   have hNx := Derives.conjL (.conjR (.conjR hx))
   have hNy := Derives.conjL (.conjR (.conjR hy))
-  have hN := PureQuotationSyntax.formula_unique hZ (template equality R) w (xs 2) (ys 2) hw (.conjL hNx) (.conjL hNy)
+  have hN := PureQuotationSyntax.formula_unique hZ (φ) w (xs 2) (ys 2) hw (.conjL hNx) (.conjL hNy)
   have hUx := Derives.conjL (.conjR (.conjR (.conjR hx)))
   have hUy := Derives.conjL (.conjR (.conjR (.conjR hy)))
   have hU := SyntaxForests.unique hZ 2 w (SetLanguage.args2 y x) (xs 3) (ys 3) hw hUx hUy
@@ -585,32 +628,39 @@ private theorem matrix_unique {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
 
 /-- Independent quotation/length/list/identity witnesses give the same output.
 No canonical witness, supplied recursive correctness, or output type is assumed. -/
-theorem unique {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (equality : Bool) (R : Source.Formula (n+2)) (w a x y q v : Fin m)
+theorem uniqueFor {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (φ : Template n) (w a x y q v : Fin m)
     (hw : Derives Γ (omega w))
-    (hq : Derives Γ (compiled equality R w a x y q))
-    (hv : Derives Γ (compiled equality R w a x y v)) : Derives Γ (.equal q v) := by
-  let B := body equality R w a x y q
+    (hq : Derives Γ (compiledFor φ w a x y q))
+    (hv : Derives Γ (compiledFor φ w a x y v)) : Derives Γ (.equal q v) := by
+  let B := body φ w a x y q
   let Δ := Context.add B (raisedContext 5 Γ)
   apply HornBinderRules.eliminate_many 5 B _ hq
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hv1 := of_eq (compiled_rename equality R w a x y v (old 5)) (HornBinderRules.under_body 5 hv B)
-  let C := body equality R (old 5 w) (old 5 a) (old 5 x) (old 5 y) (old 5 v)
+  have hv1 := of_eq (compiledFor_rename φ w a x y v (old 5)) (HornBinderRules.under_body 5 hv B)
+  let C := body φ (old 5 w) (old 5 a) (old 5 x) (old 5 y) (old 5 v)
   let Ξ := Context.add C (raisedContext 5 Δ)
   apply HornBinderRules.eliminate_many 5 C _ hv1
   have hC : Derives Ξ C := .hyp (Or.inl rfl)
   have hw2 : Derives Ξ (omega (old 5 (old 5 w))) :=
     of_eq (by simp only [omega_rename])
       (HornBinderRules.under_body 5 (HornBinderRules.under_body 5 hw B) C)
-  have hx2 : Derives Ξ (matrix equality R (old 5 (old 5 w)) (old 5 (old 5 a))
+  have hx2 : Derives Ξ (matrix φ (old 5 (old 5 w)) (old 5 (old 5 a))
       (old 5 (old 5 x)) (old 5 (old 5 y)) (old 5 (old 5 q)) (fun i => old 5 (slot 5 i))) :=
     of_eq (by simp only [B, body, matrix_rename]) (HornBinderRules.under_body 5 hB C)
-  exact matrix_unique (HornBinderRules.zf_body 5 (HornBinderRules.zf_body 5 hZ B) C) equality R
+  exact matrix_unique (HornBinderRules.zf_body 5 (HornBinderRules.zf_body 5 hZ B) C) φ
     (old 5 (old 5 w)) (old 5 (old 5 a)) (old 5 (old 5 x)) (old 5 (old 5 y))
     (old 5 (old 5 q)) (old 5 (old 5 v)) (fun i => old 5 (slot 5 i)) (slot 5) hw2 hx2 hC
 
 
 /-- Every candidate using any actual compiler witnesses equals this result. -/
+theorem unique {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (equality : Bool) (R : Source.Formula (n+2)) (w a x y q v : Fin m)
+    (hw : Derives Γ (omega w))
+    (hq : Derives Γ (compiled equality R w a x y q))
+    (hv : Derives Γ (compiled equality R w a x y v)) : Derives Γ (.equal q v) :=
+  uniqueFor hZ (template equality R) w a x y q v hw hq hv
+
 def uniqueOutput {n m} (equality : Bool) (R : Source.Formula (n+2)) (w a x y q : Fin m) : Formula m := .all
   ((compiled equality R w.castSucc a.castSucc x.castSucc y.castSucc (Fin.last m)).imp (.equal (Fin.last m) q.castSucc))
 
@@ -727,6 +777,28 @@ theorem identityImages_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
 
 /-- Use the actual original atomic compiler witnesses under object
 existential elimination. The formula, forest and image records stay linked. -/
+theorem eliminate_compiledFor {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (φ : Template n) (w a x y q : Fin m)
+    (h : Derives Γ (compiledFor φ w a x y q)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (v : Fin 5 → Fin l),
+      ZFContext.Evidence Δ → (∀ {p : Formula m}, Derives Γ p → Derives Δ (p.rename r)) →
+      Derives Δ (SyntaxNumeralSyntax.numeral 2 (v 0)) →
+      Derives Δ (SyntaxNumeralSyntax.numeral (n+2) (v 1)) →
+      Derives Δ (PureQuotationTypedSyntax.formulaValue (φ) (r w) (v 0) (v 1) (v 2)) →
+      Derives Δ (SyntaxForestSyntax.forest 2 (r w) (SetLanguage.args2 (r y) (r x)) (v 3)) →
+      Derives Δ (identityImages (r w) (r a) (v 1) (v 4)) →
+      Derives Δ (SyntaxMixedFormulaJudgmentSyntax.substituted (r w) (v 3) (v 4)
+        (v 0) (v 1) (r a) (v 1) (v 2) (r q)) → Derives Δ (out.rename r)) :
+    Derives Γ out := by
+  let P := body φ w a x y q
+  apply HornBinderRules.eliminate_many 5 P out h
+  have hP : Derives (Context.add P (raisedContext 5 Γ)) P := .hyp (Or.inl rfl)
+  have hRest := Derives.conjR (.conjR (.conjR (.conjR hP)))
+  exact use (old 5) (slot 5) (HornBinderRules.zf_body 5 hZ P)
+    (fun hp => HornBinderRules.under_body 5 hp P)
+    (.conjL hP) (.conjL (.conjR hP)) (.conjL (.conjR (.conjR hP)))
+    (.conjL (.conjR (.conjR (.conjR hP)))) (.conjL (.conjR hRest)) (.conjR (.conjR hRest))
+
 theorem eliminate_compiled {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (equality : Bool) (R : Source.Formula (n+2)) (w a x y q : Fin m)
     (h : Derives Γ (compiled equality R w a x y q)) (out : Formula m)
@@ -739,14 +811,7 @@ theorem eliminate_compiled {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       Derives Δ (identityImages (r w) (r a) (v 1) (v 4)) →
       Derives Δ (SyntaxMixedFormulaJudgmentSyntax.substituted (r w) (v 3) (v 4)
         (v 0) (v 1) (r a) (v 1) (v 2) (r q)) → Derives Δ (out.rename r)) :
-    Derives Γ out := by
-  let P := body equality R w a x y q
-  apply HornBinderRules.eliminate_many 5 P out h
-  have hP : Derives (Context.add P (raisedContext 5 Γ)) P := .hyp (Or.inl rfl)
-  have hRest := Derives.conjR (.conjR (.conjR (.conjR hP)))
-  exact use (old 5) (slot 5) (HornBinderRules.zf_body 5 hZ P)
-    (fun hp => HornBinderRules.under_body 5 hp P)
-    (.conjL hP) (.conjL (.conjR hP)) (.conjL (.conjR (.conjR hP)))
-    (.conjL (.conjR (.conjR (.conjR hP)))) (.conjL (.conjR hRest)) (.conjR (.conjR hRest))
+    Derives Γ out :=
+  eliminate_compiledFor hZ (template equality R) w a x y q h out use
 
 end PPAC.Migration.ForcingAtomicCode

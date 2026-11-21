@@ -18,7 +18,7 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 private abbrev test : Formula 1 := OriginalAxiomCodeTest.test false
 
-private theorem lift_proved {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+theorem lift_proved {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z b G F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (hG : Derives Γ (formulaCode w G z b)) (hF : Derives Γ (formulaCode w F z b))
     (hp : Derives Γ (proved test w z b F)) : Derives Γ (implication test w z b G F) := by
@@ -84,14 +84,15 @@ def heads {m} (Pre Fp : Fin m) (H : Fin 6 → Fin m) : Fin 4 → Fin m :=
 
 /-- Project the actual preorder and the selected membership/order leaves from
 the canonical forcing background, producing proof codes under that background. -/
-theorem layout_proofs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+theorem layout_proofs_with_current_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z b Extra Pre : Fin m) (H layout : Fin 6 → Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (hExtra : Derives Γ (formulaCode w Extra z b))
     (hLayout : Derives Γ (ForcingProofContext.layoutData w z b Extra Pre H layout)) :
-    Derives Γ ((implication test w z b (layout 3) Pre).conj
+    Derives Γ (((implication test w z b (layout 3) Pre).conj
       ((implication test w z b (layout 3) (H 1)).conj
-        (implication test w z b (layout 3) (H 4)))) := by
+        (implication test w z b (layout 3) (H 4)))).conj
+      (implication test w z b (layout 3) (H 2))) := by
   have l0 := Derives.conjL hLayout
   have l1 := Derives.conjL (.conjR hLayout)
   have l2 := Derives.conjL (.conjR (.conjR hLayout))
@@ -116,11 +117,24 @@ theorem layout_proofs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have toMem := ForcingRelationGuardProof.project hZ test false w z b (H 1) (layout 0) (layout 1) hw hz hH1 t0 t1 (.conjL l1)
   have to0 := ForcingRelationGuardProof.project hZ test true w z b (H 1) (layout 0) (layout 1) hw hz hH1 t0 t1 (.conjL l1)
   have from0 := ForcingRelationGuardProof.chain hZ test w z b (layout 3) (layout 1) (layout 0) hw hz t3 t1 t0 from1 to0
+  have toCurrent := ForcingRelationGuardProof.project hZ test false w z b (H 2) (H 4) (layout 0) hw hz tH2 hH4 t0 (.conjL l0)
   have toOrder := ForcingRelationGuardProof.project hZ test true w z b (H 2) (H 4) (layout 0) hw hz tH2 hH4 t0 (.conjL l0)
   have pPre := ForcingRelationGuardProof.chain hZ test w z b (layout 3) (layout 2) Pre hw hz t3 t2 hPre to2 toPre
   have pMem := ForcingRelationGuardProof.chain hZ test w z b (layout 3) (layout 1) (H 1) hw hz t3 t1 hH1 from1 toMem
   have pOrder := ForcingRelationGuardProof.chain hZ test w z b (layout 3) (layout 0) (H 4) hw hz t3 t0 hH4 from0 toOrder
-  exact .conjI pPre (.conjI pMem pOrder)
+  have pCurrent := ForcingRelationGuardProof.chain hZ test w z b (layout 3) (layout 0) (H 2)
+    hw hz t3 t0 tH2 from0 toCurrent
+  exact .conjI (.conjI pPre (.conjI pMem pOrder)) pCurrent
+
+theorem layout_proofs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z b Extra Pre : Fin m) (H layout : Fin 6 → Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hExtra : Derives Γ (formulaCode w Extra z b))
+    (hLayout : Derives Γ (ForcingProofContext.layoutData w z b Extra Pre H layout)) :
+    Derives Γ ((implication test w z b (layout 3) Pre).conj
+      ((implication test w z b (layout 3) (H 1)).conj
+        (implication test w z b (layout 3) (H 4)))) :=
+  .conjL (layout_proofs_with_current_member hZ w z b Extra Pre H layout hw hz hExtra hLayout)
 
 /-- Use the existing canonical context to eliminate the actual preorder,
 q-membership and q≤p guards of the instantiated source proof. The two atomic
@@ -331,6 +345,25 @@ private theorem paired_formula {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   exact pair_formula_at_identity hZ1 (h.map r lift) It If R0 S0 (r n) (r c) (r Y) (r O) hIt hIf he
     (of_eq (ForcingRawGuardOpening.formulaPath_rename w t a f z b B I D S V n c Y O r) (lift hp))
 
+/-- Compare an actual two-argument template execution with the direct query
+at the images of those arguments. The term diagram is independent of the
+quoted formula used in the template. -/
+theorem compare_template_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w t a f z b D S U I V x y X Y C N F O : Fin m)
+    (hw : Derives Γ (omega w)) (ht : Derives Γ (SyntaxNumeralSyntax.numeral 2 t))
+    (hU : Derives Γ (SyntaxForestSyntax.forest 2 w (SetLanguage.args2 y x) U))
+    (hI : Derives Γ (ForcingAtomicCode.identityImages w a f I))
+    (hV : Derives Γ (SyntaxForestSyntax.forest 2 w (SetLanguage.args2 Y X) V))
+    (hx : Derives Γ (substituted w D S a f z b x X))
+    (hy : Derives Γ (substituted w D S a f z b y Y))
+    (compile : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w U I t f a f N C))
+    (hF : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w D S a f z b C F))
+    (hO : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w V S t f z b N O)) :
+    Derives Γ (.equal F O) := by
+  have pair : PairImages Γ w t a f z b U I D S V (SetLanguage.args2 y x) (SetLanguage.args2 Y X) :=
+    ⟨hw, ht, hU, hI, hV, Fin.cases hy (Fin.cases hx (fun j => Fin.elim0 j))⟩
+  exact paired_formula hZ pair N C F O (.conjI compile (.conjI hF hO))
+
 /-- Compare the ACTUAL original atomic compiler followed by a mixed query
 with the direct query using the very same two transformed argument codes.
 The original free term list is read on both paths. -/
@@ -374,14 +407,13 @@ theorem compare_compiled {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       (v 2) (r C) (r t) e0 (.conjR transferred))
   have hv : Derives Δ (SyntaxForestSyntax.forest 2 (r w) (SetLanguage.args2 (r Y) (r X)) (r V)) :=
     of_eq (by rw [SyntaxForestSyntax.forest_rename, ProofTreeEntryFacts.args2_map]) (lift hV)
-  have pair : PairImages Δ (r w) (r t) (r a) (r f) (r z) (r b) (v 3) (v 4) (r D) (r S) (r V)
-      (SetLanguage.args2 (r y) (r x)) (SetLanguage.args2 (r Y) (r X)) :=
-    ⟨hw1, ht1, hB, .conjL transferred, hv,
-      Fin.cases (of_eq (substituted_rename w D S a f z b y Y r) (lift hy))
-        (Fin.cases (of_eq (substituted_rename w D S a f z b x X r) (lift hx)) (fun j => Fin.elim0 j))⟩
-  exact paired_formula hZ1 pair (r N) (r C) (r F) (r O)
-    (.conjI first (.conjI (of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename w D S a f z b C F r) (lift hF))
-      (of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename w V S t f z b N O r) (lift hO))))
+  exact compare_template_execution hZ1 (r w) (r t) (r a) (r f) (r z) (r b) (r D) (r S)
+    (v 3) (v 4) (r V) (r x) (r y) (r X) (r Y) (r C) (r N) (r F) (r O)
+    hw1 ht1 hB (.conjL transferred) hv
+    (of_eq (substituted_rename w D S a f z b x X r) (lift hx))
+    (of_eq (substituted_rename w D S a f z b y Y r) (lift hy)) first
+    (of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename w D S a f z b C F r) (lift hF))
+    (of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename w V S t f z b N O r) (lift hO))
 
 /-- Produce the direct mixed execution for the SAME compiler output. The
 independent direct candidate is generated by the original total compiler and

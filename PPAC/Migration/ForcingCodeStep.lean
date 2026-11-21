@@ -140,24 +140,24 @@ theorem existential_rename {k m l} (R : Source.Formula (k+2)) (H : Source.Formul
     (existential R H w z f j a A B C h n Q).rename r = existential R H (r w) (r z) (r f) (r j) (r a) (r A) (r B) (r C) (r h) (r n) (r Q) := by
   simp only [existential, existsMany_rename, existentialBody, existentialData_rename, lift_old, lift_slot]
 
-def cases {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m) : Formula m :=
-  ((SyntaxAtomSyntax.atomic w a z n).conj (ForcingAtomCode.compiled R w a z n Q)).disj ((negative R H w z f j a A B C h n Q).disj ((binary 0 R w z f j a A B C h n Q).disj ((binary 1 R w z f j a A B C h n Q).disj ((binary 2 R w z f j a A B C h n Q).disj ((binary 3 R w z f j a A B C h n Q).disj ((universal R H w z f j a A B C h n Q).disj (existential R H w z f j a A B C h n Q)))))))
-def step {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m) : Formula m :=
-  (formulaCode w n a z).conj (cases R H w z f j a A B C h n Q)
-theorem cases_rename {k m l} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m) (r : Fin m → Fin l) :
-    (cases R H w z f j a A B C h n Q).rename r = cases R H (r w) (r z) (r f) (r j) (r a) (r A) (r B) (r C) (r h) (r n) (r Q) := by
-  simp only [cases, Formula.rename, SyntaxAtomSyntax.atomic_rename, ForcingAtomCode.compiled_rename, negative_rename, binary_rename, universal_rename, existential_rename]
-theorem step_rename {k m l} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m) (r : Fin m → Fin l) :
-    (step R H w z f j a A B C h n Q).rename r = step R H (r w) (r z) (r f) (r j) (r a) (r A) (r B) (r C) (r h) (r n) (r Q) := by
-  simp only [step, Formula.rename, formulaCode_rename, cases_rename]
-def existsStep {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n : Fin m) : Formula m := .ex
-  (step R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m))
-private theorem existsStep_rename {k m l} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n : Fin m) (r : Fin m → Fin l) :
-    (existsStep R H w z f j a A B C h n).rename r = existsStep R H (r w) (r z) (r f) (r j) (r a) (r A) (r B) (r C) (r h) (r n) := by
-  simp only [existsStep, Formula.rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+def casesFor {k m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m) : Formula m :=
+  ((SyntaxAtomSyntax.atomic w a z n).conj (ForcingAtomCode.compiledFor φ w a z n Q)).disj ((negative R H w z f j a A B C h n Q).disj ((binary 0 R w z f j a A B C h n Q).disj ((binary 1 R w z f j a A B C h n Q).disj ((binary 2 R w z f j a A B C h n Q).disj ((binary 3 R w z f j a A B C h n Q).disj ((universal R H w z f j a A B C h n Q).disj (existential R H w z f j a A B C h n Q)))))))
+def stepFor {k m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m) : Formula m :=
+  (formulaCode w n a z).conj (casesFor φ R H w z f j a A B C h n Q)
+theorem casesFor_rename {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m) (r : Fin m → Fin l) :
+    (casesFor φ R H w z f j a A B C h n Q).rename r = casesFor φ R H (r w) (r z) (r f) (r j) (r a) (r A) (r B) (r C) (r h) (r n) (r Q) := by
+  simp only [casesFor, Formula.rename, SyntaxAtomSyntax.atomic_rename, ForcingAtomCode.compiledFor_rename, negative_rename, binary_rename, universal_rename, existential_rename]
+theorem stepFor_rename {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m) (r : Fin m → Fin l) :
+    (stepFor φ R H w z f j a A B C h n Q).rename r = stepFor φ R H (r w) (r z) (r f) (r j) (r a) (r A) (r B) (r C) (r h) (r n) (r Q) := by
+  simp only [stepFor, Formula.rename, formulaCode_rename, casesFor_rename]
+def existsStepFor {k m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n : Fin m) : Formula m := .ex
+  (stepFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m))
+private theorem existsStepFor_rename {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n : Fin m) (r : Fin m → Fin l) :
+    (existsStepFor φ R H w z f j a A B C h n).rename r = existsStepFor φ R H (r w) (r z) (r f) (r j) (r a) (r A) (r B) (r C) (r h) (r n) := by
+  simp only [existsStepFor, Formula.rename, stepFor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-private theorem intro_binary {k m} {Γ : Context m} (kind : Fin 4) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q x y X Y : Fin m)
-    (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (binaryData kind R w z f j a A B C h n Q x y X Y)) : Derives Γ (step R H w z f j a A B C h n Q) := by
+private theorem intro_binary {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (kind : Fin 4) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q x y X Y : Fin m)
+    (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (binaryData kind R w z f j a A B C h n Q x y X Y)) : Derives Γ (stepFor φ R H w z f j a A B C h n Q) := by
   apply Derives.conjI hn
   have hc : Derives Γ (binary kind R w z f j a A B C h n Q) := by
     apply HornBinderRules.intro_many 4 _ (Fin.cases x (Fin.cases y (SyntaxAtomSyntax.two X Y)))
@@ -177,32 +177,32 @@ private theorem intro_binary {k m} {Γ : Context m} (kind : Fin 4) (R : Source.F
         intro hc
         exact .disjR (.disjR (.disjR (.disjR (.disjR (.disjL hc)))))
 
-private theorem intro_negative {k m} {Γ : Context m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q x X : Fin m)
-    (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (negativeData R H w z f j a A B C h n Q x X)) : Derives Γ (step R H w z f j a A B C h n Q) := by
+private theorem intro_negative {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q x X : Fin m)
+    (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (negativeData R H w z f j a A B C h n Q x X)) : Derives Γ (stepFor φ R H w z f j a A B C h n Q) := by
   apply Derives.conjI hn
   have hc : Derives Γ (negative R H w z f j a A B C h n Q) := by
     apply HornBinderRules.intro_many 2 _ (SyntaxAtomSyntax.two x X)
     exact of_eq (by simp only [negativeBody, negativeData_rename, assign_old, assign_slot]; rfl) hd
   exact (.disjR (.disjL hc))
 
-private theorem intro_universal {k m} {Γ : Context m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q x X : Fin m)
-    (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (universalData R H w z f j a A B C h n Q x X)) : Derives Γ (step R H w z f j a A B C h n Q) := by
+private theorem intro_universal {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q x X : Fin m)
+    (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (universalData R H w z f j a A B C h n Q x X)) : Derives Γ (stepFor φ R H w z f j a A B C h n Q) := by
   apply Derives.conjI hn
   have hc : Derives Γ (universal R H w z f j a A B C h n Q) := by
     apply HornBinderRules.intro_many 2 _ (SyntaxAtomSyntax.two x X)
     exact of_eq (by simp only [universalBody, universalData_rename, assign_old, assign_slot]; rfl) hd
   exact (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjL hc)))))))
 
-private theorem intro_existential {k m} {Γ : Context m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q x X : Fin m)
-    (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (existentialData R H w z f j a A B C h n Q x X)) : Derives Γ (step R H w z f j a A B C h n Q) := by
+private theorem intro_existential {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q x X : Fin m)
+    (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (existentialData R H w z f j a A B C h n Q x X)) : Derives Γ (stepFor φ R H w z f j a A B C h n Q) := by
   apply Derives.conjI hn
   have hc : Derives Γ (existential R H w z f j a A B C h n Q) := by
     apply HornBinderRules.intro_many 2 _ (SyntaxAtomSyntax.two x X)
     exact of_eq (by simp only [existentialBody, existentialData_rename, assign_old, assign_slot]; rfl) hd
   exact (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR hc)))))))
 
-theorem source_type {k m} {Γ : Context m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m)
-    (hs : Derives Γ (step R H w z f j a A B C h n Q)) : Derives Γ (formulaCode w n a z) := .conjL hs
+theorem source_typeFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m)
+    (hs : Derives Γ (stepFor φ R H w z f j a A B C h n Q)) : Derives Γ (formulaCode w n a z) := .conjL hs
 
 private theorem addInputs {k m} {Γ : Context m} {w z f j a A B C h n : Fin m} (hI : Inputs k Γ w z f j a A B C h n) (T : Formula m) :
     Inputs k (Context.add T Γ) w z f j a A B C h n := ⟨add hI.hw T, add hI.hz T, add hI.hf T, add hI.hj T, add hI.hA T, add hI.hB T, add hI.hC T, add hI.he T⟩
@@ -223,12 +223,12 @@ private theorem child_at_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence
       (.eqSubst P he (of_eq (by simp only [P, Formula.instantiate, formulaCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjR hT)))
   exact of_eq (formulaCode_rename w x A z Fin.castSucc).symm ho
 
-private theorem binary_stage2 {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
+private theorem binary_stage2 {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n x y X Y : Fin m) (hI : Inputs k Γ w z f j a A B C h n)
     (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (FormulaCodeRecursiveSyntax.binaryFields kind w a z x y n))
     (hr0 : Derives Γ (read w h x a f X))
     (hr1 : Derives Γ (read w h y a f Y))
-    : Derives Γ (existsStep R H w z f j a A B C h n) := by
+    : Derives Γ (existsStepFor φ R H w z f j a A B C h n) := by
   let T := ForcingLogicalCode.binary kind R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc X.castSucc Y.castSucc (Fin.last m)
   let Δ := Context.add T (Context.image Formula.raise Γ)
   apply Derives.exE (p := T) (ForcingLogicalCode.binary_total hZ kind R w a A f j X Y hI.hw hI.hA hI.hf hI.hj (read_type w h x a f X hr0) (read_type w h y a f Y hr1))
@@ -237,18 +237,18 @@ private theorem binary_stage2 {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have hd1 := of_eq (FormulaCodeRecursiveSyntax.binaryFields_rename kind w a z x y n Fin.castSucc) (under hd T)
   have hr0u := of_eq (read_rename w h x a f X Fin.castSucc) (under hr0 T)
   have hr1u := of_eq (read_rename w h y a f Y Fin.castSucc) (under hr1 T)
-  have hb := intro_binary kind R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m) x.castSucc y.castSucc X.castSucc Y.castSucc hn1
+  have hb := intro_binary φ kind R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m) x.castSucc y.castSucc X.castSucc Y.castSucc hn1
     (.conjI hd1 (.conjI hr0u (.conjI hr1u hT)))
-  have ho : Derives Δ (existsStep R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc) := by
+  have ho : Derives Δ (existsStepFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc) := by
     apply Derives.exI (Fin.last m)
-    exact of_eq (by simp only [Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hb
-  exact of_eq (existsStep_rename R H w z f j a A B C h n Fin.castSucc).symm ho
+    exact of_eq (by simp only [Formula.instantiate, stepFor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hb
+  exact of_eq (existsStepFor_rename φ R H w z f j a A B C h n Fin.castSucc).symm ho
 
-private theorem binary_stage1 {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
+private theorem binary_stage1 {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n x y X : Fin m) (hI : Inputs k Γ w z f j a A B C h n)
     (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (FormulaCodeRecursiveSyntax.binaryFields kind w a z x y n))
     (hr0 : Derives Γ (read w h x a f X))
-    : Derives Γ (existsStep R H w z f j a A B C h n) := by
+    : Derives Γ (existsStepFor φ R H w z f j a A B C h n) := by
   let T := read w.castSucc h.castSucc y.castSucc a.castSucc f.castSucc (Fin.last m)
   let Δ := Context.add T (Context.image Formula.raise Γ)
   apply Derives.exE (p := T) (available_at w z f h n y a hI.he (.conjL (.conjR (.conjR hd))) (.conjR (.conjR (.conjR (.conjR hd)))))
@@ -256,40 +256,40 @@ private theorem binary_stage1 {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have hn1 := of_eq (formulaCode_rename w n a z Fin.castSucc) (under hn T)
   have hd1 := of_eq (FormulaCodeRecursiveSyntax.binaryFields_rename kind w a z x y n Fin.castSucc) (under hd T)
   have hr0u := of_eq (read_rename w h x a f X Fin.castSucc) (under hr0 T)
-  have ho := binary_stage2 (ZFContext.under hZ T) kind R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc x.castSucc y.castSucc X.castSucc (Fin.last m) (underInputs hI T) hn1 hd1 hr0u hT
-  exact of_eq (existsStep_rename R H w z f j a A B C h n Fin.castSucc).symm ho
+  have ho := binary_stage2 φ (ZFContext.under hZ T) kind R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc x.castSucc y.castSucc X.castSucc (Fin.last m) (underInputs hI T) hn1 hd1 hr0u hT
+  exact of_eq (existsStepFor_rename φ R H w z f j a A B C h n Fin.castSucc).symm ho
 
-private theorem binary_stage0 {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
+private theorem binary_stage0 {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n x y : Fin m) (hI : Inputs k Γ w z f j a A B C h n)
     (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (FormulaCodeRecursiveSyntax.binaryFields kind w a z x y n))
-    : Derives Γ (existsStep R H w z f j a A B C h n) := by
+    : Derives Γ (existsStepFor φ R H w z f j a A B C h n) := by
   let T := read w.castSucc h.castSucc x.castSucc a.castSucc f.castSucc (Fin.last m)
   let Δ := Context.add T (Context.image Formula.raise Γ)
   apply Derives.exE (p := T) (available_at w z f h n x a hI.he (.conjL (.conjR hd)) (.conjL (.conjR (.conjR (.conjR hd)))))
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hn1 := of_eq (formulaCode_rename w n a z Fin.castSucc) (under hn T)
   have hd1 := of_eq (FormulaCodeRecursiveSyntax.binaryFields_rename kind w a z x y n Fin.castSucc) (under hd T)
-  have ho := binary_stage1 (ZFContext.under hZ T) kind R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc x.castSucc y.castSucc (Fin.last m) (underInputs hI T) hn1 hd1  hT
-  exact of_eq (existsStep_rename R H w z f j a A B C h n Fin.castSucc).symm ho
+  have ho := binary_stage1 φ (ZFContext.under hZ T) kind R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc x.castSucc y.castSucc (Fin.last m) (underInputs hI T) hn1 hd1  hT
+  exact of_eq (existsStepFor_rename φ R H w z f j a A B C h n Fin.castSucc).symm ho
 
-private theorem binary_case_total {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
+private theorem binary_case_total {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n : Fin m) (hI : Inputs k Γ w z f j a A B C h n)
     (hn : Derives Γ (formulaCode w n a z)) (hc : Derives Γ (FormulaCodeRecursiveSyntax.binaryCase kind w a z n)) :
-    Derives Γ (existsStep R H w z f j a A B C h n) := by
+    Derives Γ (existsStepFor φ R H w z f j a A B C h n) := by
   let T := FormulaCodeRecursiveSyntax.binaryCaseBody kind w a z n
   let Δ := Context.add T (raisedContext 2 Γ)
   apply FormulaCodeRecursiveSyntax.eliminate_binary kind w a z n _ hc
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hn2 := of_eq (formulaCode_rename w n a z (old 2)) (HornBinderRules.under_body 2 hn T)
-  have ho := binary_stage0 (HornBinderRules.zf_body 2 hZ T) kind R H (old 2 w) (old 2 z) (old 2 f) (old 2 j) (old 2 a) (old 2 A) (old 2 B) (old 2 C) (old 2 h) (old 2 n)
+  have ho := binary_stage0 φ (HornBinderRules.zf_body 2 hZ T) kind R H (old 2 w) (old 2 z) (old 2 f) (old 2 j) (old 2 a) (old 2 A) (old 2 B) (old 2 C) (old 2 h) (old 2 n)
     (slot 2 0) (slot 2 1) (underInputs2 hI T) hn2 hT
-  exact of_eq (by simp only [Formula.raise, existsStep_rename, old]) ho
+  exact of_eq (by simp only [Formula.raise, existsStepFor_rename, old]) ho
 
-private theorem negative_stage1 {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private theorem negative_stage1 {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n x X : Fin m) (hI : Inputs k Γ w z f j a A B C h n)
     (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (FormulaCodeRecursiveSyntax.singleFields 4 false w a z x n))
     (hr : Derives Γ (read w h x a f X))
-    : Derives Γ (existsStep R H w z f j a A B C h n) := by
+    : Derives Γ (existsStepFor φ R H w z f j a A B C h n) := by
   let T := ForcingNegCode.compiled R w.castSucc a.castSucc A.castSucc f.castSucc j.castSucc X.castSucc (Fin.last m)
   let Δ := Context.add T (Context.image Formula.raise Γ)
   apply Derives.exE (p := T) (ForcingNegCode.total hZ R w a A f j X hI.hw hI.hA hI.hf hI.hj (read_type w h x a f X hr))
@@ -297,16 +297,16 @@ private theorem negative_stage1 {k m} {Γ : Context m} (hZ : ZFContext.Evidence 
   have hn1 := of_eq (formulaCode_rename w n a z Fin.castSucc) (under hn T)
   have hd1 := of_eq (FormulaCodeRecursiveSyntax.singleFields_rename 4 false w a z x n Fin.castSucc) (under hd T)
   have hr1 := of_eq (read_rename w h x a f X Fin.castSucc) (under hr T)
-  have hb := intro_negative R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m) x.castSucc X.castSucc hn1 (.conjI hd1 (.conjI hr1 hT))
-  have ho : Derives Δ (existsStep R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc) := by
+  have hb := intro_negative φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m) x.castSucc X.castSucc hn1 (.conjI hd1 (.conjI hr1 hT))
+  have ho : Derives Δ (existsStepFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc) := by
     apply Derives.exI (Fin.last m)
-    exact of_eq (by simp only [Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hb
-  exact of_eq (existsStep_rename R H w z f j a A B C h n Fin.castSucc).symm ho
+    exact of_eq (by simp only [Formula.instantiate, stepFor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hb
+  exact of_eq (existsStepFor_rename φ R H w z f j a A B C h n Fin.castSucc).symm ho
 
-private theorem negative_stage0 {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private theorem negative_stage0 {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n x : Fin m) (hI : Inputs k Γ w z f j a A B C h n)
     (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (FormulaCodeRecursiveSyntax.singleFields 4 false w a z x n))
-    : Derives Γ (existsStep R H w z f j a A B C h n) := by
+    : Derives Γ (existsStepFor φ R H w z f j a A B C h n) := by
   have hx : Derives Γ (formulaCode w x a z) := .conjR (.conjR hd)
   let T := read w.castSucc h.castSucc x.castSucc a.castSucc f.castSucc (Fin.last m)
   let Δ := Context.add T (Context.image Formula.raise Γ)
@@ -314,26 +314,26 @@ private theorem negative_stage0 {k m} {Γ : Context m} (hZ : ZFContext.Evidence 
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hn1 := of_eq (formulaCode_rename w n a z Fin.castSucc) (under hn T)
   have hd1 := of_eq (FormulaCodeRecursiveSyntax.singleFields_rename 4 false w a z x n Fin.castSucc) (under hd T)
-  have ho := negative_stage1 (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc x.castSucc (Fin.last m) (underInputs hI T) hn1 hd1 hT
-  exact of_eq (existsStep_rename R H w z f j a A B C h n Fin.castSucc).symm ho
+  have ho := negative_stage1 φ (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc x.castSucc (Fin.last m) (underInputs hI T) hn1 hd1 hT
+  exact of_eq (existsStepFor_rename φ R H w z f j a A B C h n Fin.castSucc).symm ho
 
-private theorem negative_case_total {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private theorem negative_case_total {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n : Fin m) (hI : Inputs k Γ w z f j a A B C h n)
     (hn : Derives Γ (formulaCode w n a z)) (hc : Derives Γ (FormulaCodeRecursiveSyntax.singleCase 4 false w a z n)) :
-    Derives Γ (existsStep R H w z f j a A B C h n) := by
+    Derives Γ (existsStepFor φ R H w z f j a A B C h n) := by
   let T := FormulaCodeRecursiveSyntax.singleCaseBody 4 false w a z n
   let Δ := Context.add T (Context.image Formula.raise Γ)
   apply FormulaCodeRecursiveSyntax.eliminate_single 4 false w a z n _ hc
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hn1 := of_eq (formulaCode_rename w n a z Fin.castSucc) (under hn T)
-  have ho := negative_stage0 (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m) (underInputs hI T) hn1 hT
-  exact of_eq (existsStep_rename R H w z f j a A B C h n Fin.castSucc).symm ho
+  have ho := negative_stage0 φ (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m) (underInputs hI T) hn1 hT
+  exact of_eq (existsStepFor_rename φ R H w z f j a A B C h n Fin.castSucc).symm ho
 
-private theorem universal_stage1 {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private theorem universal_stage1 {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n x X : Fin m) (hI : Inputs k Γ w z f j a A B C h n)
     (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (FormulaCodeRecursiveSyntax.singleFields 9 true w a z x n))
     (hr : Derives Γ (read w h x A f X))
-    : Derives Γ (existsStep R H w z f j a A B C h n) := by
+    : Derives Γ (existsStepFor φ R H w z f j a A B C h n) := by
   have ha := Derives.conjL (.conjR (FormulaCodeProperties.guards w n a z hn))
   let T := ForcingLogicalCode.universal R H w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc X.castSucc (Fin.last m)
   let Δ := Context.add T (Context.image Formula.raise Γ)
@@ -342,16 +342,16 @@ private theorem universal_stage1 {k m} {Γ : Context m} (hZ : ZFContext.Evidence
   have hn1 := of_eq (formulaCode_rename w n a z Fin.castSucc) (under hn T)
   have hd1 := of_eq (FormulaCodeRecursiveSyntax.singleFields_rename 9 true w a z x n Fin.castSucc) (under hd T)
   have hr1 := of_eq (read_rename w h x A f X Fin.castSucc) (under hr T)
-  have hb := intro_universal R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m) x.castSucc X.castSucc hn1 (.conjI hd1 (.conjI hr1 hT))
-  have ho : Derives Δ (existsStep R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc) := by
+  have hb := intro_universal φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m) x.castSucc X.castSucc hn1 (.conjI hd1 (.conjI hr1 hT))
+  have ho : Derives Δ (existsStepFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc) := by
     apply Derives.exI (Fin.last m)
-    exact of_eq (by simp only [Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hb
-  exact of_eq (existsStep_rename R H w z f j a A B C h n Fin.castSucc).symm ho
+    exact of_eq (by simp only [Formula.instantiate, stepFor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hb
+  exact of_eq (existsStepFor_rename φ R H w z f j a A B C h n Fin.castSucc).symm ho
 
-private theorem universal_stage0 {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private theorem universal_stage0 {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n x : Fin m) (hI : Inputs k Γ w z f j a A B C h n)
     (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (FormulaCodeRecursiveSyntax.singleFields 9 true w a z x n))
-    : Derives Γ (existsStep R H w z f j a A B C h n) := by
+    : Derives Γ (existsStepFor φ R H w z f j a A B C h n) := by
   have hx := child_at_successor hZ w x a A z hI.hA (.conjR (.conjR hd))
   let T := read w.castSucc h.castSucc x.castSucc A.castSucc f.castSucc (Fin.last m)
   let Δ := Context.add T (Context.image Formula.raise Γ)
@@ -359,26 +359,26 @@ private theorem universal_stage0 {k m} {Γ : Context m} (hZ : ZFContext.Evidence
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hn1 := of_eq (formulaCode_rename w n a z Fin.castSucc) (under hn T)
   have hd1 := of_eq (FormulaCodeRecursiveSyntax.singleFields_rename 9 true w a z x n Fin.castSucc) (under hd T)
-  have ho := universal_stage1 (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc x.castSucc (Fin.last m) (underInputs hI T) hn1 hd1 hT
-  exact of_eq (existsStep_rename R H w z f j a A B C h n Fin.castSucc).symm ho
+  have ho := universal_stage1 φ (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc x.castSucc (Fin.last m) (underInputs hI T) hn1 hd1 hT
+  exact of_eq (existsStepFor_rename φ R H w z f j a A B C h n Fin.castSucc).symm ho
 
-private theorem universal_case_total {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private theorem universal_case_total {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n : Fin m) (hI : Inputs k Γ w z f j a A B C h n)
     (hn : Derives Γ (formulaCode w n a z)) (hc : Derives Γ (FormulaCodeRecursiveSyntax.singleCase 9 true w a z n)) :
-    Derives Γ (existsStep R H w z f j a A B C h n) := by
+    Derives Γ (existsStepFor φ R H w z f j a A B C h n) := by
   let T := FormulaCodeRecursiveSyntax.singleCaseBody 9 true w a z n
   let Δ := Context.add T (Context.image Formula.raise Γ)
   apply FormulaCodeRecursiveSyntax.eliminate_single 9 true w a z n _ hc
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hn1 := of_eq (formulaCode_rename w n a z Fin.castSucc) (under hn T)
-  have ho := universal_stage0 (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m) (underInputs hI T) hn1 hT
-  exact of_eq (existsStep_rename R H w z f j a A B C h n Fin.castSucc).symm ho
+  have ho := universal_stage0 φ (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m) (underInputs hI T) hn1 hT
+  exact of_eq (existsStepFor_rename φ R H w z f j a A B C h n Fin.castSucc).symm ho
 
-private theorem existential_stage1 {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private theorem existential_stage1 {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n x X : Fin m) (hI : Inputs k Γ w z f j a A B C h n)
     (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (FormulaCodeRecursiveSyntax.singleFields 10 true w a z x n))
     (hr : Derives Γ (read w h x A f X))
-    : Derives Γ (existsStep R H w z f j a A B C h n) := by
+    : Derives Γ (existsStepFor φ R H w z f j a A B C h n) := by
   have ha := Derives.conjL (.conjR (FormulaCodeProperties.guards w n a z hn))
   let T := ForcingExistCode.compiled R H w.castSucc a.castSucc A.castSucc B.castSucc C.castSucc f.castSucc j.castSucc X.castSucc (Fin.last m)
   let Δ := Context.add T (Context.image Formula.raise Γ)
@@ -387,16 +387,16 @@ private theorem existential_stage1 {k m} {Γ : Context m} (hZ : ZFContext.Eviden
   have hn1 := of_eq (formulaCode_rename w n a z Fin.castSucc) (under hn T)
   have hd1 := of_eq (FormulaCodeRecursiveSyntax.singleFields_rename 10 true w a z x n Fin.castSucc) (under hd T)
   have hr1 := of_eq (read_rename w h x A f X Fin.castSucc) (under hr T)
-  have hb := intro_existential R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m) x.castSucc X.castSucc hn1 (.conjI hd1 (.conjI hr1 hT))
-  have ho : Derives Δ (existsStep R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc) := by
+  have hb := intro_existential φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m) x.castSucc X.castSucc hn1 (.conjI hd1 (.conjI hr1 hT))
+  have ho : Derives Δ (existsStepFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc) := by
     apply Derives.exI (Fin.last m)
-    exact of_eq (by simp only [Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hb
-  exact of_eq (existsStep_rename R H w z f j a A B C h n Fin.castSucc).symm ho
+    exact of_eq (by simp only [Formula.instantiate, stepFor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hb
+  exact of_eq (existsStepFor_rename φ R H w z f j a A B C h n Fin.castSucc).symm ho
 
-private theorem existential_stage0 {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private theorem existential_stage0 {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n x : Fin m) (hI : Inputs k Γ w z f j a A B C h n)
     (hn : Derives Γ (formulaCode w n a z)) (hd : Derives Γ (FormulaCodeRecursiveSyntax.singleFields 10 true w a z x n))
-    : Derives Γ (existsStep R H w z f j a A B C h n) := by
+    : Derives Γ (existsStepFor φ R H w z f j a A B C h n) := by
   have hx := child_at_successor hZ w x a A z hI.hA (.conjR (.conjR hd))
   let T := read w.castSucc h.castSucc x.castSucc A.castSucc f.castSucc (Fin.last m)
   let Δ := Context.add T (Context.image Formula.raise Γ)
@@ -404,64 +404,92 @@ private theorem existential_stage0 {k m} {Γ : Context m} (hZ : ZFContext.Eviden
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hn1 := of_eq (formulaCode_rename w n a z Fin.castSucc) (under hn T)
   have hd1 := of_eq (FormulaCodeRecursiveSyntax.singleFields_rename 10 true w a z x n Fin.castSucc) (under hd T)
-  have ho := existential_stage1 (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc x.castSucc (Fin.last m) (underInputs hI T) hn1 hd1 hT
-  exact of_eq (existsStep_rename R H w z f j a A B C h n Fin.castSucc).symm ho
+  have ho := existential_stage1 φ (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc x.castSucc (Fin.last m) (underInputs hI T) hn1 hd1 hT
+  exact of_eq (existsStepFor_rename φ R H w z f j a A B C h n Fin.castSucc).symm ho
 
-private theorem existential_case_total {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private theorem existential_case_total {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n : Fin m) (hI : Inputs k Γ w z f j a A B C h n)
     (hn : Derives Γ (formulaCode w n a z)) (hc : Derives Γ (FormulaCodeRecursiveSyntax.singleCase 10 true w a z n)) :
-    Derives Γ (existsStep R H w z f j a A B C h n) := by
+    Derives Γ (existsStepFor φ R H w z f j a A B C h n) := by
   let T := FormulaCodeRecursiveSyntax.singleCaseBody 10 true w a z n
   let Δ := Context.add T (Context.image Formula.raise Γ)
   apply FormulaCodeRecursiveSyntax.eliminate_single 10 true w a z n _ hc
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hn1 := of_eq (formulaCode_rename w n a z Fin.castSucc) (under hn T)
-  have ho := existential_stage0 (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m) (underInputs hI T) hn1 hT
-  exact of_eq (existsStep_rename R H w z f j a A B C h n Fin.castSucc).symm ho
+  have ho := existential_stage0 φ (ZFContext.under hZ T) R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m) (underInputs hI T) hn1 hT
+  exact of_eq (existsStepFor_rename φ R H w z f j a A B C h n Fin.castSucc).symm ho
 
-private theorem atomic_case_total {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private theorem atomic_case_total {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
     (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n : Fin m) (hI : Inputs k Γ w z f j a A B C h n)
     (hn : Derives Γ (formulaCode w n a z)) (hc : Derives Γ (SyntaxAtomSyntax.atomic w a z n)) :
-    Derives Γ (existsStep R H w z f j a A B C h n) := by
-  let T := ForcingAtomCode.compiled R w.castSucc a.castSucc z.castSucc n.castSucc (Fin.last m)
+    Derives Γ (existsStepFor φ R H w z f j a A B C h n) := by
+  let T := ForcingAtomCode.compiledFor φ w.castSucc a.castSucc z.castSucc n.castSucc (Fin.last m)
   let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) (ForcingAtomCode.total hZ R w a z n hI.hw hI.hz hc)
+  apply Derives.exE (p := T) (ForcingAtomCode.totalFor hZ φ w a z n hI.hw hI.hz hc)
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hn1 := of_eq (formulaCode_rename w n a z Fin.castSucc) (under hn T)
   have hc1 := of_eq (SyntaxAtomSyntax.atomic_rename w a z n Fin.castSucc) (under hc T)
-  have hb : Derives Δ (step R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m)) := .conjI hn1 (.disjL (.conjI hc1 hT))
-  have ho : Derives Δ (existsStep R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc) := by
+  have hb : Derives Δ (stepFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc (Fin.last m)) := .conjI hn1 (.disjL (.conjI hc1 hT))
+  have ho : Derives Δ (existsStepFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc a.castSucc A.castSucc B.castSucc C.castSucc h.castSucc n.castSucc) := by
     apply Derives.exI (Fin.last m)
-    exact of_eq (by simp only [Formula.instantiate, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hb
-  exact of_eq (existsStep_rename R H w z f j a A B C h n Fin.castSucc).symm ho
+    exact of_eq (by simp only [Formula.instantiate, stepFor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hb
+  exact of_eq (existsStepFor_rename φ R H w z f j a A B C h n Fin.castSucc).symm ho
 
 /-- Full native constructor closure, with actual reads and operation outputs.
 Earlier-history availability is the explicit object induction premise. -/
+theorem totalFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
+    (w z f j a A B C h n : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j))
+    (hA : Derives Γ (successor A a)) (hB : Derives Γ (successor B A)) (hC : Derives Γ (successor C B))
+    (he : Derives Γ (available w z f h n)) (hn : Derives Γ (formulaCode w n a z)) : Derives Γ (existsStepFor φ R H w z f j a A B C h n) := by
+  have hI : Inputs k Γ w z f j a A B C h n := ⟨hw,hz,hf,hj,hA,hB,hC,he⟩
+  have hs : Derives Γ ((FormulaCodeRecursiveSyntax.allCases w n a z).imp (existsStepFor φ R H w z f j a A B C h n)) := by
+    apply FormulaCodeCaseLogic.all_imp w n a z (existsStepFor φ R H w z f j a A B C h n)
+    · apply Derives.impI
+      exact atomic_case_total φ (ZFContext.add hZ _) R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
+    · apply Derives.impI
+      exact negative_case_total φ (ZFContext.add hZ _) R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
+    · apply Derives.impI
+      exact binary_case_total φ (ZFContext.add hZ _) 0 R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
+    · apply Derives.impI
+      exact binary_case_total φ (ZFContext.add hZ _) 1 R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
+    · apply Derives.impI
+      exact binary_case_total φ (ZFContext.add hZ _) 2 R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
+    · apply Derives.impI
+      exact binary_case_total φ (ZFContext.add hZ _) 3 R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
+    · apply Derives.impI
+      exact universal_case_total φ (ZFContext.add hZ _) R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
+    · apply Derives.impI
+      exact existential_case_total φ (ZFContext.add hZ _) R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
+  exact .impE hs (.conjR (.impE (.conjL (FormulaCodeRecursive.recursive_iff hZ w n a z hw)) hn))
+
+abbrev cases {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m) : Formula m :=
+  casesFor (ForcingAtomCode.originalTemplates R) R H w z f j a A B C h n Q
+
+theorem cases_rename {k m l} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m) (r : Fin m → Fin l) :
+    (cases R H w z f j a A B C h n Q).rename r = cases R H (r w) (r z) (r f) (r j) (r a) (r A) (r B) (r C) (r h) (r n) (r Q) :=
+  casesFor_rename (ForcingAtomCode.originalTemplates R) R H w z f j a A B C h n Q r
+
+abbrev step {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m) : Formula m :=
+  stepFor (ForcingAtomCode.originalTemplates R) R H w z f j a A B C h n Q
+
+theorem step_rename {k m l} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m) (r : Fin m → Fin l) :
+    (step R H w z f j a A B C h n Q).rename r = step R H (r w) (r z) (r f) (r j) (r a) (r A) (r B) (r C) (r h) (r n) (r Q) :=
+  stepFor_rename (ForcingAtomCode.originalTemplates R) R H w z f j a A B C h n Q r
+
+abbrev existsStep {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n : Fin m) : Formula m :=
+  existsStepFor (ForcingAtomCode.originalTemplates R) R H w z f j a A B C h n
+
+theorem source_type {k m} {Γ : Context m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m)
+    (hs : Derives Γ (step R H w z f j a A B C h n Q)) : Derives Γ (formulaCode w n a z) :=
+  source_typeFor (ForcingAtomCode.originalTemplates R) R H w z f j a A B C h n Q hs
+
 theorem total {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
     (w z f j a A B C h n : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j))
     (hA : Derives Γ (successor A a)) (hB : Derives Γ (successor B A)) (hC : Derives Γ (successor C B))
-    (he : Derives Γ (available w z f h n)) (hn : Derives Γ (formulaCode w n a z)) : Derives Γ (existsStep R H w z f j a A B C h n) := by
-  have hI : Inputs k Γ w z f j a A B C h n := ⟨hw,hz,hf,hj,hA,hB,hC,he⟩
-  have hs : Derives Γ ((FormulaCodeRecursiveSyntax.allCases w n a z).imp (existsStep R H w z f j a A B C h n)) := by
-    apply FormulaCodeCaseLogic.all_imp w n a z (existsStep R H w z f j a A B C h n)
-    · apply Derives.impI
-      exact atomic_case_total (ZFContext.add hZ _) R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact negative_case_total (ZFContext.add hZ _) R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case_total (ZFContext.add hZ _) 0 R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case_total (ZFContext.add hZ _) 1 R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case_total (ZFContext.add hZ _) 2 R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact binary_case_total (ZFContext.add hZ _) 3 R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact universal_case_total (ZFContext.add hZ _) R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
-    · apply Derives.impI
-      exact existential_case_total (ZFContext.add hZ _) R H w z f j a A B C h n (addInputs hI _) (add hn _) (.hyp (Or.inl rfl))
-  exact .impE hs (.conjR (.impE (.conjL (FormulaCodeRecursive.recursive_iff hZ w n a z hw)) hn))
+    (he : Derives Γ (available w z f h n)) (hn : Derives Γ (formulaCode w n a z)) : Derives Γ (existsStep R H w z f j a A B C h n) :=
+  totalFor (ForcingAtomCode.originalTemplates R) hZ R H w z f j a A B C h n hw hz hf hj hA hB hC he hn
 
 def sentence {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n : Fin m) : Source.Sentence :=
   ((omega w).imp ((empty z).imp ((SyntaxNumeralSyntax.numeral (k+2) f).imp ((SyntaxNumeralSyntax.numeral (k+1) j).imp ((successor A a).imp ((successor B A).imp ((successor C B).imp ((available w z f h n).imp ((formulaCode w n a z).imp (existsStep R H w z f j a A B C h n)))))))))).close
@@ -482,12 +510,12 @@ theorem kernel_certificate {k m} (R : Source.Formula (k+2)) (H : Source.Formula 
   exact total (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) _) _) _) _) _) _) R H w z f j a A B C h n
     (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))))))) (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))))) (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))))) (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))) (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))) (.hyp (Or.inr (Or.inr (Or.inr (Or.inl rfl))))) (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 
-private theorem atomic_type_at {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2))
+private theorem atomic_type_at {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
     (w a z n Q f : Fin m) (hw : Derives Γ (omega w)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f))
-    (hc : Derives Γ (ForcingAtomCode.compiled R w a z n Q)) : Derives Γ (formulaCode w Q a f) := by
+    (hc : Derives Γ (ForcingAtomCode.compiledFor φ w a z n Q)) : Derives Γ (formulaCode w Q a f) := by
   let T := (SyntaxNumeralSyntax.numeral (k+2) (Fin.last m)).conj (formulaCode w.castSucc Q.castSucc a.castSucc (Fin.last m))
   let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) (ForcingAtomCode.compiled_type hZ R w a z n Q hw hc)
+  apply Derives.exE (p := T) (ForcingAtomCode.compiledFor_type hZ φ w a z n Q hw hc)
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hf1 := of_eq (SyntaxNumeralSyntax.numeral_rename (k+2) f Fin.castSucc) (under hf T)
   have he := SyntaxNumerals.unique (ZFContext.under hZ T) (k+2) (Fin.last m) f.castSucc (.conjL hT) hf1
@@ -534,8 +562,8 @@ private theorem existential_type {k m} {Γ : Context m} (R : Source.Formula (k+2
   have ht := ForcingExistCode.compiled_type R H (old 2 w) (old 2 a) (old 2 A) (old 2 B) (old 2 C) (old 2 f) (old 2 j) (slot 2 1) (old 2 Q) (.conjR (.conjR hT))
   exact of_eq (formulaCode_rename w Q a f (old 2)).symm ht
 
-private theorem cases_imp {k m} {Γ : Context m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m) (P : Formula m)
-    (h0 : Derives Γ (((SyntaxAtomSyntax.atomic w a z n).conj (ForcingAtomCode.compiled R w a z n Q)).imp P))
+private theorem cases_imp {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C h n Q : Fin m) (P : Formula m)
+    (h0 : Derives Γ (((SyntaxAtomSyntax.atomic w a z n).conj (ForcingAtomCode.compiledFor φ w a z n Q)).imp P))
     (h1 : Derives Γ ((negative R H w z f j a A B C h n Q).imp P))
     (h2 : Derives Γ ((binary 0 R w z f j a A B C h n Q).imp P))
     (h3 : Derives Γ ((binary 1 R w z f j a A B C h n Q).imp P))
@@ -543,15 +571,15 @@ private theorem cases_imp {k m} {Γ : Context m} (R : Source.Formula (k+2)) (H :
     (h5 : Derives Γ ((binary 3 R w z f j a A B C h n Q).imp P))
     (h6 : Derives Γ ((universal R H w z f j a A B C h n Q).imp P))
     (h7 : Derives Γ ((existential R H w z f j a A B C h n Q).imp P))
-    : Derives Γ ((cases R H w z f j a A B C h n Q).imp P) := (FormulaCodeCaseLogic.disj_imp h0 (FormulaCodeCaseLogic.disj_imp h1 (FormulaCodeCaseLogic.disj_imp h2 (FormulaCodeCaseLogic.disj_imp h3 (FormulaCodeCaseLogic.disj_imp h4 (FormulaCodeCaseLogic.disj_imp h5 (FormulaCodeCaseLogic.disj_imp h6 h7)))))))
+    : Derives Γ ((casesFor φ R H w z f j a A B C h n Q).imp P) := (FormulaCodeCaseLogic.disj_imp h0 (FormulaCodeCaseLogic.disj_imp h1 (FormulaCodeCaseLogic.disj_imp h2 (FormulaCodeCaseLogic.disj_imp h3 (FormulaCodeCaseLogic.disj_imp h4 (FormulaCodeCaseLogic.disj_imp h5 (FormulaCodeCaseLogic.disj_imp h6 h7)))))))
 
-theorem target_type {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
+theorem target_typeFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
     (w z f j a A B C h n Q : Fin m) (hw : Derives Γ (omega w)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f))
-    (hs : Derives Γ (step R H w z f j a A B C h n Q)) : Derives Γ (formulaCode w Q a f) := by
-  have hi : Derives Γ ((cases R H w z f j a A B C h n Q).imp (formulaCode w Q a f)) := by
-    apply cases_imp R H w z f j a A B C h n Q (formulaCode w Q a f)
+    (hs : Derives Γ (stepFor φ R H w z f j a A B C h n Q)) : Derives Γ (formulaCode w Q a f) := by
+  have hi : Derives Γ ((casesFor φ R H w z f j a A B C h n Q).imp (formulaCode w Q a f)) := by
+    apply cases_imp φ R H w z f j a A B C h n Q (formulaCode w Q a f)
     · apply Derives.impI
-      exact atomic_type_at (ZFContext.add hZ _) R w a z n Q f (add hw _) (add hf _) (.conjR (.hyp (Or.inl rfl)))
+      exact atomic_type_at φ (ZFContext.add hZ _) w a z n Q f (add hw _) (add hf _) (.conjR (.hyp (Or.inl rfl)))
     · apply Derives.impI
       exact negative_type R H w z f j a A B C h n Q (.hyp (Or.inl rfl))
     · apply Derives.impI
@@ -567,6 +595,11 @@ theorem target_type {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R : Sou
     · apply Derives.impI
       exact existential_type R H w z f j a A B C h n Q (.hyp (Or.inl rfl))
   exact .impE hi (.conjR hs)
+
+theorem target_type {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
+    (w z f j a A B C h n Q : Fin m) (hw : Derives Γ (omega w)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f))
+    (hs : Derives Γ (step R H w z f j a A B C h n Q)) : Derives Γ (formulaCode w Q a f) :=
+  target_typeFor (ForcingAtomCode.originalTemplates R) hZ R H w z f j a A B C h n Q hw hf hs
 
 def existsState {m} (w a f Q : Fin m) : Formula m := .ex
   ((Formula.mem (Fin.last m) w.castSucc).conj (state w.castSucc a.castSucc f.castSucc Q.castSucc (Fin.last m)))

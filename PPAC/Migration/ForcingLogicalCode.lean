@@ -531,6 +531,33 @@ private theorem all_unique {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   exact allData_unique (HornBinderRules.zf_body 2 (HornBinderRules.zf_body 2 hZ T) U) R H
     (old 2 (old 2 w)) (old 2 (old 2 a)) (old 2 (old 2 A)) (old 2 (old 2 B)) (old 2 (old 2 C)) (old 2 (old 2 f)) (old 2 (old 2 j)) (old 2 (old 2 N)) (old 2 (old 2 Q)) (old 2 (old 2 V)) (fun i => old 2 (slot 2 i)) (slot 2) hw2 hx2 hU
 
+abbrev implicationData {n m} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) (v : Fin 2 → Fin m) : Formula m :=
+  impData R w a A f j N M Q v
+
+theorem implicationData_rename {n m l} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m)
+    (v : Fin 2 → Fin m) (r : Fin m → Fin l) :
+    (implicationData R w a A f j N M Q v).rename r =
+      implicationData R (r w) (r a) (r A) (r f) (r j) (r N) (r M) (r Q) (r ∘ v) :=
+  impData_rename R w a A f j N M Q v r
+
+abbrev disjunctionData {n m} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) (v : Fin 3 → Fin m) : Formula m :=
+  orData R w a A f j N M Q v
+
+theorem disjunctionData_rename {n m l} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m)
+    (v : Fin 3 → Fin m) (r : Fin m → Fin l) :
+    (disjunctionData R w a A f j N M Q v).rename r =
+      disjunctionData R (r w) (r a) (r A) (r f) (r j) (r N) (r M) (r Q) (r ∘ v) :=
+  orData_rename R w a A f j N M Q v r
+
+abbrev biconditionalData {n m} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) (v : Fin 2 → Fin m) : Formula m :=
+  iffData R w a A f j N M Q v
+
+theorem biconditionalData_rename {n m l} (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m)
+    (v : Fin 2 → Fin m) (r : Fin m → Fin l) :
+    (biconditionalData R w a A f j N M Q v).rename r =
+      biconditionalData R (r w) (r a) (r A) (r f) (r j) (r N) (r M) (r Q) (r ∘ v) :=
+  iffData_rename R w a A f j N M Q v r
+
 /-- The exact four native binary cases, in original tag order 5/6/7/8. -/
 def binary {n m} (kind : Fin 4) (R : Source.Formula (n+2)) (w a A f j N M Q : Fin m) : Formula m :=
   Fin.cases (andCode w a f N M Q)

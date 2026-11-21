@@ -62,7 +62,7 @@ private theorem below_rename {m l} (swap : Bool) (g x y : Fin m) (r : Fin m → 
       GraphSyntax.edge_rename, lookup_rename, Bool.false_eq_true, if_false, if_true, Source.Formula.liftRen,
       Fin.lastCases_castSucc, Fin.lastCases_last]
 
-private theorem forces_rename {k m l} (equality : Bool) (R : Source.Formula (k+2)) (params : Fin k → Fin m)
+theorem forces_rename {k m l} (equality : Bool) (R : Source.Formula (k+2)) (params : Fin k → Fin m)
     (P x y p : Fin m) (r : Fin m → Fin l) :
     (ForcingAtomicRelations.forces equality R params P x y p).rename r =
       ForcingAtomicRelations.forces equality R (fun i => r (params i)) (r P) (r x) (r y) (r p) := by

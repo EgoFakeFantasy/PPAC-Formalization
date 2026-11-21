@@ -24,7 +24,7 @@ private theorem query_rename {m n} (target : Bool) (w c f : Fin m) (r : Fin m �
     (axiomQuery target w c f).rename r = axiomQuery target (r w) (r c) (r f) := by
   simp only [axiomQuery, OriginalAxiomExprQuery.rowQuery_rename, ProofTreeEntryFacts.args2_map]
 
-private theorem provable_rename {m n} (target : Bool) (w f : Fin m) (r : Fin m → Fin n) :
+theorem provable_rename {m n} (target : Bool) (w f : Fin m) (r : Fin m → Fin n) :
     (provable target w f).rename r = provable target (r w) (r f) := by
   simp only [provable, Formula.rename, ProofTreeEntryFacts.root_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
@@ -189,7 +189,7 @@ theorem from_fixed_quotation {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   exact of_eq (provable_rename target w f (old 1)).symm
     (from_table hZ1 target (old 1 w) (slot 1 0) (old 1 f) hw1 (.conjL hC) hf table)
 
-private theorem from_schema_result {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+theorem from_schema_result {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (collection : Bool) (w f count z body : Fin m) (scopes : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem count w)) (hz : Derives Γ (empty z))
     (hs : Derives Γ (SchemaIndexSyntax.chain count scopes))

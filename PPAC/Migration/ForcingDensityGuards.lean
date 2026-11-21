@@ -526,6 +526,17 @@ private theorem member_guard_result {k m} {Γ : Context m}
     (of_eq (PureQuotationSyntax.formula_rename _ _ _ s) (move hQuote)) (.conjR hBody)
   simpa only [out, ρ, SourceAlgebra.rename_comp, Function.comp_def, ForcingMemberGuardOpening.result_rename] using hResult
 
+/-- Read the literal membership code from the actual opened guard, at the
+carrier entry of its original free table. -/
+theorem read_opened_member {k m} {Γ : Context m}
+    (hZ : ZFContext.Evidence Γ) (Reln : Formula (k+2))
+    (w z f b p Base A head M Y i V : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hi : Derives Γ (SyntaxNumeralSyntax.numeral k i)) (hV : Derives Γ (field w Base i V))
+    (hGuard : Derives Γ (ForcingGuardOpening.result false Reln w z f b p Base A head M Y)) :
+    Derives Γ (ForcingMemberGuardOpening.result w p V Y) :=
+  member_guard_result hZ Reln w z f b p Base A head M Y i V hw hz hi hV hGuard
+
 
 /-- The two actual member guards at r use the same carrier field. Replacing
 the selected condition by q leaves that field unchanged. -/
@@ -1069,7 +1080,7 @@ private theorem reverse_order_to_direct {k m} {Γ : Context m}
     (of_eq (replacement_rename _ _ _ _ _ _ _ _ s) (move hUpdate1)) hPath
 
 
-private theorem with_direct_guard {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+theorem with_direct_guard {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (order : Bool) (Reln : Formula (k+2)) (w z f b p S A head M Y : Fin m)
     (hGuard : Derives Γ (ForcingGuardOpening.result order Reln w z f b p S A head M Y))
     (out : Formula m)
@@ -2723,7 +2734,7 @@ theorem conjunction_exists_from_compiler_shells {m} {Γ : Context m} (hZ : ZFCon
     P Q Pair (u 0) (v 0) hw hz hB hC hD hf ht hParentEx hChildEx hParentQuery hChildQuery
     hPair hParentMid hParentBody hChildMid hChildBody
 
-private theorem implication_intro {m} {Γ : Context m} (w z b A B I : Fin m)
+theorem implication_intro {m} {Γ : Context m} (w z b A B I : Fin m)
     (hI : Derives Γ (binaryCode 2 w A B I)) (hp : Derives Γ (proved test w z b I)) :
     Derives Γ (implication test w z b A B) := by
   apply Derives.exI I
@@ -2738,7 +2749,7 @@ private theorem implication_type {m} {Γ : Context m} (hZ : ZFContext.Evidence �
   .impE (.conjR (FormulaCodeKnownLogical.binary2_iff hZ w z b A B I hw hI))
     (.conjI (.conjR (FormulaCodeProperties.guards w A z b hA)) (.conjI hA hB))
 
-private theorem implication_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+theorem implication_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z b A B : Fin m) (hw : Derives Γ (omega w))
     (hA : Derives Γ (formulaCode w A z b)) (hB : Derives Γ (formulaCode w B z b)) :
     Derives Γ (FormulaCodeConstructSyntax.typedExists 2 7 w (SyntaxAtomSyntax.two A B) z b) :=

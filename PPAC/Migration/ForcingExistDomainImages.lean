@@ -1,6 +1,9 @@
 import PPAC.Migration.ForcingReflexiveImages
 import PPAC.Migration.Internal.StructuralListFieldGraphFiber
 import PPAC.Migration.Internal.SyntaxNumeralMembers
+import PPAC.Migration.Internal.StructuralListCodeInduction
+import PPAC.Migration.Internal.FormulaCodeCongruence
+import PPAC.Migration.Internal.SyntaxMixedFormulaJudgmentSubst
 
 /-! Canonical arguments for the SAME source H in pinned Force.ex. Reuse the
 original single-slot replacement, the original complete field graph at the
@@ -156,6 +159,98 @@ theorem field_iff {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 
 def sentence {m} (k : Nat) (w f h c T Base I Name : Fin m) : Source.Sentence :=
   ((input k w f h c T Base I Name).imp (produced k w f h c T Base I Name)).close
+
+/-- The canonical domain arguments omit the condition slot. Replacing that
+slot in the base table therefore leaves the entire domain argument list equal. -/
+theorem arguments_after_condition_replacement {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w f j z b Base Updated K Name condition Whole Whole' G G' D D' : Fin m)
+    (actual : Derives Γ (data k w f j z b Base K Name Whole G D))
+    (changed : Derives Γ (data k w f j z b Updated K Name Whole' G' D'))
+    (update : Derives Γ (ForcingReflexiveImages.replacement w f z b Base j condition Updated)) :
+    Derives Γ (.equal D D') := by
+  have params := Derives.conjL actual
+  have hw := Derives.conjL params
+  have hj := Derives.conjL (.conjR (.conjR params))
+  have hf := Derives.conjL (.conjR (.conjR (.conjR params)))
+  have agree : Derives Γ (StructuralListCodeSyntax.agree w j D D') := by
+    apply Derives.allI
+    apply Derives.allI
+    apply Derives.impI
+    let r := old (m := m) 2
+    let i := (slot (m := m) 2) 0
+    let q := (slot (m := m) 2) 1
+    let B := Formula.mem i (r j)
+    let Δ := Context.add B (raisedContext 2 Γ)
+    have range : Derives Δ B := .hyp (Or.inl rfl)
+    have hZ₁ := HornBinderRules.zf_body 2 hZ B
+    have carry {F : Formula m} (p : Derives Γ F) : Derives Δ (F.rename r) := HornBinderRules.under_body 2 p B
+    have inBase := within hZ₁ (r j) (r f) i
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (carry hj))
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (carry hf)) range
+    have different : Derives Δ (Formula.equal i (r j)).neg := by
+      apply Derives.impI
+      exact .impE (add (NaturalOrderBasic.nonself hZ₁ (r j)) _) (mem_subst (.hyp (Or.inl rfl)) (add range _))
+    have replaced := ForcingReflexiveImages.field_iff (r w) (r f) (r z) (r b) (r Base) (r j)
+      (r condition) (r Updated) i q
+      (of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ r) (carry update)) inBase
+    have unchanged : Derives Δ ((field (r w) (r Base) i q).iff (field (r w) (r Updated) i q)) := by
+      apply Derives.conjI
+      · apply Derives.impI
+        exact .impE (add (.conjR replaced) _) (.disjR (.conjI (add different _) (.hyp (Or.inl rfl))))
+      · apply Derives.impI
+        apply Derives.disjE (.impE (add (.conjL replaced) _) (.hyp (Or.inl rfl)))
+        · exact .botE (.impE (add (add different _) _) (.conjL (.hyp (Or.inl rfl))))
+        · exact .conjR (.hyp (Or.inl rfl))
+    have left := field_iff hZ₁ (r w) (r f) (r j) (r z) (r b) (r Base) (r K) (r Name)
+      (r Whole) (r G) (r D) i q (of_eq (data_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (carry actual)) range
+    have right := field_iff hZ₁ (r w) (r f) (r j) (r z) (r b) (r Updated) (r K) (r Name)
+      (r Whole') (r G') (r D') i q (of_eq (data_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (carry changed)) range
+    have compare := SyntaxTypeLocalTransfer.disj_congr
+      (SyntaxTypeLocalTransfer.iff_refl ((Formula.equal i (r K)).conj (.equal q (r Name))))
+      (FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl (Formula.equal i (r K)).neg) unchanged)
+    exact SyntaxTypeLocalTransfer.iff_trans left
+      (SyntaxTypeLocalTransfer.iff_trans compare (.conjI (.conjR right) (.conjL right)))
+  have length {V : Fin m} (ht : Derives Γ (termList w j z b V)) :
+      Derives Γ (StructuralListLengthSyntax.hasLength w V j) := .conjR (.conjL (.conjR (.conjR ht)))
+  exact StructuralListCodeInduction.unique hZ w j D D' hw
+    (length (target_type _ _ _ _ _ _ _ _ _ _ _ actual))
+    (length (target_type _ _ _ _ _ _ _ _ _ _ _ changed)) agree
+
+/-- Recover the domain query on the preceding base table, keeping the same
+output code so that its existing proof can be used directly. -/
+theorem with_query_before_condition_replacement {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w f j z b Base Updated K Name condition Whole G D Nil Raw Q : Fin m)
+    (before : Derives Γ (termList w f z b Base))
+    (after : Derives Γ (data k w f j z b Updated K Name Whole G D))
+    (update : Derives Γ (ForcingReflexiveImages.replacement w f z b Base j condition Updated))
+    (query : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w Nil D z j z b Raw Q))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (whole graph args : Fin l), ZFContext.Evidence Δ →
+      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (data k (r w) (r f) (r j) (r z) (r b) (r Base) (r K) (r Name) whole graph args) →
+      Derives Δ (SyntaxMixedFormulaJudgmentSyntax.substituted (r w) (r Nil) args (r z) (r j) (r z) (r b) (r Raw) (r Q)) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  let E := body k w f j z b Base K Name
+  let Δ := Context.add E (raisedContext 3 Γ)
+  have atInput := Derives.conjL after
+  have tail := Derives.conjR (.conjR (.conjR atInput))
+  have state : Derives Γ (input k w f j z b Base K Name) :=
+    .conjI (.conjL atInput) (.conjI (.conjL (.conjR atInput)) (.conjI (.conjL (.conjR (.conjR atInput)))
+      (.conjI (.conjL tail) (.conjI before (.conjR (.conjR tail))))))
+  apply HornBinderRules.eliminate_many 3 E out (produce hZ w f j z b Base K Name state)
+  let r := old (m := m) 3
+  let v := slot (m := m) 3
+  have hZ₁ := HornBinderRules.zf_body 3 hZ E
+  have carry {F : Formula m} (p : Derives Γ F) : Derives Δ (F.rename r) := HornBinderRules.under_body 3 p E
+  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  have same := arguments_after_condition_replacement hZ₁ (r w) (r f) (r j) (r z) (r b) (r Base) (r Updated)
+    (r K) (r Name) (r condition) (v 0) (r Whole) (v 1) (r G) (v 2) (r D) hE
+    (of_eq (data_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (carry after))
+    (of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ r) (carry update))
+  exact use r (v 0) (v 1) (v 2) hZ₁ carry hE
+    (SyntaxMixedFormulaJudgmentSubst.subst_s (r w) (r Nil) (r D) (r z) (r j) (r z) (r b) (r Raw) (r Q) (v 2)
+      (eq_symm same) (of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename _ _ _ _ _ _ _ _ _ r) (carry query)))
+
 theorem kernel_certificate {m} (k : Nat) (w f h c T Base I Name : Fin m) :
     YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence k w f h c T Base I Name)) := by
   apply ZFReplay.replay

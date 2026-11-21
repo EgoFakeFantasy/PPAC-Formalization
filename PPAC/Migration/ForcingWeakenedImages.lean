@@ -44,6 +44,28 @@ theorem data_rename {m l} (w a b c d D R S : Fin m) (v : Fin 10 → Fin m) (ρ :
     (data w a b c d D R S v).rename ρ = data (ρ w) (ρ a) (ρ b) (ρ c) (ρ d) (ρ D) (ρ R) (ρ S) (fun i => ρ (v i)) := by
   simp only [data, Formula.rename, input_rename, operations_rename, ForcingReindexedImages.data_rename, images_map]
 
+/-- A base-table field in the actual weakened list is the original term
+rename at the same index. -/
+theorem free_field_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w a b z d D R S i oldTerm newTerm : Fin m) (v : Fin 10 → Fin m)
+    (weakened : Derives Γ (data w a b z d D R S v))
+    (inRange : Derives Γ (.mem i b))
+    (field : Derives Γ (StructuralListFieldSyntax.field w S i oldTerm)) :
+    Derives Γ (((Formula.mem i b).conj (StructuralListFieldSyntax.field w (v 9) i newTerm)).iff
+      (SyntaxRenameTermSyntax.renamed w (v 2) (v 3) z d z D oldTerm newTerm)) :=
+  ForcingReindexedImages.field_iff hZ false w a b z d z D R S (v 2) (v 3) i oldTerm newTerm
+    (images v) (.conjR (.conjR weakened)) (.conjI inRange field)
+
+theorem bound_field_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w a b z d D R S i oldTerm newTerm : Fin m) (v : Fin 10 → Fin m)
+    (weakened : Derives Γ (data w a b z d D R S v))
+    (inRange : Derives Γ (.mem i a))
+    (field : Derives Γ (StructuralListFieldSyntax.field w R i oldTerm)) :
+    Derives Γ (((Formula.mem i a).conj (StructuralListFieldSyntax.field w (v 8) i newTerm)).iff
+      (SyntaxRenameTermSyntax.renamed w (v 2) (v 3) z d z D oldTerm newTerm)) :=
+  ForcingReindexedImages.field_iff hZ true w a b z d z D R S (v 2) (v 3) i oldTerm newTerm
+    (images v) (.conjR (.conjR weakened)) (.conjI inRange field)
+
 def body {m} (w a b c d D R S : Fin m) : Formula (m+10) :=
   data (old 10 w) (old 10 a) (old 10 b) (old 10 c) (old 10 d) (old 10 D) (old 10 R) (old 10 S) (slot 10)
 def produced {m} (w a b c d D R S : Fin m) : Formula m := existsMany 10 (body w a b c d D R S)
@@ -247,6 +269,44 @@ theorem query_kernel_certificate {m} (w a b c d D R S n u o : Fin m) (v : Fin 10
   exact from_queries (ZFContext.add (ZFContext.source_ZF m) _) w a b c d D R S n u o v (.hyp (Or.inl rfl))
 
 
+/-- Run the source weakening on a new pair of term tables, using exactly
+the bound and free renaming maps from this opening. -/
+theorem with_tables {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    {w a f c d D R S a' f' T U : Fin m} {v : Fin 10 → Fin m}
+    (actual : Derives Γ (data w a f c d D R S v))
+    (tables : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w a' f' c d T U))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (u : Fin 10 → Fin l), ZFContext.Evidence Δ →
+      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      u 2 = r (v 2) → u 3 = r (v 3) →
+      Derives Δ (data (r w) (r a') (r f') (r c) (r d) (r D) (r T) (r U) u) → Derives Δ (out.rename r)) :
+    Derives Γ out := by
+  have params := Derives.conjL actual
+  have ops := Derives.conjL (.conjR actual)
+  have maps : Derives Γ (SyntaxIndexMapSyntax.maps w (v 2) (v 3) c d c D) :=
+    .conjI (.conjR (.conjL (.conjR (.conjR ops)))) (.conjR (.conjR (.conjR (.conjR ops))))
+  let r := old (m := m) 6
+  let x := slot (m := m) 6
+  let E := ForcingReindexedImages.data (r w) (r a') (r f') (r c) (r d) (r c) (r D) (r T) (r U) (r (v 2)) (r (v 3)) x
+  apply HornBinderRules.eliminate_many 6 E out (ForcingReindexedImages.produce hZ _ _ _ _ _ _ _ _ _ _ _ (.conjL params) maps tables)
+  let Δ := Context.add E (raisedContext 6 Γ)
+  have zf := HornBinderRules.zf_body 6 hZ E
+  have move {F : Formula m} (h : Derives Γ F) := HornBinderRules.under_body 6 h E
+  have result : Derives Δ E := .hyp (Or.inl rfl)
+  let u : Fin 10 → Fin (m+6) := Fin.cases (r (v 0)) (Fin.cases (r (v 1)) (Fin.cases (r (v 2)) (Fin.cases (r (v 3)) x)))
+  have same : images u = x := by
+    funext ⟨i, hi⟩
+    have choices : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 := by omega
+    rcases choices with h|h|h|h|h|h <;> subst i <;> rfl
+  apply use r u zf move rfl rfl
+  refine .conjI (.conjI (of_eq (omega_rename _ r) (move (.conjL params)))
+    (.conjI (of_eq (successor_rename _ _ r) (move (.conjL (.conjR params))))
+      (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ r) (move tables)))) (.conjI ?_ ?_)
+  · exact of_eq (operations_rename _ _ _ _ _ _ _ _ r) (move ops)
+  · rw [same]
+    exact result
+
+
 /-- Change only the decoded bound graph, its pushed graph and bound list. -/
 def withBound {m} (v : Fin 10 → Fin m) (r g T : Fin m) : Fin 10 → Fin m :=
   Fin.cases (v 0) (Fin.cases (v 1) (Fin.cases (v 2) (Fin.cases (v 3)
@@ -374,7 +434,7 @@ private theorem reindexed_at_equal_maps {m} {Γ : Context m}
   exact of_eq (evalQ J') (.eqSubst Q eJ (of_eq (evalQ J).symm h'))
 
 private theorem compare_bound_tail_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w a A f z b d R S Prefix S' I J q q' K i s y x : Fin m) (v u : Fin 6 → Fin m)
+    (w a A f z b d R S Prefix S' I J q q' K i s y x : Fin m) (v u : Fin 6 → Fin m) {parentFree : Fin m}
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w))
     (hA : Derives Γ (successor A a)) (hi : Derives Γ (.mem i a)) (hs : Derives Γ (successor s i))
     (hq : Derives Γ (.mem q w)) (hq' : Derives Γ (.mem q' w))
@@ -382,13 +442,13 @@ private theorem compare_bound_tail_field {m} {Γ : Context m} (hZ : ZFContext.Ev
     (hOld : Derives Γ (StructuralListSyntax.consCode w q R Prefix))
     (hNew : Derives Γ (StructuralListSyntax.consCode w q' K (u 4)))
     (hv : Derives Γ (ForcingReindexedImages.data w a f z b z d R S I J v))
-    (hu : Derives Γ (ForcingReindexedImages.data w A f z b z d Prefix S' I J u))
+    (hu : Derives Γ (ForcingReindexedImages.data w A parentFree z b z d Prefix S' I J u))
     (hx : Derives Γ (field w R i x)) : Derives Γ ((field w (v 4) i y).iff (field w K i y)) := by
   have hiW := StructuralListTraceOrder.member_member hZ w i a hw ha hi
   have hsA := Derives.impE (.conjR (AbstractBoundOrder.successor_threshold_iff hZ w a i A s hw ha hiW hA hs)) hi
   have hOldField := StructuralListFieldCons.successor_backward hZ w q R Prefix i s x hw hq hR hiW hs hOld hx
   have oldImage := ForcingReindexedImages.field_iff hZ true w a f z b z d R S I J i x y v hv (.conjI hi hx)
-  have prefixImage := ForcingReindexedImages.field_iff hZ true w A f z b z d Prefix S' I J s x y u hu
+  have prefixImage := ForcingReindexedImages.field_iff hZ true w A parentFree z b z d Prefix S' I J s x y u hu
     (.conjI hsA hOldField)
   have hCons := StructuralListFieldCons.successor_iff hZ w q' K (u 4) i s y hw hq' hK hiW hs hNew
   apply Derives.conjI
@@ -402,7 +462,7 @@ private theorem compare_bound_tail_field {m} {Γ : Context m} (hZ : ZFContext.Ev
     exact .conjR (.impE (add (.conjR oldImage) _) hImage)
 
 private theorem compare_bound_tail_at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w a A f z b d R S Prefix S' I J q q' K i y : Fin m) (v u : Fin 6 → Fin m)
+    (w a A f z b d R S Prefix S' I J q q' K i y : Fin m) (v u : Fin 6 → Fin m) {parentFree : Fin m}
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w))
     (hA : Derives Γ (successor A a)) (hi : Derives Γ (.mem i a))
     (hq : Derives Γ (.mem q w)) (hq' : Derives Γ (.mem q' w))
@@ -410,7 +470,7 @@ private theorem compare_bound_tail_at_index {m} {Γ : Context m} (hZ : ZFContext
     (hOld : Derives Γ (StructuralListSyntax.consCode w q R Prefix))
     (hNew : Derives Γ (StructuralListSyntax.consCode w q' K (u 4)))
     (hv : Derives Γ (ForcingReindexedImages.data w a f z b z d R S I J v))
-    (hu : Derives Γ (ForcingReindexedImages.data w A f z b z d Prefix S' I J u)) :
+    (hu : Derives Γ (ForcingReindexedImages.data w A parentFree z b z d Prefix S' I J u)) :
     Derives Γ ((field w (v 4) i y).iff (field w K i y)) := by
   let out := (field w (v 4) i y).iff (field w K i y)
   have hiW := StructuralListTraceOrder.member_member hZ w i a hw ha hi
@@ -445,8 +505,8 @@ private theorem compare_bound_tail_at_index {m} {Γ : Context m} (hZ : ZFContext
 /-- Removing the already selected condition from the bound table commutes
 with the two actual fresh-scope image computations. This matches the direct
 operand query of the original density and negative compilers. -/
-theorem bound_tail_agrees {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w a A f z b d R S Prefix S' q q' K : Fin m) (v u : Fin 10 → Fin m)
+theorem bound_tail_agrees_with_free_arities {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w a A f z b d R S Prefix S' q q' K : Fin m) (v u : Fin 10 → Fin m) {parentFree : Fin m}
     (hA : Derives Γ (successor A a))
     (hq : Derives Γ (SyntaxTermSyntax.term w z b q))
     (hq' : Derives Γ (SyntaxTermSyntax.term w z d q'))
@@ -454,7 +514,7 @@ theorem bound_tail_agrees {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hOld : Derives Γ (StructuralListSyntax.consCode w q R Prefix))
     (hNew : Derives Γ (StructuralListSyntax.consCode w q' K (u 8)))
     (hv : Derives Γ (data w a f z b d R S v))
-    (hu : Derives Γ (data w A f z b d Prefix S' u)) : Derives Γ (.equal (v 8) K) := by
+    (hu : Derives Γ (data w A parentFree z b d Prefix S' u)) : Derives Γ (.equal (v 8) K) := by
   have hw := Derives.conjL (.conjL hv)
   have hR := Derives.conjL (.conjR (.conjR (.conjL hv)))
   have vOps := Derives.conjL (.conjR hv)
@@ -469,7 +529,7 @@ theorem bound_tail_agrees {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (encoding_at_equal_code w (u 3) b d (u 1) (v 1) eShift (.conjR (.conjR (.conjR uOps))))
     (.conjR (.conjR (.conjR vOps)))
   have hV := Derives.conjR (.conjR hv)
-  have hU := reindexed_at_equal_maps w A f z b d Prefix S' (u 2) (u 3) (v 2) (v 3)
+  have hU := reindexed_at_equal_maps w A parentFree z b d Prefix S' (u 2) (u 3) (v 2) (v 3)
     (images u) eI eJ (.conjR (.conjR hu))
   have hV8 := Derives.conjL (SyntaxMixedImageCodePairs.term_lists w (v 6) (v 7) a f z d (v 8) (v 9)
     (.conjR (.conjR hV)))
@@ -496,5 +556,17 @@ theorem bound_tail_agrees {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ r) (lift hNew))
     (of_eq (ForcingReindexedImages.data_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (lift hV))
     (of_eq (ForcingReindexedImages.data_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (lift hU))
+
+theorem bound_tail_agrees {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w a A f z b d R S Prefix S' q q' K : Fin m) (v u : Fin 10 → Fin m)
+    (hA : Derives Γ (successor A a))
+    (hq : Derives Γ (SyntaxTermSyntax.term w z b q))
+    (hq' : Derives Γ (SyntaxTermSyntax.term w z d q'))
+    (hK : Derives Γ (SyntaxMixedImageCodeSyntax.termList w a z d K))
+    (hOld : Derives Γ (StructuralListSyntax.consCode w q R Prefix))
+    (hNew : Derives Γ (StructuralListSyntax.consCode w q' K (u 8)))
+    (hv : Derives Γ (data w a f z b d R S v))
+    (hu : Derives Γ (data w A f z b d Prefix S' u)) : Derives Γ (.equal (v 8) K) :=
+  bound_tail_agrees_with_free_arities hZ w a A f z b d R S Prefix S' q q' K v u hA hq hq' hK hOld hNew hv hu
 
 end PPAC.Migration.ForcingWeakenedImages

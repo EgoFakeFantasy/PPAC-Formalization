@@ -606,10 +606,13 @@ private theorem shell_inputs_subst {m} {Γ : Context m} (w a A B C f qM qO rM rO
       (.eqSubst P5 e5 (of_eq (by simp only [P5, Formula.instantiate, shell_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) h4))
   exact h5
 
-private theorem data_unique {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N Q V : Fin m)
+/-- Align the five guard codes of two executions with potentially different
+children. Each shell keeps its own rebound child code. -/
+theorem shell_on_common_guards {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N M Q V : Fin m)
     (xs ys : Fin 8 → Fin m) (hw : Derives Γ (omega w))
-    (hx : Derives Γ (data R H w a A B C f j N Q xs)) (hy : Derives Γ (data R H w a A B C f j N V ys)) : Derives Γ (.equal Q V) := by
+    (hx : Derives Γ (data R H w a A B C f j N Q xs)) (hy : Derives Γ (data R H w a A B C f j M V ys)) :
+    Derives Γ (existsMany 7 (shellBody w a A B C f (ys 2) (ys 3) (ys 4) (ys 5) (ys 6) (xs 7) Q)) := by
   have hhx := Derives.conjL hx
   have hhy := Derives.conjL hy
   have hz := OmegaUniversal.empty_unique (xs 0) (ys 0) (ZFContext.arithmetic hZ).base.extensionality (.conjL hhx) (.conjL hhy)
@@ -624,8 +627,18 @@ private theorem data_unique {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have g5 := guard_input_subst true (ForcingExistGuardsCode.domainOrder H) w C f (xs 1) (xs 6) (ys 1) ht (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR hx))))))
   have e5 := ForcingGuardCode.unique hZ true (ForcingExistGuardsCode.domainOrder H) w C f (ys 1) (xs 6) (ys 6) hw g5 (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR hy))))))
   have e4 := ForcingExistGuardsCode.unique hZ R w A B f j (xs 5) (ys 5) hw (.conjL (.conjR (.conjR (.conjR (.conjR hx))))) (.conjL (.conjR (.conjR (.conjR (.conjR hy)))))
+  exact shell_inputs_subst w a A B C f (xs 2) (xs 3) (xs 4) (xs 5) (xs 6) (xs 7) Q
+    (ys 2) (ys 3) (ys 4) (ys 5) (ys 6) (xs 7) e1 e2 e3 e4 e5 (.eqRefl _)
+    (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hx)))))))
+
+private theorem data_unique {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (R : Source.Formula (n+2)) (H : Source.Formula (n+1)) (w a A B C f j N Q V : Fin m)
+    (xs ys : Fin 8 → Fin m) (hw : Derives Γ (omega w))
+    (hx : Derives Γ (data R H w a A B C f j N Q xs)) (hy : Derives Γ (data R H w a A B C f j N V ys)) : Derives Γ (.equal Q V) := by
   have e6 := ForcingExistChildCode.unique hZ w a A B C f j N (xs 7) (ys 7) hw (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hx))))))) (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hy)))))))
-  have hs := shell_inputs_subst w a A B C f (xs 2) (xs 3) (xs 4) (xs 5) (xs 6) (xs 7) Q (ys 2) (ys 3) (ys 4) (ys 5) (ys 6) (ys 7) e1 e2 e3 e4 e5 e6 (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hx)))))))
+  have aligned := shell_on_common_guards hZ R H w a A B C f j N N Q V xs ys hw hx hy
+  have hs := shell_inputs_subst w a A B C f (ys 2) (ys 3) (ys 4) (ys 5) (ys 6) (xs 7) Q
+    (ys 2) (ys 3) (ys 4) (ys 5) (ys 6) (ys 7) (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) (.eqRefl _) e6 aligned
   exact shell_unique hZ w a A B C f (ys 2) (ys 3) (ys 4) (ys 5) (ys 6) (ys 7) Q V hw hs (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hy)))))))
 
 /-- Two independently executed branches have the same output. -/

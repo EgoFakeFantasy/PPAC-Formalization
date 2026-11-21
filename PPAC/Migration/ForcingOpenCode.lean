@@ -5,6 +5,8 @@ import PPAC.Migration.SchemaClosureTyping
 import PPAC.Migration.Internal.SyntaxVariableTableFields
 import PPAC.Migration.Internal.SyntaxMixedImageCodePairs
 import PPAC.Migration.Internal.SyntaxMixedFormulaOutputInduction
+import PPAC.Migration.Internal.NativeFormulaQuotationConstruct
+import PPAC.Migration.Internal.StructuralListLengthConstruct
 
 /-! Concrete code production for arbitrary open native proof formulas. Existing
 mixed substitution sends fvar i to bvar i; the existing internal forall block
@@ -153,6 +155,47 @@ theorem reified_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z b 
   exact reified_at_data_unique (HornBinderRules.zf_body 4 hZ T) (old 4 w) (old 4 z) (old 4 b) (old 4 n) (old 4 t) (old 4 u) (slot 4)
     (of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 hw T)) hT
     (of_eq (reified_rename w z b n u (old 4)) (HornBinderRules.under_body 4 hu T))
+
+/-- Reification at the empty free scope preserves the exact code of a quoted
+closed sentence, including sentences with quantifiers. -/
+theorem reified_closed_eq {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (φ : PureSyntaxQuotation.Fm [] []) (w z n t : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hφ : Derives Γ (PureQuotationSyntax.formula φ w n))
+    (ht : Derives Γ (reified w z z n t)) : Derives Γ (.equal t n) := by
+  let T := reifyBody w z z n t
+  apply HornBinderRules.eliminate_many 4 T _ (.conjR ht)
+  let Δ := Context.add T (raisedContext 4 Γ)
+  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  let W := old 4 w
+  let Z := old 4 z
+  let N := old 4 n
+  let U := old 4 t
+  let L : Fin (m+4) := slot 4 2
+  let S : Fin (m+4) := slot 4 3
+  have hZ1 := HornBinderRules.zf_body 4 hZ T
+  have hw1 : Derives Δ (omega W) := of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 hw T)
+  have hz1 : Derives Δ (empty Z) := of_eq (empty_rename z (old 4)) (HornBinderRules.under_body 4 hz T)
+  have hφ1 : Derives Δ (PureQuotationSyntax.formula φ W N) :=
+    of_eq (PureQuotationSyntax.formula_rename φ w n (old 4)) (HornBinderRules.under_body 4 hφ T)
+  have lists := SyntaxMixedImageCodePairs.term_lists W (slot 4 0) (slot 4 1) Z Z Z Z L S
+    (.conjL (.conjR (.conjR hT)))
+  have nil (X : Fin (m+4)) (hX : Derives Δ (SyntaxMixedImageCodeSyntax.termList W Z Z Z X)) :
+      Derives Δ (StructuralListSyntax.nilCode W X) :=
+    StructuralListLengthConstruct.nil_of_empty_length hZ1 W X Z (.conjR (.conjL (.conjR (.conjR hX)))) hz1
+  let σ : NativeSubstitutionSyntax.Mapping [] [] [] := YesMetaZFC.Logic.FirstOrder.VariableSubstitution.boundId
+  let τ : NativeSubstitutionSyntax.Mapping [] [] [] := YesMetaZFC.Logic.FirstOrder.VariableSubstitution.freeId
+  have env : Derives Δ (NativeSubstitutionSyntax.environment σ τ W Z Z Z Z L S) := by
+    simpa only [NativeSubstitutionSyntax.environment, NativeSubstitutionImages.images,
+      TermQuotationEnvironmentSyntax.environment, TermImageQuotationSyntax.images,
+      TermImageQuotationSyntax.trees, List.map_nil, OriginalTreeQuotationSyntax.forest] using
+      (Derives.conjI (.conjI (nil L (.conjL lists)) (nil S (.conjR lists))) lists)
+  have self := NativeFormulaQuotationConstruct.construct hZ1 φ σ τ W L S Z Z Z Z N N
+    hw1 hz1 hz1 hz1 hz1 env hφ1
+    (of_eq (congrArg (fun F => PureQuotationSyntax.formula F W N)
+      (YesMetaZFC.Logic.FirstOrder.Formula.substituteMapped_id φ).symm) hφ1)
+  exact SyntaxMixedFormulaOutputInduction.unique hZ1 W L S Z Z Z Z N U N hw1
+    (.conjR (.conjR (.conjR hT))) self
 
 private def data {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j b n Q : Fin m) (v : Fin 2 → Fin m) : Formula m :=
   (reified w z b n (v 0)).conj ((SyntaxUnaryIterationSyntax.forallClosure w (v 0) b (v 1)).conj

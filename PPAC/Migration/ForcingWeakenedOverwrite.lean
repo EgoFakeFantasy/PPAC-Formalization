@@ -152,7 +152,7 @@ private theorem Candidate.equal {m} {Γ : Context m} {w a b c d D R S j P Pn Old
   exact StructuralListCodeInduction.unique h.zf w b (p 5) New h.omega
     (.conjR (.conjL (.conjR (.conjR h.target)))) (.conjR (.conjL (.conjR (.conjR h.actual_target)))) hAgree
 
-private def updated {m} (v : Fin 10 → Fin m) (g h New : Fin m) : Fin 10 → Fin m :=
+def updated {m} (v : Fin 10 → Fin m) (g h New : Fin m) : Fin 10 → Fin m :=
   Fin.cases (v 0) (Fin.cases (v 1) (Fin.cases (v 2) (Fin.cases (v 3) (Fin.cases (v 4)
     (Fin.cases g (Fin.cases (v 6) (Fin.cases h (SyntaxAtomSyntax.two (v 8) New))))))))
 private theorem updated_map {m l} (v : Fin 10 → Fin m) (g h New : Fin m) (ρ : Fin m → Fin l) :

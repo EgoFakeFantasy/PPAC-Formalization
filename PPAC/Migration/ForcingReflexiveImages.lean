@@ -283,6 +283,128 @@ private theorem compare_replaced_fields {m} {Γ : Context m}
   exact SyntaxTypeLocalTransfer.iff_trans hLastFields
     (SyntaxTypeLocalTransfer.iff_trans hSameFields (.conjI (.conjR hDirectFields) (.conjL hDirectFields)))
 
+theorem replaced_output_agree {m} {Γ : Context m}
+    (w a c d L j p M q N D : Fin m)
+    (hFirst : Derives Γ (replacement w a c d L j p M))
+    (hLast : Derives Γ (replacement w a c d M j q N))
+    (hDirect : Derives Γ (replacement w a c d L j q D)) : Derives Γ (StructuralListCodeSyntax.agree w a N D) := by
+  apply Derives.allI
+  apply Derives.allI
+  apply Derives.impI
+  let H := Formula.mem (slot 2 0) (old 2 a)
+  exact compare_replaced_fields
+    (old 2 w) (old 2 a) (old 2 c) (old 2 d) (old 2 L) (old 2 j) (old 2 p)
+    (old 2 M) (old 2 q) (old 2 N) (old 2 D) (slot 2 0) (slot 2 1)
+    (of_eq (replacement_rename _ _ _ _ _ _ _ _ (old 2)) (HornBinderRules.under_body 2 hFirst H))
+    (of_eq (replacement_rename _ _ _ _ _ _ _ _ (old 2)) (HornBinderRules.under_body 2 hLast H))
+    (of_eq (replacement_rename _ _ _ _ _ _ _ _ (old 2)) (HornBinderRules.under_body 2 hDirect H))
+    (.hyp (Or.inl rfl))
+
+private theorem replaced_output_eq {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w a c d L j p M q N D : Fin m) (hw : Derives Γ (omega w))
+    (hFirst : Derives Γ (replacement w a c d L j p M))
+    (hLast : Derives Γ (replacement w a c d M j q N))
+    (hDirect : Derives Γ (replacement w a c d L j q D)) : Derives Γ (.equal N D) := by
+  have hAgree := replaced_output_agree _ _ _ _ _ _ _ _ _ _ _ hFirst hLast hDirect
+  have hN := target_type w a c d M j q N hLast
+  have hD := target_type w a c d L j q D hDirect
+  exact StructuralListCodeInduction.unique hZ w a N D hw
+    (.conjR (.conjL (.conjR (.conjR hN)))) (.conjR (.conjL (.conjR (.conjR hD)))) hAgree
+
+theorem replacement_subst_result {m} {Γ : Context m} (w a c d L j q N D : Fin m)
+    (same : Derives Γ (.equal N D)) (atN : Derives Γ (replacement w a c d L j q N)) :
+    Derives Γ (replacement w a c d L j q D) := by
+  let K := replacement w.castSucc a.castSucc c.castSucc d.castSucc L.castSucc j.castSucc q.castSucc (Fin.last m)
+  have instanceAt (i : Fin m) : K.instantiate i = replacement w a c d L j q i := by
+    simp only [K, Formula.instantiate, replacement_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
+  exact of_eq (instanceAt D) (Derives.eqSubst K same (of_eq (instanceAt N).symm atN))
+
+private theorem field_after_update {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w a c d L j h D N i q : Fin m) (hw : Derives Γ (omega w)) (hj : Derives Γ (.mem j w))
+    (field : Derives Γ (StructuralListFieldSyntax.field w N j h))
+    (update : Derives Γ (replacement w a c d L j h D)) (hi : Derives Γ (.mem i a))
+    (outside : Derives Γ ((Formula.equal i j).neg.imp ((StructuralListFieldSyntax.field w L i q).iff
+      (StructuralListFieldSyntax.field w N i q)))) :
+    Derives Γ ((StructuralListFieldSyntax.field w D i q).iff (StructuralListFieldSyntax.field w N i q)) := by
+  let F := StructuralListFieldSyntax.field w L i q
+  let G := StructuralListFieldSyntax.field w N i q
+  let E := Formula.equal i j
+  have law := field_iff w a c d L j h D i q update hi
+  apply SyntaxTypeLocalTransfer.iff_trans law
+  apply Derives.conjI
+  · apply Derives.impI
+    apply Derives.disjE (.hyp (Or.inl rfl))
+    · let alternatives := (E.conj (.equal q h)).disj (E.neg.conj F)
+      have pair : Derives (Context.add (E.conj (.equal q h)) (Context.add alternatives Γ)) (E.conj (.equal q h)) :=
+        .hyp (Or.inl rfl)
+      exact StructuralListFieldSyntax.output_subst w N i h q (eq_symm (.conjR pair))
+        (StructuralListFieldSyntax.index_subst w N j i h (eq_symm (.conjL pair)) (add (add field _) _))
+    · have pair := (Derives.hyp (Or.inl rfl) : Derives (Context.add (E.neg.conj F)
+          (Context.add ((E.conj (.equal q h)).disj (E.neg.conj F)) Γ)) (E.neg.conj F))
+      exact .impE (.conjL (.impE (add (add outside _) _) (.conjL pair))) (.conjR pair)
+  · apply Derives.impI
+    apply SourcePropositional.by_cases E
+    · have eq : Derives (Context.add E (Context.add G Γ)) E := .hyp (Or.inl rfl)
+      have actual := StructuralListFieldSyntax.index_subst w N i j q eq
+        (add (.hyp (Or.inl rfl) : Derives (Context.add G Γ) G) E)
+      exact .disjL (.conjI eq (StructuralListFieldValues.unique (ZFContext.add (ZFContext.add hZ G) E)
+        w N j q h (add (add hw G) E) (add (add hj G) E) actual (add (add field G) E)))
+    · have ne : Derives (Context.add E.neg (Context.add G Γ)) E.neg := .hyp (Or.inl rfl)
+      exact .disjR (.conjI ne (.impE (.conjR (.impE (add (add outside G) _) ne))
+        (add (.hyp (Or.inl rfl) : Derives (Context.add G Γ) G) _)))
+
+/-- Identify an existing output list with the original one-slot update
+by its selected field and agreement at every other internal index. -/
+theorem replacement_of_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w a c d L j h N : Fin m) (hw : Derives Γ (omega w)) (hj : Derives Γ (.mem j w))
+    (inside : Derives Γ (.mem j a)) (typed : Derives Γ (termList w a c d L))
+    (typedN : Derives Γ (termList w a c d N)) (field : Derives Γ (StructuralListFieldSyntax.field w N j h))
+    (outside : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (i q : Fin l), ZFContext.Evidence Δ →
+      (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) → Derives Δ (.mem i (r a)) →
+      Derives Δ (Formula.equal i (r j)).neg →
+      Derives Δ ((StructuralListFieldSyntax.field (r w) (r L) i q).iff (StructuralListFieldSyntax.field (r w) (r N) i q))) :
+    Derives Γ (replacement w a c d L j h N) := by
+  let r := Fin.castSucc (n := m)
+  let D := Fin.last m
+  let E := replacement (r w) (r a) (r c) (r d) (r L) (r j) (r h) D
+  let Δ := Context.add E (Context.image Formula.raise Γ)
+  apply Derives.exE (p := E) (exists_replacement hZ w a c d L j h hw typed
+    (SyntaxMixedImageCodeFields.field_type w a c d N j h typedN inside field))
+  have actual : Derives Δ E := .hyp (Or.inl rfl)
+  have zf := ZFContext.under hZ E
+  have hw₁ := of_eq (omega_rename _ r) (under hw E)
+  have outType := of_eq (termList_rename _ _ _ _ _ r) (under typedN E)
+  have newType := target_type (r w) (r a) (r c) (r d) (r L) (r j) (r h) D actual
+  have same : Derives Δ (StructuralListCodeSyntax.agree (r w) (r a) D (r N)) := by
+    apply Derives.allI
+    apply Derives.allI
+    apply Derives.impI
+    let s := old (m := m+1) 2
+    let H := Formula.mem (slot 2 0) (s (r a))
+    refine field_after_update (HornBinderRules.zf_body 2 zf H)
+      (s (r w)) (s (r a)) (s (r c)) (s (r d)) (s (r L)) (s (r j)) (s (r h)) (s D) (s (r N)) (slot 2 0) (slot 2 1)
+      (of_eq (omega_rename _ s) (HornBinderRules.under_body 2 hw₁ H))
+      (HornBinderRules.under_body 2 (under hj E) H)
+      (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ s) (HornBinderRules.under_body 2
+        (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ r) (under field E)) H))
+      (of_eq (replacement_rename _ _ _ _ _ _ _ _ s) (HornBinderRules.under_body 2 actual H)) (.hyp (Or.inl rfl)) ?_
+    apply Derives.impI
+    exact outside (s ∘ r) (slot 2 0) (slot 2 1) (ZFContext.add (HornBinderRules.zf_body 2 zf H) _)
+      (fun {F} hF => add (of_eq (rename_comp F r s) (HornBinderRules.under_body 2 (under hF E) H)) _)
+      (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
+  have eq := StructuralListCodeInduction.unique zf (r w) (r a) D (r N) hw₁
+    (.conjR (.conjL (.conjR (.conjR newType)))) (.conjR (.conjL (.conjR (.conjR outType)))) same
+  exact of_eq (replacement_rename _ _ _ _ _ _ _ _ r).symm
+    (replacement_subst_result (r w) (r a) (r c) (r d) (r L) (r j) (r h) D (r N) eq actual)
+
+theorem replacement_at_current_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w a c d L j h : Fin m) (hw : Derives Γ (omega w)) (hj : Derives Γ (.mem j w))
+    (inside : Derives Γ (.mem j a)) (typed : Derives Γ (termList w a c d L))
+    (field : Derives Γ (StructuralListFieldSyntax.field w L j h)) :
+    Derives Γ (replacement w a c d L j h L) :=
+  replacement_of_fields hZ w a c d L j h L hw hj inside typed typed field
+    (fun _ _ _ _ _ _ _ => SyntaxTypeLocalTransfer.iff_refl _)
+
 /-- Two updates at the same index have the actual direct update record
 with the final value. This reuses the original update and list extensionality. -/
 theorem replacement_after_replacement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -303,31 +425,32 @@ theorem replacement_after_replacement {m} {Γ : Context m} (hZ : ZFContext.Evide
   have hFirst1 := of_eq (replacement_rename w a c d L j p M r) (under hFirst E)
   have hw1 := of_eq (omega_rename w r) (under hw E)
   have hZ1 := ZFContext.under hZ E
-  have hAgree : Derives Δ (StructuralListCodeSyntax.agree (r w) (r a) (r N) D) := by
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    let H := Formula.mem (slot 2 0) (old 2 (r a))
-    have hi : Derives (Context.add H (raisedContext 2 Δ)) H := .hyp (Or.inl rfl)
-    exact compare_replaced_fields
-      (old 2 (r w)) (old 2 (r a)) (old 2 (r c)) (old 2 (r d)) (old 2 (r L))
-      (old 2 (r j)) (old 2 (r p)) (old 2 (r M)) (old 2 (r q)) (old 2 (r N)) (old 2 D)
-      (slot 2 0) (slot 2 1)
-      (of_eq (replacement_rename _ _ _ _ _ _ _ _ (old 2)) (HornBinderRules.under_body 2 hFirst1 H))
-      (of_eq (replacement_rename _ _ _ _ _ _ _ _ (old 2)) (HornBinderRules.under_body 2 hLast1 H))
-      (of_eq (replacement_rename _ _ _ _ _ _ _ _ (old 2)) (HornBinderRules.under_body 2 hDirect H))
-      hi
-  have hN := target_type (r w) (r a) (r c) (r d) (r M) (r j) (r q) (r N) hLast1
-  have hD := target_type (r w) (r a) (r c) (r d) (r L) (r j) (r q) D hDirect
-  have he := StructuralListCodeInduction.unique hZ1 (r w) (r a) (r N) D hw1
-    (.conjR (.conjL (.conjR (.conjR hN)))) (.conjR (.conjL (.conjR (.conjR hD)))) hAgree
-  let K := replacement (r w).castSucc (r a).castSucc (r c).castSucc (r d).castSucc
-    (r L).castSucc (r j).castSucc (r q).castSucc (Fin.last (m+1))
-  have hAtD : Derives Δ (K.instantiate D) :=
-    of_eq (by simp only [K, Formula.instantiate, replacement_rename, Fin.lastCases_last,
-      Fin.lastCases_castSucc, id_eq]; rfl) hDirect
-  exact of_eq (by simp only [K, Formula.instantiate, Formula.raise, replacement_rename, Fin.lastCases_last,
-    Fin.lastCases_castSucc, id_eq]; rfl) (Derives.eqSubst K (eq_symm he) hAtD)
+  have he := replaced_output_eq hZ1 (r w) (r a) (r c) (r d) (r L) (r j) (r p)
+    (r M) (r q) (r N) D hw1 hFirst1 hLast1 hDirect
+  exact of_eq (replacement_rename w a c d L j q N r).symm
+    (replacement_subst_result (r w) (r a) (r c) (r d) (r L) (r j) (r q) D (r N) (eq_symm he) hDirect)
+
+/-- Read the update between two actual tables obtained at the same slot
+from a common source. Extensionality identifies the witnessed output. -/
+theorem replacement_between {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w a c d L j p M q N : Fin m)
+    (hw : Derives Γ (omega w)) (hq : Derives Γ (SyntaxTermSyntax.term w c d q))
+    (hFirst : Derives Γ (replacement w a c d L j p M))
+    (hDirect : Derives Γ (replacement w a c d L j q N)) :
+    Derives Γ (replacement w a c d M j q N) := by
+  let r := Fin.castSucc (n := m)
+  let D := Fin.last m
+  let E := replacement (r w) (r a) (r c) (r d) (r M) (r j) (r q) D
+  let Δ := Context.add E (Context.image Formula.raise Γ)
+  apply Derives.exE (p := E)
+    (exists_replacement hZ w a c d M j q hw (target_type w a c d L j p M hFirst) hq)
+  have candidate : Derives Δ E := .hyp (Or.inl rfl)
+  have he := replaced_output_eq (ZFContext.under hZ E) (r w) (r a) (r c) (r d) (r L)
+    (r j) (r p) (r M) (r q) D (r N) (of_eq (omega_rename _ r) (under hw E))
+    (of_eq (replacement_rename _ _ _ _ _ _ _ _ r) (under hFirst E)) candidate
+    (of_eq (replacement_rename _ _ _ _ _ _ _ _ r) (under hDirect E))
+  exact of_eq (replacement_rename w a c d M j q N r).symm
+    (replacement_subst_result (r w) (r a) (r c) (r d) (r M) (r j) (r q) D (r N) he candidate)
 
 /-- Actual target head, actual updated lifted free table, and actual output
 of the SAME original relation guard under K/updatedH. -/
