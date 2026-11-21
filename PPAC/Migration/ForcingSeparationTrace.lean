@@ -1,4 +1,5 @@
-import PPAC.Migration.ForcingSeparationAssignments
+import PPAC.Migration.ForcingSeparationParameters
+import PPAC.Migration.ForcingSeparationBinders
 import PPAC.Migration.ConstructibleSource
 import PPAC.Migration.ForcingCodeSelection
 import PPAC.Companion.YesMetaZFC.Model.SetTheory.Internal.Satisfaction
@@ -158,6 +159,11 @@ private theorem modelData_closed : modelData.FreeClosed := by
 
 private def induced := ProjectDecode.reverse modelData modelData_closed
 
+private def binderRule := ProjectDecode.reverse
+  (ForcingSeparationBinders.law (𝒞 := PureKuratowskiProject.convention)) ForcingSeparationBinders.law_closed
+
+private def codedStructure : Formula 3 := induced.conj binderRule
+
 /-- U contains the product X. For every candidate its two actual witnesses
 of the outer filter lie in U. This bound is independent of the matrix. -/
 private def coordinates : Formula 2 :=
@@ -170,15 +176,30 @@ private def enclosed : Formula 2 :=
 /-- A larger transitive constructible set may be chosen after the source
 body is known. Each choice comes with a code in L for its true membership
 relation and a bound for the two original existential witnesses. -/
-private def assignmentLaw : Formula 2 :=
+private def graphLaw : Formula 2 :=
   ProjectDecode.reverse (ForcingSeparationAssignments.graphLaw (𝒞 := PureKuratowskiProject.convention))
     ForcingSeparationAssignments.graph_law_closed
 
-def layers : Formula 1 :=
+private def parameterLaw : Formula 2 :=
+  ProjectDecode.reverse (ForcingSeparationParameters.law (𝒞 := PureKuratowskiProject.convention))
+    ForcingSeparationParameters.law_closed
+
+private def assignmentLaw := graphLaw.conj parameterLaw
+
+/-- The witness set B may be obtained by ordinary Collection in the
+ambient model. One transitive layer contains X and every constructible
+member of B, even if Collection returned other elements as well. -/
+private def boundsCollected : Formula 1 := .all (.ex (
+  (enclosed.rename (Fin.cases 0 (fun _ => 2))).conj
+    (.all (((Formula.mem 3 1).conj (inside 3)).imp (.mem 3 2)))))
+
+private def layerFormula (structureRule : Formula 3) (assignments : Formula 2) : Formula 1 :=
   let slots : Fin 3 → Fin 4 := fun i => i.succ
   let codes : Formula 2 := .ex ((inside 2).conj (.ex ((inside 3).conj
-    ((relative induced).rename slots))))
-  (Formula.ex enclosed).conj (.all (enclosed.imp (coordinates.conj (codes.conj (relative assignmentLaw)))))
+    ((relative structureRule).rename slots))))
+  boundsCollected.conj (.all (enclosed.imp (coordinates.conj (codes.conj (relative assignments)))))
+
+def layers : Formula 1 := layerFormula codedStructure assignmentLaw
 
 private theorem model_data_at {M : FirstOrder.Structure.{0,0,0,0} ℒ} (hM : FirstOrder.Theory.Models M nativeZF)
     (U C R : M.Carrier .set)
@@ -194,20 +215,75 @@ private theorem model_data_at {M : FirstOrder.Structure.{0,0,0,0} ℒ} (hM : Fir
     SetTheory.Internal.smdl_sat_l (KuratowskiZF.interpretation hM), Project.Term.eval_bound]
   exact ⟨valid, relation⟩
 
-theorem layers_at {M : FirstOrder.Structure.{0,0,0,0} ℒ} (hM : FirstOrder.Theory.Models M nativeZF)
+private theorem collected_bound_at {M : FirstOrder.Structure.{0,0,0,0} ℒ} (hM : FirstOrder.Theory.Models M nativeZF)
+    (X : (ConstructibleSource.model hM).Carrier .set) :
+    Formula.Realize (E M) (fun _ => X.val) boundsCollected := by
+  let zf := ModelTransfer.project_models_iff.mp hM
+  let kp := ZF.models_kpi_l zf
+  intro B
+  obtain ⟨D, trace⟩ := InnerModel.jl_trace_l zf B
+  obtain ⟨a, Y, hy, within⟩ := InnerModel.l_bound_l kp (fun x hx => ((trace x).mp hx).2)
+  let seed : Fin 2 → M.Carrier .set := Fin.cases X.val (fun _ => Y)
+  have inL : ∀ i, InnerModel.L_d (M := Project.FirstOrderSemantics.reduct M) (seed i) :=
+    Fin.cases X.property (fun _ => InnerModel.l_layer_l kp hy)
+  obtain ⟨b, U, hu, members⟩ := InnerModel.l_finite_bound_l kp seed inL
+  let v : Fin 1 → M.Carrier .set := fun _ => X.val
+  let env : Fin 3 → M.Carrier .set := Fin.lastCases U (Fin.lastCases B v)
+  refine ⟨U, (DefinableMinimaChoice.realize_rename (E M) enclosed _ env).mpr ?_, ?_⟩
+  · let original : Fin 2 → M.Carrier .set := fun i => env (Fin.cases 0 (fun _ => (2 : Fin 3)) i)
+    refine ⟨(ConstructibleSource.domain_at hM original 1).mpr ?_, members 0, ?_⟩
+    · exact InnerModel.l_layer_l kp hu
+    · intro x y hxu hyx
+      exact InnerModel.jh_value_transitive_l kp hu.2 x hxu y hyx
+  · intro x hit
+    have hx := (ConstructibleSource.domain_at hM (Fin.lastCases x env) 3).mp hit.2
+    exact InnerModel.jh_value_transitive_l kp hu.2 Y (members 1) x (within x ((trace x).mpr ⟨hit.1, hx⟩))
+
+private theorem structure_rules_at {N : FirstOrder.Structure.{0,0,0,0} ℒ}
+    (zf : FirstOrder.Theory.Models N nativeZF) (U c R : N.Carrier .set)
+    (model : SetTheory.Internal.Smdl_d (KuratowskiZF.interpretation zf) c U R)
+    (rel : ∀ x y, (Project.FirstOrderSemantics.reduct N).PairMember (KuratowskiZF.interpretation zf) x y R ↔
+      E N x U ∧ E N y U ∧ E N x y) :
+    Formula.Realize (E N) (Fin.cases U (Fin.cases c (fun _ => R))) codedStructure := by
+  refine ⟨model_data_at zf U c R model rel, ?_⟩
+  let values : Fin 3 → N.Carrier .set := Fin.cases U (Fin.cases c (fun _ => R))
+  apply (ForcingCodeSelection.decode_realizes zf Fin.rev _ ForcingSeparationBinders.law_closed values (fun _ => U)).mpr
+  exact ForcingSeparationBinders.law_at (KuratowskiZF.interpretation zf) (ModelTransfer.project_models_iff.mp zf) _ model
+
+private theorem assignment_rules_at {N : FirstOrder.Structure.{0,0,0,0} ℒ}
+    (zf : FirstOrder.Theory.Models N nativeZF) (X U : N.Carrier .set) (hx : E N X U)
+    (pairs : ∀ z, E N z X → E N z U ∧ ∃ x p, PureKuratowski.Code N z x p ∧ E N x U ∧ E N p U) :
+    Formula.Realize (E N) (Fin.cases X (fun _ => U)) assignmentLaw := by
+  let values : Fin 2 → N.Carrier .set := Fin.cases X (fun _ => U)
+  constructor
+  · apply (ForcingCodeSelection.decode_realizes zf Fin.rev _ ForcingSeparationAssignments.graph_law_closed
+      values (fun _ => X)).mpr
+    exact ForcingSeparationAssignments.graph_law_at (KuratowskiZF.interpretation zf)
+      (ModelTransfer.project_models_iff.mp zf) _ pairs
+  · apply (ForcingCodeSelection.decode_realizes zf Fin.rev _ ForcingSeparationParameters.law_closed
+      values (fun _ => X)).mpr
+    exact ForcingSeparationParameters.law_at (KuratowskiZF.interpretation zf) (ModelTransfer.project_models_iff.mp zf) _ hx
+
+private theorem layer_formula_at {M : FirstOrder.Structure.{0,0,0,0} ℒ} (hM : FirstOrder.Theory.Models M nativeZF)
     (X : (ConstructibleSource.model hM).Carrier .set)
-    (pairs : ∀ z, E M z X.val → ∃ x p, PureKuratowski.Code M z x p) :
-    Formula.Realize (E M) (fun _ => X.val) layers := by
+    (pairs : ∀ z, E M z X.val → ∃ x p, PureKuratowski.Code M z x p)
+    (structureRule : Formula 3) (assignments : Formula 2)
+    (hs : ∀ U c R, SetTheory.Internal.Smdl_d (KuratowskiZF.interpretation (ConstructibleSource.model_zf hM)) c U R →
+      (∀ x y, (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)).PairMember
+        (KuratowskiZF.interpretation (ConstructibleSource.model_zf hM)) x y R ↔
+        E (ConstructibleSource.model hM) x U ∧ E (ConstructibleSource.model hM) y U ∧ E (ConstructibleSource.model hM) x y) →
+      Formula.Realize (E (ConstructibleSource.model hM)) (Fin.cases U (Fin.cases c (fun _ => R))) structureRule)
+    (ha : ∀ U, E (ConstructibleSource.model hM) X U →
+      (∀ z, E (ConstructibleSource.model hM) z X → E (ConstructibleSource.model hM) z U ∧
+        ∃ x p, PureKuratowski.Code (ConstructibleSource.model hM) z x p ∧
+          E (ConstructibleSource.model hM) x U ∧ E (ConstructibleSource.model hM) p U) →
+      Formula.Realize (E (ConstructibleSource.model hM)) (Fin.cases X (fun _ => U)) assignments) :
+    Formula.Realize (E M) (fun _ => X.val) (layerFormula structureRule assignments) := by
   let L := ConstructibleSource.model hM
   let v : Fin 1 → M.Carrier .set := fun _ => X.val
   let kp := ZF.models_kpi_l (ModelTransfer.project_models_iff.mp hM)
   constructor
-  · obtain ⟨α, U, layer, hx⟩ := X.property
-    let env : Fin 2 → M.Carrier .set := Fin.lastCases U v
-    refine ⟨U, (ConstructibleSource.domain_at hM env (Fin.last 1)).mpr ?_, hx, ?_⟩
-    · simpa only [env, Fin.lastCases_last] using InnerModel.l_layer_l kp layer
-    · intro x y hxu hyx
-      exact InnerModel.jh_value_transitive_l kp layer.2 x hxu y hyx
+  · exact collected_bound_at hM X
   · intro U good
     let u : Fin 2 → M.Carrier .set := Fin.lastCases U v
     have hU := (ConstructibleSource.domain_at hM u (Fin.last 1)).mp good.1
@@ -237,21 +313,18 @@ theorem layers_at {M : FirstOrder.Structure.{0,0,0,0} ℒ} (hM : FirstOrder.Theo
         have align : (fun j : Fin 3 => v₄ j.succ) = (fun j => (values j).val) := by
           funext j
           refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (fun i => i.elim0))) j <;> rfl
-        apply (DefinableMinimaChoice.realize_rename (E M) (relative induced) Fin.succ v₄).mpr
+        apply (DefinableMinimaChoice.realize_rename (E M) (relative structureRule) Fin.succ v₄).mpr
         rw [align]
-        exact (ConstructibleSource.relative_realize hM induced values).mpr (model_data_at zf layer c R model rel)
+        exact (ConstructibleSource.relative_realize hM structureRule values).mpr (hs layer c R model rel)
 
     · let values : Fin 2 → L.Carrier .set := Fin.cases X (fun _ => layer)
       have align : u = (fun i => (values i).val) := by
         funext i
         refine Fin.cases ?_ (Fin.cases ?_ (fun e => e.elim0)) i <;> rfl
-      change Formula.Realize (E M) u (relative assignmentLaw)
+      change Formula.Realize (E M) u (relative assignments)
       rw [align]
-      apply (ConstructibleSource.relative_realize hM assignmentLaw values).mpr
-      apply (ForcingCodeSelection.decode_realizes zf Fin.rev _ ForcingSeparationAssignments.graph_law_closed
-        values (fun _ => X)).mpr
-      apply ForcingSeparationAssignments.graph_law_at (KuratowskiZF.interpretation zf)
-        (ModelTransfer.project_models_iff.mp zf)
+      apply (ConstructibleSource.relative_realize hM assignments values).mpr
+      apply ha layer hx
       intro z hz
       obtain ⟨child, p, pair⟩ := pairs z.val hz
       have h := coords z.val child p hz pair
@@ -259,5 +332,11 @@ theorem layers_at {M : FirstOrder.Structure.{0,0,0,0} ℒ} (hM : FirstOrder.Theo
       let cond : L.Carrier .set := ⟨p, InnerModel.l_transitive_l kp layer.property h.2⟩
       exact ⟨trans X.val hx z.val hz, subname, cond, (InnerModel.l_kpair_iff_l kp z subname cond).mpr pair,
         h.1, h.2⟩
+
+theorem layers_at {M : FirstOrder.Structure.{0,0,0,0} ℒ} (hM : FirstOrder.Theory.Models M nativeZF)
+    (X : (ConstructibleSource.model hM).Carrier .set) (pairs : ∀ z, E M z X.val → ∃ x p, PureKuratowski.Code M z x p) :
+    Formula.Realize (E M) (fun _ => X.val) layers :=
+  layer_formula_at hM X pairs codedStructure assignmentLaw (structure_rules_at (ConstructibleSource.model_zf hM))
+    (assignment_rules_at (ConstructibleSource.model_zf hM) X)
 
 end PPAC.Migration.ForcingSeparationTrace

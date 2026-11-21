@@ -4,6 +4,8 @@
 
 最终目标仍是纯集合语言／普通nativeZF中原推导核的 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`。`goal`准确为 `nativeCon false → nativeCon true`，目标理论为ZF+PP+ACwo+¬AC；Con覆盖全部内部／非标准ω证明码、完整公理测试及原六规则Root。`reduction_from_theory_leaves` 已给出从完整理论叶到归约的原核推导，`closing_kernel_certificate` 已给出从归约到 `goal` 的原核推导。当前缺口是完整理论叶的分离实参，无条件的归约和最终主句均待接出。
 
+分离父调用在 `58dc11fb` 已取得原候选乘积的四项查询，固定 WSL Lean 4.33.1 完整编过 `ForcingSourceDensity`。在该版本之上，`ForcingSeparationTrace` 和直接使用它的 `ForcingSeparationConstructible` 已通过同版定向编译。对任意给定的见证集合，可取同一传递可构造层容纳候选乘积及集合中全部可构造见证。给定该层中的实际内部参数元组，可延拓为 ω 赋值并生成两个连续的绑定位置。对集合结构上的给定供体程序码，存在指令沿同一赋值的单位置更新取见证。原编译正文与供体码的逐点对应，以及原正文量词所需的见证收集证明，仍须在真实分离调用中给出。
+
 在 `4e9d7c24` 的候选乘积之上，实际分离父调用现已取得过滤名字包含于该乘积的全称证明，适用于任意内部正文码。固定 WSL Lean 4.33.1 串行编过 `ForcingCollectionPoint`、`ForcingCollectionFamilyOpening`、`ForcingCollectionFamilyCompiler` 和完整 `ForcingSourceDensity`，退出 0。候选乘积使用原名字的实际子名和条件集，已有该乘积在 L 中、每条候选边的来源及反向覆盖。过滤名字自身的 L 成员资格、实际参数图及协变性、双向强迫成员证明仍须在父调用消去。
 
 此前的 `9d9f0b68` 在 WSL Lean 4.33.1 完整编过 `ForcingSourceDensity`（退出 0，源码 SHA-256 `c854987ffe2d038b9c7a30bf3775240817a06a52e36228c40f46688e6cc29a54`，.olean SHA-256 `853901da88bf244e6d46633538d996ee946dac97ba4334a99a76901f558ef441`）。父调用携带原分离行的地面谓词及对应的两份编译，把双条件交给同一待测名字的两个实际成员查询和同一次正文查询。成员模块能把对角条件下的成员见证拆为具体的加强条件、子名、标签及六项证据。

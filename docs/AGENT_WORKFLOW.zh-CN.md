@@ -33,7 +33,7 @@
 | 10 · 主句 | 直接将理论叶交给 `reduction_from_theory_leaves`，再用蕴涵消去应用 `InternalConsistency.closing_kernel_certificate`。 | 普通原核编过无附加假设的 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`。 |
 | 11 · 终验 | 对含无条件主句的同一版本运行固定工具链全仓构建、既有验证入口及该声明的依赖检查。 | 保存提交、最终声明类型、声明依赖和退出结果。 |
 
-第一项先用工作树已有的 `ForcingSeparationAssignments.graphLaw` 和 `ForcingSeparationTrace.layers_at`。前者以给定基础赋值生成候选边的赋值图，后者提供容纳 B 及其有序对坐标的传递集合层。两者在此调用还需要实际参数赋值和深层量词的见证对应。对齐时直接复用供体的公式构造器、满足递归和原编译表；仅在某个源构造器缺少对应时补该分支。选层的传递性单独只能覆盖坐标，对任意内层存在式还需证明见证可取在该层。
+第一项在实际调用中使用 `ForcingSeparationTrace.layers_at`。已有证书从给定内部参数元组产生 ω 赋值和连续绑定位置（`ForcingSeparationParameters`），再由 `ForcingSeparationAssignments.graphLaw` 构造候选边的赋值图。给定供体内部程序码，`ForcingSeparationBinders` 保留原程序前缀并给出存在指令在所选集合结构上的满足等价。调用者仍须构造原行的参数元组，按实际子码产生两种表示的对应证明，并为开放的名字量词产生该子码所需的收集证明。得到见证集合后，已编过的层界可把其中全部可构造见证放入同一层。
 
 ### 工期与编译安排
 
