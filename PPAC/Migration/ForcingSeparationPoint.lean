@@ -244,6 +244,73 @@ structure Queries {m} (Γ : Context m) (w z f j a b matrix right names free nil 
 private abbrev root {m} (Γ : Context m) (w z b G X : Fin m) :=
   Derives Γ (InternalProofBackground.implication (OriginalAxiomCodeTest.test false) w z b G X)
 
+def Queries.map {m l} {Γ : Context m} {Δ : Context l} {w z f j a b matrix right names free nil G QL QR : Fin m}
+    (q : Queries Γ w z f j a b matrix right names free nil G QL QR) (r : Fin m → Fin l)
+    (move : ∀ {J}, Derives Γ J → Derives Δ (J.rename r)) :
+    Queries Δ (r w) (r z) (r f) (r j) (r a) (r b) (r matrix) (r right) (r names) (r free) (r nil)
+      (r G) (r QL) (r QR) :=
+  ⟨r q.atom, r q.body, r q.atAtom, r q.atBody, q.filtered.map r move, q.source.map r move, move q.sameName,
+    of_eq (ForcingCodeRecursion.compiled_rename _ _ _ _ _ _ _ _ _ r) (move q.compiled),
+    of_eq (ForcingFormulaDiagram.binaryData_rename _ _ _ _ _ _ _ _ _ _ _ _ _ r) (move q.rhs),
+    fun {n} {Θ} s zf lift => q.roots (s ∘ r) zf (fun pr => of_eq (SourceAlgebra.rename_comp _ r s) (lift (move pr)))⟩
+
+/-- The actual witness at the present condition and the original
+universal density clause at every stronger condition, on the same table. -/
+structure MemberWitness {m} (Γ : Context m) (w z width b nil images G : Fin m) where
+  current : ForcingCollectionGround.IndexQuery Γ (ForcingSeparationMember.witnessQuote SchemaOrder)
+    w z width b z nil images G
+  stronger : ForcingCollectionGround.IndexQuery Γ
+    (ForcingCollectionGround.andSide (ForcingSeparationMember.clauseQuote SchemaOrder) true) w z width b z nil images G
+
+def Queries.memberWitness {m} {Γ : Context m} {w z f j a b matrix right names free nil G QL QR : Fin m}
+    (q : Queries Γ w z f j a b matrix right names free nil G QL QR) (back : Bool) :=
+  MemberWitness Γ w z (if back then q.source.width else q.filtered.width) b nil
+    (if back then q.source.images else q.filtered.images) G
+
+private theorem with_read_witness {m index} {Γ : Context m} {w z width b names free nil G F : Fin m}
+    (c : ForcingSeparationMember.Read Γ SchemaOrder index w z b names free nil G F) (zf : ZFContext.Evidence Γ)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (size : Derives Γ (SyntaxNumeralSyntax.numeral 42 width))
+    (gt : Derives Γ (FormulaCodeSyntax.formulaCode w G z b))
+    (pre : ForcingCollectionGround.IndexQuery Γ (ForcingRelationSource.source (ForcingPreorderCode.source SchemaOrder))
+      w z width b z nil free G) (member : root Γ w z b G c.result) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      MemberWitness Δ (r w) (r z) (r c.width) (r b) (r nil) (r c.images) (r G) → Derives Δ (out.rename r)) :
+    Derives Γ out := by
+  refine c.with_witness_from_preorder zf hw hz size gt pre member out ?_
+  intro l Δ r zf₁ move current
+  let active := c.map r move
+  let original : ForcingCollectionGround.IndexQuery Δ (.conj
+      (ForcingCollectionGround.andSide (ForcingSeparationMember.clauseQuote SchemaOrder) false)
+      (ForcingCollectionGround.andSide (ForcingSeparationMember.clauseQuote SchemaOrder) true))
+      (r w) (r z) (r c.width) (r b) (r z) (r nil) (r c.images) (r G) :=
+    ⟨active.raw, active.result, active.quoted, active.query,
+      of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ r) (move member)⟩
+  refine original.split zf₁ (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move gt)) (out.rename r) ?_
+  intro k Θ s zf₂ lift _ stronger
+  exact of_eq (rename_comp out r s).symm (use (s ∘ r) zf₂ (fun pr => of_eq (rename_comp _ r s) (lift (move pr)))
+    ⟨current.map s lift, stronger⟩)
+
+theorem Queries.with_member_witness {m} {Γ : Context m} {w z f j a b matrix right names free nil G QL QR : Fin m}
+    (q : Queries Γ w z f j a b matrix right names free nil G QL QR) (back : Bool) (zf : ZFContext.Evidence Γ)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (size : Derives Γ (SyntaxNumeralSyntax.numeral 42 f))
+    (gt : Derives Γ (FormulaCodeSyntax.formulaCode w G z b))
+    (pre : ForcingCollectionGround.IndexQuery Γ (ForcingRelationSource.source (ForcingPreorderCode.source SchemaOrder))
+      w z f b z nil free G) (source : root Γ w z b G (if back then QR else QL)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      ∀ move : ∀ {J}, Derives Γ J → Derives Δ (J.rename r),
+      (q.map r move).memberWitness back → Derives Δ (out.rename r)) : Derives Γ out := by
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (Reverse.source_rename_id J).symm pr
+  cases back with
+  | false =>
+    exact with_read_witness q.filtered zf hw hz size gt pre ((q.filtered.law id zf pass).mp source)
+      out (fun r zf₁ move entry => use r zf₁ move entry)
+  | true =>
+    have both := (q.roots id zf pass).mp source
+    exact with_read_witness q.source zf hw hz size gt pre ((q.source.law id zf pass).mp both.1)
+      out (fun r zf₁ move entry => use r zf₁ move entry)
+
 /-- Only the transfer between the explicit density clauses and the evaluated
 arbitrary matrix is needed from the source proof of membership. -/
 def Queries.Transfer {m} {Γ : Context m} {w z f j a b matrix right names free nil G QL QR : Fin m}

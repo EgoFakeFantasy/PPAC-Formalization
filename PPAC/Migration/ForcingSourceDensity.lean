@@ -34153,14 +34153,16 @@ private theorem atomic_congruence_from_paired_tables {k m} {Γ : Context m}
 
 -- The raw preorder is already proved by the shared layout. Query it on
 -- the same selected column as the atomic formulas and keep that Root.
-private theorem with_preorder_at_selected_column {k m} {Γ : Context m}
+private theorem with_preorder_at_column {k m} {Γ : Context m}
     {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
+    (position : Fin 3) (selected : Fin m)
+    (update : Derives Γ (ForcingReflexiveImages.replacement p.w p.f p.z p.b p.S p.j (p.P 0 position) selected))
     (out : Formula m)
     (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (Pre : Fin l),
       let q := p.map r
       ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
       Derives Δ (PureQuotationSyntax.formula (ForcingPreorderCode.template Reln) q.w (q.raw 0)) →
-      Derives Δ (substituted q.w q.R q.SOld q.z q.f q.z q.b (q.raw 0) Pre) →
+      Derives Δ (substituted q.w q.R (r selected) q.z q.f q.z q.b (q.raw 0) Pre) →
       Derives Δ (implication test q.w q.z q.b (q.layout 3) Pre) →
       Derives Δ (out.rename r)) : Derives Γ out := by
   let row : Fin 24 → Fin m := fun i => p.rows (i.castAdd 24)
@@ -34173,9 +34175,8 @@ private theorem with_preorder_at_selected_column {k m} {Γ : Context m}
   have fresh := Derives.conjL (.conjL (.conjR global))
   have atPre : Derives Γ (substituted p.w p.R p.S p.z p.f p.z p.b (p.raw 0) (p.Pre 0)) :=
     .conjR (.conjR (.conjR (.conjR (.conjR (.conjR fresh)))))
-  have update := Derives.conjL (.conjR (.conjR (.conjR h.runtime)))
   have hTerm := ForcingRelationWeakening.row_term test Reln p.w p.z p.A1 p.A2 p.A3 p.f p.b
-    (p.Cr 0) p.R p.S (p.Refl 0) (p.Pre 0) (p.U0 0) p.raw (p.P 0) row hRow 2
+    (p.Cr 0) p.R p.S (p.Refl 0) (p.Pre 0) (p.U0 0) p.raw (p.P 0) row hRow position
   have hBound := Derives.conjL (.conjL (SyntaxMixedFormulaJudgment.legal _ _ _ _ _ _ _ _ _ atPre))
   have hTy := SyntaxMixedFormulaJudgmentTyping.source_type h.zf p.w p.R p.S p.z p.f p.z p.b
     (p.raw 0) (p.Pre 0) h.omega atPre
@@ -34183,22 +34184,34 @@ private theorem with_preorder_at_selected_column {k m} {Γ : Context m}
   have hExtra := Derives.conjL (.conjR (.conjR global))
   have pPre := Derives.conjL (ForcingAtomicMono.layout_proofs h.zf p.w p.z p.b p.Extra (p.Pre 0)
     (ForcingMemberRows.leafFields row) p.layout h.omega h.zero hExtra layout)
-  have hex := SyntaxMixedFormulaOutputInduction.actual_exists h.zf p.w p.R p.SOld p.z p.f p.z p.b
+  have hex := SyntaxMixedFormulaOutputInduction.actual_exists h.zf p.w p.R selected p.z p.f p.z p.b
     (p.raw 0) h.omega (.conjI hTy (.conjI hBound (ForcingReflexiveImages.target_type _ _ _ _ _ _ _ _ update)))
   refine eliminate_objects h.zf 1 (fun r v => let q := p.map r
-    substituted q.w q.R q.SOld q.z q.f q.z q.b (q.raw 0) (v 0)) hex out ?_
+    substituted q.w q.R (r selected) q.z q.f q.z q.b (q.raw 0) (v 0)) hex out ?_
   intro l Δ r v hZ lift atSelected
   let q := p.map r
   have h1 := h.map r hZ lift
   have quote := of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (lift hQuote)
-  have eq := ForcingAtomicMonoImages.preorder_at_updated_column hZ Reln q.w q.z q.f q.b q.R q.S q.j (q.P 0 2)
-    q.SOld (q.raw 0) (q.Pre 0) (v 0) h1.omega h1.zero h1.free h1.selected
+  have eq := ForcingAtomicMonoImages.preorder_at_updated_column hZ Reln q.w q.z q.f q.b q.R q.S q.j (q.P 0 position)
+    (r selected) (q.raw 0) (q.Pre 0) (v 0) h1.omega h1.zero h1.free h1.selected
     (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (lift hTerm))
     (of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ r) (lift update))
     quote (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift atPre)) atSelected
   exact use r (v 0) hZ lift quote atSelected
     (witness_proof_output q.w q.z q.b (q.layout 3) (q.Pre 0) (v 0) eq
       (of_eq (implication_rename _ _ _ _ _ _ r) (lift pPre)))
+
+private theorem with_preorder_at_selected_column {k m} {Γ : Context m}
+    {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (Pre : Fin l),
+      let q := p.map r
+      ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (PureQuotationSyntax.formula (ForcingPreorderCode.template Reln) q.w (q.raw 0)) →
+      Derives Δ (substituted q.w q.R q.SOld q.z q.f q.z q.b (q.raw 0) Pre) →
+      Derives Δ (implication test q.w q.z q.b (q.layout 3) Pre) →
+      Derives Δ (out.rename r)) : Derives Γ out :=
+  with_preorder_at_column h 2 p.SOld (.conjL (.conjR (.conjR (.conjR h.runtime)))) out use
 
 private theorem atomic_congruence_using_runtime {k m} {Γ : Context m}
     {Reln : Formula (k+2)} {p : DensityFrame m} (h : DensityInputs Γ Reln p)
@@ -37123,8 +37136,8 @@ private abbrev AtFilteredProduct {m} (Γ : Context m) (p : DensityFrame m) (nil 
       ∀ subRaw sub : Fin k,
       ForcingCollectionFamilyOpening.FamilyLaw Θ (s (r p.w)) (s (r p.z)) next scope (outputs 7) (images 9)
         (s app.ground.matrix) (s app.ground.copy) subRaw sub g.localGuard ForcingCollectionPoint.subsetPoint →
-      ForcingCollectionGround.SeparationProductFacts Θ (s (r p.w)) (s (r p.z)) (s (r p.j)) (s app.scope)
-        (s app.one) (s (app.outputs 7)) (s (app.images 9)) (s app.localGuard) →
+      ForcingCollectionGround.FilteredProductFacts Θ (s (r p.w)) (s (r p.z)) (s (r p.j)) (s app.scope)
+        (s app.one) (s (app.outputs 7)) (s (app.images 9)) scope g.localGuard images →
       Result Θ (s ∘ r) (s app.scope) scope (s app.localGuard) g.localGuard name (s ∘ app.images) images
 
 private theorem refute_filtered_product {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -37170,7 +37183,11 @@ private theorem refute_filtered_product {m} {Γ : Context m} (hZ : ZFContext.Evi
   have hz' := of_eq (empty_rename _ u) (keep zt)
   apply of_eq (implication_rename _ _ _ _ _ _ u).symm
   let outcome := implication test (u (origin p.w)) (u (origin p.z)) (u scope) (u guard.localGuard) (u (origin Bot))
-  refine ForcingCollectionGround.with_separation_product_facts product zf₃ hw' hz' outcome ?_
+  let filterStep : ForcingCollectionFamilyOpening.PositiveOpening Φ (origin p.w) (origin p.z)
+      (t app.arity) next (t app.scope) (t app.table) (t (app.groundImages 9)) (t app.body)
+      equation (t app.result) (t app.localGuard) :=
+    ⟨one, scope, filtered, images, outputs, opening, guard⟩
+  refine ForcingCollectionGround.with_separation_product_facts product (filterStep.map u keep) zf₃ hw' hz' outcome ?_
   intro n Ω' phiMap zf₄ push facts
   let kmap := phiMap ∘ u
   have raiseFrom {F : Formula h} (pr : Derives Φ F) := of_eq (rename_comp F u phiMap) (push (keep pr))
@@ -57955,13 +57972,60 @@ private theorem separation_iff_at_query {m} {Γ : Context m} {p : DensityFrame m
     (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atF) (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atB)
     (.conjL reads) rootF rootB
 
+/-- Read the actual incoming edge query at the strengthened condition. Its
+preorder comes from the runtime on SNew, with the very same 42 free fields
+that feed the member compiler. -/
+private theorem with_separation_entry_read {m} {Γ : Context m} {p : DensityFrame m} (h : DensityInputs Γ SchemaOrder p)
+    (back : Bool) {G matrix left right QL QR : Fin m}
+    (gt : Derives Γ (formulaCode p.w G p.z p.b)) (support : Derives Γ (implication test p.w p.z p.b G (p.layout 3)))
+    (blank : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.z p.z p.b p.R))
+    (program : Derives Γ (ForcingCollectionFamilyCompiler.memberProgram SchemaOrder p.w p.z p.a left 1))
+    (parts : Derives Γ (ForcingSeparationPoint.rightParts p.w p.z p.f p.j p.a p.A matrix right))
+    (atL : Derives Γ (substituted p.w p.T p.SNew p.a p.f p.z p.b left QL))
+    (atR : Derives Γ (substituted p.w p.T p.SNew p.a p.f p.z p.b right QR))
+    (source : Derives Γ (implication test p.w p.z p.b G (if back then QR else QL))) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      ∀ reads : ForcingSeparationPoint.Queries Δ (r p.w) (r p.z) (r p.f) (r p.j) (r p.a) (r p.b) (r matrix)
+        (r right) (r p.T) (r p.SNew) (r p.R) (r G) (r QL) (r QR),
+        reads.memberWitness back → Derives Δ (out.rename r)) : Derives Γ out := by
+  refine with_preorder_at_column h 1 p.SNew (.conjR (.conjR (.conjR (.conjR h.runtime)))) out ?_
+  intro l Δ r Pre q zf move quote atPre preRoot
+  have hq := h.map r zf move
+  have gTyped := of_eq (formulaCode_rename _ _ _ _ r) (move gt)
+  let actual : ForcingCollectionGround.IndexQuery Δ (ForcingRelationSource.source (ForcingPreorderCode.source SchemaOrder))
+      q.w q.z q.f q.b q.z q.R q.SNew (r G) :=
+    ⟨q.raw 0, Pre, of_eq (congrArg (fun F => PureQuotationSyntax.formula F q.w (q.raw 0))
+      (ForcingPreorderCode.template_as_source SchemaOrder)) quote, atPre,
+      ForcingRelationGuardProof.chain zf test q.w q.z q.b (r G) (q.layout 3) Pre hq.omega hq.zero
+        gTyped hq.background (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atPre)
+        (of_eq (implication_rename _ _ _ _ _ _ r) (move support)) preRoot⟩
+  refine ForcingSeparationPoint.with_queries zf hq.omega hq.zero hq.free
+    (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (move blank)) gTyped
+    (of_eq (ForcingCollectionFamilyCompiler.memberProgram_rename (index := 1) _ _ _ _ _ r) (move program))
+    (of_eq (ForcingSeparationPoint.rightParts_rename _ _ _ _ _ _ _ _ r) (move parts))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move atL))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move atR)) (out.rename r) ?_
+  intro k Θ s zf₁ step reads
+  let e := s ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (step (move pr))
+  have premise : Derives Θ (implication test (e p.w) (e p.z) (e p.b) (e G) (if back then e QR else e QL)) := by
+    cases back <;> exact of_eq (implication_rename _ _ _ _ _ _ e) (pass source)
+  apply of_eq (rename_comp out r s).symm
+  refine reads.with_member_witness back zf₁ (of_eq (omega_rename _ e) (pass h.omega))
+    (of_eq (empty_rename _ e) (pass h.zero)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass h.free))
+    (of_eq (formulaCode_rename _ _ _ _ e) (pass gt)) (actual.map s step) premise (out.rename e) ?_
+  intro n Ω t zf₂ lift witness
+  exact of_eq (rename_comp out e t).symm (use (t ∘ e) zf₂ (fun pr => of_eq (rename_comp _ e t) (lift (pass pr)))
+    (reads.map t lift) witness)
+
 private abbrev SeparationTransfer {m} (Γ : Context m) (p : DensityFrame m) (matrix L R : Fin m) (back : Bool) :=
   CollectionChallenge Γ p (if back then R else L) (if back then L else R) (fun Δ r q G _ Aq Bq =>
     ∀ {d} {Ξ : Context d} (s : _ → Fin d), ZFContext.Evidence Ξ →
       (∀ {J}, Derives Δ J → Derives Ξ (J.rename s)) →
       ∀ reads : ForcingSeparationPoint.Queries Ξ (s q.w) (s q.z) (s q.f) (s q.j) (s q.a) (s q.b)
         (s (r matrix)) (s (r R)) (s q.T) (s q.SNew) (s q.R) (s G)
-        (s (if back then Bq else Aq)) (s (if back then Aq else Bq)), reads.Transfer back)
+        (s (if back then Bq else Aq)) (s (if back then Aq else Bq)), reads.memberWitness back → reads.Transfer back)
 
 /-- Turn the source's direction at the two actual membership density clauses
 into a proof against the challenged implication at its strengthened condition. -/
@@ -57984,11 +58048,12 @@ private theorem separation_direction {m} {Γ : Context m} {p : DensityFrame m} {
   have fresh := Derives.conjL (.conjL (.conjR (.conjL hq.runtime)))
   have tables := Derives.conjR (.conjR (.conjL (.conjL (.conjR (.conjR fresh)))))
   let out := implication test q.w q.z q.b G Bot
-  refine ForcingSeparationPoint.with_queries hq.zf hq.omega hq.zero hq.free (.conjL tables) gt
-    program parts atL atR out ?_
-  intro n Θ s zf step reads
+  have incoming : Derives Δ (implication test q.w q.z q.b G (if back then QR else QL)) := by
+    cases back <;> exact pos
+  refine with_separation_entry_read hq back gt support (.conjL tables) program parts atL atR incoming out ?_
+  intro n Θ s zf step reads witness
   have law := transfer r q G Bot Aq Bq images base hq move ew ez ea eA eB eC ef ej ek et es eo i_ j_
-    im bm weak gt bt support atA atB pos reject s zf step reads
+    im bm weak gt bt support atA atB pos reject s zf step reads witness
   have source := of_eq (implication_rename _ _ _ _ _ _ s) (step pos)
   have target : Derives Θ (implication test (s q.w) (s q.z) (s q.b) (s G) (s Bq)) := by
     have convert := reads.apply_transfer zf back law
