@@ -8,6 +8,8 @@
 
 分离父调用的源码（SHA-256 `348b57bc7ed3c7264ed9257c7494b768ed219034fc54cac3f44a4183484ca42b`）已通过固定版完整 `ForcingSourceDensity` 编译，退出 0。该版本沿乘积和过滤名字的两次开域传输原否定查询，在加强条件下把同一过滤名字代入原存在式。`refute_filtered_separation` 此时仍以 `FilteredSeparationPositive` 为参数。在随后的固定版完整分派器验收中（源码 SHA-256 `454ca0d96d8663ec2a5305b33e9df9e8ccbed7008cd5254016db4c311a8054de`），`ForcingFilteredDomain.domain_at_name` 已在实际父调用中消费同名的 L 成员资格、L 内对称性和原名字边，得到域查询；`ForcingSeparationPoint.from_equation` 已把实际全称式内的双条件及其两个原编译输出交给分离分支。编译退出 0。构造这些名字条件和双向强迫成员证明仍是待完成的实参。[剩余执行顺序](AGENT_WORKFLOW.zh-CN.md#剩余执行顺序)
 
+后续分派器版本（源码 SHA-256 `a11a76378a8c4c7b7322fe692dfb212b1dc8b6bc2448cf5f692864fbacd065c3`，.olean SHA-256 `65ed89deaddb715f4a5583e906e7e3f8d455d37eb6f2ce1c1e08198914c41851`）已在 WSL Lean 4.33.1 整模块编译，退出 0。分离双条件左边的过滤名成员程序、右边的原名成员程序、原正文的编译及右边的合取均来自同一源行。名字域的原核证书调用 `ForcingInternalTupleStabilizer.closure`，在 L 内用任意内部有限的已准入参数元组构造共同稳定子，再从过滤名字的原始边恢复遗传对称性。实际过滤名字的 L 成员资格、该参数值图及其协变性、双向强迫成员证明仍待构造。
+
 分离已有编译通过的 `ForcingSeparationConstructible` 和 `ForcingFilterAssignment`。前者在同一个 L 内产生以乘积为首个见证的查询。后者把地面分离实例用于这个乘积，再打开过滤集合见证，取得带任意内部正文的成员方程。最新一次固定版定向编译也已通过 `ForcingCollectionPoint` 和 `ForcingCollectionFamilyOpening`，包括该地面方程的双向读取。遗传对称性及源强迫的双向成员结论仍待接入。
 
 收集的父查询已从有效索引集 V 的成员方程取得全域前件，打开见证族 Y，并在同一个 Y 上打开界名 I。普通 nativeZF 的 `name_family_bound_native` 已直接给出原语言的 `Dom(I)`。当 η∈Y、`Dom(η)` 和 p∈P 三个条件同时成立时，界名同时提供轨道边及“p 强迫 η∈I”。这里的域、条件集及强迫关系都使用原父查询的 40 个参数。2026-11-20 在 WSL 固定版 Lean 4.33.1 串行编译了包含上述更改的 `ForcingCollectionGround` 和完整分派器 `ForcingSourceDensity`，两者均退出 0。

@@ -1,3 +1,4 @@
+import PPAC.Migration.ForcingFilteredSupport
 import PPAC.Migration.ForcingSeparationConstructible
 import PPAC.Migration.ForcingCollectionReturned
 
@@ -36,13 +37,12 @@ private theorem entries_semantics {M : FirstOrder.Structure.{0,0,0,0} ℒ} {m : 
 private def parentSlots : Fin 41 → Fin 42 :=
   Fin.lastCases (Fin.last 41) (fun i : Fin 40 => i.castSucc.castSucc)
 
-private def symmetry : Formula 41 :=
-  ForcingStabilizer.symmetric ForcingProductFamily.actionFormula
-    (fun i => (forcingRho i).castSucc) 34 (forcingRho 6).castSucc 35 (Fin.last 40)
+private def support : Formula 41 :=
+  ForcingFilteredSupport.supported (fun i => (forcingRho i).castSucc) 39 34 35 (Fin.last 40)
 
 def eligible : Formula 41 :=
   (Relativization.domain ConstructibleSource.domain (Fin.last 40)).conj
-    ((Relativization.formula ConstructibleSource.domain symmetry).conj (.ex
+    ((Relativization.formula ConstructibleSource.domain support).conj (.ex
       ((constructibleNameDomain.rename parentSlots).conj
         (entries (forcingRho 6).castSucc.castSucc (Fin.last 41) (Fin.last 40).castSucc))))
 
@@ -50,7 +50,7 @@ private theorem realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ} (hM : FirstOrd
     (v : Fin 41 → M.Carrier .set) :
     Formula.Realize (Project.FirstOrderSemantics.reduct M).mem v eligible →
     Formula.Realize (Project.FirstOrderSemantics.reduct M).mem v constructibleNameDomain := by
-  rintro ⟨inside, symmL, original, parent, selected⟩
+  rintro ⟨inside, supportL, original, parent, selected⟩
   let params := fun i : Fin 40 => v i.castSucc
   let env : Fin 42 → M.Carrier .set := Fin.lastCases original v
   have names : (fun i => env (parentSlots i)) = Fin.lastCases original params := by
@@ -68,11 +68,19 @@ private theorem realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ} (hM : FirstOrd
   have insideAll (i : Fin 41) : InnerModel.L_d (M := Project.FirstOrderSemantics.reduct M) (v i) :=
     Fin.lastCases τ.property (fun a => (ps a).property) i
   let values (i : Fin 41) : L.Carrier .set := ⟨v i, insideAll i⟩
-  have symmetricRel := ConstructibleSource.relative_realize hM symmetry values
-  have symmetric := symmetricRel.mp symmL
+  have supportRel := ConstructibleSource.relative_realize hM support values
   have ambient := (entries_semantics (M := M) env _ _ _).mp selected
-  have sy := (ForcingStabilizer.symmetric_semantics (M := L) values ForcingProductFamily.actionFormula
-    (fun i => (forcingRho i).castSucc) 34 (forcingRho 6).castSucc 35 (Fin.last 40)).mp symmetric
+  obtain ⟨b, slots, core⟩ := ForcingTargetTheory.constructible_name_core hM _ qualified
+  have align : b = ps := by
+    funext i
+    apply Subtype.ext
+    simpa only [Fin.lastCases_castSucc, ps, params] using slots i
+  rw [align] at core
+  obtain ⟨_, _, _, presentation, carrier, filter, omega, mu, _⟩ := core
+  have normal := ForcingNormalFilter.is_normal (ConstructibleSource.model_zf hM) omega mu carrier filter
+  obtain ⟨group, subgroup, inFilter, stable⟩ := ForcingFilteredSupport.common_support
+    (ConstructibleSource.model_zf hM) values (fun i => (forcingRho i).castSucc) 27 14 3 39 34 35
+    (Fin.last 40) omega presentation carrier normal (supportRel.mp supportL)
   have parentHS := (ForcingTargetTheory.constructible_name_retarget hM ps σ σ qualified).mp qualified
   let P := ps (forcingRho 6)
   have kp := ZF.models_kpi_l (ModelTransfer.project_models_iff.mp hM)
@@ -90,8 +98,8 @@ private theorem realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ} (hM : FirstOrd
     intro z hz
     obtain ⟨child, p, pair, condition, oldCond, oldEdge⟩ := family z hz
     exact ⟨child, p, pair, condition, ForcingHS.isName (ForcingHS.child parentHS oldEdge)⟩)
-  have hs := ForcingHS.intro_hs (ConstructibleSource.model_zf hM) ForcingProductFamily.actionFormula
-    (fun i => ps (forcingRho i)) (ps 34) (ps (forcingRho 6)) (ps 35) τ name sy (by
+  have hs := ForcingFilteredSupport.hereditary (ConstructibleSource.model_zf hM) (fun i => ps (forcingRho i))
+    presentation carrier normal (H := group) subgroup inFilter stable name (by
       rintro child condition ⟨z, code, hz⟩
       obtain ⟨x, p, pair, _, oldCond, edge⟩ := family z hz
       obtain ⟨rfl, rfl⟩ := PureKuratowski.code_injective code pair

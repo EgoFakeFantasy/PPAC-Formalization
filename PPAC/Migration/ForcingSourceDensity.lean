@@ -51628,7 +51628,11 @@ private theorem separation_existential_at_source {m} {Γ : Context m} {q : Densi
     of_eq (HornExprSyntax.environmentNat_rename _ _ _ e) (pass inputs)
   rw [ForcingSchemaSeparation.parentInputs_map] at numbers
   have point := ForcingSeparationPoint.from_equation zf₁ (of_eq (omega_rename _ e) (pass h.omega)) (pass hD)
-    (of_eq (successor_rename _ _ e) (pass h.third)) (of_eq (successor_rename _ _ e) (pass inc)) numbers graph child
+    (of_eq (successor_rename _ _ e) (pass h.third)) (of_eq (successor_rename _ _ e) (pass inc))
+    (of_eq (empty_rename _ e) (pass h.zero)) (of_eq (SyntaxNumeralSyntax.numeral_rename 1 q.A1 e)
+      (pass (.conjL (.conjR (.conjL (.conjL (.conjL (.conjL h.runtime))))))))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename 2 q.A2 e) (pass (.conjL (.conjR (.conjR (.conjL (.conjL (.conjL (.conjL h.runtime)))))))))
+    numbers graph child
   exact .conjI point (.conjI (of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ s) (step edge)) (.conjI child existsCode))
 
 private theorem schema_binder_uniform {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
