@@ -188,7 +188,8 @@ def coversEntries {m : Nat} (sigma P product : Fin m) : Formula m :=
 /-- All four truth-table parameters are object variables. This statement
 refers to the same product bound by the original name opening. -/
 def productTrace : Formula 42 :=
-  (ForcingSeparationTrace.atProduct ForcingSeparationTrace.setTest).rename (fun _ => Fin.last 41)
+  ((ForcingSeparationTrace.atProduct ForcingSeparationTrace.setTest).conj ForcingSeparationTrace.layers).rename
+    (fun _ => Fin.last 41)
 
 def candidateProductBody : Formula 42 :=
   (reorderedProduct ConstructibleSource.domain (ForcingSchemaSeparation.candidates 0 1 2 3 4)).conj
@@ -270,13 +271,17 @@ private theorem put_product {N : FirstOrder.Structure.{0,0,0,0} ℒ} (hN : First
   rw [hs, hp] at bounds
   let ext : Fin 42 → N.Carrier .set := Fin.lastCases (u 4).val v
   have atD (x : ElemL hN) := (ConstructibleSource.domain_correct hN x.val).mpr x.property
+  have geometry (z : N.Carrier .set) (hz : (reduct N).mem z (u 4).val) :
+      ∃ x p, PureKuratowski.Code N z x p := by
+    obtain ⟨x, p, pair, _⟩ := bounds.1 z hz
+    exact ⟨x, p, pair⟩
   exact ⟨(u 4).val, reordered_at (reduct N).mem ConstructibleSource.domain C v (u 4).val (u 2).val (u 3).val
     (fun i => (u i).val) ⟨hs, hp, rfl, rfl, rfl⟩ (atD _) (atD _) (atD _)
     ((ConstructibleSource.relative_realize hN C u).mpr spec),
     (productEntries_semantics (M := N) ext 33 40 41).mpr bounds.1,
     (coversEntries_semantics (N := N) ext 40 33 41).mpr bounds.2,
     (DefinableMinimaChoice.realize_rename (reduct N).mem _ (fun _ => Fin.last 41) ext).mpr
-      (ForcingSeparationTrace.at_product hN (u 4) _)⟩
+      ⟨ForcingSeparationTrace.at_product hN (u 4) _, ForcingSeparationTrace.layers_at hN (u 4) geometry⟩⟩
 
 private theorem name_candidates_realize {N : FirstOrder.Structure.{0,0,0,0} ℒ}
     (hN : FirstOrder.Theory.Models N nativeZF) (v : Fin 41 → N.Carrier .set)

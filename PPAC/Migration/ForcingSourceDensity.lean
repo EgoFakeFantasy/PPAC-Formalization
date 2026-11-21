@@ -37123,6 +37123,8 @@ private abbrev AtFilteredProduct {m} (Γ : Context m) (p : DensityFrame m) (nil 
       ∀ subRaw sub : Fin k,
       ForcingCollectionFamilyOpening.FamilyLaw Θ (s (r p.w)) (s (r p.z)) next scope (outputs 7) (images 9)
         (s app.ground.matrix) (s app.ground.copy) subRaw sub g.localGuard ForcingCollectionPoint.subsetPoint →
+      ForcingCollectionGround.SeparationProductFacts Θ (s (r p.w)) (s (r p.z)) (s (r p.j)) (s app.scope)
+        (s app.one) (s (app.outputs 7)) (s (app.images 9)) (s app.localGuard) →
       Result Θ (s ∘ r) (s app.scope) scope (s app.localGuard) g.localGuard name (s ∘ app.images) images
 
 private theorem refute_filtered_product {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -37163,14 +37165,25 @@ private theorem refute_filtered_product {m} {Γ : Context m} (hZ : ZFContext.Evi
   intro d Ω u subRaw sub zf₃ keep subLaw
   let f := u ∘ t
   have after {J : Formula k} (pr : Derives Ξ J) := of_eq (rename_comp J t u) (keep (step pr))
-  let raised := ForcingCollectionGround.mapGuard guard u keep
-  let full := law.map u keep
+  let product := app.toProductWitness.map f after
+  have hw' := of_eq (omega_rename _ u) (keep wt)
+  have hz' := of_eq (empty_rename _ u) (keep zt)
   apply of_eq (implication_rename _ _ _ _ _ _ u).symm
+  let outcome := implication test (u (origin p.w)) (u (origin p.z)) (u scope) (u guard.localGuard) (u (origin Bot))
+  refine ForcingCollectionGround.with_separation_product_facts product zf₃ hw' hz' outcome ?_
+  intro n Ω' phiMap zf₄ push facts
+  let kmap := phiMap ∘ u
+  have raiseFrom {F : Formula h} (pr : Derives Φ F) := of_eq (rename_comp F u phiMap) (push (keep pr))
+  have fromApp {F : Formula k} (pr : Derives Ξ F) := of_eq (rename_comp F f phiMap) (push (after pr))
+  let raised := ForcingCollectionGround.mapGuard guard kmap raiseFrom
+  let full := law.map kmap raiseFrom
+  apply of_eq (implication_rename _ _ _ _ _ _ phiMap).symm
   exact use e (s ∘ v) zf₁ pass (of_eq (parentCandidateData_rename _ _ _ _ _ _ s) (lift found)) app
-    f (u equation) (u next) (u one) (u scope) (u filtered) (u ∘ images) (u ∘ outputs) zf₃ after full.body
-    (of_eq (ForcingFreshParentOpening.quantifiedData_rename false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ u) (keep opening))
-    raised (full.filter_point_reads (of_eq (omega_rename _ u) (keep wt)) (of_eq (empty_rename _ u) (keep zt))
-      raised.typed) subRaw sub subLaw
+    (phiMap ∘ f) (kmap equation) (kmap next) (kmap one) (kmap scope) (kmap filtered) (kmap ∘ images) (kmap ∘ outputs)
+    zf₄ fromApp full.body
+    (of_eq (ForcingFreshParentOpening.quantifiedData_rename false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ kmap) (raiseFrom opening))
+    raised (full.filter_point_reads (of_eq (omega_rename _ kmap) (raiseFrom wt))
+      (of_eq (empty_rename _ kmap) (raiseFrom zt)) raised.typed) (phiMap subRaw) (phiMap sub) (subLaw.map phiMap push) facts
 
 private theorem admissible_at_parent_opening {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (G A names head : Fin m)
@@ -58575,7 +58588,7 @@ private theorem with_separation_at_parent_witness {m} {Γ : Context m} {q : Dens
     let origin := v ∘ u ∘ t ∘ s
     have fromParent {F : Formula l} (pr : Derives Δ F) : Derives Λ (F.rename origin) :=
       of_eq (rename_comp F s (v ∘ u ∘ t)) (of_eq (rename_comp (F.rename s) t (v ∘ u)) (after_ (carry (lift pr))))
-    intro n₀ Ω₀ σ₀ equation next one scope filtered images outputs zf₃ step graph filterOpening guard reads subRaw sub subset
+    intro n₀ Ω₀ σ₀ equation next one scope filtered images outputs zf₃ step graph filterOpening guard reads subRaw sub subset facts
     let endMap := σ₀ ∘ s'
     have fromGround {F : Formula j} (pr : Derives Λ F) := of_eq (rename_comp F s' σ₀) (step (lift' pr))
     have fromSource {F : Formula l} (pr : Derives Δ F) := of_eq (rename_comp F origin endMap) (fromGround (fromParent pr))
@@ -58599,7 +58612,7 @@ private theorem with_separation_at_parent_witness {m} {Γ : Context m} {q : Dens
         (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ v) (last typedD)) opened
         (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ uv) (after_ current))
         (of_eq (implication_rename _ _ _ _ _ _ uv) (after_ (of_eq (implication_rename _ _ _ _ _ _ t) (carry root))))
-        s' values zf' lift' found' applied σ₀ equation next one scope filtered images outputs zf₃ step graph filterOpening guard reads subRaw sub subset τ
+        s' values zf' lift' found' applied σ₀ equation next one scope filtered images outputs zf₃ step graph filterOpening guard reads subRaw sub subset facts τ
     let prod := applied.toProductWitness.map σ₀ step
     have prodRead := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ prod.opened
     have filterRead := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ filterOpening
