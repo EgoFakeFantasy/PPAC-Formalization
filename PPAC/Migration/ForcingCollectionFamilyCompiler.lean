@@ -79,6 +79,95 @@ private theorem with_edges {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (ki
   exact of_eq (rename_comp out e t).symm
     (use ρ p₀ x₀ y₀ zf₃ pass atPoint atLeft atRight allNode binary)
 
+private abbrev subsetProgram : Expr 3 := .node (.literal 9) [ForcingCollectionPoint.subsetPoint]
+
+private theorem subset_type {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    {w z a alpha raw sub : Fin m} (env : Fin 3 → Fin m)
+    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))
+    (inc : Derives Γ (successor alpha a)) (typed : Derives Γ (formulaCode w raw a z))
+    (src : Derives Γ (graph ForcingFilterAssignment.filteredEquation w env raw))
+    (dst : Derives Γ (graph subsetProgram w env sub)) : Derives Γ (formulaCode w sub a z) := by
+  let point := ForcingFilterAssignment.pointEquation
+  let out := formulaCode w sub a z
+  refine with_edges zf 3 point rfl env hw hn src out ?_
+  intro l Δ r original x both zf₁ move _ xAt pairAt all₁ iff_
+  have wt := of_eq (omega_rename _ r) (move hw)
+  have nt := of_eq (environmentNat_rename _ _ _ r) (move hn)
+  have old := Derives.impE (.conjL (FormulaCodeKnownLogical.quantified_iff zf₁ true _ _ _ _ _ _ wt all₁
+    (of_eq (successor_rename _ _ r) (move inc)))) (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move typed))
+  have parts := Derives.impE (.conjL (FormulaCodeKnownLogical.binary3_iff zf₁ _ _ _ _ _ _ wt iff_)) (.conjR old)
+  refine with_edges zf₁ 2 ForcingCollectionPoint.subsetPoint rfl (r ∘ env) wt nt
+    (of_eq (graph_rename _ _ _ _ r) (move dst)) (out.rename r) ?_
+  intro k Θ s implicationCode left product zf₂ lift _ leftAt prodAt all₂ imp_
+  let e := s ∘ r
+  have pass {F : Formula m} (h : Derives Γ F) := of_eq (rename_comp F r s) (lift (move h))
+  have wt₂ := of_eq (omega_rename _ e) (pass hw)
+  have nt₂ := of_eq (environmentNat_rename _ _ _ e) (pass hn)
+  have same := HornExprUnique.unique zf₂ (ForcingCollectionPoint.leftOf point) (e w) (s x) left (e ∘ env) wt₂ nt₂
+    (of_eq (graph_rename _ _ _ _ s) (lift xAt)) leftAt
+  let nodes : Fin 2 → Expr 3 := Fin.cases (ForcingCollectionPoint.leftOf (ForcingCollectionPoint.rightOf point))
+    (fun _ => .var 0)
+  let values := SyntaxAtomSyntax.two product (e (env 0))
+  have fields (i : Fin 2) : Derives Θ (graph (nodes i) (e w) (e ∘ env) (values i)) :=
+    Fin.cases prodAt (fun j => Fin.cases (.conjI (.conjL nt₂) (.eqRefl _)) (fun j => j.elim0) j) i
+  have conj_ : Derives Θ (SyntaxLogicalSyntax.binaryCode 0 (e w) product (e (env 0)) (s both)) :=
+    .impE (.conjL (HornExprConstructor.constructor_iff zf₂ 2 5 nodes (e w) (s both) (e ∘ env) values wt₂ nt₂ fields))
+      (of_eq (graph_rename _ _ _ _ s) (lift pairAt))
+  have oldPair := of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ s) (lift (.conjR (.conjR parts)))
+  have coords := Derives.impE (.conjL (FormulaCodeKnownLogical.binary0_iff zf₂ _ _ _ _ _ _ wt₂ conj_)) oldPair
+  have atLeft := FormulaCodeTransport.code_root _ _ _ _ _ same
+    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ s) (lift (.conjL (.conjR parts))))
+  have arrow := Derives.impE (.conjR (FormulaCodeKnownLogical.binary2_iff zf₂ _ _ _ _ _ _ wt₂ imp_))
+    (.conjI (.conjL coords) (.conjI atLeft (.conjL (.conjR coords))))
+  apply of_eq (rename_comp out r s).symm
+  apply of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ e).symm
+  exact .impE (.conjR (FormulaCodeKnownLogical.quantified_iff zf₂ true _ _ _ _ _ _ wt₂ all₂
+    (of_eq (successor_rename _ _ e) (pass inc))))
+    (.conjI (of_eq (SyntaxTermSyntax.contexts_rename _ _ _ s) (lift (.conjL old))) arrow)
+
+/-- Inclusion in the candidate product is proved at the filtered-name
+opening. Both displayed atoms use the original bound variables. -/
+theorem with_filtered_subset {m} {Γ : Context m} {w z a b T S matrix copy raw Q G : Fin m}
+    (zf : ZFContext.Evidence Γ)
+    (law : ForcingCollectionFamilyOpening.FamilyLaw Γ w z a b T S matrix copy raw Q G ForcingFilterAssignment.pointEquation)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (gt : Derives Γ (formulaCode w G z b)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (subRaw sub : Fin l), ZFContext.Evidence Δ →
+      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      ForcingCollectionFamilyOpening.FamilyLaw Δ (r w) (r z) (r a) (r b) (r T) (r S) (r matrix) (r copy)
+        subRaw sub (r G) ForcingCollectionPoint.subsetPoint → Derives Δ (out.rename r)) : Derives Γ out := by
+  let env := ForcingSchemaSeparation.ParentInputs matrix copy
+  have ty := SyntaxMixedFormulaJudgmentTyping.source_type zf _ _ _ _ _ _ _ _ _ hw law.query
+  have context := Derives.conjR (FormulaCodeProperties.guards _ _ _ _ ty)
+  refine InternalProofTemplates.eliminate_successor zf w a hw (.conjL context) out ?_
+  intro l Δ r alpha zf₁ move inc
+  let here := law.map r move
+  have wt := of_eq (omega_rename _ r) (move hw)
+  refine eliminate_objects zf₁ 1 (fun s v => (Formula.mem (v 0) (s (r w))).conj
+    (graph subsetProgram (s (r w)) (s ∘ ForcingSchemaSeparation.ParentInputs (r matrix) (r copy)) (v 0)))
+    (HornExprExistence.exists_value zf₁ subsetProgram (r w) _ wt here.inputs) (out.rename r) ?_
+  intro k Θ s v zf₂ lift rec
+  let e := s ∘ r
+  have pass {F : Formula m} (h : Derives Γ F) := of_eq (rename_comp F r s) (lift (move h))
+  let h := law.map e pass
+  have atRaw : Derives Θ (graph subsetProgram (e w) (ForcingSchemaSeparation.ParentInputs (e matrix) (e copy)) (v 0)) :=
+    of_eq (congrArg (fun E => graph subsetProgram (e w) E (v 0)) (ForcingSchemaSeparation.parentInputs_map _ _ s)) (.conjR rec)
+  have raised := of_eq (successor_rename _ _ s) (lift inc)
+  have typed := subset_type zf₂ _ (of_eq (omega_rename _ e) (pass hw)) h.inputs raised
+    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ e) (pass ty)) h.body atRaw
+  apply of_eq (rename_comp out r s).symm
+  refine ForcingSeparationConstructible.with_query_on_same_tables zf₂ _ _ _ _ _ _ _ _ _ _ (of_eq (omega_rename _ e) (pass hw))
+    typed h.query (out.rename e) ?_
+  intro d Λ t sub zf₃ carry query
+  let f := t ∘ e
+  have keep {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e t) (carry (pass pr))
+  let finalLaw := law.map f keep
+  have finalGraph := of_eq (ForcingCollectionFamilyOpening.parent_graph_rename _ t _ _ _ _) (carry atRaw)
+  exact of_eq (rename_comp out e t).symm (use f (t (v 0)) sub zf₃ keep
+    ⟨finalLaw.inputs, finalGraph, query, finalLaw.subset_at_query zf₃ (t (s alpha)) _ _
+      (of_eq (omega_rename _ f) (keep hw)) (of_eq (empty_rename _ f) (keep hz))
+      (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ f) (keep gt))
+      (of_eq (successor_rename _ _ t) (carry raised)) finalGraph query⟩)
+
 /-- Read a compiled universal with a binary matrix at arbitrary internal arity. -/
 theorem with_universal_binary {k m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (kind : Fin 4) (expr : Expr 3)
     (shape : expr = .node (.literal (SyntaxLogicalSyntax.binaryTag kind))

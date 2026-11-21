@@ -137,7 +137,7 @@ structure FamilyLaw {m} (Γ : Context m) (w z a b T S first second raw Q G : Fin
 
 
 
-private theorem parent_graph_rename {m l} (point : Expr 3) (r : Fin m → Fin l) (w first second raw : Fin m) :
+theorem parent_graph_rename {m l} (point : Expr 3) (r : Fin m → Fin l) (w first second raw : Fin m) :
     (graph point w (ForcingSchemaSeparation.ParentInputs first second) raw).rename r =
     graph point (r w) (ForcingSchemaSeparation.ParentInputs (r first) (r second)) (r raw) :=
   (graph_rename point w raw _ r).trans (congrArg (fun f => graph point (r w) f (r raw)) (ForcingSchemaSeparation.parentInputs_map first second r))
@@ -350,6 +350,58 @@ theorem FamilyLaw.read_index {kind : Fin 4} {point : Expr 3} {m} {Γ : Context m
       keep (SyntaxTerms.range zf _ _ _ _ hw ht), keep (.conjL (.conjL (.conjR (.conjR (.conjL lists))))),
       headAt, of_eq (substituted_rename _ _ _ _ _ _ _ _ _ t) (step sub), parts,
       of_eq (implication_rename _ _ _ _ _ _ t) (step positive)⟩)
+
+/-- Project the universal subset law out of the actual arbitrary-code
+ground Separation instance, with the very same free and bound term tables. -/
+theorem FamilyLaw.subset_at_query {m} {Γ : Context m} {w z a b T S matrix copy raw Q G : Fin m}
+    (law : FamilyLaw Γ w z a b T S matrix copy raw Q G ForcingFilterAssignment.pointEquation)
+    (zf : ZFContext.Evidence Γ) (alpha subRaw sub : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hG : Derives Γ (formulaCode w G z b))
+    (succ_ : Derives Γ (successor alpha a))
+    (subGraph : Derives Γ (graph (.node (.literal 9) [ForcingCollectionPoint.subsetPoint]) w
+      (ForcingSchemaSeparation.ParentInputs matrix copy) subRaw))
+    (atSub : Derives Γ (substituted w T S a z z b subRaw sub)) :
+    Derives Γ (implication check w z b G sub) := by
+  let subPoint := ForcingCollectionPoint.subsetPoint
+  let env := ForcingSchemaSeparation.ParentInputs matrix copy
+  let out := implication check w z b G sub
+  refine ForcingFilterAssignment.with_universal_body zf ForcingFilterAssignment.pointEquation w matrix copy raw hw
+    law.inputs law.body out ?_
+  intro l Δ r child zf₁ move point first
+  let here := law.map r move
+  refine ForcingFilterAssignment.with_universal_body zf₁ subPoint (r w) (r matrix) (r copy) (r subRaw)
+    (of_eq (omega_rename _ r) (move hw)) here.inputs
+    (of_eq (parent_graph_rename _ r _ _ _ _) (move subGraph)) (out.rename r) ?_
+  intro k Ξ s body zf₂ lift subBody last
+  let e := s ∘ r
+  have pass {F : Formula m} (h : Derives Γ F) := of_eq (rename_comp F r s) (lift (move h))
+  have wt := of_eq (omega_rename _ e) (pass hw)
+  have zt := of_eq (empty_rename _ e) (pass hz)
+  have gt := of_eq (formulaCode_rename _ _ _ _ e) (pass hG)
+  have subAt := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (pass atSub)
+  apply of_eq (rename_comp out r s).symm
+  refine ForcingExistentialTransfer.with_paired_query_openings zf₂ true (e w) (e z) (e a) (e z)
+    (e alpha) (e b) (e T) (e S) (e raw) (e subRaw) (s child) body (e Q) (e sub) wt zt
+    (of_eq (successor_rename _ _ e) (pass succ_)) (of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ s) (lift first)) last
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (pass law.query)) subAt (out.rename e) ?_
+  intro d Λ t one B term im lhs rhs zf₃ carry left right
+  let f := t ∘ e
+  have keep {J : Formula m} (h : Derives Γ J) := of_eq (rename_comp J e t) (carry (pass h))
+  apply of_eq (rename_comp out e t).symm
+  apply of_eq (implication_rename _ _ _ _ _ _ f).symm
+  refine ForcingUniversalTransfer.from_openings zf₃ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ im lhs rhs
+    left right (of_eq (formulaCode_rename _ _ _ _ f) (keep hG))
+    (of_eq (implication_rename _ _ _ _ _ _ f) (keep law.proof)) ?_
+  intro h Ω u scope bound free W X Y zf₄ step _ weak queryX queryY positive
+  let g := u ∘ f
+  have done_ {J : Formula m} (h : Derives Γ J) := of_eq (rename_comp J f u) (step (keep h))
+  have pointAt := of_eq (graph_rename _ _ _ _ (u ∘ t ∘ s))
+    (of_eq (rename_comp _ s (u ∘ t)) (of_eq (rename_comp _ t u) (step (carry (lift point)))))
+  have subAtBody := of_eq (graph_rename _ _ _ _ (u ∘ t)) (of_eq (rename_comp _ t u) (step (carry subBody)))
+  rw [← ForcingSchemaSeparation.parentInputs_map matrix copy r] at subAtBody
+  exact ForcingCollectionPoint.subset_body_at zf₄ (of_eq (omega_rename _ g) (done_ hw))
+    (of_eq (empty_rename _ g) (done_ hz)) (of_eq (environmentNat_rename _ _ _ g) (done_ law.inputs))
+    (SyntaxWeakenFreeOutput.target_type _ _ _ _ _ _ weak) pointAt subAtBody queryX queryY positive
 
 /-- For an arbitrary element term, retain its actual table and both
 implications from the ground filtered-set equation. -/

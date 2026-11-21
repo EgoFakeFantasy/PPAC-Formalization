@@ -694,4 +694,72 @@ theorem filter_subset_point {m : Nat} {Γ : Context m} (zf : ZFContext.Evidence 
   exact of_eq (InternalProofCurry.result_rename _ _ _ _ _ _ _ r).symm
     (InternalProofCurry.from_implication zf₁ test _ _ _ _ _ _ _ wt zero (ty hG) (ty left) (ty prod) node belongs)
 
+/-- The two membership atoms are copied from the original ground Separation template. -/
+def subsetPoint : ObjectHorn.Expr 3 :=
+  .node (.literal 7) [leftOf pointEquation, leftOf (rightOf pointEquation)]
+
+theorem subset_from_readings {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    {env : Fin 3 → Fin m} {w z b a T S raw Q subRaw sub G : Fin m}
+    (v : Reading Γ 3 pointEquation env w z b a T S raw Q)
+    (p : Reading Γ 0 (rightOf pointEquation) env w z b a T S v.rightRaw v.right)
+    (arrow : Reading Γ 2 subsetPoint env w z b a T S subRaw sub)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (inputs : Derives Γ (environmentNat 3 w env))
+    (hG : Derives Γ (formulaCode w G z b)) (typed : Derives Γ (formulaCode w Q z b))
+    (pos : Derives Γ (implication test w z b G Q)) : Derives Γ (implication test w z b G sub) := by
+  have align (expr : ObjectHorn.Expr 3) {x y X Y : Fin m}
+      (first : Derives Γ (graph expr w env x)) (second : Derives Γ (graph expr w env y))
+      (atFirst : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w T S a z z b x X))
+      (atSecond : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w T S a z z b y Y)) :
+      Derives Γ (.equal X Y) := by
+    have eqn := HornExprUnique.unique zf expr w x y env hw inputs first second
+    exact SyntaxMixedFormulaOutputInduction.unique zf _ _ _ _ _ _ _ _ _ _ hw atFirst
+      (SyntaxMixedFormulaJudgmentSubst.subst_n _ _ _ _ _ _ _ _ _ _ (eq_symm eqn) atSecond)
+  have left := align (leftOf pointEquation) arrow.leftExpr v.leftExpr (.conjL (.conjR arrow.queries)) (.conjL (.conjR v.queries))
+  have right := align (leftOf (rightOf pointEquation)) arrow.rightExpr p.leftExpr
+    (.conjR (.conjR arrow.queries)) (.conjL (.conjR p.queries))
+  have ctor := use_operands _ _ _ _ _ _ (.conjL arrow.queries) left right
+  let out := implication test w z b G sub
+  refine eliminate_objects zf 1 (fun r y => (binaryCode 2 (r w) (r v.left) (r p.left) (y 0)).conj
+    (implication test (r w) (r z) (r b) (r G) (y 0))) (filter_subset_point zf v p hw hz hG typed pos) out ?_
+  intro l Δ r y zf₁ lift built
+  have same := SyntaxConstructors.unique zf₁ 2 7 (r w) (SyntaxAtomSyntax.two (r v.left) (r p.left)) (y 0) (r sub)
+    (of_eq (omega_rename _ r) (lift hw)) (.conjL built) (of_eq (binaryCode_rename _ _ _ _ _ r) (lift ctor))
+  let F := implication test (r w).castSucc (r z).castSucc (r b).castSucc (r G).castSucc (Fin.last l)
+  have atF (i : Fin l) : F.instantiate i = implication test (r w) (r z) (r b) (r G) i := by
+    simp only [F, Formula.instantiate, implication_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
+  exact of_eq (implication_rename _ _ _ _ _ _ r).symm (of_eq (atF _) (.eqSubst F same (of_eq (atF _).symm (.conjR built))))
+
+theorem subset_body_at {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    {env : Fin 3 → Fin m} {w z b a T S raw Q subRaw sub G : Fin m}
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (inputs : Derives Γ (environmentNat 3 w env))
+    (hG : Derives Γ (formulaCode w G z b)) (src : Derives Γ (graph pointEquation w env raw))
+    (dst : Derives Γ (graph subsetPoint w env subRaw))
+    (atSrc : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w T S a z z b raw Q))
+    (atDst : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w T S a z z b subRaw sub))
+    (pos : Derives Γ (implication test w z b G Q)) : Derives Γ (implication test w z b G sub) := by
+  let out := implication test w z b G sub
+  refine with_reading zf 3 pointEquation env w z b a T S raw Q rfl hw inputs src atSrc out ?_
+  intro l Δ r zf₁ move v
+  refine with_reading zf₁ 0 (rightOf pointEquation) (r ∘ env) (r w) (r z) (r b) (r a) (r T) (r S)
+    v.rightRaw v.right rfl (of_eq (omega_rename _ r) (move hw))
+    (of_eq (environmentNat_rename _ _ _ r) (move inputs)) v.rightExpr (.conjR (.conjR v.queries)) (out.rename r) ?_
+  intro k Θ s zf₂ lift pair
+  let e := s ∘ r
+  have pass {F : Formula m} (h : Derives Γ F) := of_eq (rename_comp F r s) (lift (move h))
+  apply of_eq (rename_comp out r s).symm
+  refine with_reading zf₂ 2 subsetPoint (e ∘ env) (e w) (e z) (e b) (e a) (e T) (e S)
+    (e subRaw) (e sub) rfl (of_eq (omega_rename _ e) (pass hw))
+    (of_eq (environmentNat_rename _ _ _ e) (pass inputs)) (of_eq (graph_rename _ _ _ _ e) (pass dst))
+    (of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename _ _ _ _ _ _ _ _ _ e) (pass atDst)) (out.rename e) ?_
+  intro d Λ t zf₃ carry arrow
+  let f := t ∘ e
+  have keep {J : Formula m} (h : Derives Γ J) := of_eq (rename_comp J e t) (carry (pass h))
+  apply of_eq (rename_comp out e t).symm
+  apply of_eq (implication_rename _ _ _ _ _ _ f).symm
+  exact subset_from_readings zf₃ ((v.map s lift).map t carry) (pair.map t carry) arrow
+    (of_eq (omega_rename _ f) (keep hw)) (of_eq (empty_rename _ f) (keep hz))
+    (of_eq (environmentNat_rename _ _ _ f) (keep inputs)) (of_eq (formulaCode_rename _ _ _ _ f) (keep hG))
+    (of_eq (formulaCode_rename _ _ _ _ f) (keep (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atSrc)))
+    (of_eq (implication_rename _ _ _ _ _ _ f) (keep pos))
+
 end PPAC.Migration.ForcingCollectionPoint
