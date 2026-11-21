@@ -6,7 +6,7 @@
 
 **当前在第 10 阶段，收集已验收，分离尚未闭合。** 本地提交 `84be1bf` 保存了实际消去收集的分派器和同版配套源码。WSL Lean 4.33.1（819816b2）完整编译 `PPAC/Migration/ForcingSourceDensity.lean` 退出 0。`target_theory_leaf_from_remaining_rows` 所需的 `RemainingTheoryRows` 仅覆盖 `schemaBranch false`。该候选的分派器源码 SHA-256 为 `d1956a816705150d4b87828e8fc6e79ff7fb5e6799065445e24ce523f0fc6272`，生成的 .olean 为 `c105b958fbc4305eb7291fb99bed302ed6486aef4d4116310b74ef0450bee08e`。本次是分派器定向验收，最终主句与全仓验收仍开放。
 
-分离父调用的源码（SHA-256 `348b57bc7ed3c7264ed9257c7494b768ed219034fc54cac3f44a4183484ca42b`）已通过固定版完整 `ForcingSourceDensity` 编译，退出 0。该版本沿乘积和过滤名字的两次开域传输原否定查询，在加强条件下把同一过滤名字代入原存在式。`refute_filtered_separation` 此时仍以 `FilteredSeparationPositive` 为参数。对象名字域仍须消费该名字在 L 中及在 L 内遗传对称的证明，源强迫成员等价的两个方向仍须由同一名字的成员方程导出。[剩余执行顺序](AGENT_WORKFLOW.zh-CN.md#剩余执行顺序)
+分离父调用的源码（SHA-256 `348b57bc7ed3c7264ed9257c7494b768ed219034fc54cac3f44a4183484ca42b`）已通过固定版完整 `ForcingSourceDensity` 编译，退出 0。该版本沿乘积和过滤名字的两次开域传输原否定查询，在加强条件下把同一过滤名字代入原存在式。`refute_filtered_separation` 此时仍以 `FilteredSeparationPositive` 为参数。在随后的固定版完整分派器验收中（源码 SHA-256 `454ca0d96d8663ec2a5305b33e9df9e8ccbed7008cd5254016db4c311a8054de`），`ForcingFilteredDomain.domain_at_name` 已在实际父调用中消费同名的 L 成员资格、L 内对称性和原名字边，得到域查询；`ForcingSeparationPoint.from_equation` 已把实际全称式内的双条件及其两个原编译输出交给分离分支。编译退出 0。构造这些名字条件和双向强迫成员证明仍是待完成的实参。[剩余执行顺序](AGENT_WORKFLOW.zh-CN.md#剩余执行顺序)
 
 分离已有编译通过的 `ForcingSeparationConstructible` 和 `ForcingFilterAssignment`。前者在同一个 L 内产生以乘积为首个见证的查询。后者把地面分离实例用于这个乘积，再打开过滤集合见证，取得带任意内部正文的成员方程。最新一次固定版定向编译也已通过 `ForcingCollectionPoint` 和 `ForcingCollectionFamilyOpening`，包括该地面方程的双向读取。遗传对称性及源强迫的双向成员结论仍待接入。
 

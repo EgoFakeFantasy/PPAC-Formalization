@@ -2,6 +2,8 @@ import PPAC.Migration.ForcingTargetTheory
 import PPAC.Migration.ForcingPPLeaf
 import PPAC.Migration.ForcingSchemaSeparation
 import PPAC.Migration.ForcingFilterAssignment
+import PPAC.Migration.ForcingFilteredDomain
+import PPAC.Migration.ForcingSeparationPoint
 import PPAC.Migration.ForcingCollectionReturned
 import PPAC.Migration.ForcingCollectionFamilyCompiler
 import PPAC.Migration.ForcingSchemaClosure
@@ -51571,8 +51573,8 @@ private abbrev SchemaBinderAtName {m} (Γ : Context m) (w z f j a src : Fin m) :
     SchemaNameRefutation Δ p X
 
 private def separationExistentialRow {m} (w z f j a A B C matrix copy src X : Fin m) : Formula m :=
-  existsMany 2 ((HornExprSyntax.graph ForcingFilterAssignment.filteredEquation (old 2 w)
-    (ForcingSchemaSeparation.ParentInputs (old 2 matrix) (old 2 copy)) (slot 2 0)).conj
+  existsMany 2 ((ForcingSeparationPoint.row (old 2 w) (old 2 z) (old 2 f) (old 2 j) (old 2 A) (old 2 B) (old 2 C)
+    (slot 2 0) (slot 2 1) (ForcingSchemaSeparation.ParentInputs (old 2 matrix) (old 2 copy))).conj
     ((SyntaxLogicalSyntax.singleCode 10 (old 2 w) (slot 2 0) (old 2 src)).conj
       ((ForcingCodeRecursion.compiled SchemaOrder SchemaDomain (old 2 w) (old 2 z) (old 2 f) (old 2 j)
         (old 2 A) (slot 2 0) (slot 2 1)).conj (ForcingExistCode.compiled SchemaOrder SchemaDomain
@@ -51581,7 +51583,7 @@ private def separationExistentialRow {m} (w z f j a A B C matrix copy src X : Fi
 private theorem separationExistentialRow_rename {m l} (w z f j a A B C matrix copy src X : Fin m) (r : Fin m → Fin l) :
     (separationExistentialRow w z f j a A B C matrix copy src X).rename r =
       separationExistentialRow (r w) (r z) (r f) (r j) (r a) (r A) (r B) (r C) (r matrix) (r copy) (r src) (r X) := by
-  simp only [separationExistentialRow, existsMany_rename, Formula.rename, HornExprSyntax.graph_rename,
+  simp only [separationExistentialRow, existsMany_rename, Formula.rename, ForcingSeparationPoint.row_rename,
     ForcingSchemaSeparation.parentInputs_map, SyntaxLogicalSyntax.singleCode_rename, ForcingCodeRecursion.compiled_rename,
     ForcingExistCode.compiled_rename, ForcingSchemaSeparation.ParentInputs, apply_ite, lift_old, lift_slot] <;> rfl
 
@@ -51610,14 +51612,24 @@ private theorem separation_existential_at_source {m} {Γ : Context m} {q : Densi
   change Derives Θ ((separationExistentialRow q.w q.z q.f q.j q.A q.B q.C D matrix second src X).rename e)
   rw [separationExistentialRow_rename]
   apply HornBinderRules.intro_many 2 _ (SyntaxAtomSyntax.two (s equation) forced)
-  simp only [Formula.rename, HornExprSyntax.graph_rename, ForcingSchemaSeparation.parentInputs_map,
+  simp only [Formula.rename, ForcingSeparationPoint.row_rename, ForcingSchemaSeparation.parentInputs_map,
     SyntaxLogicalSyntax.singleCode_rename, ForcingCodeRecursion.compiled_rename, ForcingExistCode.compiled_rename,
     ForcingSchemaSeparation.ParentInputs, apply_ite, assign_old, assign_slot]
   have graph := of_eq (HornExprSyntax.graph_rename _ _ _ _ s) (step atEquation)
   change Derives Θ (HornExprSyntax.graph ForcingFilterAssignment.filteredEquation (e q.w)
     (e ∘ ForcingSchemaSeparation.ParentInputs matrix second) (s equation)) at graph
   rw [ForcingSchemaSeparation.parentInputs_map] at graph
-  exact .conjI graph (.conjI (of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ s) (step edge)) (.conjI child existsCode))
+  have natural {x y} (hx : Derives Γ (.mem x q.w)) (succ_ : Derives Γ (successor y x)) :=
+    OmegaStructureAlgebra.successor_member q.w y x (ZFContext.arithmetic h.zf).base.extensionality h.omega hx succ_
+  have ha : Derives Γ (.mem q.a q.w) := .conjL (.conjL (.conjR h.runtime))
+  have hD := natural (natural (natural (natural ha h.first) h.second) h.third) inc
+  have pass {F : Formula m} (pr : Derives Γ F) := of_eq (rename_comp F r s) (step (move pr))
+  have numbers : Derives Θ (HornExprSyntax.environmentNat 3 (e q.w) (e ∘ ForcingSchemaSeparation.ParentInputs matrix second)) :=
+    of_eq (HornExprSyntax.environmentNat_rename _ _ _ e) (pass inputs)
+  rw [ForcingSchemaSeparation.parentInputs_map] at numbers
+  have point := ForcingSeparationPoint.from_equation zf₁ (of_eq (omega_rename _ e) (pass h.omega)) (pass hD)
+    (of_eq (successor_rename _ _ e) (pass h.third)) (of_eq (successor_rename _ _ e) (pass inc)) numbers graph child
+  exact .conjI point (.conjI (of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ s) (step edge)) (.conjI child existsCode))
 
 private theorem schema_binder_uniform {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     (w z f j a src parent : Fin m) (parentNat : Derives Γ (.mem parent w))
@@ -57849,11 +57861,11 @@ private abbrev FilteredSeparationPositive {m} (Γ : Context m)
       (r ∘ prod) (r ∘ filt) →
     Derives Δ (ForcingPPLeaf.carrierAlignment (r w) (r f) (r j) (r carrier) S) →
     Derives Δ (substituted (r w) T S (r a) (r f) (r z) (r fb) (r X) Q) →
-    Derives Δ (HornExprSyntax.graph ForcingFilterAssignment.filteredEquation (r w)
-      (ForcingSchemaSeparation.ParentInputs (r matrix) (r copy)) equation) →
+    Derives Δ (ForcingSeparationPoint.row (r w) (r z) (r f) (r j) (r A) (r B) (r C) equation forced
+      (ForcingSchemaSeparation.ParentInputs (r matrix) (r copy))) →
     Derives Δ (SyntaxLogicalSyntax.singleCode 10 (r w) equation (r src)) →
     Derives Δ (ForcingCodeRecursion.compiled SchemaOrder SchemaDomain (r w) (r z) (r f) (r j) (r A) equation forced) →
-    NameDomainAt Δ (r w) (r z) (r f) (r j) (r fb) S (r filtered) (r K) ∧
+    ForcingFilteredDomain.AtName Δ (r w) (r z) (r f) (r j) (r fb) S (r filtered) (r K) ∧
     ∀ c : CollectionCondition Δ (r w) (r z) (r f) (r j) (r a) (r A) (r B) (r C) forced (r X) T S (r fb) (r K) Q,
       ∀ {h} {Ξ : Context h} (s : Fin l → Fin h) (raised Child : Fin h), ZFContext.Evidence Ξ →
       (∀ {J}, Derives Δ J → Derives Ξ (J.rename s)) →
@@ -57884,8 +57896,8 @@ private theorem refute_filtered_separation {m} {Γ : Context m}
   have atFilter := ForcingPPLeaf.carrier_alignment_at_weakening zf _ _ _ _ _ _ _ _ _ _ tables.last atProduct tables.openedFilter
   have aligned : Derives Δ (ForcingPPLeaf.carrierAlignment (r w) (r f) (r j) (r carrier) d.S) := tables.free_eq.symm ▸ atFilter
   have row := of_eq (separationExistentialRow_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (move source)
-  refine eliminate_objects zf 2 (fun s v => (HornExprSyntax.graph ForcingFilterAssignment.filteredEquation (s (r w))
-    (ForcingSchemaSeparation.ParentInputs (s (r matrix)) (s (r copy))) (v 0)).conj
+  refine eliminate_objects zf 2 (fun s v => (ForcingSeparationPoint.row (s (r w)) (s (r z)) (s (r f)) (s (r j))
+    (s (r A)) (s (r B)) (s (r C)) (v 0) (v 1) (ForcingSchemaSeparation.ParentInputs (s (r matrix)) (s (r copy)))).conj
     ((SyntaxLogicalSyntax.singleCode 10 (s (r w)) (v 0) (s (r src))).conj
       ((ForcingCodeRecursion.compiled SchemaOrder SchemaDomain (s (r w)) (s (r z)) (s (r f)) (s (r j)) (s (r A)) (v 0) (v 1)).conj
         (ForcingExistCode.compiled SchemaOrder SchemaDomain (s (r w)) (s (r a)) (s (r A)) (s (r B)) (s (r C)) (s (r f)) (s (r j)) (v 1) (s (r X)))))) row (out.rename r) ?_
@@ -57907,15 +57919,19 @@ private theorem refute_filtered_separation {m} {Γ : Context m}
   let u := t ∘ e
   have keep {F : Formula m} (pr : Derives Γ F) := of_eq (rename_comp F e t) (step (pass pr))
   have advance {F : Formula l} (pr : Derives Δ F) := of_eq (rename_comp F s t) (step (lift pr))
-  have graph : Derives Ξ (HornExprSyntax.graph ForcingFilterAssignment.filteredEquation (u w)
-      (ForcingSchemaSeparation.ParentInputs (t (e matrix)) (t (e copy))) (t (v 0))) := by
+  have graph : Derives Ξ (ForcingSeparationPoint.row (u w) (u z) (u f) (u j) (u A) (u B) (u C) (t (v 0)) (t (v 1))
+      (ForcingSchemaSeparation.ParentInputs (t (e matrix)) (t (e copy)))) := by
     rw [← ForcingSchemaSeparation.parentInputs_map (e matrix) (e copy) t]
-    exact of_eq (HornExprSyntax.graph_rename _ _ _ _ t) (step (.conjL ex))
+    exact of_eq (ForcingSeparationPoint.row_rename _ _ _ _ _ _ _ _ _ _ t) (step (.conjL ex))
   have here := of_eq (ForcingPPLeaf.carrierAlignment_rename _ _ _ _ _ (t ∘ s)) (advance aligned)
-  obtain ⟨domain, point⟩ := positive u zf₂ keep _ _ _ (t (v 0)) (t (v 1)) (tables.map (t ∘ s) advance)
+  obtain ⟨qualified, point⟩ := positive u zf₂ keep _ _ _ (t (v 0)) (t (v 1)) (tables.map (t ∘ s) advance)
     here (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ t) (step query)) graph
     (of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ t) (step (.conjL (.conjR ex))))
     (of_eq (ForcingCodeRecursion.compiled_rename _ _ _ _ _ _ _ _ _ t) (step (.conjL (.conjR (.conjR ex)))))
+  have domain : NameDomainAt Ξ (u w) (u z) (u f) (u j) (u fb) (t (s d.S)) (u filtered) (u K) :=
+    ForcingFilteredDomain.domain_at_name (of_eq (omega_rename _ u) (keep hw))
+    (of_eq (empty_rename _ u) (keep hz)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ u) (keep hj))
+    (of_eq (formulaCode_rename _ _ _ _ u) (keep guard)) qualified
   have chosen := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ u) (keep named)
   apply c.at_filtered_name zf₂ (of_eq (successor_rename _ _ u) (keep succB)) (of_eq (successor_rename _ _ u) (keep succC)) chosen
   intro l' Ψ ξ raised Rr Rn M O D Child zf₃ step' renamed cell namedCell mem ord dom child _

@@ -17,36 +17,38 @@ private abbrev body := ForcingCollectionFamilyOpening.familyBody
 
 /-- Read the constructor edges of the saved Horn graph. The three new codes
     are selected from the same actual quotation environment. -/
-private theorem with_edges {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+private theorem with_edges {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (kind : Fin 4) (expr : Expr 3)
+    (shape : expr = .node (.literal (SyntaxLogicalSyntax.binaryTag kind))
+      [ForcingCollectionPoint.leftOf expr, ForcingCollectionPoint.rightOf expr])
     {w root : Fin m} (env : Fin 3 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))
-    (saved : Derives Γ (graph body w env root)) (out : Formula m)
+    (saved : Derives Γ (graph (.node (.literal 9) [expr]) w env root)) (out : Formula m)
     (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (p x y : Fin l),
       ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
-      Derives Δ (graph point (r w) (r ∘ env) p) →
-      Derives Δ (graph left (r w) (r ∘ env) x) →
-      Derives Δ (graph right (r w) (r ∘ env) y) →
+      Derives Δ (graph expr (r w) (r ∘ env) p) →
+      Derives Δ (graph (ForcingCollectionPoint.leftOf expr) (r w) (r ∘ env) x) →
+      Derives Δ (graph (ForcingCollectionPoint.rightOf expr) (r w) (r ∘ env) y) →
       Derives Δ (SyntaxLogicalSyntax.singleCode 9 (r w) p (r root)) →
-      Derives Δ (SyntaxLogicalSyntax.binaryCode 2 (r w) x y p) →
+      Derives Δ (SyntaxLogicalSyntax.binaryCode kind (r w) x y p) →
       Derives Δ (out.rename r)) :
     Derives Γ out := by
   refine eliminate_objects zf 1 (fun r v =>
-    (.mem (v 0) (r w) : Formula _).conj (graph point (r w) (r ∘ env) (v 0)))
-    (HornExprExistence.exists_value zf point w env hw hn) out ?_
+    (.mem (v 0) (r w) : Formula _).conj (graph expr (r w) (r ∘ env) (v 0)))
+    (HornExprExistence.exists_value zf expr w env hw hn) out ?_
   intro l Δ r p zf₁ move hPoint
   have hw₁ := of_eq (omega_rename _ r) (move hw)
   have hn₁ := of_eq (environmentNat_rename _ _ _ r) (move hn)
   refine eliminate_objects zf₁ 1 (fun s v =>
-    (.mem (v 0) (s (r w)) : Formula _).conj (graph left (s (r w)) (s ∘ r ∘ env) (v 0)))
-    (HornExprExistence.exists_value zf₁ left (r w) (r ∘ env) hw₁ hn₁) (out.rename r) ?_
+    (.mem (v 0) (s (r w)) : Formula _).conj (graph (ForcingCollectionPoint.leftOf expr) (s (r w)) (s ∘ r ∘ env) (v 0)))
+    (HornExprExistence.exists_value zf₁ (ForcingCollectionPoint.leftOf expr) (r w) (r ∘ env) hw₁ hn₁) (out.rename r) ?_
   intro n Ξ s x zf₂ up hLeft
   let e := s ∘ r
   have hw₂ := of_eq (omega_rename _ s) (up hw₁)
   have hn₂ := of_eq (environmentNat_rename _ _ _ s) (up hn₁)
   apply of_eq (rename_comp out r s).symm
   refine eliminate_objects zf₂ 1 (fun t v =>
-    (.mem (v 0) (t (e w)) : Formula _).conj (graph right (t (e w)) (t ∘ e ∘ env) (v 0)))
-    (HornExprExistence.exists_value zf₂ right (e w) (e ∘ env) hw₂ hn₂) (out.rename e) ?_
+    (.mem (v 0) (t (e w)) : Formula _).conj (graph (ForcingCollectionPoint.rightOf expr) (t (e w)) (t ∘ e ∘ env) (v 0)))
+    (HornExprExistence.exists_value zf₂ (ForcingCollectionPoint.rightOf expr) (e w) (e ∘ env) hw₂ hn₂) (out.rename e) ?_
   intro k Θ t y zf₃ lift hRight
   let ρ := t ∘ e
   let p₀ := t (s (p 0))
@@ -56,62 +58,56 @@ private theorem with_edges {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     of_eq (rename_comp F e t) (lift (of_eq (rename_comp F r s) (up (move pr))))
   have hw₃ := of_eq (omega_rename _ ρ) (pass hw)
   have hn₃ := of_eq (environmentNat_rename _ _ _ ρ) (pass hn)
-  have atPoint : Derives Θ (graph point (ρ w) (ρ ∘ env) p₀) :=
+  have atPoint : Derives Θ (graph expr (ρ w) (ρ ∘ env) p₀) :=
     of_eq (graph_rename _ _ _ _ t) (lift (of_eq (graph_rename _ _ _ _ s) (up (.conjR hPoint))))
-  have atLeft : Derives Θ (graph left (ρ w) (ρ ∘ env) x₀) :=
+  have atLeft : Derives Θ (graph (ForcingCollectionPoint.leftOf expr) (ρ w) (ρ ∘ env) x₀) :=
     of_eq (graph_rename _ _ _ _ t) (lift (.conjR hLeft))
-  have atRight : Derives Θ (graph right (ρ w) (ρ ∘ env) y₀) := .conjR hRight
+  have atRight : Derives Θ (graph (ForcingCollectionPoint.rightOf expr) (ρ w) (ρ ∘ env) y₀) := .conjR hRight
   have rootGraph := of_eq (graph_rename _ _ _ _ ρ) (pass saved)
-  have bodyShape : body = .node (.literal 9) (List.ofFn (fun _ : Fin 1 => point)) := rfl
-  rw [bodyShape] at rootGraph
   have allNode : Derives Θ (SyntaxLogicalSyntax.singleCode 9 (ρ w) p₀ (ρ root)) :=
-    .impE (.conjL (HornExprConstructor.constructor_iff zf₃ 1 9 (fun _ => point)
+    .impE (.conjL (HornExprConstructor.constructor_iff zf₃ 1 9 (fun _ => expr)
       (ρ w) (ρ root) (ρ ∘ env) (fun _ => p₀) hw₃ hn₃ (fun _ => atPoint))) rootGraph
-  let children : Fin 2 → Expr 3 := Fin.cases left (fun _ => right)
-  have pointShape : point = .node (.literal 7) (List.ofFn children) := rfl
+  let children : Fin 2 → Expr 3 := Fin.cases (ForcingCollectionPoint.leftOf expr) (fun _ => ForcingCollectionPoint.rightOf expr)
+  have pointShape : expr = .node (.literal (SyntaxLogicalSyntax.binaryTag kind)) (List.ofFn children) := shape
   have childGraphs (i : Fin 2) :
       Derives Θ (graph (children i) (ρ w) (ρ ∘ env) (SyntaxAtomSyntax.two x₀ y₀ i)) :=
     Fin.cases atLeft (fun j => Fin.cases atRight (fun k => Fin.elim0 k) j) i
-  have binary : Derives Θ (SyntaxLogicalSyntax.binaryCode 2 (ρ w) x₀ y₀ p₀) := by
+  have binary : Derives Θ (SyntaxLogicalSyntax.binaryCode kind (ρ w) x₀ y₀ p₀) := by
     rw [pointShape] at atPoint
-    exact .impE (.conjL (HornExprConstructor.constructor_iff zf₃ 2 7 children
+    exact .impE (.conjL (HornExprConstructor.constructor_iff zf₃ 2 (SyntaxLogicalSyntax.binaryTag kind) children
       (ρ w) p₀ (ρ ∘ env) (SyntaxAtomSyntax.two x₀ y₀) hw₃ hn₃ childGraphs)) atPoint
   exact of_eq (rename_comp out e t).symm
     (use ρ p₀ x₀ y₀ zf₃ pass atPoint atLeft atRight allNode binary)
 
-/-- Open the positive compiler record for the family body and its implication.
-    The binder increments the internal arity once. Both implication operands
-    are read at that incremented arity from the same compiler row. -/
-theorem with_compiled_point {k m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+/-- Read a compiled universal with a binary matrix at arbitrary internal arity. -/
+theorem with_universal_binary {k m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (kind : Fin 4) (expr : Expr 3)
+    (shape : expr = .node (.literal (SyntaxLogicalSyntax.binaryTag kind))
+      [ForcingCollectionPoint.leftOf expr, ForcingCollectionPoint.rightOf expr])
     (R : Formula (k+2)) (H : Formula (k+1))
     {w z f j A B C root Q : Fin m} (env : Fin 3 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))
     (hB : Derives Γ (successor B A)) (hC : Derives Γ (successor C B))
-    (typed : Derives Γ (formulaCode w root A z))
-    (saved : Derives Γ (graph body w env root))
+    (hCn : Derives Γ (.mem C w))
+    (saved : Derives Γ (graph (.node (.literal 9) [expr]) w env root))
     (compiled : Derives Γ (ForcingCodeRecursion.compiled R H w z f j A root Q))
     (out : Formula m)
     (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (D E p x y P X Y : Fin l),
       ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
       Derives Δ (successor D (r C)) → Derives Δ (successor E D) →
-      Derives Δ (graph point (r w) (r ∘ env) p) →
-      Derives Δ (graph left (r w) (r ∘ env) x) →
-      Derives Δ (graph right (r w) (r ∘ env) y) →
+      Derives Δ (graph expr (r w) (r ∘ env) p) →
+      Derives Δ (graph (ForcingCollectionPoint.leftOf expr) (r w) (r ∘ env) x) →
+      Derives Δ (graph (ForcingCollectionPoint.rightOf expr) (r w) (r ∘ env) y) →
       Derives Δ (SyntaxLogicalSyntax.singleCode 9 (r w) p (r root)) →
-      Derives Δ (SyntaxLogicalSyntax.binaryCode 2 (r w) x y p) →
+      Derives Δ (SyntaxLogicalSyntax.binaryCode kind (r w) x y p) →
       Derives Δ (ForcingLogicalCode.universal R H (r w) (r A) (r B) (r C) D (r f) (r j) P (r Q)) →
       Derives Δ (ForcingCodeRecursion.compiled R H (r w) (r z) (r f) (r j) (r B) p P) →
       Derives Δ (ForcingCodeRecursion.compiled R H (r w) (r z) (r f) (r j) (r B) x X) →
       Derives Δ (ForcingCodeRecursion.compiled R H (r w) (r z) (r f) (r j) (r B) y Y) →
-      Derives Δ (ForcingLogicalCode.binary 2 R (r w) (r B) (r C) (r f) (r j) X Y P) →
+      Derives Δ (ForcingLogicalCode.binary kind R (r w) (r B) (r C) (r f) (r j) X Y P) →
       Derives Δ (out.rename r)) :
     Derives Γ out := by
   let atoms := ForcingAtomCode.originalTemplates R
-  have ext := (ZFContext.arithmetic zf).base.extensionality
-  have hA := Derives.conjL (.conjR (FormulaCodeProperties.guards _ _ _ _ typed))
-  have hBn := OmegaStructureAlgebra.successor_member w B A ext hw hA hB
-  have hCn := OmegaStructureAlgebra.successor_member w C B ext hw hBn hC
-  refine with_edges zf env hw hn saved out ?_
+  refine with_edges zf kind expr shape env hw hn saved out ?_
   intro l Δ r p x y zf₁ move atPoint atLeft atRight allNode binary
   have hw₁ := of_eq (omega_rename _ r) (move hw)
   refine InternalProofTemplates.eliminate_successor zf₁ (r w) (r C) hw₁ (move hCn) (out.rename r) ?_
@@ -136,7 +132,7 @@ theorem with_compiled_point {k m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
   have binHere := of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ v) (fromEdges binary)
   have allNat := SyntaxNodeInjective.constructor_range zf₃ 1 9 (u w)
     (fun _ => v p) (u root) hw₃ allHere
-  have binNat := SyntaxNodeInjective.constructor_range zf₃ 2 7 (u w)
+  have binNat := SyntaxNodeInjective.constructor_range zf₃ 2 (SyntaxLogicalSyntax.binaryTag kind) (u w)
     (SyntaxAtomSyntax.two (v x) (v y)) (v p) hw₃ binHere
   have hB₃ := of_eq (successor_rename _ _ u) (keep hB)
   have hC₃ := of_eq (successor_rename _ _ u) (keep hC)
@@ -150,7 +146,7 @@ theorem with_compiled_point {k m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
   intro a Λ q P zf₄ down _ pointRead allOut
   have hw₄ := of_eq (omega_rename _ q) (down hw₃)
   apply of_eq (rename_comp out u q).symm
-  refine ForcingCodeBinary.with_compiled_childrenFor atoms zf₄ 2 R H
+  refine ForcingCodeBinary.with_compiled_childrenFor atoms zf₄ kind R H
     (q (u w)) (q (u z)) (q (u f)) (q (u j)) (q (u B)) (q (u C)) (q (t D)) (q E)
     (q (v p)) P (q (v x)) (q (v y)) hw₄
     (of_eq (OrdinalSyntax.ordinal_rename _ q) (down (NaturalOrderBasic.ordinal zf₃ _ _ hw₃ binNat)))
@@ -179,6 +175,40 @@ theorem with_compiled_point {k m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     (of_eq (ForcingCodeUnary.output_rename 1 R H _ _ _ _ _ _ _ _ _ h) (step allOut))
     (of_eq (ForcingCodeRecursion.compiled_rename _ _ _ _ _ _ _ _ _ h) (step pointRead))
     leftRead rightRead binOut
+
+/-- Open the positive compiler record for the family body and its implication.
+    The binder increments the internal arity once. Both implication operands
+    are read at that incremented arity from the same compiler row. -/
+theorem with_compiled_point {k m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    (R : Formula (k+2)) (H : Formula (k+1))
+    {w z f j A B C root Q : Fin m} (env : Fin 3 → Fin m)
+    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))
+    (hB : Derives Γ (successor B A)) (hC : Derives Γ (successor C B))
+    (typed : Derives Γ (formulaCode w root A z))
+    (saved : Derives Γ (graph body w env root))
+    (compiled : Derives Γ (ForcingCodeRecursion.compiled R H w z f j A root Q))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (D E p x y P X Y : Fin l),
+      ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (successor D (r C)) → Derives Δ (successor E D) →
+      Derives Δ (graph point (r w) (r ∘ env) p) →
+      Derives Δ (graph left (r w) (r ∘ env) x) →
+      Derives Δ (graph right (r w) (r ∘ env) y) →
+      Derives Δ (SyntaxLogicalSyntax.singleCode 9 (r w) p (r root)) →
+      Derives Δ (SyntaxLogicalSyntax.binaryCode 2 (r w) x y p) →
+      Derives Δ (ForcingLogicalCode.universal R H (r w) (r A) (r B) (r C) D (r f) (r j) P (r Q)) →
+      Derives Δ (ForcingCodeRecursion.compiled R H (r w) (r z) (r f) (r j) (r B) p P) →
+      Derives Δ (ForcingCodeRecursion.compiled R H (r w) (r z) (r f) (r j) (r B) x X) →
+      Derives Δ (ForcingCodeRecursion.compiled R H (r w) (r z) (r f) (r j) (r B) y Y) →
+      Derives Δ (ForcingLogicalCode.binary 2 R (r w) (r B) (r C) (r f) (r j) X Y P) →
+      Derives Δ (out.rename r)) :
+    Derives Γ out := by
+  have ext := (ZFContext.arithmetic zf).base.extensionality
+  have hA := Derives.conjL (.conjR (FormulaCodeProperties.guards _ _ _ _ typed))
+  have hBn := OmegaStructureAlgebra.successor_member w B A ext hw hA hB
+  have hCn := OmegaStructureAlgebra.successor_member w C B ext hw hBn hC
+  exact with_universal_binary zf 2 point rfl R H env hw hn hB hC hCn saved compiled out use
+
 
 open HornBinderSyntax
 
