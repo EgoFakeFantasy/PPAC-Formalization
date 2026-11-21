@@ -212,7 +212,7 @@ theorem with_compiled_point {k m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
 
 open HornBinderSyntax
 
-private def memberOperands {k m} (R : Formula (k+2)) (w z a L : Fin m) (v : Fin 3 → Fin m) (index : Nat := 2) : Formula m :=
+def memberOperands {k m} (R : Formula (k+2)) (w z a L : Fin m) (v : Fin 3 → Fin m) (index : Nat := 2) : Formula m :=
   (SyntaxNumeralSyntax.numeral index (v 0)).conj
     ((SyntaxVariableSyntax.code true w z (v 1)).conj ((SyntaxVariableSyntax.code true w (v 0) (v 2)).conj
     ((SyntaxTermSyntax.term w a z (v 1)).conj ((SyntaxTermSyntax.term w a z (v 2)).conj

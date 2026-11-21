@@ -2373,13 +2373,13 @@ def entryWitnesses := impSide (allBody entryAtCondition) true
 /-- The density query in the current free scope, with the actual table whose
 first entry is the product. Its positive proof is relative to the same guard
 as the forcing replay. -/
-private def exBody {bs fs : PureSyntaxQuotation.Ctx} (F : PureSyntaxQuotation.Fm bs fs) :
+def exBody {bs fs : PureSyntaxQuotation.Ctx} (F : PureSyntaxQuotation.Fm bs fs) :
     PureSyntaxQuotation.Fm (.set :: bs) fs :=
   match F with
   | .existsE .set body => body
   | _ => .falsum
 
-private def andSide {bs fs : PureSyntaxQuotation.Ctx} (F : PureSyntaxQuotation.Fm bs fs) (right : Bool) :
+def andSide {bs fs : PureSyntaxQuotation.Ctx} (F : PureSyntaxQuotation.Fm bs fs) (right : Bool) :
     PureSyntaxQuotation.Fm bs fs :=
   match F with
   | .conj left rightSide => if right then rightSide else left
@@ -2512,7 +2512,7 @@ def indexLaw := andSide (andSide (andSide indexWitness true) true) false
 /-- A positive query on the table whose first term is the fixed entry index. -/
 
 
-private theorem IndexQuery.split {bs fs : PureSyntaxQuotation.Ctx} {m} {Γ : Context m}
+theorem IndexQuery.split {bs fs : PureSyntaxQuotation.Ctx} {m} {Γ : Context m}
     {L R : PureSyntaxQuotation.Fm bs fs} {w z j b a T S G}
     (q : IndexQuery Γ (.conj L R) w z j b a T S G) (zf : ZFContext.Evidence Γ)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hG : Derives Γ (formulaCode w G z b))
@@ -5122,7 +5122,7 @@ private theorem OrbitName.with_properties {m} {Γ : Context m} (zf : ZFContext.E
     ForcingRelationGuardProof.chain zf₁ test _ _ _ _ _ _ hω h0 guardType typedParent typedA positive name,
     ForcingRelationGuardProof.chain zf₁ test _ _ _ _ _ _ hω h0 guardType typedParent typedB positive covers⟩
 
-private theorem with_quoted_witness {bs fs : PureSyntaxQuotation.Ctx} (form : PureSyntaxQuotation.Fm (.set :: bs) fs)
+theorem with_quoted_witness {bs fs : PureSyntaxQuotation.Ctx} (form : PureSyntaxQuotation.Fm (.set :: bs) fs)
     {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     {w z j b a table args raw result G Bot : Fin m} (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (typed : Derives Γ (formulaCode w G z b)) (bottom : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
@@ -5187,7 +5187,7 @@ structure EntryWitnesses {m} (Γ : Context m) (w z j b a T S raw result G : Fin 
   edge : QuotedWitness (exBody (exBody (exBody (exBody entryWitnesses)))) Γ w z j label.scope label.next (label.outputs 7) (label.images 9) label.matrix (label.outputs 8) label.guard.localGuard
   index : QuotedWitness (entryFactsAtTerms) Γ w z j edge.scope edge.next (edge.outputs 7) (edge.images 9) edge.matrix (edge.outputs 8) edge.guard.localGuard
 
-private theorem QuotedWitness.refute_next {bs fs : PureSyntaxQuotation.Ctx}
+theorem QuotedWitness.refute_next {bs fs : PureSyntaxQuotation.Ctx}
     {body : PureSyntaxQuotation.Fm (.set :: .set :: bs) fs}
     {m} {Γ : Context m} {w z j b a T S raw result G Bot : Fin m}
     (v : QuotedWitness (.existsE .set body) Γ w z j b a T S raw result G)

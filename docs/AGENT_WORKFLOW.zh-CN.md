@@ -20,22 +20,32 @@
 
 ## 剩余执行顺序
 
-固定源是 OpenAI `1581d4c`，底座是 YesMetaZFC `039c8e1`，迁移的已提交基线是 `1cb1956b`。按原 `Main.main_consistency → consistent_target → forces_target → forces_ZF` 调用链收尾。十条固定公理已经接进实际分派。原六规则归纳、初始运行、同一内部 ω 的反证封闭及 L 相对化证书都直接复用。
+固定源是 OpenAI `1581d4c`，底座是 YesMetaZFC `039c8e1`。按原 `Main.main_consistency → consistent_target → forces_target → forces_ZF` 调用链收尾。十条固定公理已经接进实际分派。原六规则归纳、初始运行、同一内部 ω 的反证封闭及 L 相对化证书都直接复用。
 
 ### 从当前提交接手
 
-第 1–9 阶段沿用已验收版本。第 10 阶段的收集已由 `84be1bf9` 在理论叶中消去。`da68b371` 已将同一过滤名字代入源存在式。`b5d4a9b2` 已在固定版 Lean 4.33.1 完整编过分派器，消费该名字的域判据，并把源双条件的两个编译结果交到实际调用点。以下以这个已验收提交为起点，保留工作树中更近的分离实现。源正文编译完成与正文的强迫证明成立是两项不同的事实。
+第 1–9 阶段沿用已验收版本。第 10 阶段的收集已由 `84be1bf9` 在理论叶中消去。`f377057b` 是本地已编过分派器的接手点。同一过滤名字已经代入存在式，左右两个成员原子及原正文来自同一源行。给定实际参数值图和过滤条件的协变性，现有证书已能构造共同稳定子并从原始边恢复遗传对称性。保留工作树中的 `selected_separation_universal`、`with_right_query` 和 `with_compiled_member`，在实际调用处继续。下表两项分离义务共用同一个名字和同一条成员方程。
 
 | 原阶段 | 下一项实现 | 直接复用 | 可交给下一步的结果 |
 |---|---|---|---|
-| 10 · 分离名字 | 对地面成员方程给出的同一个过滤集合，证明它属于 L。用包含源名字和实际参数的内部有限元组取共同稳定子，再证明固定这些参数的作用保持过滤条件，从原名字的边取得遗传对称性。 | YesMetaZFC 已有 L 对 ZF 的解释及全模式，现有 `ForcingFilteredDomain.domain_at_name`、`ForcingInternalTupleStabilizer.closure` 和过滤名字工作树实现。首先在实际调用点检验 L 分离与强迫协变接口的公式码及赋值。若供体只接受外部公式索引，在此处接内部码传输或内部归纳。 | 在实际表上构造 `FilteredSeparationPositive` 所需的 `ForcingFilteredDomain.AtName`。覆盖模型内部任意正文码和参数长度。 |
-| 10 · 分离成员 | 沿 OpenAI 的 `SymmetricNames.mem_separate`，在同一名字、实际加强条件和任意待测名字上，分别证明强迫成员双条件的两个方向。 | 地面成员方程、`ForcingSeparationPoint.from_equation` 的两个编译输出、原子强迫与加强条件的既有证明。 | 在 `collectionGuardedChild` 下交回原查询的蕴涵。与上一行一起构造 `FilteredSeparationPositive`，将 `schemaBranch false` 接进实际理论叶，无待传入的分离证书。 |
+| 10 · 分离名字（先处理工期风险） | 在实际分离调用点实例化 L 的分离，使产出的集合与地面成员方程给出的过滤名字相等。沿当前赋值构造源名字及参数的内部值图，证明固定图中各值的作用保持同一正文的强迫条件。 | 已有 L 对 ZF 的解释和全模式、实际参数表、共同稳定子及遗传对称性证书。若固定外部公式的接口在此处遇到任意内部码，只补这一处需要的传输或归纳。 | 用同一过滤名字交回 `ForcingFilteredDomain.AtName`，其 L 成员、参数图和协变性均有原核来源。内部码及元组长度可为非标准。 |
+| 10 · 分离成员 | 沿 OpenAI 的 `SymmetricNames.mem_separate` 填入两个方向。正向在加强条件读取过滤边，传出原名成员与正文。反向从原名成员取得子名和相等见证，把正文传给子名，再用地面成员方程把相应边送回过滤名字。 | 已有原子成员子句、单调性、相等传输和实际编译表。沿工作树的 `SeparationDirections` 在同一赋值与加强条件交回两向证明。 | 两项合入 `FilteredSeparationPositive`；实际理论叶无需调用者再传入 `schemaBranch false` 的证明。 |
 | 10 · 主句 | 将完整理论叶传给 `reduction_from_theory_leaves`，再对 `InternalConsistency.closing_kernel_certificate` 作原核蕴涵消去。 | 已验收的六规则归纳、归约和封闭证书。 | 同一版本编过无附加前提的 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`。 |
 | 11 · 终验 | 在带主句的同一候选版本运行全仓构建、现有 `scripts/verify.py` 与最终声明依赖检查。 | 锁定的源 Comparator 回执及现有终验入口。 | 记录版本、最终类型、依赖和退出结果。 |
 
-### 工期与执行约束
+### 下一位实现者从哪里开始
 
-原预算从收集验收提交 `84be1bf9` 起算，分离 12–24 个有效工程小时，主句装配和终验合计 4–8 小时。当前仍按约 2–4 个有效工作日安排。分离已经消耗的工时计入原预算。未逐项计时，无法精确扣减。这个范围以现有 L 解释和强迫协变能覆盖内部任意码为前提。若不能，按实际缺失的内部传输或归纳重新估时。
+从 `ForcingSourceDensity` 中生成实际 `SeparationPredicate` 的赋值入手。在该处用同一乘积、参数表和内部正文码实例化 L 的分离，把所得集合按外延性认成当前过滤名字，再将名字交给现有域证书。这是优先验证工期的调用。如果供体只接受外部 Lean 公式，留下实际调用所缺的内部码命题，只为此命题补传输或归纳。分离成员的实现直接消费同一谓词、同一名字的地面成员方程和已有的两个原子查询。子模块编译可用于定位错误，两个实参均须在实际分派器中消去。
+
+| 交接点 | 完成的判据 |
+|---|---|
+| 分离 | 分派器对任意内部正文码处理 `schemaBranch false`，调用者无需提供 `FilteredSeparationPositive` 或等价假设。 |
+| 主句 | 原核声明的类型为 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`，含同一个内部 ω 的全部证明码。 |
+| 终验 | 含上述声明的同一提交通过固定版本构建、已有验证入口和最终依赖检查。 |
+
+### 剩余工期
+
+若现有 L 分离、协变性和相等传输能在同一内部赋值上复用，预计还需 **2–3 个有效工作日**，按每天 8 小时约为 **16–24 个有效工程小时**。其中主句装配与同版终验共预留 **4–8 小时**，已包含在总数内。这是条件估算。当前尚无任意内部正文码上的完整分离实例可据以保证工期。若真实调用需要新的内部归纳，以缺失命题及其依赖重估；辅助模块每通过一次编译不重新起算。
 
 固定 WSL Lean 4.33.1，先串行编改动模块，再编真正消费其结果的父调用。以调用者消去一个证明前提作为进度依据。整仓及最终依赖检查留在第 11 阶段。供体入口见 [REUSE_CONTRACTS](REUSE_CONTRACTS.zh-CN.md)，背景与目标见 [OBJECT_TARGET](OBJECT_TARGET.zh-CN.md)，编译记录见 [CURRENT_STATUS](CURRENT_STATUS.zh-CN.md)。
 

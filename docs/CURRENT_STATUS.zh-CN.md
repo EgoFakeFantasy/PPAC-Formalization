@@ -4,6 +4,8 @@
 
 最终目标仍是纯集合语言／普通nativeZF中原推导核的 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`。`goal`准确为 `nativeCon false → nativeCon true`，目标理论为ZF+PP+ACwo+¬AC；Con覆盖全部内部／非标准ω证明码、完整公理测试及原六规则Root。`reduction_from_theory_leaves` 已给出从完整理论叶到归约的原核推导，`closing_kernel_certificate` 已给出从归约到 `goal` 的原核推导。当前缺口是完整理论叶的分离实参，无条件的归约和最终主句均待接出。
 
+本次定向验收在 WSL Lean 4.33.1 完整编过 `ForcingSourceDensity`（退出 0，源码 SHA-256 `c854987ffe2d038b9c7a30bf3775240817a06a52e36228c40f46688e6cc29a54`，.olean SHA-256 `853901da88bf244e6d46633538d996ee946dac97ba4334a99a76901f558ef441`）。父调用现在携带原分离行的地面谓词及对应的两份编译，把双条件交给同一待测名字的两个实际成员查询和同一次正文查询。成员模块已能把对角条件下的成员见证拆为具体的加强条件、子名、标签及六项证据。分派器仍要求提供过滤名字的域证明和双向成员传输。
+
 **当前在第 10 阶段，收集已验收，分离尚未闭合。** 本地提交 `84be1bf` 保存了实际消去收集的分派器和同版配套源码。WSL Lean 4.33.1（819816b2）完整编译 `PPAC/Migration/ForcingSourceDensity.lean` 退出 0。`target_theory_leaf_from_remaining_rows` 所需的 `RemainingTheoryRows` 仅覆盖 `schemaBranch false`。该候选的分派器源码 SHA-256 为 `d1956a816705150d4b87828e8fc6e79ff7fb5e6799065445e24ce523f0fc6272`，生成的 .olean 为 `c105b958fbc4305eb7291fb99bed302ed6486aef4d4116310b74ef0450bee08e`。本次是分派器定向验收，最终主句与全仓验收仍开放。
 
 分离父调用的源码（SHA-256 `348b57bc7ed3c7264ed9257c7494b768ed219034fc54cac3f44a4183484ca42b`）已通过固定版完整 `ForcingSourceDensity` 编译，退出 0。该版本沿乘积和过滤名字的两次开域传输原否定查询，在加强条件下把同一过滤名字代入原存在式。`refute_filtered_separation` 此时仍以 `FilteredSeparationPositive` 为参数。在随后的固定版完整分派器验收中（源码 SHA-256 `454ca0d96d8663ec2a5305b33e9df9e8ccbed7008cd5254016db4c311a8054de`），`ForcingFilteredDomain.domain_at_name` 已在实际父调用中消费同名的 L 成员资格、L 内对称性和原名字边，得到域查询；`ForcingSeparationPoint.from_equation` 已把实际全称式内的双条件及其两个原编译输出交给分离分支。编译退出 0。构造这些名字条件和双向强迫成员证明仍是待完成的实参。[剩余执行顺序](AGENT_WORKFLOW.zh-CN.md#剩余执行顺序)

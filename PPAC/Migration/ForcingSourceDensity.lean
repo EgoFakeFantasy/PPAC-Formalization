@@ -36066,8 +36066,8 @@ private theorem separation_at_filter_matrix {m} {Γ : Context m} (hZ : ZFContext
     (atQ : Derives Γ (substituted p.w T S B p.z p.z p.b placed Q))
     (carrier : Derives Γ (ForcingSeparationConstructible.carrierGuard p.w p.z p.f p.j p.K p.b free.direct G))
     (names : Derives Γ (admissibleNameTable ForcingTargetTheory.constructibleNameDomain
-      {p with T := compact.direct, S := free.direct} G))
-    (hp : Derives Γ (implication test p.w p.z p.b G P)) : Derives Γ (implication test p.w p.z p.b G Q) := by
+      {p with T := compact.direct, S := free.direct} G)) :
+    Derives Γ (implication test p.w p.z p.b G P) ↔ Derives Γ (implication test p.w p.z p.b G Q) := by
   let env : Fin 4 → Fin m := Fin.cases p.b (Fin.cases compact.direct (SyntaxAtomSyntax.two free.direct G))
   have eligible : Derives Γ ((separationGuard p).rename (assign 4 env)) :=
     of_eq (separationGuard_at_tables p env).symm (.conjI carrier names)
@@ -36079,8 +36079,10 @@ private theorem separation_at_filter_matrix {m} {Γ : Context m} (hZ : ZFContext
     X forced P compact hw bm fm diag renamedX src'
   have dst := separation_direct_schema_query hZ p.w p.z p.a A p.f p.b graph J I freeGraph outer.direct free.direct
     Y wide Q compact hw bm fm diag renamedY dst'
-  exact ForcingConjunctionMono.apply_transfer_between test p.w p.z p.a p.f p.b G (fun _ => compact.direct)
-    (fun _ => free.direct) (SyntaxAtomSyntax.two X Y) P Q (.conjL pair) src dst hp
+  exact ⟨ForcingConjunctionMono.apply_transfer_between test p.w p.z p.a p.f p.b G (fun _ => compact.direct)
+    (fun _ => free.direct) (SyntaxAtomSyntax.two X Y) P Q (.conjL pair) src dst,
+    ForcingConjunctionMono.apply_transfer_between test p.w p.z p.a p.f p.b G (fun _ => compact.direct)
+      (fun _ => free.direct) (SyntaxAtomSyntax.two Y X) Q P (.conjR pair) dst src⟩
 
 set_option maxHeartbeats 900000 in
 private theorem filter_assignment_at_matrix {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -36444,11 +36446,11 @@ private theorem separation_at_filter_conjunction {m} {Γ : Context m} (hZ : ZFCo
     (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move other))
     (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move atP))
     (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move atQ)) (.conjL assigned) (.conjR assigned)
-    (of_eq (implication_rename _ _ _ _ _ _ r) (move hp))
+  have atCompared := result.mp (of_eq (implication_rename _ _ _ _ _ _ r) (move hp))
   exact of_eq (implication_rename _ _ _ _ _ _ r).symm (ForcingProofContext.join zf test (r p.w) (r p.z) (r p.b)
     (r G) (r guardL) (r Q) (r bodyL) hω (of_eq (empty_rename _ r) (move hz)) typeG
     (of_eq (formulaCode_rename _ _ _ _ r) (move guardLType)) (of_eq (formulaCode_rename _ _ _ _ r) (move typeQ))
-    (of_eq (binaryCode_rename _ _ _ _ _ r) (move right)) (of_eq (implication_rename _ _ _ _ _ _ r) (move guardProof)) result)
+    (of_eq (binaryCode_rename _ _ _ _ _ r) (move right)) (of_eq (implication_rename _ _ _ _ _ _ r) (move guardProof)) atCompared)
 
 private structure FilterBodyComparison {m} (Γ : Context m) (p : DensityFrame m) {A forced : Fin m}
     (filter : ForcingSchemaSeparation.Filter Γ ForcingTargetTheory.constructibleOrder p.w p.z A p.f p.j forced)
@@ -36637,6 +36639,36 @@ private theorem separation_predicate_at_queries {m} {Γ : Context m} (hZ : ZFCon
       (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ u) (send left)) (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ u) (send right))
       (of_eq (implication_rename _ _ _ _ _ _ u) (send proof))))
 
+/-- Definition of the actual ground predicate carried past the ground schema
+opening. Its binder codes and its guard/matrix comparison can be reused at
+any candidate pair; the initial test term is not part of the definition. -/
+private structure SeparationPredicate {m} (Γ : Context m) (p : DensityFrame m) (matrix source pred : Fin m) where
+  arity : Fin m
+  forced : Fin m
+  graph : Fin m
+  body : Fin m
+  inner : Fin m
+  filter : ForcingSchemaSeparation.Filter Γ ForcingTargetTheory.constructibleOrder p.w p.z arity p.f p.j forced
+  source_eq : filter.predicate = source
+  program : Derives Γ (ForcingCodeRecursion.compiled ForcingTargetTheory.constructibleOrder
+    ForcingTargetTheory.constructibleNameDomain p.w p.z p.f p.j arity matrix forced)
+  comparison : FilterBodyComparison Γ p filter graph body
+  sourceMatrix : Fin m
+  bothPrograms : Derives Γ (separationCompilations p sourceMatrix comparison.X comparison.Y)
+  child : Derives Γ (SyntaxLogicalSyntax.singleCode 10 p.w body inner)
+  condition : Derives Γ (SyntaxLogicalSyntax.singleCode 10 p.w inner pred)
+
+private def SeparationPredicate.map {m l} {Γ : Context m} {Δ : Context l} {p : DensityFrame m} {matrix source pred : Fin m}
+    (o : SeparationPredicate Γ p matrix source pred) (r : Fin m → Fin l)
+    (move : ∀ {J}, Derives Γ J → Derives Δ (J.rename r)) :
+    SeparationPredicate Δ (p.map r) (r matrix) (r source) (r pred) :=
+  ⟨r o.arity, r o.forced, r o.graph, r o.body, r o.inner, o.filter.map r move, congrArg r o.source_eq,
+    of_eq (ForcingCodeRecursion.compiled_rename _ _ _ _ _ _ _ _ _ r) (move o.program),
+    o.comparison.at_opening r move (r p.b), r o.sourceMatrix,
+    of_eq (separationCompilations_rename _ _ _ _ r) (move o.bothPrograms),
+    of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ r) (move o.child),
+    of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ r) (move o.condition)⟩
+
 /-- Use the checked ground instance on the very predicate obtained by
 transferring the two existential openings of this source row. -/
 private theorem separation_transfer_at_assignment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -36663,12 +36695,13 @@ private theorem separation_transfer_at_assignment {m} {Γ : Context m} (hZ : ZFC
     (out : Formula m)
     (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (pred Q : Fin l) (ground : Fin 4 → Fin l),
       ZFContext.Evidence Δ → (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      SeparationPredicate Δ {(p.map r) with a := r (scopes 0)} (r matrix) (r row.filter.predicate) pred →
       Derives Δ (SchemaBodyReification.schemaProof false (r p.w) (r p.z) (r row.filter.count) pred ground) →
       Derives Δ (substituted (r p.w) (r T) (r S) (r row.filter.outerScope) (r p.z) (r p.z) (r p.b) pred Q) →
       Derives Δ (implication test (r p.w) (r p.z) (r p.b) (r G) Q) → Derives Δ (out.rename r)) : Derives Γ out := by
   refine with_separation_row_predicate hZ p count raw n parent matrix forced T S P scopes row hw hz hf hj hK row.filter.countNat compiled actual atP out ?_
-  intro l Δ r _ graph J I freeGraph X Y wide placed rawG guard body inner pred Q ground _ _ _ zf move
-    state freeMap diag _ compared left right atMatrix quote atGuard joined child cond checked atQ
+  intro l Δ r sourceMatrix graph J I freeGraph X Y wide placed rawG guard body inner pred Q ground _ _ _ zf move
+    state freeMap diag programs compared left right atMatrix quote atGuard joined child cond checked atQ
   let active := {(p.map r) with a := r (scopes 0)}
   let filter := row.filter.map r move
   have zero := of_eq (empty_rename _ r) (move hz)
@@ -36677,7 +36710,8 @@ private theorem separation_transfer_at_assignment {m} {Γ : Context m} (hZ : ZFC
   let c : FilterBodyComparison Δ active filter graph body :=
     ⟨J, I, freeGraph, X, Y, wide, placed, rawG, guard, headEdge, .conjR state, freeMap, diag,
       compared, left, right, atMatrix, quote, atGuard, joined⟩
-  apply use r pred Q ground zf move checked atQ
+  apply use r pred Q ground zf move ⟨r (scopes 2), r forced, graph, body, inner, filter, rfl,
+    of_eq (ForcingCodeRecursion.compiled_rename _ _ _ _ _ _ _ _ _ r) (move actual), c, sourceMatrix, programs, child, cond⟩ checked atQ
   apply separation_predicate_at_queries zf active filter c inner pred (r T) (r S) (r G) (r P) Q
     (r (scopes 1)) (.conjL (.conjR (.conjL (.conjL state)))) (.conjL (.conjR (.conjR (.conjL (.conjL state)))))
     (r base) (of_eq (StructuralListProjectionSyntax.iteration_rename _ _ _ _ _ r) (move tail))
@@ -37194,6 +37228,7 @@ private theorem with_transferred_separation_row {m} {Γ : Context m} (hZ : ZFCon
       ZFContext.Evidence Δ → (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
       FilterEvaluation Δ (p.map r) (r params) (r candidate) (r parentTerm) (r S) (r row.filter.predicate)
         (r row.filter.outerScope) (r (scopes 0)) (r G) T P both →
+      SeparationPredicate Δ {(p.map r) with a := r (scopes 0)} (r matrix) (r row.filter.predicate) pred →
       Derives Δ (SchemaBodyReification.schemaProof false (r p.w) (r p.z) (r row.filter.count) pred ground) →
       Derives Δ (substituted (r p.w) T (r S) (r row.filter.outerScope) (r p.z) (r p.z) (r p.b) pred Q) →
       Derives Δ (implication test (r p.w) (r p.z) (r p.b) both Q) → Derives Δ (out.rename r)) :
@@ -37283,10 +37318,10 @@ private theorem with_transferred_separation_row {m} {Γ : Context m} (hZ : ZFCon
       (ev.map t lift).replaced (ev.map t lift).suffix (of_eq (SchemaIndexSyntax.chain_rename _ _ d) (keep chain)) graphRow
       (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ d) (keep tuple))
       (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ d) (keep head)) (ev.map t lift).prefixed (ev.map t lift).fields
-  · intro k' Ξ' t pred Q ground zf₂ lift checked queried proof
+  · intro k' Ξ' t pred Q ground zf₂ lift origin checked queried proof
     have keep {F : Formula m} (h : Derives Γ F) := of_eq (rename_comp F e t) (lift (pass h))
     exact of_eq (rename_comp out e t).symm
-      (use (t ∘ e) (t (s T)) (t (s P)) (t bothCode) pred Q ground zf₂ keep (ev.map t lift) checked queried proof)
+      (use (t ∘ e) (t (s T)) (t (s P)) (t bothCode) pred Q ground zf₂ keep (ev.map t lift) origin checked queried proof)
 
 -- Read a closed axiom in an arbitrary internal scope by the original mode-3
 -- substitution with empty domain. The map stays available for the exact
@@ -56787,7 +56822,9 @@ private theorem CollectionUniversal.at_leaf {m} {Γ : Context m} {q : DensityFra
 /-- The original implication only asks for a contradiction at a selected stronger
 condition. Both operands below are the actual queries produced at that condition. -/
 
-private abbrev CollectionChallenge {m} (Γ : Context m) (p : DensityFrame m) (All Bound : Fin m) :=
+private abbrev CollectionChallenge {m} (Γ : Context m) (p : DensityFrame m) (All Bound : Fin m)
+    (Result : ∀ {l}, Context l → (Fin m → Fin l) → DensityFrame l → Fin l → Fin l → Fin l → Fin l → Prop :=
+      fun Δ _ q G Bot _ _ => Derives Δ (implication test q.w q.z q.b G Bot)) :=
   ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (q : DensityFrame l) (Local Bot Aq Bq : Fin l)
     (images base : Fin 10 → Fin l),
     DensityInputs Δ SchemaOrder q → (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
@@ -56802,7 +56839,7 @@ private abbrev CollectionChallenge {m} (Γ : Context m) (p : DensityFrame m) (Al
     Derives Δ (substituted q.w q.T q.SNew q.a q.f q.z q.b (r All) Aq) →
     Derives Δ (substituted q.w q.T q.SNew q.a q.f q.z q.b (r Bound) Bq) →
     Derives Δ (implication test q.w q.z q.b Local Aq) → Derives Δ (InternalProofCurry.result test q.w q.z q.b Local Bq Bot) →
-    Derives Δ (implication test q.w q.z q.b Local Bot)
+    Result Δ r q Local Bot Aq Bq
 
 private theorem collection_implication_from_binary {m} {Γ : Context m} {p : DensityFrame m}
     (h : DensityInputs Γ SchemaOrder p) {L R X Q : Fin m}
@@ -57854,6 +57891,395 @@ private theorem CollectionCondition.at_filtered_name {m} {Γ : Context m} {w z f
     (of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ s) (step (.conjR renamed)))
     rc nc mem ord dom child member⟩
 
+private theorem CollectionChallenge.map {m l} {Γ : Context m} {Δ : Context l} {p : DensityFrame m} {L R : Fin m}
+    (challenge : CollectionChallenge Γ p L R) (r : Fin m → Fin l)
+    (move : ∀ {F}, Derives Γ F → Derives Δ (F.rename r)) : CollectionChallenge Δ (p.map r) (r L) (r R) := by
+  intro n Θ s q Local Bot Aq Bq images base hq step
+  exact challenge (s ∘ r) q Local Bot Aq Bq images base hq (fun pr => of_eq (rename_comp _ r s) (step (move pr)))
+
+/-- The two source implications are challenged independently under the actual
+strengthenings. Their substituted outputs form the compiled biconditional. -/
+private theorem separation_iff_at_query {m} {Γ : Context m} {p : DensityFrame m} (hp : DensityInputs Γ SchemaOrder p)
+    {L R point Q : Fin m} (lt_ : Derives Γ (formulaCode p.w L p.a p.f)) (rt_ : Derives Γ (formulaCode p.w R p.a p.f))
+    (binary : Derives Γ (ForcingLogicalCode.binary 3 SchemaOrder p.w p.a p.A p.f p.j L R point))
+    (query : Derives Γ (substituted p.w p.T p.SOld p.a p.f p.z p.b point Q))
+    (forward : CollectionChallenge Γ p L R) (reverse : CollectionChallenge Γ p R L) :
+    Derives Γ (implication test p.w p.z p.b (p.layout 3) Q) := by
+  let out := implication test p.w p.z p.b (p.layout 3) Q
+  refine with_compiled_biconditional hp L R point binary out ?_
+  intro l Δ r F B zf move lr rl both
+  refine with_actual_binary_queries zf (r p.w) (r p.z) (r p.a) (r p.f) (r p.b) (r p.T) (r p.SOld)
+    (r point) F B (r Q) (of_eq (omega_rename _ r) (move hp.omega)) both
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move query)) (out.rename r) ?_
+  intro n Θ s left right zf₁ step reads
+  let e := s ∘ r
+  have carry {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (step (move pr))
+  let h := hp.map e zf₁ carry
+  have lty := of_eq (formulaCode_rename _ _ _ _ e) (carry lt_)
+  have rty := of_eq (formulaCode_rename _ _ _ _ e) (carry rt_)
+  have atF := Derives.conjL (.conjR reads)
+  have atB := Derives.conjR (.conjR reads)
+  have rootF := collection_implication_from_binary h lty rty
+    (of_eq (ForcingLogicalCode.binary_rename _ _ _ _ _ _ _ _ _ _ s) (step lr)) atF (CollectionChallenge.map forward e carry)
+  have rootB := collection_implication_from_binary h rty lty
+    (of_eq (ForcingLogicalCode.binary_rename _ _ _ _ _ _ _ _ _ _ s) (step rl)) atB (CollectionChallenge.map reverse e carry)
+  apply of_eq (rename_comp out r s).symm
+  apply of_eq (implication_rename _ _ _ _ _ _ e).symm
+  exact ForcingProofContext.join zf₁ test _ _ _ _ _ _ _ h.omega h.zero h.background
+    (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atF) (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atB)
+    (.conjL reads) rootF rootB
+
+private abbrev SeparationTransfer {m} (Γ : Context m) (p : DensityFrame m) (matrix L R : Fin m) (back : Bool) :=
+  CollectionChallenge Γ p (if back then R else L) (if back then L else R) (fun Δ r q G _ Aq Bq =>
+    ∀ {d} {Ξ : Context d} (s : _ → Fin d), ZFContext.Evidence Ξ →
+      (∀ {J}, Derives Δ J → Derives Ξ (J.rename s)) →
+      ∀ reads : ForcingSeparationPoint.Queries Ξ (s q.w) (s q.z) (s q.f) (s q.j) (s q.a) (s q.b)
+        (s (r matrix)) (s (r R)) (s q.T) (s q.SNew) (s q.R) (s G)
+        (s (if back then Bq else Aq)) (s (if back then Aq else Bq)), reads.Transfer back)
+
+/-- Turn the source's direction at the two actual membership density clauses
+into a proof against the challenged implication at its strengthened condition. -/
+private theorem separation_direction {m} {Γ : Context m} {p : DensityFrame m} {matrix L R : Fin m} (back : Bool)
+    (atom : Derives Γ (ForcingCollectionFamilyCompiler.memberProgram SchemaOrder p.w p.z p.a L 1))
+    (rhs : Derives Γ (ForcingSeparationPoint.rightParts p.w p.z p.f p.j p.a p.A matrix R))
+    (transfer : SeparationTransfer Γ p matrix L R back) :
+    CollectionChallenge Γ p (if back then R else L) (if back then L else R) := by
+  intro l Δ r q G Bot Aq Bq images base hq move ew ez ea eA eB eC ef ej ek et es eo i_ j_ im bm weak gt bt support atA atB pos reject
+  let QL := if back then Bq else Aq
+  let QR := if back then Aq else Bq
+  have atL : Derives Δ (substituted q.w q.T q.SNew q.a q.f q.z q.b (r L) QL) := by cases back <;> assumption
+  have atR : Derives Δ (substituted q.w q.T q.SNew q.a q.f q.z q.b (r R) QR) := by cases back <;> assumption
+  have program : Derives Δ (ForcingCollectionFamilyCompiler.memberProgram SchemaOrder q.w q.z q.a (r L) 1) := by
+    rw [ew, ez, ea]
+    exact of_eq (ForcingCollectionFamilyCompiler.memberProgram_rename (index := 1) _ _ _ _ _ r) (move atom)
+  have parts : Derives Δ (ForcingSeparationPoint.rightParts q.w q.z q.f q.j q.a q.A (r matrix) (r R)) := by
+    rw [ew, ez, ef, ej, ea, eA]
+    exact of_eq (ForcingSeparationPoint.rightParts_rename _ _ _ _ _ _ _ _ r) (move rhs)
+  have fresh := Derives.conjL (.conjL (.conjR (.conjL hq.runtime)))
+  have tables := Derives.conjR (.conjR (.conjL (.conjL (.conjR (.conjR fresh)))))
+  let out := implication test q.w q.z q.b G Bot
+  refine ForcingSeparationPoint.with_queries hq.zf hq.omega hq.zero hq.free (.conjL tables) gt
+    program parts atL atR out ?_
+  intro n Θ s zf step reads
+  have law := transfer r q G Bot Aq Bq images base hq move ew ez ea eA eB eC ef ej ek et es eo i_ j_
+    im bm weak gt bt support atA atB pos reject s zf step reads
+  have source := of_eq (implication_rename _ _ _ _ _ _ s) (step pos)
+  have target : Derives Θ (implication test (s q.w) (s q.z) (s q.b) (s G) (s Bq)) := by
+    have convert := reads.apply_transfer zf back law
+    cases back <;> exact convert source
+  apply of_eq (implication_rename _ _ _ _ _ _ s).symm
+  let result := implication test (s q.w) (s q.z) (s q.b) (s G) (s Bot)
+  refine eliminate_objects zf 1 (fun t v => (SyntaxLogicalSyntax.binaryCode 2 (t (s q.w)) (t (s Bq)) (t (s Bot)) (v 0)).conj
+    (implication test (t (s q.w)) (t (s q.z)) (t (s q.b)) (t (s G)) (v 0)))
+    (of_eq (InternalProofCurry.result_rename _ _ _ _ _ _ _ s) (step reject)) result ?_
+  intro k Ξ t v zf₁ lift record
+  let e := t ∘ s
+  have pass {J : Formula l} (pr : Derives Δ J) := of_eq (rename_comp J s t) (lift (step pr))
+  have om := of_eq (omega_rename _ e) (pass hq.omega)
+  have guard := of_eq (formulaCode_rename _ _ _ _ e) (pass gt)
+  have bottom := Derives.impE (.conjR (FormulaCodeKnownAtomic.nullary_iff zf₁ false _ _ _ _ om
+    (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ e) (pass bt)))) (.conjR (FormulaCodeProperties.guards _ _ _ _ guard))
+  apply of_eq (implication_rename _ _ _ _ _ _ t).symm
+  exact ForcingDensityGuards.apply_under_background zf₁ _ _ _ _ _ _ _ om (of_eq (empty_rename _ e) (pass hq.zero)) guard
+    (of_eq (formulaCode_rename _ _ _ _ e) (pass (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atB))) bottom
+    (.conjL record) (of_eq (implication_rename _ _ _ _ _ _ t) (lift target)) (.conjR record)
+
+private abbrev SeparationDirections {m} (Γ : Context m) (p : DensityFrame m) (head matrix L R : Fin m) :=
+  ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (names next : Fin l),
+    let q := (p.map r).strengtheningChild names next
+    DensityInputs Δ SchemaOrder q → (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+    Derives Δ (StructuralListSyntax.consCode q.w (r head) (r p.T) names) →
+    SeparationTransfer Δ q (r matrix) (r L) (r R) false ∧ SeparationTransfer Δ q (r matrix) (r L) (r R) true
+
+set_option maxHeartbeats 750000 in
+private theorem close_named_separation_point {m} {Γ : Context m} {p : DensityFrame m} (h : DensityInputs Γ SchemaOrder p)
+    {head matrix L R X Neg Nq G Bot : Fin m}
+    (rejected : Derives Γ (parentRefutation p.w p.z p.A p.f p.b head p.T p.SOld X Neg Nq G Bot))
+    (lt_ : Derives Γ (formulaCode p.w L p.A p.f)) (rt_ : Derives Γ (formulaCode p.w R p.A p.f))
+    (logical : Derives Γ (ForcingLogicalCode.binary 3 SchemaOrder p.w p.A p.B p.f p.j L R X))
+    (gt : Derives Γ (formulaCode p.w G p.z p.b)) (bt : Derives Γ (SyntaxAtomSyntax.zeroScalar p.w Bot))
+    (extra : p.Extra = G) (support : Derives Γ (implication test p.w p.z p.b G (p.layout 3)))
+    (program : Derives Γ (ForcingCollectionFamilyCompiler.memberProgram SchemaOrder p.w p.z p.A L 1))
+    (parts : Derives Γ (ForcingSeparationPoint.rightParts p.w p.z p.f p.j p.A p.B matrix R))
+    (directions : SeparationDirections Γ p head matrix L R) : Derives Γ (implication test p.w p.z p.b G Bot) := by
+  let out := implication test p.w p.z p.b G Bot
+  refine eliminate_objects h.zf 3 (fun r d => parentRefutationData (r p.w) (r p.z) (r p.A) (r p.f) (r p.b)
+    (r head) (r p.T) (r p.SOld) (r X) (r Neg) (r Nq) (r G) (r Bot) (d 0) (d 1) (d 2)) rejected out ?_
+  intro l Δ r d zf move point
+  let hr := h.map r zf move
+  have names := Derives.conjL (.conjR (SyntaxMixedFormulaOutput.input_of_substituted zf _ _ _ _ _ _ _ _ _
+    hr.omega (.conjL (.conjR point))))
+  have member {x y : Fin l} (hx : Derives Δ (.mem x (r p.w))) (hy : Derives Δ (successor y x)) :=
+    OmegaStructureAlgebra.successor_member (r p.w) y x (ZFContext.arithmetic zf).base.extensionality hr.omega hx hy
+  refine InternalProofTemplates.eliminate_successor zf (r p.w) (r p.C) hr.omega
+    (member (member (.conjL names) hr.second) hr.third) (out.rename r) ?_
+  intro n Θ s next zf₂ up larger
+  let e := s ∘ r
+  let q := p.map e
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (up (move pr))
+  let hq := h.map e zf₂ pass
+  let u := q.strengtheningChild (s (d 0)) next
+  have run : Derives Θ (u.runtime SchemaOrder) := .conjI (.conjL hq.runtime)
+    (.conjI (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ s) (up names)) (.conjR (.conjR hq.runtime)))
+  have hu := DensityInputs.of_runtime (p := u) zf₂ run hq.second hq.third larger
+  have records := of_eq (parentRefutationData_rename _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ s) (up point)
+  have atX := Derives.conjL (.conjR records)
+  have conj_ := Derives.conjL (.conjR (.conjR records))
+  obtain ⟨forward, reverse⟩ := directions e (s (d 0)) next hu pass (.conjL (.conjL records))
+  have atMember := of_eq (ForcingCollectionFamilyCompiler.memberProgram_rename (index := 1) _ _ _ _ _ e) (pass program)
+  have atParts := of_eq (ForcingSeparationPoint.rightParts_rename _ _ _ _ _ _ _ _ e) (pass parts)
+  have forced := separation_iff_at_query hu (of_eq (formulaCode_rename _ _ _ _ e) (pass lt_))
+    (of_eq (formulaCode_rename _ _ _ _ e) (pass rt_))
+    (of_eq (ForcingLogicalCode.binary_rename _ _ _ _ _ _ _ _ _ _ e) (pass logical)) atX
+    (separation_direction (p := u) (matrix := e matrix) (L := e L) (R := e R) false atMember atParts forward)
+    (separation_direction (p := u) (matrix := e matrix) (L := e L) (R := e R) true atMember atParts reverse)
+  have globalG : Derives Θ (implication test q.w q.z q.b (q.layout 3) (e G)) := by
+    rw [← extra]
+    exact layout_extra_root hq
+  have guard := of_eq (formulaCode_rename _ _ _ _ e) (pass gt)
+  have both := ForcingProofContext.join zf₂ test q.w q.z q.b (q.layout 3) (e G) (s (d 1)) (s (d 2))
+    hq.omega hq.zero hq.background guard (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atX) (.conjL conj_) globalG forced
+  have localBoth := ForcingRelationGuardProof.chain zf₂ test q.w q.z q.b (e G) (q.layout 3) (s (d 2)) hq.omega hq.zero
+    guard hq.background (.conjR conj_) (of_eq (implication_rename _ _ _ _ _ _ e) (pass support)) both
+  apply of_eq (rename_comp out r s).symm
+  exact of_eq (implication_rename _ _ _ _ _ _ e).symm (ForcingRelationGuardProof.chain zf₂ test q.w q.z q.b (e G) (s (d 2)) (e Bot)
+    hq.omega hq.zero guard (.conjR conj_) (.impE (.conjR (FormulaCodeKnownAtomic.nullary_iff zf₂ false _ _ _ _ hq.omega
+      (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ e) (pass bt)))) (.conjR (FormulaCodeProperties.guards _ _ _ _ hq.background)))
+    localBoth (.conjR (.conjR (.conjR records))))
+
+private abbrev SeparationPointAtName {m} (Γ : Context m) (q : DensityFrame m) (matrix L R : Fin m)
+    (cond : Fin 26 → Fin m) (name : Fin 25 → Fin m) :=
+  ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (p : DensityFrame l) (images : Fin 10 → Fin l),
+    DensityInputs Δ SchemaOrder p → (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+    p.w = r q.w → p.z = r q.z → p.a = r q.a → p.b = r (name 0) → p.f = r q.f → p.j = r q.j → p.K = r q.K →
+    p.A = r q.A → p.B = r q.B → p.C = r q.C → p.Extra = r (name 3) → p.P 0 1 = p.P 0 2 →
+    Derives Δ (proofTreeCarrier p) →
+    ForcingFilterAssignment.ParentGuard Δ SchemaDomain p.w p.z p.f p.j p.b p.S (r (name 1)) (r (name 3)) →
+    Derives Δ (SyntaxTermSyntax.term p.w p.z p.b (r (name 1))) →
+    Derives Δ (implication test p.w p.z p.b (r (name 3)) (p.layout 3)) →
+    (Derives Δ (ForcingAtomicMonoImages.route 1 3 p.w p.T (r (name 14))) ∧
+      Derives Δ (ForcingAtomicMonoImages.route 0 2 p.w p.T (r (name 14)))) →
+    (∀ {args}, ForcingCollectionGround.ProductBackground Δ p.w (r (name 15)) args →
+      ForcingCollectionGround.ProductBackground Δ p.w p.S args) →
+    images 9 = p.S → images 2 = r (name 8) → images 3 = r (name 9) →
+    Derives Δ (ForcingWeakenedImages.data p.w p.z p.f p.z (r q.Big) p.b
+      (r (q.images 8)) (r (q.images 9)) images) →
+    Derives Δ (SyntaxRenameTermSyntax.renamed p.w (images 2) (images 3) p.z (r q.Big) p.z p.b (r (q.P 1 0)) (p.P 0 1)) →
+    SeparationDirections Δ p (r (name 1)) (r matrix) (r L) (r R)
+
+private theorem discharge_separation_at_name {m} {Γ : Context m} {q : DensityFrame m} (hq : DensityInputs Γ SchemaOrder q)
+    {matrix X L R Neg Ex Bot Local Pfx Tail : Fin m} {ec : Fin 8 → Fin m} {es : Fin 7 → Fin m}
+    {cond : Fin 26 → Fin m} {name : Fin 25 → Fin m}
+    (xt : Derives Γ (formulaCode q.w X q.A q.f)) (lt_ : Derives Γ (formulaCode q.w L q.A q.f)) (rt_ : Derives Γ (formulaCode q.w R q.A q.f))
+    (binary : Derives Γ (ForcingLogicalCode.binary 3 SchemaOrder q.w q.A q.B q.f q.j L R X))
+    (negative : Derives Γ (ForcingNegCode.compiled SchemaOrder q.w q.A q.B q.f q.j X Neg))
+    (code : Derives Γ (ForcingExistCode.data SchemaOrder SchemaDomain q.w q.a q.A q.B q.C q.f q.j Neg Ex ec))
+    (shell : Derives Γ (ForcingExistCode.shellData q.w q.a q.A q.B q.C q.f (ec 2) (ec 3) (ec 4) (ec 5) (ec 6) (ec 7) Ex es))
+    (opening : Derives Γ (forallInnerWitnessData q Local Pfx Tail ec es cond name))
+    (prefix_ : Derives Γ (StructuralListSyntax.consCode q.w (q.P 0 1) q.T Pfx)) (alignment : Derives Γ (proofTreeCarrier q))
+    (bot : Derives Γ (SyntaxAtomSyntax.zeroScalar q.w Bot)) (program : Derives Γ (ForcingCollectionFamilyCompiler.memberProgram SchemaOrder q.w q.z q.A L 1))
+    (parts : Derives Γ (ForcingSeparationPoint.rightParts q.w q.z q.f q.j q.A q.B matrix R))
+    (finish : SeparationPointAtName Γ q matrix L R cond name) :
+    Derives Γ (implication test q.w q.z (name 0) (name 3) Bot) := by
+  let out := implication test q.w q.z (name 0) (name 3) Bot
+  refine with_schema_parent_runtime (withNames := false) hq Local Pfx Tail Neg Ex ec es cond name code shell opening prefix_
+    (fun active => by cases active) alignment out ?_
+  intro l Δ r p zf move ew ez ea eb ef ej eK hp gt term _ carrier guard eA eB eC extra eqCond ct pre support rawRoute dropTwo recover baseMap freeEq rawI rawJ base shifted body
+  have atType {Y : Fin m} (hy : Derives Γ (formulaCode q.w Y q.A q.f)) : Derives Δ (formulaCode p.w (r Y) p.A p.f) := by
+    rw [ew, eA, ef]
+    exact of_eq (formulaCode_rename _ _ _ _ r) (move hy)
+  have bt : Derives Δ (SyntaxAtomSyntax.zeroScalar p.w (r Bot)) := by
+    rw [ew]
+    exact of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ r) (move bot)
+  have rejected := reject_named_parent hp (X := r X) (Bot := r Bot) body (atType xt)
+    (by rw [ew, eA, eB, ef, ej]; exact of_eq (ForcingNegCode.compiled_rename _ _ _ _ _ _ _ _ r) (move negative))
+    gt bt eqCond ct pre support
+  have iffCode : Derives Δ (ForcingLogicalCode.binary 3 SchemaOrder p.w p.A p.B p.f p.j (r L) (r R) (r X)) := by
+    rw [ew, eA, eB, ef, ej]
+    exact of_eq (ForcingLogicalCode.binary_rename _ _ _ _ _ _ _ _ _ _ r) (move binary)
+  apply of_eq (implication_rename _ _ _ _ _ _ r).symm
+  rw [← ew, ← ez, ← eb]
+  exact close_named_separation_point hp rejected (atType lt_) (atType rt_) iffCode gt bt extra support
+    (by rw [ew, ez, eA]; exact of_eq (ForcingCollectionFamilyCompiler.memberProgram_rename (index := 1) _ _ _ _ _ r) (move program))
+    (by rw [ew, ez, ef, ej, eA, eB]; exact of_eq (ForcingSeparationPoint.rightParts_rename _ _ _ _ _ _ _ _ r) (move parts))
+    (finish r p baseMap hp move ew ez ea eb ef ej eK eA eB eC extra eqCond carrier guard term support rawRoute
+      recover freeEq rawI rawJ base shifted)
+
+/-- Challenge to the original universal at its actual fresh name and condition. -/
+private abbrev SeparationAtFreshName {m} (Γ : Context m) (p : DensityFrame m) (X : Fin m)
+    (result : ∀ {l}, Context l → (Fin m → Fin l) → DensityFrame l → (Fin 26 → Fin l) → (Fin 25 → Fin l) → Fin l → Prop :=
+      fun Δ _ q _ name Bot => Derives Δ (implication test q.w q.z (name 0) (name 3) Bot)) :=
+  ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (q : DensityFrame l)
+    (Neg Ex Bot Local Pfx Tail : Fin l) (img : Fin 10 → Fin l)
+    (ec : Fin 8 → Fin l) (es : Fin 7 → Fin l) (cond : Fin 26 → Fin l) (name : Fin 25 → Fin l),
+    DensityInputs Δ SchemaOrder q → (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+    q.w = r p.w → q.z = r p.z → q.a = r p.a → q.A = r p.A → q.B = r p.B → q.C = r p.C →
+    q.f = r p.f → q.j = r p.j → q.K = r p.K → q.T = img 8 → q.SOld = img 9 → q.S = r (p.images 9) →
+    Derives Δ (ForcingWeakenedImages.data q.w q.a q.f q.z (r p.b) q.b (r p.T) (r p.SOld) img) →
+    Derives Δ (SyntaxWeakenFreeSyntax.weakened q.w q.z (r p.b) q.b (r (p.layout 3)) q.Extra) →
+    Derives Δ (formulaCode q.w Local q.z q.b) → Derives Δ (implication test q.w q.z q.b Local (q.layout 3)) →
+    Derives Δ (ForcingNegCode.compiled SchemaOrder q.w q.A q.B q.f q.j (r X) Neg) →
+    Derives Δ (ForcingExistCode.data SchemaOrder SchemaDomain q.w q.a q.A q.B q.C q.f q.j Neg Ex ec) →
+    Derives Δ (ForcingExistCode.shellData q.w q.a q.A q.B q.C q.f (ec 2) (ec 3) (ec 4) (ec 5) (ec 6) (ec 7) Ex es) →
+    Derives Δ (SyntaxAtomSyntax.zeroScalar q.w Bot) →
+    Derives Δ (StructuralListSyntax.consCode q.w (q.P 0 1) q.T Pfx) →
+    Derives Δ (forallInnerWitnessData q Local Pfx Tail ec es cond name) →
+    result Δ r q cond name Bot
+
+private theorem separation_at_fresh_name {m} {Γ : Context m} {p : DensityFrame m} (h : DensityInputs Γ SchemaOrder p)
+    {X forced Child : Fin m} (all_ : Derives Γ (ForcingLogicalCode.universal SchemaOrder SchemaDomain
+      p.w p.a p.A p.B p.C p.f p.j X forced))
+    (atChild : Derives Γ (substituted p.w p.T p.SOld p.a p.f p.z p.b forced Child))
+    (finish : SeparationAtFreshName Γ p X) : Derives Γ (implication test p.w p.z p.b (p.layout 3) Child) := by
+  let out := implication test p.w p.z p.b (p.layout 3) Child
+  refine with_forall_counterexample_from_runtime (withNames := false) h SchemaDomain SchemaDomain X forced Child
+    all_ atChild (fun active => by cases active) out ?_
+  intro l Δ r d Next Bd Base Selected W H0 H1 Neg Ex Exq Local Pfx Tail img runtimeImages opened nc ns point ec es Refl Pre U0 P rows layout
+    zf move q baseEq run neg recd nested weak and₀ and₁ existential shell atEx joined typed tailCode pref tail _ global tailRoot _
+  have hA := of_eq (successor_rename _ _ r) (move h.first)
+  have hB := of_eq (successor_rename _ _ r) (move h.second)
+  have hC := of_eq (successor_rename _ _ r) (move h.third)
+  have hq := DensityInputs.of_runtime (p := q) zf run hA hB hC
+  have bot := Derives.conjL (.conjL (.conjL (.conjR (.conjR recd))))
+  have shifted := Derives.conjL (.conjR (.conjL recd))
+  apply of_eq (implication_rename _ _ _ _ _ _ r).symm
+  refine force_forall_from_inner_refutation zf SchemaOrder SchemaDomain q (r p.b) (r (p.Cr 1)) (r p.T) (r p.SOld)
+    Neg Ex (r forced) (r Child) (r (p.layout 3)) H0 H1 Local Exq Pfx Tail img opened nc ns point ec es
+    run hA hB hC existential shell pref tail typed global tailRoot recd nested weak and₀ and₁ atEx joined tailCode ?_
+  intro i Ξ s cond name zf₁ up opening
+  have carry {F : Formula m} (pr : Derives Γ F) := of_eq (rename_comp F r s) (up (move pr))
+  exact finish (s ∘ r) (q.map s) (s Neg) (s Ex) (s (ns 0)) (s Local) (s Pfx) (s Tail)
+    (s ∘ img) (s ∘ ec) (s ∘ es) cond name (hq.map s zf₁ up) carry
+    rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl rfl (congrArg s baseEq)
+    (of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ img s) (up shifted))
+    (of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ s) (up weak))
+    (of_eq (formulaCode_rename _ _ _ _ s) (up typed)) (of_eq (implication_rename _ _ _ _ _ _ s) (up global))
+    (of_eq (ForcingNegCode.compiled_rename _ _ _ _ _ _ _ _ s) (up neg))
+    (of_eq (ForcingExistCode.data_rename _ _ _ _ _ _ _ _ _ _ _ _ s) (up existential))
+    (of_eq (ForcingExistCode.shellData_rename _ _ _ _ _ _ _ _ _ _ _ _ _ es s) (up shell))
+    (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ s) (up bot))
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (up pref)) opening
+
+private abbrev SeparationAtSelected {m} {Γ : Context m} {w z f j a A B C forced code T S b G Bq : Fin m}
+    (c : CollectionCondition Γ w z f j a A B C forced code T S b G Bq)
+    (I Child equation matrix copy : Fin m) :=
+  ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (p : DensityFrame l) (v : Fin 7 → Fin l),
+    DensityInputs Δ SchemaOrder p → (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+    p.w = r w → p.z = r z → p.f = r f → p.j = r j → p.a = r A → p.A = r B → p.B = r C →
+    p.b = r c.scope → p.S = r (c.images 9) → p.SOld = p.SNew → p.P 0 1 = r c.condition →
+    p.P 0 2 = r c.condition → p.Extra = r c.localGuard →
+    Derives Δ (StructuralListSyntax.consCode p.w (r I) (r (c.images 8)) p.T) →
+    Derives Δ (ForcingReflexiveImages.replacement p.w p.f p.z p.b p.S p.j (r c.condition) p.SNew) →
+    Derives Δ (ForcingSeparationPoint.fields p.w p.z p.f p.j p.a p.A p.B (r equation) (r forced)
+      (ForcingSchemaSeparation.ParentInputs (r matrix) (r copy)) v) →
+    SeparationAtFreshName Δ p (v 2) (fun Θ s q cond name _ => SeparationPointAtName Θ q (s (r matrix)) (s (v 4)) (s (v 6)) cond name)
+
+private theorem selected_separation_universal {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    {w z f j a A B C forced code T S b G Bq I Child equation matrix copy K Bot : Fin m}
+    (c : CollectionCondition Γ w z f j a A B C forced code T S b G Bq) (frame : DensityFrame m)
+    (numbers : CollectionFrameCodes Γ w z f frame)
+    (aligned : Derives Γ (ForcingPPLeaf.carrierAlignment w f j K (c.images 9)))
+    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 j))
+    (hk : Derives Γ (SyntaxNumeralSyntax.numeral 40 K)) (bottom : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (sb : Derives Γ (successor B A)) (sc : Derives Γ (successor C B))
+    (row : Derives Γ (ForcingSeparationPoint.row w z f j A B C equation forced (ForcingSchemaSeparation.ParentInputs matrix copy)))
+    (selected : Derives Γ (collectionGuardedChild w z A f j c.scope (c.images 8) (c.images 9) I c.condition forced Child c.localGuard))
+    (finish : SeparationAtSelected c I Child equation matrix copy) : Derives Γ (implication test w z c.scope c.localGuard Child) := by
+  let out := implication test w z c.scope c.localGuard Child
+  let env := ForcingSchemaSeparation.ParentInputs matrix copy
+  have base := Derives.conjL c.opening
+  have hw := Derives.conjL base
+  have hz := Derives.conjL (.conjR base)
+  have unit := Derives.conjL (.conjR (.conjR (.conjR base)))
+  have free := Derives.conjR (SyntaxMixedImageCodePairs.term_lists _ _ _ _ _ _ _ _ _
+    (.conjR (.conjR (.conjR (.conjR (.conjL (.conjR c.opening)))))))
+  have ctx := Derives.conjL (.conjR free)
+  have nil := TypedArgumentListConstruction.nil_list zf w z z c.scope c.one hw hz ctx (StructuralNil.at_unit zf _ _ _ hw hz unit)
+  have localSelf := collection_guard_identity zf hw hz c.typed bottom
+  refine eliminate_objects zf 7 (fun r v => ForcingSeparationPoint.fields (r w) (r z) (r f) (r j) (r A) (r B) (r C)
+    (r equation) (r forced) (r ∘ env) v) row out ?_
+  intro l Δ r v zf₁ move fields
+  refine InternalProofTemplates.eliminate_successor zf₁ (r w) (r c.scope) (of_eq (omega_rename _ r) (move hw))
+    (move (.conjR ctx)) (out.rename r) ?_
+  intro n Θ s fresh zf₂ step inc
+  let e := s ∘ r
+  have pass {F : Formula m} (pr : Derives Γ F) := of_eq (rename_comp F r s) (step (move pr))
+  let nums := numbers.map e pass
+  apply of_eq (rename_comp out r s).symm
+  refine with_collection_selected_runtime zf₂ (c.map e pass) (of_eq (implication_rename _ _ _ _ _ _ e) (pass localSelf))
+    (of_eq (collectionGuardedChild_rename _ _ _ _ _ _ _ _ _ _ _ _ _ e) (pass selected))
+    nums.one nums.two nums.three (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hf))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hj)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hk))
+    (of_eq (successor_rename _ _ e) (pass unit)) inc (of_eq (successor_rename _ _ e) (pass sb))
+    (of_eq (successor_rename _ _ e) (pass sc)) (of_eq (successor_rename _ _ s) (step (.conjL fields)))
+    (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ e) (pass nil)) nums.raw (out.rename e) ?_
+  intro d Ξ t p zf₃ up hp left right extra same ew ez ef ej ek eb ea eA eB eC _ eS _ cell upd actual atPre layout
+  let g := t ∘ e
+  let tv := t ∘ s
+  have carry {F : Formula m} (pr : Derives Γ F) := of_eq (rename_comp F e t) (up (pass pr))
+  have fromFields {F : Formula l} (pr : Derives Δ F) := of_eq (rename_comp F s t) (up (step pr))
+  have read : Derives Ξ (ForcingSeparationPoint.fields p.w p.z p.f p.j p.a p.A p.B (g equation) (g forced)
+      (ForcingSchemaSeparation.ParentInputs (g matrix) (g copy)) (tv ∘ v)) := by
+    rw [ew, ez, ef, ej, ea, eA, eB]
+    simpa only [env, ForcingSchemaSeparation.parentInputs_map, g, tv, e, Function.comp_apply] using
+      of_eq (ForcingSeparationPoint.fields_rename _ _ _ _ _ _ _ _ _ _ _ tv) (fromFields fields)
+  have sub : Derives Ξ (substituted p.w p.T p.SOld p.a p.f p.z p.b (g forced) (g Child)) := by
+    rw [ew, ez, ef, ea, eb, same]
+    exact actual
+  have head : Derives Ξ (StructuralListSyntax.consCode p.w (g I) (g (c.images 8)) p.T) := by rw [ew]; exact cell
+  have update : Derives Ξ (ForcingReflexiveImages.replacement p.w p.f p.z p.b p.S p.j (g c.condition) p.SNew) := by
+    rw [ew, ef, ez, eb, eS, ej]
+    exact upd
+  have carrier : Derives Ξ (proofTreeCarrier p) := by
+    change Derives Ξ (ForcingPPLeaf.carrierAlignment p.w p.f p.j p.K p.S)
+    rw [ew, ef, ej, ek, eS]
+    exact of_eq (ForcingPPLeaf.carrierAlignment_rename _ _ _ _ _ g) (carry aligned)
+  have parts := Derives.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR read)))))))
+  have pointType := ForcingCodeRecursion.target_type SchemaOrder SchemaDomain _ _ _ _ _ _ _ (.conjL (.conjR (.conjR (.conjR read))))
+  have leftType := ForcingCodeRecursion.target_type SchemaOrder SchemaDomain _ _ _ _ _ _ _ (.conjL parts)
+  have rightType := ForcingCodeRecursion.target_type SchemaOrder SchemaDomain _ _ _ _ _ _ _ (.conjL (.conjR parts))
+  have iffCode := Derives.conjL (.conjR (.conjR parts))
+  have univ : Derives Ξ (ForcingLogicalCode.universal SchemaOrder SchemaDomain p.w p.a p.A p.B p.C p.f p.j
+      (tv (v 2)) (g forced)) := by
+    rw [eC]
+    exact .conjL (.conjR (.conjR (.conjR (.conjR read))))
+  have root := separation_at_fresh_name hp univ sub (by
+    intro k Ω kmap q Neg Ex Bot Local Pfx Tail img ec es cond name hq under_ qw qz qa qA qB qC qf qj qK qT qOld qBase
+      shift weak typed localRoot neg ex shell bottom prefix_ opening
+    have original : SeparationPointAtName Ω q (kmap (g matrix)) (kmap ((tv ∘ v) 4)) (kmap ((tv ∘ v) 6)) cond name :=
+      finish g p (tv ∘ v) hp carry ew ez ef ej ea eA eB eb eS same left right extra head update read
+        kmap q Neg Ex Bot Local Pfx Tail img ec es cond name hq under_ qw qz qa qA qB qC qf qj qK qT qOld qBase
+        shift weak typed localRoot neg ex shell bottom prefix_ opening
+    have raised := carrier_on_raised_base (hp.map kmap hq.zf under_) (of_eq (proofTreeCarrier_rename p kmap) (under_ carrier))
+    have alignedQ : Derives Ω (proofTreeCarrier q) := by
+      change Derives Ω (ForcingPPLeaf.carrierAlignment q.w q.f q.j q.K q.S)
+      rw [qw, qf, qj, qK, qBase]
+      exact raised
+    have ty {x : Fin d} (hx : Derives Ξ (formulaCode p.w x p.A p.f)) : Derives Ω (formulaCode q.w (kmap x) q.A q.f) := by
+      rw [qw, qA, qf]
+      exact of_eq (formulaCode_rename _ _ _ _ kmap) (under_ hx)
+    exact discharge_separation_at_name hq (ty pointType) (ty leftType) (ty rightType)
+      (by rw [qw, qA, qB, qf, qj]; exact of_eq (ForcingLogicalCode.binary_rename _ _ _ _ _ _ _ _ _ _ kmap) (under_ iffCode))
+      neg ex shell opening prefix_ alignedQ bottom
+      (by
+        rw [qw, qz, qA]
+        exact of_eq (ForcingCollectionFamilyCompiler.memberProgram_rename (index := 1) _ _ _ _ _ kmap)
+          (under_ (.conjL (.conjR (.conjR (.conjR parts))))))
+      (by
+        rw [qw, qz, qf, qj, qA, qB]
+        exact of_eq (ForcingSeparationPoint.rightParts_rename _ _ _ _ _ _ _ _ kmap)
+          (under_ (.conjR (.conjR (.conjR (.conjR parts))))))
+      original)
+  apply of_eq (rename_comp out e t).symm
+  apply of_eq (implication_rename _ _ _ _ _ _ g).symm
+  have localType : Derives Ξ (formulaCode p.w (g c.localGuard) p.z p.b) := by
+    rw [ew, ez, eb]
+    exact of_eq (formulaCode_rename _ _ _ _ g) (carry c.typed)
+  have closed := ForcingRelationGuardProof.chain zf₃ test _ _ _ _ _ _ hp.omega hp.zero localType hp.background
+    (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ sub) layout root
+  have atScope : (c.map e pass).scope = e c.scope := by simp only [CollectionCondition.map]
+  simpa only [ew, ez, eb, atScope, g, Function.comp_apply] using closed
+
 /-- Positive tail of the original existential at the strengthened condition.
 The filtered name and its point law are available at the caller. -/
 private abbrev FilteredSeparationPositive {m} (Γ : Context m)
@@ -57872,12 +58298,13 @@ private abbrev FilteredSeparationPositive {m} (Γ : Context m)
     ForcingFilteredDomain.AtName Δ (r w) (r z) (r f) (r j) (r fb) S (r filtered) (r K) ∧
     ∀ c : CollectionCondition Δ (r w) (r z) (r f) (r j) (r a) (r A) (r B) (r C) forced (r X) T S (r fb) (r K) Q,
       ∀ {h} {Ξ : Context h} (s : Fin l → Fin h) (raised Child : Fin h), ZFContext.Evidence Ξ →
-      (∀ {J}, Derives Δ J → Derives Ξ (J.rename s)) →
+      ∀ move : ∀ {J}, Derives Δ J → Derives Ξ (J.rename s),
       Derives Ξ (SyntaxRenameTermSyntax.renamed (s (r w)) (s (c.images 2)) (s (c.images 3)) (s (r z))
         (s (r fb)) (s (r z)) (s c.scope) (s (r filtered)) raised) →
       Derives Ξ (collectionGuardedChild (s (r w)) (s (r z)) (s (r A)) (s (r f)) (s (r j)) (s c.scope)
         (s (c.images 8)) (s (c.images 9)) raised (s c.condition) (s forced) Child (s c.localGuard)) →
-      Derives Ξ (implication test (s (r w)) (s (r z)) (s c.scope) (s c.localGuard) Child)
+      SeparationAtSelected (c.map s move) raised Child
+        (s equation) (s (r matrix)) (s (r copy))
 
 private theorem refute_filtered_separation {m} {Γ : Context m}
     {w z a A B C f j carrier b pb fb head names free matrix copy src X K Bot filtered : Fin m} {prod filt : Fin 10 → Fin m}
@@ -57885,7 +58312,7 @@ private theorem refute_filtered_separation {m} {Γ : Context m}
     (succA : Derives Γ (successor A a)) (guard : Derives Γ (formulaCode w K z fb))
     (succB : Derives Γ (successor B A)) (succC : Derives Γ (successor C B))
     (originalCarrier : Derives Γ (ForcingPPLeaf.carrierAlignment w f j carrier free))
-    (frame : DensityFrame m) (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 carrier))
+    (frame : DensityFrame m) (codes : CollectionFrameCodes Γ w z f frame) (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 carrier))
     (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 j)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f))
     (named : Derives Γ (SyntaxTermSyntax.term w z fb filtered))
     (source : Derives Γ (separationExistentialRow w z f j a A B C matrix copy src X))
@@ -57948,7 +58375,15 @@ private theorem refute_filtered_separation {m} {Γ : Context m}
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ μ) (finish hf))
     (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ ξ) (step' chosen)) (NameDomainAt.map domain ξ step')
     (of_eq (ForcingPPLeaf.carrierAlignment_rename _ _ _ _ _ ξ) (step' updated)) cell ord renamed namedCell mem child dom
-  exact ⟨.conjL original, .conjL (.conjR original), point c ξ raised Child zf₃ step' renamed (.conjR (.conjR original))⟩
+  have currentGraph := of_eq (ForcingSeparationPoint.row_rename _ _ _ _ _ _ _ _ _ _ ξ) (step' graph)
+  rw [ForcingSchemaSeparation.parentInputs_map] at currentGraph
+  refine ⟨.conjL original, .conjL (.conjR original), ?_⟩
+  exact selected_separation_universal zf₃ (c.map ξ step') (frame.map μ) (codes.map μ finish)
+    (of_eq (ForcingPPLeaf.carrierAlignment_rename _ _ _ _ _ ξ) (step' updated))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ μ) (finish hf)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ μ) (finish hj))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ μ) (finish hK)) (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ μ) (finish bottom))
+    (of_eq (successor_rename _ _ μ) (finish succB)) (of_eq (successor_rename _ _ μ) (finish succC)) currentGraph
+    (.conjR (.conjR original)) (point c ξ raised Child zf₃ step' renamed (.conjR (.conjR original)))
 
 private abbrev AfterSeparationFilter {m} (Γ : Context m) (q : DensityFrame m)
     (candidate parent parentScope G Bot predicate outer offset count X D matrix copy src : Fin m) :=
@@ -57964,6 +58399,7 @@ private abbrev AfterSeparationFilter {m} (Γ : Context m) (q : DensityFrame m)
         source.b source.S (r parent) (r G) →
       FilterEvaluation Δ p p.T (r candidate) (r parent) p.R (r predicate)
         (r outer) (r offset) (r G) T P both →
+      SeparationPredicate Δ {p with a := r offset} (r matrix) (r predicate) pred →
       Derives Δ (ProjectCompilerCodeSyntax.compiled p.w groundRaw (ground 0) pred) →
       Derives Δ (SchemaAxiomCompilation.schemaResult false p.w (r count) p.z groundRaw groundAxiom ground) →
       Derives Δ (InternalProofConjunction.proved test p.w p.z p.b groundAxiom) →
@@ -58053,7 +58489,7 @@ private theorem with_separation_at_parent_witness {m} {Γ : Context m} {q : Dens
   · simpa only [a, qr, DensityFrame.map, ew, ez, eb] using Derives.conjL hp.domain_base
   · simpa only [a, qr, DensityFrame.map, ew, ef, ej, ek] using carrier
   · simpa only [a, qr, DensityFrame.map, ew, ez, ef, ej, eb] using guardAt
-  · intro k Ξ s T P both pred Q ground hZ lift ev checked query root
+  · intro k Ξ s T P both pred Q ground hZ lift ev definition_ checked query root
     have pass {F : Formula m} (hF : Derives Γ F) := of_eq (rename_comp F r s) (lift (move hF))
     apply of_eq (rename_comp out r s).symm
     let e := s ∘ r
@@ -58141,7 +58577,8 @@ private theorem with_separation_at_parent_witness {m} {Γ : Context m} {q : Dens
         (p.map origin) (hp.map origin zf₂ fromParent) (congrArg origin ew) (congrArg origin ez) (congrArg origin eb)
         rfl rfl (congrArg origin eA) (congrArg origin ef) (congrArg origin ej)
         (of_eq (admissibleNameTable_rename _ p _ origin) (fromParent supported)) (guardAt.map origin fromParent)
-        (ctx.map uv after_) (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ uv) (after_ compiledGround))
+        (ctx.map uv after_) ((definition_.map t carry).map uv after_)
+        (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ uv) (after_ compiledGround))
         (of_eq (SchemaAxiomCompilation.schemaResult_rename _ _ _ _ _ _ _ uv) (after_ resultGround))
         (of_eq (InternalProofConjunction.proved_rename _ _ _ _ _ uv) (after_ (.conjL groundAtName)))
         (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ v) (last nodeD))
@@ -58172,7 +58609,7 @@ private theorem with_separation_at_parent_witness {m} {Γ : Context m} {q : Dens
     refine refute_filtered_separation (of_eq (omega_rename _ θ) (fromBase h.omega)) zero bottom
       (of_eq (successor_rename _ _ θ) (fromBase h.second)) guard.typed
       (of_eq (successor_rename _ _ θ) (fromBase h.third)) (of_eq (successor_rename _ _ θ) (fromBase inc)) carrierAtFilter
-      (q.map θ) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ θ)
+      (q.map θ) ((CollectionFrameCodes.of_runtime h).map θ fromBase) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ θ)
         (fromBase (.conjL (.conjR (.conjR (.conjR (.conjL (.conjL (.conjL (.conjL h.runtime))))))))))
       (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ θ) (fromBase h.selected))
       (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ θ) (fromBase h.free))

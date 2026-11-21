@@ -1,4 +1,4 @@
-import PPAC.Migration.ForcingCollectionFamilyCompiler
+import PPAC.Migration.ForcingSeparationMember
 
 /-! The universal biconditional of the original Separation instance, read from
 its actual forcing compiler row, with both operands in the extended scope. -/
@@ -164,5 +164,156 @@ theorem from_equation {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
   simp only [assign_old, envAt, slots, fields]
   exact .conjI next (.conjI atRaw (.conjI binder (.conjI compiledRaw (.conjI allCode
     (.conjI atLeft (.conjI atRight (.conjI iffCode (.conjI compiledLeft (.conjI compiledRight (.conjI iffOut (.conjI member rhs)))))))))))
+
+def ConjunctionRoots {m} (Γ : Context m) (w z b G Q X Y : Fin m) : Prop :=
+  ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+    (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+    let root := fun target => Derives Δ (InternalProofBackground.implication (OriginalAxiomCodeTest.test false)
+      (r w) (r z) (r b) (r G) target)
+    root (r Q) ↔ root (r X) ∧ root (r Y)
+
+/-- Read the conjunction at the challenged assignment. All three roots below
+use the same condition, guard and name tuple, including at nonstandard arity. -/
+theorem with_right_query {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    {w z f j B C matrix right names free b Q G : Fin m}
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (guard : Derives Γ (FormulaCodeSyntax.formulaCode w G z b))
+    (parts : Derives Γ (rightParts w z f j B C matrix right))
+    (atRight : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w names free B f z b right Q))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (atom body atAtom atBody : Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      Derives Δ (ForcingCollectionFamilyCompiler.memberProgram SchemaOrder (r w) (r z) (r B) atom 2) →
+      Derives Δ (ForcingCodeRecursion.compiled SchemaOrder SchemaDomain (r w) (r z) (r f) (r j) (r B) (r matrix) body) →
+      Derives Δ (ForcingFormulaDiagram.binaryData 0 (r w) (r names) (r free) (r B) (r f) (r z) (r b) atom body (r Q) atAtom atBody) →
+      ConjunctionRoots Δ (r w) (r z) (r b) (r G) (r Q) atAtom atBody → Derives Δ (out.rename r)) : Derives Γ out := by
+  let test := OriginalAxiomCodeTest.test false
+  refine NativeProofQuotation.eliminate_objects zf 2 (fun r v =>
+    (ForcingCollectionFamilyCompiler.memberProgram SchemaOrder (r w) (r z) (r B) (v 0) 2).conj
+    ((ForcingCodeRecursion.compiled SchemaOrder SchemaDomain (r w) (r z) (r f) (r j) (r B) (r matrix) (v 1)).conj
+      (ForcingLogicalCode.binary 0 SchemaOrder (r w) (r B) (r C) (r f) (r j) (v 0) (v 1) (r right)))) parts out ?_
+  intro l Δ r v zf₁ move operands
+  have element := Derives.conjL operands
+  have term := Derives.conjL (.conjR operands)
+  have and_ := Derives.conjL (.conjR (.conjR operands))
+  have query := of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename _ _ _ _ _ _ _ _ _ r) (move atRight)
+  refine NativeProofQuotation.eliminate_objects zf₁ 2 (fun s a => ForcingFormulaDiagram.binaryData 0 (s (r w))
+    (s (r names)) (s (r free)) (s (r B)) (s (r f)) (s (r z)) (s (r b)) (s (v 0)) (s (v 1)) (s (r Q)) (a 0) (a 1))
+    (ForcingFormulaDiagram.binary_output zf₁ 0 _ _ _ _ _ _ _ _ _ _ _ (of_eq (omega_rename _ r) (move hw)) and_ query)
+    (out.rename r) ?_
+  intro n Θ s a zf₂ up actual
+  let e := s ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (up (move pr))
+  apply of_eq (rename_comp out r s).symm
+  apply use e (s (v 0)) (s (v 1)) (a 0) (a 1) zf₂ pass
+    (of_eq (ForcingCollectionFamilyCompiler.memberProgram_rename _ _ _ _ _ s) (up element))
+    (of_eq (ForcingCodeRecursion.compiled_rename _ _ _ _ _ _ _ _ _ s) (up term)) actual
+  intro k Λ t zf₃ extend
+  let g := t ∘ e
+  have through {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e t) (extend (pass pr))
+  have om := of_eq (omega_rename _ g) (through hw)
+  have zero := of_eq (empty_rename _ g) (through hz)
+  have ty := of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ g) (through guard)
+  have tQ := of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ g) (through (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atRight))
+  have data_ := of_eq (ForcingFormulaDiagram.binaryData_rename _ _ _ _ _ _ _ _ _ _ _ _ _ t) (extend actual)
+  have tA := SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ (.conjL (.conjR data_))
+  have tB := SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ (.conjR (.conjR data_))
+  constructor
+  · intro positive
+    refine ⟨ForcingRelationGuardProof.chain zf₃ test _ _ _ _ _ _ om zero ty tQ tA positive ?_,
+      ForcingRelationGuardProof.chain zf₃ test _ _ _ _ _ _ om zero ty tQ tB positive ?_⟩
+    · exact ForcingRelationGuardProof.project zf₃ test false _ _ _ _ _ _ om zero tA tB tQ (.conjL data_)
+    · exact ForcingRelationGuardProof.project zf₃ test true _ _ _ _ _ _ om zero tA tB tQ (.conjL data_)
+  · rintro ⟨member, predicate⟩
+    exact ForcingProofContext.join zf₃ test _ _ _ _ _ _ _ om zero ty tA tB (.conjL data_) member predicate
+
+/-- The actual two membership clauses and the arbitrary matrix at one
+challenged name. The two substitutions of bound slot zero denote the same
+term even though they come from independently compiled membership programs. -/
+structure Queries {m} (Γ : Context m) (w z f j a b matrix right names free nil G QL QR : Fin m) where
+  atom : Fin m
+  body : Fin m
+  atAtom : Fin m
+  atBody : Fin m
+  filtered : ForcingSeparationMember.Read Γ SchemaOrder 1 w z b names free nil G QL
+  source : ForcingSeparationMember.Read Γ SchemaOrder 2 w z b names free nil G atAtom
+  sameName : Derives Γ (.equal filtered.element source.element)
+  compiled : Derives Γ (ForcingCodeRecursion.compiled SchemaOrder SchemaDomain w z f j a matrix body)
+  rhs : Derives Γ (ForcingFormulaDiagram.binaryData 0 w names free a f z b atom body QR atAtom atBody)
+  roots : ConjunctionRoots Γ w z b G QR atAtom atBody
+
+private abbrev root {m} (Γ : Context m) (w z b G X : Fin m) :=
+  Derives Γ (InternalProofBackground.implication (OriginalAxiomCodeTest.test false) w z b G X)
+
+/-- Only the transfer between the explicit density clauses and the evaluated
+arbitrary matrix is needed from the source proof of membership. -/
+def Queries.Transfer {m} {Γ : Context m} {w z f j a b matrix right names free nil G QL QR : Fin m}
+    (q : Queries Γ w z f j a b matrix right names free nil G QL QR) (reverse : Bool) : Prop :=
+  let left := root Γ w z b G q.filtered.result
+  let both := root Γ w z b G q.source.result ∧ root Γ w z b G q.atBody
+  if reverse then both → left else left → both
+
+theorem Queries.apply_transfer {m} {Γ : Context m} {w z f j a b matrix right names free nil G QL QR : Fin m}
+    (zf : ZFContext.Evidence Γ) (q : Queries Γ w z f j a b matrix right names free nil G QL QR) (reverse : Bool)
+    (transfer : q.Transfer reverse) :
+    root Γ w z b G (if reverse then QR else QL) → root Γ w z b G (if reverse then QL else QR) := by
+  have left := q.filtered.law id zf (fun pr => of_eq (Reverse.source_rename_id _).symm pr)
+  have old := q.source.law id zf (fun pr => of_eq (Reverse.source_rename_id _).symm pr)
+  have both := q.roots id zf (fun pr => of_eq (Reverse.source_rename_id _).symm pr)
+  cases reverse with
+  | false =>
+    intro lhs
+    obtain ⟨member, matrix⟩ := transfer (left.mp lhs)
+    exact both.mpr ⟨old.mpr member, matrix⟩
+  | true =>
+    intro rhs
+    obtain ⟨member, matrix⟩ := both.mp rhs
+    exact left.mpr (transfer ⟨old.mp member, matrix⟩)
+
+theorem with_queries {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    {w z f j a A b matrix left right names free nil G QL QR : Fin m}
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f))
+    (blank : Derives Γ (SyntaxMixedImageCodeSyntax.termList w z z b nil))
+    (guard : Derives Γ (FormulaCodeSyntax.formulaCode w G z b))
+    (member : Derives Γ (ForcingCollectionFamilyCompiler.memberProgram SchemaOrder w z a left 1))
+    (parts : Derives Γ (rightParts w z f j a A matrix right))
+    (leftAt : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w names free a f z b left QL))
+    (rightAt : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w names free a f z b right QR))
+    (out : Formula m) (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      Queries Δ (r w) (r z) (r f) (r j) (r a) (r b) (r matrix) (r right) (r names) (r free) (r nil) (r G) (r QL) (r QR) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine with_right_query zf hw hz guard parts rightAt out ?_
+  intro l Δ r atom body M P zf₁ move src compiled rhs roots
+  refine ForcingSeparationMember.at_program zf₁ SchemaOrder (of_eq (omega_rename _ r) (move hw))
+    (of_eq (empty_rename _ r) (move hz)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hf))
+    (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (move blank))
+    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move guard)) src (.conjL (.conjR rhs)) (out.rename r) ?_
+  intro n Θ s zf₂ step old
+  let e := s ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (step (move pr))
+  apply of_eq (rename_comp out r s).symm
+  refine ForcingSeparationMember.at_program zf₂ SchemaOrder (of_eq (omega_rename _ e) (pass hw))
+    (of_eq (empty_rename _ e) (pass hz)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hf))
+    (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ e) (pass blank))
+    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ e) (pass guard))
+    (of_eq (ForcingCollectionFamilyCompiler.memberProgram_rename (index := 1) _ _ _ _ _ e) (pass member))
+    (of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename _ _ _ _ _ _ _ _ _ e) (pass leftAt)) (out.rename e) ?_
+  intro d Ξ t zf₃ lift filtered
+  let g := t ∘ e
+  let ts := t ∘ s
+  have pass₃ {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e t) (lift (pass pr))
+  have carry {J : Formula l} (pr : Derives Δ J) := of_eq (rename_comp J s t) (lift (step pr))
+  let orig := old.map t lift
+  have wt := of_eq (omega_rename _ g) (pass₃ hw)
+  have zt := of_eq (empty_rename _ g) (pass₃ hz)
+  have same := StructuralListFieldValues.unique zf₃ _ _ _ _ _ wt
+    (OmegaStructureAlgebra.zero_member _ _ (ZFContext.arithmetic zf₃).base.extensionality wt zt) filtered.first orig.first
+  apply of_eq (rename_comp out e t).symm
+  apply use g zf₃ pass₃
+  refine ⟨ts atom, ts body, ts M, ts P, filtered, orig, same,
+    of_eq (ForcingCodeRecursion.compiled_rename _ _ _ _ _ _ _ _ _ ts) (carry compiled),
+    of_eq (ForcingFormulaDiagram.binaryData_rename _ _ _ _ _ _ _ _ _ _ _ _ _ ts) (carry rhs), ?_⟩
+  intro h Λ u zf₄ extend
+  exact roots (u ∘ ts) zf₄ (fun pr => of_eq (rename_comp _ ts u) (extend (carry pr)))
 
 end PPAC.Migration.ForcingSeparationPoint

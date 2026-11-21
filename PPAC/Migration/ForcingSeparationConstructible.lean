@@ -340,6 +340,30 @@ theorem filter_guard_forward_kernel (R : Formula 42) :
   exact (Translation.realizes_sentence N _).mpr ((GodelDefOutput.close_semantics (reduct N).mem _).mpr
     (filter_guard_forward_realizes R hN))
 
+/-- A candidate taken from the constructible product can be tested in either
+direction. The domain premise is on this pair, before its coordinates open. -/
+def filterCandidateSupport : Formula 45 := filterParentSupport.conj (inL (candidate 40))
+
+theorem filter_guard_backward_kernel (R : Formula 42) :
+    FirstOrder.Derives nativeZF [] (Translation.sentence
+      ((filterCandidateSupport.conj (comparisonGuard R)).imp (guardBody (relative R))).close) := by
+  apply ModelTransfer.derives
+  intro N hN
+  apply (Translation.realizes_sentence N _).mpr
+  apply (GodelDefOutput.close_semantics (reduct N).mem _).mpr
+  intro env inputs
+  obtain ⟨⟨⟨parent, alignment⟩, pair⟩, selected⟩ := inputs
+  let args : Fin 41 → N.Carrier .set := Fin.lastCases (env (name 40)) (env ∘ background)
+  have parentAt := (nameAt_semantics N env (name 40)).mp parent
+  have ground := ForcingTargetTheory.constructible_name_l_slots hN args parentAt
+  simp only [args, Fin.lastCases_castSucc, Fin.lastCases_last, Function.comp_apply] at ground
+  have inCarrier : InnerModel.L_d (M := reduct N) (env (carrier 40)) := alignment.symm ▸ ground.1 33
+  have inPair := (ConstructibleSource.domain_at hN env (candidate 40)).mp pair
+  have agrees := guard_realizes R hN env
+  simp only [guardAgreement, Source.Formula.iff, Source.Formula.Realize, ForcingTupleStabilizer.finite_conjunction,
+    ConstructibleSource.domain_at hN] at agrees
+  exact (agrees ⟨ground.1, inCarrier, ground.2, inPair⟩).2 selected
+
 end FilterChild
 
 /-- The original atom compiler's slots are parameters, carrier, condition,
@@ -1053,14 +1077,14 @@ private theorem guard_roles_at_queries {m} {Γ : Source.Context m} (hZ : ZFConte
       (of_eq (implication_rename _ _ _ _ _ _ e) (pass hp))))
 
 private theorem guard_rule_at_queries {m} {Γ : Source.Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Formula 42) (F H : Formula 45)
-    (rule : FirstOrder.Derives nativeZF [] (Translation.sentence ((F.conj (guardBody R)).imp H).close))
+    (middle F H : Formula 45)
+    (rule : FirstOrder.Derives nativeZF [] (Translation.sentence ((F.conj middle).imp H).close))
     (w z a f b B D S rawParent rawGuard rawH parent guard Q G : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (ha : Derives Γ (SyntaxNumeralSyntax.numeral 3 a)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f))
     (emptyTable : Derives Γ (SyntaxMixedImageCodeSyntax.termList w z z b B)) (hG : Derives Γ (formulaCode w G z b))
     (parentQuote : Derives Γ (PureQuotationSyntax.formula (Syntax.formula (guardRoles 40) F) w rawParent))
-    (guardQuote : Derives Γ (PureQuotationSyntax.formula (ForcingSchemaSeparation.guardQuote R) w rawGuard))
+    (guardQuote : Derives Γ (PureQuotationSyntax.formula (Syntax.formula (guardRoles 40) middle) w rawGuard))
     (dst : Derives Γ (PureQuotationSyntax.formula (Syntax.formula (guardRoles 40) H) w rawH))
     (atParent : Derives Γ (substituted w D S a f z b rawParent parent))
     (atGuard : Derives Γ (substituted w D S a f z b rawGuard guard)) (atH : Derives Γ (substituted w D S a f z b rawH Q))
@@ -1070,7 +1094,7 @@ private theorem guard_rule_at_queries {m} {Γ : Source.Context m} (hZ : ZFContex
   let test := OriginalAxiomCodeTest.test false
   let out := implication test w z b G Q
   let left := Syntax.formula (guardRoles 40) F
-  let right := Syntax.formula (guardRoles 40) (guardBody R)
+  let right := Syntax.formula (guardRoles 40) middle
   let whole := left.conj right
   have raw := PureQuotationTypedFormulas.exists_typed hZ whole w a f hw
     (of_eq (by rw [List.length_replicate]) ha) (of_eq (by rw [List.length_replicate]) hf)
@@ -1128,7 +1152,7 @@ theorem guard_child_at_query {m} {Γ : Source.Context m} (hZ : ZFContext.Evidenc
     (hp : Derives Γ (implication (OriginalAxiomCodeTest.test false) w z b G parent))
     (hg : Derives Γ (implication (OriginalAxiomCodeTest.test false) w z b G guard)) :
     Derives Γ (implication (OriginalAxiomCodeTest.test false) w z b G Q) :=
-  guard_rule_at_queries hZ R _ _ (guard_child_domain_kernel R) w z a f b B D S rawParent rawGuard rawH parent guard Q G
+  guard_rule_at_queries hZ (guardBody R) _ _ (guard_child_domain_kernel R) w z a f b B D S rawParent rawGuard rawH parent guard Q G
     hw hz ha hf emptyTable hG parentQuote guardQuote dst atParent atGuard atH hp hg
 
 theorem filter_guard_at_query {m} {Γ : Source.Context m} (hZ : ZFContext.Evidence Γ)
@@ -1144,7 +1168,24 @@ theorem filter_guard_at_query {m} {Γ : Source.Context m} (hZ : ZFContext.Eviden
     (hp : Derives Γ (implication (OriginalAxiomCodeTest.test false) w z b G parent))
     (hg : Derives Γ (implication (OriginalAxiomCodeTest.test false) w z b G guard)) :
     Derives Γ (implication (OriginalAxiomCodeTest.test false) w z b G Q) :=
-  guard_rule_at_queries hZ (relative R) filterParentSupport (comparisonGuard R) (filter_guard_forward_kernel R)
+  guard_rule_at_queries hZ (guardBody (relative R)) filterParentSupport (comparisonGuard R) (filter_guard_forward_kernel R)
+    w z a f b B D S rawParent rawGuard rawH parent guard Q G hw hz ha hf emptyTable hG parentQuote guardQuote dst
+    atParent atGuard atH hp hg
+
+theorem source_guard_at_candidate {m} {Γ : Source.Context m} (hZ : ZFContext.Evidence Γ)
+    (R : Formula 42) (w z a f b B D S rawParent rawGuard rawH parent guard Q G : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (ha : Derives Γ (SyntaxNumeralSyntax.numeral 3 a)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f))
+    (emptyTable : Derives Γ (SyntaxMixedImageCodeSyntax.termList w z z b B)) (hG : Derives Γ (formulaCode w G z b))
+    (parentQuote : Derives Γ (PureQuotationSyntax.formula (Syntax.formula (guardRoles 40) filterCandidateSupport) w rawParent))
+    (guardQuote : Derives Γ (PureQuotationSyntax.formula (Syntax.formula (guardRoles 40) (comparisonGuard R)) w rawGuard))
+    (dst : Derives Γ (PureQuotationSyntax.formula (ForcingSchemaSeparation.guardQuote (relative R)) w rawH))
+    (atParent : Derives Γ (substituted w D S a f z b rawParent parent))
+    (atGuard : Derives Γ (substituted w D S a f z b rawGuard guard)) (atH : Derives Γ (substituted w D S a f z b rawH Q))
+    (hp : Derives Γ (implication (OriginalAxiomCodeTest.test false) w z b G parent))
+    (hg : Derives Γ (implication (OriginalAxiomCodeTest.test false) w z b G guard)) :
+    Derives Γ (implication (OriginalAxiomCodeTest.test false) w z b G Q) :=
+  guard_rule_at_queries hZ (comparisonGuard R) filterCandidateSupport (guardBody (relative R)) (filter_guard_backward_kernel R)
     w z a f b B D S rawParent rawGuard rawH parent guard Q G hw hz ha hf emptyTable hG parentQuote guardQuote dst
     atParent atGuard atH hp hg
 
@@ -2473,7 +2514,7 @@ theorem child_name_at_filter {m : Nat} {Γ : Source.Context m} (hZ : ZFContext.E
   have ha₁ := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass ha)
   have hf₁ := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hf)
   have raw := of_eq (PureQuotationSyntax.formula_rename _ _ _ s) (up (.conjL childQuote))
-  have proof := guard_rule_at_queries zf₁ R filterParentSupport (nameAt (child 40)) (supported_child_kernel R)
+  have proof := guard_rule_at_queries zf₁ (guardBody R) filterParentSupport (nameAt (child 40)) (supported_child_kernel R)
     (e w) (e z) (e a) (e f) (e b) (e B) (e D) (e S) (e rawParent) (e rawGuard) (s (v 0)) (e parent) (e guard) childQ (e G)
     hω hz₁ ha₁ hf₁ (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ e) (pass nil))
     (of_eq (formulaCode_rename _ _ _ _ e) (pass hG)) (of_eq (PureQuotationSyntax.formula_rename _ _ _ e) (pass parentQuote))
