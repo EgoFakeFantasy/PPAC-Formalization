@@ -2525,11 +2525,19 @@ theorem IndexQuery.split {bs fs : PureSyntaxQuotation.Ctx} {m} {Γ : Context m}
   intro l Δ r x y X Y zf₁ move left right data_ px py
   exact use r zf₁ move ⟨x, X, left, .conjL (.conjR data_), px⟩ ⟨y, Y, right, .conjR (.conjR data_), py⟩
 
+private abbrev productTraceMatrix := quotedMatrix ForcingSeparationConstructible.productTrace
+def separationTrace := andSide productTraceMatrix false
+private abbrev separationLayers := andSide productTraceMatrix true
+def separationWitnessBound := andSide separationLayers false
+def separationLayerRules := andSide separationLayers true
+
 structure SeparationProductFacts {m} (Γ : Context m) (w z j b a T S G : Fin m) where
   inside : IndexQuery Γ (andSide (andSide productMatrix false) false) w z j b a T S G
   entries : IndexQuery Γ (quotedMatrix (ForcingSeparationConstructible.productEntries 33 40 41)) w z j b a T S G
   covers : IndexQuery Γ (quotedMatrix (ForcingSeparationConstructible.coversEntries 40 33 41)) w z j b a T S G
-  trace : IndexQuery Γ (quotedMatrix ForcingSeparationConstructible.productTrace) w z j b a T S G
+  trace : IndexQuery Γ separationTrace w z j b a T S G
+  witnessBound : IndexQuery Γ separationWitnessBound w z j b a T S G
+  layerRules : IndexQuery Γ separationLayerRules w z j b a T S G
 
 private abbrev separationProductMatrix : PureSyntaxQuotation.Fm [YesMetaZFC.SetTheory.SetSort.set]
     (YesMetaZFC.SetTheory.Definitional.Project.fo_bound_context 41) := .conj (andSide productMatrix false)
@@ -2564,11 +2572,27 @@ private theorem split_separation_product {m} {Γ : Context m} {w z j b a T S G :
   refine covered.split zf₃ (of_eq (omega_rename _ u) (keep hw)) (of_eq (empty_rename _ u) (keep hz))
     (of_eq (formulaCode_rename _ _ _ _ u) (keep typed)) (out.rename u) ?_
   intro h Ω v zf₄ push coverage traceLaw
-  exact of_eq (rename_comp out u v).symm (use (v ∘ u) zf₄
-    (fun pr => of_eq (rename_comp _ u v) (push (keep pr))) ⟨(inside.map t carry).map v push,
-      entries.map v push, coverage, traceLaw⟩)
+  let toTrace := v ∘ u
+  have send {F : Formula m} (pr : Derives Γ F) := of_eq (rename_comp F u v) (push (keep pr))
+  let trace : IndexQuery Ω (.conj separationTrace separationLayers) _ _ _ _ _ _ _ _ := traceLaw
+  apply of_eq (rename_comp out u v).symm
+  refine trace.split zf₄ (of_eq (omega_rename _ toTrace) (send hw)) (of_eq (empty_rename _ toTrace) (send hz))
+    (of_eq (formulaCode_rename _ _ _ _ toTrace) (send typed)) (out.rename toTrace) ?_
+  intro n Θ y zf₅ step comparison layers
+  let toLayers := y ∘ toTrace
+  have forward {F : Formula m} (pr : Derives Γ F) := of_eq (rename_comp F toTrace y) (step (send pr))
+  let layer : IndexQuery Θ (.conj separationWitnessBound separationLayerRules) _ _ _ _ _ _ _ _ := layers
+  apply of_eq (rename_comp out toTrace y).symm
+  refine layer.split zf₅ (of_eq (omega_rename _ toLayers) (forward hw)) (of_eq (empty_rename _ toLayers) (forward hz))
+    (of_eq (formulaCode_rename _ _ _ _ toLayers) (forward typed)) (out.rename toLayers) ?_
+  intro d Φ x zf₆ lift witnessBound rules
+  exact of_eq (rename_comp out toLayers x).symm (use (x ∘ toLayers) zf₆
+    (fun pr => of_eq (rename_comp _ toLayers x) (lift (forward pr)))
+    ⟨(((inside.map t carry).map v push).map y step).map x lift,
+      ((entries.map v push).map y step).map x lift, (coverage.map y step).map x lift,
+      comparison.map x lift, witnessBound, rules⟩)
 
-/-- In the scope of the actual filtered name, all four product facts use the
+/-- In the scope of the actual filtered name, the product facts use the
 same raised tables. Their variable maps are those of the filter opening. -/
 structure FilteredProductFacts {m} (Γ : Context m) (w z j b a T S B guard : Fin m)
     (filterImages : Fin 10 → Fin m) where
