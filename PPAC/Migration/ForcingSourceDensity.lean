@@ -57921,7 +57921,8 @@ private theorem with_separation_entry_read {m} {Γ : Context m} {p : DensityFram
       (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
       ∀ reads : ForcingSeparationPoint.Queries Δ (r p.w) (r p.z) (r p.f) (r p.j) (r p.a) (r p.b) (r matrix)
         (r right) (r p.T) (r p.SNew) (r p.R) (r G) (r QL) (r QR),
-        reads.memberWitness back → Derives Δ (out.rename r)) : Derives Γ out := by
+        ForcingSeparationMember.PreorderAt SchemaOrder Δ (r p.w) (r p.z) (r p.f) (r p.b)
+          (r p.R) (r p.SNew) (r G) → reads.memberWitness back → Derives Δ (out.rename r)) : Derives Γ out := by
   refine with_preorder_at_column h 1 p.SNew (.conjR (.conjR (.conjR (.conjR h.runtime)))) out ?_
   intro l Δ r Pre q zf move quote atPre preRoot
   have hq := h.map r zf move
@@ -57950,7 +57951,7 @@ private theorem with_separation_entry_read {m} {Γ : Context m} {p : DensityFram
     (of_eq (formulaCode_rename _ _ _ _ e) (pass gt)) (actual.map s step) premise (out.rename e) ?_
   intro n Ω t zf₂ lift witness
   exact of_eq (rename_comp out e t).symm (use (t ∘ e) zf₂ (fun pr => of_eq (rename_comp _ e t) (lift (pass pr)))
-    (reads.map t lift) witness)
+    (reads.map t lift) ((actual.map s step).map t lift) witness)
 
 private abbrev SeparationTransfer {m} (Γ : Context m) (p : DensityFrame m) (matrix L R : Fin m) (back : Bool) :=
   CollectionChallenge Γ p (if back then R else L) (if back then L else R) (fun Δ r q G Bot Aq Bq =>
@@ -57984,7 +57985,7 @@ private theorem separation_direction {m} {Γ : Context m} {p : DensityFrame m} {
   have incoming : Derives Δ (implication test q.w q.z q.b G (if back then QR else QL)) := by
     cases back <;> exact pos
   refine with_separation_entry_read hq back gt support (.conjL tables) program parts atL atR incoming out ?_
-  intro n Θ s zf step reads witness
+  intro n Θ s zf step reads preorder witness
   have law := transfer r q G Bot Aq Bq images base hq move ew ez ea eA eB eC ef ej ek et es eo i_ j_
     im bm weak gt bt support atA atB pos reject s zf step reads witness
   cases back with
@@ -57997,7 +57998,7 @@ private theorem separation_direction {m} {Γ : Context m} {p : DensityFrame m} {
       (of_eq (empty_rename _ s) (step hq.zero)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ s) (step hq.free))
       (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ s) (step hq.selected))
       (of_eq (formulaCode_rename _ _ _ _ s) (step gt)) (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ s) (step bt))
-      (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ s) (step actual))
+      (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ s) (step actual)) preorder
       (of_eq (implication_rename _ _ _ _ _ _ s) (step pos))
       (of_eq (InternalProofCurry.result_rename _ _ _ _ _ _ _ s) (step reject)) law
   | false =>

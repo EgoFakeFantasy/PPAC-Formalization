@@ -414,6 +414,9 @@ def Queries.ReverseAtChallenge {m} {Γ : Context m} {w z f j a b matrix right na
         one bodyFree accepted.label.guard.localGuard terms.stronger,
       ForcingSeparationChallenge.StrengtheningOrder SchemaOrder Δ (r w) (r z) (r f) accepted.label.scope
         one member.head body.column accepted.label.guard.localGuard terms.challenge →
+      ∀ preorderTable : Fin l,
+      ForcingSeparationMember.PreorderAt SchemaOrder Δ (r w) (r z) (r f) accepted.label.scope
+        preorderTable bodyFree accepted.label.guard.localGuard →
       root Δ (r w) (r z) accepted.label.scope accepted.label.guard.localGuard (r Bot)
 
 /-- Open the counterexample to the actual filtered member. The carrier
@@ -425,6 +428,7 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
     (selected : Derives Γ (SyntaxNumeralSyntax.numeral 41 j))
     (gt : Derives Γ (FormulaCodeSyntax.formulaCode w G z b)) (bot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
     (tables : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w z f z b nil free))
+    (preorder : ForcingSeparationMember.PreorderAt SchemaOrder Γ w z f b nil free G)
     (original : root Γ w z b G QR) (reject : Derives Γ (InternalProofCurry.result (OriginalAxiomCodeTest.test false) w z b G QL Bot))
     (use : q.ReverseAtChallenge Bot) :
     root Γ w z b G Bot := by
@@ -504,8 +508,9 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
         (r₁ names) (r₁ free) (r₁ q.body) (r₁ G) :=
       ⟨r₁ q.atBody, of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename _ _ _ _ _ _ _ _ _ r₁) (send₂ (.conjR (.conjR q.rhs))),
         of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ r₁) (send₂ bodyRoot)⟩
-    refine ForcingSeparationMember.with_positive_substitution_at_witness rejectedNow bodyAtP zf₆ (of_eq (empty_rename _ r₁) (send₂ hz)) outNow ?_
-    intro d₂ Λ₁ shiftρ qImages zf₇ advance boundMap freeMap shiftData atChallenge
+    refine ForcingSeparationMember.with_preorder_substitution_at_witness rejectedNow bodyAtP (preorder.map r₁ send₂)
+      zf₆ (of_eq (empty_rename _ r₁) (send₂ hz)) outNow ?_
+    intro d₂ Λ₁ shiftρ qImages zf₇ advance boundMap freeMap shiftData atChallenge _ preAtChallenge
     let r₂ := shiftρ ∘ r₁
     let srcMap := shiftρ ∘ fromQ
     have carry₃ {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r₁ shiftρ) (advance (send₂ pr))
@@ -521,9 +526,9 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
       fun i => ForcingCollectionGround.background_after_opening_at_maps zf₇ shiftData sourceData
         (sameBound ▸ Derives.eqRefl _) (sameFree ▸ Derives.eqRefl _) h42 h44 i
         ⟨i.val+2, Nat.add_lt_add_right i.isLt 2⟩ (ForcingAtomicMonoImages.AtomicSuffix.map q.source.suffix r₂ carry₃ i)
-    refine ForcingSeparationMember.EntryAt.with_routed_substitution (acceptedNow.map shiftρ advance) atChallenge zf₇
-      (of_eq (empty_rename _ r₂) (carry₃ hz)) h42 h44 atQ (outNow.rename shiftρ) ?_
-    intro d₃ Ω t₃ matrixNames matrixFree zf₈ push matrixAtP routes
+    refine ForcingSeparationMember.EntryAt.with_routed_substitution (acceptedNow.map shiftρ advance) atChallenge
+      preAtChallenge zf₇ (of_eq (empty_rename _ r₂) (carry₃ hz)) h42 h44 atQ (outNow.rename shiftρ) ?_
+    intro d₃ Ω t₃ matrixNames matrixFree zf₈ push matrixAtP routes preorderTable preAtP
     let last := t₃ ∘ shiftρ
     let r₃ := last ∘ r₁
     have passFinal {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r₁ last)
@@ -644,7 +649,8 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
         of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ assignment) (liftBody oldRow.positive)⟩
       (ForcingAtomicMonoImages.AtomicSuffix.map prior assignment liftBody) (atStronger.map assignment liftBody)
       (strongerMember.map (δ ∘ ξ) (fun pr => of_eq (rename_comp _ ξ δ) (lift₁₃ (lift₁₂ pr))))
-      (strongerOrder.map δ lift₁₃)
+      (strongerOrder.map δ lift₁₃) (assignment (σ (ρ preorderTable)))
+      ((preAtP.map (σ ∘ ρ) fromOmega).map assignment liftBody)
 
 /-- Only the transfer between the explicit density clauses and the evaluated
 arbitrary matrix is needed from the source proof of membership. -/

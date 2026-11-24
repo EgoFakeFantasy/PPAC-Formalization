@@ -1031,6 +1031,16 @@ structure PositiveSubstitution {m} (Γ : Context m) (w z width b depth T S code 
   query : Derives Γ (substituted w T S depth width z b code result)
   positive : Derives Γ (implication test w z b G result)
 
+def PositiveSubstitution.map {m l} {Γ : Context m} {Δ : Context l} {w z width b depth T S code G : Fin m}
+    (row : PositiveSubstitution Γ w z width b depth T S code G) (r : Fin m → Fin l)
+    (move : ∀ {J}, Derives Γ J → Derives Δ (J.rename r)) :
+    PositiveSubstitution Δ (r w) (r z) (r width) (r b) (r depth) (r T) (r S) (r code) (r G) :=
+  ⟨r row.result, of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move row.query),
+    of_eq (implication_rename _ _ _ _ _ _ r) (move row.positive)⟩
+
+abbrev PreorderAt {k m} (R : Formula (k+2)) (Γ : Context m) (w z width b T S G : Fin m) :=
+  IndexQuery Γ (ForcingRelationSource.source (ForcingPreorderCode.source R)) w z width b z T S G
+
 theorem with_positive_substitution_at_witness {bs fs : PureSyntaxQuotation.Ctx}
     {body : PureSyntaxQuotation.Fm (.set :: bs) fs}
     {m} {Γ : Context m} {w z j b a table args raw Q G width depth T S code : Fin m}
@@ -1078,11 +1088,52 @@ theorem EntryAt.with_positive_substitution {bs fs : PureSyntaxQuotation.Ctx}
   exact of_eq (rename_comp out e t).symm (use (t ∘ e) (images 8) (images 9) zf₃
     (fun pr => of_eq (rename_comp _ e t) (step (pass pr))) atLabel)
 
-private theorem with_routed_substitution_at_witness {k} {bs fs : PureSyntaxQuotation.Ctx}
-    {body : PureSyntaxQuotation.Fm (.set :: bs) fs}
-    {m} {Γ : Context m} {w z j b a table args raw Q G width depth T S code : Fin m}
+/-- Keep the preorder on the exact condition table used by the moved matrix. -/
+theorem with_preorder_substitution_at_witness {k} {R : Formula (k+2)}
+    {bs fs : PureSyntaxQuotation.Ctx} {body : PureSyntaxQuotation.Fm (.set :: bs) fs}
+    {m} {Γ : Context m} {w z j b a table args raw Q G width depth T S code base : Fin m}
     (entry : QuotedWitness body Γ w z j b a table args raw Q G)
-    (row : PositiveSubstitution Γ w z width b depth T S code G) (zf : ZFContext.Evidence Γ)
+    (row : PositiveSubstitution Γ w z width b depth T S code G)
+    (preorder : PreorderAt R Γ w z width b base S G) (zf : ZFContext.Evidence Γ)
+    (hz : Derives Γ (empty z)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (images : Fin 10 → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      images 2 = r (entry.images 2) → images 3 = r (entry.images 3) →
+      Derives Δ (ForcingWeakenedImages.data (r w) (r depth) (r width) (r z) (r b)
+        (r entry.scope) (r T) (r S) images) →
+      PositiveSubstitution Δ (r w) (r z) (r width) (r entry.scope) (r depth)
+        (images 8) (images 9) (r code) (r entry.guard.localGuard) →
+      ∀ emptyTable : Fin l, PreorderAt R Δ (r w) (r z) (r width) (r entry.scope)
+        emptyTable (images 9) (r entry.guard.localGuard) → Derives Δ (out.rename r)) :
+    Derives Γ out := by
+  refine with_positive_substitution_at_witness entry row zf hz out ?_
+  intro l Δ r images zf₁ move boundMap freeMap raised matrix
+  let opened := entry.map r move
+  let p := preorder.map r move
+  have hw := Derives.conjL (.conjL raised)
+  have zero := of_eq (empty_rename _ r) (move hz)
+  have read := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ opened.opened
+  have bodyType := SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ read.query
+  have extraType := SyntaxWeakenFreeOutput.target_type _ _ _ _ _ _ opened.guard.weakened
+  have support := ForcingRelationGuardProof.project zf₁ test false _ _ _ _ _ _
+    hw zero extraType bodyType opened.guard.typed opened.guard.joined
+  refine ForcingCollectionFamilyOpening.with_raised_at_same_free zf₁ p.query p.positive
+    raised opened.guard.weakened zero opened.guard.typed support (out.rename r) ?_
+  intro n Θ s fields result _ zf₂ step _ query _ positive
+  let e := s ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (step (move pr))
+  exact of_eq (rename_comp out r s).symm (use e (s ∘ images) zf₂ pass
+    (congrArg s boundMap) (congrArg s freeMap)
+    (of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ images s) (step raised))
+    (matrix.map s step) (fields 2)
+    ⟨s p.raw, result, of_eq (PureQuotationSyntax.formula_rename _ _ _ s) (step p.quote), query, positive⟩)
+
+private theorem with_routed_substitution_at_witness {k} {R : Formula (k+2)} {bs fs : PureSyntaxQuotation.Ctx}
+    {body : PureSyntaxQuotation.Fm (.set :: bs) fs}
+    {m} {Γ : Context m} {w z j b a table args raw Q G width depth T S code base : Fin m}
+    (entry : QuotedWitness body Γ w z j b a table args raw Q G)
+    (row : PositiveSubstitution Γ w z width b depth T S code G)
+    (preorder : PreorderAt R Γ w z width b base S G) (zf : ZFContext.Evidence Γ)
     (hz : Derives Γ (empty z)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) width))
     (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+4) j))
     (routes : ForcingAtomicMonoImages.AtomicSuffix Γ k w S args) (out : Formula m)
@@ -1091,9 +1142,10 @@ private theorem with_routed_substitution_at_witness {k} {bs fs : PureSyntaxQuota
       PositiveSubstitution Δ (r w) (r z) (r width) (r entry.scope) (r depth)
         T' S' (r code) (r entry.guard.localGuard) →
       ForcingAtomicMonoImages.AtomicSuffix Δ k (r w) S' (r (entry.images 9)) →
-      Derives Δ (out.rename r)) : Derives Γ out := by
-  refine with_positive_substitution_at_witness entry row zf hz out ?_
-  intro l Δ r shifted zf₁ move boundMap freeMap raised bodyRow
+      ∀ emptyTable : Fin l, PreorderAt R Δ (r w) (r z) (r width) (r entry.scope)
+        emptyTable S' (r entry.guard.localGuard) → Derives Δ (out.rename r)) : Derives Γ out := by
+  refine with_preorder_substitution_at_witness entry row preorder zf hz out ?_
+  intro l Δ r shifted zf₁ move boundMap freeMap raised bodyRow emptyTable pre
   have prior := of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ _ r)
     (move (.conjL (.conjR entry.opened)))
   have size := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hf)
@@ -1102,15 +1154,16 @@ private theorem with_routed_substitution_at_witness {k} {bs fs : PureSyntaxQuota
   exact use r (shifted 8) (shifted 9) zf₁ move bodyRow (fun i =>
     ForcingCollectionGround.background_after_opening_at_maps zf₁ raised prior
       (boundMap ▸ Derives.eqRefl _) (freeMap ▸ Derives.eqRefl _) size widthAt i
-      ⟨i.val+2, Nat.add_lt_add_right i.isLt 2⟩ (before i))
+      ⟨i.val+2, Nat.add_lt_add_right i.isLt 2⟩ (before i)) emptyTable pre
 
 /-- Every old free operand in the source membership formula keeps the same
 position relative to the arbitrary matrix across the three fresh openings. -/
-theorem EntryAt.with_routed_substitution {k} {bs fs : PureSyntaxQuotation.Ctx}
+theorem EntryAt.with_routed_substitution {k} {R : Formula (k+2)} {bs fs : PureSyntaxQuotation.Ctx}
     {body : PureSyntaxQuotation.Fm (.set :: .set :: .set :: bs) fs}
-    {m} {Γ : Context m} {w z j b a table images raw Q G width depth T S code : Fin m}
+    {m} {Γ : Context m} {w z j b a table images raw Q G width depth T S code base : Fin m}
     (entry : EntryAt body Γ w z j b a table images raw Q G)
-    (row : PositiveSubstitution Γ w z width b depth T S code G) (zf : ZFContext.Evidence Γ)
+    (row : PositiveSubstitution Γ w z width b depth T S code G)
+    (preorder : PreorderAt R Γ w z width b base S G) (zf : ZFContext.Evidence Γ)
     (hz : Derives Γ (empty z)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) width))
     (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+4) j))
     (routes : ForcingAtomicMonoImages.AtomicSuffix Γ k w S images) (out : Formula m)
@@ -1119,22 +1172,23 @@ theorem EntryAt.with_routed_substitution {k} {bs fs : PureSyntaxQuotation.Ctx}
       PositiveSubstitution Δ (r w) (r z) (r width) (r entry.label.scope) (r depth)
         T' S' (r code) (r entry.label.guard.localGuard) →
       ForcingAtomicMonoImages.AtomicSuffix Δ k (r w) S' (r (entry.label.images 9)) →
-      Derives Δ (out.rename r)) : Derives Γ out := by
-  refine with_routed_substitution_at_witness entry.stronger row zf hz hf hj routes out ?_
-  intro l Δ r _ _ zf₁ move atStronger firstRoutes
-  refine with_routed_substitution_at_witness (entry.child.map r move) atStronger zf₁
+      ∀ emptyTable : Fin l, PreorderAt R Δ (r w) (r z) (r width) (r entry.label.scope)
+        emptyTable S' (r entry.label.guard.localGuard) → Derives Δ (out.rename r)) : Derives Γ out := by
+  refine with_routed_substitution_at_witness entry.stronger row preorder zf hz hf hj routes out ?_
+  intro l Δ r _ _ zf₁ move atStronger firstRoutes _ preStronger
+  refine with_routed_substitution_at_witness (entry.child.map r move) atStronger preStronger zf₁
     (of_eq (empty_rename _ r) (move hz)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hf))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hj)) firstRoutes (out.rename r) ?_
-  intro n Θ s _ _ zf₂ lift atChild nextRoutes
+  intro n Θ s _ _ zf₂ lift atChild nextRoutes _ preChild
   let e := s ∘ r
   have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (lift (move pr))
   apply of_eq (rename_comp out r s).symm
-  refine with_routed_substitution_at_witness (entry.label.map e pass) atChild zf₂
+  refine with_routed_substitution_at_witness (entry.label.map e pass) atChild preChild zf₂
     (of_eq (empty_rename _ e) (pass hz)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hf))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hj)) nextRoutes (out.rename e) ?_
-  intro h Ξ t T' S' zf₃ step atLabel finalRoutes
+  intro h Ξ t T' S' zf₃ step atLabel finalRoutes emptyTable finalPre
   exact of_eq (rename_comp out e t).symm (use (t ∘ e) T' S' zf₃
-    (fun pr => of_eq (rename_comp _ e t) (step (pass pr))) atLabel finalRoutes)
+    (fun pr => of_eq (rename_comp _ e t) (step (pass pr))) atLabel finalRoutes emptyTable finalPre)
 
 theorem EntryAt.with_raised_query {bs fs bs' fs' : PureSyntaxQuotation.Ctx}
     {body : PureSyntaxQuotation.Fm (.set :: .set :: .set :: bs) fs} {F : PureSyntaxQuotation.Fm bs' fs'}

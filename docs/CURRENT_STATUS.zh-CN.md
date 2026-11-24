@@ -4,6 +4,8 @@
 
 最终目标仍是纯集合语言／普通nativeZF中原推导核的 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`。`goal`准确为 `nativeCon false → nativeCon true`，目标理论为ZF+PP+ACwo+¬AC；Con覆盖全部内部／非标准ω证明码、完整公理测试及原六规则Root。`reduction_from_theory_leaves` 已给出从完整理论叶到归约的原核推导，`closing_kernel_certificate` 已给出从归约到 `goal` 的原核推导。当前缺口是完整理论叶的分离实参，无条件的归约和最终主句均待接出。
 
+实际分离反向分派现将父调用已有的偏序正证明随正文一同穿过反例和三个原成员绑定，偏序代入与原条件正文代入使用同一个 42 槽自由列。包含已接上直接次序守卫的 `s ≤ q` 和分别读出的反例条件 `q ≤ p` 的分离模块及完整 `ForcingSourceDensity` 均在固定 WSL Lean 4.33.1 编译退出 0。还需对齐反例中的条件与正文列，并应用现有单调性取得加强条件下的正文正证明。
+
 实际分离反向分派现把原成员见证的 `s ≤ q` 接到反向次序守卫。正证明使用正文替换后的条件列，第 41 槽是见证 `s`，约束的另一项是同一张见证表里的 `q`。同一局部守卫中也从原反例子句拆出 `q ∈ P`、`q ≤ p` 和被拒绝的见证。固定 WSL Lean 4.33.1 的 `ForcingCollectionGround`、`ForcingSeparationMember`、`ForcingSeparationChallenge`、`ForcingSeparationPoint` 定向编译退出 0，完整分派器验收并入下一批。
 
 实际反向分派已把原见证中“加强条件属于 P”的正证明对接到原守卫编译器的直接查询。查询使用同一个加强条件，载体和参数从与正文一致的列读取。固定 WSL Lean 4.33.1 编过 `ForcingDensityGuards`、`ForcingSeparationChallenge`、`ForcingSeparationPoint` 和完整 `ForcingSourceDensity`，退出 0。仍需把两条次序证据接到单调性，以得到正文在加强条件下的正证明。
