@@ -389,17 +389,75 @@ theorem Read.with_witness_from_preorder {k m index : Nat} {Γ : Context m} {R : 
   exact use r zf₁ move ⟨h, H, body, atH, next
     (ForcingSeparationConstructible.implication_of_same_query _ _ _ _ _ _ eqAt prior.positive)⟩
 
+
+open ForcingCollectionGround (IndexQuery andSide allBody impSide)
+
+def strongerQuote {k} (R : Formula (k+2)) := andSide (clauseQuote R) true
+def challengeCarrier {k} (R : Formula (k+2)) := impSide (allBody (strongerQuote R)) false
+def challengeOrder {k} (R : Formula (k+2)) := impSide (impSide (allBody (strongerQuote R)) true) false
+def challengeWitness {k} (R : Formula (k+2)) := impSide (impSide (allBody (strongerQuote R)) true) true
+
+/-- Specialize the original density clause to the actual stronger-condition
+term q. Both premises and the resulting existential use the same q-cell. -/
+theorem with_challenge {k m} (R : Formula (k+2)) {Γ : Context m} {w z j b nil images G q : Fin m}
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (gt : Derives Γ (FormulaCodeSyntax.formulaCode w G z b)) (term : Derives Γ (SyntaxTermSyntax.term w z b q))
+    (member : IndexQuery Γ (strongerQuote R) w z j b z nil images G) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (one table c cr o or_ x xr : Fin l),
+      ZFContext.Evidence Δ → (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      Derives Δ (OmegaSyntax.successor one (r z)) →
+      Derives Δ (StructuralListSyntax.consCode (r w) (r q) (r nil) table) →
+      Derives Δ (PureQuotationSyntax.formula (challengeCarrier R) (r w) c) →
+      Derives Δ (substituted (r w) table (r images) one (r j) (r z) (r b) c cr) →
+      Derives Δ (PureQuotationSyntax.formula (challengeOrder R) (r w) o) →
+      Derives Δ (substituted (r w) table (r images) one (r j) (r z) (r b) o or_) →
+      (Derives Δ (implication test (r w) (r z) (r b) (r G) cr) →
+       Derives Δ (implication test (r w) (r z) (r b) (r G) or_) →
+       IndexQuery Δ (challengeWitness R) (r w) (r z) (r j) (r b) one table (r images) (r G)) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine ForcingCollectionGround.with_orbit_clause (challengeCarrier R)
+    (.imp (challengeOrder R) (challengeWitness R)) zf hw hz gt term member.quote member.query member.positive out ?_
+  intro l Δ r zf₁ move atQ
+  refine ForcingSeparationConstructible.with_quoted_binary_fields zf₁ true (challengeOrder R) (challengeWitness R)
+    _ _ _ _ _ _ _ _ _ (of_eq (omega_rename _ r) (move hw)) atQ.right (.conjR (.conjR atQ.parts)) (out.rename r) ?_
+  intro n Θ s o x or_ xr zf₂ lift order witness row
+  let e := s ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (lift (move pr))
+  let opened := atQ.map s lift
+  have hω := of_eq (omega_rename _ e) (pass hw)
+  have h0 := of_eq (empty_rename _ e) (pass hz)
+  have guard := of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ e) (pass gt)
+  have oq := Derives.conjL (.conjR row)
+  have xq := Derives.conjR (.conjR row)
+  apply of_eq (rename_comp out r s).symm
+  refine use e opened.next opened.table opened.rawA opened.ante o or_ x xr zf₂ pass opened.succ_ opened.cons
+    opened.left (.conjL (.conjR opened.parts)) order oq ?_
+  intro valid below
+  refine ⟨x, xr, witness, xq, ForcingDensityGuards.apply_under_background zf₂ _ _ _ _ _ _ _ hω h0 guard
+    (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ oq)
+    (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ xq)
+    (.conjL row) below (opened.apply_at zf₂ hω h0 guard valid)⟩
+
 open ForcingCollectionGround (QuotedWitness exBody)
 
-/-- The three witnesses of the original membership clause, in their actual
-scopes. The last body contains the edge at the label and equality at the
-strengthening, with the challenged name in the original flat table. -/
-structure Entry {k m} (R : Formula (k+2)) (Γ : Context m) (w z width b nil images raw Q G : Fin m) where
-  stronger : QuotedWitness (exBody (witnessQuote R)) Γ w z width b z nil images raw Q G
-  child : QuotedWitness (exBody (exBody (witnessQuote R))) Γ w z width stronger.scope stronger.next
+/-- Keep the three actual binder openings over the supplied starting table. -/
+structure EntryAt {bs fs : PureSyntaxQuotation.Ctx} {m}
+    (body : PureSyntaxQuotation.Fm (.set :: .set :: .set :: bs) fs)
+    (Γ : Context m) (w z width b a table images raw Q G : Fin m) where
+  stronger : QuotedWitness (.existsE .set (.existsE .set body)) Γ w z width b a table images raw Q G
+  child : QuotedWitness (.existsE .set body) Γ w z width stronger.scope stronger.next
     (stronger.outputs 7) (stronger.images 9) stronger.matrix (stronger.outputs 8) stronger.guard.localGuard
-  label : QuotedWitness (exBody (exBody (exBody (witnessQuote R)))) Γ w z width child.scope child.next
+  label : QuotedWitness body Γ w z width child.scope child.next
     (child.outputs 7) (child.images 9) child.matrix (child.outputs 8) child.guard.localGuard
+
+abbrev Entry {k m} (R : Formula (k+2)) (Γ : Context m) (w z width b nil images raw Q G : Fin m) :=
+  EntryAt (exBody (exBody (exBody (witnessQuote R)))) Γ w z width b z nil images raw Q G
+
+private abbrev challengeMatrix {k} (R : Formula (k+2)) := exBody (exBody (exBody (challengeWitness R)))
+
+abbrev ChallengeEntry {k m} (R : Formula (k+2)) (Γ : Context m)
+    (w z width b a table images raw Q G : Fin m) :=
+  EntryAt (challengeMatrix R) Γ w z width b a table images raw Q G
 
 open ForcingCollectionGround (IndexQuery andSide)
 
@@ -430,10 +488,7 @@ private theorem with_chain_fields {bs fs : PureSyntaxQuotation.Ctx} (n : Nat)
     apply of_eq (rename_comp out r s).symm
     exact use (s ∘ r) zf₂ (fun pr => of_eq (rename_comp _ r s) (lift (move pr))) (Fin.cases (head.map s lift) facts)
 
-/-- In source order: strengthening in P, below the challenged condition,
-label in P, the literal edge, below the label, and forced equality. -/
-def entryField {k} (R : Formula (k+2)) :=
-  let all_ := exBody (exBody (exBody (witnessQuote R)))
+private def memberField {bs fs : PureSyntaxQuotation.Ctx} (all_ : PureSyntaxQuotation.Fm bs fs) :=
   let tail := andSide all_ true
   let tail₂ := andSide tail true
   let tail₃ := andSide tail₂ true
@@ -443,6 +498,25 @@ def entryField {k} (R : Formula (k+2)) :=
       (Fin.cases (andSide tail₄ false) (fun _ => andSide tail₄ true)))))
   fields
 
+/-- In source order: strengthening in P, below the challenged condition,
+label in P, the literal edge, below the label, and forced equality. -/
+def entryField {k} (R : Formula (k+2)) := memberField (exBody (exBody (exBody (witnessQuote R))))
+
+private theorem with_member_fields {bs fs : PureSyntaxQuotation.Ctx} {m} {Γ : Context m}
+    {body : PureSyntaxQuotation.Fm (.set :: .set :: .set :: bs) fs} {w z j b a table images raw Q G : Fin m}
+    (entry : EntryAt body Γ w z j b a table images raw Q G) (zf : ZFContext.Evidence Γ)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (out : Formula m)
+    (shaped : body = chain 5 (memberField body))
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      (∀ i, IndexQuery Δ (memberField body i) (r w) (r z) (r j) (r entry.label.scope) (r entry.label.next)
+        (r (entry.label.outputs 7)) (r (entry.label.images 9)) (r entry.label.guard.localGuard)) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  let v := entry.label
+  have opened := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ v.opened
+  exact with_chain_fields 5 (memberField body) zf hw hz v.guard.typed
+    ⟨v.matrix, v.outputs 8, shaped ▸ v.quote, opened.query, v.guard.propertyProof⟩ out use
+
 theorem Entry.with_fields {k m} {R : Formula (k+2)} {Γ : Context m} {w z j b nil images raw Q G : Fin m}
     (entry : Entry R Γ w z j b nil images raw Q G) (zf : ZFContext.Evidence Γ)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (out : Formula m)
@@ -450,11 +524,49 @@ theorem Entry.with_fields {k m} {R : Formula (k+2)} {Γ : Context m} {w z j b ni
       (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
       (∀ i, IndexQuery Δ (entryField R i) (r w) (r z) (r j) (r entry.label.scope) (r entry.label.next)
         (r (entry.label.outputs 7)) (r (entry.label.images 9)) (r entry.label.guard.localGuard)) →
-      Derives Δ (out.rename r)) : Derives Γ out := by
-  let v := entry.label
-  have opened := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ v.opened
-  exact with_chain_fields 5 (entryField R) zf hw hz v.guard.typed
-    ⟨v.matrix, v.outputs 8, v.quote, opened.query, v.guard.propertyProof⟩ out use
+      Derives Δ (out.rename r)) : Derives Γ out :=
+  with_member_fields entry zf hw hz out rfl use
+
+private theorem refute_entries {bs fs : PureSyntaxQuotation.Ctx} {m} {Γ : Context m}
+    (body : PureSyntaxQuotation.Fm (.set :: .set :: .set :: bs) fs)
+    {w z j b a table images G Bot : Fin m} (zf : ZFContext.Evidence Γ)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (gt : Derives Γ (FormulaCodeSyntax.formulaCode w G z b)) (bot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (witness : IndexQuery Γ (.existsE .set (.existsE .set (.existsE .set body))) w z j b a table images G)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      ∀ v : EntryAt body Δ (r w) (r z) (r j) (r b) (r a) (r table) (r images) (r witness.raw) (r witness.result) (r G),
+        Derives Δ (implication test (r w) (r z) v.label.scope v.label.guard.localGuard (r Bot))) :
+    Derives Γ (implication test w z b G Bot) := by
+  refine ForcingCollectionGround.with_quoted_witness (.existsE .set (.existsE .set body))
+    zf hw hz gt bot witness.quote witness.query witness.positive ?_
+  intro l Δ r zf₁ move strong
+  refine QuotedWitness.refute_next (body := .existsE .set body) strong zf₁
+    (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+    (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ r) (move bot)) ?_
+  intro k Θ s zf₂ lift child
+  let e := s ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (lift (move pr))
+  refine QuotedWitness.refute_next (body := body) child zf₂
+    (of_eq (omega_rename _ e) (pass hw)) (of_eq (empty_rename _ e) (pass hz))
+    (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ e) (pass bot)) ?_
+  intro n Ξ t zf₃ step label
+  exact use (t ∘ e) zf₃ (fun pr => of_eq (rename_comp _ e t) (step (pass pr)))
+    ⟨(strong.map s lift).map t step, child.map t step, label⟩
+
+/-- Open all three witnesses after specializing the original member clause
+at a challenge term and proving its carrier and order premises. -/
+theorem refute_challenge {k m} {R : Formula (k+2)} {Γ : Context m}
+    {w z j b a table images G Bot : Fin m} (zf : ZFContext.Evidence Γ)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (gt : Derives Γ (FormulaCodeSyntax.formulaCode w G z b)) (bot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (witness : IndexQuery Γ (challengeWitness R) w z j b a table images G)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      ∀ v : ChallengeEntry R Δ (r w) (r z) (r j) (r b) (r a) (r table) (r images) (r witness.raw) (r witness.result) (r G),
+        Derives Δ (implication test (r w) (r z) v.label.scope v.label.guard.localGuard (r Bot))) :
+    Derives Γ (implication test w z b G Bot) :=
+  refute_entries (challengeMatrix R) zf hw hz gt bot witness use
 
 theorem Read.refute_at_diagonal {k m index : Nat} {Γ : Context m} {R : Formula (k+2)}
     {w z b names free nil G F Bot : Fin m} (c : Read Γ R index w z b names free nil G F)
@@ -475,23 +587,13 @@ theorem Read.refute_at_diagonal {k m index : Nat} {Γ : Context m} {R : Formula 
   refine c.at_diagonal zf hw hz guard member out ?_
   intro l Δ r d h D H zf₁ move qd qh atD atH actual
   apply of_eq (implication_rename _ _ _ _ _ _ r).symm
-  refine ForcingCollectionGround.with_quoted_witness (exBody (witnessQuote R)) zf₁ (of_eq (omega_rename _ r) (move hw))
-    (of_eq (empty_rename _ r) (move hz)) (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move guard))
-    (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ r) (move bottom)) qh atH (actual (diagonal r d D zf₁ move qd atD)) ?_
-  intro n Θ s zf₂ step strong
-  let e := s ∘ r
-  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (step (move pr))
-  refine QuotedWitness.refute_next (body := exBody (exBody (witnessQuote R))) strong zf₂
-    (of_eq (omega_rename _ e) (pass hw)) (of_eq (empty_rename _ e) (pass hz)) (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ e) (pass bottom)) ?_
-  intro h₁ Ξ t zf₃ lift child
-  let g := t ∘ e
-  have carry {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e t) (lift (pass pr))
-  refine QuotedWitness.refute_next (body := exBody (exBody (exBody (witnessQuote R)))) child zf₃
-    (of_eq (omega_rename _ g) (carry hw)) (of_eq (empty_rename _ g) (carry hz)) (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ g) (carry bottom)) ?_
-  intro h₂ Λ u zf₄ extend label
-  let v := u ∘ g
-  have send {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J g u) (extend (carry pr))
-  exact use v (u (t (s h))) (u (t (s H))) zf₄ send ⟨(strong.map t lift).map u extend, child.map u extend, label⟩
+  refine refute_entries (exBody (exBody (exBody (witnessQuote R)))) zf₁
+    (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move guard))
+    (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ r) (move bottom))
+    ⟨h, H, qh, atH, actual (diagonal r d D zf₁ move qd atD)⟩ ?_
+  intro k Θ s zf₂ lift entry
+  exact use (s ∘ r) (s h) (s H) zf₂ (fun pr => of_eq (rename_comp _ r s) (lift (move pr))) entry
 
 /-- On the original bound-member program, identify the two terms of the
 flattened clause with the challenged name and the requested source slot. -/

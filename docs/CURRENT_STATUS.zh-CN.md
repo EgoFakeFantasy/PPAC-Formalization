@@ -4,7 +4,9 @@
 
 最终目标仍是纯集合语言／普通nativeZF中原推导核的 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`。`goal`准确为 `nativeCon false → nativeCon true`，目标理论为ZF+PP+ACwo+¬AC；Con覆盖全部内部／非标准ω证明码、完整公理测试及原六规则Root。`reduction_from_theory_leaves` 已给出从完整理论叶到归约的原核推导，`closing_kernel_certificate` 已给出从归约到 `goal` 的原核推导。当前缺口是完整理论叶的分离实参，无条件的归约和最终主句均待接出。
 
-候选乘积现在给出从环境参数图到同一 L 内参数图的原语言公式。输入为在环境模型的 ω 下有内部长度 n、且值落在所选可构造层 U 的函数图。用原模型的可分离归纳证明图属于 L，再用配对绝对性和自然数的有界判据把同一图、长度和 ω 交给 L 内赋值定理。`ForcingSeparationTuple`、`ForcingSeparationTrace` 和 `ForcingSeparationConstructible` 已按固定 WSL Lean 4.33.1 顺序编译。原运行仍需提供其内部参数的实际值图，以及原正文和集合满足关系的逐点等价。
+候选乘积现在给出从环境参数图到同一 L 内参数图的原语言公式。输入为在环境模型的 ω 下有内部长度 n、且值落在所选可构造层 U 的函数图。用原模型的可分离归纳证明图属于 L，再用配对绝对性和自然数的有界判据把同一图、长度和 ω 交给 L 内赋值定理。提交 `161de788` 的 `ForcingSeparationTuple`、`ForcingSeparationTrace` 及消费它们的完整 `ForcingSourceDensity` 依赖链均在固定 WSL Lean 4.33.1 串行编译，退出 0。原运行仍需提供其内部参数的实际值图，以及原正文和集合满足关系的逐点等价。
+
+原成员密度子句现在可以代入任意实际加强条件 q。`with_challenge` 保留 q 在同一项表中的位置，从 q∈P 和 q≤p 的两条实际查询得到存在式。`refute_challenge` 再打开加强条件、子名和标签三个见证。固定 WSL Lean 4.33.1 已编过 `ForcingCollectionGround`、`ForcingSeparationMember` 和 `ForcingSeparationPoint`。将这一读取消费在双向强迫证明仍是开放项。
 
 当前分离父调用已在 WSL Lean 4.33.1 整模块编译通过（`ForcingSourceDensity`，退出 0）。正向和反向都能在当前条件由实际预序取得成员见证，并在同一赋值下保留对每个更强条件的原成员子句。原正文在任意加强条件下的传输、过滤名字属于 L 的证明，以及最后的双向成员推导仍待完成。下一处按[执行顺序](AGENT_WORKFLOW.zh-CN.md#接手位置与执行顺序)处理原正文的存在分支。
 

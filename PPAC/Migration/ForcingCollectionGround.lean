@@ -2151,13 +2151,13 @@ theorem OrbitCover.with_returned_openings {m n} {Γ : Context m} {w z j b a T S 
   exact use r terms params zf₁ move coverAt bgAt changes (read (r i) (r Y) · (move inRange)
     (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ r) (move sourceY)))
 
-private def allBody {bs fs : PureSyntaxQuotation.Ctx} (F : PureSyntaxQuotation.Fm bs fs) :
+def allBody {bs fs : PureSyntaxQuotation.Ctx} (F : PureSyntaxQuotation.Fm bs fs) :
     PureSyntaxQuotation.Fm (.set :: bs) fs :=
   match F with
   | .forallE .set p => p
   | _ => .falsum
 
-private def impSide {bs fs : PureSyntaxQuotation.Ctx} (F : PureSyntaxQuotation.Fm bs fs) (right : Bool) :
+def impSide {bs fs : PureSyntaxQuotation.Ctx} (F : PureSyntaxQuotation.Fm bs fs) (right : Bool) :
     PureSyntaxQuotation.Fm bs fs :=
   match F with
   | .imp p q => if right then q else p
@@ -2241,7 +2241,7 @@ theorem OrbitClause.apply_at {bs fs : PureSyntaxQuotation.Ctx} {A B : PureSyntax
     (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ (.conjR (.conjR c.parts)))
     (.conjL c.parts) ante c.root
 
-private theorem with_orbit_clause {bs fs : PureSyntaxQuotation.Ctx} (A B : PureSyntaxQuotation.Fm (.set :: bs) fs)
+theorem with_orbit_clause {bs fs : PureSyntaxQuotation.Ctx} (A B : PureSyntaxQuotation.Fm (.set :: bs) fs)
     {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) {w z j b a T S G raw result term : Fin m}
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hG : Derives Γ (formulaCode w G z b))
     (ht : Derives Γ (SyntaxTermSyntax.term w z b term))

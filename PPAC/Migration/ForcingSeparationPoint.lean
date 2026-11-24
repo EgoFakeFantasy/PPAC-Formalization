@@ -260,7 +260,7 @@ structure MemberWitness {m} (Γ : Context m) (w z width b nil images G : Fin m) 
   current : ForcingCollectionGround.IndexQuery Γ (ForcingSeparationMember.witnessQuote SchemaOrder)
     w z width b z nil images G
   stronger : ForcingCollectionGround.IndexQuery Γ
-    (ForcingCollectionGround.andSide (ForcingSeparationMember.clauseQuote SchemaOrder) true) w z width b z nil images G
+    (ForcingSeparationMember.strongerQuote SchemaOrder) w z width b z nil images G
 
 def Queries.memberWitness {m} {Γ : Context m} {w z f j a b matrix right names free nil G QL QR : Fin m}
     (q : Queries Γ w z f j a b matrix right names free nil G QL QR) (back : Bool) :=
