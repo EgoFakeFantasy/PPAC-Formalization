@@ -585,33 +585,108 @@ private theorem with_challenge_guard {m : Nat} {R : Formula 42} {Γ : Context m}
     ⟨t raw, t result, of_eq (ForcingGuardOpening.result_rename _ _ _ _ _ _ _ _ _ _ _ _ t) (lift actual),
       ForcingSeparationConstructible.implication_of_same_query _ _ _ _ _ _ same target.positive⟩)
 
-theorem with_challenge_guards {m : Nat} {R : Formula 42} {Γ : Context m}
-    {w z f j b one targetOne three free table args names G challenge head : Fin m}
-    (zf : ZFContext.Evidence Γ)
-    (fields : RejectionFields R Γ w z j b targetOne table args G)
+private def priorBound : Fin 1 → Fin 45 := fun _ => 44
+
+private def priorFree (i : Fin 42) : Fin 45 := i.addNat 3
+
+private theorem routed_prior_carrier (R : Formula 42) :
+    ForcingAtomicMonoImages.routedQuote priorBound priorFree (ForcingGuardCode.template false R) =
+      ForcingAtomicMonoImages.prefixQuote (n := 1) (k := 44) (rejectedPriorCarrier 40) := by
+  rw [ForcingGuardCode.template_source]
+  rfl
+
+/-- Replay the carrier premise of the original condition that licensed the
+negative challenge, on the same old column as the matrix and preorder. -/
+theorem with_prior_carrier {m : Nat} {R : Formula 42} {Γ : Context m}
+    {w z f j J b one targetOne free table args G prior head : Fin m} (zf : ZFContext.Evidence Γ)
+    (clause : IndexQuery Γ (rejectedPriorCarrier 40) w z J b targetOne table args G)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 44 j))
+    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 j))
+    (hJ : Derives Γ (SyntaxNumeralSyntax.numeral 44 J))
+    (h1 : Derives Γ (SyntaxNumeralSyntax.numeral 1 one)) (h1' : Derives Γ (SyntaxNumeralSyntax.numeral 1 targetOne))
+    (hFree : Derives Γ (SyntaxMixedImageCodeSyntax.termList w f z b free))
+    (headType : Derives Γ (SyntaxTermSyntax.term w one f head))
+    (priorType : Derives Γ (SyntaxTermSyntax.term w z b prior))
+    (atPrior : Derives Γ (StructuralListFieldSyntax.field w free j prior))
+    (routes : ForcingAtomicMonoImages.AtomicSuffix Γ 40 w free args) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      ChallengeGuard false R Δ (r w) (r z) (r f) (r b) (r one) (r head) (r free) (r G) (r prior) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine ForcingDensityGuards.with_direct_witness_guard zf false R w z one f b head prior free
+    hw hf headType priorType hFree out ?_
+  intro l Δ r raw result zf₁ move actual
+  refine ForcingDensityGuards.with_direct_guard zf₁ false R _ _ _ _ _ _ _ _ _ _ actual (out.rename r) ?_
+  intro d Ξ t ar quoted code zf₂ lift oneAt qc forest query
+  let e := t ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r t) (lift (move pr))
+  have om := of_eq (omega_rename _ e) (pass hw)
+  have zero := of_eq (empty_rename _ e) (pass hz)
+  have h41 := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hj)
+  have headAt := Derives.impE (.conjR (SyntaxForestFieldValues.field_at zf₂ 1 _ _ code 0 _ (e prior) om forest zero))
+    (.eqRefl _)
+  have atField := ForcingCollectionGround.route_known_fields (a := 0) (b := 41) zf₂ om zero h41 headAt
+    (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ e) (pass atPrior))
+  have atOld := ForcingAtomicMonoImages.route_compose zf₂ om atField
+    (ForcingAtomicMonoImages.AtomicSuffix.map routes e pass (41 : Fin 42))
+  have blank := TypedArgumentListConstruction.nil_list zf₂ (e w) (e z) (e z) (e b) (e one) om zero
+    (pass (.conjL (.conjR hFree))) (StructuralNil.at_unit zf₂ _ _ _ om zero
+      (ForcingCompilerQuotation.numeral_successor zf₂ 0 _ _ zero (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass h1))))
+  let target := clause.map e pass
+  have same := ForcingAtomicMonoImages.compare_prefixed_queries zf₂ priorBound priorFree _ _
+    (routed_prior_carrier R) om zero blank oneAt
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hf))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass h1'))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hJ))
+    (by
+      intro d₁ Θ s flat zf₃ step _ tail
+      let g := s ∘ e
+      have keep {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e s) (step (pass pr))
+      have wt := of_eq (omega_rename _ g) (keep hw)
+      constructor
+      · intro i
+        refine Fin.cases ?_ (fun j => j.elim0) i
+        exact ForcingAtomicMonoImages.route_compose zf₃ wt
+          (of_eq (ForcingAtomicMonoImages.route_rename _ _ _ _ _ s) (step atOld)) (tail 43)
+      · intro i
+        exact ForcingAtomicMonoImages.route_compose zf₃ wt
+          (ForcingAtomicMonoImages.AtomicSuffix.map routes g keep i) (tail (i.addNat 2)))
+    qc target.quote query target.query
+  exact of_eq (rename_comp out r t).symm (use e zf₂ pass
+    ⟨t raw, t result, of_eq (ForcingGuardOpening.result_rename _ _ _ _ _ _ _ _ _ _ _ _ t) (lift actual),
+      ForcingSeparationConstructible.implication_of_same_query _ _ _ _ _ _ same target.positive⟩)
+
+theorem with_challenge_guards {m : Nat} {R : Formula 42} {Γ : Context m}
+    {w z f j J b one targetOne three free table args names G challenge prior head : Fin m}
+    (zf : ZFContext.Evidence Γ)
+    (fields : RejectionFields R Γ w z J b targetOne table args G)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 j))
+    (hJ : Derives Γ (SyntaxNumeralSyntax.numeral 44 J))
     (h1 : Derives Γ (SyntaxNumeralSyntax.numeral 1 one)) (h1' : Derives Γ (SyntaxNumeralSyntax.numeral 1 targetOne))
     (h3 : Derives Γ (SyntaxNumeralSyntax.numeral 3 three))
     (hFree : Derives Γ (SyntaxMixedImageCodeSyntax.termList w f z b free))
     (headType : Derives Γ (SyntaxTermSyntax.term w one f head))
     (challengeType : Derives Γ (SyntaxTermSyntax.term w z b challenge))
     (atSource : Derives Γ (StructuralListFieldSyntax.field w names three challenge))
+    (priorType : Derives Γ (SyntaxTermSyntax.term w z b prior))
+    (atPrior : Derives Γ (StructuralListFieldSyntax.field w free j prior))
     (bound : Derives Γ (ForcingAtomicMonoImages.route 0 3 w table names))
     (routes : ForcingAtomicMonoImages.AtomicSuffix Γ 40 w free args) (out : Formula m)
     (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
       (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
       ChallengeGuard false R Δ (r w) (r z) (r f) (r b) (r one) (r head) (r free) (r G) (r challenge) →
       ChallengeGuard true R Δ (r w) (r z) (r f) (r b) (r one) (r head) (r free) (r G) (r challenge) →
+      ChallengeGuard false R Δ (r w) (r z) (r f) (r b) (r one) (r head) (r free) (r G) (r prior) →
       Derives Δ (out.rename r)) : Derives Γ out := by
   have tables := Derives.conjR (SyntaxMixedFormulaOutput.input_of_substituted zf _ _ _ _ _ _ _ _ _ hw fields.carrier.query)
   have atHead := challenge_at_rejected_head zf hw hz h1' h3 (.conjL tables) atSource bound
-  refine with_challenge_guard (R := R) false zf fields.carrier hw hz hf hj h1 h1' hFree headType challengeType atHead routes out ?_
+  refine with_challenge_guard (R := R) false zf fields.carrier hw hz hf hJ h1 h1' hFree headType challengeType atHead routes out ?_
   intro l Δ r zf₁ move carrier
   refine with_challenge_guard (R := R) true zf₁ (fields.below.map r move)
     (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hf))
-    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hj))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hJ))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move h1))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move h1'))
     (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (move hFree))
@@ -620,7 +695,23 @@ theorem with_challenge_guards {m : Nat} {R : Formula 42} {Γ : Context m}
     (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ r) (move atHead))
     (ForcingAtomicMonoImages.AtomicSuffix.map routes r move) (out.rename r) ?_
   intro n Θ t zf₂ step below
-  exact of_eq (rename_comp out r t).symm (use (t ∘ r) zf₂
-    (fun pr => of_eq (rename_comp _ r t) (step (move pr))) (carrier.map t step) below)
+  let e := t ∘ r
+  have pass {F : Formula m} (pr : Derives Γ F) := of_eq (rename_comp F r t) (step (move pr))
+  apply of_eq (rename_comp out r t).symm
+  refine with_prior_carrier (R := R) zf₂ (fields.prior.map e pass)
+    (of_eq (omega_rename _ e) (pass hw)) (of_eq (empty_rename _ e) (pass hz))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hf))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hj))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hJ))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass h1))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass h1'))
+    (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ e) (pass hFree))
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ e) (pass headType))
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ e) (pass priorType))
+    (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ e) (pass atPrior))
+    (ForcingAtomicMonoImages.AtomicSuffix.map routes e pass) (out.rename e) ?_
+  intro d Ξ s zf₃ lift pMember
+  exact of_eq (rename_comp out e s).symm (use (s ∘ e) zf₃
+    (fun pr => of_eq (rename_comp _ e s) (lift (pass pr))) ((carrier.map t step).map s lift) (below.map s lift) pMember)
 
 end PPAC.Migration.ForcingSeparationChallenge

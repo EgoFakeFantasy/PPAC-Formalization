@@ -142,14 +142,14 @@ private theorem native {k : Nat} (R : Formula (k+2)) :
   exact ⟨law.mp, law.mpr⟩
 
 
+private def conditionInCarrier {k : Nat} : Formula (k+4) :=
+  .mem (Fin.last (k+1)).castSucc.castSucc (Fin.last k).castSucc.castSucc.castSucc
+
 private def rejectedChallenge {k : Nat} (R : Formula (k+2)) : Formula (k+5) :=
   match clause R with
   | .conj _ (.all (.imp carrier (.imp below witness))) =>
-    carrier.conj (below.conj (witness.imp .bot))
+    carrier.conj (below.conj (((conditionInCarrier (k := k)).rename Fin.castSucc).conj (witness.imp .bot)))
   | _ => .bot
-
-private def conditionInCarrier {k : Nat} : Formula (k+4) :=
-  .mem (Fin.last (k+1)).castSucc.castSucc (Fin.last k).castSucc.castSucc.castSucc
 
 private def challengeRejection {k : Nat} (R : Formula (k+2)) :=
   (Formula.ex (rejectedChallenge R)).rename (atomicFlatRename k)
@@ -200,14 +200,15 @@ private theorem rejected_native {k : Nat} (R : Formula (k+2)) :
   apply (DefinableMinimaChoice.realize_rename E (Formula.ex (rejectedChallenge R)) ρ v).mpr
   simp only [E, rejectedChallenge, clause, ForcingAtomicRelations.memClause, Formula.Realize,
     ForcingMapConditions.rel_semantics (M := M), KuratowskiZF.source_edge (M := M),
-    ForcingAtomicRelations.forces_semantics (M := M), Fin.lastCases_castSucc, Fin.lastCases_last]
+    ForcingAtomicRelations.forces_semantics (M := M), conditionInCarrier, Source.Formula.rename,
+    Fin.lastCases_castSucc, Fin.lastCases_last]
   apply Classical.byContradiction
   intro failure
   apply noMember
   intro q hq below
   apply Classical.byContradiction
   intro witness
-  exact failure ⟨q, hq, below, witness⟩
+  exact failure ⟨q, hq, below, inP, witness⟩
 
 open Internal SourceAlgebra SourceLogic OmegaSyntax
 open Source (Context Derives)
@@ -699,6 +700,10 @@ private def rejectedBody {k} (R : Formula (k+2)) := exBody (rejectedQuote R)
 
 abbrev rejectionClause {k} (R : Formula (k+2)) := rejectedBody R
 
+def rejectedPriorCarrier (k : Nat) :=
+  Syntax.formula (Syntax.lift (bound := []) (fun i : Fin (k+4) => .fvar (Project.fo_bound_variable i)))
+    (((conditionInCarrier (k := k)).rename Fin.castSucc).rename (Formula.liftRen (atomicFlatRename k)))
+
 structure RejectedEntry {k m} (R : Formula (k+2)) (Γ : Context m) (w z j b nil images raw Q G : Fin m) where
   opened : QuotedWitness (rejectedBody R) Γ w z j b z nil images raw Q G
 
@@ -714,16 +719,17 @@ def RejectedEntry.clause_query {k m} {R : Formula (k+2)} {Γ : Context m} {w z j
 structure RejectionFields {k m} (R : Formula (k+2)) (Γ : Context m) (w z j b a T S G : Fin m) where
   carrier : IndexQuery Γ (challengeCarrier R) w z j b a T S G
   below : IndexQuery Γ (challengeOrder R) w z j b a T S G
+  prior : IndexQuery Γ (rejectedPriorCarrier k) w z j b a T S G
   denied : IndexQuery Γ (.imp (challengeWitness R) .falsum) w z j b a T S G
 
 def RejectionFields.map {k m l} {R : Formula (k+2)} {Γ : Context m} {Δ : Context l}
     {w z j b a T S G : Fin m} (row : RejectionFields R Γ w z j b a T S G) (r : Fin m → Fin l)
     (move : ∀ {J}, Derives Γ J → Derives Δ (J.rename r)) :
     RejectionFields R Δ (r w) (r z) (r j) (r b) (r a) (r T) (r S) (r G) :=
-  ⟨row.carrier.map r move, row.below.map r move, row.denied.map r move⟩
+  ⟨row.carrier.map r move, row.below.map r move, row.prior.map r move, row.denied.map r move⟩
 
-/-- Read q ∈ P, q ≤ p, and the failed target witness on the given,
-possibly already widened, substitution of the rejected clause. -/
+/-- Read the two conditions' carrier premises, the order premise, and
+the failed target witness on the given substitution of the rejected clause. -/
 theorem with_rejection_fields {k m} {R : Formula (k+2)} {Γ : Context m}
     {w z j b a T S G : Fin m} (zf : ZFContext.Evidence Γ)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
@@ -733,15 +739,22 @@ theorem with_rejection_fields {k m} {R : Formula (k+2)} {Γ : Context m}
       (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
       RejectionFields R Δ (r w) (r z) (r j) (r b) (r a) (r T) (r S) (r G) → Derives Δ (out.rename r)) :
     Derives Γ out := by
-  let actual : IndexQuery Γ (.conj (challengeCarrier R) (.conj (challengeOrder R) (.imp (challengeWitness R) .falsum)))
-      w z j b a T S G := row
+  let actual : IndexQuery Γ (.conj (challengeCarrier R) (.conj (challengeOrder R)
+      (.conj (rejectedPriorCarrier k) (.imp (challengeWitness R) .falsum)))) w z j b a T S G := row
   refine actual.split zf hw hz typed out ?_
   intro l Δ r zf₁ move carrier tail
   refine tail.split zf₁ (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
     (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move typed)) (out.rename r) ?_
-  intro n Θ s zf₂ step below denied
+  intro n Θ s zf₂ step below last
+  let e := s ∘ r
   have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (step (move pr))
-  exact of_eq (rename_comp out r s).symm (use (s ∘ r) zf₂ pass ⟨carrier.map s step, below, denied⟩)
+  apply of_eq (rename_comp out r s).symm
+  refine last.split zf₂ (of_eq (omega_rename _ e) (pass hw)) (of_eq (empty_rename _ e) (pass hz))
+    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ e) (pass typed)) (out.rename e) ?_
+  intro d Ξ t zf₃ lift prior denied
+  have send {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e t) (lift (pass pr))
+  exact of_eq (rename_comp out e t).symm (use (t ∘ e) zf₃ send
+    ⟨(carrier.map s step).map t lift, below.map t lift, prior, denied⟩)
 
 theorem RejectedEntry.with_fields {k m} {R : Formula (k+2)} {Γ : Context m} {w z j b nil images raw Q G : Fin m}
     (entry : RejectedEntry R Γ w z j b nil images raw Q G) (zf : ZFContext.Evidence Γ)

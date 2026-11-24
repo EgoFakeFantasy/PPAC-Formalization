@@ -423,6 +423,8 @@ def Queries.ReverseAtChallenge {m} {Γ : Context m} {w z f j a b matrix right na
         one member.head bodyFree accepted.label.guard.localGuard terms.challenge →
       ForcingSeparationChallenge.ChallengeGuard true SchemaOrder Δ (r w) (r z) (r f) accepted.label.scope
         one member.head bodyFree accepted.label.guard.localGuard terms.challenge →
+      ForcingSeparationChallenge.ChallengeGuard false SchemaOrder Δ (r w) (r z) (r f) accepted.label.scope
+        one member.head bodyFree accepted.label.guard.localGuard body.prior →
       root Δ (r w) (r z) accepted.label.scope accepted.label.guard.localGuard (r Bot)
 
 /-- Open the counterexample to the actual filtered member. The carrier
@@ -665,12 +667,13 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
     refine ForcingSeparationChallenge.with_challenge_guards zf₁₃ rejection
       (of_eq (omega_rename _ e₈) (send₈ hw)) zero
       (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e₈) (send₈ size))
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e₈) (send₈ selected))
       (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e₈) (send₈ q.filtered.size))
       (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ assignment) (liftBody atOne)) rejectOne
       (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ assignment) (liftBody atThree))
       (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ assignment) (liftBody list))
-      sMember.typedHead term.challengeType term.challengeAt view.boundRoute view.freeRoutes next ?_
-    intro d₇ Ω₆ β zf₁₄ lift₁₄ qMember qBelow
+      sMember.typedHead term.challengeType term.challengeAt newer.priorTerm newer.priorAt view.boundRoute view.freeRoutes next ?_
+    intro d₇ Ω₆ β zf₁₄ lift₁₄ qMember qBelow pMember
     let last := β ∘ lastScope
     let e₉ := β ∘ e₈
     let tableMap := β ∘ assignment
@@ -688,7 +691,7 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
       (old.map β lift₁₄) (ForcingAtomicMonoImages.AtomicSuffix.map prior tableMap liftTable)
       (newer.map β lift₁₄) (sMember.map β lift₁₄)
       ((strongerOrder.map δ lift₁₃).map β lift₁₄) (tableMap (σ (ρ preorderTable))) (base.map β lift₁₄)
-      qMember qBelow
+      qMember qBelow pMember
 
 /-- Only the transfer between the explicit density clauses and the evaluated
 arbitrary matrix is needed from the source proof of membership. -/
