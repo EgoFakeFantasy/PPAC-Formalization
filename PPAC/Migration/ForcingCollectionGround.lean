@@ -839,11 +839,11 @@ theorem OrbitCover.with_opening {m} {Γ : Context m} {w z j b a T S G n next A B
       Derives Δ (out.rename r)) : Derives Γ out :=
   IndexQuery.with_opening cover zf o out use
 
-private theorem route_to_open_free_field {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
-    {w z b B n j U S src dest bMap fMap : Fin m} {right : Fin 10 → Fin m} {u : Nat} {v : Fin 41}
+private theorem route_to_open_free_field {m targetWidth} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    {w z b B n j U S src dest bMap fMap : Fin m} {right : Fin 10 → Fin m} {u : Nat} {v : Fin targetWidth}
     (orbit : Derives Γ (ForcingWeakenedImages.data w n j z b B U S right))
     (boundMap : Derives Γ (.equal bMap (right 2))) (freeMap : Derives Γ (.equal fMap (right 3)))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 j))
+    (hj : Derives Γ (SyntaxNumeralSyntax.numeral targetWidth j))
     (source : Derives Γ (ForcingAtomicMonoImages.route u v.val w src S))
     (recover : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
       (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) → ∀ {i x y : Fin l}, Derives Δ (SyntaxNumeralSyntax.numeral u i) →
@@ -864,7 +864,7 @@ private theorem route_to_open_free_field {m} {Γ : Context m} (zf : ZFContext.Ev
   have iv := v.isLt
   have ni := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ s) (lift hi)
   have nk := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ s) (lift hk)
-  have insideR := SyntaxNumerals.less zf₂ v.val 41 (by omega) _ _ nk (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hj))
+  have insideR := SyntaxNumerals.less zf₂ v.val targetWidth v.isLt _ _ nk (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hj))
   have before := ForcingAtomicMonoImages.use_route _ _ _ _ _ _ _ (x 0)
     (of_eq (ForcingAtomicMonoImages.route_rename _ _ _ _ _ e) (pass source)) ni nk (.conjR atOld)
   have last := ForcingWeakenedImages.free_field_iff zf₂ _ _ _ _ _ _ _ _ _ _ (s val) (e ∘ right)
@@ -886,13 +886,13 @@ private theorem route_to_open_free_field {m} {Γ : Context m} (zf : ZFContext.Ev
   have aligned := of_eq (nextAt _) (.eqSubst byFree (pass freeMap) (of_eq (nextAt _).symm br))
   exact of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ s).symm (.conjR (.impE (.conjR last) aligned))
 
-theorem background_after_opening_at_maps {m sourceWidth} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+theorem background_after_opening_at_maps {m sourceWidth targetWidth} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     {w z b B a f n j T base U S : Fin m} {left right : Fin 10 → Fin m}
     (ground : Derives Γ (ForcingWeakenedImages.data w a f z b B T base left))
     (orbit : Derives Γ (ForcingWeakenedImages.data w n j z b B U S right))
     (boundMap : Derives Γ (.equal (left 2) (right 2))) (freeMap : Derives Γ (.equal (left 3) (right 3)))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral sourceWidth f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 j))
-    (u : Fin sourceWidth) (v : Fin 41) (source : Derives Γ (ForcingAtomicMonoImages.route u.val v.val w base S)) :
+    (hf : Derives Γ (SyntaxNumeralSyntax.numeral sourceWidth f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral targetWidth j))
+    (u : Fin sourceWidth) (v : Fin targetWidth) (source : Derives Γ (ForcingAtomicMonoImages.route u.val v.val w base S)) :
     Derives Γ (ForcingAtomicMonoImages.route u.val v.val w (left 9) (right 9)) := by
   refine route_to_open_free_field zf orbit boundMap freeMap hj source ?_
   intro l Δ r zf₁ move i x y hi oldField newField

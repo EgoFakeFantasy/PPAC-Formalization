@@ -655,9 +655,12 @@ theorem with_challenge {k m} (R : Formula (k+2)) {Γ : Context m} {w z j b nil i
       Derives Δ (substituted (r w) table (r images) one (r j) (r z) (r b) c cr) →
       Derives Δ (PureQuotationSyntax.formula (challengeOrder R) (r w) o) →
       Derives Δ (substituted (r w) table (r images) one (r j) (r z) (r b) o or_) →
-      (Derives Δ (implication test (r w) (r z) (r b) (r G) cr) →
-       Derives Δ (implication test (r w) (r z) (r b) (r G) or_) →
-       IndexQuery Δ (challengeWitness R) (r w) (r z) (r j) (r b) one table (r images) (r G)) →
+      (∀ {h} {Ξ : Context h} (t : Fin l → Fin h), ZFContext.Evidence Ξ →
+       (∀ {J}, Derives Δ J → Derives Ξ (J.rename t)) →
+       Derives Ξ (implication test (t (r w)) (t (r z)) (t (r b)) (t (r G)) (t cr)) →
+       Derives Ξ (implication test (t (r w)) (t (r z)) (t (r b)) (t (r G)) (t or_)) →
+       IndexQuery Ξ (challengeWitness R) (t (r w)) (t (r z)) (t (r j)) (t (r b)) (t one) (t table)
+         (t (r images)) (t (r G))) →
       Derives Δ (out.rename r)) : Derives Γ out := by
   refine ForcingCollectionGround.with_orbit_clause (challengeCarrier R)
     (.imp (challengeOrder R) (challengeWitness R)) zf hw hz gt term member.quote member.query member.positive out ?_
@@ -676,11 +679,18 @@ theorem with_challenge {k m} (R : Formula (k+2)) {Γ : Context m} {w z j b nil i
   apply of_eq (rename_comp out r s).symm
   refine use e opened.next opened.table opened.rawA opened.ante o or_ x xr zf₂ pass opened.succ_ opened.cons
     opened.left (.conjL (.conjR opened.parts)) order oq ?_
-  intro valid below
-  refine ⟨x, xr, witness, xq, ForcingDensityGuards.apply_under_background zf₂ _ _ _ _ _ _ _ hω h0 guard
-    (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ oq)
-    (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ xq)
-    (.conjL row) below (opened.apply_at zf₂ hω h0 guard valid)⟩
+  intro l Λ t zf₃ step valid below
+  have wt := of_eq (omega_rename _ t) (step hω)
+  have zt := of_eq (empty_rename _ t) (step h0)
+  have gt := of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ t) (step guard)
+  have atO := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ t) (step oq)
+  have atX := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ t) (step xq)
+  refine ⟨t x, t xr, of_eq (PureQuotationSyntax.formula_rename _ _ _ t) (step witness), atX, ?_⟩
+  exact ForcingDensityGuards.apply_under_background zf₃ _ _ _ _ _ _ _ wt zt gt
+    (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atO)
+    (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atX)
+    (of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ t) (step (.conjL row)))
+    below ((opened.map t step).apply_at zf₃ wt zt gt valid)
 
 open ForcingCollectionGround (QuotedWitness exBody)
 
@@ -739,10 +749,11 @@ structure SourceAtChallenge {k m} (R : Formula (k+2)) (Γ : Context m)
   atCarrier : Derives Γ (substituted w table (raised 9) one width z B carrierCode carrierResult)
   below : Derives Γ (PureQuotationSyntax.formula (challengeOrder R) w orderCode)
   atOrder : Derives Γ (substituted w table (raised 9) one width z B orderCode orderResult)
-  witnesses :
-    Derives Γ (implication test w z B G carrierResult) →
-    Derives Γ (implication test w z B G orderResult) →
-    IndexQuery Γ (challengeWitness R) w z width B one table (raised 9) G
+  witnesses : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+    (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+    Derives Δ (implication test (r w) (r z) (r B) (r G) (r carrierResult)) →
+    Derives Δ (implication test (r w) (r z) (r B) (r G) (r orderResult)) →
+    IndexQuery Δ (challengeWitness R) (r w) (r z) (r width) (r B) (r one) (r table) (r (raised 9)) (r G)
 
 /-- The strengthened local guard comes from the actual negative opening.
 Pass the positive universal through those maps and instantiate it at the

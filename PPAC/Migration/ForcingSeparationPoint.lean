@@ -1,4 +1,4 @@
-import PPAC.Migration.ForcingSeparationMember
+import PPAC.Migration.ForcingSeparationChallenge
 
 /-! The universal biconditional of the original Separation instance, read from
 its actual forcing compiler row, with both operands in the extended scope. -/
@@ -320,10 +320,13 @@ def Queries.ReverseAtChallenge {m} {Γ : Context m} {w z f j a b matrix right na
     (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
     ∀ v : ForcingSeparationMember.RejectedEntry SchemaOrder Δ (r w) (r z) (r q.filtered.width)
       (r b) (r nil) (r q.filtered.images) raw Q (r G),
-      ForcingSeparationMember.SourceAtChallenge SchemaOrder Δ (r w) (r z) (r q.source.width)
-        (r b) v.opened.scope (r nil) (r q.source.images) v.opened.guard.localGuard
-        v.opened.term v.opened.images →
-      root Δ (r w) (r z) v.opened.scope v.opened.guard.localGuard (r Bot)
+      ∀ (one T S rawWitness witnessResult : Fin l),
+      ForcingCollectionGround.IndexQuery Δ (.imp (ForcingSeparationMember.challengeWitness SchemaOrder) .falsum)
+        (r w) (r z) (r q.filtered.width) v.opened.scope v.opened.next (v.opened.outputs 7)
+        (v.opened.images 9) v.opened.guard.localGuard →
+      ∀ accepted : ForcingSeparationMember.ChallengeEntry SchemaOrder Δ (r w) (r z) (r q.source.width)
+        v.opened.scope one T S rawWitness witnessResult v.opened.guard.localGuard,
+        root Δ (r w) (r z) accepted.label.scope accepted.label.guard.localGuard (r Bot)
 
 /-- Open the counterexample to the actual filtered member. The carrier
 premise comes from the positive source member through their common suffix. -/
@@ -350,8 +353,35 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
     intro n Θ s zf₂ lift positive
     let e := s ∘ r
     have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (lift (move pr))
+    let bad : ForcingSeparationMember.RejectedEntry SchemaOrder Θ (e w) (e z) (e q.filtered.width)
+        (e b) (e nil) (e q.filtered.images) (s raw) (s Q) (e G) :=
+      ⟨negative.opened.map s lift⟩
+    have wt := of_eq (omega_rename _ e) (pass hw)
+    have zt := of_eq (empty_rename _ e) (pass hz)
     apply of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ s).symm
-    exact use e (s raw) (s Q) zf₂ pass ⟨negative.opened.map s lift⟩ positive
+    let stop := InternalProofBackground.implication (OriginalAxiomCodeTest.test false) (e w) (e z)
+      bad.opened.scope bad.opened.guard.localGuard (e Bot)
+    refine ForcingSeparationChallenge.with_membership_witness bad positive zf₂ wt zt
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass size))
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass q.filtered.size))
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass q.source.size))
+      (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ e) (pass tables))
+      (ForcingAtomicMonoImages.AtomicSuffix.map q.filtered.suffix e pass)
+      (ForcingAtomicMonoImages.AtomicSuffix.map q.source.suffix e pass) stop ?_
+    intro d Ξ t zf₃ step blocked accepted
+    let v := t ∘ e
+    have carry {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e t) (step (pass pr))
+    apply of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ t).symm
+    refine ForcingSeparationMember.refute_challenge zf₃
+      (of_eq (omega_rename _ v) (carry hw)) (of_eq (empty_rename _ v) (carry hz))
+      (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ t) (step bad.opened.guard.typed))
+      (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ v) (carry bot)) accepted ?_
+    intro h Λ u zf₄ extend witnesses
+    let final := u ∘ v
+    have keep {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J v u) (extend (carry pr))
+    exact use final (u (t (s raw))) (u (t (s Q))) zf₄ keep
+      ⟨(bad.opened.map t step).map u extend⟩ (u (t positive.one)) (u (t positive.table))
+      (u (t (positive.raised 9))) (u accepted.raw) (u accepted.result) (blocked.map u extend) witnesses
 
 /-- Only the transfer between the explicit density clauses and the evaluated
 arbitrary matrix is needed from the source proof of membership. -/
