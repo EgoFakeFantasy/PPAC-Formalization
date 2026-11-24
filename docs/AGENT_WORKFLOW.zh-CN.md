@@ -29,19 +29,19 @@
 | 原阶段 | 下一步及直接复用的代码 | 通过判据 |
 |---|---|---|
 | 10 · 分离名字 | 从 `ForcingSourceDensity.SeparationPredicate` 的实际正文码与参数表出发。在 B 上逐点证明供体 `setTest` 与原过滤条件等价。用同一赋值对齐源公式码与供体程序码。存在分支须给出同一集合结构中的见证，或在原推导核内证明足以得到同一逐点等价的界。用 `agreesOnProduct` 和外延性取得 Y ∈ L。将原参数的值图及作用协变性送入现有共同稳定子。 | 实际父调用对任意内部正文码取得同一 Y 的 `ForcingFilteredDomain.AtName`。允许非标准码和非标准参数长度。 |
-| 10 · 分离成员 | 沿 OpenAI `SymmetricNames.mem_separate` 的两个方向，在同一加强条件读出过滤边的子名、原名成员及正文。反向用原子成员子句取得子名，通过相等传输正文，再用已知过滤方程交回候选边。 | 在实际分派器消去 `FilteredSeparationPositive` 和剩余分离行，得到无附加分离假设的理论叶。 |
+| 10 · 分离成员 | 沿 OpenAI `SymmetricNames.mem_separate` 闭合两个方向。反向已有同一守卫下的六项原成员证据（`a9c0c3c5`）。用现有任意源码单调性把原正文移到更强条件，再用原名字相等传输到原边的子名，代入已有过滤方程。正向复用同一个过滤方程，把过滤边的事实分别送回原成员和正文。 | 两个方向在实际父分派器产生原核推导，消去 `FilteredSeparationPositive` 和剩余分离行。 |
 | 10 · 主句 | 直接将理论叶交给 `reduction_from_theory_leaves`，再用蕴涵消去应用 `InternalConsistency.closing_kernel_certificate`。 | 普通原核编过无附加假设的 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`。 |
 | 11 · 终验 | 对含无条件主句的同一版本运行固定工具链全仓构建、既有验证入口及该声明的依赖检查。 | 保存提交、最终声明类型、声明依赖和退出结果。 |
 
 第一项在实际调用中使用 `ForcingSeparationTrace.layers_at`。已有证书从给定内部参数元组产生 ω 赋值和连续绑定位置（`ForcingSeparationParameters`），再由 `ForcingSeparationAssignments.graphLaw` 构造候选边的赋值图。给定供体内部程序码，`ForcingSeparationBinders` 保留原程序前缀并给出存在指令在所选集合结构上的满足等价。调用者仍须构造原行的参数元组，按实际子码产生两种表示的对应证明，并为开放的名字量词产生该子码所需的收集证明。得到见证集合后，已编过的层界可把其中全部可构造见证放入同一层。
 
-本阶段的下一次排期判断放在分离名字的存在分支。输入必须是原运行读出的 `pred` 子码和实际参数。在同一候选乘积上，用现有 `checked_schema true`、`with_ground_proof true` 和 `with_collection_instance` 为该子式收集见证，再把所得集合交给已编过的层界。验收看原分离父调用能否对这段子码消费逐点等价证明。若某个加强条件或否定分支仍缺前提，记录具体未解的原核命题，据此修正剩余工期。
+排期的首个决定点是分离名字的任意内部存在子码。输入取实际 `pred` 子码和参数。在同一候选乘积上，先检验现有 `checked_schema true`、`with_ground_proof true` 和 `with_collection_instance` 能否提供该子式的见证界。把界交给已编过的层界，并在分离父调用中实际消费逐点等价。若接口不匹配，先写清现有收集结论与所需原核命题的差异，再补这一处。成员方向优先消费已有的单调性、名字相等和成员方程，每批以实际父调用的新推导为准。
 
 ### 工期与编译安排
 
 **顺利复用时，剩余预算仍为 16–24 个有效工程小时**，按每天 8 个有效小时约 2–3 个工作日。这沿用原排期，包含主句装配及终验预留的 4–8 小时。这个估计以源公式码到集合满足关系的逐点等价，以及参数作用协变性可以用现有归纳接出为前提。目前没有支持最迟交付日的数据。若某个量词分支需要新的内部归纳，记录其精确命题、已有两端和缺失见证，再据该义务调整排期。子模块通过时不重启估算时钟。
 
-实现期间使用固定 WSL Lean 4.33.1。先编改动模块，再串行编消费它的父调用，沿用成功产物。最终声明出现后执行第 11 阶段全仓验收。阶段推进以父调用中实际消去的前提为准。供体入口见 [REUSE_CONTRACTS](REUSE_CONTRACTS.zh-CN.md)，对象规格见 [OBJECT_TARGET](OBJECT_TARGET.zh-CN.md)，既有验收见 [CURRENT_STATUS](CURRENT_STATUS.zh-CN.md)。
+实现期间使用固定 WSL Lean 4.33.1。先编改动模块，再串行编消费它的父调用，沿用成功产物。出现确定的类型错误时从失败模块重试。最终声明出现后再执行第 11 阶段全仓构建和原核声明验收。阶段推进以父调用中实际消去的前提为准。供体入口见 [REUSE_CONTRACTS](REUSE_CONTRACTS.zh-CN.md)，对象规格见 [OBJECT_TARGET](OBJECT_TARGET.zh-CN.md)，既有验收见 [CURRENT_STATUS](CURRENT_STATUS.zh-CN.md)。
 
 <details>
 <summary>已完成的历史效率分析（留作记录）</summary>
