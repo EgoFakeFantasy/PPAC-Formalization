@@ -935,6 +935,54 @@ theorem ChallengeEntry.with_fields {k m} {R : Formula (k+2)} {Γ : Context m} {w
       Derives Δ (out.rename r)) : Derives Γ out :=
   with_member_fields (body := challengeMatrix R) entry zf hw hz out (challenge_shape R) use
 
+/-- The actual terms in the opened source witness, all in the final scope. -/
+structure ChallengeOperands {m} (Γ : Context m) (w z b T one two three : Fin m) where
+  challenge : Fin m
+  stronger : Fin m
+  child : Fin m
+  challengeAt : Derives Γ (StructuralListFieldSyntax.field w T three challenge)
+  strongerAt : Derives Γ (StructuralListFieldSyntax.field w T two stronger)
+  childAt : Derives Γ (StructuralListFieldSyntax.field w T one child)
+  challengeType : Derives Γ (SyntaxTermSyntax.term w z b challenge)
+  strongerType : Derives Γ (SyntaxTermSyntax.term w z b stronger)
+  childType : Derives Γ (SyntaxTermSyntax.term w z b child)
+
+theorem ChallengeEntry.with_operands {k m} {R : Formula (k+2)} {Γ : Context m} {w z j b a T S raw Q G : Fin m}
+    (entry : ChallengeEntry R Γ w z j b a T S raw Q G) (zf : ZFContext.Evidence Γ)
+    (hw : Derives Γ (omega w)) (ha : Derives Γ (SyntaxNumeralSyntax.numeral 1 a)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      ChallengeOperands Δ (r w) (r z) (r entry.label.scope) (r (entry.label.outputs 7))
+        (r a) (r entry.stronger.next) (r entry.child.next) → Derives Δ (out.rename r)) : Derives Γ out := by
+  let v := entry.label
+  have h2 := SyntaxNumeralSyntax.intro_succ 1 _ _ ha entry.stronger.nextAt
+  have h3 := SyntaxNumeralSyntax.intro_succ 2 _ _ h2 entry.child.nextAt
+  have h4 := SyntaxNumeralSyntax.intro_succ 3 _ _ h3 v.nextAt
+  have read := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ v.opened
+  have args := Derives.conjL (.conjR (SyntaxMixedFormulaOutput.input_of_substituted zf _ _ _ _ _ _ _ _ _ hw read.query))
+  refine ForcingCollectionGround.with_typed_table_field zf hw args (SyntaxNumerals.less zf 3 4 (by decide) _ _ h3 h4) out ?_
+  intro l Δ r challenge zf₁ move challengeAt challengeType
+  have wt := of_eq (omega_rename _ r) (move hw)
+  have tab := of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (move args)
+  refine ForcingCollectionGround.with_typed_table_field zf₁ wt tab
+    (move (SyntaxNumerals.less zf 2 4 (by decide) _ _ h2 h4)) (out.rename r) ?_
+  intro d Θ s stronger zf₂ step strongerAt strongerType
+  let e := s ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (step (move pr))
+  apply of_eq (rename_comp out r s).symm
+  refine ForcingCollectionGround.with_typed_table_field zf₂ (of_eq (omega_rename _ e) (pass hw))
+    (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ e) (pass args))
+    (pass (SyntaxNumerals.less zf 1 4 (by decide) _ _ ha h4)) (out.rename e) ?_
+  intro d₁ Ξ t child zf₃ lift childAt childType
+  let f := t ∘ e
+  have carry {J : Formula l} (pr : Derives Δ J) := of_eq (rename_comp J s t) (lift (step pr))
+  exact of_eq (rename_comp out e t).symm (use f zf₃ (fun pr => of_eq (rename_comp _ e t) (lift (pass pr)))
+    ⟨t (s challenge), t stronger, child,
+      of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ (t ∘ s)) (carry challengeAt),
+      of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ t) (lift strongerAt), childAt,
+      of_eq (SyntaxTermSyntax.term_rename _ _ _ _ (t ∘ s)) (carry challengeType),
+      of_eq (SyntaxTermSyntax.term_rename _ _ _ _ t) (lift strongerType), childType⟩)
+
 /-- A proved substitution of the actual internal code. The source code
 may have nonstandard size and need not come from a fixed quotation. -/
 structure PositiveSubstitution {m} (Γ : Context m) (w z width b depth T S code G : Fin m) where
