@@ -314,6 +314,68 @@ theorem Queries.with_member_witness {m} {Γ : Context m} {w z f j a b matrix rig
       out (fun r zf₁ move entry => use r zf₁ move entry)
 
 
+/-- The actual matrix queries before and after changing just the condition slot. -/
+structure BodyAtStrengthening {m} (Γ : Context m) (w z f j b a names free code stronger : Fin m) where
+  prior : Fin m
+  column : Fin m
+  result : Fin m
+  priorTerm : Derives Γ (SyntaxTermSyntax.term w z b prior)
+  priorAt : Derives Γ (StructuralListFieldSyntax.field w free j prior)
+  priorColumn : Derives Γ (ForcingReflexiveImages.replacement w f z b free j prior free)
+  nextColumn : Derives Γ (ForcingReflexiveImages.replacement w f z b free j stronger column)
+  query : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w names column a f z b code result)
+
+private theorem with_body_at_strengthening {m} {Γ : Context m}
+    {w z f j b a names free code G stronger : Fin m} (zf : ZFContext.Evidence Γ)
+    (hw : Derives Γ (omega w)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f))
+    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 j))
+    (newTerm : Derives Γ (SyntaxTermSyntax.term w z b stronger))
+    (old : ForcingSeparationMember.PositiveSubstitution Γ w z f b a names free code G)
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      BodyAtStrengthening Δ (r w) (r z) (r f) (r j) (r b) (r a) (r names) (r free)
+        (r code) (r stronger) → Derives Δ (out.rename r)) : Derives Γ out := by
+  have input := SyntaxMixedFormulaOutput.input_of_substituted zf _ _ _ _ _ _ _ _ _ hw old.query
+  have namesList := Derives.conjL (.conjR input)
+  have freeList := Derives.conjR (.conjR input)
+  have codeType := Derives.conjL input
+  have inside := SyntaxNumerals.less zf 41 42 (by decide) _ _ hj hf
+  refine ForcingCollectionGround.with_typed_table_field zf hw freeList inside out ?_
+  intro l Δ r prior zf₁ move atPrior priorType
+  have wt := of_eq (omega_rename _ r) (move hw)
+  have oldList := of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (move freeList)
+  have self := ForcingReflexiveImages.replacement_at_current_field zf₁ _ _ _ _ _ _ _ wt
+    (move (SyntaxNumerals.range zf 41 _ _ hw hj)) (move inside) oldList atPrior
+  have next := ForcingReflexiveImages.exists_replacement zf₁ (r w) (r f) (r z) (r b) (r free) (r j) (r stronger) wt oldList
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (move newTerm))
+  refine NativeProofQuotation.eliminate_objects zf₁ 1 (fun s v => ForcingReflexiveImages.replacement (s (r w)) (s (r f)) (s (r z))
+    (s (r b)) (s (r free)) (s (r j)) (s (r stronger)) (v 0)) next (out.rename r) ?_
+  intro n Θ s v zf₂ step atNext
+  let e := s ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (step (move pr))
+  let new := v 0
+  have typed := of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ e) (pass codeType)
+  have atNames := of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ e) (pass namesList)
+  have atNew := ForcingReflexiveImages.target_type _ _ _ _ _ _ _ _ atNext
+  have existsQuery := SyntaxMixedFormulaOutputInduction.actual_exists zf₂ (e w) (e names) new
+    (e a) (e f) (e z) (e b) (e code) (of_eq (omega_rename _ e) (pass hw))
+    (.conjI typed (.conjI atNames atNew))
+  apply of_eq (rename_comp out r s).symm
+  refine NativeProofQuotation.eliminate_objects zf₂ 1 (fun t u =>
+    SyntaxMixedFormulaJudgmentSyntax.substituted (t (e w)) (t (e names)) (t new) (t (e a)) (t (e f)) (t (e z)) (t (e b)) (t (e code)) (u 0))
+    existsQuery (out.rename e) ?_
+  intro d Ξ t u zf₃ lift query
+  let g := t ∘ e
+  let p := t ∘ s
+  have keep {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e t) (lift (pass pr))
+  have carry {J : Formula l} (pr : Derives Δ J) := of_eq (rename_comp J s t) (lift (step pr))
+  exact of_eq (rename_comp out e t).symm (use g zf₃ keep ⟨p prior, t new, u 0,
+    of_eq (SyntaxTermSyntax.term_rename _ _ _ _ p) (carry priorType),
+    of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ p) (carry atPrior),
+    of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ p) (carry self),
+    of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ t) (lift atNext), query⟩)
+
 def Queries.ReverseAtChallenge {m} {Γ : Context m} {w z f j a b matrix right names free nil G QL QR : Fin m}
     (q : Queries Γ w z f j a b matrix right names free nil G QL QR) (Bot : Fin m) : Prop :=
   ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (raw Q : Fin l), ZFContext.Evidence Δ →
@@ -329,11 +391,14 @@ def Queries.ReverseAtChallenge {m} {Γ : Context m} {w z f j a b matrix right na
       (∀ i, ForcingCollectionGround.IndexQuery Δ (ForcingSeparationMember.challengeField SchemaOrder i)
         (r w) (r z) (r q.source.width) accepted.label.scope accepted.label.next
         (accepted.label.outputs 7) (accepted.label.images 9) accepted.label.guard.localGuard) →
-      ForcingSeparationMember.ChallengeOperands Δ (r w) (r z) accepted.label.scope (accepted.label.outputs 7)
-        one accepted.stronger.next accepted.child.next →
+      ∀ terms : ForcingSeparationMember.ChallengeOperands Δ (r w) (r z) accepted.label.scope (accepted.label.outputs 7)
+        one accepted.stronger.next accepted.child.next,
       ∀ bodyNames bodyFree : Fin l,
       ForcingSeparationMember.PositiveSubstitution Δ (r w) (r z) (r f) accepted.label.scope
         (r a) bodyNames bodyFree (r q.body) accepted.label.guard.localGuard →
+      ForcingAtomicMonoImages.AtomicSuffix Δ 40 (r w) bodyFree (accepted.label.images 9) →
+      BodyAtStrengthening Δ (r w) (r z) (r f) (r j) accepted.label.scope (r a)
+        bodyNames bodyFree (r q.body) terms.stronger →
       root Δ (r w) (r z) accepted.label.scope accepted.label.guard.localGuard (r Bot)
 
 /-- Open the counterexample to the actual filtered member. The carrier
@@ -342,6 +407,7 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
     (q : Queries Γ w z f j a b matrix right names free nil G QL QR) (winner : q.memberWitness true)
     (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (size : Derives Γ (SyntaxNumeralSyntax.numeral 42 f))
+    (selected : Derives Γ (SyntaxNumeralSyntax.numeral 41 j))
     (gt : Derives Γ (FormulaCodeSyntax.formulaCode w G z b)) (bot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
     (tables : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w z f z b nil free))
     (original : root Γ w z b G QR) (reject : Derives Γ (InternalProofCurry.result (OriginalAxiomCodeTest.test false) w z b G QL Bot))
@@ -411,6 +477,10 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
     have step_ {J : Formula h} (pr : Derives Λ J) := of_eq (rename_comp J x y) (more (shift pr))
     apply of_eq (rename_comp end_ x y).symm
     apply of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ j₁).symm
+    let fromQ := j₁ ∘ u ∘ t
+    have fromSource {J : Formula n} (pr : Derives Θ J) : Derives Ψ (J.rename fromQ) :=
+      of_eq (rename_comp J t (j₁ ∘ u))
+        (of_eq (rename_comp (J.rename t) u j₁) (step_ (extend (step pr))))
     let acceptedNow := witnesses.map j₁ step_
     let rejectedNow := v₀.map j₁ step_
     let outNow := InternalProofBackground.implication (OriginalAxiomCodeTest.test false) (r₁ w) (r₁ z)
@@ -420,12 +490,25 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
       ⟨r₁ q.atBody, of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename _ _ _ _ _ _ _ _ _ r₁) (send₂ (.conjR (.conjR q.rhs))),
         of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ r₁) (send₂ bodyRoot)⟩
     refine ForcingSeparationMember.with_positive_substitution_at_witness rejectedNow bodyAtP zf₆ (of_eq (empty_rename _ r₁) (send₂ hz)) outNow ?_
-    intro d₂ Λ₁ shiftρ _ _ zf₇ advance atChallenge
+    intro d₂ Λ₁ shiftρ qImages zf₇ advance boundMap freeMap shiftData atChallenge
     let r₂ := shiftρ ∘ r₁
+    let srcMap := shiftρ ∘ fromQ
     have carry₃ {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r₁ shiftρ) (advance (send₂ pr))
-    refine (acceptedNow.map shiftρ advance).with_positive_substitution atChallenge zf₇
-      (of_eq (empty_rename _ r₂) (carry₃ hz)) (outNow.rename shiftρ) ?_
-    intro d₃ Ω t₃ matrixNames matrixFree zf₈ push matrixAtP
+    have sourceData := of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ positive.raised srcMap)
+      (of_eq (rename_comp _ fromQ shiftρ) (advance (fromSource positive.shifted)))
+    have sameBound : qImages 2 = srcMap (positive.raised 2) :=
+      boundMap.trans (congrArg srcMap positive.boundMap).symm
+    have sameFree : qImages 3 = srcMap (positive.raised 3) :=
+      freeMap.trans (congrArg srcMap positive.freeMap).symm
+    have h42 := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r₂) (carry₃ size)
+    have h44 := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r₂) (carry₃ q.source.size)
+    have atQ : ForcingAtomicMonoImages.AtomicSuffix Λ₁ 40 (r₂ w) (qImages 9) (srcMap (positive.raised 9)) :=
+      fun i => ForcingCollectionGround.background_after_opening_at_maps zf₇ shiftData sourceData
+        (sameBound ▸ Derives.eqRefl _) (sameFree ▸ Derives.eqRefl _) h42 h44 i
+        ⟨i.val+2, Nat.add_lt_add_right i.isLt 2⟩ (ForcingAtomicMonoImages.AtomicSuffix.map q.source.suffix r₂ carry₃ i)
+    refine ForcingSeparationMember.EntryAt.with_routed_substitution (acceptedNow.map shiftρ advance) atChallenge zf₇
+      (of_eq (empty_rename _ r₂) (carry₃ hz)) h42 h44 atQ (outNow.rename shiftρ) ?_
+    intro d₃ Ω t₃ matrixNames matrixFree zf₈ push matrixAtP routes
     let last := t₃ ∘ shiftρ
     let r₃ := last ∘ r₁
     have passFinal {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r₁ last)
@@ -435,13 +518,10 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
     apply of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ last).symm
     let acceptedFinal := acceptedNow.map last stepFinal
     let vOne := last (j₁ (u (t positive.one)))
-    have fromSource {J : Formula n} (pr : Derives Θ J) := of_eq (rename_comp J t ((last ∘ j₁) ∘ u))
-      (of_eq (rename_comp (J.rename t) u (last ∘ j₁))
-        (of_eq (rename_comp ((J.rename t).rename u) j₁ last)
-          (stepFinal (step_ (extend (step pr))))))
     have oneAt : Derives Ω (SyntaxNumeralSyntax.numeral 1 vOne) :=
       SyntaxNumeralSyntax.intro_succ 0 _ _ (of_eq (empty_rename _ r₃) (passFinal hz))
-        (of_eq (successor_rename _ _ (last ∘ j₁ ∘ u ∘ t)) (fromSource positive.next))
+        (of_eq (successor_rename _ _ (last ∘ fromQ))
+          (of_eq (rename_comp _ fromQ last) (stepFinal (fromSource positive.next))))
     let result := InternalProofBackground.implication (OriginalAxiomCodeTest.test false) (r₃ w) (r₃ z)
       acceptedFinal.label.scope acceptedFinal.label.guard.localGuard (r₃ Bot)
     change Derives Ω result
@@ -452,14 +532,32 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
     let r₄ := ρ ∘ r₃
     have pass₄ {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r₃ ρ) (move₉ (passFinal pr))
     have step₄ {J : Formula m₂} (pr : Derives Ψ J) := of_eq (rename_comp J last ρ) (move₉ (stepFinal pr))
-    apply of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ ρ).symm
-    exact use r₄ (κ (j₁ (u (t (s raw))))) (κ (j₁ (u (t (s Q))))) zf₉ pass₄
-      ⟨rejectedNow.map κ step₄⟩ (κ (j₁ (u (t positive.one)))) (κ (j₁ (u (t positive.table))))
-      (κ (j₁ (u (t (positive.raised 9))))) (κ (j₁ (u accepted.raw))) (κ (j₁ (u accepted.result)))
-      (acceptedNow.map κ step₄) (κ (y D)) (κ (y V)) ((rejected.map y more).map κ step₄)
-      (fun i => (fields i).map κ step₄) terms (ρ matrixNames) (ρ matrixFree)
+    let localRow : ForcingSeparationMember.PositiveSubstitution Ξ₁ (r₄ w) (r₄ z) (r₄ f)
+        (ρ acceptedFinal.label.scope) (r₄ a) (ρ matrixNames) (ρ matrixFree) (r₄ q.body)
+        (ρ acceptedFinal.label.guard.localGuard) :=
       ⟨ρ matrixAtP.result, of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename _ _ _ _ _ _ _ _ _ ρ) (move₉ matrixAtP.query),
         of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ ρ) (move₉ matrixAtP.positive)⟩
+    refine with_body_at_strengthening zf₉ (of_eq (omega_rename _ r₄) (pass₄ hw))
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r₄) (pass₄ size))
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r₄) (pass₄ selected)) terms.strongerType localRow
+      (result.rename ρ) ?_
+    intro k₂ Ω₂ σ zf₁₀ move₁₀ atStronger
+    let ν := σ ∘ κ
+    let e₅ := σ ∘ r₄
+    have pass₅ {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r₄ σ) (move₁₀ (pass₄ pr))
+    have step₅ {J : Formula m₂} (pr : Derives Ψ J) := of_eq (rename_comp J κ σ) (move₁₀ (step₄ pr))
+    apply of_eq (rename_comp result ρ σ).symm
+    apply of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ (σ ∘ ρ)).symm
+    exact use e₅ (ν (j₁ (u (t (s raw))))) (ν (j₁ (u (t (s Q))))) zf₁₀ pass₅
+      ⟨rejectedNow.map ν step₅⟩ (ν (j₁ (u (t positive.one)))) (ν (j₁ (u (t positive.table))))
+      (ν (j₁ (u (t (positive.raised 9))))) (ν (j₁ (u accepted.raw))) (ν (j₁ (u accepted.result)))
+      (acceptedNow.map ν step₅) (ν (y D)) (ν (y V)) ((rejected.map y more).map ν step₅)
+      (fun i => (fields i).map ν step₅) (terms.map σ move₁₀) (σ (ρ matrixNames)) (σ (ρ matrixFree))
+      ⟨σ localRow.result,
+        of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename _ _ _ _ _ _ _ _ _ σ) (move₁₀ localRow.query),
+        of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ σ) (move₁₀ localRow.positive)⟩
+      (ForcingAtomicMonoImages.AtomicSuffix.map routes (σ ∘ ρ)
+        (fun pr => of_eq (rename_comp _ ρ σ) (move₁₀ (move₉ pr)))) atStronger
 
 /-- Only the transfer between the explicit density clauses and the evaluated
 arbitrary matrix is needed from the source proof of membership. -/

@@ -58062,6 +58062,7 @@ private theorem separation_direction {m} {Γ : Context m} {p : DensityFrame m} {
     apply of_eq (implication_rename _ _ _ _ _ _ s).symm
     exact reads.refute_reverse witness zf (of_eq (omega_rename _ s) (step hq.omega))
       (of_eq (empty_rename _ s) (step hq.zero)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ s) (step hq.free))
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ s) (step hq.selected))
       (of_eq (formulaCode_rename _ _ _ _ s) (step gt)) (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ s) (step bt))
       (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ s) (step actual))
       (of_eq (implication_rename _ _ _ _ _ _ s) (step pos))
