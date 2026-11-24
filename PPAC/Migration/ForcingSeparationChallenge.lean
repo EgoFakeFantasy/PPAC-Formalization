@@ -162,8 +162,7 @@ theorem with_membership_witness {k m : Nat} {R : Formula (k+2)} {Γ : Context m}
     (out : Formula m)
     (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
       (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
-      IndexQuery Δ (.imp (challengeWitness R) .falsum) (r w) (r z) (r j) (r bad.opened.scope)
-        (r bad.opened.next) (r (bad.opened.outputs 7)) (r (bad.opened.images 9)) (r bad.opened.guard.localGuard) →
+      Derives Δ (ForcingAtomicMonoImages.route 0 0 (r w) (r (bad.opened.outputs 7)) (r good.table)) →
       IndexQuery Δ (challengeWitness R) (r w) (r z) (r j') (r bad.opened.scope) (r good.one)
         (r good.table) (r (good.raised 9)) (r bad.opened.guard.localGuard) →
       Derives Δ (out.rename r)) : Derives Γ out := by
@@ -174,7 +173,7 @@ theorem with_membership_witness {k m : Nat} {R : Formula (k+2)} {Γ : Context m}
   let current : RejectedEntry R Δ (r w) (r z) (r j) (r b) (r nil) (r targetArgs) (r raw) (r Q) (r G) :=
     ⟨entry.map r move⟩
   refine current.with_fields zf₁ (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz)) (out.rename r) ?_
-  intro n Θ s zf₂ lift term carrier below denied
+  intro n Θ s zf₂ lift term carrier below _
   let e := s ∘ r
   let base := s ∘ common
   let dst := e ∘ entry.images
@@ -232,7 +231,7 @@ theorem with_membership_witness {k m : Nat} {R : Formula (k+2)} {Γ : Context m}
     zf₂ wt zt a size toTarget toSource a a' (.conjL suffixes) compact boundT boundS routeT routeS
     below.quote (of_eq (PureQuotationSyntax.formula_rename _ _ _ e) (pass good.below)) below.query
     (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (pass good.atOrder)) below.positive
-  exact of_eq (rename_comp out r s).symm (use e zf₂ pass denied (good.witnesses e zf₂ pass carrierAt orderAt))
+  exact of_eq (rename_comp out r s).symm (use e zf₂ pass boundS (good.witnesses e zf₂ pass carrierAt orderAt))
 
 private def strengtheningMemberBound : Fin 1 → Fin 48 := fun _ => 2
 
@@ -480,5 +479,148 @@ theorem with_strengthening_order {m : Nat} {R : Formula 42} {Γ : Context m}
   exact of_eq (rename_comp out r s).symm (use e zf₂ pass
     ⟨s raw, s Native, of_eq (ForcingGuardOpening.result_rename _ _ _ _ _ _ _ _ _ _ _ _ s) (step opened),
       ForcingSeparationConstructible.implication_of_same_query _ _ _ _ _ _ same actual.positive⟩)
+
+private def rejectedGeometry (order : Bool) (R : Formula 42) :
+    PureSyntaxQuotation.Fm (Project.fo_bound_context 1) (Project.fo_bound_context 44) :=
+  if order then challengeOrder R else challengeCarrier R
+
+private theorem routed_rejected_geometry (order : Bool) (R : Formula 42) :
+    ForcingAtomicMonoImages.routedQuote
+      (fun i => (geometryBound i).castLE (Nat.le_add_left 1 44))
+      (fun i => (geometryFree i : Fin 44).addNat 1) (ForcingGuardCode.template order R) =
+    ForcingAtomicMonoImages.prefixQuote (rejectedGeometry order R) := by
+  have native : ForcingGuardCode.template order R = geometryQuote (ForcingGuardCode.sourceTemplate order R) := by
+    rw [ForcingGuardCode.template_source, geometryQuote]
+    apply congrArg (fun vars => Syntax.formula vars (ForcingGuardCode.sourceTemplate order R))
+    funext i
+    refine Fin.lastCases ?_ (fun j => ?_) i
+    · rfl
+    · simp only [Syntax.lift, Fin.lastCases_castSucc]
+      rfl
+  rw [native]
+  cases order
+  · exact (geometry_routed (geometryCarrierFormula 40)).trans
+      (congrArg ForcingAtomicMonoImages.prefixQuote (carrier_geometry_quote R).symm)
+  · exact (geometry_routed (geometryOrderFormula R)).trans
+      (congrArg ForcingAtomicMonoImages.prefixQuote (order_geometry_quote R).symm)
+
+private theorem challenge_at_rejected_head {m} {Γ : Context m}
+    {w z b one three names table term : Fin m} (zf : ZFContext.Evidence Γ)
+    (hw : Derives Γ (omega w)) (zero : Derives Γ (empty z))
+    (h1 : Derives Γ (SyntaxNumeralSyntax.numeral 1 one)) (h3 : Derives Γ (SyntaxNumeralSyntax.numeral 3 three))
+    (typed : Derives Γ (SyntaxMixedImageCodeSyntax.termList w one z b table))
+    (fromSource : Derives Γ (StructuralListFieldSyntax.field w names three term))
+    (route : Derives Γ (ForcingAtomicMonoImages.route 0 3 w table names)) :
+    Derives Γ (StructuralListFieldSyntax.field w table z term) := by
+  let out := StructuralListFieldSyntax.field w table z term
+  refine ForcingCollectionGround.with_typed_table_field zf hw typed
+    (SyntaxNumerals.less zf 0 1 (by decide) _ _ zero h1) out ?_
+  intro l Δ r value zf₁ move field _
+  have wt := of_eq (omega_rename _ r) (move hw)
+  have zt := of_eq (empty_rename _ r) (move zero)
+  have k := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move h3)
+  have carried := ForcingAtomicMonoImages.use_route 0 3 _ _ _ _ _ _
+    (of_eq (ForcingAtomicMonoImages.route_rename _ _ _ _ _ r) (move route)) zt k field
+  have eq := StructuralListFieldValues.unique zf₁ _ _ _ _ _ wt
+    (SyntaxNumerals.range zf₁ 3 _ _ wt k) carried
+    (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ r) (move fromSource))
+  exact of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ r).symm
+    (StructuralListFieldSyntax.output_subst _ _ _ _ _ eq field)
+
+structure ChallengeGuard {m : Nat} (order : Bool) (R : Formula 42) (Γ : Context m)
+    (w z f b one head column G challenge : Fin m) where
+  raw : Fin m
+  result : Fin m
+  opened : Derives Γ (ForcingGuardOpening.result order R w z f b challenge column one head raw result)
+  positive : Derives Γ (implication test w z b G result)
+
+def ChallengeGuard.map {m l : Nat} {order : Bool} {R : Formula 42} {Γ : Context m} {Δ : Context l}
+    {w z f b one head column G challenge : Fin m} (guard : ChallengeGuard order R Γ w z f b one head column G challenge)
+    (r : Fin m → Fin l) (move : ∀ {J}, Derives Γ J → Derives Δ (J.rename r)) :
+    ChallengeGuard order R Δ (r w) (r z) (r f) (r b) (r one) (r head) (r column) (r G) (r challenge) :=
+  ⟨r guard.raw, r guard.result,
+    of_eq (ForcingGuardOpening.result_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (move guard.opened),
+    of_eq (implication_rename _ _ _ _ _ _ r) (move guard.positive)⟩
+
+private theorem with_challenge_guard {m : Nat} {R : Formula 42} {Γ : Context m} (order : Bool)
+    {w z f j b one targetOne free table args G challenge head : Fin m} (zf : ZFContext.Evidence Γ)
+    (clause : IndexQuery Γ (rejectedGeometry order R) w z j b targetOne table args G)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 44 j))
+    (h1 : Derives Γ (SyntaxNumeralSyntax.numeral 1 one)) (h1' : Derives Γ (SyntaxNumeralSyntax.numeral 1 targetOne))
+    (hFree : Derives Γ (SyntaxMixedImageCodeSyntax.termList w f z b free))
+    (headType : Derives Γ (SyntaxTermSyntax.term w one f head))
+    (challengeType : Derives Γ (SyntaxTermSyntax.term w z b challenge))
+    (atHead : Derives Γ (StructuralListFieldSyntax.field w table z challenge))
+    (routes : ForcingAtomicMonoImages.AtomicSuffix Γ 40 w free args) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      ChallengeGuard order R Δ (r w) (r z) (r f) (r b) (r one) (r head) (r free) (r G) (r challenge) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine ForcingDensityGuards.with_direct_witness_guard zf order R w z one f b head challenge free
+    hw hf headType challengeType hFree out ?_
+  intro l Δ r raw result zf₁ move actual
+  refine ForcingDensityGuards.with_direct_guard zf₁ order R _ _ _ _ _ _ _ _ _ _ actual (out.rename r) ?_
+  intro d Ξ t ar quoted code zf₂ lift oneAt qc forest query
+  let e := t ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r t) (lift (move pr))
+  have om := of_eq (omega_rename _ e) (pass hw)
+  have zero := of_eq (empty_rename _ e) (pass hz)
+  have headAt := Derives.impE (.conjR (SyntaxForestFieldValues.field_at zf₂ 1 _ _ code 0 _ (e challenge) om forest zero))
+    (.eqRefl _)
+  have bound := ForcingCollectionGround.route_known_fields (a := 0) (b := 0) zf₂ om zero zero headAt
+    (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ e) (pass atHead))
+  have blank := TypedArgumentListConstruction.nil_list zf₂ (e w) (e z) (e z) (e b) (e one) om zero
+    (pass (.conjL (.conjR hFree))) (StructuralNil.at_unit zf₂ _ _ _ om zero
+      (ForcingCompilerQuotation.numeral_successor zf₂ 0 _ _ zero (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass h1))))
+  let target := clause.map e pass
+  have same := ForcingAtomicMonoImages.compare_routed_queries zf₂ geometryBound geometryFree
+    (ForcingGuardCode.template order R) (rejectedGeometry order R) (routed_rejected_geometry order R) om zero blank oneAt
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hf))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass h1'))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hj))
+    (fun i => Fin.cases bound (fun j => j.elim0) i)
+    (ForcingAtomicMonoImages.AtomicSuffix.map routes e pass) qc target.quote query target.query
+  exact of_eq (rename_comp out r t).symm (use e zf₂ pass
+    ⟨t raw, t result, of_eq (ForcingGuardOpening.result_rename _ _ _ _ _ _ _ _ _ _ _ _ t) (lift actual),
+      ForcingSeparationConstructible.implication_of_same_query _ _ _ _ _ _ same target.positive⟩)
+
+theorem with_challenge_guards {m : Nat} {R : Formula 42} {Γ : Context m}
+    {w z f j b one targetOne three free table args names G challenge head : Fin m}
+    (zf : ZFContext.Evidence Γ)
+    (fields : RejectionFields R Γ w z j b targetOne table args G)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 44 j))
+    (h1 : Derives Γ (SyntaxNumeralSyntax.numeral 1 one)) (h1' : Derives Γ (SyntaxNumeralSyntax.numeral 1 targetOne))
+    (h3 : Derives Γ (SyntaxNumeralSyntax.numeral 3 three))
+    (hFree : Derives Γ (SyntaxMixedImageCodeSyntax.termList w f z b free))
+    (headType : Derives Γ (SyntaxTermSyntax.term w one f head))
+    (challengeType : Derives Γ (SyntaxTermSyntax.term w z b challenge))
+    (atSource : Derives Γ (StructuralListFieldSyntax.field w names three challenge))
+    (bound : Derives Γ (ForcingAtomicMonoImages.route 0 3 w table names))
+    (routes : ForcingAtomicMonoImages.AtomicSuffix Γ 40 w free args) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      ChallengeGuard false R Δ (r w) (r z) (r f) (r b) (r one) (r head) (r free) (r G) (r challenge) →
+      ChallengeGuard true R Δ (r w) (r z) (r f) (r b) (r one) (r head) (r free) (r G) (r challenge) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  have tables := Derives.conjR (SyntaxMixedFormulaOutput.input_of_substituted zf _ _ _ _ _ _ _ _ _ hw fields.carrier.query)
+  have atHead := challenge_at_rejected_head zf hw hz h1' h3 (.conjL tables) atSource bound
+  refine with_challenge_guard (R := R) false zf fields.carrier hw hz hf hj h1 h1' hFree headType challengeType atHead routes out ?_
+  intro l Δ r zf₁ move carrier
+  refine with_challenge_guard (R := R) true zf₁ (fields.below.map r move)
+    (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hf))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hj))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move h1))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move h1'))
+    (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (move hFree))
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (move headType))
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (move challengeType))
+    (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ r) (move atHead))
+    (ForcingAtomicMonoImages.AtomicSuffix.map routes r move) (out.rename r) ?_
+  intro n Θ t zf₂ step below
+  exact of_eq (rename_comp out r t).symm (use (t ∘ r) zf₂
+    (fun pr => of_eq (rename_comp _ r t) (step (move pr))) (carrier.map t step) below)
 
 end PPAC.Migration.ForcingSeparationChallenge

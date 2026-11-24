@@ -24,24 +24,20 @@
 
 ### 接手位置与执行顺序
 
-第 1–9 阶段沿用既有验收。第 10 阶段已消去收集分支（`84be1bf9`），`RemainingTheoryRows` 只剩分离。原分离行的两侧已在同一名字上查询（`9d9f0b68`）。实际候选乘积 B 属于 L，且覆盖原子名与条件构成的候选边（`4e9d7c24`）。过滤名字 Y 满足 Y ⊆ B（`58549ef2`）。`8a49a8f3` 已在这个 B 上调用供体的 L 内分离，测试一个给定集合结构、公式码和赋值上的满足关系。
+第 1–9 阶段沿用既有验收。第 10 阶段唯一剩余的理论公理行是分离，收集已由 `84be1bf9` 消去。第 11 阶段在无条件主句出现后启动。以下是原阶段的交付顺序。
 
-| 原阶段 | 下一步及直接复用的代码 | 通过判据 |
-|---|---|---|
-| 10 · 分离名字 | 从 `ForcingSourceDensity.SeparationPredicate` 的实际正文码与参数表出发。在 B 上逐点证明供体 `setTest` 与原过滤条件等价。用同一赋值对齐源公式码与供体程序码。存在分支须给出同一集合结构中的见证，或在原推导核内证明足以得到同一逐点等价的界。用 `agreesOnProduct` 和外延性取得 Y ∈ L。将原参数的值图及作用协变性送入现有共同稳定子。 | 实际父调用对任意内部正文码取得同一 Y 的 `ForcingFilteredDomain.AtName`。允许非标准码和非标准参数长度。 |
-| 10 · 分离成员 | 沿 OpenAI `SymmetricNames.mem_separate` 闭合两个方向。反向已有同一守卫下的六项原成员证据（`a9c0c3c5`）。用现有任意源码单调性把原正文移到更强条件，再用原名字相等传输到原边的子名。从原边得到子名在加强条件下的原名成员证明，与正文一起代入过滤方程。正向从同一过滤方程取得两项证明，复用单调性、相等传输和稠密性回收。现有 `ForcingSeparationAxiom.mem_separate` 给出两边的推理顺序。 | 两个方向在实际父分派器产生原核推导，消去 `FilteredSeparationPositive` 和剩余分离行。 |
-| 10 · 主句 | 直接将理论叶交给 `reduction_from_theory_leaves`，再用蕴涵消去应用 `InternalConsistency.closing_kernel_certificate`。 | 普通原核编过无附加假设的 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`。 |
-| 11 · 终验 | 对含无条件主句的同一版本运行固定工具链全仓构建、既有验证入口及该声明的依赖检查。 | 保存提交、最终声明类型、声明依赖和退出结果。 |
-
-第一项在实际调用中使用 `ForcingSeparationTrace.layers_at`。已有证书从给定内部参数元组产生 ω 赋值和连续绑定位置（`ForcingSeparationParameters`），再由 `ForcingSeparationAssignments.graphLaw` 构造候选边的赋值图。给定供体内部程序码，`ForcingSeparationBinders` 保留原程序前缀并给出存在指令在所选集合结构上的满足等价。调用者仍须构造原行的参数元组，按实际子码产生两种表示的对应证明，并为开放的名字量词产生该子码所需的收集证明。得到见证集合后，已编过的层界可把其中全部可构造见证放入同一层。
-
-排期的首个决定点是分离名字的任意内部存在子码。输入取实际 `pred` 子码和参数。在同一候选乘积上，先检验现有 `checked_schema true`、`with_ground_proof true` 和 `with_collection_instance` 能否提供该子式的见证界。把界交给已编过的层界，并在分离父调用中实际消费逐点等价。若接口不匹配，先写清现有收集结论与所需原核命题的差异，再补这一处。成员方向优先消费已有的单调性、名字相等和成员方程，每批以实际父调用的新推导为准。
+| 原阶段 | 执行顺序与复用入口 | 交付判据 | 有效工程小时 |
+|---|---|---|---|
+| 10 · 同一过滤名字的 L 与 HS 资格 | 第一优先处理实际 `pred` 的任意内部存在子码。用原 `SeparationPredicate` 及候选边赋值检验 `checked_schema true`、`with_ground_proof true` 和 `with_collection_instance` 能否收集满足相同子式的可构造见证。将见证交给 `ForcingSeparationTrace.layers_at`。复用 `ForcingSeparationParameters`、`ForcingSeparationAssignments.graphLaw`、`ForcingSeparationBinders` 及底座 TarskiTruth，证明在同一候选乘积上集合满足与源过滤谓词逐点等价。实际消费 `agreesOnProduct`、L 内分离、外延性和已有参数稳定子，取得这一个名字的域资格。 | 实际父调用产生同一过滤名字的 `ForcingFilteredDomain.AtName`，保留任意内部正文码和参数长度。 | 6–10 |
+| 10 · 分离的双向强迫 | 沿原版 `SymmetricNames.mem_separate` 和现有 `ForcingSeparationAxiom.mem_separate`。反向在已有同赋值的 `s ≤ q`、`q ≤ p` 上实例化原预序传递，将实际正文经 `with_witness_monotonicity` 送到 `s`，用现有名字相等传输送到原边的子名，再用过滤成员方程得到反例所拒绝的见证。正向从同一方程取出原边和正文，沿原论证用稠密性回收两项强迫结论。可在等名字资格的编译时推进，汇合在同一父调用。 | 实际分派器构造 `FilteredSeparationPositive` 和 `SeparationNameCase` 的实参，消去 `RemainingTheoryRows` 的唯一分离分支。 | 6–8 |
+| 10 · 主句 | 调用 `reduction_from_theory_leaves`，再以蕴涵消去应用 `InternalConsistency.closing_kernel_certificate`。 | 编出无附加前提的 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`，内部 Con 覆盖全部内部及非标准 ω 证明码。 | 1–2 |
+| 11 · 最终验收 | 对含最终声明的同一提交运行固定 Lean 4.33.1 全仓构建、现有 `scripts/verify.py` 和该声明的原核类型及依赖验证。 | 记录提交、声明类型、依赖与退出结果。发布按用户授权。 | 3–4 |
 
 ### 工期与编译安排
 
-**顺利复用时，剩余预算仍为 16–24 个有效工程小时**，按每天 8 个有效小时约 2–3 个工作日。这沿用原排期，包含主句装配及终验预留的 4–8 小时。这个估计以源公式码到集合满足关系的逐点等价，以及参数作用协变性可以用现有归纳接出为前提。目前没有支持最迟交付日的数据。若某个量词分支需要新的内部归纳，记录其精确命题、已有两端和缺失见证，再据该义务调整排期。子模块通过时不重启估算时钟。
+**剩余约 16–24 个有效工程小时，按每天 8 个有效小时约 2–3 个工作日。** 这是复用成立时的排期，尤其取决于既有收集分支能否给出实际存在子码所需的见证界。第一轮先在实际父调用上检验该接口，计入第一行预算。若要补证明，范围锁在现有收集结论与该子码所需原核命题之间的差异。若这个差异需要新的内部归纳，再用具体命题重估工期。
 
-实现期间使用固定 WSL Lean 4.33.1。先定向编改动模块，沿用成功产物。分派器实参改变或关闭实际证明义务时，串行编消费它的父调用。出现确定的类型错误时从失败模块重试。最终声明出现后再执行第 11 阶段全仓构建和原核声明验收。阶段推进以父调用中实际消去的前提为准。供体入口见 [REUSE_CONTRACTS](REUSE_CONTRACTS.zh-CN.md)，对象规格见 [OBJECT_TARGET](OBJECT_TARGET.zh-CN.md)，既有验收见 [CURRENT_STATUS](CURRENT_STATUS.zh-CN.md)。
+实现保持 OpenAI `1581d4c`、YesMetaZFC `039c8e1` 和原对象规格。已有 L/ZFC、全公理模式、证明码归约和退役前的历史记录直接沿用。实施期跳过额外仓库审计、历史材料复核和新增兼容支线。编译使用固定 WSL Lean 4.33.1，串行编本批改动的模块并沿用成功产物。闭合名字资格、双向成员或主句时编实际消费入口。从失败模块重试。全仓构建和最终声明验收集中到第 11 阶段。供体入口见 [REUSE_CONTRACTS](REUSE_CONTRACTS.zh-CN.md)，对象规格见 [OBJECT_TARGET](OBJECT_TARGET.zh-CN.md)，最新验收见 [CURRENT_STATUS](CURRENT_STATUS.zh-CN.md)。
 
 <details>
 <summary>已完成的历史效率分析（留作记录）</summary>
