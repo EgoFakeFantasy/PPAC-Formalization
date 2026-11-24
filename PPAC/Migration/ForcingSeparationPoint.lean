@@ -399,6 +399,8 @@ def Queries.ReverseAtChallenge {m} {Γ : Context m} {w z f j a b matrix right na
       ForcingAtomicMonoImages.AtomicSuffix Δ 40 (r w) bodyFree (accepted.label.images 9) →
       BodyAtStrengthening Δ (r w) (r z) (r f) (r j) accepted.label.scope (r a)
         bodyNames bodyFree (r q.body) terms.stronger →
+      ForcingSeparationChallenge.StrengtheningMember SchemaOrder Δ (r w) (r z) (r f) accepted.label.scope
+        one bodyFree accepted.label.guard.localGuard terms.stronger →
       root Δ (r w) (r z) accepted.label.scope accepted.label.guard.localGuard (r Bot)
 
 /-- Open the counterexample to the actual filtered member. The carrier
@@ -548,16 +550,53 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
     have step₅ {J : Formula m₂} (pr : Derives Ψ J) := of_eq (rename_comp J κ σ) (move₁₀ (step₄ pr))
     apply of_eq (rename_comp result ρ σ).symm
     apply of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ (σ ∘ ρ)).symm
-    exact use e₅ (ν (j₁ (u (t (s raw))))) (ν (j₁ (u (t (s Q))))) zf₁₀ pass₅
-      ⟨rejectedNow.map ν step₅⟩ (ν (j₁ (u (t positive.one)))) (ν (j₁ (u (t positive.table))))
-      (ν (j₁ (u (t (positive.raised 9))))) (ν (j₁ (u accepted.raw))) (ν (j₁ (u accepted.result)))
-      (acceptedNow.map ν step₅) (ν (y D)) (ν (y V)) ((rejected.map y more).map ν step₅)
-      (fun i => (fields i).map ν step₅) (terms.map σ move₁₀) (σ (ρ matrixNames)) (σ (ρ matrixFree))
+    let witness := acceptedNow.map ν step₅
+    let operands := terms.map σ move₁₀
+    let newNames := σ (ρ matrixNames)
+    let newFree := σ (ρ matrixFree)
+    let oldRow : ForcingSeparationMember.PositiveSubstitution Ω₂ (e₅ w) (e₅ z) (e₅ f)
+        witness.label.scope (e₅ a) newNames newFree (e₅ q.body) witness.label.guard.localGuard :=
       ⟨σ localRow.result,
         of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename _ _ _ _ _ _ _ _ _ σ) (move₁₀ localRow.query),
         of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ σ) (move₁₀ localRow.positive)⟩
-      (ForcingAtomicMonoImages.AtomicSuffix.map routes (σ ∘ ρ)
-        (fun pr => of_eq (rename_comp _ ρ σ) (move₁₀ (move₉ pr)))) atStronger
+    have fromOmega {J : Formula d₃} (pr : Derives Ω J) :=
+      of_eq (rename_comp J ρ σ) (move₁₀ (move₉ pr))
+    have atOne := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ (σ ∘ ρ)) (fromOmega oneAt)
+    have atTwo := SyntaxNumeralSyntax.intro_succ 1 _ _ atOne witness.stronger.nextAt
+    have atThree := SyntaxNumeralSyntax.intro_succ 2 _ _ atTwo witness.child.nextAt
+    have atFour := SyntaxNumeralSyntax.intro_succ 3 _ _ atThree witness.label.nextAt
+    have prior := ForcingAtomicMonoImages.AtomicSuffix.map routes (σ ∘ ρ) fromOmega
+    have wt := of_eq (omega_rename _ e₅) (pass₅ hw)
+    have list := Derives.conjR (.conjR (SyntaxMixedFormulaOutput.input_of_substituted zf₁₀ _ _ _ _ _ _ _ _ _ wt oldRow.query))
+    let stop := InternalProofBackground.implication (OriginalAxiomCodeTest.test false) (e₅ w) (e₅ z)
+      witness.label.scope witness.label.guard.localGuard (e₅ Bot)
+    change Derives Ω₂ stop
+    refine ForcingSeparationChallenge.with_strengthening_member zf₁₀ ((fields 0).map ν step₅) wt
+      (of_eq (empty_rename _ e₅) (pass₅ hz)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e₅) (pass₅ size))
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e₅) (pass₅ q.source.size))
+      atOne atTwo atFour list operands.strongerType operands.strongerAt prior stop ?_
+    intro d₄ Ω₃ τ zf₁₁ lift₁₁ strongerMember
+    let μ := τ ∘ ν
+    let e₆ := τ ∘ e₅
+    have send₆ {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e₅ τ) (lift₁₁ (pass₅ pr))
+    have step₆ {J : Formula m₂} (pr : Derives Ψ J) := of_eq (rename_comp J ν τ) (lift₁₁ (step₅ pr))
+    apply of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ τ).symm
+    exact use e₆ (μ (j₁ (u (t (s raw))))) (μ (j₁ (u (t (s Q))))) zf₁₁ send₆
+      ⟨rejectedNow.map μ step₆⟩ (μ (j₁ (u (t positive.one)))) (μ (j₁ (u (t positive.table))))
+      (μ (j₁ (u (t (positive.raised 9))))) (μ (j₁ (u accepted.raw))) (μ (j₁ (u accepted.result)))
+      (acceptedNow.map μ step₆) (μ (y D)) (μ (y V)) ((rejected.map y more).map μ step₆)
+      (fun i => (fields i).map μ step₆) (operands.map τ lift₁₁) (τ newNames) (τ newFree)
+      ⟨τ oldRow.result,
+        of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename _ _ _ _ _ _ _ _ _ τ) (lift₁₁ oldRow.query),
+        of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ τ) (lift₁₁ oldRow.positive)⟩
+      (ForcingAtomicMonoImages.AtomicSuffix.map prior τ lift₁₁)
+      ⟨τ atStronger.prior, τ atStronger.column, τ atStronger.result,
+        of_eq (SyntaxTermSyntax.term_rename _ _ _ _ τ) (lift₁₁ atStronger.priorTerm),
+        of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ τ) (lift₁₁ atStronger.priorAt),
+        of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ τ) (lift₁₁ atStronger.priorColumn),
+        of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ τ) (lift₁₁ atStronger.nextColumn),
+        of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename _ _ _ _ _ _ _ _ _ τ) (lift₁₁ atStronger.query)⟩
+      strongerMember
 
 /-- Only the transfer between the explicit density clauses and the evaluated
 arbitrary matrix is needed from the source proof of membership. -/

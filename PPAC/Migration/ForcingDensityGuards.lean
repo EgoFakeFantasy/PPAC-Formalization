@@ -3939,4 +3939,73 @@ theorem reflexive_order_root {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   exact of_eq (at_value (e OrderOut)) (.eqSubst B (move eOrder) (of_eq (at_value (s Io)).symm pIo))
 
 
+-- Execute the original guard compiler directly on the actual singleton
+-- condition and inherited free table, as in ForcingGuardOpening.direct.
+theorem with_direct_witness_guard {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (order : Bool) (Reln : Formula (k+2)) (w z A f b head condition S : Fin m)
+    (hw : Derives Γ (omega w)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f))
+    (hHead : Derives Γ (SyntaxTermSyntax.term w A f head))
+    (hCondition : Derives Γ (SyntaxTermSyntax.term w z b condition))
+    (hS : Derives Γ (SyntaxMixedImageCodeSyntax.termList w f z b S))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (code value : Fin l), ZFContext.Evidence Δ →
+      (∀ {H : Formula m}, Derives Γ H → Derives Δ (H.rename r)) →
+      Derives Δ (ForcingGuardOpening.result order Reln (r w) (r z) (r f) (r b) (r condition)
+        (r S) (r A) (r head) code value) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine eliminate_objects hZ 1 (fun r x =>
+    ForcingGuardCode.compiled order Reln (r w) (r A) (r f) (r head) (x 0))
+    (ForcingGuardCode.total hZ order Reln w A f head hw hf hHead) out ?_
+  intro l Δ r x hZ1 lift hCode
+  refine eliminate_objects hZ1 4 (fun s v =>
+    ForcingGuardCode.matrix order Reln (s (r w)) (s (r A)) (s (r f)) (s (r head)) (s (x 0)) v)
+    hCode (out.rename r) ?_
+  intro l1 Δ1 s v hZ2 move hMatrix
+  let e := s ∘ r
+  have carry {H : Formula m} (ha : Derives Γ H) : Derives Δ1 (H.rename e) :=
+    of_eq (SourceAlgebra.rename_comp H r s) (move (lift ha))
+  have hw1 := of_eq (omega_rename _ e) (carry hw)
+  have hCondition1 := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ e) (carry hCondition)
+  have hNat := SyntaxTerms.range hZ2 (e w) (e z) (e b) (e condition) hw1 hCondition1
+  have hForest := SyntaxForests.exists_forest hZ2 1 (e w) (fun _ => e condition) hw1 (.conjI hNat (.eqRefl (e w)))
+  refine of_eq (SourceAlgebra.rename_comp out r s).symm ?_
+  refine eliminate_objects hZ2 1 (fun t F =>
+    (Formula.mem (F 0) (t (e w))).conj (SyntaxForestSyntax.forest 1 (t (e w)) (fun _ => t (e condition)) (F 0)))
+    hForest (out.rename e) ?_
+  intro l2 Δ2 t F hZ3 move2 hF
+  let a := t ∘ e
+  have carry2 {H : Formula m} (ha : Derives Γ H) : Derives Δ2 (H.rename a) :=
+    of_eq (SourceAlgebra.rename_comp H e t) (move2 (carry ha))
+  have hw2 := of_eq (omega_rename _ a) (carry2 hw)
+  have hCondition2 := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ a) (carry2 hCondition)
+  have hS2 := of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ a) (carry2 hS)
+  have hMatrix2 := of_eq (ForcingGuardCode.matrix_rename order Reln _ _ _ _ _ v t) (move2 hMatrix)
+  have hBound := ForcingAtomicCode.bound_forest_typed hZ3 (a w) (t (v 0)) (a z) (a b) (F 0)
+    (fun _ => a condition) hw2 (.conjL hMatrix2) (.conjL (.conjR hS2)) (fun _ => hCondition2) (.conjR hF)
+  have hex := SyntaxMixedFormulaOutputInduction.actual_exists hZ3 (a w) (F 0) (a S)
+    (t (v 0)) (a f) (a z) (a b) (t (v 1)) hw2 (.conjI (.conjR (.conjL (.conjR hMatrix2))) (.conjI hBound hS2))
+  refine of_eq (SourceAlgebra.rename_comp out e t).symm ?_
+  refine eliminate_objects hZ3 1 (fun u V =>
+    substituted (u (a w)) (u (F 0)) (u (a S)) (u (t (v 0))) (u (a f)) (u (a z)) (u (a b))
+      (u (t (v 1))) (V 0)) hex (out.rename a) ?_
+  intro l3 Δ3 u V hZ4 move3 hValue
+  let ρ := u ∘ a
+  have direct : Derives Δ3 (ForcingGuardOpening.direct (ρ w) (ρ z) (ρ f) (ρ b) (ρ condition)
+      (ρ S) (u (t (v 0))) (u (t (v 1))) (V 0)) := by
+    apply Derives.exI (u (F 0))
+    refine of_eq ?_ (.conjI (of_eq (SyntaxForestSyntax.forest_rename 1 _ _ _ u) (move3 (.conjR hF))) hValue)
+    simp only [Formula.instantiate, Formula.rename, SyntaxForestSyntax.forest_rename, substituted_rename,
+      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
+    rfl
+  have guard : Derives Δ3 (ForcingGuardOpening.result order Reln (ρ w) (ρ z) (ρ f) (ρ b) (ρ condition)
+      (ρ S) (ρ A) (ρ head) (u (t (s (x 0)))) (V 0)) := by
+    apply HornBinderRules.intro_many 4 _ (u ∘ t ∘ v)
+    refine of_eq ?_ (.conjI (of_eq (ForcingGuardCode.matrix_rename order Reln _ _ _ _ _ (t ∘ v) u)
+      (move3 hMatrix2)) direct)
+    simp only [ForcingGuardOpening.body, ForcingGuardOpening.data_rename, assign_old, assign_slot]
+    rfl
+  exact of_eq (SourceAlgebra.rename_comp out a u).symm
+    (use ρ (u (t (s (x 0)))) (V 0) hZ4
+      (fun ha => of_eq (SourceAlgebra.rename_comp _ a u) (move3 (carry2 ha))) guard)
+
 end PPAC.Migration.ForcingDensityGuards
