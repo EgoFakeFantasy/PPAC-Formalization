@@ -4,6 +4,8 @@
 
 最终目标仍是纯集合语言／普通nativeZF中原推导核的 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`。`goal`准确为 `nativeCon false → nativeCon true`，目标理论为ZF+PP+ACwo+¬AC；Con覆盖全部内部／非标准ω证明码、完整公理测试及原六规则Root。`reduction_from_theory_leaves` 已给出从完整理论叶到归约的原核推导，`closing_kernel_certificate` 已给出从归约到 `goal` 的原核推导。当前缺口是完整理论叶的分离实参，无条件的归约和最终主句均待接出。
 
+分离反向分派现在把原名成员的正全称子句传到过滤名反例打开的同一局部守卫，并用实际条件 `q` 代入。`ForcingSeparationMember`、`ForcingSeparationPoint` 和完整 `ForcingSourceDensity` 在固定 WSL Lean 4.33.1 串行编译退出 0。需要继续匹配 `q∈P` 与 `q≤p` 的两侧项表，并用原正文构造被过滤名反例拒绝的见证。
+
 分离反向分支在实际 `ForcingSourceDensity` 分派中把实际原名成员的正查询与过滤名成员的反证放在同一条件。两侧从共同的项表读取 `p∈P`，然后从过滤名成员失败打开 `q∈P`、`q≤p` 及其见证式的反证。固定 WSL Lean 4.33.1 串行编译 `ForcingSeparationMember`、`ForcingSeparationPoint` 和完整的 `ForcingSourceDensity`，退出 0。当前反向证明仍须把原名成员和正文接到这个 `q` 的同一局部条件并推出被拒绝的见证。原正文在候选乘积上的集合满足等价也仍开放。
 
 候选乘积现在给出从环境参数图到同一 L 内参数图的原语言公式。输入为在环境模型的 ω 下有内部长度 n、且值落在所选可构造层 U 的函数图。用原模型的可分离归纳证明图属于 L，再用配对绝对性和自然数的有界判据把同一图、长度和 ω 交给 L 内赋值定理。提交 `161de788` 的 `ForcingSeparationTuple`、`ForcingSeparationTrace` 及消费它们的完整 `ForcingSourceDensity` 依赖链均在固定 WSL Lean 4.33.1 串行编译，退出 0。原运行仍需提供其内部参数的实际值图，以及原正文和集合满足关系的逐点等价。

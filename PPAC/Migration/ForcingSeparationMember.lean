@@ -640,6 +640,7 @@ def challengeCarrier {k} (R : Formula (k+2)) := impSide (allBody (strongerQuote 
 def challengeOrder {k} (R : Formula (k+2)) := impSide (impSide (allBody (strongerQuote R)) true) false
 def challengeWitness {k} (R : Formula (k+2)) := impSide (impSide (allBody (strongerQuote R)) true) true
 
+
 /-- Specialize the original density clause to the actual stronger-condition
 term q. Both premises and the resulting existential use the same q-cell. -/
 theorem with_challenge {k m} (R : Formula (k+2)) {Γ : Context m} {w z j b nil images G q : Fin m}
@@ -716,6 +717,66 @@ theorem RejectedEntry.with_fields {k m} {R : Formula (k+2)} {Γ : Context m} {w 
   have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (lift (move pr))
   exact of_eq (rename_comp out r s).symm (use (s ∘ r) zf₂ pass
     (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ (s ∘ r)) (pass term)) (carrier.map s lift) order reject)
+
+
+/-- The positive source clause specialized to the counterexample's actual
+condition term, with both geometry queries in that same local guard. -/
+structure SourceAtChallenge {k m} (R : Formula (k+2)) (Γ : Context m)
+    (w z width b B nil args G q : Fin m) (opposite : Fin 10 → Fin m) where
+  raised : Fin 10 → Fin m
+  boundMap : raised 2 = opposite 2
+  freeMap : raised 3 = opposite 3
+  shifted : Derives Γ (ForcingWeakenedImages.data w z width z b B nil args raised)
+  one : Fin m
+  table : Fin m
+  carrierCode : Fin m
+  carrierResult : Fin m
+  orderCode : Fin m
+  orderResult : Fin m
+  next : Derives Γ (OmegaSyntax.successor one z)
+  cons : Derives Γ (StructuralListSyntax.consCode w q (raised 8) table)
+  carrier : Derives Γ (PureQuotationSyntax.formula (challengeCarrier R) w carrierCode)
+  atCarrier : Derives Γ (substituted w table (raised 9) one width z B carrierCode carrierResult)
+  below : Derives Γ (PureQuotationSyntax.formula (challengeOrder R) w orderCode)
+  atOrder : Derives Γ (substituted w table (raised 9) one width z B orderCode orderResult)
+  witnesses :
+    Derives Γ (implication test w z B G carrierResult) →
+    Derives Γ (implication test w z B G orderResult) →
+    IndexQuery Γ (challengeWitness R) w z width B one table (raised 9) G
+
+/-- The strengthened local guard comes from the actual negative opening.
+Pass the positive universal through those maps and instantiate it at the
+very term introduced by that opening. -/
+theorem RejectedEntry.with_source_at_q {k m} {R : Formula (k+2)} {Γ : Context m}
+    {w z j j' b nil images args raw Q G : Fin m}
+    (entry : RejectedEntry R Γ w z j b nil images raw Q G)
+    (source : IndexQuery Γ (strongerQuote R) w z j' b z nil args G)
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      SourceAtChallenge R Δ (r w) (r z) (r j') (r b) (r entry.opened.scope) (r nil) (r args)
+        (r entry.opened.guard.localGuard) (r entry.opened.term) (r ∘ entry.opened.images) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  let v := entry.opened
+  have runtime := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ v.opened
+  have term := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjL v.opened)))))))
+  refine ForcingCollectionFamilyOpening.with_raised_positive_query zf source.query source.positive
+    (.conjL (.conjR v.opened)) v.guard hz
+    (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ runtime.query) out ?_
+  intro l Δ r lifted named zf₁ move bm fm shifted queried positive
+  let current : IndexQuery Δ (strongerQuote R) (r w) (r z) (r j') (r v.scope) (r z)
+      (lifted 8) (lifted 9) (r v.guard.localGuard) :=
+    ⟨r source.raw, named, of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (move source.quote), queried, positive⟩
+  refine with_challenge R zf₁ (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move v.guard.typed))
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (move term)) current (out.rename r) ?_
+  intro n Θ s one table c C d D _ _ zf₂ lift next cons carrier atCarrier order atOrder witness
+  let e := s ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (lift (move pr))
+  exact of_eq (rename_comp out r s).symm (use e zf₂ pass
+    ⟨s ∘ lifted, congrArg s bm, congrArg s fm,
+      of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ _ s) (lift shifted),
+      one, table, c, C, d, D, next, cons, carrier, atCarrier, order, atOrder, witness⟩)
 
 /-- Introduce the actual counterexample q into the local guard before
 contradicting the rejected existential. -/

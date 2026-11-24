@@ -320,6 +320,9 @@ def Queries.ReverseAtChallenge {m} {Γ : Context m} {w z f j a b matrix right na
     (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
     ∀ v : ForcingSeparationMember.RejectedEntry SchemaOrder Δ (r w) (r z) (r q.filtered.width)
       (r b) (r nil) (r q.filtered.images) raw Q (r G),
+      ForcingSeparationMember.SourceAtChallenge SchemaOrder Δ (r w) (r z) (r q.source.width)
+        (r b) v.opened.scope (r nil) (r q.source.images) v.opened.guard.localGuard
+        v.opened.term v.opened.images →
       root Δ (r w) (r z) v.opened.scope v.opened.guard.localGuard (r Bot)
 
 /-- Open the counterexample to the actual filtered member. The carrier
@@ -333,12 +336,22 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
     (reject : Derives Γ (InternalProofCurry.result (OriginalAxiomCodeTest.test false) w z b G QL Bot))
     (use : q.ReverseAtChallenge Bot) :
     root Γ w z b G Bot := by
-  refine q.filtered.refute_at_rejected_challenge zf hw hz gt bot reject ?_ use
-  intro l Δ r cv C zf₁ move quote actual
-  exact (q.source.map r move).carrier_from_other (q.filtered.map r move) (winner.carrier.map r move) zf₁
-    (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
-    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move size))
-    (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ r) (move tables)) quote actual
+  refine q.filtered.refute_at_rejected_challenge zf hw hz gt bot reject ?_ ?_
+  · intro l Δ r cv C zf₁ move quote actual
+    exact (q.source.map r move).carrier_from_other (q.filtered.map r move) (winner.carrier.map r move) zf₁
+      (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move size))
+      (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ r) (move tables)) quote actual
+  · intro l Δ r raw Q zf₁ move negative
+    let out := InternalProofBackground.implication (OriginalAxiomCodeTest.test false) (r w) (r z)
+      negative.opened.scope negative.opened.guard.localGuard (r Bot)
+    refine negative.with_source_at_q (winner.stronger.map r move) zf₁
+      (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz)) out ?_
+    intro n Θ s zf₂ lift positive
+    let e := s ∘ r
+    have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (lift (move pr))
+    apply of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ s).symm
+    exact use e (s raw) (s Q) zf₂ pass ⟨negative.opened.map s lift⟩ positive
 
 /-- Only the transfer between the explicit density clauses and the evaluated
 arbitrary matrix is needed from the source proof of membership. -/
