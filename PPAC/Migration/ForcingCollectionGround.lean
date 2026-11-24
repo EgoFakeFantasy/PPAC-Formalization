@@ -3570,6 +3570,8 @@ private theorem route_before_condition {m} {Γ : Context m} (zf : ZFContext.Evid
     .disjE cases_ (.botE (.impE (add other _) (.conjL (.hyp (Or.inl rfl))))) (.conjR (.hyp (Or.inl rfl)))
   exact StructuralListFieldSyntax.index_subst _ _ _ _ _ (SyntaxNumerals.unique zf₁ i.val a d ha hd) previous
 
+abbrev route_from_selected_column := @route_before_condition
+
 theorem ProductBackground.select {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) {w z f j b base p S args : Fin m}
     (fields : ProductBackground Γ w base args) (hw : Derives Γ (omega w))
     (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 j)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f))

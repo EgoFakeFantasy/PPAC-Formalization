@@ -339,4 +339,146 @@ theorem with_strengthening_member {m : Nat} {R : Formula 42} {Γ : Context m}
         (of_eq (rename_comp _ s t) (lift (step (.conjR (.conjR headType))))),
       of_eq (ForcingGuardOpening.result_rename _ _ _ _ _ _ _ _ _ _ _ _ t) (lift opened), proved⟩)
 
+def StrengtheningMember.map {k m l : Nat} {R : Formula (k+2)} {Γ : Context m} {Δ : Context l}
+    {w z f b one free G stronger : Fin m} (member : StrengtheningMember R Γ w z f b one free G stronger)
+    (r : Fin m → Fin l) (move : ∀ {J}, Derives Γ J → Derives Δ (J.rename r)) :
+    StrengtheningMember R Δ (r w) (r z) (r f) (r b) (r one) (r free) (r G) (r stronger) :=
+  ⟨r member.head, r member.raw, r member.result,
+    of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (move member.typedHead),
+    of_eq (ForcingGuardOpening.result_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (move member.opened),
+    of_eq (implication_rename _ _ _ _ _ _ r) (move member.positive)⟩
+
+private def strengtheningOrderBound : Fin 1 → Fin 48 := fun _ => 3
+
+private def strengtheningOrderFree : Fin 42 → Fin 48 :=
+  Fin.lastCases 2 (fun i => strengtheningMemberFree i.castSucc)
+
+set_option maxHeartbeats 1500000 in
+private theorem strengthening_order_quote (R : Formula 42) :
+    ForcingAtomicMonoImages.routedQuote strengtheningOrderBound strengtheningOrderFree
+      (ForcingGuardCode.template true (ForcingExistGuardsCode.reverseOrder R)) =
+    ForcingAtomicMonoImages.prefixQuote (n := 4) (k := 44) (challengeField R (1 : Fin 6)) := by
+  let lift₄ := Source.Formula.liftRen (Source.Formula.liftRen (Source.Formula.liftRen
+    (Source.Formula.liftRen (ForcingAtomicMonoImages.atomicFlatRename 40))))
+  let base : Fin 44 → Syntax.Tm [] (Project.fo_bound_context 44) := fun i => .fvar (Project.fo_bound_variable i)
+  let variables := Syntax.lift (Syntax.lift (Syntax.lift (Syntax.lift base)))
+  have oldVariable (i : Fin 44) :
+      variables i.castSucc.castSucc.castSucc.castSucc = .fvar (Project.fo_bound_variable i) := by
+    simp only [variables, base, Syntax.lift, Fin.lastCases_castSucc]
+    rfl
+  let relation := ReplacementPredicates.rel R (fun i : Fin 40 => i.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) (45 : Fin 48) 44
+  change _ = ForcingAtomicMonoImages.prefixQuote (n := 4) (k := 44) (Syntax.formula variables (relation.rename lift₄))
+  have reversed : ForcingGuardCode.sourceTemplate true (ForcingExistGuardsCode.reverseOrder R) =
+      ReplacementPredicates.rel R (fun i : Fin 40 => i.castSucc.castSucc.castSucc) (Fin.last 41).castSucc (Fin.last 42) :=
+    ForcingExistGuardsCode.reverse_relation R _ _ _
+  rw [ForcingGuardCode.template_source, reversed, ReplacementPredicates.rel_rename]
+  simp only [ReplacementPredicates.rel, Source.SetLanguage.relation]
+  rw [Syntax.rename, Syntax.rename, ForcingAtomicMonoImages.prefix_as_routed,
+    ForcingAtomicMonoImages.routed_formula, ForcingAtomicMonoImages.routed_formula]
+  apply congrArg (fun roles => Syntax.formula roles R)
+  funext i
+  refine Fin.lastCases ?_ (fun j => Fin.lastCases ?_ (fun k => ?_) j) i
+  all_goals simp only [Fin.lastCases_last, Fin.lastCases_castSucc, strengtheningOrderBound, strengtheningOrderFree,
+    strengtheningMemberFree, lift₄, Source.Formula.liftRen, oldVariable,
+    ForcingAtomicMonoImages.atomicFlatRename_base, YesMetaZFC.Logic.FirstOrder.Term.substituteMapped,
+    ForcingRelationSource.mapping_at]
+  all_goals try simp only [variables, base, Syntax.lift, Fin.lastCases_last, Fin.lastCases_castSucc,
+    YesMetaZFC.Logic.FirstOrder.Term.weakenBound, YesMetaZFC.Logic.FirstOrder.Term.rename,
+    YesMetaZFC.Logic.FirstOrder.Renaming.weakenBound, YesMetaZFC.Logic.FirstOrder.Term.substituteMapped,
+    ForcingRelationSource.mapping_at]
+  all_goals rfl
+
+structure StrengtheningOrder {m : Nat} (R : Formula 42) (Γ : Context m)
+    (w z f b one head column G challenge : Fin m) where
+  raw : Fin m
+  result : Fin m
+  opened : Derives Γ (ForcingGuardOpening.result true (ForcingExistGuardsCode.reverseOrder R)
+    w z f b challenge column one head raw result)
+  positive : Derives Γ (implication test w z b G result)
+
+def StrengtheningOrder.map {m l : Nat} {R : Formula 42} {Γ : Context m} {Δ : Context l}
+    {w z f b one head column G challenge : Fin m} (order : StrengtheningOrder R Γ w z f b one head column G challenge)
+    (r : Fin m → Fin l) (move : ∀ {J}, Derives Γ J → Derives Δ (J.rename r)) :
+    StrengtheningOrder R Δ (r w) (r z) (r f) (r b) (r one) (r head) (r column) (r G) (r challenge) :=
+  ⟨r order.raw, r order.result,
+    of_eq (ForcingGuardOpening.result_rename _ _ _ _ _ _ _ _ _ _ _ _ r) (move order.opened),
+    of_eq (implication_rename _ _ _ _ _ _ r) (move order.positive)⟩
+
+/-- Replay the witness's s ≤ q on the original reverse-order program.
+The selected field of the new column is s, and the bound argument is q. -/
+theorem with_strengthening_order {m : Nat} {R : Formula 42} {Γ : Context m}
+    {w z f j J b one two three four free column table args G stronger challenge head : Fin m}
+    (zf : ZFContext.Evidence Γ)
+    (entry : IndexQuery Γ (challengeField R (1 : Fin 6)) w z J b four table args G)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 j))
+    (hJ : Derives Γ (SyntaxNumeralSyntax.numeral 44 J))
+    (h1 : Derives Γ (SyntaxNumeralSyntax.numeral 1 one)) (h2 : Derives Γ (SyntaxNumeralSyntax.numeral 2 two))
+    (h3 : Derives Γ (SyntaxNumeralSyntax.numeral 3 three)) (h4 : Derives Γ (SyntaxNumeralSyntax.numeral 4 four))
+    (headType : Derives Γ (SyntaxTermSyntax.term w one f head))
+    (challengeType : Derives Γ (SyntaxTermSyntax.term w z b challenge))
+    (challengeAt : Derives Γ (StructuralListFieldSyntax.field w table three challenge))
+    (strongerAt : Derives Γ (StructuralListFieldSyntax.field w table two stronger))
+    (replace : Derives Γ (ForcingReflexiveImages.replacement w f z b free j stronger column))
+    (routes : ForcingAtomicMonoImages.AtomicSuffix Γ 40 w free args) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      StrengtheningOrder R Δ (r w) (r z) (r f) (r b) (r one) (r head) (r column) (r G) (r challenge) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  let order := ForcingExistGuardsCode.reverseOrder R
+  have list := ForcingReflexiveImages.target_type _ _ _ _ _ _ _ _ replace
+  have selected := Derives.impE (.conjR (ForcingReflexiveImages.field_iff _ _ _ _ _ _ _ _ _ _ replace
+    (SyntaxNumerals.less zf 41 42 (by decide) _ _ hj hf))) (.disjL (.conjI (.eqRefl _) (.eqRefl _)))
+  have atSelected := ForcingCollectionGround.route_known_fields (a := 41) (b := 2) zf hw hj h2 selected strongerAt
+  refine ForcingDensityGuards.with_direct_witness_guard zf true order w z one f b head challenge column
+    hw hf headType challengeType list out ?_
+  intro l Δ r raw Native zf₁ move opened
+  refine ForcingDensityGuards.with_direct_guard zf₁ true order _ _ _ _ _ _ _ _ _ _ opened (out.rename r) ?_
+  intro n Θ s ar quoted code zf₂ step oneAt qc forest query
+  let e := s ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (step (move pr))
+  have om := of_eq (omega_rename _ e) (pass hw)
+  have zero := of_eq (empty_rename _ e) (pass hz)
+  have atBound := Derives.impE (.conjR (SyntaxForestFieldValues.field_at zf₂ 1 _ _ code 0 _ (e challenge) om forest zero))
+    (.eqRefl _)
+  have bound := ForcingCollectionGround.route_known_fields (a := 0) (b := 3) zf₂ om zero
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass h3)) atBound
+    (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ e) (pass challengeAt))
+  have blank := TypedArgumentListConstruction.nil_list zf₂ (e w) (e z) (e z) (e b) (e one) om zero
+    (pass (.conjL (.conjR list))) (StructuralNil.at_unit zf₂ _ _ _ om zero
+      (ForcingCompilerQuotation.numeral_successor zf₂ 0 _ _ zero (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass h1))))
+  let actual := entry.map e pass
+  have same := ForcingAtomicMonoImages.compare_prefixed_queries zf₂ strengtheningOrderBound strengtheningOrderFree _ _
+    (strengthening_order_quote R) om zero blank oneAt
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hf))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass h4))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hJ))
+    (by
+      intro d Ξ t flat zf₃ lift front tail
+      let g := t ∘ e
+      have keep {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e t) (lift (pass pr))
+      have wt := of_eq (omega_rename _ g) (keep hw)
+      constructor
+      · intro i
+        refine Fin.cases ?_ (fun h => h.elim0) i
+        exact ForcingAtomicMonoImages.route_compose zf₃ wt
+          (of_eq (ForcingAtomicMonoImages.route_rename _ _ _ _ _ t) (lift bound)) (front 3)
+      · intro i
+        refine Fin.lastCases ?_ (fun a => ?_) i
+        · exact ForcingAtomicMonoImages.route_compose zf₃ wt
+            (of_eq (ForcingAtomicMonoImages.route_rename _ _ _ _ _ g) (keep atSelected)) (front 2)
+        · have unchanged := ForcingCollectionGround.route_from_selected_column zf₃ a
+            (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ g) (keep hj))
+            (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ g) (keep hf))
+            (of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ g) (keep replace))
+          have routed := ForcingAtomicMonoImages.AtomicSuffix.map routes g keep a.castSucc
+          simpa only [strengtheningOrderFree, strengtheningMemberFree, Fin.lastCases_castSucc, Fin.val_castSucc,
+            Fin.val_addNat, Nat.add_assoc, show (2 : Nat) + 4 = 6 by rfl, g, e, Function.comp_def] using
+            (ForcingAtomicMonoImages.route_compose zf₃ wt
+              (ForcingAtomicMonoImages.route_compose zf₃ wt unchanged routed) (tail (a.castSucc.addNat 2))))
+    qc actual.quote query actual.query
+  exact of_eq (rename_comp out r s).symm (use e zf₂ pass
+    ⟨s raw, s Native, of_eq (ForcingGuardOpening.result_rename _ _ _ _ _ _ _ _ _ _ _ _ s) (step opened),
+      ForcingSeparationConstructible.implication_of_same_query _ _ _ _ _ _ same actual.positive⟩)
+
 end PPAC.Migration.ForcingSeparationChallenge

@@ -711,6 +711,32 @@ def RejectedEntry.clause_query {k m} {R : Formula (k+2)} {Γ : Context m} {w z j
   let read := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ v.opened
   ⟨v.matrix, v.outputs 8, v.quote, read.query, v.guard.propertyProof⟩
 
+structure RejectionFields {k m} (R : Formula (k+2)) (Γ : Context m) (w z j b a T S G : Fin m) where
+  carrier : IndexQuery Γ (challengeCarrier R) w z j b a T S G
+  below : IndexQuery Γ (challengeOrder R) w z j b a T S G
+  denied : IndexQuery Γ (.imp (challengeWitness R) .falsum) w z j b a T S G
+
+/-- Read q ∈ P, q ≤ p, and the failed target witness on the given,
+possibly already widened, substitution of the rejected clause. -/
+theorem with_rejection_fields {k m} {R : Formula (k+2)} {Γ : Context m}
+    {w z j b a T S G : Fin m} (zf : ZFContext.Evidence Γ)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (typed : Derives Γ (FormulaCodeSyntax.formulaCode w G z b))
+    (row : IndexQuery Γ (rejectionClause R) w z j b a T S G) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      RejectionFields R Δ (r w) (r z) (r j) (r b) (r a) (r T) (r S) (r G) → Derives Δ (out.rename r)) :
+    Derives Γ out := by
+  let actual : IndexQuery Γ (.conj (challengeCarrier R) (.conj (challengeOrder R) (.imp (challengeWitness R) .falsum)))
+      w z j b a T S G := row
+  refine actual.split zf hw hz typed out ?_
+  intro l Δ r zf₁ move carrier tail
+  refine tail.split zf₁ (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move typed)) (out.rename r) ?_
+  intro n Θ s zf₂ step below denied
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (step (move pr))
+  exact of_eq (rename_comp out r s).symm (use (s ∘ r) zf₂ pass ⟨carrier.map s step, below, denied⟩)
+
 theorem RejectedEntry.with_fields {k m} {R : Formula (k+2)} {Γ : Context m} {w z j b nil images raw Q G : Fin m}
     (entry : RejectedEntry R Γ w z j b nil images raw Q G) (zf : ZFContext.Evidence Γ)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (out : Formula m)
@@ -726,16 +752,10 @@ theorem RejectedEntry.with_fields {k m} {R : Formula (k+2)} {Γ : Context m} {w 
       Derives Δ (out.rename r)) : Derives Γ out := by
   let v := entry.opened
   have term := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjL v.opened)))))))
-  let row : IndexQuery Γ (.conj (challengeCarrier R) (.conj (challengeOrder R) (.imp (challengeWitness R) .falsum)))
-      w z j v.scope v.next (v.outputs 7) (v.images 9) v.guard.localGuard := entry.clause_query
-  refine row.split zf hw hz v.guard.typed out ?_
-  intro l Δ r zf₁ move carrier tail
-  refine tail.split zf₁ (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
-    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move v.guard.typed)) (out.rename r) ?_
-  intro n Θ s zf₂ lift order reject
-  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (lift (move pr))
-  exact of_eq (rename_comp out r s).symm (use (s ∘ r) zf₂ pass
-    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ (s ∘ r)) (pass term)) (carrier.map s lift) order reject)
+  refine with_rejection_fields zf hw hz v.guard.typed entry.clause_query out ?_
+  intro l Δ r zf₁ move fields
+  exact use r zf₁ move (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (move term))
+    fields.carrier fields.below fields.denied
 
 
 /-- The positive source clause specialized to the counterexample's actual
