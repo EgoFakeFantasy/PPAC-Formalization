@@ -1,3 +1,4 @@
+import PPAC.Migration.ForcingSeparationTuple
 import PPAC.Migration.ForcingSeparationParameters
 import PPAC.Migration.ForcingSeparationBinders
 import PPAC.Migration.ConstructibleSource
@@ -193,11 +194,13 @@ private def boundsCollected : Formula 1 := .all (.ex (
   (enclosed.rename (Fin.cases 0 (fun _ => 2))).conj
     (.all (((Formula.mem 3 1).conj (inside 3)).imp (.mem 3 2)))))
 
+private def ambientTuple := ForcingSeparationTuple.ready.rename (fun _ => (1 : Fin 2))
+
 private def layerFormula (structureRule : Formula 3) (assignments : Formula 2) : Formula 1 :=
   let slots : Fin 3 → Fin 4 := fun i => i.succ
   let codes : Formula 2 := .ex ((inside 2).conj (.ex ((inside 3).conj
     ((relative structureRule).rename slots))))
-  boundsCollected.conj (.all (enclosed.imp (coordinates.conj (codes.conj (relative assignments)))))
+  boundsCollected.conj (.all (enclosed.imp (coordinates.conj (codes.conj (ambientTuple.conj (relative assignments))))))
 
 def layers : Formula 1 := layerFormula codedStructure assignmentLaw
 
@@ -297,7 +300,7 @@ private theorem layer_formula_at {M : FirstOrder.Structure.{0,0,0,0} ℒ} (hM : 
       have ht := trans z (trans X.val hx z hz) t ((rep t).mpr (Or.inr rfl))
       exact ⟨trans t ht x ((members x).mpr (Or.inl rfl)), trans t ht p ((members p).mpr (Or.inr rfl))⟩
     let zf := ConstructibleSource.model_zf hM
-    refine ⟨?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_⟩
     · intro z child condition pair
       let env : Fin 5 → M.Carrier .set := Fin.lastCases condition (Fin.lastCases child (Fin.lastCases z u))
       exact coords z child condition pair.1 ((KuratowskiZF.source_code (M := M) env 2 3 4).mp pair.2)
@@ -317,6 +320,8 @@ private theorem layer_formula_at {M : FirstOrder.Structure.{0,0,0,0} ℒ} (hM : 
         rw [align]
         exact (ConstructibleSource.relative_realize hM structureRule values).mpr (hs layer c R model rel)
 
+    · apply (DefinableMinimaChoice.realize_rename (E M) ForcingSeparationTuple.ready (fun _ => (1 : Fin 2)) u).mpr
+      exact ForcingSeparationTuple.ready_at hM layer
     · let values : Fin 2 → L.Carrier .set := Fin.cases X (fun _ => layer)
       have align : u = (fun i => (values i).val) := by
         funext i
