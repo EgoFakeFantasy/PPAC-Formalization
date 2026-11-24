@@ -141,6 +141,74 @@ private theorem native {k : Nat} (R : Formula (k+2)) :
     (right.trans clauseAt).symm)
   exact ⟨law.mp, law.mpr⟩
 
+
+private def rejectedChallenge {k : Nat} (R : Formula (k+2)) : Formula (k+5) :=
+  match clause R with
+  | .conj _ (.all (.imp carrier (.imp below witness))) =>
+    carrier.conj (below.conj (witness.imp .bot))
+  | _ => .bot
+
+private def conditionInCarrier {k : Nat} : Formula (k+4) :=
+  .mem (Fin.last (k+1)).castSucc.castSucc (Fin.last k).castSucc.castSucc.castSucc
+
+private def challengeRejection {k : Nat} (R : Formula (k+2)) :=
+  (Formula.ex (rejectedChallenge R)).rename (atomicFlatRename k)
+
+private def rejectedQuote {k : Nat} (R : Formula (k+2)) :=
+  ForcingExistDomainSource.source (challengeRejection R)
+
+def carrierQuote (k : Nat) :=
+  ForcingExistDomainSource.source ((conditionInCarrier (k := k)).rename (atomicFlatRename k))
+
+
+private def carrierOnBase (k : Nat) : Formula (k+2) :=
+  .mem (Fin.last (k+1)) (Fin.last k).castSucc
+
+private theorem carrierQuote_on_suffix (k : Nat) :
+    carrierQuote k = ForcingExistDomainSource.source ((carrierOnBase k).rename (fun i => i.addNat 2)) := by
+  unfold carrierQuote
+  apply congrArg ForcingExistDomainSource.source
+  change Formula.mem (atomicFlatRename k (Fin.last (k+1)).castSucc.castSucc)
+    (atomicFlatRename k (Fin.last k).castSucc.castSucc.castSucc) =
+    Formula.mem ((Fin.last (k+1)).addNat 2) ((Fin.last k).castSucc.addNat 2)
+  rw [ForcingAtomicMonoImages.atomicFlatRename_base, ForcingAtomicMonoImages.atomicFlatRename_base]
+
+/-- Membership failure at a condition in P supplies one q in P below p
+at which the original witness existential fails. -/
+private theorem rejected_native {k : Nat} (R : Formula (k+2)) :
+    FirstOrder.Derives nativeZF [] (.imp (.imp (atomQuote R) .falsum)
+      (.imp (carrierQuote k) (rejectedQuote R))) := by
+  let ρ := atomicFlatRename k
+  let atom := (ForcingAtomicCode.sourceTemplate false R).rename ρ
+  apply ForcingSeparationConstructible.source_from_realization
+    ((atom.imp .bot).imp (((conditionInCarrier (k := k)).rename ρ).imp (challengeRejection R)))
+  intro M hM v rejected hp
+  let E := (Project.FirstOrderSemantics.reduct M).mem
+  let u := v ∘ ρ
+  let P := (Fin.last k).castSucc.castSucc.castSucc
+  let p := (Fin.last (k+1)).castSucc.castSucc
+  let x := (Fin.last (k+2)).castSucc
+  let y := Fin.last (k+3)
+  let params : Fin k → M.Carrier .set := fun i => u i.castSucc.castSucc.castSucc.castSucc
+  have inP : E (u p) (u P) := (DefinableMinimaChoice.realize_rename E conditionInCarrier ρ v).mp hp
+  have noMember : ¬ ForcingAtomicRelations.MemClause R params (u P) (u x) (u y) (u p) := by
+    intro hc
+    apply rejected
+    apply (DefinableMinimaChoice.realize_rename E (ForcingAtomicCode.sourceTemplate false R) ρ v).mpr
+    apply (ForcingAtomicRelations.forces_semantics (M := M) u false R _ P x y p).mpr
+    exact (ForcingAtomicRelations.mem_iff hM R params (u P) (u x) (u y) (u p)).mpr ⟨inP, hc⟩
+  apply (DefinableMinimaChoice.realize_rename E (Formula.ex (rejectedChallenge R)) ρ v).mpr
+  simp only [E, rejectedChallenge, clause, ForcingAtomicRelations.memClause, Formula.Realize,
+    ForcingMapConditions.rel_semantics (M := M), KuratowskiZF.source_edge (M := M),
+    ForcingAtomicRelations.forces_semantics (M := M), Fin.lastCases_castSucc, Fin.lastCases_last]
+  apply Classical.byContradiction
+  intro failure
+  apply noMember
+  intro q hq below
+  apply Classical.byContradiction
+  intro witness
+  exact failure ⟨q, hq, below, witness⟩
+
 open Internal SourceAlgebra SourceLogic OmegaSyntax
 open Source (Context Derives)
 open SyntaxRenameQuerySyntax (of_eq)
@@ -220,11 +288,13 @@ theorem with_compiled_member {k m : Nat} {Γ : Context m} (zf : ZFContext.Eviden
     (program : Derives Γ (ForcingAtomicCode.compiled false R w a x y C))
     (hx : Derives Γ (SyntaxTermSyntax.term w a z x)) (hy : Derives Γ (SyntaxTermSyntax.term w a z y))
     (atF : Derives Γ (substituted w D S a f z b C F)) (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (row : Fin 5 → Fin l) (width L raw Q : Fin l),
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (row : Fin 5 → Fin l) (width L atom raw Q : Fin l),
       ZFContext.Evidence Δ → (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
       Derives Δ (ForcingAtomicMono.directData false R (r w) (r a) (r f) (r z) (r b) (r D) (r S) (r x) (r y) (r F) row) →
       Derives Δ (SyntaxNumeralSyntax.numeral (k+4) width) →
       ForcingAtomicMonoImages.AtomicSuffix Δ k (r w) (r S) L → ForcingAtomicMonoImages.AtomicOperands Δ (r w) (row 4) L →
+      Derives Δ (PureQuotationSyntax.formula (atomQuote R) (r w) atom) →
+      Derives Δ (substituted (r w) (r B) L (r z) width (r z) (r b) atom (r F)) →
       Derives Δ (PureQuotationSyntax.formula (clauseQuote R) (r w) raw) →
       Derives Δ (substituted (r w) (r B) L (r z) width (r z) (r b) raw Q) →
       ClauseLaw Δ (r w) (r z) (r b) (r G) (r F) Q →
@@ -249,11 +319,12 @@ theorem with_compiled_member {k m : Nat} {Γ : Context m} (zf : ZFContext.Eviden
   have carry {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e t) (lift (pass pr))
   have send {J : Formula l} (pr : Derives Δ J) := of_eq (rename_comp J s t) (lift (step pr))
   apply of_eq (rename_comp out e t).symm
-  exact use g (ts ∘ row) (t width) (t L) raw Q zf₃ carry
+  exact use g (ts ∘ row) (t width) (t L) (t N) raw Q zf₃ carry
     (of_eq (ForcingAtomicMono.directData_rename _ _ _ _ _ _ _ _ _ _ _ _ row ts) (send entry))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ t) (lift size))
     (ForcingAtomicMonoImages.AtomicSuffix.map suffix t lift) (ForcingAtomicMonoImages.AtomicOperands.map operands t lift)
-    quoted clauseAt law
+    (of_eq (PureQuotationSyntax.formula_rename _ _ _ t) (lift atom))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ t) (lift query)) quoted clauseAt law
 
 structure Read {k m : Nat} (Γ : Context m) (R : Formula (k+2)) (index : Nat)
     (w z b names free nil G F : Fin m) where
@@ -263,6 +334,7 @@ structure Read {k m : Nat} (Γ : Context m) (R : Formula (k+2)) (index : Nat)
   pair : Fin m
   width : Fin m
   images : Fin m
+  atom : Fin m
   raw : Fin m
   result : Fin m
   position : Derives Γ (SyntaxNumeralSyntax.numeral index i)
@@ -272,6 +344,8 @@ structure Read {k m : Nat} (Γ : Context m) (R : Formula (k+2)) (index : Nat)
   size : Derives Γ (SyntaxNumeralSyntax.numeral (k+4) width)
   suffix : ForcingAtomicMonoImages.AtomicSuffix Γ k w free images
   operands : ForcingAtomicMonoImages.AtomicOperands Γ w pair images
+  atomQuoted : Derives Γ (PureQuotationSyntax.formula (atomQuote R) w atom)
+  atomQuery : Derives Γ (substituted w nil images z width z b atom F)
   quoted : Derives Γ (PureQuotationSyntax.formula (clauseQuote R) w raw)
   query : Derives Γ (substituted w nil images z width z b raw result)
   law : ClauseLaw Γ w z b G F result
@@ -280,15 +354,72 @@ def Read.map {k m l index : Nat} {Γ : Context m} {Δ : Context l} {R : Formula 
     {w z b names free nil G F : Fin m} (c : Read Γ R index w z b names free nil G F)
     (r : Fin m → Fin l) (move : ∀ {J}, Derives Γ J → Derives Δ (J.rename r)) :
     Read Δ R index (r w) (r z) (r b) (r names) (r free) (r nil) (r G) (r F) :=
-  ⟨r c.i, r c.element, r c.container, r c.pair, r c.width, r c.images, r c.raw, r c.result,
+  ⟨r c.i, r c.element, r c.container, r c.pair, r c.width, r c.images, r c.atom, r c.raw, r c.result,
     of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move c.position),
     of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ r) (move c.first),
     of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ r) (move c.selected),
     of_eq (by rw [SyntaxForestSyntax.forest_rename, ProofTreeEntryFacts.args2_map]) (move c.args),
     of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move c.size),
     ForcingAtomicMonoImages.AtomicSuffix.map c.suffix r move, ForcingAtomicMonoImages.AtomicOperands.map c.operands r move,
+    of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (move c.atomQuoted),
+    of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move c.atomQuery),
     of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (move c.quoted), of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move c.query),
     ClauseLaw.map c.law r move⟩
+
+private theorem apply_binary_tail {n m : Nat} {Γ : Context m} {w z b width nil images G inputRaw inputResult : Fin m}
+    (inputTemplate premise resultTemplate : PureSyntaxQuotation.Fm [] (Project.fo_bound_context n))
+    (certificate : FirstOrder.Derives nativeZF [] (.imp inputTemplate (.imp premise resultTemplate)))
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (guard : Derives Γ (FormulaCodeSyntax.formulaCode w G z b))
+    (size : Derives Γ (SyntaxNumeralSyntax.numeral n width))
+    (quoted : Derives Γ (PureQuotationSyntax.formula inputTemplate w inputRaw))
+    (query : Derives Γ (substituted w nil images z width z b inputRaw inputResult))
+    (root : Derives Γ (implication test w z b G inputResult)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (d h D H : Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      Derives Δ (PureQuotationSyntax.formula premise (r w) d) →
+      Derives Δ (PureQuotationSyntax.formula resultTemplate (r w) h) →
+      Derives Δ (substituted (r w) (r nil) (r images) (r z) (r width) (r z) (r b) d D) →
+      Derives Δ (substituted (r w) (r nil) (r images) (r z) (r width) (r z) (r b) h H) →
+      (Derives Δ (implication test (r w) (r z) (r b) (r G) D) →
+       Derives Δ (implication test (r w) (r z) (r b) (r G) H)) → Derives Δ (out.rename r)) :
+    Derives Γ out := by
+  let tail := FirstOrder.Formula.imp premise resultTemplate
+  have typed := PureQuotationTypedFormulas.exists_typed zf tail w z width hw hz
+    (of_eq (by rw [List.length_replicate]) size)
+  refine NativeProofQuotation.eliminate_objects zf 1 (fun r v => PureQuotationTypedSyntax.formulaValue tail (r w) (r z)
+    (r width) (v 0)) typed out ?_
+  intro l Δ r v zf₁ move value
+  have atClause := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move query)
+  refine ForcingSeparationConstructible.with_query_on_same_tables zf₁ (r w) (r nil) (r images) (r z) (r width)
+    (r z) (r b) (v 0) (r inputRaw) (r inputResult) (of_eq (omega_rename _ r) (move hw))
+    (.conjR value) atClause (out.rename r) ?_
+  intro n Θ s Q zf₂ step atQ
+  let e := s ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (step (move pr))
+  have impQuote := of_eq (PureQuotationSyntax.formula_rename _ _ _ s) (step (.conjL value))
+  have om := of_eq (omega_rename _ e) (pass hw)
+  have zt := of_eq (empty_rename _ e) (pass hz)
+  have gt := of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ e) (pass guard)
+  have positive := ForcingTargetTheory.selected_at_queries inputTemplate tail certificate zf₂
+    _ _ _ _ _ _ _ _ _ _ _ om zt (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass size)) gt
+    (of_eq (PureQuotationSyntax.formula_rename _ _ _ e) (pass quoted)) impQuote
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (pass query)) atQ (of_eq (implication_rename _ _ _ _ _ _ e) (pass root))
+  apply of_eq (rename_comp out r s).symm
+  refine ForcingSeparationConstructible.with_quoted_binary_fields zf₂ true premise resultTemplate
+    _ _ _ _ _ _ _ _ _ om impQuote atQ (out.rename e) ?_
+  intro h Ξ t d h_ D H zf₃ lift dQuote hQuote rows
+  let g := t ∘ e
+  have carry {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e t) (lift (pass pr))
+  have atD := Derives.conjL (.conjR rows)
+  have atH := Derives.conjR (.conjR rows)
+  apply of_eq (rename_comp out e t).symm
+  apply use g d h_ D H zf₃ carry dQuote hQuote atD atH
+  intro self
+  exact ForcingDensityGuards.apply_under_background zf₃ _ _ _ _ _ _ _ (of_eq (omega_rename _ g) (carry hw))
+    (of_eq (empty_rename _ g) (carry hz)) (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ g) (carry guard))
+    (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atD) (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atH)
+    (.conjL rows) self (of_eq (implication_rename _ _ _ _ _ _ t) (lift positive))
 
 /-- Specialize the density clause at its current condition. The diagonal
 order query and the existential use the very same atomic operand table. -/
@@ -307,43 +438,8 @@ private theorem Read.at_witness_rule {k m index : Nat} {Γ : Context m} {R : For
       Derives Δ (substituted (r w) (r nil) (r c.images) (r z) (r c.width) (r z) (r b) h H) →
       (Derives Δ (implication test (r w) (r z) (r b) (r G) D) →
        Derives Δ (implication test (r w) (r z) (r b) (r G) H)) → Derives Δ (out.rename r)) :
-    Derives Γ out := by
-  let tail := FirstOrder.Formula.imp premise (witnessQuote R)
-  have typed := PureQuotationTypedFormulas.exists_typed zf tail w z c.width hw hz
-    (of_eq (by rw [List.length_replicate]) c.size)
-  refine NativeProofQuotation.eliminate_objects zf 1 (fun r v => PureQuotationTypedSyntax.formulaValue tail (r w) (r z)
-    (r c.width) (v 0)) typed out ?_
-  intro l Δ r v zf₁ move value
-  have atClause := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move c.query)
-  refine ForcingSeparationConstructible.with_query_on_same_tables zf₁ (r w) (r nil) (r c.images) (r z) (r c.width)
-    (r z) (r b) (v 0) (r c.raw) (r c.result) (of_eq (omega_rename _ r) (move hw))
-    (.conjR value) atClause (out.rename r) ?_
-  intro n Θ s Q zf₂ step atQ
-  let e := s ∘ r
-  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (step (move pr))
-  have impQuote := of_eq (PureQuotationSyntax.formula_rename _ _ _ s) (step (.conjL value))
-  have om := of_eq (omega_rename _ e) (pass hw)
-  have zt := of_eq (empty_rename _ e) (pass hz)
-  have gt := of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ e) (pass guard)
-  have positive := ForcingTargetTheory.selected_at_queries (clauseQuote R) tail certificate zf₂
-    _ _ _ _ _ _ _ _ _ _ _ om zt (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass c.size)) gt
-    (of_eq (PureQuotationSyntax.formula_rename _ _ _ e) (pass c.quoted)) impQuote
-    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (pass c.query)) atQ (of_eq (implication_rename _ _ _ _ _ _ e) (pass member))
-  apply of_eq (rename_comp out r s).symm
-  refine ForcingSeparationConstructible.with_quoted_binary_fields zf₂ true premise (witnessQuote R)
-    _ _ _ _ _ _ _ _ _ om impQuote atQ (out.rename e) ?_
-  intro h Ξ t d h_ D H zf₃ lift dQuote hQuote rows
-  let g := t ∘ e
-  have carry {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e t) (lift (pass pr))
-  have atD := Derives.conjL (.conjR rows)
-  have atH := Derives.conjR (.conjR rows)
-  apply of_eq (rename_comp out e t).symm
-  apply use g d h_ D H zf₃ carry dQuote hQuote atD atH
-  intro self
-  exact ForcingDensityGuards.apply_under_background zf₃ _ _ _ _ _ _ _ (of_eq (omega_rename _ g) (carry hw))
-    (of_eq (empty_rename _ g) (carry hz)) (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ g) (carry guard))
-    (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atD) (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atH)
-    (.conjL rows) self (of_eq (implication_rename _ _ _ _ _ _ t) (lift positive))
+    Derives Γ out :=
+  apply_binary_tail (clauseQuote R) premise (witnessQuote R) certificate zf hw hz guard c.size c.quoted c.query member out use
 
 theorem Read.at_diagonal {k m index : Nat} {Γ : Context m} {R : Formula (k+2)}
     {w z b names free nil G F : Fin m} (c : Read Γ R index w z b names free nil G F)
@@ -392,6 +488,153 @@ theorem Read.with_witness_from_preorder {k m index : Nat} {Γ : Context m} {R : 
 
 open ForcingCollectionGround (IndexQuery andSide allBody impSide)
 
+
+private theorem with_atomic_denial {k m index} {Γ : Context m} {R : Formula (k+2)}
+    {w z b names free nil G F Bot : Fin m} (c : Read Γ R index w z b names free nil G F)
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (bot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (reject : Derives Γ (InternalProofCurry.result test w z b G F Bot)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (raw denied : Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      Derives Δ (PureQuotationSyntax.formula (.imp (atomQuote R) .falsum) (r w) raw) →
+      Derives Δ (substituted (r w) (r nil) (r c.images) (r z) (r c.width) (r z) (r b) raw denied) →
+      Derives Δ (implication test (r w) (r z) (r b) (r G) denied) → Derives Δ (out.rename r)) :
+    Derives Γ out := by
+  let neg := FirstOrder.Formula.imp (atomQuote R) .falsum
+  let len : (Project.fo_bound_context (k+4)).length = k+4 := List.length_replicate
+  have built := PureQuotationTypedFormulas.exists_typed zf neg w z c.width hw hz (len.symm ▸ c.size)
+  refine NativeProofQuotation.eliminate_objects zf 1 (fun r v =>
+    PureQuotationTypedSyntax.formulaValue neg (r w) (r z) (r c.width) (v 0)) built out ?_
+  intro l Δ r v zf₁ move code
+  have om := of_eq (omega_rename _ r) (move hw)
+  have zero := of_eq (empty_rename _ r) (move hz)
+  have qbot : Derives Δ (PureQuotationSyntax.formula
+      (.falsum : PureSyntaxQuotation.Fm [] (Project.fo_bound_context (k+4))) (r w) (r Bot)) :=
+    OriginalQuotationNodeFields.tree_of_constructor 0 [] (r w) (r Bot) Fin.elim0 (.eqRefl _)
+      (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ r) (move bot))
+  have qa := of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (move c.atomQuoted)
+  have atA := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move c.atomQuery)
+  have node : Derives Δ (SyntaxLogicalSyntax.binaryCode 2 (r w) (r c.atom) (r Bot) (v 0)) :=
+    OriginalQuotationNodeFields.tree_to_constructor zf₁ 7
+      [PureSyntaxQuotation.formulaTree (atomQuote R), PureSyntaxQuotation.formulaTree
+        (.falsum : PureSyntaxQuotation.Fm [] (Project.fo_bound_context (k+4)))] (r w) (v 0)
+      (SyntaxAtomSyntax.two (r c.atom) (r Bot)) om (.conjI qa (.conjI qbot (.eqRefl _))) (.conjL code)
+  have typing := PureQuotationFormulaTyping.formula_type zf₁
+    (.falsum : PureSyntaxQuotation.Fm [] (Project.fo_bound_context (k+4))) (r w) (r z) (r c.width) (r Bot) om zero
+    (len.symm ▸ of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move c.size)) qbot
+  have lists := Derives.conjL (SyntaxMixedFormulaJudgment.legal _ _ _ _ _ _ _ _ _ atA)
+  have atBot := SyntaxMixedFormulaNullary.intro_self zf₁ false (r w) (r nil) (r c.images) (r z) (r c.width)
+    (r z) (r b) (r Bot) om (.conjI typing lists) (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ r) (move bot))
+  refine ForcingAtomicMonoImages.with_chain zf₁ (r w) (r z) (r c.width) (r b) (r nil) (r c.images) (r Bot)
+    1 (fun _ => r c.atom) (fun _ => r F) (SyntaxAtomSyntax.two (v 0) (r Bot)) om
+    (fun i => Fin.cases (.conjI (.conjR code) lists) (fun j => j.elim0) i)
+    (fun i => Fin.cases node (fun j => j.elim0) i) (fun _ => atA) atBot (out.rename r) ?_
+  intro k Θ s values zf₂ lift endBot nodes atNeg
+  let e := s ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (lift (move pr))
+  have quot := of_eq (PureQuotationSyntax.formula_rename _ _ _ s) (lift (.conjL code))
+  have constructed : Derives Θ (SyntaxLogicalSyntax.binaryCode 2 (e w) (e F) (e Bot) (values 0)) := by
+    have step := nodes 0
+    change Derives Θ (SyntaxLogicalSyntax.binaryCode 2 (e w) (e F) (values (Fin.last 1)) (values 0)) at step
+    rw [endBot] at step
+    exact step
+  apply of_eq (rename_comp out r s).symm
+  refine NativeProofQuotation.eliminate_objects zf₂ 1 (fun t v =>
+    (SyntaxLogicalSyntax.binaryCode 2 (t (e w)) (t (e F)) (t (e Bot)) (v 0)).conj
+      (implication test (t (e w)) (t (e z)) (t (e b)) (t (e G)) (v 0)))
+    (of_eq (InternalProofCurry.result_rename _ _ _ _ _ _ _ e) (pass reject)) (out.rename e) ?_
+  intro n Ξ t denied zf₃ step verified
+  let g := t ∘ e
+  have keep {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e t) (step (pass pr))
+  have same := SyntaxLogicalFields.binary_unique zf₃ 2 _ _ _ _ _ (of_eq (omega_rename _ g) (keep hw))
+    (.conjL verified) (of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ t) (step constructed))
+  exact of_eq (rename_comp out e t).symm (use g (t (s (v 0))) (t (values 0)) zf₃ keep
+    (of_eq (PureQuotationSyntax.formula_rename _ _ _ t) (step quot))
+    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ t) (step atNeg))
+    (ForcingSeparationConstructible.implication_of_same_query _ _ _ _ _ _ same (.conjR verified)))
+
+/-- Replay the rejection of the actual compiled member. The quote and
+substitution in the result use the same two operands and condition. -/
+theorem Read.with_rejected_challenge {k m index} {Γ : Context m} {R : Formula (k+2)}
+    {w z b names free nil G F Bot : Fin m} (c : Read Γ R index w z b names free nil G F)
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (gt : Derives Γ (FormulaCodeSyntax.formulaCode w G z b))
+    (bot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (reject : Derives Γ (InternalProofCurry.result test w z b G F Bot)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (cv C : Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      Derives Δ (PureQuotationSyntax.formula (carrierQuote k) (r w) cv) →
+      Derives Δ (substituted (r w) (r nil) (r c.images) (r z) (r c.width) (r z) (r b) cv C) →
+      (Derives Δ (implication test (r w) (r z) (r b) (r G) C) →
+        IndexQuery Δ (rejectedQuote R) (r w) (r z) (r c.width) (r b) (r z) (r nil) (r c.images) (r G)) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine with_atomic_denial c zf hw hz bot reject out ?_
+  intro l Δ r raw N zf₁ move quote actual negative
+  refine apply_binary_tail (.imp (atomQuote R) .falsum) (carrierQuote k) (rejectedQuote R) (rejected_native R)
+    zf₁ (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move gt))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move c.size))
+    quote actual negative (out.rename r) ?_
+  intro k Θ s cv q C Q zf₂ lift quot body cp qp ready
+  let e := s ∘ r
+  exact of_eq (rename_comp out r s).symm
+    (use e cv C zf₂ (fun pr => of_eq (rename_comp _ r s) (lift (move pr))) quot cp
+      (fun carrier => ⟨q, Q, body, qp, ready carrier⟩))
+
+
+/-- The two atomic reads use different operand prefixes. Their condition
+and carrier come from the common free table, so their carrier queries have
+the same output code. -/
+theorem Read.carrier_from_other {k m i j : Nat} {Γ : Context m} {R : Formula (k+2)}
+    {w z b names free nil G F F' width cv C : Fin m}
+    (c : Read Γ R i w z b names free nil G F) (other : Read Γ R j w z b names free nil G F')
+    (source : IndexQuery Γ (carrierQuote k) w z c.width b z nil c.images G)
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (size : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) width))
+    (tables : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w z width z b nil free))
+    (quote : Derives Γ (PureQuotationSyntax.formula (carrierQuote k) w cv))
+    (actual : Derives Γ (substituted w nil other.images z other.width z b cv C)) :
+    Derives Γ (implication test w z b G C) := by
+  let out := implication test w z b G C
+  let lit := ForcingRelationSource.source (carrierOnBase k)
+  have sourceLen : (Project.fo_bound_context (k+2)).length = k+2 := List.length_replicate
+  refine NativeProofQuotation.eliminate_objects zf 1 (fun r v =>
+    PureQuotationTypedSyntax.formulaValue lit (r w) (r z) (r width) (v 0))
+    (PureQuotationTypedFormulas.exists_typed zf lit w z width hw hz (sourceLen.symm ▸ size)) out ?_
+  intro l Δ r v zf₁ move leaf
+  have om := of_eq (omega_rename _ r) (move hw)
+  have tbl := of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ r) (move tables)
+  refine NativeProofQuotation.eliminate_objects zf₁ 1 (fun s q =>
+    substituted (s (r w)) (s (r nil)) (s (r free)) (s (r z)) (s (r width))
+      (s (r z)) (s (r b)) (s (v 0)) (q 0))
+    (SyntaxMixedFormulaOutputInduction.actual_exists zf₁ _ _ _ _ _ _ _ _ om (.conjI (.conjR leaf) tbl)) (out.rename r) ?_
+  intro n Θ s value zf₂ lift base
+  let e := s ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (lift (move pr))
+  have hω := of_eq (omega_rename _ e) (pass hw)
+  have h0 := of_eq (empty_rename _ e) (pass hz)
+  have hf := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass size)
+  have raw := of_eq (PureQuotationSyntax.formula_rename _ _ _ s) (lift (.conjL leaf))
+  have route {ix} (read : Read Γ R ix w z b names free nil G F) := ForcingAtomicMonoImages.AtomicSuffix.map read.suffix e pass
+  let old := source.map e pass
+  let new := other.map e pass
+  have qOld := ForcingAtomicMonoImages.atomic_suffix_query zf₂ (carrierOnBase k)
+    _ _ _ _ _ _ _ _ _ _ _ hω h0 hf (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass c.size))
+    (route c) raw (of_eq (congrArg (fun tmpl => PureQuotationSyntax.formula tmpl (e w) (e source.raw))
+      (carrierQuote_on_suffix k)) old.quote) base
+    (.conjL (SyntaxMixedFormulaJudgment.legal _ _ _ _ _ _ _ _ _ old.query))
+  have actual' := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (pass actual)
+  have qNew := ForcingAtomicMonoImages.atomic_suffix_query zf₂ (carrierOnBase k)
+    _ _ _ _ _ _ _ _ _ _ _ hω h0 hf new.size new.suffix raw
+    (of_eq (congrArg (fun tmpl => PureQuotationSyntax.formula tmpl (e w) (e cv)) (carrierQuote_on_suffix k))
+      (of_eq (PureQuotationSyntax.formula_rename _ _ _ e) (pass quote))) base
+    (.conjL (SyntaxMixedFormulaJudgment.legal _ _ _ _ _ _ _ _ _ actual'))
+  have eqOld := SyntaxMixedFormulaOutputInduction.unique zf₂ _ _ _ _ _ _ _ _ _ _ hω old.query qOld
+  have eqNew := SyntaxMixedFormulaOutputInduction.unique zf₂ _ _ _ _ _ _ _ _ _ _ hω qNew actual'
+  exact of_eq (rename_comp out r s).symm
+    (of_eq (implication_rename _ _ _ _ _ _ e).symm
+      (ForcingSeparationConstructible.implication_of_same_query _ _ _ _ _ _ (eq_trans eqOld eqNew) old.positive))
+
 def strongerQuote {k} (R : Formula (k+2)) := andSide (clauseQuote R) true
 def challengeCarrier {k} (R : Formula (k+2)) := impSide (allBody (strongerQuote R)) false
 def challengeOrder {k} (R : Formula (k+2)) := impSide (impSide (allBody (strongerQuote R)) true) false
@@ -439,6 +682,70 @@ theorem with_challenge {k m} (R : Formula (k+2)) {Γ : Context m} {w z j b nil i
     (.conjL row) below (opened.apply_at zf₂ hω h0 guard valid)⟩
 
 open ForcingCollectionGround (QuotedWitness exBody)
+
+
+private def rejectedBody {k} (R : Formula (k+2)) := exBody (rejectedQuote R)
+
+structure RejectedEntry {k m} (R : Formula (k+2)) (Γ : Context m) (w z j b nil images raw Q G : Fin m) where
+  opened : QuotedWitness (rejectedBody R) Γ w z j b z nil images raw Q G
+
+theorem RejectedEntry.with_fields {k m} {R : Formula (k+2)} {Γ : Context m} {w z j b nil images raw Q G : Fin m}
+    (entry : RejectedEntry R Γ w z j b nil images raw Q G) (zf : ZFContext.Evidence Γ)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      Derives Δ (SyntaxTermSyntax.term (r w) (r z) (r entry.opened.scope) (r entry.opened.term)) →
+      IndexQuery Δ (challengeCarrier R) (r w) (r z) (r j) (r entry.opened.scope) (r entry.opened.next)
+        (r (entry.opened.outputs 7)) (r (entry.opened.images 9)) (r entry.opened.guard.localGuard) →
+      IndexQuery Δ (challengeOrder R) (r w) (r z) (r j) (r entry.opened.scope) (r entry.opened.next)
+        (r (entry.opened.outputs 7)) (r (entry.opened.images 9)) (r entry.opened.guard.localGuard) →
+      IndexQuery Δ (.imp (challengeWitness R) .falsum) (r w) (r z) (r j) (r entry.opened.scope) (r entry.opened.next)
+        (r (entry.opened.outputs 7)) (r (entry.opened.images 9)) (r entry.opened.guard.localGuard) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  let v := entry.opened
+  have atValue := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ v.opened
+  have term := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjL v.opened)))))))
+  let row : IndexQuery Γ (.conj (challengeCarrier R) (.conj (challengeOrder R) (.imp (challengeWitness R) .falsum)))
+      w z j v.scope v.next (v.outputs 7) (v.images 9) v.guard.localGuard :=
+    ⟨v.matrix, v.outputs 8, v.quote, atValue.query, v.guard.propertyProof⟩
+  refine row.split zf hw hz v.guard.typed out ?_
+  intro l Δ r zf₁ move carrier tail
+  refine tail.split zf₁ (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move v.guard.typed)) (out.rename r) ?_
+  intro n Θ s zf₂ lift order reject
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (lift (move pr))
+  exact of_eq (rename_comp out r s).symm (use (s ∘ r) zf₂ pass
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ (s ∘ r)) (pass term)) (carrier.map s lift) order reject)
+
+/-- Introduce the actual counterexample q into the local guard before
+contradicting the rejected existential. -/
+theorem Read.refute_at_rejected_challenge {k m index} {Γ : Context m} {R : Formula (k+2)}
+    {w z b names free nil G F Bot : Fin m} (c : Read Γ R index w z b names free nil G F)
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (gt : Derives Γ (FormulaCodeSyntax.formulaCode w G z b))
+    (bot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (reject : Derives Γ (InternalProofCurry.result test w z b G F Bot))
+    (atCarrier : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (v C : Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      Derives Δ (PureQuotationSyntax.formula (carrierQuote k) (r w) v) →
+      Derives Δ (substituted (r w) (r nil) (r c.images) (r z) (r c.width) (r z) (r b) v C) →
+      Derives Δ (implication test (r w) (r z) (r b) (r G) C))
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (raw Q : Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      ∀ v : RejectedEntry R Δ (r w) (r z) (r c.width) (r b) (r nil) (r c.images) raw Q (r G),
+        Derives Δ (implication test (r w) (r z) v.opened.scope v.opened.guard.localGuard (r Bot))) :
+    Derives Γ (implication test w z b G Bot) := by
+  refine c.with_rejected_challenge zf hw hz gt bot reject _ ?_
+  intro l Δ r v C zf₁ move qv atV ready
+  let row := ready (atCarrier r v C zf₁ move qv atV)
+  apply of_eq (implication_rename _ _ _ _ _ _ r).symm
+  refine ForcingCollectionGround.with_quoted_witness (rejectedBody R) zf₁
+    (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move gt))
+    (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ r) (move bot)) row.quote row.query row.positive ?_
+  intro n Θ s zf₂ lift selected
+  exact use (s ∘ r) (s row.raw) (s row.result) zf₂
+    (fun pr => of_eq (rename_comp _ r s) (lift (move pr))) ⟨selected⟩
 
 /-- Keep the three actual binder openings over the supplied starting table. -/
 structure EntryAt {bs fs : PureSyntaxQuotation.Ctx} {m}
@@ -618,7 +925,7 @@ theorem at_program {k m index : Nat} {Γ : Context m} (zf : ZFContext.Evidence �
     (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (move emptyTable))
     (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move guard))
     (.conjR (.conjR types)) (.conjL types) (.conjL (.conjR types)) atF (out.rename r) ?_
-  intro n Θ s row width L raw Q zf₂ step entry size suffix operands bare atQ law
+  intro n Θ s row width L atom raw Q zf₂ step entry size suffix operands atomQuote atomAt bare atQ law
   let e := s ∘ r
   have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (step (move pr))
   have om := of_eq (omega_rename _ e) (pass hw)
@@ -631,8 +938,8 @@ theorem at_program {k m index : Nat} {Γ : Context m} (zf : ZFContext.Evidence �
   have y := read (of_eq (SyntaxVariableSyntax.code_rename _ _ _ _ s) (step (.conjL (.conjR (.conjR fields)))))
     (.conjL (.conjR (.conjR (.conjR entry))))
   apply of_eq (rename_comp out r s).symm
-  exact use e zf₂ pass ⟨s (v 0), row 2, row 3, row 4, width, L, raw, Q,
+  exact use e zf₂ pass ⟨s (v 0), row 2, row 3, row 4, width, L, atom, raw, Q,
     of_eq (SyntaxNumeralSyntax.numeral_rename _ _ s) (step (.conjL fields)), x, y,
-    .conjL (.conjR (.conjR (.conjR (.conjR entry)))), size, suffix, operands, bare, atQ, law⟩
+    .conjL (.conjR (.conjR (.conjR (.conjR entry)))), size, suffix, operands, atomQuote, atomAt, bare, atQ, law⟩
 
 end PPAC.Migration.ForcingSeparationMember

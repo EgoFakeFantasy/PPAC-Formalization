@@ -58020,12 +58020,12 @@ private theorem with_separation_entry_read {m} {Γ : Context m} {p : DensityFram
     (reads.map t lift) witness)
 
 private abbrev SeparationTransfer {m} (Γ : Context m) (p : DensityFrame m) (matrix L R : Fin m) (back : Bool) :=
-  CollectionChallenge Γ p (if back then R else L) (if back then L else R) (fun Δ r q G _ Aq Bq =>
+  CollectionChallenge Γ p (if back then R else L) (if back then L else R) (fun Δ r q G Bot Aq Bq =>
     ∀ {d} {Ξ : Context d} (s : _ → Fin d), ZFContext.Evidence Ξ →
       (∀ {J}, Derives Δ J → Derives Ξ (J.rename s)) →
       ∀ reads : ForcingSeparationPoint.Queries Ξ (s q.w) (s q.z) (s q.f) (s q.j) (s q.a) (s q.b)
         (s (r matrix)) (s (r R)) (s q.T) (s q.SNew) (s q.R) (s G)
-        (s (if back then Bq else Aq)) (s (if back then Aq else Bq)), reads.memberWitness back → reads.Transfer back)
+        (s (if back then Bq else Aq)) (s (if back then Aq else Bq)), reads.memberWitness back → if back then reads.ReverseAtChallenge (s Bot) else reads.Transfer false)
 
 /-- Turn the source's direction at the two actual membership density clauses
 into a proof against the challenged implication at its strengthened condition. -/
@@ -58054,26 +58054,37 @@ private theorem separation_direction {m} {Γ : Context m} {p : DensityFrame m} {
   intro n Θ s zf step reads witness
   have law := transfer r q G Bot Aq Bq images base hq move ew ez ea eA eB eC ef ej ek et es eo i_ j_
     im bm weak gt bt support atA atB pos reject s zf step reads witness
-  have source := of_eq (implication_rename _ _ _ _ _ _ s) (step pos)
-  have target : Derives Θ (implication test (s q.w) (s q.z) (s q.b) (s G) (s Bq)) := by
-    have convert := reads.apply_transfer zf back law
-    cases back <;> exact convert source
-  apply of_eq (implication_rename _ _ _ _ _ _ s).symm
-  let result := implication test (s q.w) (s q.z) (s q.b) (s G) (s Bot)
-  refine eliminate_objects zf 1 (fun t v => (SyntaxLogicalSyntax.binaryCode 2 (t (s q.w)) (t (s Bq)) (t (s Bot)) (v 0)).conj
-    (implication test (t (s q.w)) (t (s q.z)) (t (s q.b)) (t (s G)) (v 0)))
-    (of_eq (InternalProofCurry.result_rename _ _ _ _ _ _ _ s) (step reject)) result ?_
-  intro k Ξ t v zf₁ lift record
-  let e := t ∘ s
-  have pass {J : Formula l} (pr : Derives Δ J) := of_eq (rename_comp J s t) (lift (step pr))
-  have om := of_eq (omega_rename _ e) (pass hq.omega)
-  have guard := of_eq (formulaCode_rename _ _ _ _ e) (pass gt)
-  have bottom := Derives.impE (.conjR (FormulaCodeKnownAtomic.nullary_iff zf₁ false _ _ _ _ om
-    (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ e) (pass bt)))) (.conjR (FormulaCodeProperties.guards _ _ _ _ guard))
-  apply of_eq (implication_rename _ _ _ _ _ _ t).symm
-  exact ForcingDensityGuards.apply_under_background zf₁ _ _ _ _ _ _ _ om (of_eq (empty_rename _ e) (pass hq.zero)) guard
-    (of_eq (formulaCode_rename _ _ _ _ e) (pass (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atB))) bottom
-    (.conjL record) (of_eq (implication_rename _ _ _ _ _ _ t) (lift target)) (.conjR record)
+  cases back with
+  | true =>
+    have free := Derives.conjR (.conjL (SyntaxMixedFormulaJudgment.legal _ _ _ _ _ _ _ _ _ atA))
+    have actual : Derives Δ (SyntaxMixedImageCodeSyntax.termLists q.w q.z q.f q.z q.b q.R q.SNew) :=
+      .conjI (.conjL tables) free
+    apply of_eq (implication_rename _ _ _ _ _ _ s).symm
+    exact reads.refute_reverse witness zf (of_eq (omega_rename _ s) (step hq.omega))
+      (of_eq (empty_rename _ s) (step hq.zero)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ s) (step hq.free))
+      (of_eq (formulaCode_rename _ _ _ _ s) (step gt)) (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ s) (step bt))
+      (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ s) (step actual))
+      (of_eq (InternalProofCurry.result_rename _ _ _ _ _ _ _ s) (step reject)) law
+  | false =>
+    have source := of_eq (implication_rename _ _ _ _ _ _ s) (step pos)
+    have target : Derives Θ (implication test (s q.w) (s q.z) (s q.b) (s G) (s Bq)) :=
+      reads.apply_transfer zf false law source
+    apply of_eq (implication_rename _ _ _ _ _ _ s).symm
+    let result := implication test (s q.w) (s q.z) (s q.b) (s G) (s Bot)
+    refine eliminate_objects zf 1 (fun t v => (SyntaxLogicalSyntax.binaryCode 2 (t (s q.w)) (t (s Bq)) (t (s Bot)) (v 0)).conj
+      (implication test (t (s q.w)) (t (s q.z)) (t (s q.b)) (t (s G)) (v 0)))
+      (of_eq (InternalProofCurry.result_rename _ _ _ _ _ _ _ s) (step reject)) result ?_
+    intro k Ξ t v zf₁ lift record
+    let e := t ∘ s
+    have pass {J : Formula l} (pr : Derives Δ J) := of_eq (rename_comp J s t) (lift (step pr))
+    have om := of_eq (omega_rename _ e) (pass hq.omega)
+    have guard := of_eq (formulaCode_rename _ _ _ _ e) (pass gt)
+    have bottom := Derives.impE (.conjR (FormulaCodeKnownAtomic.nullary_iff zf₁ false _ _ _ _ om
+      (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ e) (pass bt)))) (.conjR (FormulaCodeProperties.guards _ _ _ _ guard))
+    apply of_eq (implication_rename _ _ _ _ _ _ t).symm
+    exact ForcingDensityGuards.apply_under_background zf₁ _ _ _ _ _ _ _ om (of_eq (empty_rename _ e) (pass hq.zero)) guard
+      (of_eq (formulaCode_rename _ _ _ _ e) (pass (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ atB))) bottom
+      (.conjL record) (of_eq (implication_rename _ _ _ _ _ _ t) (lift target)) (.conjR record)
 
 private abbrev SeparationDirections {m} (Γ : Context m) (p : DensityFrame m) (head matrix L R : Fin m) :=
   ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (names next : Fin l),

@@ -259,6 +259,8 @@ universal density clause at every stronger condition, on the same table. -/
 structure MemberWitness {m} (Γ : Context m) (w z width b nil images G : Fin m) where
   current : ForcingCollectionGround.IndexQuery Γ (ForcingSeparationMember.witnessQuote SchemaOrder)
     w z width b z nil images G
+  carrier : ForcingCollectionGround.IndexQuery Γ (ForcingSeparationMember.carrierQuote 40)
+    w z width b z nil images G
   stronger : ForcingCollectionGround.IndexQuery Γ
     (ForcingSeparationMember.strongerQuote SchemaOrder) w z width b z nil images G
 
@@ -288,9 +290,9 @@ private theorem with_read_witness {m index} {Γ : Context m} {w z width b names 
       of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ r) (move member)⟩
   refine original.split zf₁ (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
     (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move gt)) (out.rename r) ?_
-  intro k Θ s zf₂ lift _ stronger
+  intro k Θ s zf₂ lift carrier stronger
   exact of_eq (rename_comp out r s).symm (use (s ∘ r) zf₂ (fun pr => of_eq (rename_comp _ r s) (lift (move pr)))
-    ⟨current.map s lift, stronger⟩)
+    ⟨current.map s lift, carrier, stronger⟩)
 
 theorem Queries.with_member_witness {m} {Γ : Context m} {w z f j a b matrix right names free nil G QL QR : Fin m}
     (q : Queries Γ w z f j a b matrix right names free nil G QL QR) (back : Bool) (zf : ZFContext.Evidence Γ)
@@ -310,6 +312,33 @@ theorem Queries.with_member_witness {m} {Γ : Context m} {w z f j a b matrix rig
     have both := (q.roots id zf pass).mp source
     exact with_read_witness q.source zf hw hz size gt pre ((q.source.law id zf pass).mp both.1)
       out (fun r zf₁ move entry => use r zf₁ move entry)
+
+
+def Queries.ReverseAtChallenge {m} {Γ : Context m} {w z f j a b matrix right names free nil G QL QR : Fin m}
+    (q : Queries Γ w z f j a b matrix right names free nil G QL QR) (Bot : Fin m) : Prop :=
+  ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (raw Q : Fin l), ZFContext.Evidence Δ →
+    (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+    ∀ v : ForcingSeparationMember.RejectedEntry SchemaOrder Δ (r w) (r z) (r q.filtered.width)
+      (r b) (r nil) (r q.filtered.images) raw Q (r G),
+      root Δ (r w) (r z) v.opened.scope v.opened.guard.localGuard (r Bot)
+
+/-- Open the counterexample to the actual filtered member. The carrier
+premise comes from the positive source member through their common suffix. -/
+theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right names free nil G QL QR Bot : Fin m}
+    (q : Queries Γ w z f j a b matrix right names free nil G QL QR) (winner : q.memberWitness true)
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (size : Derives Γ (SyntaxNumeralSyntax.numeral 42 f))
+    (gt : Derives Γ (FormulaCodeSyntax.formulaCode w G z b)) (bot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (tables : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w z f z b nil free))
+    (reject : Derives Γ (InternalProofCurry.result (OriginalAxiomCodeTest.test false) w z b G QL Bot))
+    (use : q.ReverseAtChallenge Bot) :
+    root Γ w z b G Bot := by
+  refine q.filtered.refute_at_rejected_challenge zf hw hz gt bot reject ?_ use
+  intro l Δ r cv C zf₁ move quote actual
+  exact (q.source.map r move).carrier_from_other (q.filtered.map r move) (winner.carrier.map r move) zf₁
+    (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move size))
+    (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ r) (move tables)) quote actual
 
 /-- Only the transfer between the explicit density clauses and the evaluated
 arbitrary matrix is needed from the source proof of membership. -/
