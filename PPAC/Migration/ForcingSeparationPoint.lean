@@ -324,7 +324,7 @@ def Queries.ReverseAtChallenge {m} {Γ : Context m} {w z f j a b matrix right na
       ∀ accepted : ForcingSeparationMember.ChallengeEntry SchemaOrder Δ (r w) (r z) (r q.source.width)
         v.opened.scope one T S rawWitness witnessResult v.opened.guard.localGuard,
       ∀ D V : Fin l,
-      ForcingCollectionGround.IndexQuery Δ (.imp (ForcingSeparationMember.challengeWitness SchemaOrder) .falsum)
+      ForcingCollectionGround.IndexQuery Δ (ForcingSeparationMember.rejectionClause SchemaOrder)
         (r w) (r z) (r q.filtered.width) accepted.label.scope v.opened.next D V accepted.label.guard.localGuard →
       (∀ i, ForcingCollectionGround.IndexQuery Δ (ForcingSeparationMember.challengeField SchemaOrder i)
         (r w) (r z) (r q.source.width) accepted.label.scope accepted.label.next
@@ -377,7 +377,7 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
       (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ e) (pass tables))
       (ForcingAtomicMonoImages.AtomicSuffix.map q.filtered.suffix e pass)
       (ForcingAtomicMonoImages.AtomicSuffix.map q.source.suffix e pass) stop ?_
-    intro d Ξ t zf₃ step blocked accepted
+    intro d Ξ t zf₃ step _ accepted
     let v := t ∘ e
     have carry {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e t) (step (pass pr))
     apply of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ t).symm
@@ -390,7 +390,8 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
     have keep {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J v u) (extend (carry pr))
     let end_ := InternalProofBackground.implication (OriginalAxiomCodeTest.test false) (final w) (final z)
       witnesses.label.scope witnesses.label.guard.localGuard (final Bot)
-    refine witnesses.with_raised_query (blocked.map u extend) zf₄ (of_eq (empty_rename _ final) (keep hz)) end_ ?_
+    let rejectedAtQ := (bad.clause_query.map t step).map u extend
+    refine witnesses.with_raised_query rejectedAtQ zf₄ (of_eq (empty_rename _ final) (keep hz)) end_ ?_
     intro m₁ Φ x D V zf₅ shift rejected
     let e₁ := x ∘ final
     have send {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J final x) (shift (keep pr))

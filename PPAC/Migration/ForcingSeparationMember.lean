@@ -697,8 +697,19 @@ open ForcingCollectionGround (QuotedWitness exBody)
 
 private def rejectedBody {k} (R : Formula (k+2)) := exBody (rejectedQuote R)
 
+abbrev rejectionClause {k} (R : Formula (k+2)) := rejectedBody R
+
 structure RejectedEntry {k m} (R : Formula (k+2)) (Γ : Context m) (w z j b nil images raw Q G : Fin m) where
   opened : QuotedWitness (rejectedBody R) Γ w z j b z nil images raw Q G
+
+/-- Preserve the carrier and order premises along with the rejected witness. -/
+def RejectedEntry.clause_query {k m} {R : Formula (k+2)} {Γ : Context m} {w z j b nil images raw Q G : Fin m}
+    (entry : RejectedEntry R Γ w z j b nil images raw Q G) :
+    IndexQuery Γ (rejectedBody R) w z j entry.opened.scope entry.opened.next
+      (entry.opened.outputs 7) (entry.opened.images 9) entry.opened.guard.localGuard :=
+  let v := entry.opened
+  let read := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ v.opened
+  ⟨v.matrix, v.outputs 8, v.quote, read.query, v.guard.propertyProof⟩
 
 theorem RejectedEntry.with_fields {k m} {R : Formula (k+2)} {Γ : Context m} {w z j b nil images raw Q G : Fin m}
     (entry : RejectedEntry R Γ w z j b nil images raw Q G) (zf : ZFContext.Evidence Γ)
@@ -714,11 +725,9 @@ theorem RejectedEntry.with_fields {k m} {R : Formula (k+2)} {Γ : Context m} {w 
         (r (entry.opened.outputs 7)) (r (entry.opened.images 9)) (r entry.opened.guard.localGuard) →
       Derives Δ (out.rename r)) : Derives Γ out := by
   let v := entry.opened
-  have atValue := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ v.opened
   have term := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjL v.opened)))))))
   let row : IndexQuery Γ (.conj (challengeCarrier R) (.conj (challengeOrder R) (.imp (challengeWitness R) .falsum)))
-      w z j v.scope v.next (v.outputs 7) (v.images 9) v.guard.localGuard :=
-    ⟨v.matrix, v.outputs 8, v.quote, atValue.query, v.guard.propertyProof⟩
+      w z j v.scope v.next (v.outputs 7) (v.images 9) v.guard.localGuard := entry.clause_query
   refine row.split zf hw hz v.guard.typed out ?_
   intro l Δ r zf₁ move carrier tail
   refine tail.split zf₁ (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
