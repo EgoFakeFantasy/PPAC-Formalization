@@ -387,6 +387,45 @@ private theorem with_body_at_strengthening {m} {Γ : Context m}
     of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ p) (carry self),
     of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ t) (lift atNext), query⟩)
 
+/-- Put the positive proof of q ≤ p in the orientation accepted by the
+original monotonicity runtime, using the actual columns of p and q. -/
+private theorem with_reverse_challenge_order {m} {Γ : Context m}
+    {w z f j b one head free G q p column : Fin m} (zf : ZFContext.Evidence Γ)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f))
+    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 j))
+    (headType : Derives Γ (SyntaxTermSyntax.term w one f head))
+    (hq : Derives Γ (SyntaxTermSyntax.term w z b q))
+    (hp : Derives Γ (SyntaxTermSyntax.term w z b p))
+    (prior : Derives Γ (ForcingReflexiveImages.replacement w f z b free j p free))
+    (middle : Derives Γ (ForcingReflexiveImages.replacement w f z b free j q column))
+    (direct : ForcingSeparationChallenge.ChallengeGuard true SchemaOrder Γ w z f b one head free G q)
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      ForcingSeparationChallenge.StrengtheningOrder SchemaOrder Δ
+        (r w) (r z) (r f) (r b) (r one) (r head) (r column) (r G) (r p) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  let R := ForcingExistGuardsCode.reverseOrder SchemaOrder
+  have list := ForcingReflexiveImages.target_type _ _ _ _ _ _ _ _ middle
+  refine ForcingDensityGuards.with_direct_witness_guard zf true R w z one f b head p column
+    hw hf headType hp list out ?_
+  intro l Δ r raw result zf₁ move opened
+  let before := direct.map r move
+  have old := of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ r) (move prior)
+  have new := of_eq (ForcingReflexiveImages.replacement_rename _ _ _ _ _ _ _ _ r) (move middle)
+  have same := ForcingDensityGuards.rejected_density_orders_agree zf₁ SchemaOrder
+    (r w) (r z) (r f) (r b) (r free) (r free) (r column) (r j) (r q) (r p)
+    (r one) (r one) (r head) (r head) raw before.raw result before.result
+    (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hf))
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hj))
+    (ForcingReflexiveImages.target_type _ _ _ _ _ _ _ _ old)
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (move hq))
+    (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (move hp)) old new opened before.opened
+  exact use r zf₁ move ⟨raw, result, opened,
+    ForcingSeparationConstructible.implication_of_same_query _ _ _ _ _ _ (eq_symm same) before.positive⟩
+
 def Queries.ReverseAtChallenge {m} {Γ : Context m} {w z f j a b matrix right names free nil G QL QR : Fin m}
     (q : Queries Γ w z f j a b matrix right names free nil G QL QR) (Bot : Fin m) : Prop :=
   ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (raw Q : Fin l), ZFContext.Evidence Δ →
@@ -421,8 +460,10 @@ def Queries.ReverseAtChallenge {m} {Γ : Context m} {w z f j a b matrix right na
         preorderTable bodyFree accepted.label.guard.localGuard →
       ForcingSeparationChallenge.ChallengeGuard false SchemaOrder Δ (r w) (r z) (r f) accepted.label.scope
         one member.head bodyFree accepted.label.guard.localGuard terms.challenge →
-      ForcingSeparationChallenge.ChallengeGuard true SchemaOrder Δ (r w) (r z) (r f) accepted.label.scope
-        one member.head bodyFree accepted.label.guard.localGuard terms.challenge →
+      ∀ middle : BodyAtStrengthening Δ (r w) (r z) (r f) (r j) accepted.label.scope (r a)
+        bodyNames bodyFree (r q.body) terms.challenge,
+      ForcingSeparationChallenge.StrengtheningOrder SchemaOrder Δ (r w) (r z) (r f) accepted.label.scope
+        one member.head middle.column accepted.label.guard.localGuard body.prior →
       ForcingSeparationChallenge.ChallengeGuard false SchemaOrder Δ (r w) (r z) (r f) accepted.label.scope
         one member.head bodyFree accepted.label.guard.localGuard body.prior →
       root Δ (r w) (r z) accepted.label.scope accepted.label.guard.localGuard (r Bot)
@@ -680,18 +721,54 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
     have send₉ {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e₈ β) (lift₁₄ (send₈ pr))
     have step₉ {J : Formula m₂} (pr : Derives Ψ J) := of_eq (rename_comp J lastScope β) (lift₁₄ (step₈ pr))
     have liftTable {J : Formula k₂} (pr : Derives Ω₂ J) := of_eq (rename_comp J assignment β) (lift₁₄ (liftBody pr))
-    apply of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ β).symm
-    exact use e₉ (last (j₁ (u (t (s raw))))) (last (j₁ (u (t (s Q))))) zf₁₄ send₉
-      ⟨rejectedNow.map last step₉⟩ (last (j₁ (u (t positive.one)))) (last (j₁ (u (t positive.table))))
-      (last (j₁ (u (t (positive.raised 9))))) (last (j₁ (u accepted.raw))) (last (j₁ (u accepted.result)))
-      (acceptedNow.map last step₉) (β view.table) (β view.free) (rejection.map β lift₁₄)
-      (fun i => (fields i).map last step₉) (term.map β lift₁₄) (tableMap newNames) (tableMap newFree)
-      (of_eq (ForcingAtomicMonoImages.route_rename _ _ _ _ _ β) (lift₁₄ view.boundRoute))
-      (ForcingAtomicMonoImages.AtomicSuffix.map view.freeRoutes β lift₁₄)
-      (old.map β lift₁₄) (ForcingAtomicMonoImages.AtomicSuffix.map prior tableMap liftTable)
-      (newer.map β lift₁₄) (sMember.map β lift₁₄)
-      ((strongerOrder.map δ lift₁₃).map β lift₁₄) (tableMap (σ (ρ preorderTable))) (base.map β lift₁₄)
-      qMember qBelow pMember
+    let localTerms := term.map β lift₁₄
+    let localBody := newer.map β lift₁₄
+    let sGuard := sMember.map β lift₁₄
+    have omega₉ := of_eq (omega_rename _ e₉) (send₉ hw)
+    have zero₉ := of_eq (empty_rename _ e₉) (send₉ hz)
+    have width₉ := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e₉) (send₉ size)
+    have selected₉ := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e₉) (send₉ selected)
+    refine with_body_at_strengthening zf₁₄ omega₉ width₉ selected₉ localTerms.challengeType
+      (old.map β lift₁₄) (next.rename β) ?_
+    intro d₈ Ω₇ η zf₁₅ lift₁₅ middle
+    let priorAt := localBody.map η lift₁₅
+    let qAt := localTerms.map η lift₁₅
+    let sAt := sGuard.map η lift₁₅
+    have after := with_reverse_challenge_order zf₁₅ (of_eq (omega_rename _ η) (lift₁₅ omega₉))
+      (of_eq (empty_rename _ η) (lift₁₅ zero₉))
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ η) (lift₁₅ width₉))
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ η) (lift₁₅ selected₉))
+      sAt.typedHead qAt.challengeType priorAt.priorTerm priorAt.priorColumn middle.nextColumn
+      (qBelow.map η lift₁₅) ((next.rename β).rename η)
+    refine after ?_
+    intro d₉ Ω₈ ρ₉ zf₁₆ lift₁₆ order
+    let strengthen := ρ₉ ∘ η
+    let all := strengthen ∘ β
+    let last' := strengthen ∘ last
+    let e := strengthen ∘ e₉
+    let tm := strengthen ∘ tableMap
+    have carry {J : Formula d₇} (pr : Derives Ω₆ J) :=
+      of_eq (rename_comp J η ρ₉) (lift₁₆ (lift₁₅ pr))
+    have send {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J e₉ strengthen) (carry (send₉ pr))
+    have step {J : Formula m₂} (pr : Derives Ψ J) := of_eq (rename_comp J last strengthen) (carry (step₉ pr))
+    have advance {J : Formula k₂} (pr : Derives Ω₂ J) :=
+      of_eq (rename_comp J tableMap strengthen) (carry (liftTable pr))
+    have direct {J : Formula d₆} (pr : Derives Ω₅ J) := of_eq (rename_comp J β strengthen) (carry (lift₁₄ pr))
+    apply of_eq (rename_comp (next.rename β) η ρ₉).symm
+    apply of_eq (rename_comp next β strengthen).symm
+    change Derives Ω₈ (next.rename all)
+    apply of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ all).symm
+    exact use e (last' (j₁ (u (t (s raw))))) (last' (j₁ (u (t (s Q))))) zf₁₆ send
+      ⟨rejectedNow.map last' step⟩ (last' (j₁ (u (t positive.one)))) (last' (j₁ (u (t (positive.table)))))
+      (last' (j₁ (u (t (positive.raised 9))))) (last' (j₁ (u accepted.raw))) (last' (j₁ (u accepted.result)))
+      (acceptedNow.map last' step) (all view.table) (all view.free) (rejection.map all direct)
+      (fun i => (fields i).map last' step) (term.map all direct) (tm newNames) (tm newFree)
+      (of_eq (ForcingAtomicMonoImages.route_rename _ _ _ _ _ all) (direct view.boundRoute))
+      (ForcingAtomicMonoImages.AtomicSuffix.map view.freeRoutes all direct)
+      (old.map all direct) (ForcingAtomicMonoImages.AtomicSuffix.map prior tm advance)
+      (newer.map all direct) (sMember.map all direct)
+      ((strongerOrder.map δ lift₁₃).map all direct) (tm (σ (ρ preorderTable))) (base.map all direct)
+      (qMember.map strengthen carry) (middle.map ρ₉ lift₁₆) order (pMember.map strengthen carry)
 
 /-- Only the transfer between the explicit density clauses and the evaluated
 arbitrary matrix is needed from the source proof of membership. -/
