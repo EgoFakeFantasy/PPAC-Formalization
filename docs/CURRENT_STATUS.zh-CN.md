@@ -4,6 +4,8 @@
 
 最终目标仍是纯集合语言／普通nativeZF中原推导核的 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`。`goal`准确为 `nativeCon false → nativeCon true`，目标理论为ZF+PP+ACwo+¬AC；Con覆盖全部内部／非标准ω证明码、完整公理测试及原六规则Root。`reduction_from_theory_leaves` 已给出从完整理论叶到归约的原核推导，`closing_kernel_certificate` 已给出从归约到 `goal` 的原核推导。当前缺口是完整理论叶的分离实参，无条件的归约和最终主句均待接出。
 
+实际分离分派器已将原任意内部正文的正证明沿反例条件与三个原成员见证重命名到同一守卫。正文仍在原条件与原待测名字上。固定 WSL Lean 4.33.1 已定向编过 `ForcingSeparationMember`、`ForcingSeparationChallenge`、`ForcingSeparationPoint` 和完整 `ForcingSourceDensity`，退出 0。接下来用已有单调性与名字相等传输更换条件和待测名字。
+
 分离反向分支已在同一个局部守卫中取得加强条件属于 P、加强序、标签属于 P、原名有序对边、加强条件低于标签，以及子名和待测名的强迫相等。拒绝见证的蕴含式也已抬升到这个守卫。固定 WSL Lean 4.33.1 定向编译部件及完整的 `ForcingSourceDensity` 已通过。
 
 分离反向分派在同一实际 `q` 下，通过共同赋值逐项对齐目标反例与原名成员的 `q∈P` 和 `q≤p`。这两条正证明已经用于打开原成员密度子句的加强条件、子名和标签。固定 WSL Lean 4.33.1 串行编译 `ForcingCollectionGround`、`ForcingSeparationMember`、`ForcingSeparationChallenge`、`ForcingSeparationPoint` 及完整 `ForcingSourceDensity`，均退出 0。剩余反向义务是在这些见证下传输原正文，并经同一过滤名字的成员方程推出被拒绝的见证式。

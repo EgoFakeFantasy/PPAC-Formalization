@@ -58064,6 +58064,7 @@ private theorem separation_direction {m} {Γ : Context m} {p : DensityFrame m} {
       (of_eq (empty_rename _ s) (step hq.zero)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ s) (step hq.free))
       (of_eq (formulaCode_rename _ _ _ _ s) (step gt)) (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ s) (step bt))
       (of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ s) (step actual))
+      (of_eq (implication_rename _ _ _ _ _ _ s) (step pos))
       (of_eq (InternalProofCurry.result_rename _ _ _ _ _ _ _ s) (step reject)) law
   | false =>
     have source := of_eq (implication_rename _ _ _ _ _ _ s) (step pos)

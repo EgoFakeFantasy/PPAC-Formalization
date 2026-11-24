@@ -829,6 +829,15 @@ structure EntryAt {bs fs : PureSyntaxQuotation.Ctx} {m}
   label : QuotedWitness body Γ w z width child.scope child.next
     (child.outputs 7) (child.images 9) child.matrix (child.outputs 8) child.guard.localGuard
 
+
+def EntryAt.map {bs fs : PureSyntaxQuotation.Ctx} {m l}
+    {body : PureSyntaxQuotation.Fm (.set :: .set :: .set :: bs) fs}
+    {Γ : Context m} {Δ : Context l} {w z j b a T S raw Q G : Fin m}
+    (v : EntryAt body Γ w z j b a T S raw Q G) (r : Fin m → Fin l)
+    (move : ∀ {J}, Derives Γ J → Derives Δ (J.rename r)) :
+    EntryAt body Δ (r w) (r z) (r j) (r b) (r a) (r T) (r S) (r raw) (r Q) (r G) :=
+  ⟨v.stronger.map r move, v.child.map r move, v.label.map r move⟩
+
 abbrev Entry {k m} (R : Formula (k+2)) (Γ : Context m) (w z width b nil images raw Q G : Fin m) :=
   EntryAt (exBody (exBody (exBody (witnessQuote R)))) Γ w z width b z nil images raw Q G
 
@@ -926,15 +935,22 @@ theorem ChallengeEntry.with_fields {k m} {R : Formula (k+2)} {Γ : Context m} {w
       Derives Δ (out.rename r)) : Derives Γ out :=
   with_member_fields (body := challengeMatrix R) entry zf hw hz out (challenge_shape R) use
 
-private theorem raised_through_witness {bs fs bs' fs' : PureSyntaxQuotation.Ctx}
-    {F : PureSyntaxQuotation.Fm bs fs} {body : PureSyntaxQuotation.Fm (.set :: bs') fs'}
-    {m} {Γ : Context m} {w z j b a table args raw Q G width depth T S : Fin m}
+/-- A proved substitution of the actual internal code. The source code
+may have nonstandard size and need not come from a fixed quotation. -/
+structure PositiveSubstitution {m} (Γ : Context m) (w z width b depth T S code G : Fin m) where
+  result : Fin m
+  query : Derives Γ (substituted w T S depth width z b code result)
+  positive : Derives Γ (implication test w z b G result)
+
+theorem with_positive_substitution_at_witness {bs fs : PureSyntaxQuotation.Ctx}
+    {body : PureSyntaxQuotation.Fm (.set :: bs) fs}
+    {m} {Γ : Context m} {w z j b a table args raw Q G width depth T S code : Fin m}
     (entry : QuotedWitness body Γ w z j b a table args raw Q G)
-    (row : IndexQuery Γ F w z width b depth T S G) (zf : ZFContext.Evidence Γ)
+    (row : PositiveSubstitution Γ w z width b depth T S code G) (zf : ZFContext.Evidence Γ)
     (hz : Derives Γ (empty z)) (out : Formula m)
     (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (T' S' : Fin l), ZFContext.Evidence Δ →
       (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
-      IndexQuery Δ F (r w) (r z) (r width) (r entry.scope) (r depth) T' S' (r entry.guard.localGuard) →
+      PositiveSubstitution Δ (r w) (r z) (r width) (r entry.scope) (r depth) T' S' (r code) (r entry.guard.localGuard) →
       Derives Δ (out.rename r)) : Derives Γ out := by
   have read := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ entry.opened
   refine ForcingCollectionFamilyOpening.with_raised_positive_query zf row.query row.positive
@@ -942,10 +958,34 @@ private theorem raised_through_witness {bs fs bs' fs' : PureSyntaxQuotation.Ctx}
     (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ read.query) out ?_
   intro l Δ r images result zf₁ move _ _ _ query root
   exact use r (images 8) (images 9) zf₁ move
-    ⟨r row.raw, result, of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (move row.quote), query, root⟩
+    ⟨result, query, root⟩
 
 /-- Carry a query from q's guard through exactly the three source member
 openings. Its final proof and the witness fields then share one guard. -/
+theorem EntryAt.with_positive_substitution {bs fs : PureSyntaxQuotation.Ctx}
+    {body : PureSyntaxQuotation.Fm (.set :: .set :: .set :: bs) fs}
+    {m} {Γ : Context m} {w z j b a table images raw Q G width depth T S code : Fin m}
+    (entry : EntryAt body Γ w z j b a table images raw Q G)
+    (row : PositiveSubstitution Γ w z width b depth T S code G) (zf : ZFContext.Evidence Γ)
+    (hz : Derives Γ (empty z)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (T' S' : Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      PositiveSubstitution Δ (r w) (r z) (r width) (r entry.label.scope) (r depth) T' S' (r code) (r entry.label.guard.localGuard) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine with_positive_substitution_at_witness entry.stronger row zf hz out ?_
+  intro l Δ r T₁ S₁ zf₁ move atStronger
+  refine with_positive_substitution_at_witness (entry.child.map r move) atStronger zf₁
+    (of_eq (empty_rename _ r) (move hz)) (out.rename r) ?_
+  intro n Θ s T₂ S₂ zf₂ lift atChild
+  let e := s ∘ r
+  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (lift (move pr))
+  apply of_eq (rename_comp out r s).symm
+  refine with_positive_substitution_at_witness (entry.label.map e pass) atChild zf₂
+    (of_eq (empty_rename _ e) (pass hz)) (out.rename e) ?_
+  intro h Ξ t T₃ S₃ zf₃ step atLabel
+  exact of_eq (rename_comp out e t).symm (use (t ∘ e) T₃ S₃ zf₃
+    (fun pr => of_eq (rename_comp _ e t) (step (pass pr))) atLabel)
+
 theorem EntryAt.with_raised_query {bs fs bs' fs' : PureSyntaxQuotation.Ctx}
     {body : PureSyntaxQuotation.Fm (.set :: .set :: .set :: bs) fs} {F : PureSyntaxQuotation.Fm bs' fs'}
     {m} {Γ : Context m} {w z j b a table images raw Q G width depth T S : Fin m}
@@ -956,19 +996,11 @@ theorem EntryAt.with_raised_query {bs fs bs' fs' : PureSyntaxQuotation.Ctx}
       (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
       IndexQuery Δ F (r w) (r z) (r width) (r entry.label.scope) (r depth) T' S' (r entry.label.guard.localGuard) →
       Derives Δ (out.rename r)) : Derives Γ out := by
-  refine raised_through_witness entry.stronger row zf hz out ?_
-  intro l Δ r T₁ S₁ zf₁ move atStronger
-  refine raised_through_witness (entry.child.map r move) atStronger zf₁
-    (of_eq (empty_rename _ r) (move hz)) (out.rename r) ?_
-  intro n Θ s T₂ S₂ zf₂ lift atChild
-  let e := s ∘ r
-  have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (lift (move pr))
-  apply of_eq (rename_comp out r s).symm
-  refine raised_through_witness (entry.label.map e pass) atChild zf₂
-    (of_eq (empty_rename _ e) (pass hz)) (out.rename e) ?_
-  intro h Ξ t T₃ S₃ zf₃ step atLabel
-  exact of_eq (rename_comp out e t).symm (use (t ∘ e) T₃ S₃ zf₃
-    (fun pr => of_eq (rename_comp _ e t) (step (pass pr))) atLabel)
+  refine entry.with_positive_substitution ⟨row.result, row.query, row.positive⟩ zf hz out ?_
+  intro l Δ r D V zf₁ move raised
+  exact use r D V zf₁ move
+    ⟨r row.raw, raised.result, of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (move row.quote),
+      raised.query, raised.positive⟩
 
 private theorem refute_entries {bs fs : PureSyntaxQuotation.Ctx} {m} {Γ : Context m}
     (body : PureSyntaxQuotation.Fm (.set :: .set :: .set :: bs) fs)

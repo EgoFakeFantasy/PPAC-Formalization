@@ -329,6 +329,9 @@ def Queries.ReverseAtChallenge {m} {Γ : Context m} {w z f j a b matrix right na
       (∀ i, ForcingCollectionGround.IndexQuery Δ (ForcingSeparationMember.challengeField SchemaOrder i)
         (r w) (r z) (r q.source.width) accepted.label.scope accepted.label.next
         (accepted.label.outputs 7) (accepted.label.images 9) accepted.label.guard.localGuard) →
+      ∀ bodyNames bodyFree : Fin l,
+      ForcingSeparationMember.PositiveSubstitution Δ (r w) (r z) (r f) accepted.label.scope
+        (r a) bodyNames bodyFree (r q.body) accepted.label.guard.localGuard →
       root Δ (r w) (r z) accepted.label.scope accepted.label.guard.localGuard (r Bot)
 
 /-- Open the counterexample to the actual filtered member. The carrier
@@ -339,9 +342,10 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
     (size : Derives Γ (SyntaxNumeralSyntax.numeral 42 f))
     (gt : Derives Γ (FormulaCodeSyntax.formulaCode w G z b)) (bot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
     (tables : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w z f z b nil free))
-    (reject : Derives Γ (InternalProofCurry.result (OriginalAxiomCodeTest.test false) w z b G QL Bot))
+    (original : root Γ w z b G QR) (reject : Derives Γ (InternalProofCurry.result (OriginalAxiomCodeTest.test false) w z b G QL Bot))
     (use : q.ReverseAtChallenge Bot) :
     root Γ w z b G Bot := by
+  have bodyRoot := ((q.roots id zf (fun pr => of_eq (Reverse.source_rename_id _).symm pr)).mp original).2
   refine q.filtered.refute_at_rejected_challenge zf hw hz gt bot reject ?_ ?_
   · intro l Δ r cv C zf₁ move quote actual
     exact (q.source.map r move).carrier_from_other (q.filtered.map r move) (winner.carrier.map r move) zf₁
@@ -404,11 +408,33 @@ theorem Queries.refute_reverse {m} {Γ : Context m} {w z f j a b matrix right na
     have step_ {J : Formula h} (pr : Derives Λ J) := of_eq (rename_comp J x y) (more (shift pr))
     apply of_eq (rename_comp end_ x y).symm
     apply of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ j₁).symm
-    exact use r₁ (j₁ (u (t (s raw)))) (j₁ (u (t (s Q)))) zf₆ send₂
-      ⟨v₀.map j₁ step_⟩ (j₁ (u (t positive.one))) (j₁ (u (t positive.table)))
-      (j₁ (u (t (positive.raised 9)))) (j₁ (u accepted.raw)) (j₁ (u accepted.result))
-      ⟨witnesses.stronger.map j₁ step_, witnesses.child.map j₁ step_, witnesses.label.map j₁ step_⟩
-      (y D) (y V) (rejected.map y more) fields
+    let acceptedNow := witnesses.map j₁ step_
+    let rejectedNow := v₀.map j₁ step_
+    let outNow := InternalProofBackground.implication (OriginalAxiomCodeTest.test false) (r₁ w) (r₁ z)
+      acceptedNow.label.scope acceptedNow.label.guard.localGuard (r₁ Bot)
+    let bodyAtP : ForcingSeparationMember.PositiveSubstitution Ψ (r₁ w) (r₁ z) (r₁ f) (r₁ b) (r₁ a)
+        (r₁ names) (r₁ free) (r₁ q.body) (r₁ G) :=
+      ⟨r₁ q.atBody, of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename _ _ _ _ _ _ _ _ _ r₁) (send₂ (.conjR (.conjR q.rhs))),
+        of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ r₁) (send₂ bodyRoot)⟩
+    refine ForcingSeparationMember.with_positive_substitution_at_witness rejectedNow bodyAtP zf₆ (of_eq (empty_rename _ r₁) (send₂ hz)) outNow ?_
+    intro d₂ Λ₁ shiftρ _ _ zf₇ advance atChallenge
+    let r₂ := shiftρ ∘ r₁
+    have carry₃ {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r₁ shiftρ) (advance (send₂ pr))
+    refine (acceptedNow.map shiftρ advance).with_positive_substitution atChallenge zf₇
+      (of_eq (empty_rename _ r₂) (carry₃ hz)) (outNow.rename shiftρ) ?_
+    intro d₃ Ω t₃ matrixNames matrixFree zf₈ push matrixAtP
+    let last := t₃ ∘ shiftρ
+    let r₃ := last ∘ r₁
+    have passFinal {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r₁ last)
+      (of_eq (rename_comp (J.rename r₁) shiftρ t₃) (push (advance (send₂ pr))))
+    have stepFinal {J : Formula m₂} (pr : Derives Ψ J) := of_eq (rename_comp J shiftρ t₃) (push (advance pr))
+    apply of_eq (rename_comp outNow shiftρ t₃).symm
+    apply of_eq (InternalProofBackground.implication_rename _ _ _ _ _ _ last).symm
+    exact use r₃ (last (j₁ (u (t (s raw))))) (last (j₁ (u (t (s Q))))) zf₈ passFinal
+      ⟨rejectedNow.map last stepFinal⟩ (last (j₁ (u (t positive.one)))) (last (j₁ (u (t positive.table))))
+      (last (j₁ (u (t (positive.raised 9))))) (last (j₁ (u accepted.raw))) (last (j₁ (u accepted.result)))
+      (acceptedNow.map last stepFinal) (last (y D)) (last (y V)) ((rejected.map y more).map last stepFinal)
+      (fun i => (fields i).map last stepFinal) matrixNames matrixFree matrixAtP
 
 /-- Only the transfer between the explicit density clauses and the evaluated
 arbitrary matrix is needed from the source proof of membership. -/

@@ -29,7 +29,7 @@
 | 原阶段 | 下一步及直接复用的代码 | 通过判据 |
 |---|---|---|
 | 10 · 分离名字 | 从 `ForcingSourceDensity.SeparationPredicate` 的实际正文码与参数表出发。在 B 上逐点证明供体 `setTest` 与原过滤条件等价。用同一赋值对齐源公式码与供体程序码。存在分支须给出同一集合结构中的见证，或在原推导核内证明足以得到同一逐点等价的界。用 `agreesOnProduct` 和外延性取得 Y ∈ L。将原参数的值图及作用协变性送入现有共同稳定子。 | 实际父调用对任意内部正文码取得同一 Y 的 `ForcingFilteredDomain.AtName`。允许非标准码和非标准参数长度。 |
-| 10 · 分离成员 | 沿 OpenAI `SymmetricNames.mem_separate` 闭合两个方向。反向已有同一守卫下的六项原成员证据（`a9c0c3c5`）。用现有任意源码单调性把原正文移到更强条件，再用原名字相等传输到原边的子名，代入已有过滤方程。正向复用同一个过滤方程，把过滤边的事实分别送回原成员和正文。 | 两个方向在实际父分派器产生原核推导，消去 `FilteredSeparationPositive` 和剩余分离行。 |
+| 10 · 分离成员 | 沿 OpenAI `SymmetricNames.mem_separate` 闭合两个方向。反向已有同一守卫下的六项原成员证据（`a9c0c3c5`）。用现有任意源码单调性把原正文移到更强条件，再用原名字相等传输到原边的子名。从原边得到子名在加强条件下的原名成员证明，与正文一起代入过滤方程。正向从同一过滤方程取得两项证明，复用单调性、相等传输和稠密性回收。现有 `ForcingSeparationAxiom.mem_separate` 给出两边的推理顺序。 | 两个方向在实际父分派器产生原核推导，消去 `FilteredSeparationPositive` 和剩余分离行。 |
 | 10 · 主句 | 直接将理论叶交给 `reduction_from_theory_leaves`，再用蕴涵消去应用 `InternalConsistency.closing_kernel_certificate`。 | 普通原核编过无附加假设的 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`。 |
 | 11 · 终验 | 对含无条件主句的同一版本运行固定工具链全仓构建、既有验证入口及该声明的依赖检查。 | 保存提交、最终声明类型、声明依赖和退出结果。 |
 
