@@ -2,7 +2,7 @@
 Actual consumer: ConcreteQuotients.Chain.countable_quotient_of_cells.
 Paths are internal finite sequences, stored endpoint-to-start so that the
 source single-step prefix is the existing native sequence append. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCellDescent
 import PPAC.Migration.ConstructionConservativeHull
 
@@ -82,43 +82,35 @@ def Inputs (w D mul n A base : M.Carrier .set) : Prop :=
 def replaces {m : Nat} (w D mul n A p q : Fin m) : Project.Formula 1 m :=
   (.conj (.mem (.bound p) (.bound A)) (.conj (.mem (.bound q) (.bound A)) (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ.succ.succ.succ.succ.succ) (.bound 6) (.bound 4)) (.conj (PureKuratowskiProject.code (.bound q.succ.succ.succ.succ.succ.succ.succ) (.bound 5) (.bound 3)) (.conj (.mem (.bound 6) (.bound w.succ.succ.succ.succ.succ.succ.succ)) (.conj (.mem (.bound 5) (.bound w.succ.succ.succ.succ.succ.succ.succ)) (.conj (.disj (Project.Formula.extensionalEq (.bound 6) (.bound 5)) (.mem (.bound 6) (.bound 5))) (.conj (.mem (.bound 0) (.bound D.succ.succ.succ.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge n.succ.succ.succ.succ.succ.succ.succ 6 2)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge n.succ.succ.succ.succ.succ.succ.succ 5 1)) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product mul.succ.succ.succ.succ.succ.succ.succ 2 0 1)) (ProjectSyntax.encode id (ForcingDiagramOrder.product mul.succ.succ.succ.succ.succ.succ.succ 4 0 3))))))))))))))))))))
 
-interpret_project_formula replaces {m} (w D mul n A p q) ↔ Replaces
-  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code, Project.Formula.extensionalEq_freeClosed_iff]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    KuratowskiZF.code_correct hM, ForcingDiagramOrder.product_semantics (M := M)]
+certify_project_model replaces {m} (w D mul n A p q) ↔ Replaces
+  using [interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)),
+    source_encoding, source_edge, kuratowski_code, closure_rule (Project.Formula.extensionalEq_freeClosed_iff),
+    project_source_rule ForcingDiagramOrder.product]
 
 def path {m : Nat} (w zero D mul n A p q : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound w.succ.succ.succ)) (.conj (.mem (.bound 1) (.bound w.succ.succ.succ)) (.conj (Project.Formula.isSuccessor (.bound 1) (.bound 2)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 0 1 A.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge 0 zero.succ.succ.succ q.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge 0 2 p.succ.succ.succ)) (.forallE (.forallE (.forallE (.forallE (.imp (Project.Formula.isSuccessor (.bound 2) (.bound 3)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 4 3 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 4 2 0)) (replaces w.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ n.succ.succ.succ.succ.succ.succ.succ A.succ.succ.succ.succ.succ.succ.succ 0 1)))))))))))))))))
 
-interpret_project_formula path {m} (w zero D mul n A p q) ↔ Path
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.isSuccessor, Project.Formula.extensionalEq_freeClosed_iff,
-    replaces_freeClosed]
-  interpreted_with [Project.Formula.satisfies_isSuccessor_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M), replaces_semantics hM]
+certify_project_model path {m} (w zero D mul n A p q) ↔ Path
+  using [interpretation_rule (Project.Formula.satisfies_isSuccessor_iff), source_encoding,
+    closure_rule (Project.Formula.isSuccessor), closure_rule (Project.Formula.extensionalEq_freeClosed_iff),
+    source_edge, project_source_rule ForcingSupportSize.mapsTo, replaces]
 
 def result {m : Nat} (w zero D mul n A base p : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound A.succ.succ.succ)) (.conj (PureKuratowskiProject.code (.bound 2) (.bound 1) (.bound 0)) (.conj (.mem (.bound 0) (.bound base.succ.succ.succ)) (path w.succ.succ.succ zero.succ.succ.succ D.succ.succ.succ mul.succ.succ.succ n.succ.succ.succ A.succ.succ.succ p.succ.succ.succ 2)))))))
 
-interpret_project_formula result {m} (w zero D mul n A base p) ↔ Result
-  closed_with [PureKuratowskiProject.code, path_freeClosed]
-  interpreted_with [KuratowskiZF.code_correct hM, path_semantics hM]
+certify_project_model result {m} (w zero D mul n A base p) ↔ Result
+  using [kuratowski_code, path]
 
 def atStage {m : Nat} (w zero D mul n A base stages a : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge stages.succ.succ.succ.succ a.succ.succ.succ.succ 3)) (.imp (.mem (.bound 2) (.bound A.succ.succ.succ.succ)) (.imp (PureKuratowskiProject.code (.bound 2) (.bound 1) (.bound 0)) (.imp (.mem (.bound 0) (.bound 3)) (result w.succ.succ.succ.succ zero.succ.succ.succ.succ D.succ.succ.succ.succ mul.succ.succ.succ.succ n.succ.succ.succ.succ A.succ.succ.succ.succ base.succ.succ.succ.succ 2)))))))))
 
-interpret_project_formula atStage {m} (w zero D mul n A base stages a) ↔ At
-  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code, result_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    KuratowskiZF.code_correct hM, result_semantics hM]
+certify_project_model atStage {m} (w zero D mul n A base stages a) ↔ At
+  using [source_encoding, source_edge, kuratowski_code, result]
 
 
 /-- Zero replacements, represented by a genuine internal singleton sequence. -/
-theorem path_refl (hM : FirstOrder.Theory.Models M nativeZF) {w zero D mul n A p : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem path_refl (hM : FirstOrder.Theory.Models M nativeZF) {w zero D mul n A p : M.Carrier .set}
+    ⟪omegaWithZero⟫
     (hp : (Project.FirstOrderSemantics.reduct M).mem p A) : Path w zero D mul n A p p := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   obtain ⟨one,hone,honw⟩ := hw.1.2 zero hzw
@@ -185,12 +177,9 @@ theorem path_prepend (hM : FirstOrder.Theory.Models M nativeZF)
       exact (hlenOrd.wellOrder.linear.irrefl len hh hh).elim
 
 /-- Literal stage induction, with an internal finite path retained at every step. -/
-theorem finite_descent (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem finite_descent (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero D mul e n A base stages a : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hT : Tower D mul zero base stages)
+    ⟪omegaZeroAndMonoid⟫ (hT : Tower D mul zero base stages)
     (hI : Inputs w D mul n A base)
     (ha : (Project.FirstOrderSemantics.reduct M).IsOrdinal a) : At w zero D mul n A base stages a := by
   classical

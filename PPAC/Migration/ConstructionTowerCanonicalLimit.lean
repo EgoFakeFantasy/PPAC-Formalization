@@ -2,7 +2,7 @@
 Under-base limit determines ONE actual state packet. Use the retained
 quotient/projection/function-graph equations; do not choose a different
 isomorphic limit or introduce a second class-choice/recursion backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerLimit
 
 namespace PPAC.Migration.ConstructionTowerCanonicalLimit
@@ -175,19 +175,9 @@ theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨rfl,rfl,rfl⟩ := self_unique hM hSelf hSelf'
   exact packet_unique hM hPack hPack'
 
-theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF)
     (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C : M.Carrier .set)
-    (hne : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hFam : Family J Domains Muls Units) (hHom : HomLaws J E Domains F Muls Units)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R) (hTop : Cut hM w Q top)
-    (hWH : WeightFamily J Domains R Heights) (hWC : WeightFamily J Domains R Costs)
-    (hStableH : Stable J E Domains F Heights) (hStableC : Stable J E Domains F Costs)
-    (hHB : HeightBounds J Heights top) (hCB : CostBounds J Costs top)
-    (hUniform : UniformFamily hM w Q J Domains Muls Heights Costs)
-    (hSup : SupremumLaws J E Domains F Muls Costs)
+    ⟪directedLimitData⟫
     (hCon : ConicalFamily J Domains Muls Units) (hJoins : JoinsFamily J Domains Muls Units)
     (hMarks : ConstructionDirectedMarks.MarkFamily J Domains Units Marks)
     (hMarkStable : ConstructionDirectedMarks.Stable J E Domains F Marks)
@@ -216,43 +206,9 @@ theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨output,hV,fun other hOther => value_unique hM hne hFam hOther hV⟩
 
 
-def value {m : Nat} (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C output : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.conj (ConstructionTowerLimit.result
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  E.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Domains.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Muls.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Units.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Heights.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Costs.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Marks.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Origins.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (11 : Fin (m+12)) (10 : Fin (m+12)) (9 : Fin
-  (m+12)) (8 : Fin (m+12)) (7 : Fin (m+12)) (6 : Fin (m+12)) (5 : Fin (m+12)) (4 : Fin (m+12))) (.conj
-  (Project.Formula.isSuccessor (.bound (3 : Fin (m+12))) (.bound
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.conj
-  (ConstructionTowerSuccessor.selfExtension J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3
-  : Fin (m+12)) Domains.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin (m+12)) (11 :
-  Fin (m+12)) (2 : Fin (m+12)) (1 : Fin (m+12)) (0 : Fin (m+12))) (ConstructionRoundSelection.pack (11 : Fin
-  (m+12)) (10 : Fin (m+12)) (9 : Fin (m+12)) (8 : Fin (m+12)) (7 : Fin (m+12)) (6 : Fin (m+12)) (0 : Fin
-  (m+12)) (4 : Fin (m+12)) J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  output.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))))))))))))))))
-
-interpret_project_formula value {m} (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C output) ↔ Value hM
-  closed_with [ConstructionTowerLimit.result_freeClosed, Project.Formula.isSuccessor,
-    ConstructionTowerSuccessor.selfExtension_freeClosed, ConstructionRoundSelection.pack_freeClosed]
-  interpreted_with [ConstructionTowerLimit.result_semantics hM, Project.Formula.satisfies_isSuccessor_iff,
-    ConstructionTowerSuccessor.selfExtension_semantics hM, ConstructionRoundSelection.pack_semantics hM]
+project_model value {m} (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C output) ↔ Value hM
+  atom_rules []
+  using [ConstructionTowerLimit.result, project_shape_rule isSuccessor,
+    ConstructionTowerSuccessor.selfExtension, ConstructionRoundSelection.pack]
 
 end PPAC.Migration.ConstructionTowerCanonicalLimit

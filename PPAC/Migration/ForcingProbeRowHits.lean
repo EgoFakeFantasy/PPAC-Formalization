@@ -2,7 +2,7 @@
 Direct main consumer: ConcreteQuotients.code_ordinalType_cardinal:302.
 Actual outside-copy conditions and per-row strengthening; no generic-filter
 selection or the separate classFiber_dense_lower branch. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingProbeDensity
 import PPAC.Migration.ForcingOutsideCopies
 
@@ -24,10 +24,8 @@ def value {n : Nat} (F i j d : Fin n) : Project.Formula 1 n :=
   .existsE (.conj (ProjectSyntax.encode id (PairSyntax.ordered 0 i.succ j.succ))
     (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ 0 d.succ)))
 
-interpret_project_formula value {n} (F i j d) ↔ Value
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code,
-    KuratowskiZF.source_edge]
+certify_project_model value {n} (F i j d) ↔ Value
+  using [source_encoding, interpretation_rule (KuratowskiZF.source_code), source_edge]
 
 theorem row_function (hM : FirstOrder.Theory.Models M nativeZF)
     {A P F S w J root X i : M.Carrier .set} (hP : Cartesian A A P) (hF : Copies P F S w J root)
@@ -66,10 +64,8 @@ def conditionAt {n : Nat} (copies i d : Fin n) : Project.Formula 1 n :=
   .existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge copies.succ.succ i.succ.succ 1))
     (ProjectSyntax.encode id (PairSyntax.ordered 1 d.succ.succ 0))))
 
-interpret_project_formula conditionAt {n} (copies i d) ↔ ConditionAt
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code,
-    KuratowskiZF.source_edge]
+certify_project_model conditionAt {n} (copies i d) ↔ ConditionAt
+  using [source_encoding, interpretation_rule (KuratowskiZF.source_code), source_edge]
 
 
 theorem condition_projection (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
@@ -137,8 +133,7 @@ theorem conditions_disjoint {k : Nat}
 def Projection (P copies conditions : M.Carrier .set) : Prop :=
   ∀ i d, PureKuratowski.PairMember M i d conditions ↔ (Project.FirstOrderSemantics.reduct M).mem i P ∧ ConditionAt copies i d
 
-theorem row_hits (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem row_hits ⟪modelWithDirectedChoice⟫
     {A P F I K C B S w J root X i c : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hP : Cartesian A A P)
     (hC : Cartesian I K C) (hS : Cartesian C B S) (hX : Carrier S w X)
@@ -164,9 +159,7 @@ def Hits (A F X root : M.Carrier .set) : Prop :=
     ∃ f j d, (Project.FirstOrderSemantics.reduct M).mem f X ∧ Subset c f ∧
       (Project.FirstOrderSemantics.reduct M).mem j A ∧ Value F i j d ∧ Subset d f
 
-theorem source_construct (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G SF mul : Fin k)
+model_theorem source_construct ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G SF mul : Fin k)
     {A P I K B w bound labels E J delta list targets copies r b p t multipliers : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hp : ForcingProductFamily.Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))

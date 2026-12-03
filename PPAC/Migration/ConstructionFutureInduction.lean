@@ -2,7 +2,7 @@
 induction over the actual timeline, using native Separation and its internal
 wellorder. No host WellFounded, choice of a family, or assumed final Square.
 Consumer: source future/reordered and then GermSelectors. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionFutureSelected
 
 namespace PPAC.Migration.ConstructionFutureInduction
@@ -29,27 +29,17 @@ def Good (V GV e cuts futures A C GA GC ia ic b : M.Carrier .set) : Prop :=
 def goodFormula {m : Nat} (V GV e cuts futures A C GA GC ia ic b : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge cuts.succ.succ b.succ.succ 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge futures.succ.succ b.succ.succ 0)) (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionSelectedCellRestriction.baseFormula V.succ.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ.succ.succ.succ 7 5 4 3) (.conj (ConstructionSelectedCellRestriction.baseFormula V.succ.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ.succ.succ.succ 6 2 1 0) (ConstructionUnionPushout.square A.succ.succ.succ.succ.succ.succ.succ.succ 7 C.succ.succ.succ.succ.succ.succ.succ.succ 6 GA.succ.succ.succ.succ.succ.succ.succ.succ 4 GC.succ.succ.succ.succ.succ.succ.succ.succ 1 e.succ.succ.succ.succ.succ.succ.succ.succ ia.succ.succ.succ.succ.succ.succ.succ.succ 3 ic.succ.succ.succ.succ.succ.succ.succ.succ)))))))))))))
 
-interpret_project_formula goodFormula {m} (V GV e cuts futures A C GA GC ia ic b) ↔ Good
-  closed_with [ProjectSyntax.freeClosed, ConstructionSelectedCellRestriction.baseFormula_freeClosed,
-    ConstructionUnionPushout.square_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionSelectedCellRestriction.baseFormula_semantics hM, ConstructionUnionPushout.square_semantics hM]
+certify_project_model goodFormula {m} (V GV e cuts futures A C GA GC ia ic b) ↔ Good
+  using [source_encoding, source_edge, ConstructionSelectedCellRestriction.baseFormula,
+    ConstructionUnionPushout.square]
 
 /-- Discharge all strict-earlier hypotheses using the actual internal
 wellorder minimum of a pure-formula counterexample subset of I. -/
-theorem all_good (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem all_good (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one V GV e I R bottom S index cells deps retained a
       cuts futures cutMuls futureMuls A C PA PC GA GC ia ic : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
-    (hStages : Stages V GV e S) (hRet : Closure V GV e retained)
-    (hT : Timeline hM V I R bottom S) (hIndex : Index V I R bottom S index)
-    (hCells : ConstructionStepCellSelection.Graph hM w zero one V GV e I R S cells)
-    (hNew : ConstructionStepCellSelection.AtNew hM w zero one V GV e I R S cells)
-    (hGlobal : ConstructionGlobalDependencies.Graph zero V I R bottom S index cells deps)
-    (hClosed : ConstructionCountableConservativeHull.DependenciesClosed deps retained)
+    ⟪omegaWithZero⟫
+    ⟪closedCellConstruction⟫
     (hCuts : Cuts I retained S cuts) (hFutures : Suprema I V GV e C cuts futures)
     (hCM : Products I GV cuts cutMuls) (hFM : Products I GV futures futureMuls)
     (hA : Base V GV e A PA GA ia) (hC : Base V GV e C PC GC ic)
@@ -161,19 +151,11 @@ theorem all_good (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨PB,GB,ib,PF,GF,iF,hBaseB,hBaseF,hOut⟩
 
 /- Complete source future_cut, with actual families constructed internally. -/
-theorem future_cut (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem future_cut (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one V GV e I R bottom S index cells deps retained a b B
       A C PA PC GA GC ia ic : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
-    (hStages : Stages V GV e S) (hRet : Closure V GV e retained)
-    (hT : Timeline hM V I R bottom S) (hIndex : Index V I R bottom S index)
-    (hCells : ConstructionStepCellSelection.Graph hM w zero one V GV e I R S cells)
-    (hNew : ConstructionStepCellSelection.AtNew hM w zero one V GV e I R S cells)
-    (hGlobal : ConstructionGlobalDependencies.Graph zero V I R bottom S index cells deps)
-    (hClosed : ConstructionCountableConservativeHull.DependenciesClosed deps retained)
+    ⟪omegaWithZero⟫
+    ⟪closedCellConstruction⟫
     (hA : Base V GV e A PA GA ia) (hC : Base V GV e C PC GC ic)
     (ha : (Project.FirstOrderSemantics.reduct M).mem a I)
     (haC : PureKuratowski.PairMember M a C S) (haA : CutAt retained S a A)

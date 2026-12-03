@@ -13,9 +13,7 @@ def Tower (hM : FirstOrder.Theory.Models M nativeZF)
   ConstructionConcreteCardinals.Parameters hM w P c mu ∧
     ConstructionIdealProbes.IdealTower hM w Q R top D mul e mark H C zero one u mu mu kappa B
 
-theorem exists_tower (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_tower ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hQ : ConstructionFractionOrder.Carrier w Q)

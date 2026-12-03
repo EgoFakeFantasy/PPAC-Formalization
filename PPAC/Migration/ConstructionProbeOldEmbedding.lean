@@ -37,12 +37,9 @@ theorem oldAct_eq_old_iff {w D S zero mul A x y input oy : M.Carrier .set}
   · rintro ⟨hx,z,hi,hprod⟩
     exact ⟨hx,Or.inl ⟨z,y,hi,hprod,hy⟩⟩
 
-theorem old_mul_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem old_mul_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G x ox input y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hx : Old zero D x ox) (hi : (Project.FirstOrderSemantics.reduct M).mem input W) :
@@ -50,12 +47,9 @@ theorem old_mul_iff (hM : FirstOrder.Theory.Models M nativeZF)
   rw [hG ox input y,eval_old_iff hM hw hz hzw hm hAlpha hW hb hx hi]
   exact and_iff_right (old_word hM hz hzw hW hx)
 
-theorem old_mul_eq_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem old_mul_eq_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G x y ox oy input : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hx : Old zero D x ox) (hy : Old zero D y oy)
@@ -64,12 +58,9 @@ theorem old_mul_eq_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
   rw [old_mul_iff hM hw hz hzw hm hAlpha hW hb hG hx hi,oldAct_eq_old_iff hz hy]
   exact and_iff_right hx.1
 
-theorem old_mul (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem old_mul (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G x y z ox oy oz : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hx : Old zero D x ox) (hy : Old zero D y oy) (hzv : Old zero D z oz)
@@ -77,12 +68,9 @@ theorem old_mul (hM : FirstOrder.Theory.Models M nativeZF)
   (old_mul_eq_old_iff hM hw hz hzw hm hAlpha hW hb hG hx hzv
     (old_word hM hz hzw hW hy)).mpr ⟨y,hy,hprod⟩
 
-theorem old_dvd_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem old_dvd_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G x y ox oy : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hx : Old zero D x ox) (hy : Old zero D y oy) :
@@ -95,12 +83,9 @@ theorem old_dvd_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨oz,hoz⟩ := exists_old hM hzv (zero := zero)
     exact ⟨oz,old_word hM hz hzw hW hoz,old_mul hM hw hz hzw hm hAlpha hW hb hG hx hoz hy hprod⟩
 
-theorem old_dvd_iff_headDiv (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem old_dvd_iff_headDiv (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G x ox q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hx : Old zero D x ox) (hq : (Project.FirstOrderSemantics.reduct M).mem q W) :
@@ -172,11 +157,9 @@ theorem letterAct_ne_one {w D S zero mul A b W E e I s input unit : M.Carrier .s
   · exact oldAct_exit_ne_one hz hc hAlpha hUnit h.1 hzE hact
   · exact old_ne_cons hz hUnit hcons
 
-theorem word_conical (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem word_conical (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hc : Conical D mul e) (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W)
     (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G) :

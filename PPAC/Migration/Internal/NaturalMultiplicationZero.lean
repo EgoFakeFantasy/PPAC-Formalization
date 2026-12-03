@@ -1,3 +1,4 @@
+import PPAC.Migration.MatrixCoordinates
 import PPAC.Migration.Internal.NaturalMultiplicationLaws
 
 /-! 用对象ω归纳证明0×n=0，覆盖全部内部自然数而非外部逐例计算。 -/
@@ -8,16 +9,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 def matrix : Formula 3 := product 0 1 2 1
 
 theorem matrix_pred {m} (ρ : Fin 2 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = product (ρ 0) (ρ 1) x (ρ 1) := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 3) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 2).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 3) = ρ 1 := by
-    change Fin.lastCases x ρ (1 : Fin 2).castSucc = ρ 1
-    exact Fin.lastCases_castSucc _
-  have h2 : Fin.lastCases x ρ (2 : Fin 3) = x := by
-    change Fin.lastCases x ρ (Fin.last 2) = x
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred, matrix, product_rename, h0, h1, h2]
+  simp (disch := decide) only [MinimalPredicates.pred, matrix, product_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem base {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w z : Fin m)
     (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))

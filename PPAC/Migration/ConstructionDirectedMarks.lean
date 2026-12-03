@@ -1,7 +1,7 @@
 /- Pinned MonoidTowers.DirectedColimit.old_e/object.e/e_ne_one/inclusion.map_e.
 Object.e is the distinguished NONUNIT, distinct from the monoid unit.
 Use SAME actual limit/projection and source actual transition mark equations. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedHeightCost
 
 namespace PPAC.Migration.ConstructionDirectedMarks
@@ -61,13 +61,9 @@ theorem exists_mark (hM : FirstOrder.Theory.Models M nativeZF)
 
 
 def markFamily {m : Nat} (J Domains Units Marks : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn Marks J)) (.forallE (.forallE (.forallE
-  (.forallE (.imp (.mem (.bound (3 : Fin (m+4))) (.bound J.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode
-  id (Source.SetLanguage.edge Domains.succ.succ.succ.succ (3 : Fin (m+4)) (2 : Fin (m+4)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Units.succ.succ.succ.succ (3 : Fin (m+4)) (1 : Fin
-  (m+4)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Marks.succ.succ.succ.succ (3 : Fin (m+4))
-  (0 : Fin (m+4)))) (.conj (.mem (.bound (0 : Fin (m+4))) (.bound (2 : Fin (m+4)))) (.neg
-  (Project.Formula.extensionalEq (.bound (0 : Fin (m+4))) (.bound (1 : Fin (m+4)))))))))))))))
+  project_from MarkFamily {m} (J Domains Units Marks) atom_rules [
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
+    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
 
 theorem markFamily_freeClosed {m : Nat} (J Domains Units Marks : Fin m) :
     (markFamily J Domains Units Marks).FreeClosed := by
@@ -75,13 +71,7 @@ theorem markFamily_freeClosed {m : Nat} (J Domains Units Marks : Fin m) :
 
 
 def stable {m : Nat} (J E Domains F Marks : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  E.succ.succ.succ.succ (3 : Fin (m+4)) (2 : Fin (m+4)))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge Marks.succ.succ.succ.succ (3 : Fin (m+4)) (1 : Fin (m+4)))) (.imp
-  (ConstructionDirectedSystem.transition J.succ.succ.succ.succ Domains.succ.succ.succ.succ
-  F.succ.succ.succ.succ (3 : Fin (m+4)) (2 : Fin (m+4)) (1 : Fin (m+4)) (0 : Fin (m+4)))
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Marks.succ.succ.succ.succ (2 : Fin (m+4)) (0 : Fin
-  (m+4)))))))))))
+  project_from Stable {m} (J E Domains F Marks) atom_rules [Transition ↦ (model_args% ConstructionDirectedSystem.transition)]
 
 theorem stable_freeClosed {m : Nat} (J E Domains F Marks : Fin m) :
     (stable J E Domains F Marks).FreeClosed := by
@@ -89,13 +79,9 @@ theorem stable_freeClosed {m : Nat} (J E Domains F Marks : Fin m) :
 
 
 def markImage {m : Nat} (J Marks projection mark : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.imp (.mem (.bound (1 : Fin (m+2))) (.bound J.succ.succ)) (.imp (ProjectSyntax.encode
-  id (Source.SetLanguage.edge Marks.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)))) (ProjectSyntax.encode id
-  (ForcingDiagramOrder.product projection.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)) mark.succ.succ))))))
+  project_from MarkImage {m} (J Marks projection mark) atom_rules []
 
-interpret_project_formula markImage {m} (J Marks projection mark) ↔ MarkImage
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M)]
+certify_project_model markImage {m} (J Marks projection mark) ↔ MarkImage
+  using [source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product]
 
 end PPAC.Migration.ConstructionDirectedMarks

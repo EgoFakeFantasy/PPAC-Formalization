@@ -21,8 +21,7 @@ def LocalName (v : Fin 7 → M.Carrier .set) (G F B H nu : M.Carrier .set) : Pro
 def localName {k : Nat} (rho : Fin 7 → Fin k) (G F B H nu : Fin k) : Formula k :=
   (ForcingPowerName.candidate rho G F B nu).conj (ForcingEquivariantMix.fixedAll rho H nu)
 
-theorem localName_semantics {k : Nat} (env : Fin k → M.Carrier .set)
-    (rho : Fin 7 → Fin k) (G F B H nu : Fin k) :
+model_theorem localName_semantics ⟪diagramAssignment⟫ (G F B H nu : Fin k) :
     Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (localName rho G F B H nu) ↔
       LocalName (fun j => env (rho j)) (env G) (env F) (env B) (env H) (env nu) := by
   simp only [localName,LocalName,Formula.Realize,ForcingPowerName.candidate_semantics (M := M),
@@ -35,8 +34,7 @@ def carrier {k : Nat} (rho : Fin 7 → Fin k) (G F B H X : Fin k) : Formula k :=
   .all ((Formula.mem (Fin.last k) X.castSucc).iff
     (localName (paramsUp rho) G.castSucc F.castSucc B.castSucc H.castSucc (Fin.last k)))
 
-theorem carrier_semantics {k : Nat} (env : Fin k → M.Carrier .set)
-    (rho : Fin 7 → Fin k) (G F B H X : Fin k) :
+model_theorem carrier_semantics ⟪diagramAssignment⟫ (G F B H X : Fin k) :
     Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (carrier rho G F B H X) ↔
       Carrier (fun j => env (rho j)) (env G) (env F) (env B) (env H) (env X) := by
   simp only [carrier,Carrier,Source.Formula.iff,Formula.Realize,localName_semantics (M := M),

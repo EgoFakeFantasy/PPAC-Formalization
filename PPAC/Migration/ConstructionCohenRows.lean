@@ -2,7 +2,7 @@
 The actual total internal graph on C = I x K, with von Neumann false/true.
 Unassigned coordinates default to false; only assigned values persist.
 Consumer: GermSelectors.rawPattern and StableSelectors.Complete.pattern_eq. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingCohenFlip
 
 namespace PPAC.Migration.ConstructionCohenRows
@@ -16,16 +16,10 @@ def Value (z o p a b : M.Carrier .set) : Prop :=
   (PureKuratowski.PairMember M a o p ∧ b = o) ∨
     (¬ PureKuratowski.PairMember M a o p ∧ b = z)
 
-def value {m : Nat} (z o p a b : Fin m) : Project.Formula 1 m := .disj
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge p a o))
-    (Project.Formula.extensionalEq (.bound b) (.bound o)))
-  (.conj (.neg (ProjectSyntax.encode id (Source.SetLanguage.edge p a o)))
-    (Project.Formula.extensionalEq (.bound b) (.bound z)))
-
-interpret_project_formula value {m} (z o p a b) ↔ Value
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+project_model value {m} (z o p a b) ↔ Value
+  atom_rules []
+  using [closure_rule (ProjectSyntax.freeClosed), extensional_eq,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)), source_edge]
 
 theorem value_unique {z o p a b c : M.Carrier .set} (hb : Value z o p a b) (hc : Value z o p a c) : b = c := by
   rcases hb with ⟨hb,rfl⟩ | ⟨hb,rfl⟩ <;> rcases hc with ⟨hc,rfl⟩ | ⟨hc,rfl⟩
@@ -37,16 +31,11 @@ theorem value_unique {z o p a b c : M.Carrier .set} (hb : Value z o p a b) (hc :
 def Rows (C B z o p R : M.Carrier .set) : Prop := MapsTo C B R ∧ ∀ a b,
   PureKuratowski.PairMember M a b R ↔ (Project.FirstOrderSemantics.reduct M).mem a C ∧ Value z o p a b
 
-def rows {m : Nat} (C B z o p R : Fin m) : Project.Formula 1 m := .conj
-  (ProjectSyntax.encode id (Source.SetLanguage.mapsTo R C B))
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge R.succ.succ 1 0))
-    (.conj (.mem (.bound 1) (.bound C.succ.succ)) (value z.succ.succ o.succ.succ p.succ.succ 1 0)))))
-
-interpret_project_formula rows {m} (C B z o p R) ↔ Rows
-  closed_with [ProjectSyntax.freeClosed, value_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, value_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M)]
+project_model rows {m} (C B z o p R) ↔ Rows
+  atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
+  using [object_iff, interpretation_rule (value_semantics hM), source_encoding, closure_rule (value_freeClosed),
+    source_edge, project_source_rule ForcingSupportSize.mapsTo]
 
 theorem exists_rows (hM : FirstOrder.Theory.Models M nativeZF) {C B z o p : M.Carrier .set}
     (hzB : (Project.FirstOrderSemantics.reduct M).mem z B)

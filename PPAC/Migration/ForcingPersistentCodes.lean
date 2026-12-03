@@ -33,8 +33,7 @@ theorem chain_diagram {w D I mul q zero root vertices chain i vertex r index U :
   obtain ⟨rfl,rfl,rfl⟩ := ConstructionComponentCarrier.code_injective hc hc'
   exact hr'.1
 
-theorem same_refl (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem same_refl (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e d q zero root vertices chain names a : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -51,8 +50,7 @@ theorem same_refl (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨vertex,sigma,sigma,r,index,U,hv,hs,hs,hc,
     ForcingPrincipalFilter.eqF_refl hM env rho mul hm hp hd hr.1 sigma⟩
 
-theorem same_symm (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {env : Fin k → M.Carrier .set} {W w chain d a b : M.Carrier .set}
+model_theorem same_symm ⟪modelRelationArity⟫ {env : Fin k → M.Carrier .set} {W w chain d a b : M.Carrier .set}
     (h : Same R env W w chain d a b) : Same R env W w chain d b a := by
   obtain ⟨N,hN,h⟩ := h
   refine ⟨N,hN,?_⟩
@@ -60,8 +58,7 @@ theorem same_symm (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   obtain ⟨vertex,sigma,tau,r,index,U,hv,hs,ht,hc,he⟩ := h i hi hNi
   exact ⟨vertex,tau,sigma,r,index,U,hv,ht,hs,hc,ForcingPrincipalFilter.eqF_symm hM he⟩
 
-theorem same_trans (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem same_trans (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e d q zero root vertices chain names a b c : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -91,8 +88,7 @@ theorem same_trans (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨vertex,sigma,upsilon,r,index,U,hv,hs,hu,hcode,
     ForcingPrincipalFilter.eqF_trans hM env rho mul hm hp hd (chain_diagram hChain hv hcode) he he'⟩
 
-theorem same_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem same_mono (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w one d e q zero root vertices chain a b : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))

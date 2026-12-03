@@ -2,7 +2,7 @@
 witness_placement. Reuse the actual RootProbes, internal target diagrams,
 native bounded uniformization and compatible-copy selection. All probe
 families and moved Cohen conditions are internal sets. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingRootProbes
 import PPAC.Migration.ForcingOutsideCopies
 import PPAC.Migration.ForcingProbeDensity
@@ -89,17 +89,14 @@ def copy {n : Nat} (D I CC S w p s targets d i moved : Fin n) : Project.Formula 
           (.conj (ConstructionDiagramPlacements.fixesRange (up D) (up p) 0)
             (ConstructionDescentPlacement.actualMoved (up CC) (up S) (up w) 0 (up d) (up moved)))))))
 
-interpret_project_formula copy {n} (D I CC S w p s targets d i moved) ↔ Copy
-  closed_with [ProjectSyntax.freeClosed, ConstructionDiagramPlacements.fixesRange_freeClosed,
-    ConstructionDescentPlacement.actualMoved_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingConditionGraphs.permutation_semantics (M := M), ForcingConditionGraphs.compositionGraph_semantics (M := M),
-    ConstructionDiagramPlacements.fixesRange_semantics hM, ConstructionDescentPlacement.actualMoved_semantics hM]
+certify_project_model copy {n} (D I CC S w p s targets d i moved) ↔ Copy
+  using [source_encoding, source_edge, project_source_rule ForcingConditionGraphs.permutation,
+    project_source_rule ForcingConditionGraphs.compositionGraph, ConstructionDiagramPlacements.fixesRange,
+    ConstructionDescentPlacement.actualMoved]
 
 /-- Replace the source host choose by bounded native uniformization on the
 existing Cohen carrier. No family of names or external choice is extracted. -/
-theorem construct_copies (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
+model_theorem construct_copies ⟪modelWithDirectedChoice⟫ {k : Nat}
     (env : Fin k → M.Carrier .set) (D I mul CC S w mu X p s b indices targets d : Fin k)
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
     (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
@@ -139,8 +136,7 @@ theorem construct_copies (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Source witness_placement, nonunit case: choose the actual internal copy
 whose nonroot support avoids c, then form the actual common extension. -/
-theorem place_condition_nonunit (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
+model_theorem place_condition_nonunit ⟪modelWithDirectedChoice⟫ {k : Nat}
     (env : Fin k → M.Carrier .set) (D I K B CC S w mu X Y mul unit mark index p q s b d c J delta : Fin k)
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
     (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
@@ -209,15 +205,11 @@ theorem place_condition_nonunit (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Full pinned witness_placement, for arbitrary external finite formula and
 arbitrary internal-rank HS witness. The chosen diagram q is unchanged. -/
-theorem witness_placement (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k n : Nat}
+model_theorem witness_placement ⟪modelWithDirectedChoice⟫ {k n : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (I K B w mu G F mul unit mark index p q s b d c Jp Hp Js Hs Jq Hq delta tau z : Fin k)
     (phi : Formula (n+1)) (v : Fin n → M.Carrier .set)
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
     (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
     (hLarge : ¬ Small (env I) (env mu)) (hSmall : Small (env (rho 0)) (env mu))

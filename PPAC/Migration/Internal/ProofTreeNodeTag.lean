@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProofTreeNodeFieldLocal
 
 /-! 实际tag0投影在对象EX中取得，并把原条件局部检查精确化为载荷局部表。 -/
@@ -5,12 +6,8 @@ namespace PPAC.Migration.Internal.ProofTreeNodeTag
 open Source SourceAlgebra SourceLogic OmegaSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-def zeroTag {m} (w row : Fin m) : Formula m := .ex
-  ((empty (Fin.last m)).conj (PairingProjectionSyntax.step true true w.castSucc row.castSucc (Fin.last m)))
-
-derive_rename zeroTag {m l} (w row) with ρ using
-  [Formula.rename, empty_rename, PairingProjectionSyntax.step_rename, Formula.liftRen, Fin.lastCases_last,
-   Fin.lastCases_castSucc]
+source_relation zeroTag {m l} (w row : Fin m) via ρ :=
+  ⟪∃ x, empty(x) ∧ PairingProjectionSyntax.step(true, true, w, row, x)⟫
 
 theorem node_empty_tag {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat)
     (w tag row : Fin m) (xs : Fin k → Fin m) (hw : Derives Γ (omega w))

@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxTermImageGraph
 import PPAC.Migration.Internal.SyntaxMixedImageCodeExistence
 import PPAC.Migration.Internal.TypedArgumentListConstruction
@@ -127,11 +128,8 @@ def replacement {m} (w a c d L j h D : Fin m) : Formula m := existsMany 2 (body 
 
 derive_rename replacement {m l} (w a c d L j h D) with ρ using [existsMany_rename, body, data_rename, lift_old, lift_slot]
 
-def existsReplacement {m} (w a c d L j h : Fin m) : Formula m := .ex
-  (replacement w.castSucc a.castSucc c.castSucc d.castSucc L.castSucc j.castSucc h.castSucc (Fin.last m))
-
-derive_rename existsReplacement {m l} (w a c d L j h) with ρ using
-  [Formula.rename, replacement_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsReplacement {m l} (w a c d L j h : Fin m) via ρ :=
+  ⟪∃ x, replacement(w, a, c, d, L, j, h, x)⟫
 
 /-- Construct the actual replacement code using ONLY the original generic
 Replacement/image graph and the original structural-list encoder. -/

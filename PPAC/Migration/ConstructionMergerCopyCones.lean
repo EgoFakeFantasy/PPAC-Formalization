@@ -192,12 +192,9 @@ interpret_project_formula reaches {m0} (D A z v) ↔ Reaches
   closed_with [ProjectSyntax.freeClosed]
   interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M)]
 
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e P zero : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : ForcingDiagramPoset.Conical D mul e)
+    ⟪omegaZeroAndMonoid⟫ (hc : ForcingDiagramPoset.Conical D mul e)
     (hJoins : ConditionalJoins D mul)
     (hP : Prescription n D P) (hValid : ConstructionMergerRelations.Valid n D mul P) :
     ∃ C L projection K A W I T B H unit, (Representatives n D C ∧ MapsTo C L projection ∧

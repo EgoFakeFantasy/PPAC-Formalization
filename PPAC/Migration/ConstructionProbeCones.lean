@@ -1,6 +1,6 @@
 /- Pinned ProbeWords.Path cone laws. Consumers: ProbeWords old divisibility,
 ProbeMargins, ProbePresentations and the initial probe generator. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeAlphabet
 
 namespace PPAC.Migration.ConstructionProbeCones
@@ -166,63 +166,28 @@ theorem cone_laws (hM : FirstOrder.Theory.Models M nativeZF)
     fun _ _ _ hc hx hy => old_common_multiple_of_cones hm hI hAMap hK hTarget hc hx hy,
     fun _ _ hb hc => initial_profile hM hm hPath hF hTable hC hp hE hMeets hA hb hc⟩
 
-def finiteCone {m : Nat} (w D mul F b i y : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.conj (.mem (.bound 1) (.bound w.succ.succ)) (.conj
-    (ConstructionProbeTransitions.transition D.succ.succ mul.succ.succ F.succ.succ i.succ.succ 1 y.succ.succ 0)
-    (ProjectSyntax.encode id (divides D.succ.succ mul.succ.succ b.succ.succ 0))))))
-
-interpret_project_formula finiteCone {m} (w D mul F b i y) ↔ FiniteCone
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeTransitions.transition_freeClosed]
-  interpreted_with [ConstructionProbeTransitions.transition_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), divides_semantics (M := M)]
+project_model finiteCone {m} (w D mul F b i y) ↔ FiniteCone
+  atom_rules []
+  using [interpretation_rule (ConstructionProbeTransitions.transition_semantics hM), source_encoding,
+    closure_rule (ConstructionProbeTransitions.transition_freeClosed), project_source_rule divides]
 
 def joinProperty {m : Nat} (D mul x y j : Fin m) : Project.Formula 1 m :=
-  (.forallE (.imp (.mem (.bound 0) (.bound D.succ)) (.iff (.conj (ProjectSyntax.encode id (divides D.succ
-    mul.succ x.succ 0)) (ProjectSyntax.encode id (divides D.succ mul.succ y.succ 0))) (ProjectSyntax.encode id
-    (divides D.succ mul.succ j.succ 0)))))
+  project_from JoinProperty {m} (D mul x y j) atom_rules []
 
-interpret_project_formula joinProperty {m} (D mul x y j) ↔ JoinProperty
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), divides_semantics (M := M)]
+certify_project_model joinProperty {m} (D mul x y j) ↔ JoinProperty
+  using [object_iff, source_encoding, project_source_rule divides]
 
 def initialProfile {m : Nat} (w D mul node b : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.conj (.mem (.bound 1) (.bound w.succ.succ)) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.edge node.succ.succ 1 0)) (ProjectSyntax.encode id (divides D.succ.succ mul.succ.succ
-    b.succ.succ 0))))))
+  project_from InitialProfile {m} (w D mul node b) atom_rules []
 
-interpret_project_formula initialProfile {m} (w D mul node b) ↔ InitialProfile
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    divides_semantics (M := M)]
+certify_project_model initialProfile {m} (w D mul node b) ↔ InitialProfile
+  using [source_encoding, source_edge, project_source_rule divides]
 
 def coneLaws {m : Nat} (w D mul e zero node F L projection A : Fin m) : Project.Formula 1 m :=
-  (.conj (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 3) (.bound D.succ.succ.succ.succ)) (.imp
-    (ProjectSyntax.encode id (product projection.succ.succ.succ.succ 2 1 0)) (.iff (inCone L.succ.succ.succ.succ
-    A.succ.succ.succ.succ 3 0) (finiteCone w.succ.succ.succ.succ D.succ.succ.succ.succ mul.succ.succ.succ.succ
-    F.succ.succ.succ.succ 3 2 1)))))))) (.conj (.forallE (.imp (.mem (.bound 0) (.bound L.succ)) (inCone L.succ
-    A.succ e.succ 0))) (.conj (.forallE (.forallE (.forallE (.imp (.mem (.bound 2) (.bound D.succ.succ.succ))
-    (.imp (ProjectSyntax.encode id (divides D.succ.succ.succ mul.succ.succ.succ 2 1)) (.imp (inCone
-    L.succ.succ.succ A.succ.succ.succ 1 0) (inCone L.succ.succ.succ A.succ.succ.succ 2 0))))))) (.conj (.forallE
-    (.forallE (.forallE (.forallE (.imp (.mem (.bound 3) (.bound D.succ.succ.succ.succ)) (.imp (.mem (.bound 2)
-    (.bound D.succ.succ.succ.succ)) (.imp (.mem (.bound 1) (.bound D.succ.succ.succ.succ)) (.imp (joinProperty
-    D.succ.succ.succ.succ mul.succ.succ.succ.succ 3 2 1) (.iff (.conj (inCone L.succ.succ.succ.succ
-    A.succ.succ.succ.succ 3 0) (inCone L.succ.succ.succ.succ A.succ.succ.succ.succ 2 0)) (inCone
-    L.succ.succ.succ.succ A.succ.succ.succ.succ 1 0)))))))))) (.conj (.forallE (.forallE (.forallE (.imp (.mem
-    (.bound 0) (.bound L.succ.succ.succ)) (.imp (inCone L.succ.succ.succ A.succ.succ.succ 2 0) (.imp (inCone
-    L.succ.succ.succ A.succ.succ.succ 1 0) (.existsE (.conj (.mem (.bound 0) (.bound D.succ.succ.succ.succ))
-    (.conj (ProjectSyntax.encode id (divides D.succ.succ.succ.succ mul.succ.succ.succ.succ 3 0))
-    (ProjectSyntax.encode id (divides D.succ.succ.succ.succ mul.succ.succ.succ.succ 2 0))))))))))) (.forallE
-    (.forallE (.imp (.mem (.bound 1) (.bound D.succ.succ)) (.imp (ProjectSyntax.encode id (product
-    projection.succ.succ zero.succ.succ e.succ.succ 0)) (.iff (inCone L.succ.succ A.succ.succ 1 0)
-    (initialProfile w.succ.succ D.succ.succ mul.succ.succ node.succ.succ 1)))))))))))
+  project_from ConeLaws {m} (w D mul e zero node F L projection A) atom_rules []
 
-interpret_project_formula coneLaws {m} (w D mul e zero node F L projection A) ↔ ConeLaws
-  closed_with [ProjectSyntax.freeClosed, inCone_freeClosed, finiteCone_freeClosed, joinProperty_freeClosed,
-    initialProfile_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M),
-    divides_semantics (M := M), inCone_semantics hM, finiteCone_semantics hM, joinProperty_semantics hM,
-    initialProfile_semantics hM]
+certify_project_model coneLaws {m} (w D mul e zero node F L projection A) ↔ ConeLaws
+  using [object_iff, source_encoding, project_source_rule product, project_source_rule divides, inCone,
+    finiteCone, joinProperty, initialProfile]
 
 end PPAC.Migration.ConstructionProbeCones

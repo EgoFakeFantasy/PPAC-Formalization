@@ -21,10 +21,9 @@ set_option maxRecDepth 8192
 
 /-- Source theta is strictly above unit/4, and EVERY literal cost factor is
 at most unit/4. The right minimum branch and old cost<=unit suffice. -/
-theorem parameter_gap_bounds (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem parameter_gap_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R S four unit quarter eighth HD CD letter theta sigma factor : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hfour : (Project.FirstOrderSemantics.reduct M).mem four w)
+    ⟪rationalCutCarrier⟫ (hfour : (Project.FirstOrderSemantics.reduct M).mem four w)
     (hfp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i four)
     (hUnit : Cut hM w Q unit) (hQuarter : ConstructionCutDivision.Value hM w Q four unit quarter)
     (hHD : MapsTo S R HD) (hCD : MapsTo S R CD)
@@ -43,11 +42,9 @@ theorem parameter_gap_bounds (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Exact source existential UniformMargin for ONE snoc, uniformly for the
 WHOLE missed-divisor class. No new bound/weight/maximum oracle is assumed. -/
-theorem uniform_margin_snoc (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem uniform_margin_snoc (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W mul A T G one u unit four quarter eighth H C HD CD O V B HL CL letter pref out a b : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hunit : ConstructionRealCuts.Principal hM w Q u unit)
@@ -106,11 +103,9 @@ theorem uniform_margin_snoc (hM : FirstOrder.Theory.Models M nativeZF)
       (hParams last theta' sigma' factor' ho' hv' hf')).2
     exact ConstructionCutProduct.value_mono hProd' hBoundProd (fun _ h => h) hFactorBound
 
-theorem uniform_margin_same_prefix (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem uniform_margin_same_prefix (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W mul A T G one u unit four quarter eighth H C HD CD O V B HL CL z t pref left right a b : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hunit : ConstructionRealCuts.Principal hM w Q u unit)
@@ -199,11 +194,9 @@ theorem uniform_margin_same_prefix (hM : FirstOrder.Theory.Models M nativeZF)
     have hFactorLe : Subset factor cq := fun p hp => hQCLe p ((ConstructionCutMinimum.value_bounds hMin).2 p hp)
     exact ConstructionCutProduct.value_mono hCostProd hBoundProd (fun _ h => h) hFactorLe
 
-theorem old_comparison_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem old_comparison_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A W Pair G T x y ox oy : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : ConstructionProbeRaw.Carrier w D S W) (hPair : ConstructionProbeLetters.Representatives W W Pair)
     (hG : MapsTo Pair W G) (hTable : ConstructionMergerWordAction.ActionTable w D S zero mul A T)
     (hMult : ConstructionMergerWordProduct.Laws w D S zero T G) (hX : Old zero D x ox) (hY : Old zero D y oy) :
@@ -213,11 +206,9 @@ theorem old_comparison_iff (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- The source whole missed-cost family of an old comparison is EXACTLY unchanged,
 including incomparable/equal comparisons; no strictness hypothesis is added. -/
-theorem old_missed_costs_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem old_missed_costs_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q D S zero W mul A T Pair G unit HL C B CL x y ox oy cd : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : ConstructionProbeRaw.Carrier w D S W) (hPair : ConstructionProbeLetters.Representatives W W Pair)
     (hG : MapsTo Pair W G) (hTable : ConstructionMergerWordAction.ActionTable w D S zero mul A T)
     (hMult : ConstructionMergerWordProduct.Laws w D S zero T G)
@@ -239,11 +230,9 @@ theorem old_missed_costs_iff (hM : FirstOrder.Theory.Models M nativeZF)
       fun h => hax ((old_comparison_iff hM hw hz hzw hW hPair hG hTable hMult hA hX).mp h)⟩
 
 /-- Source uniform_margin_old; SAME old bound and exact cost-family transport. -/
-theorem uniform_margin_old (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem uniform_margin_old (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q D S zero W mul A T Pair G unit H O HL C B CL x y ox oy a b : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : ConstructionProbeRaw.Carrier w D S W) (hPair : ConstructionProbeLetters.Representatives W W Pair)
     (hG : MapsTo Pair W G) (hTable : ConstructionMergerWordAction.ActionTable w D S zero mul A T)
     (hMult : ConstructionMergerWordProduct.Laws w D S zero T G)
@@ -263,11 +252,9 @@ theorem uniform_margin_old (hM : FirstOrder.Theory.Models M nativeZF)
   exact hMissed old cd hold hcost hOldY hOldX
 
 /-- Source old_cost_supremum: SAME exact least upper bound, for EVERY old comparison. -/
-theorem old_cap_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem old_cap_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q D S zero W mul A T Pair G unit HL C B CL x y ox oy cap : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : ConstructionProbeRaw.Carrier w D S W) (hPair : ConstructionProbeLetters.Representatives W W Pair)
     (hG : MapsTo Pair W G) (hTable : ConstructionMergerWordAction.ActionTable w D S zero mul A T)
     (hMult : ConstructionMergerWordProduct.Laws w D S zero T G)
@@ -283,11 +270,9 @@ theorem old_cap_iff (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨f,fun cd => (hf cd).trans (he cd).symm,hUpper,hLeast⟩
 
 /-- Actual common supremum is constructed even for empty/incomparable old classes. -/
-theorem exists_old_common_supremum (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_old_common_supremum (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W mul A T Pair G unit HL C B CL x y ox oy : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hR : CutCarrier hM w Q R) (hUnit : Cut hM w Q unit)
     (hW : ConstructionProbeRaw.Carrier w D S W) (hPair : ConstructionProbeLetters.Representatives W W Pair)
     (hG : MapsTo Pair W G) (hTable : ConstructionMergerWordAction.ActionTable w D S zero mul A T)
@@ -308,11 +293,9 @@ theorem exists_old_common_supremum (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Pinned word_uniform_margin:493. The UNCHANGED pure atTarget invariant
 and native Raw induction cover ALL comparisons at ALL internal lengths. -/
-theorem word_uniform_margin (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem word_uniform_margin (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W mul A T G one u unit four quarter eighth H C HD CD O V B HL CL Pair unitW : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hunit : ConstructionRealCuts.Principal hM w Q u unit)

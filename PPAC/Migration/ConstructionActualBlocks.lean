@@ -2,7 +2,7 @@
 saved inner trace and outer terminal row. The last incoming family already
 contains every inner-to-last map. Reuse validity, composite graphs and ranges;
 no new recursion or terminal carrier is chosen. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionBlockTraces
 import PPAC.Migration.ConstructionBlockStages
 
@@ -118,34 +118,11 @@ theorem trace_block (hM : FirstOrder.Theory.Models M nativeZF)
   exact ConstructionBlockStages.range_at hcharts.1.1 hresult.2.1.1 hresult.2.2.2.2.1
     (ConstructionTowerHistory.chart_of_row 0 hcharts.1 hl hrow) hout hA
 
-def data {m : Nat} (code W after V J Domains E F L Out Images : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionRoundSelection.pack
-  J.succ.succ.succ.succ.succ.succ 5 4 3 F.succ.succ.succ.succ.succ.succ 2 1 0 L.succ.succ.succ.succ.succ.succ
-  code.succ.succ.succ.succ.succ.succ) (.conj (ConstructionTowerHistory.chart 0 J.succ.succ.succ.succ.succ.succ
-  3 Domains.succ.succ.succ.succ.succ.succ) (.conj (ConstructionTowerTransitions.order
-  J.succ.succ.succ.succ.succ.succ E.succ.succ.succ.succ.succ.succ) (.conj
-  (ConstructionDirectedWeightData.weightFamily J.succ.succ.succ.succ.succ.succ
-  Domains.succ.succ.succ.succ.succ.succ W.succ.succ.succ.succ.succ.succ L.succ.succ.succ.succ.succ.succ)
-  (.conj (ConstructionDirectedWeightData.stable J.succ.succ.succ.succ.succ.succ
-  E.succ.succ.succ.succ.succ.succ Domains.succ.succ.succ.succ.succ.succ F.succ.succ.succ.succ.succ.succ
-  L.succ.succ.succ.succ.succ.succ) (.conj (ConstructionBlockStages.result J.succ.succ.succ.succ.succ.succ
-  E.succ.succ.succ.succ.succ.succ Domains.succ.succ.succ.succ.succ.succ F.succ.succ.succ.succ.succ.succ
-  L.succ.succ.succ.succ.succ.succ after.succ.succ.succ.succ.succ.succ V.succ.succ.succ.succ.succ.succ
-  Out.succ.succ.succ.succ.succ.succ Images.succ.succ.succ.succ.succ.succ) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge Out.succ.succ.succ.succ.succ.succ 4 after.succ.succ.succ.succ.succ.succ)) (.forallE
-  (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Images.succ.succ.succ.succ.succ.succ.succ 5 0))
-  (ProjectSyntax.encode id (ForcingSupportedNames.range W.succ.succ.succ.succ.succ.succ.succ
-  after.succ.succ.succ.succ.succ.succ.succ 0)))))))))))))))))
-
-interpret_project_formula data {m} (code W after V J Domains E F L Out Images) ↔ Data
-  closed_with [ConstructionRoundSelection.pack_freeClosed, ConstructionTowerHistory.chart_freeClosed,
-    ConstructionTowerTransitions.order_freeClosed, ConstructionDirectedWeightData.weightFamily_freeClosed,
-    ConstructionDirectedWeightData.stable_freeClosed, ConstructionBlockStages.result_freeClosed,
-    ProjectSyntax.freeClosed]
-  interpreted_with [ConstructionRoundSelection.pack_semantics hM, ConstructionTowerHistory.chart_semantics hM,
-    ConstructionTowerTransitions.order_semantics hM, ConstructionDirectedWeightData.weightFamily_semantics hM,
-    ConstructionDirectedWeightData.stable_semantics hM, ConstructionBlockStages.result_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSupportedNames.range_semantics (M := M)]
+project_model data {m} (code W after V J Domains E F L Out Images) ↔ Data
+  atom_rules []
+  using [ConstructionRoundSelection.pack, ConstructionTowerHistory.chart, ConstructionTowerTransitions.order,
+    ConstructionDirectedWeightData.weightFamily, ConstructionDirectedWeightData.stable,
+    ConstructionBlockStages.result, source_encoding, source_edge,
+    project_source_rule ForcingSupportedNames.range]
 
 end PPAC.Migration.ConstructionActualBlocks

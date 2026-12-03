@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingOpenLift
 import PPAC.Migration.Internal.AbstractBinderRename
 import PPAC.Migration.Internal.SyntaxTopCodedEnvironmentFields
@@ -42,13 +43,11 @@ theorem closed_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     P.castSucc r.castSucc s.castSucc (Fin.last m) v.castSucc he1 (Derives.conjL hE))) hfields
   exact Derives.impE (Derives.conjL (AbstractBinderRename.code_iff_equal hZ1 false w.castSucc (Fin.last m) t.castSucc v.castSucc hw1 (Derives.conjR hE))) hcodeV
 
-def frame {m} (w z a f T A C R S K H P r s D : Fin m) : Formula m :=
-  (omega w).conj ((empty z).conj ((SyntaxMixedImageCodeSyntax.termLists w a f z T R S).conj ((SyntaxCodedMixedBinderSyntax.lifted w R S a f z T A C K H).conj ((SyntaxTopCodedEnvironmentSyntax.instantiateCoded w z T C P r s).conj ((StructuralListSyntax.consCode w P R D).conj (SyntaxMixedImageCodeSyntax.termList w A z T D))))))
-
-theorem frame_rename {m l} (w z a f T A C R S K H P r s D : Fin m) (ρ : Fin m → Fin l) :
-    (frame w z a f T A C R S K H P r s D).rename ρ = frame (ρ w) (ρ z) (ρ a) (ρ f) (ρ T) (ρ A) (ρ C) (ρ R) (ρ S) (ρ K) (ρ H) (ρ P) (ρ r) (ρ s) (ρ D) := by
-  simp only [frame, Formula.rename, omega_rename, empty_rename, SyntaxMixedImageCodeSyntax.termLists_rename,
-    SyntaxCodedMixedBinderSyntax.lifted_rename, SyntaxTopCodedEnvironmentSyntax.instantiateCoded_rename, StructuralListSyntax.consCode_rename, SyntaxMixedImageCodeSyntax.termList_rename]
+source_relation frame {m l} (w z a f T A C R S K H P r s D : Fin m) via ρ :=
+  ⟪omega(w) ∧ empty(z) ∧ SyntaxMixedImageCodeSyntax.termLists(w, a, f, z, T, R, S)
+    ∧ SyntaxCodedMixedBinderSyntax.lifted(w, R, S, a, f, z, T, A, C, K, H)
+    ∧ SyntaxTopCodedEnvironmentSyntax.instantiateCoded(w, z, T, C, P, r, s)
+    ∧ StructuralListSyntax.consCode(w, P, R, D) ∧ SyntaxMixedImageCodeSyntax.termList(w, A, z, T, D)⟫
 
 def path {m} (w z _a f T A C _R S K H _P r s D x u v y : Fin m) : Formula m :=
   (substituted w K H A f C T x u).conj

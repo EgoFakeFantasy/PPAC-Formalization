@@ -1,7 +1,7 @@
 /- Pinned ContinuousTower.exists_rep / CompleteRounds.Saturation.countable_stage.
 Read the SAME actual internal recursive history at its actual limit row.
 No supplied coverage, external stages or replacement colimit. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSaturationBoundedness
 
 namespace PPAC.Migration.ConstructionSaturationCover
@@ -19,9 +19,7 @@ def Representative (history F kappa x : M.Carrier .set) : Prop :=
     ForcingDiagramOrder.Product F i kappa leg ∧
     (Project.FirstOrderSemantics.reduct M).mem y N ∧ PureKuratowski.PairMember M y x leg
 
-theorem exists_rep (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_rep ⟪orderedModelWithDirectedChoice⟫
     {P F kappa N m v a W V incoming base x : M.Carrier .set}
     (hCtx : ConstructionSaturationIterationCases.Context hM w Q R top D mul e mark H C zero one u K mu B)
     (hRec : ConstructionSaturationIteration.Recursive hM w Q R top D mul e mark H C zero one K mu B B history)
@@ -86,16 +84,9 @@ def Birth (F kappa input a i : M.Carrier .set) : Prop :=
   ∃ x leg y, PureKuratowski.PairMember M a x input ∧
     ForcingDiagramOrder.Product F i kappa leg ∧ PureKuratowski.PairMember M y x leg
 
-def birth {m : Nat} (F kappa input a i : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge input.succ.succ.succ a.succ.succ.succ 2))
-      (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product F.succ.succ.succ i.succ.succ.succ kappa.succ.succ.succ 1))
-        (ProjectSyntax.encode id (Source.SetLanguage.edge 1 0 2))))))
-
-interpret_project_formula birth {m} (F kappa input a i) ↔ Birth
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M)]
+project_model birth {m} (F kappa input a i) ↔ Birth
+  atom_rules []
+  using [source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product]
 
 def preimage {m : Nat} (input leg a y : Fin m) : Project.Formula 1 m :=
   .existsE (.conj
@@ -106,8 +97,7 @@ theorem preimage_freeClosed {m : Nat} (input leg a y : Fin m) :
     (preimage input leg a y).FreeClosed := by
   simp -implicitDefEqProofs [preimage,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
-theorem preimage_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (input leg a y : Fin m) :
+model_theorem preimage_semantics ⟪modelFormulaEnvironment⟫ (input leg a y : Fin m) :
     Project.Formula.satisfies env (preimage input leg a y) ↔
       ∃ x, PureKuratowski.PairMember M (env.bound a) x (env.bound input) ∧
         PureKuratowski.PairMember M (env.bound y) x (env.bound leg) := by
@@ -122,9 +112,7 @@ def Factor (history F kappa A input : M.Carrier .set) : Prop :=
     ForcingDiagramOrder.Product F j kappa leg ∧ ForcingSupportSize.MapsTo A N lift ∧
     ConstructionProbeMappedPath.NodeMap lift leg input
 
-theorem exists_factor (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_factor ⟪orderedModelWithDirectedChoice⟫
     {P F kappa N m v a W V incoming base A input : M.Carrier .set}
     (hCtx : ConstructionSaturationIterationCases.Context hM w Q R top D mul e mark H C zero one u K mu B)
     (hRec : ConstructionSaturationIteration.Recursive hM w Q R top D mul e mark H C zero one K mu B B history)
@@ -245,9 +233,7 @@ def CoveredTower (hM : FirstOrder.Theory.Models M nativeZF)
   ConstructionSaturationIndex.Tower hM w Q R top D mul e mark H C zero one u K mu kappa B ∧
   AllHistoriesCovered hM w Q R top D mul e mark H C zero one K mu kappa B
 
-theorem tower_covered (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem tower_covered ⟪orderedModelWithDirectedChoice⟫
     {kappa : M.Carrier .set}
     (hTower : ConstructionSaturationIndex.Tower hM w Q R top D mul e mark H C zero one u K mu kappa B) :
     CoveredTower hM w Q R top D mul e mark H C zero one u K mu kappa B := by
@@ -256,22 +242,8 @@ theorem tower_covered (hM : FirstOrder.Theory.Models M nativeZF)
   exact exists_factor hM hOrder hChoice hTower.2.1 hRec hF hTower.1.1 hTower.1.2.1
     hTower.1.2.2.2.1.predecessor_mem hRow hSmall hInput
 
-theorem exists_covered_tower (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
-    {w Q R top D mul e mark H C zero one u K mu : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hCoordinates : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hTop : ConstructionRealCuts.Principal hM w Q u top)
-    (hObj : ConstructionRoundFields.ObjectFields hM w Q R top D mul e mark H C)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hK : ∃ k, (Project.FirstOrderSemantics.reduct M).mem k K)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hpow : (Project.FirstOrderSemantics.reduct M).IsCardinalExponentiation (KuratowskiZF.interpretation hM) mu mu w)
+model_theorem exists_covered_tower ⟪orderedModelWithDirectedChoice⟫
+    ⟪saturationRoundParameters⟫
     (hD : Small D mu) (hKSmall : Small K mu) (hOmegaOne : ConstructionSaturationIndex.OmegaOneLe hM w mu) :
     ∃ kappa B, CoveredTower hM w Q R top D mul e mark H C zero one u K mu kappa B := by
   obtain ⟨kappa,B,hTower⟩ := ConstructionSaturationIndex.exists_tower hM hOrder hChoice

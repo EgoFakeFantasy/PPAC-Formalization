@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.StructuralTreeEncode
 
 /-! 有限语法标签的纯对象数码；外部k仅索引有限公式，候选值是任意内部集合。 -/
@@ -8,16 +9,12 @@ def numeral {m} : Nat → Fin m → Formula m
   | 0, x => empty x
   | k+1, x => .ex ((numeral k (Fin.last m)).conj (successor x.castSucc (Fin.last m)))
 
-def existsNumeral {m} (w : Fin m) (k : Nat) : Formula m := .ex
-  ((Formula.mem (Fin.last m) w.castSucc).conj (numeral k (Fin.last m)))
-
 theorem numeral_rename {m n} (k : Nat) (x : Fin m) (s : Fin m → Fin n) : (numeral k x).rename s = numeral k (s x) := by
   induction k generalizing m n with
   | zero => exact empty_rename x s
   | succ k ih => simp only [numeral, Formula.rename, ih, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsNumeral_rename {m n} (w : Fin m) (k : Nat) (s : Fin m → Fin n) : (existsNumeral w k).rename s = existsNumeral (s w) k := by
-  simp only [existsNumeral, Formula.rename, numeral_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsNumeral {m n} (w : Fin m) (k : Nat) via s := ⟪∃ x, x ∈ w ∧ numeral(k, x)⟫
 
 theorem intro_succ {m} {Γ : Context m} (k : Nat) (x p : Fin m) (hp : Derives Γ (numeral k p))
     (hs : Derives Γ (successor x p)) : Derives Γ (numeral (k+1) x) := by

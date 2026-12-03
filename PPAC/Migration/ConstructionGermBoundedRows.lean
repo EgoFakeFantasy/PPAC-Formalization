@@ -2,7 +2,7 @@
 place them below one strict countable bound, and fill the bounded detector
 rows. Reuse existing internal uniformization, Hartogs/regular range bounds,
 and the actual Complete extension. Pattern injectivity is the next consumer. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCohenPairSeparation
 import PPAC.Migration.ConstructionSaturationBoundedness
 
@@ -23,17 +23,12 @@ set_option maxHeartbeats 8000000
 def Bit (lo hi z p b : M.Carrier .set) : Prop := ∃ j k,
   PureKuratowski.Code M z j k ∧ Entry p j b lo ∧ Entry p k b hi
 
-def bit {m : Nat} (lo hi z p b : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.conj (PureKuratowskiProject.code (.bound z.succ.succ) (.bound 1) (.bound 0))
-    (.conj (ConstructionCohenCompatibility.entry p.succ.succ 1 b.succ.succ lo.succ.succ)
-      (ConstructionCohenCompatibility.entry p.succ.succ 0 b.succ.succ hi.succ.succ))))
+project_model bit {m} (lo hi z p b) ↔ Bit
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [kuratowski_code, ConstructionCohenCompatibility.entry]
 
-interpret_project_formula bit {m} (lo hi z p b) ↔ Bit
-  closed_with [PureKuratowskiProject.code, ConstructionCohenCompatibility.entry_freeClosed]
-  interpreted_with [KuratowskiZF.code_correct hM, ConstructionCohenCompatibility.entry_semantics hM]
-
-theorem bounded_bits (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem bounded_bits ⟪modelWithDirectedChoice⟫
     {w K A p lo hi : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hHartogs : ConstructionSaturationIndex.Hartogs hM w K)
     (hReg : (Project.FirstOrderSemantics.reduct M).IsRegularCardinal (KuratowskiZF.interpretation hM) K)
@@ -66,8 +61,7 @@ theorem bounded_bits (hM : FirstOrder.Theory.Models M nativeZF)
 /-- The same extending condition has both completely assigned bounded
 patterns and separating bits below that one strict bound for every unequal
 pair of actual detector sites. No density/choice-of-bits premise remains. -/
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construction ⟪modelWithDirectedChoice⟫
     {w D I mul q root chain H N X reps det J K C B S lo hi p : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hHartogs : ConstructionSaturationIndex.Hartogs hM w K)

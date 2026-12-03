@@ -1,5 +1,5 @@
 import PPAC.Migration.Internal.LogicalInstantiateAllQueries
-import PPAC.Migration.Internal.LogicalHeadNormalization
+import PPAC.Migration.Internal.LogicalHeadContracts
 
 /-! 原逻辑23嵌套数值头的完整构造子正规式；3个中间码均在对象EX取得／消去。 -/
 namespace PPAC.Migration.Internal.LogicalRule23Head
@@ -35,33 +35,6 @@ theorem node2_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w v c1 : Fi
   exact HornExprConstructor.binary hZ hw hn (.conjI (environmentNat_at w env hn 3) (.eqRefl _))
     hc1
 
-def atValues {m} (w row : Fin m) (env : Fin 4 → Fin m) (ys : Fin 3 → Fin m) : Formula m :=
-  program.matrix w row env ys
-
-theorem atValues_rename {m l} (w row : Fin m) (env : Fin 4 → Fin m) (ys : Fin 3 → Fin m) (ρ : Fin m → Fin l) :
-    (atValues w row env ys).rename ρ = atValues (ρ w) (ρ row) (fun i => ρ (env i)) (fun i => ρ (ys i)) :=
-  program.matrix_rename w row env ys ρ
-
-def body {m} (w row : Fin m) (env : Fin 4 → Fin m) : Formula (m+3) :=
-  atValues (old 3 w) (old 3 row) (fun i => old 3 (env i)) (slot 3)
-
-def normalized {m} (w row : Fin m) (env : Fin 4 → Fin m) : Formula m := existsMany 3 (body w row env)
-
-theorem body_lift {m l} (w row : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) :
-    (body w row env).rename (lift 3 ρ) = body (ρ w) (ρ row) (fun i => ρ (env i)) :=
-  program.body_lift w row env ρ
-
-theorem normalized_rename {m l} (w row : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) :
-    (normalized w row env).rename ρ = normalized (ρ w) (ρ row) (fun i => ρ (env i)) :=
-  program.normalized_rename w row env ρ
-
-theorem intro_normalized {m} {Γ : Context m} (w row : Fin m) (env : Fin 4 → Fin m) (ys : Fin 3 → Fin m)
-    (hc : Derives Γ (atValues w row env ys)) : Derives Γ (normalized w row env) :=
-  program.intro_normalized w row env ys hc
-
-theorem head_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w row : Fin m) (env : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) :
-    Derives Γ ((graph ObjectLogicalAxiom.rule23.head w env row).iff (normalized w row env)) :=
-  program.head_iff hZ w row env hw hn
+derive_logical_head program for ObjectLogicalAxiom.rule23.head arity 4 witnesses 3
 
 end PPAC.Migration.Internal.LogicalRule23Head

@@ -44,11 +44,9 @@ def CoordinateBound (hM : FirstOrder.Theory.Models M nativeZF)
     CostValue hM w Q n R mulCut Id top cap CC d cd → Reaches D A d t → ¬ Reaches D A d z →
     HasRep projection i d → Subset cd bound
 
-theorem copies_coordinate_margin (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem copies_coordinate_margin (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero add mulCut Id n CH CC D mul e P C L projection A Height Cost top J one u two unitHeight cap z t a b i : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hId : ForcingConditionGraphs.IdentityGraph R Id)
     (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)

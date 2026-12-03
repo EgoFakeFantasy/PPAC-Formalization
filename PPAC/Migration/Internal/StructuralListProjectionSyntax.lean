@@ -1,3 +1,4 @@
+import PPAC.Migration.MatrixCoordinates
 import PPAC.Migration.Internal.StructuralListLengthUnique
 
 /-! 两个外部布尔实例只选择head或tail；每个实例均为纯对象关系。 -/
@@ -35,16 +36,8 @@ derive_rename hasStep {m k} (head : Bool) (w x : Fin m) (r : Fin m → Fin k) by
 
 theorem matrix_rel {m} (head : Bool) (ρ : Fin 1 → Fin m) (x y : Fin m) :
     ReplacementPredicates.rel (matrix head) ρ x y = step head (ρ 0) x y := by
-  have h0 : Fin.lastCases y (Fin.lastCases x ρ) (0 : Fin 3) = ρ 0 := by
-    change Fin.lastCases y (Fin.lastCases x ρ) (0 : Fin 1).castSucc.castSucc = ρ 0
-    simp only [Fin.lastCases_castSucc]
-  have h1 : Fin.lastCases y (Fin.lastCases x ρ) (1 : Fin 3) = x := by
-    change Fin.lastCases y (Fin.lastCases x ρ) (Fin.last 1).castSucc = x
-    simp only [Fin.lastCases_castSucc, Fin.lastCases_last]
-  have h2 : Fin.lastCases y (Fin.lastCases x ρ) (2 : Fin 3) = y := by
-    change Fin.lastCases y (Fin.lastCases x ρ) (Fin.last 2) = y
-    exact Fin.lastCases_last
-  simp only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, step_rename, h0, h1, h2]
+  simp (disch := decide) only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, step_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem intro_selected {m} {Γ : Context m} (head : Bool) (w x y a : Fin m)
     (hb : Derives Γ (body head w x y a)) : Derives Γ (selected head w x y) := by

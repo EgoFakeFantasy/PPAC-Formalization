@@ -53,8 +53,7 @@ theorem relationClass_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
       Class R H (fun j => env (rr j)) (env P) (env A) (env E) (env x) (env name) := by
   simp only [relationClass,Class,ForcingSeparation.separated_semantics (M := M),comp_args2]
 
-theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w A E x : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -78,8 +77,7 @@ theorem edge_formula (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
   simp only [Source.SetLanguage.edge,ForcingSound.rename hM hpre _ _ _ _ hp]
   rfl
 
-theorem mem_class (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem mem_class ⟪applicationEnvironment⟫
     {P A E x name y p : M.Carrier .set} (hpre : PreorderOn R env P)
     (hn : Class R H env P A E x name) (hp : (Project.FirstOrderSemantics.reduct M).mem p P) :
     Forces false R env P y name p ↔ Forces false R env P y A p ∧
@@ -191,8 +189,7 @@ theorem forces_isClass (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
 
 /-- The common-support constructor already used by localNormalize, now at
 exactly the source relationClass formula. -/
-theorem exists_supported (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul A E x : Fin k)
+model_theorem exists_supported (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul A E x : Fin k)
     {I K B w fixing bound : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -215,11 +212,9 @@ theorem exists_supported (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- Literal labelClass/localLabelClass, reusing the actual label name and
 labelSet. Support and forced membership are proved, not supplied as oracles. -/
-theorem actual_labelClass (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul A E x : Fin k)
+model_theorem actual_labelClass (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul A E x : Fin k)
     {I K B w mu c t b j J fixing bound e : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))

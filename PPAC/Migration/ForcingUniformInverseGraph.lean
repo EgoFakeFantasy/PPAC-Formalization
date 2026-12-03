@@ -19,13 +19,11 @@ open ForcingUniformInverse (LeastValue Holds)
 open ForcingAtomicRelations (Forces)
 set_option maxRecDepth 16384
 
-theorem least_move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem least_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w X f pi a p p' x x' i : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪actionAndFilter⟫
     (hpi : ForcingConditionGraphs.Permutation I pi)
     (ha : MapRel actionFormula (fun j => env (rho j)) pi a)
     (hfix : ∀ j fj, (Project.FirstOrderSemantics.reduct M).mem j X →
@@ -69,13 +67,11 @@ theorem checked_fixed (hM : FirstOrder.Theory.Models M nativeZF)
       ((ForcingNameConjugacy.action_iff (args2 W a) (0 : Fin 2) 1 ni out).mpr hout)
   exact ForcingCheckName.unique hM hnout hni ▸ hout
 
-theorem relation_move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem relation_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w X f top pi a p p' x x' y y' : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪actionAndFilter⟫
     (hpi : ForcingConditionGraphs.Permutation I pi)
     (ha : MapRel actionFormula (fun j => env (rho j)) pi a)
     (ht : ForcingWithTopCarrier.Empty top)
@@ -125,8 +121,7 @@ theorem relation_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin
       f.castSucc.castSucc.castSucc top.castSucc.castSucc.castSucc
       (Fin.last k).castSucc.castSucc (Fin.last (k+1)).castSucc (Fin.last (k+2))
 
-theorem relation_moves (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F H mul X f top : Fin k)
+model_theorem relation_moves (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F H mul X f top : Fin k)
     (hp : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier (env I) (env G))
@@ -152,8 +147,7 @@ theorem monotone {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin
     (ForcingUniformInverse.relation_mono hpre hp hq hqp
       ((relation_semantics env rho mul X f top p x y).mp h))
 
-theorem congruent (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul X f top : Fin k)
+model_theorem congruent (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul X f top : Fin k)
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6))) :
     ForcingRelationGraphForcing.Congruent (orderFormula (rho 0) mul)
       (ForcingRelationGraphApplication.actionAt rho) (relation rho mul X f top)
@@ -179,8 +173,7 @@ theorem regular {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin 
 /-- Pinned uniformSubsetInverse_injection. Construct the actual HS graph
 using its literal least-value relation; consume membership in the SAME list.
 For Y = list the subset premise is reflexive (uniformRangeInverse_injection). -/
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F H mul top bound names alpha enum list nalpha Y : Fin k) (p : M.Carrier .set)
     (hp : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -271,8 +264,7 @@ theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- Pinned outside_uniformRange:282-311, specialized to the actual local list.
 The constructed inverse graph discharges the no-injection contradiction. -/
-theorem outside_localList (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem outside_localList (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F H mul top bound names alpha enum list nalpha Y : Fin k) (p : M.Carrier .set)
     (hp : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))

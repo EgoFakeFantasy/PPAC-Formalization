@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.PureSyntaxConsRule
 import PPAC.Migration.Internal.OriginalUniversalBlock
 
@@ -6,11 +7,8 @@ namespace PPAC.Migration.Internal.PureSyntaxListInductionSyntax
 open Source SourceAlgebra SourceLogic HornBinderSyntax OriginalUniversalBlock
 open SyntaxRenameQuerySyntax (of_eq)
 
-def correctAt {m} (w n b f k : Fin m) : Formula m :=
-  (PureSyntaxTrace.arguments w b f k n).iff (SyntaxMixedImageCodeSyntax.termList w k b f n)
-
-derive_rename correctAt {m j} (w n b f k) with ρ using
-  [Formula.iff, Formula.rename, PureSyntaxTrace.arguments_rename, SyntaxMixedImageCodeSyntax.termList_rename]
+source_relation correctAt {m j} (w n b f k : Fin m) via ρ :=
+  ⟪PureSyntaxTrace.arguments(w, b, f, k, n) ↔ SyntaxMixedImageCodeSyntax.termList(w, k, b, f, n)⟫
 
 def body {m} (w n : Fin m) : Formula (m+3) := correctAt (old 3 w) (old 3 n) (slot 3 0) (slot 3 1) (slot 3 2)
 def correct {m} (w n : Fin m) : Formula m := allMany 3 (body w n)
@@ -26,11 +24,7 @@ theorem correct_at {m} {Γ : Context m} (w n b f k : Fin m) (hc : Derives Γ (co
   have hi := at_many 3 (body w n) (SyntaxAtomSyntax.three b f k) hc
   exact of_eq (by simp only [body, correctAt_rename, assign_old, assign_slot]; rfl) hi
 
-def allIH {m} (w n : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) n.castSucc).imp (correct w.castSucc (Fin.last m)))
-
-derive_rename allIH {m j} (w n) with ρ using
-  [Formula.rename, correct_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation allIH {m j} (w n : Fin m) via ρ := ⟪∀ u, u ∈ n → correct(w, u)⟫
 
 theorem allIH_at {m} {Γ : Context m} (w n t : Fin m)
     (hi : Derives Γ (allIH w n)) (ht : Derives Γ (.mem t n)) : Derives Γ (correct w t) := by

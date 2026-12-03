@@ -13,25 +13,14 @@ open ForcingPrincipalFilter (EqF)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
 
-theorem incompatible_at (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem incompatible_at ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q zero root vertices chain names codes order ranks group r a U p t b Ap Hp XP ordinal enum list J delta : Fin k)
     (s0 s1 m0 m1 rec0 rec1 d0 tau0 d1 tau1 f g c0 c1 rn0 rn1 beta nb0 nb1 : M.Carrier .set)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hSmall : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
+    ⟪smallMergerDiagram⟫
     (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
-    (hLabelMap : ForcingConditionGraphs.FunctionOn (env K) (env labelMap))
-    (hTop : ForcingWithTopCarrier.Empty (env top))
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env labels))
-    (hLabelBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env bound))
+    ⟪boundedLabels⟫
     (hrI : Injection (env (rho 0)) (env I) (env r))
     (hpI : Injection (env (rho 0)) (env I) (env p))
     (hs0I : Injection (env (rho 0)) (env I) s0)

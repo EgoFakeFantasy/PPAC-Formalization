@@ -2,7 +2,7 @@
 arrowMap_id:227-291. The fibers are collected over the existing internal vertex
 carrier; arrow maps are literal restrictions from the same actual System.
 Consumer: ComponentGluing.Matches/gluingSetoid/Glued, not a new proof route. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingSystemFibers
 import PPAC.Migration.ConstructionComponentCofinal
 
@@ -52,13 +52,11 @@ def ArrowMap (maps v w X Y b : M.Carrier .set) : Prop :=
     ∀ x, (Project.FirstOrderSemantics.reduct M).mem x X →
       ∃ y, (Project.FirstOrderSemantics.reduct M).mem y Y ∧ PureKuratowski.PairMember M y x b
 
-theorem exists_arrowMap (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_arrowMap (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e q diagrams objImage objects S mapImage maps v w n X Y : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams) (hObj : MapsTo diagrams objImage objects)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S) (hMaps : MapsTo S mapImage maps)
-    (hSys : ForcingEligibleSystem.System D objects maps)
+    ⟪diagramSystemMap⟫
     (hArrow : EncodedArrow D I mul q v w n)
     (hX : VertexFiber D mul objects maps v X) (hY : VertexFiber D mul objects maps w Y) :
     ∃ b, ArrowMap maps v w X Y b := by
@@ -124,18 +122,10 @@ theorem arrowMap_comp {D mul objects maps v w t X Y Z b c d : M.Carrier .set}
     (hSys.2.2.1 p s r Op Os Or z2 z1 z3 g f h hp hs hr hz2 hz1 hz3 hg hf hh)
     (fun x hx => ((hZ x).mp hx).1) hc hb hd hcMap.1
 
-def vertexFiber {m : Nat} (D mul objects maps v X : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.existsE
-    (.conj (ConstructionComponentCarrier.code v.succ.succ.succ.succ 3 2 1)
-      (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge objects.succ.succ.succ.succ 3 0))
-        (ProjectSyntax.encode id (ForcingSystemFibers.fiber D.succ.succ.succ.succ mul.succ.succ.succ.succ
-          objects.succ.succ.succ.succ maps.succ.succ.succ.succ 3 0 2 1 X.succ.succ.succ.succ)))))))
-
-interpret_project_formula vertexFiber {m} (D mul objects maps v X) ↔ VertexFiber
-  closed_with [ConstructionComponentCarrier.code_freeClosed, ProjectSyntax.freeClosed]
-  interpreted_with [ConstructionComponentCarrier.code_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSystemFibers.fiber_semantics (M := M)]
+project_model vertexFiber {m} (D mul objects maps v X) ↔ VertexFiber
+  atom_rules []
+  using [ConstructionComponentCarrier.code, source_encoding, source_edge,
+    project_source_rule ForcingSystemFibers.fiber]
 
 theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul q diagrams objImage objects maps vertices : M.Carrier .set}
@@ -173,13 +163,11 @@ def Coherent (D I mul q objects maps : M.Carrier .set) : Prop :=
     VertexFiber D mul objects maps t Z → ArrowMap maps v w X Y b → ArrowMap maps w t Y Z c →
     ArrowMap maps v t X Z d → ForcingConditionGraphs.CompositionGraph Z b c d)
 
-theorem coherent_of_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem coherent_of_system (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e q diagrams objImage objects S mapImage maps : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams) (hObj : MapsTo diagrams objImage objects)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S) (hMaps : MapsTo S mapImage maps)
-    (hSys : ForcingEligibleSystem.System D objects maps) : Coherent D I mul q objects maps :=
+    ⟪diagramSystemMap⟫ : Coherent D I mul q objects maps :=
   ⟨fun _ _ _ _ _ hA hX hY => exists_arrowMap hM hm hJ hDiagrams hObj hS hMaps hSys hA hX hY,
     fun _ _ _ hX hb => arrowMap_id hSys hX hb,
     fun _ _ _ _ _ _ _ _ _ hX hY hZ hb hc hd => arrowMap_comp hSys hX hY hZ hb hc hd⟩
@@ -187,11 +175,9 @@ theorem coherent_of_system (hM : FirstOrder.Theory.Models M nativeZF)
 def arrowMap {m : Nat} (maps v w X Y b : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionComponentCarrier.code v.succ.succ.succ.succ.succ.succ.succ.succ 7 6 5) (.conj (ConstructionComponentCarrier.code w.succ.succ.succ.succ.succ.succ.succ.succ 4 3 2) (.conj (ProjectSyntax.encode id (PairSyntax.ordered 1 4 7)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge maps.succ.succ.succ.succ.succ.succ.succ.succ 1 0)) (.conj (ProjectSyntax.encode id (RestrictionSyntax.edgeLaw b.succ.succ.succ.succ.succ.succ.succ.succ 0 Y.succ.succ.succ.succ.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection b.succ.succ.succ.succ.succ.succ.succ.succ Y.succ.succ.succ.succ.succ.succ.succ.succ X.succ.succ.succ.succ.succ.succ.succ.succ)) (.forallE (.imp (.mem (.bound 0) (.bound X.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.existsE (.conj (.mem (.bound 0) (.bound Y.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (ProjectSyntax.encode id (Source.SetLanguage.edge b.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 0 1))))))))))))))))))))
 
-interpret_project_formula arrowMap {m} (maps v w X Y b) ↔ ArrowMap
-  closed_with [ConstructionComponentCarrier.code_freeClosed, ProjectSyntax.freeClosed]
-  interpreted_with [ConstructionComponentCarrier.code_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    KuratowskiZF.source_code, ForcingEligibleRestriction.edgeLaw_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M)]
+certify_project_model arrowMap {m} (maps v w X Y b) ↔ ArrowMap
+  using [ConstructionComponentCarrier.code, source_encoding, source_edge,
+    interpretation_rule (KuratowskiZF.source_code), project_source_rule ForcingEligibleRestriction.edgeLaw,
+    project_source_rule ForcingSupportSize.injection]
 
 end PPAC.Migration.ForcingComponentFibers

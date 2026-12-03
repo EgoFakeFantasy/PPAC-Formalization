@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingRelationImages
 import PPAC.Migration.ForcingBinderFormula
 import PPAC.Migration.NativeProofQuotation
@@ -16,13 +17,10 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 private def four {m} (a b c d : Fin m) : Fin 4 → Fin m :=
   Fin.cases a (Fin.cases b (Fin.cases c (fun _ => d)))
 
-def path {m} (w z f t c d B F V K B0 D n u v y : Fin m) : Formula m :=
-  (SyntaxMixedFormulaJudgmentSyntax.substituted w B F z f t f n u).conj
-    ((SyntaxMixedFormulaJudgmentSyntax.substituted w V K t f c d u v).conj
-      (SyntaxMixedFormulaJudgmentSyntax.substituted w B0 D z f c d n y))
-
-derive_rename path {m l} (w z f t c d B F V K B0 D n u v y) with ρ using
-  [Formula.rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
+source_relation path {m l} (w z f t c d B F V K B0 D n u v y : Fin m) via ρ :=
+  ⟪SyntaxMixedFormulaJudgmentSyntax.substituted(w, B, F, z, f, t, f, n, u)
+    ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, V, K, t, f, c, d, u, v)
+    ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, B0, D, z, f, c, d, n, y)⟫
 
 private theorem compare_with_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z f t g c d B F V K B0 D I J IB IF n u v y : Fin m)

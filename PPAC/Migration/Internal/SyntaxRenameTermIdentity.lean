@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxRenameTermKnown
 
 /-! 实际对角索引图上的项重命名恒等律，不假定图由宿主identity函数给出。 -/
@@ -5,12 +6,7 @@ namespace PPAC.Migration.Internal.SyntaxRenameTermIdentity
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax SyntaxVariableSyntax SyntaxIndexMapSyntax SyntaxRenameTermSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def diagonal {m} (r : Fin m) : Formula m := .all (.all
-  ((edge r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).imp
-    (.equal (Fin.last m).castSucc (Fin.last (m+1)))))
-
-derive_rename diagonal {m k} (r) with ρ using
-  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation diagonal {m k} (r : Fin m) via ρ := ⟪∀ u u1, edge(r, u, u1) → u = u1⟫
 
 theorem diagonal_at {m} {Γ : Context m} (r i j : Fin m) (hh : Derives Γ (diagonal r))
     (he : Derives Γ (edge r i j)) : Derives Γ (.equal i j) := by

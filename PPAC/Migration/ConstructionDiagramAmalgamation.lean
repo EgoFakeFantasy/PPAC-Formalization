@@ -52,11 +52,9 @@ theorem restrict_injection (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Original extend_embedding, at the ACTUAL infinite-budget parameters.
 Move through the EXISTING between_diagrams adapter instead of rebuilding
 inverse/range/composition graphs for a second time. -/
-theorem extend_embedding (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem extend_embedding ⟪modelWithDirectedChoice⟫
     {w mu D I U e f : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hLarge : ¬ Small I mu) (hD : Small D mu)
     (he : Injection D I e) (hf : Injection U I f)
     (hSub : (Project.FirstOrderSemantics.reduct M).MemberSubset U D) :
@@ -199,11 +197,9 @@ theorem common_extension {n D I mul F roots r : M.Carrier .set}
   obtain ⟨ri,hri,_⟩ := hRoots.1.2 i hi
   exact ⟨ri,hRoots.2 i ri hri,hSub i s ri hi his hri⟩
 
-theorem amalgamate (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem amalgamate ⟪modelWithDirectedChoice⟫
     {w mu history kappa D mul e mark H C incoming base n I F : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
     (hD : Small D mu)
     (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)

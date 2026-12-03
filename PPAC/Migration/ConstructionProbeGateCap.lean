@@ -1,7 +1,7 @@
 /- Pinned ProbeMargins.OldMinimum/gateCap. Use the existing old-gate
 profile, native definable functions and exact actual old cost, never the
 cost of an arbitrary larger old multiple. All quantifiers are internal. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionPersistentProfiles
 import PPAC.Migration.ConstructionCutProduct
 
@@ -114,11 +114,8 @@ O.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)))) (.iff (ProjectSyntax.encode id (Co
 N.succ.succ G.succ.succ q.succ.succ (0 : Fin (m+2)))) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides
 D.succ.succ mul.succ.succ g.succ.succ (1 : Fin (m+2)))))))))
 
-interpret_project_formula oldMinimum {m} (D N mul G O q g) ↔ OldMinimum
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionBaseMonoid.divides_semantics (M := M)]
+certify_project_model oldMinimum {m} (D N mul G O q g) ↔ OldMinimum
+  using [object_iff, source_encoding, source_edge, project_source_rule ConstructionBaseMonoid.divides]
 
 def value {m : Nat} (D N mul G O C unit q c : Fin m) : Project.Formula 1 m :=
   (.disj (.existsE (.conj (oldMinimum D.succ N.succ mul.succ G.succ O.succ q.succ (0 : Fin (m+1)))
@@ -142,10 +139,8 @@ def bounds {m : Nat} (unit C : Fin m) : Project.Formula 1 m :=
 (m+2)))) (.conj (.existsE (.mem (.bound (0 : Fin (m+3))) (.bound (1 : Fin (m+3))))) (Project.Formula.subset
 (.bound (0 : Fin (m+2))) (.bound unit.succ.succ))))))
 
-interpret_project_formula bounds {m} (unit C) ↔ Bounds
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_subset_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+certify_project_model bounds {m} (unit C) ↔ Bounds
+  using [interpretation_rule (Project.Formula.satisfies_subset_iff), source_encoding, source_edge]
 
 theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {D N mul e G O C unit R : M.Carrier .set}

@@ -1,45 +1,25 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxRenameAdvancedKnown
 
 /-! 实际∃!目标码和全内部六参数成员归纳合同；不预设实际唯一输出已经成立。 -/
 namespace PPAC.Migration.Internal.SyntaxRenameOutputSyntax
 open Source SourceAlgebra SourceLogic SyntaxRenameQuerySyntax SyntaxRenameJudgmentSyntax SyntaxMapCodeSyntax
 
-def input {m} (w r s a b c d n : Fin m) : Formula m :=
-  (FormulaCodeSyntax.formulaCode w n a b).conj ((mapCode w a c r).conj (mapCode w b d s))
+source_relation input {m k} (w r s a b c d n : Fin m) via ρ :=
+  ⟪FormulaCodeSyntax.formulaCode(w, n, a, b) ∧ mapCode(w, a, c, r) ∧ mapCode(w, b, d, s)⟫
 
-def existsOutput {m} (w r s a b c d n : Fin m) : Formula m := .ex
-  (renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m))
+source_relation existsOutput {m k} (w r s a b c d n : Fin m) via ρ := ⟪∃ x, renamed(w, r, s, a, b, c, d, n, x)⟫
 
-def uniqueOutput {m} (w r s a b c d n q : Fin m) : Formula m := .all
-  ((renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)).imp
-    (.equal (Fin.last m) q.castSucc))
+source_relation uniqueOutput {m k} (w r s a b c d n q : Fin m) via ρ :=
+  ⟪∀ u, renamed(w, r, s, a, b, c, d, n, u) → u = q⟫
 
-def fiber {m} (w r s a b c d n : Fin m) : Formula m := .ex
-  ((renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)).conj
-    (uniqueOutput w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)))
+source_relation fiber {m k} (w r s a b c d n : Fin m) via ρ :=
+  ⟪∃ x, renamed(w, r, s, a, b, c, d, n, x) ∧ uniqueOutput(w, r, s, a, b, c, d, n, x)⟫
 
-def property {m} (w n : Fin m) : Formula m := .all (.all (.all (.all (.all (.all ((input w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc (Fin.last (m+4)).castSucc (Fin.last (m+5)) n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc).imp (fiber w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc (Fin.last (m+4)).castSucc (Fin.last (m+5)) n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc)))))))
+source_relation property {m k} (w n : Fin m) via ρ :=
+  ⟪∀ u u1 u2 u3 u4 u5, input(w, u, u1, u2, u3, u4, u5, n) → fiber(w, u, u1, u2, u3, u4, u5, n)⟫
 
-def earlier {m} (w n : Fin m) : Formula m := .all
-  (((Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)).imp (property w.castSucc (Fin.last m)))
-
-derive_rename input {m k} (w r s a b c d n) with ρ using [Formula.rename, FormulaCodeSyntax.formulaCode_rename, mapCode_rename]
-
-derive_rename existsOutput {m k} (w r s a b c d n) with ρ using
-  [Formula.rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename uniqueOutput {m k} (w r s a b c d n q) with ρ using
-  [Formula.rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem fiber_rename {m k} (w r s a b c d n : Fin m) (ρ : Fin m → Fin k) :
-    (fiber w r s a b c d n).rename ρ = fiber (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
-  simp only [fiber, Formula.rename, renamed_rename, uniqueOutput_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename property {m k} (w n) with ρ using
-  [Formula.rename, input_rename, fiber_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename earlier {m k} (w n) with ρ using
-  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation earlier {m k} (w n : Fin m) via ρ := ⟪∀ u, u ∈ w ∧ u ∈ n → property(w, u)⟫
 
 theorem intro_exists {m} {Γ : Context m} (w r s a b c d n q : Fin m)
     (hr : Derives Γ (renamed w r s a b c d n q)) : Derives Γ (existsOutput w r s a b c d n) := by

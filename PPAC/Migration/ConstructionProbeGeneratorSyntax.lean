@@ -1,5 +1,5 @@
 /- Pure membership existence certificate for the source generator map and old gate. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeGenerator
 import PPAC.Migration.ConstructionProbeOldEmbeddingSyntax
 
@@ -12,9 +12,7 @@ def generatorGraph {m : Nat} (w D S unit K : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ.succ 1 0)) (cons
     w.succ.succ D.succ.succ S.succ.succ 1 unit.succ.succ 0))))
 
-interpret_project_formula generatorGraph {m} (w D S unit K) ↔ GeneratorGraph
-  closed_with [ProjectSyntax.freeClosed, cons_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge, cons_semantics hM]
+certify_project_model generatorGraph {m} (w D S unit K) ↔ GeneratorGraph
+  using [object_iff, source_encoding, source_edge, cons]
 
 end PPAC.Migration.ConstructionProbeGeneratorSyntax

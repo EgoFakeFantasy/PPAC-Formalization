@@ -1,4 +1,4 @@
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeConservative
 
 namespace PPAC.Migration.ConstructionProbeConservativeSyntax
@@ -18,10 +18,8 @@ def intersections {m : Nat} (D N mul mulN f : Fin m) : Project.Formula 1 m :=
   N.succ.succ.succ.succ.succ.succ mulN.succ.succ.succ.succ.succ.succ 2 1 0)))))))))))
 
 
-interpret_project_formula intersections {m} (D N mul mulN f) ↔ Intersections
-  closed_with [ProjectSyntax.freeClosed, joinProperty_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    joinProperty_semantics hM]
+certify_project_model intersections {m} (D N mul mulN f) ↔ Intersections
+  using [source_encoding, source_edge, joinProperty]
 
 
 def common {m : Nat} (D N mul mulN f : Fin m) : Project.Formula 1 m :=
@@ -37,19 +35,15 @@ def common {m : Nat} (D N mul mulN f : Fin m) : Project.Formula 1 m :=
   D.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ 3 0))))))))))))
 
 
-interpret_project_formula common {m} (D N mul mulN f) ↔ Common
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionBaseMonoid.divides_semantics (M := M)]
+certify_project_model common {m} (D N mul mulN f) ↔ Common
+  using [source_encoding, source_edge, project_source_rule ConstructionBaseMonoid.divides]
 
 def conservative {m : Nat} (D N mul mulN f : Fin m) : Project.Formula 1 m :=
   .conj (ProjectSyntax.encode id (Source.SetLanguage.injection f D N))
     (.conj (factorConservation N mulN f) (.conj (intersections D N mul mulN f) (common D N mul mulN f)))
 
-interpret_project_formula conservative {m} (D N mul mulN f) ↔ Conservative
-  closed_with [ProjectSyntax.freeClosed, factorConservation_freeClosed, intersections_freeClosed, common_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.injection_semantics (M := M), factorConservation_semantics hM, intersections_semantics hM,
-    common_semantics hM]
+certify_project_model conservative {m} (D N mul mulN f) ↔ Conservative
+  using [source_encoding, project_source_rule ForcingSupportSize.injection, factorConservation, intersections,
+    common]
 
 end PPAC.Migration.ConstructionProbeConservativeSyntax

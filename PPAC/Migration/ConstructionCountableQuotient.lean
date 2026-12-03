@@ -13,13 +13,10 @@ open ForcingSupportSize (Small Injection)
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
 
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construction ⟪modelWithDirectedChoice⟫
     {w zero one V GV e I R bottom S index cells D kappa traces Indices A r history outerF
       labels q root vertices chain : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
     (hStages : ConstructionCellRestriction.Stages V GV e S)
     (hT : ConstructionFirstAppearance.Timeline hM V I R bottom S)

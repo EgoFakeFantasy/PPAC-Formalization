@@ -3,7 +3,7 @@ act_injective:179. Reuse the actual internal Raw carrier and constructors.
 Raw.Cons appends the final internal letter, exactly source snoc; no reversal.
 No opposite monoid or right-cancellation hypothesis is introduced.
 Consumer: the original Word.product fold and product_left_cancel. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerAction
 import PPAC.Migration.ConstructionProbeHomEvaluation
 import PPAC.Migration.ConstructionProbeEvaluationLaws
@@ -34,12 +34,9 @@ theorem act_raw (hM : FirstOrder.Theory.Models M nativeZF)
   · exact ⟨ConstructionProbeRaw.old_raw hM hz hzw hx,ConstructionProbeRaw.old_raw hM hz hzw hxm⟩
   · exact ⟨(ConstructionProbeRaw.cons_raw hq).2,(ConstructionProbeRaw.cons_raw ho).2⟩
 
-theorem act_total (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem act_total (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A e K q m : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hK : Representatives L D K) (hA : MapsTo K L A)
+    ⟪omegaZeroAndMonoid⟫ (hK : Representatives L D K) (hA : MapsTo K L A)
     (hq : Raw w D L q) (hmD : (Project.FirstOrderSemantics.reduct M).mem m D) :
     ∃ out, Act w D L zero mul A q m out := by
   rcases ConstructionProbeRaw.cases_raw hM hw hz hzw hq with ⟨x,hOld⟩ | ⟨s,t,hCons⟩
@@ -73,12 +70,9 @@ theorem act_unique (hM : FirstOrder.Theory.Models M nativeZF)
     subst sm'
     exact ConstructionProbeRaw.cons_unique hM hw hOut hOut'
 
-theorem act_one (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem act_one (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A e q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hFree : RightFreeAction mul e L A)
+    ⟪omegaZeroAndMonoid⟫ (hFree : RightFreeAction mul e L A)
     (hq : Raw w D L q) : Act w D L zero mul A q e q := by
   refine ⟨hm.1.1,?_⟩
   rcases ConstructionProbeRaw.cases_raw hM hw hz hzw hq with ⟨x,hOld⟩ | ⟨s,t,hCons⟩
@@ -124,19 +118,11 @@ theorem factor_injective (hM : FirstOrder.Theory.Models M nativeZF)
     have heOut := (ConstructionProbeRaw.cons_injective hM hw hOut hOut').1
     exact hFree.2.2 s x y sx hProd (heOut.symm ▸ hProd')
 
-def act {m0 : Nat} (w D L zero mul A q m out : Fin m0) : Project.Formula 1 m0 :=
-  (.conj (.mem (.bound m) (.bound D)) (.disj (.existsE (.existsE (.conj (ConstructionProbeRaw.old
-  zero.succ.succ D.succ.succ 1 q.succ.succ) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  mul.succ.succ 1 m.succ.succ 0)) (ConstructionProbeRaw.old zero.succ.succ D.succ.succ 0 out.succ.succ)))))
-  (.existsE (.existsE (.existsE (.conj (ConstructionProbeRaw.cons w.succ.succ.succ D.succ.succ.succ
-  L.succ.succ.succ 2 1 q.succ.succ.succ) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  A.succ.succ.succ 2 m.succ.succ.succ 0)) (ConstructionProbeRaw.cons w.succ.succ.succ D.succ.succ.succ
-  L.succ.succ.succ 0 1 out.succ.succ.succ))))))))
-
-interpret_project_formula act {m0} (w D L zero mul A q m out) ↔ Act
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeRaw.old_freeClosed, ConstructionProbeRaw.cons_freeClosed]
-  interpreted_with [ConstructionProbeRaw.old_semantics hM, ConstructionProbeRaw.cons_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M)]
+project_model act {m0} (w D L zero mul A q m out) ↔ Act
+  atom_rules []
+  using [closure_rule (ProjectSyntax.freeClosed), ConstructionProbeRaw.old, ConstructionProbeRaw.cons,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)),
+    project_source_rule product]
 
 def actPair {m0 : Nat} (w D L zero mul A p out : Fin m0) : Project.Formula 1 m0 :=
   (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0)) (act
@@ -156,12 +142,9 @@ theorem actPair_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
 def ActionTable (w D L zero mul A T : M.Carrier .set) : Prop := ∀ q m out,
   Product T q m out ↔ Act w D L zero mul A q m out
 
-theorem exists_word_action (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_word_action (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A e K W : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hK : Representatives L D K) (hA : MapsTo K L A)
+    ⟪omegaZeroAndMonoid⟫ (hK : Representatives L D K) (hA : MapsTo K L A)
     (hFree : RightFreeAction mul e L A) (hW : Carrier w D L W) :
     ∃ I T, Representatives W D I ∧ MapsTo I W T ∧ ActionTable w D L zero mul A T ∧
       RightFreeAction mul e W T := by
@@ -203,12 +186,9 @@ theorem exists_word_action (hM : FirstOrder.Theory.Models M nativeZF)
       (act_mul hM hw hz hm hFree hxy ((hTable q x u).mp hxu) ((hTable u y out).mp hyout))
   · exact fun q x y out hx hy => factor_injective hM hw hz hm hFree ((hTable q x out).mp hx) ((hTable q y out).mp hy)
 
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e P zero : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hP : ConstructionMergerRelations.Prescription n D P)
+    ⟪omegaZeroAndMonoid⟫ (hP : ConstructionMergerRelations.Prescription n D P)
     (hValid : ConstructionMergerRelations.Valid n D mul P) :
     ∃ C L projection K A W I T, Representatives n D C ∧ MapsTo C L projection ∧
       ConstructionMergerCopies.Copies n D mul P C L ∧ ConstructionMergerCopies.Projection n D mul P C projection ∧
@@ -222,14 +202,8 @@ theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨I,T,hI,hT,hWordTable,hWordFree⟩ := exists_word_action hM hw hz hzw hm hK hA hFree hW
   exact ⟨C,L,projection,K,A,W,I,T,hC,hp,hL,hProjection,hEq,hK,hA,hTable,hFree,hCopy,hW,hI,hT,hWordTable,hWordFree⟩
 
-def actionTable {m0 : Nat} (w D L zero mul A T : Fin m0) : Project.Formula 1 m0 :=
-  (.forallE (.forallE (.forallE (.iff (ProjectSyntax.encode id (ForcingDiagramOrder.product T.succ.succ.succ
-  2 1 0)) (act w.succ.succ.succ D.succ.succ.succ L.succ.succ.succ zero.succ.succ.succ mul.succ.succ.succ
-  A.succ.succ.succ 2 1 0)))))
-
-interpret_project_formula actionTable {m0} (w D L zero mul A T) ↔ ActionTable
-  closed_with [ProjectSyntax.freeClosed, act_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M), act_semantics hM]
+project_model actionTable {m0} (w D L zero mul A T) ↔ ActionTable
+  atom_rules []
+  using [object_iff, source_encoding, project_source_rule product, act]
 
 end PPAC.Migration.ConstructionMergerWordAction

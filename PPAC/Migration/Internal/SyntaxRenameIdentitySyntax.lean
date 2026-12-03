@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxIdentityLift
 
 /-! 公式恒等的四内部参数成员归纳合同；IdCode是真实恒等图的原自然码。 -/
@@ -5,7 +6,8 @@ namespace PPAC.Migration.Internal.SyntaxRenameIdentitySyntax
 open Source SourceAlgebra SourceLogic SyntaxRenameQuerySyntax SyntaxIdentityMapSyntax
 open SyntaxRenameJudgmentSyntax FormulaCodeSyntax
 
-def input {m} (w R S a b n : Fin m) : Formula m := (formulaCode w n a b).conj ((identityCode w a R).conj (identityCode w b S))
+source_relation input {m k} (w R S a b n : Fin m) via ρ :=
+  ⟪formulaCode(w, n, a, b) ∧ identityCode(w, a, R) ∧ identityCode(w, b, S)⟫
 
 def self {m} (w R S a b n : Fin m) : Formula m := renamed w R S a b a b n n
 
@@ -15,8 +17,6 @@ def property {m} (w n : Fin m) : Formula m := .all (.all (.all (.all
 
 def earlier {m} (w n : Fin m) : Formula m := .all
   (((Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)).imp (property w.castSucc (Fin.last m)))
-
-derive_rename input {m k} (w R S a b n) with ρ using [Formula.rename, formulaCode_rename, identityCode_rename]
 
 theorem self_rename {m k} (w R S a b n : Fin m) (ρ : Fin m → Fin k) :
     (self w R S a b n).rename ρ = self (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ n) := renamed_rename w R S a b a b n n ρ

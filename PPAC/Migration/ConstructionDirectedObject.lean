@@ -19,19 +19,9 @@ open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ForcingDiagramOrder (Product)
 set_option maxRecDepth 8192
 
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     (J E Domains F Muls Units w Q R top Heights Costs Marks : M.Carrier .set)
-    (hne : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hFam : Family J Domains Muls Units) (hHom : HomLaws J E Domains F Muls Units)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R) (hTop : Cut hM w Q top)
-    (hWH : WeightFamily J Domains R Heights) (hWC : WeightFamily J Domains R Costs)
-    (hStableH : Stable J E Domains F Heights) (hStableC : Stable J E Domains F Costs)
-    (hHB : HeightBounds J Heights top) (hCB : CostBounds J Costs top)
-    (hUniform : UniformFamily hM w Q J Domains Muls Heights Costs)
-    (hSup : SupremumLaws J E Domains F Muls Costs)
+    ⟪directedLimitData⟫
     (hCon : ConicalFamily J Domains Muls Units) (hJoins : JoinsFamily J Domains Muls Units)
     (hMarks : ConstructionDirectedMarks.MarkFamily J Domains Units Marks)
     (hMarkStable : ConstructionDirectedMarks.Stable J E Domains F Marks) :

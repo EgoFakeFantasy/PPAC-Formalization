@@ -1,7 +1,7 @@
 /- Pinned ConcreteQuotients.countable_quotient_of_cells: source tail cosets.
 Actual internal eventual agreement is identified with inverse(pi)*sigma fixing
 a chain tail. Classes and their full quotient are constructed as sets. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCountableAlignments
 
 namespace PPAC.Migration.ConstructionGermCosets
@@ -138,48 +138,39 @@ def Projection (w D chain H pr : M.Carrier .set) : Prop := ∀ pi C,
 def agree {m : Nat} (A pi sigma : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (.mem (.bound 1) (.bound A.succ.succ)) (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge pi.succ.succ 1 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge sigma.succ.succ 1 0))))))
 
-interpret_project_formula agree {m} (A pi sigma) ↔ Agree
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+certify_project_model agree {m} (A pi sigma) ↔ Agree
+  using [object_iff, source_encoding, source_edge]
 
 def same {m : Nat} (w D chain pi sigma : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound 5) (.bound w.succ.succ.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge chain.succ.succ.succ.succ.succ.succ 5 4)) (.conj (ConstructionComponentCarrier.code 4 3 2 1) (.conj (ProjectSyntax.encode id (ForcingSupportedNames.range D.succ.succ.succ.succ.succ.succ 3 0)) (agree 0 pi.succ.succ.succ.succ.succ.succ sigma.succ.succ.succ.succ.succ.succ)))))))))))
 
-interpret_project_formula same {m} (w D chain pi sigma) ↔ Same
-  closed_with [ProjectSyntax.freeClosed, agree_freeClosed, ConstructionComponentCarrier.code_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionComponentCarrier.code_semantics hM, ForcingSupportedNames.range_semantics (M := M), agree_semantics hM]
+certify_project_model same {m} (w D chain pi sigma) ↔ Same
+  using [source_encoding, closure_rule (agree_freeClosed), source_edge, ConstructionComponentCarrier.code,
+    project_source_rule ForcingSupportedNames.range, interpretation_rule (agree_semantics hM)]
 
 def carrier {m : Nat} (D I mul q root H : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound H.succ)) (ConstructionCountableAlignments.stabilizes D.succ I.succ mul.succ q.succ root.succ 0)))
 
-interpret_project_formula carrier {m} (D I mul q root H) ↔ Carrier
-  closed_with [ConstructionCountableAlignments.stabilizes_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, ConstructionCountableAlignments.stabilizes_semantics hM]
+certify_project_model carrier {m} (D I mul q root H) ↔ Carrier
+  using [object_iff, ConstructionCountableAlignments.stabilizes]
 
 def eqClass {m : Nat} (w D chain H pi C : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound C.succ)) (.conj (.mem (.bound 0) (.bound H.succ)) (same w.succ D.succ chain.succ pi.succ 0))))
 
-interpret_project_formula eqClass {m} (w D chain H pi C) ↔ Class
-  closed_with [same_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, same_semantics hM]
+certify_project_model eqClass {m} (w D chain H pi C) ↔ Class
+  using [object_iff, same]
 
 def classes {m : Nat} (w D chain H Q : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound Q.succ)) (.existsE (.conj (.mem (.bound 0) (.bound H.succ.succ)) (eqClass w.succ.succ D.succ.succ chain.succ.succ H.succ.succ 0 1)))))
 
-interpret_project_formula classes {m} (w D chain H Q) ↔ Classes
-  closed_with [eqClass_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, eqClass_semantics hM]
+certify_project_model classes {m} (w D chain H Q) ↔ Classes
+  using [object_iff, eqClass]
 
 def projection {m : Nat} (w D chain H pr : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ 1 0)) (.conj (.mem (.bound 1) (.bound H.succ.succ)) (eqClass w.succ.succ D.succ.succ chain.succ.succ H.succ.succ 1 0)))))
 
-interpret_project_formula projection {m} (w D chain H pr) ↔ Projection
-  closed_with [ProjectSyntax.freeClosed, eqClass_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    eqClass_semantics hM]
+certify_project_model projection {m} (w D chain H pr) ↔ Projection
+  using [object_iff, source_encoding, source_edge, eqClass]
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (D I mul q root : M.Carrier .set) :
     ∃ H, Carrier D I mul q root H := by
@@ -262,14 +253,9 @@ def CodeFor (w D I mul q root chain H p C : M.Carrier .set) : Prop :=
   ∃ pi, (Project.FirstOrderSemantics.reduct M).mem pi H ∧
     ConstructionCountableAlignments.Point D I mul q root chain pi p ∧ Class w D chain H pi C
 
-def codeFor {m : Nat} (w D I mul q root chain H p C : Fin m) : Project.Formula 1 m :=
-  .existsE (.conj (.mem (.bound 0) (.bound H.succ))
-    (.conj (ConstructionCountableAlignments.point D.succ I.succ mul.succ q.succ root.succ chain.succ 0 p.succ)
-      (eqClass w.succ D.succ chain.succ H.succ 0 C.succ)))
-
-interpret_project_formula codeFor {m} (w D I mul q root chain H p C) ↔ CodeFor
-  closed_with [ConstructionCountableAlignments.point_freeClosed, eqClass_freeClosed]
-  interpreted_with [ConstructionCountableAlignments.point_semantics hM, eqClass_semantics hM]
+project_model codeFor {m} (w D I mul q root chain H p C) ↔ CodeFor
+  atom_rules [Class ↦ (model_args% eqClass)]
+  using [ConstructionCountableAlignments.point, eqClass]
 
 theorem code_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul q zero root vertices chain H p C E : M.Carrier .set}
@@ -358,22 +344,18 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
 def exactFormula {m : Nat} (w D I chain pr : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ.succ.succ.succ.succ 5 3)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ.succ.succ.succ.succ 4 2)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.inverseGraph 5 1)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph I.succ.succ.succ.succ.succ.succ 1 4 0)) (.iff (Project.Formula.extensionalEq (.bound 3) (.bound 2)) (ForcingTailCovariance.tailFixes w.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ 0 chain.succ.succ.succ.succ.succ.succ))))))))))))
 
-interpret_project_formula exactFormula {m} (w D I chain pr) ↔ Exact
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, ForcingTailCovariance.tailFixes_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingConditionGraphs.inverseGraph_semantics (M := M), ForcingConditionGraphs.compositionGraph_semantics (M := M),
-    ForcingTailCovariance.tailFixes_semantics hM]
+certify_project_model exactFormula {m} (w D I chain pr) ↔ Exact
+  using [closure_rule (ProjectSyntax.freeClosed), object_iff, extensional_eq,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)), source_edge,
+    project_source_rule ForcingConditionGraphs.inverseGraph,
+    project_source_rule ForcingConditionGraphs.compositionGraph, ForcingTailCovariance.tailFixes]
 
 def resultFormula {m : Nat} (w D I mul q root chain H Q pr : Fin m) : Project.Formula 1 m :=
   (.conj (carrier D I mul q root H) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo pr H Q)) (.conj (classes w D chain H Q) (.conj (projection w D chain H pr) (.conj (ProjectSyntax.encode id (ForcingSupportSize.small Q w)) (exactFormula w D I chain pr))))))
 
-interpret_project_formula resultFormula {m} (w D I mul q root chain H Q pr) ↔ Result
-  closed_with [ProjectSyntax.freeClosed, carrier_freeClosed, classes_freeClosed, projection_freeClosed,
-    exactFormula_freeClosed]
-  interpreted_with [carrier_semantics hM, classes_semantics hM, projection_semantics hM, exactFormula_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingSupportSize.small_semantics (M := M)]
+certify_project_model resultFormula {m} (w D I mul q root chain H Q pr) ↔ Result
+  using [closure_rule (ProjectSyntax.freeClosed), carrier, classes, projection, exactFormula,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)),
+    project_source_rule ForcingSupportSize.mapsTo, project_source_rule ForcingSupportSize.small]
 
 end PPAC.Migration.ConstructionGermCosets

@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.InternalAxiomProof
 import PPAC.Migration.Internal.ProofTreeRootBackward
 import PPAC.Migration.Internal.RawCodeFieldAtConstructor
@@ -35,11 +36,8 @@ def built {m} (test : Formula 1) (w z b B p q r : Fin m) : Formula m :=
 derive_rename built {m l} (test : Formula 1) (w z b B p q r : Fin m) (rho : Fin m → Fin l) by
   simp only [built, Formula.rename, SyntaxNodeSyntax.constructor_rename, fields_map, annotated_rename, empty_rename, ProofTreeEntryFacts.root_rename]
 
-def existsBuilt {m} (test : Formula 1) (w z b B p q : Fin m) : Formula m := .ex
-  (built test w.castSucc z.castSucc b.castSucc B.castSucc p.castSucc q.castSucc (Fin.last m))
-derive_rename existsBuilt {m l} (test : Formula 1) (w z b B p q : Fin m) (r : Fin m → Fin l) by
-  simp only [existsBuilt, Formula.rename, built_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
+source_relation existsBuilt {m l} (test : Formula 1) (w z b B p q : Fin m) via r :=
+  ⟪∃ x, built(test, w, z, b, B, p, q, x)⟫
 private theorem node_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w p : Fin m)
     (hw : Derives Γ (omega w)) (hp : Derives Γ (ProofTreeEntrySyntax.node test w p)) : Derives Γ (.mem p w) := by
   let T := (SyntaxNodeSyntax.constructor 1 0 w.castSucc (fun _ => p.castSucc) (Fin.last m)).conj

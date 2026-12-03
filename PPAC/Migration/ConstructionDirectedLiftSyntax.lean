@@ -1,7 +1,7 @@
 /- Pinned MonoidTowers.DirectedColimit.lift/isColimit:147-168.
 Pure object sentences quantify all internal cocones and actual lift graphs.
 The final object Con sentence and tower/request schedule remain separate. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedLift
 
 
@@ -21,11 +21,8 @@ def fac {m : Nat} (J Domains K projection lift : Fin m) : Project.Formula 1 m :=
   : Fin (m+6)) (0 : Fin (m+6)))) (ProjectSyntax.encode id (Source.SetLanguage.edge (3 : Fin (m+6)) (2 : Fin
   (m+6)) (0 : Fin (m+6))))))))))))))))
 
-interpret_project_formula fac {m} (J Domains K projection lift) ↔ Fac
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M)]
+certify_project_model fac {m} (J Domains K projection lift) ↔ Fac
+  using [object_iff, source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product]
 
 
 def legs {m : Nat} (J Domains Muls Units K N GN uN : Fin m) : Project.Formula 1 m :=
@@ -41,12 +38,9 @@ def legs {m : Nat} (J Domains Muls Units K N GN uN : Fin m) : Project.Formula 1 
   (3 : Fin (m+5)) N.succ.succ.succ.succ.succ (2 : Fin (m+5)) GN.succ.succ.succ.succ.succ (0 : Fin
   (m+5)))))))))))))))
 
-interpret_project_formula legs {m} (J Domains Muls Units K N GN uN) ↔ Legs
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeLiftHomSyntax.preservesProducts_freeClosed,
-    ConstructionProbeConservativeSyntax.conservative_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionProbeLiftHomSyntax.preservesProducts_semantics hM,
-    ConstructionProbeConservativeSyntax.conservative_semantics hM]
+certify_project_model legs {m} (J Domains Muls Units K N GN uN) ↔ Legs
+  using [source_encoding, source_edge, ConstructionProbeLiftHomSyntax.preservesProducts,
+    ConstructionProbeConservativeSyntax.conservative]
 
 
 def weightedLegs {m : Nat} (J Domains Muls Heights Costs K HN CN N GN : Fin m) : Project.Formula 1 m :=
@@ -77,11 +71,8 @@ def weightedLegs {m : Nat} (J Domains Muls Heights Costs K HN CN N GN : Fin m) :
   CN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin (m+11)) (1 : Fin (m+11)) (0 : Fin
   (m+11)))))))))))))))))))))))))
 
-interpret_project_formula weightedLegs {m} (J Domains Muls Heights Costs K HN CN N GN) ↔ WeightedLegs
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeCostSupremum.cap_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionProbeCostSupremum.cap_semantics hM]
+certify_project_model weightedLegs {m} (J Domains Muls Heights Costs K HN CN N GN) ↔ WeightedLegs
+  using [object_iff, source_encoding, source_edge, ConstructionProbeCostSupremum.cap]
 
 
 def markLegs {m : Nat} (J Marks K mN : Fin m) : Project.Formula 1 m :=
@@ -91,9 +82,8 @@ def markLegs {m : Nat} (J Marks K mN : Fin m) : Project.Formula 1 m :=
   (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+3)) (1 : Fin (m+3))
   mN.succ.succ.succ))))))))
 
-interpret_project_formula markLegs {m} (J Marks K mN) ↔ MarkLegs
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+certify_project_model markLegs {m} (J Marks K mN) ↔ MarkLegs
+  using [source_encoding, source_edge]
 
 
 def liftLaws {m : Nat} (J Domains K projection L N G GN unit uN mark mN HL LC HN CN lift : Fin m) : Project.Formula 1 m :=
@@ -120,17 +110,10 @@ def liftLaws {m : Nat} (J Domains K projection L N G GN unit uN mark mN HL LC HN
   Domains.succ K.succ projection.succ (0 : Fin (m+1))) (Project.Formula.extensionalEq (.bound (0 : Fin
   (m+1))) (.bound lift.succ)))))))))))))))
 
-interpret_project_formula liftLaws {m} (J Domains K projection L N G GN unit uN mark mN HL LC HN CN lift) ↔ LiftLaws
-  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedWeights.graph_freeClosed, fac_freeClosed,
-    ConstructionProbeLiftHomSyntax.preservesProducts_freeClosed,
-    ConstructionProbeConservativeSyntax.conservative_freeClosed, ConstructionProbeCostSupremum.cap_freeClosed,
-    Project.Formula.extensionalEq]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M), ConstructionDirectedWeights.graph_semantics hM, fac_semantics hM,
-    ConstructionProbeLiftHomSyntax.preservesProducts_semantics hM,
-    ConstructionProbeConservativeSyntax.conservative_semantics hM, ConstructionProbeCostSupremum.cap_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+certify_project_model liftLaws {m} (J Domains K projection L N G GN unit uN mark mN HL LC HN CN lift) ↔ LiftLaws
+  using [object_iff, source_encoding, source_edge, project_source_rule ForcingSupportSize.mapsTo,
+    ConstructionDirectedWeights.graph, fac, ConstructionProbeLiftHomSyntax.preservesProducts,
+    ConstructionProbeConservativeSyntax.conservative, ConstructionProbeCostSupremum.cap, extensional_eq]
 
 
 def universalProperty {m : Nat} (J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC : Fin m) : Project.Formula 1 m :=
@@ -155,11 +138,8 @@ def universalProperty {m : Nat} (J E Domains F Muls Units Heights Costs Marks L 
   HL.succ.succ.succ.succ.succ.succ.succ.succ LC.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+7)).succ
   (0 : Fin (m+7)).succ (0 : Fin (m+8))))))))))))))))
 
-interpret_project_formula universalProperty {m} (J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC) ↔ Universal
-  closed_with [ConstructionDirectedWeightData.weightFamily_freeClosed, ConstructionDirectedWeightData.stable_freeClosed,
-    legs_freeClosed, weightedLegs_freeClosed, markLegs_freeClosed, liftLaws_freeClosed]
-  interpreted_with [ConstructionDirectedWeightData.weightFamily_semantics hM,
-    ConstructionDirectedWeightData.stable_semantics hM, legs_semantics hM, weightedLegs_semantics hM,
-    markLegs_semantics hM, liftLaws_semantics hM]
+certify_project_model universalProperty {m} (J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC) ↔ Universal
+  using [ConstructionDirectedWeightData.weightFamily, ConstructionDirectedWeightData.stable, legs, weightedLegs,
+    markLegs, liftLaws]
 
 end PPAC.Migration.ConstructionDirectedLiftSyntax

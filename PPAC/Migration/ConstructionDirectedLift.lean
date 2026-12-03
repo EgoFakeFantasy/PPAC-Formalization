@@ -151,13 +151,9 @@ theorem injective (hM : FirstOrder.Theory.Models M nativeZF)
   subst y
   exact ConstructionProbeHomEvaluation.product_unique hM hp hxa hyb
 
-theorem conservative (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem conservative (hM : FirstOrder.Theory.Models M nativeZF)
     {J E Domains F Muls Units K N GN uN C L projection B G unit lift : M.Carrier .set}
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G)
+    ⟪directedColimitProjection⟫
     (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : ConstructionDirectedMonoid.UnitImage J Domains Units projection unit)
     (hK : WeightFamily J Domains N K) (hLegs : Legs J Domains Muls Units K N GN uN)
@@ -286,14 +282,10 @@ def LiftLaws (J Domains K projection L N G GN unit uN mark mN HL LC HN CN lift :
       Cap L G LC a b cap → Cap N GN CN fa fb cap) ∧
     ∀ other, MapsTo L N other → Fac J Domains K projection other → other = lift
 
-theorem exists_lift (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_lift (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top J E Domains F Muls Units Heights Costs Marks K N GN uN mN C L projection B G unit mark HL LC HN CN : M.Carrier .set}
     (hne : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G)
+    ⟪directedColimitProjection⟫
     (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : ConstructionDirectedMonoid.UnitImage J Domains Units projection unit)
     (hMarks : ConstructionDirectedMarks.MarkFamily J Domains Units Marks)
@@ -318,14 +310,10 @@ def Universal (J E Domains F Muls Units Heights Costs Marks L projection G unit 
     Legs J Domains Muls Units K N GN uN → WeightedLegs J Domains Muls Heights Costs K HN CN N GN →
     MarkLegs J Marks K mN → ∃ lift, LiftLaws J Domains K projection L N G GN unit uN mark mN HL LC HN CN lift
 
-theorem universal (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem universal (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top J E Domains F Muls Units Heights Costs Marks C L projection B G unit mark HL LC : M.Carrier .set}
     (hne : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G)
+    ⟪directedColimitProjection⟫
     (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : ConstructionDirectedMonoid.UnitImage J Domains Units projection unit)
     (hMarks : ConstructionDirectedMarks.MarkFamily J Domains Units Marks)

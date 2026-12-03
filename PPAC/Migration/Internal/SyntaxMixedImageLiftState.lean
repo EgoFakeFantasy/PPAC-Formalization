@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxMixedImageLiftUnique
 
 /-! 完整混合binder状态的实际存在：目标映射、零、原bvar0码及两张输出表均由对象量词构造。 -/
@@ -5,36 +6,22 @@ namespace PPAC.Migration.Internal.SyntaxMixedImageLiftState
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def snapshot {m} (w r s a b c d A C R S z n : Fin m) : Formula m :=
-  (SyntaxFreeShiftSyntax.shiftMap w c C R).conj ((SyntaxIdentityMapSyntax.identityMap w d S).conj
-    ((SyntaxMixedImageHead.head w C d z n).conj (SyntaxMixedImageLiftSyntax.existsPair w R S r s a b c d A C n)))
+source_relation snapshot {m j} (w r s a b c d A C R S z n : Fin m) via ρ :=
+  ⟪SyntaxFreeShiftSyntax.shiftMap(w, c, C, R) ∧ SyntaxIdentityMapSyntax.identityMap(w, d, S)
+    ∧ SyntaxMixedImageHead.head(w, C, d, z, n)
+    ∧ SyntaxMixedImageLiftSyntax.existsPair(w, R, S, r, s, a, b, c, d, A, C, n)⟫
 
-def headTail {m} (w r s a b c d A C R S z : Fin m) : Formula m := .ex
-  (snapshot w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc R.castSucc S.castSucc z.castSucc (Fin.last m))
+source_relation headTail {m j} (w r s a b c d A C R S z : Fin m) via ρ :=
+  ⟪∃ x, snapshot(w, r, s, a, b, c, d, A, C, R, S, z, x)⟫
 
-def heads {m} (w r s a b c d A C R S : Fin m) : Formula m := .ex
-  (headTail w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc R.castSucc S.castSucc (Fin.last m))
+source_relation heads {m j} (w r s a b c d A C R S : Fin m) via ρ :=
+  ⟪∃ x, headTail(w, r, s, a, b, c, d, A, C, R, S, x)⟫
 
-def mapTail {m} (w r s a b c d A C R : Fin m) : Formula m := .ex
-  (heads w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc R.castSucc (Fin.last m))
+source_relation mapTail {m j} (w r s a b c d A C R : Fin m) via ρ :=
+  ⟪∃ x, heads(w, r, s, a, b, c, d, A, C, R, x)⟫
 
-def existsState {m} (w r s a b c d A C : Fin m) : Formula m := .ex (mapTail w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc (Fin.last m))
-
-theorem snapshot_rename {m j} (w r s a b c d A C R S z n : Fin m) (ρ : Fin m → Fin j) :
-    (snapshot w r s a b c d A C R S z n).rename ρ = snapshot (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ R) (ρ S) (ρ z) (ρ n) := by
-  simp only [snapshot, Formula.rename, SyntaxFreeShiftSyntax.shiftMap_rename, SyntaxIdentityMapSyntax.identityMap_rename, SyntaxMixedImageHead.head_rename, SyntaxMixedImageLiftSyntax.existsPair_rename]
-
-derive_rename headTail {m j} (w r s a b c d A C R S z) with ρ using
-  [Formula.rename, snapshot_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename heads {m j} (w r s a b c d A C R S) with ρ using
-  [Formula.rename, headTail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename mapTail {m j} (w r s a b c d A C R) with ρ using
-  [Formula.rename, heads_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsState {m j} (w r s a b c d A C) with ρ using
-  [Formula.rename, mapTail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsState {m j} (w r s a b c d A C : Fin m) via ρ :=
+  ⟪∃ x, mapTail(w, r, s, a, b, c, d, A, C, x)⟫
 
 theorem intro_head {m} {Γ : Context m} (w r s a b c d A C R S z n : Fin m)
     (hs : Derives Γ (snapshot w r s a b c d A C R S z n)) : Derives Γ (headTail w r s a b c d A C R S z) := by

@@ -27,8 +27,7 @@ def Dense {k n : Nat} (initial : Bool) (L : Formula (k+2)) (lp : Fin k → M.Car
       (Project.FirstOrderSemantics.reduct M).mem c P ∧ PureKuratowski.PairMember M b child history ∧
       MapRel R rp b c ∧ MapRel L lp r c ∧ Forces true L lp P nu child r
 
-theorem rank_edges (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {rp : Fin n → M.Carrier .set} {P X order history a name : M.Carrier .set}
+model_theorem rank_edges ⟪modelRelation⟫ {rp : Fin n → M.Carrier .set} {P X order history a name : M.Carrier .set}
     (hRanks : Ranks R rp X order P history)
     (ha : (Project.FirstOrderSemantics.reduct M).mem a X)
     (han : PureKuratowski.PairMember M a name history) (child c : M.Carrier .set) :

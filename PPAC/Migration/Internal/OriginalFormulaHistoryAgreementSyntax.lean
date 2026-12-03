@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.OriginalAtomicProgram
 
 /-! 严格子码且有类型的内部公式上，真实原运行与实际历史read的归纳比较公式。 -/
@@ -5,15 +6,10 @@ namespace PPAC.Migration.Internal.OriginalFormulaHistoryAgreementSyntax
 open Source SourceAlgebra SourceLogic
 open SyntaxRenameQuerySyntax (of_eq)
 
-def agreement {m} (w mode depth parameter h R S a b c d n : Fin m) : Formula m := .all (.all
-  (((Formula.mem (Fin.last m).castSucc n.castSucc.castSucc).conj
-    (FormulaCodeSyntax.formulaCode w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc b.castSucc.castSucc)).imp
-      ((OriginalTransformRowSyntax.run 3 w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc parameter.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-        (FormulaTransformHistorySyntax.read w.castSucc.castSucc h.castSucc.castSucc (Fin.last m).castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1))))))
-
-theorem agreement_rename {m j} (w mode depth parameter h R S a b c d n : Fin m) (ρ : Fin m → Fin j) :
-    (agreement w mode depth parameter h R S a b c d n).rename ρ = agreement (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ h) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
-  simp only [agreement, Formula.rename, Formula.iff, FormulaCodeSyntax.formulaCode_rename, OriginalTransformRowSyntax.run_rename, FormulaTransformHistorySyntax.read_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation agreement {m j} (w mode depth parameter h R S a b c d n : Fin m) via ρ :=
+  ⟪∀ u u1, u ∈ n ∧ FormulaCodeSyntax.formulaCode(w, u, a, b)
+    → (OriginalTransformRowSyntax.run(3, w, mode, depth, parameter, u, u1)
+    ↔ FormulaTransformHistorySyntax.read(w, h, u, R, S, a, b, c, d, u1))⟫
 
 theorem agreement_at {m} {Γ : Context m} (w mode depth parameter h R S a b c d n x X : Fin m)
     (ha : Derives Γ (agreement w mode depth parameter h R S a b c d n))

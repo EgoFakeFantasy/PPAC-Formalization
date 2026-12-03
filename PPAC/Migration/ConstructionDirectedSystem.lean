@@ -3,7 +3,7 @@ ALL internal set-indexed directed PREORDERS, varying stage carriers and real
 transition FUNCTION GRAPHS. Exact common-future equality; not transitive
 closure or a fixed-carrier/omega specialization. Consumer: actual limit
 carrier/projection, of_map/of_injective and common-stage multiplication. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingDiagramOrder
 import PPAC.Migration.ForcingMapConditions
 
@@ -99,19 +99,16 @@ def atStage {m : Nat} (J Domains i x : Fin m) : Project.Formula 1 m :=
   (.conj (.mem (.bound i) (.bound J)) (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge
   (Domains).succ (i).succ (0 : Fin (m+1)))) (.mem (.bound (x).succ) (.bound (0 : Fin (m+1)))))))
 
-interpret_project_formula atStage {m} (J Domains i x) ↔ At
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+certify_project_model atStage {m} (J Domains i x) ↔ At
+  using [source_encoding, source_edge]
 
 def transition {m : Nat} (J Domains F i j x y : Fin m) : Project.Formula 1 m :=
   (.conj (atStage J Domains i x) (.conj (atStage J Domains j y) (.existsE (.conj (ProjectSyntax.encode id
   (ForcingDiagramOrder.product (F).succ (i).succ (j).succ (0 : Fin (m+1)))) (ProjectSyntax.encode id
   (Source.SetLanguage.edge (0 : Fin (m+1)) (x).succ (y).succ))))))
 
-interpret_project_formula transition {m} (J Domains F i j x y) ↔ Transition
-  closed_with [ProjectSyntax.freeClosed, atStage_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M), atStage_semantics hM]
+certify_project_model transition {m} (J Domains F i j x y) ↔ Transition
+  using [source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product, atStage]
 
 def indexLaws {m : Nat} (J E : Fin m) : Project.Formula 1 m :=
   (.conj (.forallE (.imp (.mem (.bound (0 : Fin (m+1))) (.bound (J).succ)) (ProjectSyntax.encode id
@@ -179,9 +176,7 @@ def meets {m : Nat} (J E Domains F i x j y : Fin m) : Project.Formula 1 m :=
   ((x).succ).succ (0 : Fin (m+2))) (transition ((J).succ).succ ((Domains).succ).succ ((F).succ).succ
   ((j).succ).succ ((0 : Fin (m+1))).succ ((y).succ).succ (0 : Fin (m+2)))))))))))
 
-interpret_project_formula meets {m} (J E Domains F i x j y) ↔ Meets
-  closed_with [ProjectSyntax.freeClosed, atStage_freeClosed, transition_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    atStage_semantics hM, transition_semantics hM]
+certify_project_model meets {m} (J E Domains F i x j y) ↔ Meets
+  using [source_encoding, source_edge, atStage, transition]
 
 end PPAC.Migration.ConstructionDirectedSystem

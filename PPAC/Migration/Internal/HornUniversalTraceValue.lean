@@ -1,14 +1,13 @@
 import PPAC.Migration.Internal.HornUniversalTraceSyntax
+import PPAC.Migration.Internal.SeparatedState
 
 /-! ZF内实际取得全部原轨迹根集合，并包含每个内部闭轨迹；不选择外部轨迹函数。 -/
 namespace PPAC.Migration.Internal.HornUniversalTraceValue
 open Source SourceAlgebra SourceLogic HornUniversalTraceSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem exists_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) : Derives Γ (existsValue w) := by
-  have hh := MinimalInstances.separation_instance HornUniversalTraceSyntax.matrix (one w) w (ZFContext.separation hZ HornUniversalTraceSyntax.matrix)
-  have hm : ReplacementPredicates.paramsUp (one w) = one w.castSucc := rfl
-  exact of_eq (by simp only [MinimalPredicates.separationExists, existsValue, value, hm]) hh
+theorem exists_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) : Derives Γ (existsValue w) :=
+  SeparatedState.exists_for hZ HornUniversalTraceSyntax.matrix (one w) w
 
 theorem subset {m} {Γ : Context m} (w V : Fin m) (hv : Derives Γ (value w V)) : Derives Γ (RestrictionSyntax.subset V w) := by
   assume_object [1] M : Formula.mem (Fin.last m) V.castSucc in_context Δ := (Context.image Formula.raise Γ)

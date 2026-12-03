@@ -16,21 +16,9 @@ open ForcingSupportedNames (Range Supported)
 open ForcingSupportingRoot (Code code_mem exists_code code_le restricted_condition)
 set_option maxRecDepth 8192
 
-theorem eqG_reflect (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem eqG_reflect ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
     {w mu history kappa e mark H C incoming base I K B p s g A fixing sigma tau : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
-    (hD : Small (env (rho 0)) mu) (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
-    (hRow : ConstructionTowerHistory.Row history kappa (env (rho 0)) (env mul) e mark H C incoming base kappa)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hFilter : ForcingSupportFilter.Filter I (env G) mu (env F))
-
-    (hp : Injection (env (rho 0)) I p) (hs : Injection (env (rho 0)) I s)
+    ⟪activeDiagramSystem⟫ (hs : Injection (env (rho 0)) I s)
     (hsp : ForcingDiagramOrder.Le (env (rho 0)) (env mul) s p)
     (hRange : Range (env (rho 0)) p A)
     (hFix : ForcingLabelPermutations.Fixing (env G) A fixing)
@@ -54,21 +42,9 @@ theorem eqG_reflect (hM : FirstOrder.Theory.Models M nativeZF)
       (.equal (0 : Fin 2) 1) (args2 sigma tau) hsup heq
   exact ⟨dR,zR,hdRg,hzR,heR⟩
 
-theorem restrict_injective (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem restrict_injective ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
     {w mu history kappa e mark H C incoming base I K B p s g A fixing nameBound X Y Q T pr ps f : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
-    (hD : Small (env (rho 0)) mu) (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
-    (hRow : ConstructionTowerHistory.Row history kappa (env (rho 0)) (env mul) e mark H C incoming base kappa)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hFilter : ForcingSupportFilter.Filter I (env G) mu (env F))
-
-    (hp : Injection (env (rho 0)) I p) (hs : Injection (env (rho 0)) I s)
+    ⟪activeDiagramSystem⟫ (hs : Injection (env (rho 0)) I s)
     (hsp : ForcingDiagramOrder.Le (env (rho 0)) (env mul) s p)
     (hRange : Range (env (rho 0)) p A)
     (hFix : ForcingLabelPermutations.Fixing (env G) A fixing)

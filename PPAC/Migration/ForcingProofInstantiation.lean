@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingProofReification
 
 namespace PPAC.Migration.ForcingProofInstantiation
@@ -630,15 +631,11 @@ theorem with_actual_instantiation_rename {m} {Γ : Context m} (hZ : ZFContext.Ev
   exact of_eq (SourceAlgebra.rename_comp out ρ u).symm (use σ J hZ4 carry3 hJ hRename)
 
 
-def mapFields {m} (w a A i : Fin m) (xs : Fin 4 → Fin m) : Formula m :=
-  (SyntaxMapCodeSyntax.encoded w (xs 1) a a (xs 0)).conj
-    ((SyntaxRenameTermIdentity.diagonal (xs 1)).conj ((StructuralListSyntax.consCode w i (xs 0) (xs 2)).conj
-      (SyntaxMapCodeSyntax.encoded w (xs 3) A a (xs 2))))
-
-theorem mapFields_rename {m l} (w a A i : Fin m) (xs : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (mapFields w a A i xs).rename r = mapFields (r w) (r a) (r A) (r i) (r ∘ xs) := by
-  simp only [mapFields,Formula.rename,SyntaxMapCodeSyntax.encoded_rename,SyntaxRenameTermIdentity.diagonal_rename,
-    StructuralListSyntax.consCode_rename,Function.comp_apply]
+source_relation mapFields {m l} (w a A i : Fin m) (xs : Fin 4 → Fin m) via r :=
+  ⟪SyntaxMapCodeSyntax.encoded(w, xs @ 1, a, a, xs @ 0) ∧ SyntaxRenameTermIdentity.diagonal(xs @ 1)
+    ∧ StructuralListSyntax.consCode(w, i, xs @ 0, xs @ 2)
+    ∧ SyntaxMapCodeSyntax.encoded(w, xs @ 3, A, a, xs @ 2)⟫
+  using [SyntaxMapCodeSyntax.encoded_rename, SyntaxRenameTermIdentity.diagonal_rename, StructuralListSyntax.consCode_rename, Function.comp_apply]
 
 theorem index_map_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a A i : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hi : Derives Γ (.mem i a)) (sa : Derives Γ (successor A a)) :

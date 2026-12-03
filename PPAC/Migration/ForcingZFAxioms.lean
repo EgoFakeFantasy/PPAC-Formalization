@@ -14,8 +14,7 @@ open ForcingProductFamily (Presentation)
 open ForcingProductSymmetry (orderFormula)
 open ForcingPairUnion (domain)
 
-theorem forces_ZF (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem forces_ZF (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w p : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))

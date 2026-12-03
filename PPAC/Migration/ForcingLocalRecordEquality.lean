@@ -33,13 +33,11 @@ def Covariant {k : Nat} (family : Formula (k+2)) (env : Fin k → M.Carrier .set
     ForcingStabilizer.Action (v 6) a ni nj
 
 /-- Construct the source root equality witness; neither name equality nor an action is assumed. -/
-theorem equal_at_root (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
+model_theorem equal_at_root ⟪modelWithDirectedChoice⟫ {k : Nat}
     (family : Formula (k+2)) (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
     {w mu history kappa e mark H C incoming base I K B root s t b x i j A fixing
       d0 d1 pb z0 z1 sigma tau ni nj : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
     (hD : Small (env (rho 0)) mu) (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
     (hRow : ConstructionTowerHistory.Row history kappa (env (rho 0)) (env mul) e mark H C incoming base kappa)

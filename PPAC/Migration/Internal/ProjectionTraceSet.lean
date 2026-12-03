@@ -1,14 +1,13 @@
 import PPAC.Migration.Internal.ProjectionTraceSetSyntax
+import PPAC.Migration.Internal.SeparatedState
 
 /-! ZF内实际取得全部原投影轨迹根集合，并包含每个内部闭轨迹；不选择外部轨迹函数。 -/
 namespace PPAC.Migration.Internal.ProjectionTraceSet
 open Source SourceAlgebra SourceLogic ProjectionTraceSetSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem exists_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) : Derives Γ (existsValue w) := by
-  have hh := MinimalInstances.separation_instance ProjectionTraceSetSyntax.matrix (one w) w (ZFContext.separation hZ ProjectionTraceSetSyntax.matrix)
-  have hm : ReplacementPredicates.paramsUp (one w) = one w.castSucc := rfl
-  exact of_eq (by simp only [MinimalPredicates.separationExists, existsValue, value, hm]) hh
+theorem exists_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) : Derives Γ (existsValue w) :=
+  SeparatedState.exists_for hZ ProjectionTraceSetSyntax.matrix (one w) w
 
 theorem condition_natural {m} {Γ : Context m} (w r : Fin m)
     (hc : Derives Γ (ProjectionTraceSyntax.condition w r)) : Derives Γ (.mem r w) := by

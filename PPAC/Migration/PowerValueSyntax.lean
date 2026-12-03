@@ -1,3 +1,5 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.PowerSetLogic
 
 /-! 按完整历史图逐输入取得实际输出的幂集；原Replacement矩阵和精确值域。 -/
@@ -5,49 +7,26 @@ namespace PPAC.Migration.PowerValueSyntax
 open Source SourceAlgebra SourceLogic GraphSyntax PowerSetSyntax
 open ReplacementPredicates (paramsUp)
 
-def value {m} (h b w : Fin m) : Formula m := .ex
-  ((edge h.castSucc b.castSucc (Fin.last m)).conj (powerOf w.castSucc (Fin.last m)))
+source_relation value {m k} (h b w : Fin m) via r := ⟪∃ x, edge(h, b, x) ∧ powerOf(w, x)⟫
 
-def valueExists {m} (h b : Fin m) : Formula m := .ex (value h.castSucc b.castSucc (Fin.last m))
+source_relation valueExists {m k} (h b : Fin m) via r := ⟪∃ x, value(h, b, x)⟫
 
-def uniqueValue {m} (h b w : Fin m) : Formula m := .all
-  ((value h.castSucc b.castSucc (Fin.last m)).imp (.equal (Fin.last m) w.castSucc))
+source_relation uniqueValue {m k} (h b w : Fin m) via r := ⟪∀ u, value(h, b, u) → u = w⟫
 
-def fiber {m} (h b : Fin m) : Formula m := .ex
-  ((value h.castSucc b.castSucc (Fin.last m)).conj (uniqueValue h.castSucc b.castSucc (Fin.last m)))
+source_relation fiber {m k} (h b : Fin m) via r := ⟪∃ x, value(h, b, x) ∧ uniqueValue(h, b, x)⟫
 
-def image {m} (a h w : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) a.castSucc).conj (value h.castSucc (Fin.last m) w.castSucc))
+source_relation image {m k} (a h w : Fin m) via r := ⟪∃ x, x ∈ a ∧ value(h, x, w)⟫
 
-def range {m} (c a h : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) c.castSucc).iff (image a.castSucc h.castSucc (Fin.last m)))
+source_relation range {m k} (c a h : Fin m) via r := ⟪∀ u, u ∈ c ↔ image(a, h, u)⟫
 
 def rangeExists {m} (a h : Fin m) : Formula m := .ex (range (Fin.last m) a.castSucc h.castSucc)
 
 def matrix : Formula 3 := value 0 1 2
 
-derive_rename value {m k} (h b w) with r using
-  [edge_rename, powerOf_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-derive_rename valueExists {m k} (h b) with r using
-  [value_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-derive_rename uniqueValue {m k} (h b w) with r using
-  [value_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-
-derive_rename fiber {m k} (h b) with r using
-  [value_rename, uniqueValue_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-
-derive_rename image {m k} (a h w) with r using
-  [value_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-
-derive_rename range {m k} (c a h) with r using
-  [Formula.iff, image_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_value {m} {Γ : Context m} (h b v w : Fin m)
     (he : Derives Γ (edge h b v)) (hp : Derives Γ (powerOf w v)) : Derives Γ (value h b w) := by
@@ -63,16 +42,8 @@ theorem range_at {m} {Γ : Context m} (c a h w : Fin m) (hr : Derives Γ (range 
 
 theorem matrix_rel {m} (ρ : Fin 1 → Fin m) (b w : Fin m) :
     ReplacementPredicates.rel matrix ρ b w = value (ρ 0) b w := by
-  have h0 : Fin.lastCases w (Fin.lastCases b ρ) (0 : Fin 3) = ρ 0 := by
-    change Fin.lastCases w (Fin.lastCases b ρ) (0 : Fin 1).castSucc.castSucc = ρ 0
-    simp only [Fin.lastCases_castSucc]
-  have h1 : Fin.lastCases w (Fin.lastCases b ρ) (1 : Fin 3) = b := by
-    change Fin.lastCases w (Fin.lastCases b ρ) (Fin.last 1).castSucc = b
-    simp only [Fin.lastCases_castSucc, Fin.lastCases_last]
-  have h2 : Fin.lastCases w (Fin.lastCases b ρ) (2 : Fin 3) = w := by
-    change Fin.lastCases w (Fin.lastCases b ρ) (Fin.last 2) = w
-    exact Fin.lastCases_last
-  simp only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, value_rename, h0, h1, h2]
+  simp (disch := decide) only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, value_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem matrix_fiber {m} (ρ : Fin 1 → Fin m) (b : Fin m) :
     ReplacementPredicates.fiber matrix ρ b = fiber (ρ 0) b := by

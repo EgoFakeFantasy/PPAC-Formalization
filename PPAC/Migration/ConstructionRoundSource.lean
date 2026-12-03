@@ -2,7 +2,7 @@
 Retain ACTUAL parent source data together with full weighted Step and
 current freshness; selector must choose an original operation witness.
 Consumer: Candidate/Picked/Extended/global map_succ; exact cones next. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRoundFresh
 import PPAC.Migration.ConstructionOperationSource
 
@@ -24,40 +24,18 @@ def Provenance (hM : FirstOrder.Theory.Models M nativeZF)
     ConstructionOperationSource.Merger w n N mulN eN zero PN W G unit O roots
 
 
-def provenance {m : Nat} (w zero one request N mulN eN markN f W G unit O roots : Fin m) : Project.Formula 1 m :=
-  (.disj (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj
-  (ConstructionRequestSchedule.probeCode zero.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (4 : Fin (m+6))
-  (3 : Fin (m+6)) request.succ.succ.succ.succ.succ.succ) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge f.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (2 : Fin (m+6)))) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ.succ.succ.succ.succ (4 : Fin (m+6)) (1 : Fin
-  (m+6)))) (.conj (ConstructionProbeMappedPathSyntax.nodeMap (3 : Fin (m+6)) f.succ.succ.succ.succ.succ.succ
-  (0 : Fin (m+6))) (ConstructionOperationSource.probe w.succ.succ.succ.succ.succ.succ
-  N.succ.succ.succ.succ.succ.succ mulN.succ.succ.succ.succ.succ.succ eN.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ markN.succ.succ.succ.succ.succ.succ (2 : Fin (m+6)) (1 : Fin (m+6)) (0
-  : Fin (m+6)) W.succ.succ.succ.succ.succ.succ G.succ.succ.succ.succ.succ.succ
-  unit.succ.succ.succ.succ.succ.succ O.succ.succ.succ.succ.succ.succ
-  roots.succ.succ.succ.succ.succ.succ))))))))))) (.existsE (.existsE (.existsE (.conj
-  (ConstructionRequestSchedule.mergerCode one.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3))
-  request.succ.succ.succ) (.conj (ConstructionMergerPrescriptionMapSyntax.graph (1 : Fin (m+3))
-  f.succ.succ.succ (0 : Fin (m+3))) (ConstructionOperationSource.merger w.succ.succ.succ (2 : Fin (m+3))
-  N.succ.succ.succ mulN.succ.succ.succ eN.succ.succ.succ zero.succ.succ.succ (0 : Fin (m+3))
-  W.succ.succ.succ G.succ.succ.succ unit.succ.succ.succ O.succ.succ.succ roots.succ.succ.succ)))))))
+project_model provenance {m} (w zero one request N mulN eN markN f W G unit O roots) ↔ Provenance hM
+  atom_rules [
+    NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap),
+    Graph ↦ (model_args% ConstructionMergerPrescriptionMapSyntax.graph)]
+  using [source_encoding, source_edge, ConstructionRequestSchedule.probeCode,
+    ConstructionProbeMappedPathSyntax.nodeMap, ConstructionOperationSource.probe,
+    ConstructionRequestSchedule.mergerCode, ConstructionMergerPrescriptionMapSyntax.graph,
+    ConstructionOperationSource.merger]
 
-interpret_project_formula provenance {m} (w zero one request N mulN eN markN f W G unit O roots) ↔ Provenance hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionRequestSchedule.probeCode_freeClosed,
-    ConstructionProbeMappedPathSyntax.nodeMap_freeClosed, ConstructionOperationSource.probe_freeClosed,
-    ConstructionRequestSchedule.mergerCode_freeClosed, ConstructionMergerPrescriptionMapSyntax.graph_freeClosed,
-    ConstructionOperationSource.merger_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionRequestSchedule.probeCode_semantics hM, ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,
-    ConstructionOperationSource.probe_semantics hM, ConstructionRequestSchedule.mergerCode_semantics hM,
-    ConstructionMergerPrescriptionMapSyntax.graph_semantics hM, ConstructionOperationSource.merger_semantics hM]
-
-theorem probe (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem probe (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top zero one u D mul e mark H C N mulN eN markN HN CN f a b node request : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : ConstructionRealCuts.CutCarrier hM w Q R)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
@@ -97,11 +75,9 @@ theorem probe (hM : FirstOrder.Theory.Models M nativeZF)
       node_comp hComp hMapN hMapW,hProfile⟩
   · exact Or.inl ⟨a,b,node,fa,fb,mappedN,hCode,hfa,hfb,hMapN,hBuilt⟩
 
-theorem merger (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem merger (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top zero one u D mul e mark H C N mulN eN markN HN CN f n P request : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : ConstructionRealCuts.CutCarrier hM w Q R)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)

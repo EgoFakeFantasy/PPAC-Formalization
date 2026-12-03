@@ -2,7 +2,7 @@
 Construct the actual product by the EXISTING internal evalHom; old coefficients
 use the actual Word right-action row and each new letter uses actual Raw.Cons.
 No new recursion/sequence/parser backend or supplied multiplication graph. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerWordOperation
 
 namespace PPAC.Migration.ConstructionMergerWordProduct
@@ -53,11 +53,9 @@ theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
   have hFN : MapsTo D N F := ⟨hF.1,fun m y hy => hWN y (hF.2 m y hy)⟩
   exact ConstructionProbeHomEvaluation.eval_unique hM hw hJ hGN hFN hId he he'
 
-theorem value_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem value_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero W N J G Id I T left right out x : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w) (hW : Carrier w D L W)
+    ⟪omegaWithZero⟫ (hW : Carrier w D L W)
     (hJ : Representatives N N J) (hG : MapsTo J W G) (hWN : Subset W N) (hId : MapsTo L N Id)
     (hI : Representatives W D I) (hT : MapsTo I W T) (hOld : Old zero D x right) :
     Value hM w D L W N G Id T left right out ↔ Product T left x out := by
@@ -99,17 +97,12 @@ theorem value_snoc_iff (hM : FirstOrder.Theory.Models M nativeZF)
       (ConstructionProbeHomEvaluation.eval_cons_iff hM hw hJ hGN hFN hId hCons).mpr ⟨v,he,
         (ConstructionMergerWordOperation.prepend_iff hLN hWN hi hg hs hvW).mpr hSnoc⟩⟩
 
-def value {m0 : Nat} (w D L W N G Id T left right out : Fin m0) : Project.Formula 1 m0 :=
-  (.conj (.mem (.bound left) (.bound W)) (.conj (.mem (.bound right) (.bound W)) (.existsE (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 0 D.succ W.succ)) (.conj (initial D.succ T.succ
-  left.succ 0) (ConstructionProbeHomEvaluationSyntax.eval w.succ D.succ L.succ N.succ G.succ 0 Id.succ
-  right.succ out.succ))))))
-
-interpret_project_formula value {m0} (w D L W N G Id T left right out) ↔ Value hM
-  closed_with [ProjectSyntax.freeClosed, initial_freeClosed, ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.mapsTo_semantics (M := M), initial_semantics hM,
-    ConstructionProbeHomEvaluationSyntax.eval_semantics hM]
+project_model value {m0} (w D L W N G Id T left right out) ↔ Value hM
+  atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
+    Eval ↦ (model_args% ConstructionProbeHomEvaluationSyntax.eval)]
+  using [source_encoding, project_source_rule ForcingSupportSize.mapsTo, initial,
+    ConstructionProbeHomEvaluationSyntax.eval]
 
 def pairValue {m0 : Nat} (w D L W N G Id T p out : Fin m0) : Project.Formula 1 m0 :=
   (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0)) (value
@@ -175,11 +168,9 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨p,hcode⟩ := KuratowskiZF.exists_code hM left right
     exact ⟨p,hcode,(hg p out).mpr ⟨(hB p).mpr ⟨left,right,hv.1,hv.2.1,hcode⟩,(he p out).mpr ⟨left,right,hcode,hv⟩⟩⟩
 
-theorem product_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem product_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero W N J G Id I T H default : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w) (hW : Carrier w D L W)
+    ⟪omegaWithZero⟫ (hW : Carrier w D L W)
     (hJ : Representatives N N J) (hG : MapsTo J W G) (hWN : Subset W N) (hLN : Subset L N)
     (hId : MapsTo L N Id) (hi : ForcingConditionGraphs.IdentityGraph L Id)
     (hg : Graph w D L W default N G) (hI : Representatives W D I) (hT : MapsTo I W T)
@@ -191,11 +182,9 @@ theorem product_laws (hM : FirstOrder.Theory.Models M nativeZF)
     exact (hGraph left q out).trans ((value_snoc_iff hM hw hW hJ hG hWN hLN hId hi hg hCons).trans
       (exists_congr fun v => and_congr_left (fun _ => (hGraph left t v).symm)))
 
-theorem exists_product (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_product (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero W e I T : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w) (hW : Carrier w D L W)
+    ⟪omegaWithZero⟫ (hW : Carrier w D L W)
     (he : (Project.FirstOrderSemantics.reduct M).mem e D) (hI : Representatives W D I) (hT : MapsTo I W T) :
     ∃ B H, Representatives W W B ∧ MapsTo B W H ∧ Laws w D L zero T H := by
   obtain ⟨default,hDefault⟩ := ConstructionProbeRaw.exists_old hM (zero := zero) he
@@ -209,11 +198,9 @@ theorem exists_product (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨B,H,hB,hH,hGraph⟩ := exists_graph hM hw hW hJ hG hWN hId hI hT
   exact ⟨B,H,hB,hH,product_laws hM hw hz hzw hW hJ hG hWN hLN hId hi hg hI hT hGraph⟩
 
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e P zero : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hP : ConstructionMergerRelations.Prescription n D P)
     (hValid : ConstructionMergerRelations.Valid n D mul P) :
     ∃ C L projection K A W I T B H, Representatives n D C ∧ MapsTo C L projection ∧
@@ -228,21 +215,11 @@ theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨B,H,hB,hH,hLaws⟩ := exists_product hM hw hz hzw hW hm.1.1 hI hT
   exact ⟨C,L,projection,K,A,W,I,T,B,H,hC,hp,hL,hProjection,hEq,hK,hA,hTable,hFree,hCopy,hW,hI,hT,hWordTable,hWordFree,hB,hH,hLaws⟩
 
-def laws {m0 : Nat} (w D L zero T H : Fin m0) : Project.Formula 1 m0 :=
-  (.conj (.forallE (.forallE (.forallE (.forallE (.imp (ConstructionProbeRaw.old zero.succ.succ.succ.succ
-  D.succ.succ.succ.succ 3 1) (.iff (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  H.succ.succ.succ.succ 2 1 0)) (ProjectSyntax.encode id (ForcingDiagramOrder.product T.succ.succ.succ.succ
-  2 3 0)))))))) (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ConstructionProbeRaw.cons
-  w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ L.succ.succ.succ.succ.succ 4 3 2) (.iff
-  (ProjectSyntax.encode id (ForcingDiagramOrder.product H.succ.succ.succ.succ.succ 1 2 0)) (.existsE (.conj
-  (ProjectSyntax.encode id (ForcingDiagramOrder.product H.succ.succ.succ.succ.succ.succ 2 4 0))
-  (ConstructionProbeRaw.cons w.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ
-  L.succ.succ.succ.succ.succ.succ 5 0 1)))))))))))
-
-interpret_project_formula laws {m0} (w D L zero T H) ↔ Laws
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeRaw.old_freeClosed, ConstructionProbeRaw.cons_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, ConstructionProbeRaw.old_semantics hM,
-    ConstructionProbeRaw.cons_semantics hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    product_semantics (M := M)]
+project_model laws {m0} (w D L zero T H) ↔ Laws
+  atom_rules []
+  using [closure_rule (ProjectSyntax.freeClosed), object_iff, ConstructionProbeRaw.old,
+    ConstructionProbeRaw.cons,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)),
+    project_source_rule product]
 
 end PPAC.Migration.ConstructionMergerWordProduct

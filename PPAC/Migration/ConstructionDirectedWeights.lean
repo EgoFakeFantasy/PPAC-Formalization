@@ -1,7 +1,7 @@
 /- Pinned DirectLimits.height/cost:181/184. Construct the actual two
 quotient-descended function graphs by the accepted native function constructor.
 No new quotient or representative choice; source hρ/hε give well-definedness. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedWeightData
 
 namespace PPAC.Migration.ConstructionDirectedWeights
@@ -51,18 +51,10 @@ theorem value_unique (hWF : WeightFamily J Domains R Weights)
     (hStable j k y z s Wj Wk hjk hyz hWj hWk hys)
 
 
-def value {m : Nat} (J Domains Weights projection a r : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.conj (ConstructionDirectedSystem.atStage J.succ.succ.succ
-  Domains.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3))) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge Weights.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3)))) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+3)) (1 : Fin (m+3)) r.succ.succ.succ))
-  (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ.succ (2 : Fin (m+3)) (1 : Fin
-  (m+3)) a.succ.succ.succ))))))))
-
-interpret_project_formula value {m} (J Domains Weights projection a r) ↔ Value
-  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedSystem.atStage_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionDirectedSystem.atStage_semantics hM, ForcingDiagramOrder.product_semantics (M := M)]
+project_model value {m} (J Domains Weights projection a r) ↔ Value
+  atom_rules [At ↦ (model_args% ConstructionDirectedSystem.atStage)]
+  using [source_encoding, source_edge, ConstructionDirectedSystem.atStage,
+    project_source_rule ForcingDiagramOrder.product]
 
 theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     (hWF : WeightFamily J Domains R Weights) (hStable : Stable J E Domains F Weights)
@@ -123,14 +115,8 @@ theorem cost_bounds {top : M.Carrier .set}
   exact hBounds i Wi hx.1 hWi x r hxr
 
 
-def graph {m : Nat} (J Domains Weights projection W : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge W.succ.succ (1 : Fin (m+2)) (0 :
-  Fin (m+2)))) (value J.succ.succ Domains.succ.succ Weights.succ.succ projection.succ.succ (1 : Fin (m+2))
-  (0 : Fin (m+2))))))
-
-interpret_project_formula graph {m} (J Domains Weights projection W) ↔ Graph
-  closed_with [ProjectSyntax.freeClosed, value_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge, value_semantics hM]
+project_model graph {m} (J Domains Weights projection W) ↔ Graph
+  atom_rules []
+  using [object_iff, source_encoding, source_edge, value]
 
 end PPAC.Migration.ConstructionDirectedWeights

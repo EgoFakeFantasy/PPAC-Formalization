@@ -1,7 +1,7 @@
 /- Pinned rawCost update, evaluated by the existing Raw fold on internal
 (word,cost) states. The cap is indexed by the CURRENT new word, not its
 letter or suffix. A total extension handles unused algebra inputs. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeGateCap
 import PPAC.Migration.ConstructionProbeHeightFold
 import PPAC.Migration.ConstructionCutMinimum
@@ -18,9 +18,8 @@ def Update (hM : FirstOrder.Theory.Models M nativeZF) (w Q Cap V q s v c : M.Car
   ∃ d p cap, PureKuratowski.PairMember M s d V ∧ ConstructionCutProduct.Value hM w Q d v p ∧
     PureKuratowski.PairMember M q cap Cap ∧ ConstructionCutMinimum.Value p cap c
 
-theorem update_total (hM : FirstOrder.Theory.Models M nativeZF) {w Q R W S Cap V q s v : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hCap : MapsTo W R Cap) (hV : MapsTo S R V)
+model_theorem update_total (hM : FirstOrder.Theory.Models M nativeZF) {w Q R W S Cap V q s v : M.Carrier .set}
+    ⟪rationalCutCarrier⟫ (hCap : MapsTo W R Cap) (hV : MapsTo S R V)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q W) (hs : (Project.FirstOrderSemantics.reduct M).mem s S)
     (hv : (Project.FirstOrderSemantics.reduct M).mem v R) :
     ∃ c, (Project.FirstOrderSemantics.reduct M).mem c R ∧ Update hM w Q Cap V q s v c := by
@@ -57,10 +56,9 @@ def StateValue (hM : FirstOrder.Theory.Models M nativeZF)
     Update hM w Q Cap V q s v c ∧ PureKuratowski.Code M out q c) ∨
   (¬ Active w D S W R s z ∧ out = default)
 
-theorem state_total (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem state_total (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S W Q R Cap V default T : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hCap : MapsTo W R Cap) (hV : MapsTo S R V)
+    ⟪rationalCutCarrier⟫ (hCap : MapsTo W R Cap) (hV : MapsTo S R V)
     (hT : Representatives W R T) (hd : (Project.FirstOrderSemantics.reduct M).mem default T) (s z : M.Carrier .set) :
     ∃ out, (Project.FirstOrderSemantics.reduct M).mem out T ∧ StateValue hM w D S W Q R Cap V default s z out := by
   classical
@@ -89,10 +87,9 @@ theorem state_unique (hM : FirstOrder.Theory.Models M nativeZF)
     · exact (hn ⟨t,v,q,ht,hv,hz,hcons,hq⟩).elim
     · exact he.trans he'.symm
 
-theorem state_range (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem state_range (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S W Q R Cap V default T s z out : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hCap : MapsTo W R Cap) (hV : MapsTo S R V)
+    ⟪rationalCutCarrier⟫ (hCap : MapsTo W R Cap) (hV : MapsTo S R V)
     (hT : Representatives W R T) (hd : (Project.FirstOrderSemantics.reduct M).mem default T)
     (ho : StateValue hM w D S W Q R Cap V default s z out) : (Project.FirstOrderSemantics.reduct M).mem out T := by
   obtain ⟨o,hoT,hv⟩ := state_total hM hw hQ hR hCap hV hT hd s z
@@ -110,21 +107,18 @@ Fin (m+3)) v.succ.succ.succ (1 : Fin (m+3))) (.conj (ProjectSyntax.encode id (So
 Cap.succ.succ.succ q.succ.succ.succ (0 : Fin (m+3)))) (ConstructionCutMinimum.value (1 : Fin (m+3)) (0 : Fin
 (m+3)) c.succ.succ.succ)))))))
 
-interpret_project_formula update {m} (w Q Cap V q s v c) ↔ Update hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionCutProduct.value_freeClosed,
-    ConstructionCutMinimum.value_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionCutProduct.value_semantics hM, ConstructionCutMinimum.value_semantics]
+certify_project_model update {m} (w Q Cap V q s v c) ↔ Update hM
+  using [source_encoding, source_edge, ConstructionCutProduct.value,
+    closure_rule (ConstructionCutMinimum.value_freeClosed),
+    interpretation_rule (ConstructionCutMinimum.value_semantics)]
 
 def initial {m : Nat} (O C x z : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ x.succ.succ (1 : Fin
 (m+2)))) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge C.succ.succ x.succ.succ (0 : Fin (m+2))))
 (PureKuratowskiProject.code (.bound z.succ.succ) (.bound (1 : Fin (m+2))) (.bound (0 : Fin (m+2))))))))
 
-interpret_project_formula initial {m} (O C x z) ↔ Initial
-  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    KuratowskiZF.code_correct hM]
+certify_project_model initial {m} (O C x z) ↔ Initial
+  using [source_encoding, source_edge, kuratowski_code]
 
 def active {m : Nat} (w D S W R s z : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.conj (.mem (.bound (2 : Fin (m+3))) (.bound W.succ.succ.succ)) (.conj (.mem
@@ -133,9 +127,8 @@ def active {m : Nat} (w D S W R s z : Fin m) : Project.Formula 1 m :=
 D.succ.succ.succ S.succ.succ.succ s.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3))) (.mem (.bound (0 : Fin
 (m+3))) (.bound W.succ.succ.succ)))))))))
 
-interpret_project_formula active {m} (w D S W R s z) ↔ Active
-  closed_with [PureKuratowskiProject.code, ConstructionProbeRaw.cons_freeClosed]
-  interpreted_with [KuratowskiZF.code_correct hM, ConstructionProbeRaw.cons_semantics hM]
+certify_project_model active {m} (w D S W R s z) ↔ Active
+  using [kuratowski_code, ConstructionProbeRaw.cons]
 
 def stateValue {m : Nat} (w D S W Q R Cap V default s z out : Fin m) : Project.Formula 1 m :=
   (.disj (.existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound (3 : Fin (m+4))) (.bound
@@ -149,10 +142,9 @@ V.succ.succ.succ.succ (1 : Fin (m+4)) s.succ.succ.succ.succ (2 : Fin (m+4)) (0 :
 (m+4)))))))))))))) (.conj (.neg (active w D S W R s z)) (Project.Formula.extensionalEq (.bound out) (.bound
 default))))
 
-interpret_project_formula stateValue {m} (w D S W Q R Cap V default s z out) ↔ StateValue hM
-  closed_with [PureKuratowskiProject.code, ConstructionProbeRaw.cons_freeClosed, update_freeClosed, active_freeClosed]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    KuratowskiZF.code_correct hM, ConstructionProbeRaw.cons_semantics hM, update_semantics hM, active_semantics hM]
+certify_project_model stateValue {m} (w D S W Q R Cap V default s z out) ↔ StateValue hM
+  using [interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)),
+    kuratowski_code, ConstructionProbeRaw.cons, update, active]
 
 def pairState {m : Nat} (w D S W Q R Cap V default p out : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound (1 : Fin (m+2))) (.bound (0
@@ -162,8 +154,7 @@ V.succ.succ default.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)) out.succ.succ))))
 theorem pairState_freeClosed {m : Nat} (w D S W Q R Cap V default p out : Fin m) : (pairState w D S W Q R Cap V default p out).FreeClosed := by
   simp -implicitDefEqProofs [pairState,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,stateValue_freeClosed]
 
-theorem pairState_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D S W Q R Cap V default p out : Fin m) :
+model_theorem pairState_semantics ⟪modelFormulaEnvironment⟫ (w D S W Q R Cap V default p out : Fin m) :
     Project.Formula.satisfies env (pairState w D S W Q R Cap V default p out) ↔ ∃ s z, PureKuratowski.Code M (env.bound p) s z ∧ StateValue hM (env.bound w) (env.bound D) (env.bound S) (env.bound W) (env.bound Q) (env.bound R) (env.bound Cap) (env.bound V) (env.bound default) s z (env.bound out) := by
   simp only
     [pairState,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Term.eval_bound,KuratowskiZF.code_correct
@@ -200,10 +191,9 @@ theorem exists_initial (hM : FirstOrder.Theory.Models M nativeZF) {D W R O C T :
   exact ⟨F,(ForcingSupportSize.native_mapsTo hM D T F).mpr hF,
     fun x z => (hf x z).trans (and_congr_right (fun _ => he x z))⟩
 
-theorem exists_operation (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_operation (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S W Q R Cap V default T : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hCap : MapsTo W R Cap) (hV : MapsTo S R V)
+    ⟪rationalCutCarrier⟫ (hCap : MapsTo W R Cap) (hV : MapsTo S R V)
     (hT : Representatives W R T) (hd : (Project.FirstOrderSemantics.reduct M).mem default T) (N : M.Carrier .set) :
     ∃ J G, Representatives N N J ∧ MapsTo J T G ∧ Graph hM w D S W Q R Cap V default N G := by
   obtain ⟨J,hJ⟩ := ConstructionProbeLetters.exists_representatives hM N N

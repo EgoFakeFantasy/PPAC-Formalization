@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.LogicalInstantiateQueries
 
 /-! 原逻辑20／23的三查询和25的五查询；规格仅使用纯类型与实际InstantiateTop。 -/
@@ -25,20 +26,15 @@ def rightTransform6 : Expr 6 := (ObjectLogicalAxiom.rule25.queries[4]).2
 def bundle4 {m} (w : Fin m) (env : Fin 4 → Fin m) : Formula m :=
   (PureSyntaxExprQuery.query formula4 w env).conj ((PureSyntaxExprQuery.query term4 w env).conj (OriginalTransformExprQuery.query transform4 w env))
 
-def atBound4 {m} (w z A : Fin m) (env : Fin 4 → Fin m) : Formula m :=
-  (FormulaCodeSyntax.formulaCode w (env 1) A (env 0)).conj ((SyntaxTermSyntax.term w z (env 0) (env 2)).conj (SyntaxTopFormulaSyntax.instantiated w z (env 0) A (env 2) (env 1) (env 3)))
+source_relation atBound4 {m l} (w z A : Fin m) (env : Fin 4 → Fin m) via ρ :=
+  ⟪FormulaCodeSyntax.formulaCode(w, env @ 1, A, env @ 0) ∧ SyntaxTermSyntax.term(w, z, env @ 0, env @ 2)
+    ∧ SyntaxTopFormulaSyntax.instantiated(w, z, env @ 0, A, env @ 2, env @ 1, env @ 3)⟫
 
-def specification4 {m} (w z : Fin m) (env : Fin 4 → Fin m) : Formula m := .ex
-  ((successor (Fin.last m) z.castSucc).conj (atBound4 w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc)))
+source_relation specification4 {m l} (w z : Fin m) (env : Fin 4 → Fin m) via ρ :=
+  ⟪∃ x, successor(x, z) ∧ atBound4(w, z, x, env)⟫
 
 derive_rename bundle4 {m l} (w : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
   simp only [bundle4, Formula.rename, PureSyntaxExprQuery.query_rename, OriginalTransformExprQuery.query_rename]
-
-derive_rename atBound4 {m l} (w z A : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [atBound4, Formula.rename, SyntaxTermSyntax.term_rename, FormulaCodeSyntax.formulaCode_rename, SyntaxTopFormulaSyntax.instantiated_rename]
-
-derive_rename specification4 {m l} (w z : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [specification4, Formula.rename, successor_rename, atBound4_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_specification4 {m} {Γ : Context m} (w z A : Fin m) (env : Fin 4 → Fin m)
     (hA : Derives Γ (successor A z)) (hs : Derives Γ (atBound4 w z A env)) : Derives Γ (specification4 w z env) := by

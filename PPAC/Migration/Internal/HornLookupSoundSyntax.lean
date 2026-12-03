@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.HornLookupExecution
 
 /-! 任意内部轨迹的原lookup可靠性成员归纳性质，量化全部索引/输出/行。 -/
@@ -5,27 +6,12 @@ namespace PPAC.Migration.Internal.HornLookupSoundSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax HornLookupRowSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-def property {m} (w R n : Fin m) : Formula m := .all (.all (.all
-  (((row w.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2))).conj
-    (.mem (Fin.last (m+2)) R.castSucc.castSucc.castSucc)).imp
-      (LookupTableExecutionSyntax.executed w.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc))))
+source_relation property {m k} (w R n : Fin m) via ρ :=
+  ⟪∀ u u1 u2, row(w, n, u, u1, u2) ∧ u2 ∈ R → LookupTableExecutionSyntax.executed(w, n, u, u1)⟫
 
-def earlier {m} (w R n : Fin m) : Formula m := .all
-  (((Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)).imp (property w.castSucc R.castSucc (Fin.last m)))
+source_relation earlier {m k} (w R n : Fin m) via ρ := ⟪∀ u, u ∈ w ∧ u ∈ n → property(w, R, u)⟫
 
-def closed {m} (w R : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) R.castSucc).imp (HornStepSyntax.originalStep w.castSucc (Fin.last m) R.castSucc))
-
-theorem property_rename {m k} (w R n : Fin m) (ρ : Fin m → Fin k) :
-    (property w R n).rename ρ = property (ρ w) (ρ R) (ρ n) := by
-  simp only [property, Formula.rename, row_rename, LookupTableExecutionSyntax.executed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename earlier {m k} (w R n) with ρ using
-  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem closed_rename {m k} (w R : Fin m) (ρ : Fin m → Fin k) :
-    (closed w R).rename ρ = closed (ρ w) (ρ R) := by
-  simp only [closed, Formula.rename, HornStepSyntax.originalStep_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation closed {m k} (w R : Fin m) via ρ := ⟪∀ u, u ∈ R → HornStepSyntax.originalStep(w, u, R)⟫
 
 theorem property_at {m} {Γ : Context m} (w R n i y r : Fin m) (hp : Derives Γ (property w R n))
     (hc : Derives Γ (row w n i y r)) (hm : Derives Γ (.mem r R)) : Derives Γ (LookupTableExecutionSyntax.executed w n i y) := by

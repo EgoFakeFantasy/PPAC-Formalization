@@ -111,8 +111,7 @@ theorem lookup_agreement {g h x y : M.Carrier .set}
     obtain ⟨v,hv⟩ := hg
     exact (ih v output hv ho) ▸ hv
 
-theorem compatible (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P g h : M.Carrier .set}
+model_theorem compatible ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P g h : M.Carrier .set}
     (hg : Good R params P g) (hh : Good R params P h) :
     ∀ x y a b, Lookup g x y a → Lookup h x y b → a = b := by
   let p := comparison (0 : Fin 4) 1 2 3

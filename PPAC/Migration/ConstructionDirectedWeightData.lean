@@ -1,7 +1,7 @@
 /- Pinned DirectLimits.height/cost/heightCost source input tables.
 Reuse actual native function graphs, accepted cut weights and actual Cap.
 Original stage conditions are explicit; no supplied limit weights or margins. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedProfiles
 import PPAC.Migration.ConstructionProbeHeightCost
 
@@ -51,42 +51,23 @@ def SupremumLaws (J E Domains F Muls Costs : M.Carrier .set) : Prop :=
 
 
 
-def weightFamily {m : Nat} (J Domains R Weights : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn Weights J)) (.forallE (.forallE (.forallE
-  (.imp (.mem (.bound (2 : Fin (m+3))) (.bound J.succ.succ.succ)) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge Domains.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Weights.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3))))
-  (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (0 : Fin (m+3)) (1 : Fin (m+3))
-  R.succ.succ.succ)))))))))
-
-interpret_project_formula weightFamily {m} (J Domains R Weights) ↔ WeightFamily
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingConditionGraphs.functionOn_semantics, ForcingSupportSize.mapsTo_semantics (M := M)]
+project_model weightFamily {m} (J Domains R Weights) ↔ WeightFamily
+  atom_rules [
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
+  using [source_encoding, source_edge, interpretation_rule (ForcingConditionGraphs.functionOn_semantics),
+    project_source_rule ForcingSupportSize.mapsTo]
 
 
 def stable {m : Nat} (J E Domains F Weights : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge E.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+7)) (5 : Fin (m+7)))) (.imp
-  (ConstructionDirectedSystem.transition J.succ.succ.succ.succ.succ.succ.succ
-  Domains.succ.succ.succ.succ.succ.succ.succ F.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+7)) (5 : Fin
-  (m+7)) (4 : Fin (m+7)) (3 : Fin (m+7))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Weights.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+7)) (1 : Fin (m+7)))) (.imp (ProjectSyntax.encode
-  id (Source.SetLanguage.edge Weights.succ.succ.succ.succ.succ.succ.succ (5 : Fin (m+7)) (0 : Fin (m+7))))
-  (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (1 : Fin (m+7)) (4 : Fin (m+7)) (2 : Fin (m+7))))
-  (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+7)) (3 : Fin (m+7)) (2 : Fin
-  (m+7))))))))))))))))
+  project_from Stable {m} (J E Domains F Weights) atom_rules [Transition ↦ (model_args% ConstructionDirectedSystem.transition)]
 
-interpret_project_formula stable {m} (J E Domains F Weights) ↔ Stable
-  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedSystem.transition_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionDirectedSystem.transition_semantics hM]
+certify_project_model stable {m} (J E Domains F Weights) ↔ Stable
+  using [source_encoding, source_edge, ConstructionDirectedSystem.transition]
 
 
 def heightBounds {m : Nat} (J Heights top : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.imp (.mem (.bound (1 : Fin (m+2))) (.bound J.succ.succ)) (.imp (ProjectSyntax.encode
-  id (Source.SetLanguage.edge Heights.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2))))
-  (ConstructionCutWeights.rangeBound top.succ.succ (0 : Fin (m+2)))))))
+  project_from HeightBounds {m} (J Heights top) atom_rules []
 
 theorem heightBounds_freeClosed {m : Nat} (J Heights top : Fin m) :
     (heightBounds J Heights top).FreeClosed := by
@@ -94,9 +75,7 @@ theorem heightBounds_freeClosed {m : Nat} (J Heights top : Fin m) :
 
 
 def costBounds {m : Nat} (J Costs top : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.imp (.mem (.bound (1 : Fin (m+2))) (.bound J.succ.succ)) (.imp (ProjectSyntax.encode
-  id (Source.SetLanguage.edge Costs.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2))))
-  (ConstructionProbeGateCap.bounds top.succ.succ (0 : Fin (m+2)))))))
+  project_from CostBounds {m} (J Costs top) atom_rules []
 
 theorem costBounds_freeClosed {m : Nat} (J Costs top : Fin m) :
     (costBounds J Costs top).FreeClosed := by
@@ -104,14 +83,8 @@ theorem costBounds_freeClosed {m : Nat} (J Costs top : Fin m) :
 
 
 def uniformFamily {m : Nat} (w Q J Domains Muls Heights Costs : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (4 : Fin (m+5))) (.bound
-  J.succ.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Domains.succ.succ.succ.succ.succ (4 : Fin (m+5)) (3 : Fin (m+5)))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge Muls.succ.succ.succ.succ.succ (4 : Fin (m+5)) (2 : Fin (m+5)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Heights.succ.succ.succ.succ.succ (4 : Fin (m+5)) (1 :
-  Fin (m+5)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Costs.succ.succ.succ.succ.succ (4 :
-  Fin (m+5)) (0 : Fin (m+5)))) (ConstructionProbeIntervalsSyntax.uniformMargins w.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ (3 : Fin (m+5)) (2 : Fin (m+5)) (1 : Fin (m+5)) (0 : Fin (m+5)))))))))))))
+  project_from UniformFamily {m} (w Q J Domains Muls Heights Costs) atom_rules [
+    UniformMargins ↦ (model_args% ConstructionProbeIntervalsSyntax.uniformMargins)]
 
 theorem uniformFamily_freeClosed {m : Nat} (w Q J Domains Muls Heights Costs : Fin m) :
     (uniformFamily w Q J Domains Muls Heights Costs).FreeClosed := by
@@ -119,29 +92,7 @@ theorem uniformFamily_freeClosed {m : Nat} (w Q J Domains Muls Heights Costs : F
 
 
 def supremumLaws {m : Nat} (J E Domains F Muls Costs : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem
-  (.bound (8 : Fin (m+9))) (.bound J.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound (7 :
-  Fin (m+9))) (.bound J.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge E.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin (m+9)) (7 : Fin (m+9))))
-  (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Domains.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin (m+9)) (6 : Fin (m+9)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ.succ.succ.succ.succ.succ.succ.succ (7
-  : Fin (m+9)) (5 : Fin (m+9)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Muls.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin (m+9)) (4 : Fin (m+9)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Muls.succ.succ.succ.succ.succ.succ.succ.succ.succ (7 :
-  Fin (m+9)) (3 : Fin (m+9)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Costs.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin (m+9)) (2 : Fin (m+9)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Costs.succ.succ.succ.succ.succ.succ.succ.succ.succ (7 :
-  Fin (m+9)) (1 : Fin (m+9)))) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  F.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin (m+9)) (7 : Fin (m+9)) (0 : Fin (m+9)))) (.forallE
-  (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin
-  (m+9)).succ.succ.succ.succ.succ (4 : Fin (m+14)) (2 : Fin (m+14)))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge (0 : Fin (m+9)).succ.succ.succ.succ.succ (3 : Fin (m+14)) (1 : Fin (m+14))))
-  (.imp (ConstructionProbeCostSupremum.cap (6 : Fin (m+9)).succ.succ.succ.succ.succ (4 : Fin
-  (m+9)).succ.succ.succ.succ.succ (2 : Fin (m+9)).succ.succ.succ.succ.succ (4 : Fin (m+14)) (3 : Fin (m+14))
-  (0 : Fin (m+14))) (ConstructionProbeCostSupremum.cap (5 : Fin (m+9)).succ.succ.succ.succ.succ (3 : Fin
-  (m+9)).succ.succ.succ.succ.succ (1 : Fin (m+9)).succ.succ.succ.succ.succ (2 : Fin (m+14)) (1 : Fin (m+14))
-  (0 : Fin (m+14))))))))))))))))))))))))))))))
+  project_from SupremumLaws {m} (J E Domains F Muls Costs) atom_rules []
 
 theorem supremumLaws_freeClosed {m : Nat} (J E Domains F Muls Costs : Fin m) :
     (supremumLaws J E Domains F Muls Costs).FreeClosed := by

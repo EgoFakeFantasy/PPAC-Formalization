@@ -16,11 +16,9 @@ set_option maxRecDepth 8192
 
 /-- Source HeightCost on all internal Word elements, with exact equations,
 whole-graph uniqueness and old missed-cost supremum preservation. -/
-theorem exists_heightCost (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_heightCost (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul S A b zero W Emb H C Off V B F K E one u unit four e G unitW I : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
     (hu : Coordinates w u one one) (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (hunit : Principal hM w Q u unit)

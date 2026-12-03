@@ -1,35 +1,21 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.PowerValueCollection
 
 /-! 历史输出幂集精确像的实际并，作为三元对象递推算子。 -/
 namespace PPAC.Migration.PowerUnionSyntax
 open Source SourceAlgebra SourceLogic PowerValueSyntax InsertSyntax
 
-def operation {m} (a h y : Fin m) : Formula m := .ex
-  ((PowerValueSyntax.range (Fin.last m) a.castSucc h.castSucc).conj (unionOf y.castSucc (Fin.last m)))
+source_relation operation {m k} (a h y : Fin m) via r := ⟪∃ x, PowerValueSyntax.range(x, a, h) ∧ unionOf(y, x)⟫
 
-def existsOperation {m} (a h : Fin m) : Formula m := .ex (operation a.castSucc h.castSucc (Fin.last m))
+source_relation existsOperation {m k} (a h : Fin m) via r := ⟪∃ x, operation(a, h, x)⟫
 
 def matrix : Formula 3 := operation 0 1 2
 
-derive_rename operation {m k} (a h y) with r using
-  [Formula.rename, PowerValueSyntax.range_rename, unionOf_rename, Formula.liftRen, Fin.lastCases_last,
-   Fin.lastCases_castSucc]
-
-derive_rename existsOperation {m k} (a h) with r using
-  [Formula.rename, operation_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem matrix_operator {m} (ρ : Fin 0 → Fin m) (a h y : Fin m) :
     OrdinalRecursionSyntax.operator matrix ρ a h y = operation a h y := by
-  have h0 : Fin.lastCases y (Fin.lastCases h (Fin.lastCases a ρ)) (0 : Fin 3) = a := by
-    change Fin.lastCases y (Fin.lastCases h (Fin.lastCases a ρ)) (Fin.last 0).castSucc.castSucc = a
-    simp only [Fin.lastCases_last, Fin.lastCases_castSucc]
-  have h1 : Fin.lastCases y (Fin.lastCases h (Fin.lastCases a ρ)) (1 : Fin 3) = h := by
-    change Fin.lastCases y (Fin.lastCases h (Fin.lastCases a ρ)) (Fin.last 1).castSucc = h
-    simp only [Fin.lastCases_last, Fin.lastCases_castSucc]
-  have h2 : Fin.lastCases y (Fin.lastCases h (Fin.lastCases a ρ)) (2 : Fin 3) = y := by
-    change Fin.lastCases y (Fin.lastCases h (Fin.lastCases a ρ)) (Fin.last 2) = y
-    exact Fin.lastCases_last
-  simp only [OrdinalRecursionSyntax.operator, matrix, operation_rename, h0, h1, h2]
+  simp (disch := decide) only [OrdinalRecursionSyntax.operator, matrix, operation_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem intro_operation {m} {Γ : Context m} (c a h y : Fin m)
     (hr : Derives Γ (PowerValueSyntax.range c a h)) (hu : Derives Γ (unionOf y c)) : Derives Γ (operation a h y) := by

@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.CollectionSyntax
 import PPAC.Migration.ForcingSeparationTuple
 import PPAC.Migration.ForcingSeparationParameters
@@ -57,8 +58,7 @@ theorem prefixSlots_comp {V W : Type} (r : V → W) (n F G : V) :
   funext i
   refine Fin.cases ?_ (Fin.cases ?_ (fun _ => ?_)) i <;> rfl
 
-theorem program_prefix_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) (n F G : M.Carrier .set) :
+model_theorem program_prefix_realizes ⟪nativeZFModel⟫ (n F G : M.Carrier .set) :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     Formula.Realize N.mem (prefixSlots n F G) programPrefix ↔
@@ -89,8 +89,7 @@ private theorem programPrefix_at_rename {m l : Nat} (n F G : Fin m) (r : Fin m �
       programPrefix.rename (prefixSlots (r n) (r F) (r G)) :=
   (rename_comp programPrefix _ r).trans (congrArg programPrefix.rename (prefixSlots_comp r n F G))
 
-theorem program_code_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) (w a n F k : M.Carrier .set) :
+model_theorem program_code_realizes ⟪nativeZFModel⟫ (w a n F k : M.Carrier .set) :
     Formula.Realize (Project.FirstOrderSemantics.reduct M).mem (codeSlots w a n F k) programCode ↔
       Sformula_d (KuratowskiZF.interpretation hM) w a n F k := by
   let I := KuratowskiZF.interpretation hM
@@ -118,8 +117,7 @@ private theorem instruction_row_closed (opcode : Nat) : (instructionRow opcode).
 def programInstruction (opcode : Nat) : Formula 5 :=
   ProjectDecode.reverse (instructionRow opcode) (instruction_row_closed opcode)
 
-theorem instruction_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) (opcode : Nat) (i n G j op : M.Carrier .set) :
+model_theorem instruction_realizes ⟪nativeZFModel⟫ (opcode : Nat) (i n G j op : M.Carrier .set) :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     Formula.Realize N.mem (codeSlots i n G j op) (programInstruction opcode) ↔
@@ -152,8 +150,7 @@ def appendedNor : Formula 5 := appendedOp 2
 
 def appendedAtom (equality : Bool) : Formula 5 := appendedOp (if equality then 1 else 0)
 
-theorem source_omega {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
+model_theorem source_omega ⟪nativeZFModel⟫ {m : Nat}
     (v : Fin m → M.Carrier .set) (w : Fin m)
     (hw : Formula.Realize (Project.FirstOrderSemantics.reduct M).mem v (omega w)) :
     (Project.FirstOrderSemantics.reduct M).IsOmega (v w) := by
@@ -217,8 +214,7 @@ theorem program_prefix_trans {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have proof := of_eq (Reverse.source_rename_id step) (specialize_native hZ w step id cert)
   exact .impE (.impE (.impE (.impE proof first) second) oldRows) newRows
 
-private theorem append_result_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat} (v : Fin m → M.Carrier .set)
+private model_theorem append_result_realizes ⟪nativeZFModel⟫ {m : Nat} (v : Fin m → M.Carrier .set)
     (opcode : Nat) (w i n F j a len G op : Fin m) :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
@@ -235,8 +231,7 @@ private theorem append_result_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
     (and_congr (instruction_realizes hM opcode (v i) (v n) (v G) (v j) (v op))
       (program_prefix_realizes hM (v n) (v F) (v G)))).trans (and_congr Iff.rfl and_assoc)
 
-private theorem appended_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) (opcode : Nat) (w i n F k : M.Carrier .set) :
+private model_theorem appended_realizes ⟪nativeZFModel⟫ (opcode : Nat) (w i n F k : M.Carrier .set) :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     Formula.Realize N.mem (codeSlots w i n F k) (appendedOp opcode) ↔
@@ -468,8 +463,7 @@ theorem exists_evaluation_at_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ} {
     satisfies_sat_l I (ModelTransfer.extensionality hM), senv_update_sat_l I (ModelTransfer.extensionality hM),
     Project.Term.eval_bound, Definitional.Term.eval_newest] <;> rfl
 
-private theorem exists_evaluation_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) (w child i parent : M.Carrier .set) :
+private model_theorem exists_evaluation_realizes ⟪nativeZFModel⟫ (w child i parent : M.Carrier .set) :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     Formula.Realize N.mem (existsEvalSlots w child i parent) existsEvaluation ↔
@@ -486,8 +480,7 @@ private theorem exists_evaluation_realizes {M : FirstOrder.Structure.{0,0,0,0} �
     satisfies_sat_l I ext, senv_update_sat_l I ext, Project.Term.eval_bound, Definitional.Term.eval_newest, and_imp]
   rfl
 
-private theorem appended_exists_evaluation_at {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) {w child i n F k parent len G op : M.Carrier .set} :
+private model_theorem appended_exists_evaluation_at ⟪nativeZFModel⟫ {w child i n F k parent len G op : M.Carrier .set} :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     Sformula_d I w child n F k → Sformula_d I w parent len G n →
@@ -578,8 +571,7 @@ def atomProgram (equality : Bool) : Formula 3 :=
 private def atomSlots {V : Type} (w i j : V) : Fin 3 → V :=
   Fin.cases w (Fin.cases i (fun _ => j))
 
-theorem atom_program_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) (equality : Bool) (w i j : M.Carrier .set) :
+model_theorem atom_program_realizes ⟪nativeZFModel⟫ (equality : Bool) (w i j : M.Carrier .set) :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     Formula.Realize N.mem (atomSlots w i j) (atomProgram equality) ↔
@@ -705,8 +697,7 @@ theorem evaluationSlots_comp {V W : Type} (r : V → W) (w x y a : V) :
   funext k
   refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (fun _ => ?_))) k <;> rfl
 
-theorem binary_evaluation_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) (kind : Fin 4) (w x y a : M.Carrier .set) :
+model_theorem binary_evaluation_realizes ⟪nativeZFModel⟫ (kind : Fin 4) (w x y a : M.Carrier .set) :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     Formula.Realize N.mem (evaluationSlots w x y a) (binaryEvaluation kind) ↔
@@ -730,8 +721,7 @@ private theorem nor_evaluation_row_closed : norEvaluationRow.FreeClosed := by
 
 def norEvaluation : Formula 4 := ProjectDecode.reverse norEvaluationRow nor_evaluation_row_closed
 
-theorem nor_evaluation_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) (w x y a : M.Carrier .set) :
+model_theorem nor_evaluation_realizes ⟪nativeZFModel⟫ (w x y a : M.Carrier .set) :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     Formula.Realize N.mem (evaluationSlots w x y a) norEvaluation ↔
@@ -748,8 +738,7 @@ theorem nor_evaluation_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
     Project.Term.eval_bound, and_imp]
   rfl
 
-private theorem nor_program_evaluation_at {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) {w n F x y i j a len G k op : M.Carrier .set} :
+private model_theorem nor_program_evaluation_at ⟪nativeZFModel⟫ {w n F x y i j a len G k op : M.Carrier .set} :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     Sformula_d I w x n F i → Sformula_d I w y n F j → Sformula_d I w a len G k →
@@ -823,8 +812,7 @@ theorem binarySlots_comp {V W : Type} (r : V → W) (w x y n F i j : V) :
   refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_
     (Fin.cases ?_ (Fin.cases ?_ (fun _ => ?_)))))) k <;> rfl
 
-theorem binary_program_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) (kind : Fin 4) (w x y n F i j : M.Carrier .set) :
+model_theorem binary_program_realizes ⟪nativeZFModel⟫ (kind : Fin 4) (w x y n F i j : M.Carrier .set) :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     Formula.Realize N.mem (binarySlots w x y n F i j) (binaryProgram kind) ↔
@@ -1061,8 +1049,7 @@ theorem constantSlots_comp {V W : Type} (r : V → W) (w a : V) :
   funext j
   refine Fin.cases ?_ (fun _ => ?_) j <;> rfl
 
-private theorem constant_evaluation_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) (truth : Bool) (w a : M.Carrier .set) :
+private model_theorem constant_evaluation_realizes ⟪nativeZFModel⟫ (truth : Bool) (w a : M.Carrier .set) :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     Formula.Realize N.mem (constantSlots w a) (constantEvaluation truth) ↔
@@ -1087,8 +1074,7 @@ def constantResultAt {m : Nat} (truth : Bool) (w n F a len G k : Fin m) : Formul
       ((constantEvaluation truth).rename (constantSlots w a)))
 
 attribute [local irreducible] programCode programPrefix constantEvaluation in
-private theorem constant_result_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat} (v : Fin m → M.Carrier .set)
+private model_theorem constant_result_realizes ⟪nativeZFModel⟫ {m : Nat} (v : Fin m → M.Carrier .set)
     (truth : Bool) (w n F a len G k : Fin m) :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
@@ -1189,8 +1175,7 @@ private theorem forall_evaluation_row_closed : forallEvaluationRow.FreeClosed :=
 
 def forallEvaluation : Formula 4 := ProjectDecode.reverse forallEvaluationRow forall_evaluation_row_closed
 
-theorem forall_evaluation_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) (w child i parent : M.Carrier .set) :
+model_theorem forall_evaluation_realizes ⟪nativeZFModel⟫ (w child i parent : M.Carrier .set) :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     Formula.Realize N.mem (existsEvalSlots w child i parent) forallEvaluation ↔
@@ -1209,8 +1194,7 @@ theorem forall_evaluation_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
 
 /-- Build the universal root as NOR, exists, and NOR. The scope changes
 only at the existential instruction, using the same slot as the source. -/
-private theorem append_forall_at {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) {w i a n F k : M.Carrier .set} :
+private model_theorem append_forall_at ⟪nativeZFModel⟫ {w i a n F k : M.Carrier .set} :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     N.IsOmega w → N.mem i w → Sformula_d I w a n F k →
@@ -1261,8 +1245,7 @@ def forallProgramStep {m : Nat} (w a i n F root : Fin m) : Formula m :=
     ((programCode.rename (codeSlots w a n F root)).imp (forallExtension w a i n F)))
 
 attribute [local irreducible] programCode programPrefix forallEvaluation in
-private theorem forall_result_intro {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat} (v : Fin m → M.Carrier .set)
+private model_theorem forall_result_intro ⟪nativeZFModel⟫ {m : Nat} (v : Fin m → M.Carrier .set)
     (w a i n F p len G r : Fin m) :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
@@ -1345,8 +1328,7 @@ private theorem subset_evaluation_closed : subsetEvaluationRow.FreeClosed := by
 
 def subsetEvaluation : Formula 5 := ProjectDecode.reverse subsetEvaluationRow subset_evaluation_closed
 
-theorem subset_evaluation_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) (w i p q a : M.Carrier .set) :
+model_theorem subset_evaluation_realizes ⟪nativeZFModel⟫ (w i p q a : M.Carrier .set) :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     Formula.Realize N.mem (codeSlots w i p q a) subsetEvaluation ↔
@@ -1365,8 +1347,7 @@ theorem subset_evaluation_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
     Definitional.Term.eval_newest, and_imp]
   rfl
 
-private theorem append_subset_at {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) {w i p q seed n F k : M.Carrier .set} :
+private model_theorem append_subset_at ⟪nativeZFModel⟫ {w i p q seed n F k : M.Carrier .set} :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
     N.IsOmega w → N.mem i w → N.mem p w → N.mem q w → Sformula_d I w seed n F k →
@@ -1417,8 +1398,7 @@ def subsetExtension {m : Nat} (w i p q n F : Fin m) : Formula m :=
     (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3))
 
 attribute [local irreducible] programCode programPrefix subsetEvaluation in
-private theorem subset_result_intro {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat} (v : Fin m → M.Carrier .set)
+private model_theorem subset_result_intro ⟪nativeZFModel⟫ {m : Nat} (v : Fin m → M.Carrier .set)
     (w i p q n F a len G r : Fin m) :
     let N := Project.FirstOrderSemantics.reduct M
     let I := KuratowskiZF.interpretation hM
@@ -1497,14 +1477,9 @@ theorem compiled_constant_program {m : Nat} {Γ : Context m} (hZ : ZFContext.Evi
   exact .conjI (ProjectCompilerUnique.unique_outputs hZ w n b n root hw original actual)
     (constant_program_source hZ truth w seed len F k hw program)
 
-def boundReadAt {m} (w b f limit term j d p : Fin m) : Formula m :=
-  (SyntaxVariableSyntax.code true w j term).conj ((Formula.mem j b).conj ((Formula.mem d w).conj
-    ((successor d j).conj ((Formula.mem p w).conj ((NaturalAdditionBounds.below f p).conj
-      ((Formula.mem p limit).conj (sum w p d limit)))))))
-
-derive_rename boundReadAt {m l} (w b f limit term j d p) with r using
-  [Source.Formula.rename, SyntaxVariableSyntax.code_rename, successor_rename, NaturalAdditionBounds.below_rename,
-   sum_rename]
+source_relation boundReadAt {m l} (w b f limit term j d p : Fin m) via r :=
+  ⟪SyntaxVariableSyntax.code(true, w, j, term) ∧ j ∈ b ∧ d ∈ w ∧ successor(d, j) ∧ p ∈ w
+    ∧ NaturalAdditionBounds.below(f, p) ∧ p ∈ limit ∧ sum(w, p, d, limit)⟫
 
 private theorem fresh_slot_from_sum {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     (w z i limit p d : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
@@ -4633,8 +4608,7 @@ derive_rename assignmentRootTruth {m l : Nat} (w c a f : Fin m) (r : Fin m → F
   · simp only [Fin.lastCases_castSucc]
     refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (fun _ => ?_)))) j <;> rfl
 
-theorem assignment_root_truth_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
+model_theorem assignment_root_truth_realizes ⟪nativeZFModel⟫ {m : Nat}
     (w c a f : Fin m) (v : Fin m → M.Carrier .set) :
     Formula.Realize (E M) v (assignmentRootTruth w c a f) ↔
       SetTheory.Internal.Satisfies_d (KuratowskiZF.interpretation hM) (v w) (v c) (v a) (v f) := by
@@ -4675,8 +4649,7 @@ theorem constant_leaf_from_history {m : Nat} {Γ : Source.Context m} (zf : ZFCon
   · exact history_choose_left constants (history_rejects_constant zf true node output args (by decide) hw head)
   · exact history_choose_right constants (history_rejects_constant zf false node output args (by decide) hw head)
 
-private theorem constant_result_on_assignment {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat} (v : Fin m → M.Carrier .set)
+private model_theorem constant_result_on_assignment ⟪nativeZFModel⟫ {m : Nat} (v : Fin m → M.Carrier .set)
     (truth : Bool) (w U R c f a : Fin m)
     (assigned : Formula.Realize (E M) v (existsEvaluationInputAt w U R c f))
     (evaluation : Formula.Realize (E M) v ((constantEvaluation truth).rename (constantSlots w a))) :
@@ -4812,8 +4785,7 @@ private theorem assignment_update_closed : assignmentUpdateRaw.FreeClosed := by
 
 def assignmentUpdate : Formula 4 := ProjectDecode.reverse assignmentUpdateRaw assignment_update_closed
 
-theorem assignment_update_realizes {M : FirstOrder.Structure.{0,0,0,0} ℒ}
-    (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 4 → M.Carrier .set) :
+model_theorem assignment_update_realizes ⟪nativeZFModel⟫ (v : Fin 4 → M.Carrier .set) :
     Formula.Realize (E M) v assignmentUpdate ↔
       SetTheory.Internal.Senv_update_d (KuratowskiZF.interpretation hM) (v 0) (v 1) (v 2) (v 3) := by
   refine (ForcingCodeSelection.decode_realizes hM Fin.rev _ assignment_update_closed v (fun _ => v 0)).trans ?_

@@ -1,34 +1,21 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.StructuralListShift
 
 /-! 原构造迹长度与实际tail递归终端的纯公式合同。 -/
 namespace PPAC.Migration.Internal.StructuralListEndSyntax
 open Source SourceAlgebra SourceLogic StructuralListProjectionSyntax StructuralListLengthSyntax
 
-def ends {m} (w n : Fin m) : Formula m := .all (.all
-  ((hasLength w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc).imp
-    ((iteration false w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).imp
-      (StructuralListSyntax.nilCode w.castSucc.castSucc (Fin.last (m+1))))))
+source_relation ends {m k} (w n : Fin m) via s :=
+  ⟪∀ u u1, hasLength(w, n, u) → iteration(false, w, n, u, u1) → StructuralListSyntax.nilCode(w, u1)⟫
 
 def matrix : Formula 2 := ends 0 1
 
-def earlier {m} (w n : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp (ends w.castSucc (Fin.last m))))
-
-theorem ends_rename {m k} (w n : Fin m) (s : Fin m → Fin k) : (ends w n).rename s = ends (s w) (s n) := by
-  simp only [ends, Formula.rename, hasLength_rename, iteration_rename, StructuralListSyntax.nilCode_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem earlier_rename {m k} (w n : Fin m) (s : Fin m → Fin k) : (earlier w n).rename s = earlier (s w) (s n) := by
-  simp only [earlier, Formula.rename, ends_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation earlier {m k} (w n : Fin m) via s := ⟪∀ u, u ∈ w → u ∈ n → ends(w, u)⟫
 
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = ends (ρ 0) x := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 2) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 1).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 2) = x := by
-    change Fin.lastCases x ρ (Fin.last 1) = x
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred, matrix, ends_rename, h0, h1]
+  simp (disch := decide) only [MinimalPredicates.pred, matrix, ends_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem at_values {m} {Γ : Context m} (w n l y : Fin m) (he : Derives Γ (ends w n))
     (hl : Derives Γ (hasLength w n l)) (hy : Derives Γ (iteration false w n l y)) : Derives Γ (StructuralListSyntax.nilCode w y) := by

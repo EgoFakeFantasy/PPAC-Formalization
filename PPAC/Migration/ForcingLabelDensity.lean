@@ -66,11 +66,9 @@ theorem exists_condition_below (hM : FirstOrder.Theory.Models M nativeZF)
 condition there is a genuine pair forcing equality to an actual label class.
 The later diagram extension must additionally put the label and support in
 its range; this theorem does not assume or claim that coverage. -/
-theorem class_label_dense (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem class_label_dense (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w mu e root c t b labels E tau p : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)

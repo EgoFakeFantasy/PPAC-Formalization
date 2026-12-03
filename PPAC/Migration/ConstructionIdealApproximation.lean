@@ -1,7 +1,7 @@
 /- Pinned DiagramOrder.HeightCost.directed_cofinal_sequence:
 exact internal supremum, monotone heights and 1/(n+1) approximation.
 These are representation adapters consumed by ConstructionIdealCofinal. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSaturationCardinals
 import PPAC.Migration.ConstructionCutLocatedness
 
@@ -165,24 +165,13 @@ theorem small_cost_step (hM : FirstOrder.Theory.Models M nativeZF)
     hc.2.1 p step hStepCost ((hEps p).mp hp).2.1⟩
 
 
-def approximates {m : Nat} (w Q H r i y : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (Project.Formula.isSuccessor (.bound (5 :
-  Fin (m+6))) (.bound i.succ.succ.succ.succ.succ.succ)) (.conj (Project.Formula.isOrdinalOne (.bound (4 :
-  Fin (m+6)))) (.conj (ConstructionFractionOrder.coordinates w.succ.succ.succ.succ.succ.succ (3 : Fin (m+6))
-  (4 : Fin (m+6)) (5 : Fin (m+6))) (.conj (ConstructionRealCuts.principal w.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ (3 : Fin (m+6)) (2 : Fin (m+6))) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge H.succ.succ.succ.succ.succ.succ y.succ.succ.succ.succ.succ.succ (1 : Fin (m+6))))
-  (.conj (ConstructionCutAddition.sumCut w.succ.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ.succ (1
-  : Fin (m+6)) (2 : Fin (m+6)) (0 : Fin (m+6))) (Project.Formula.subset (.bound
-  r.succ.succ.succ.succ.succ.succ) (.bound (0 : Fin (m+6))))))))))))))))
-
-interpret_project_formula approximates {m} (w Q H r i y) ↔ Approximates hM
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.isSuccessor, Project.Formula.isOrdinalOne,
-    ConstructionFractionOrder.coordinates_freeClosed, ConstructionRealCuts.principal_freeClosed,
-    ConstructionCutAddition.sumCut_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    Project.Formula.satisfies_isSuccessor_iff, Project.Formula.satisfies_isOrdinalOne_iff,
-    ConstructionFractionOrder.coordinates_semantics hM, ConstructionRealCuts.principal_semantics hM,
-    ConstructionCutAddition.sumCut_semantics hM, Project.Formula.satisfies_subset_iff]
+project_model approximates {m} (w Q H r i y) ↔ Approximates hM
+  atom_rules [
+    IsOrdinalOne ↦ (Project.Formula.isOrdinalOne (.bound coord[0])),
+    Principal ↦ (model_args% ConstructionRealCuts.principal),
+    Subset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0]))]
+  using [source_encoding, source_edge, project_shape_rule isSuccessor, project_shape_rule isOrdinalOne,
+    ConstructionFractionOrder.coordinates, ConstructionRealCuts.principal, ConstructionCutAddition.sumCut,
+    interpretation_rule (Project.Formula.satisfies_subset_iff)]
 
 end PPAC.Migration.ConstructionIdealApproximation

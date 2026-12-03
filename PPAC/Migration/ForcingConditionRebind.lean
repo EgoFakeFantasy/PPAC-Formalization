@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingAtomCode
 import PPAC.Migration.Internal.SyntaxTopAbstractExistence
 import PPAC.Migration.Internal.SyntaxMixedImageCodeUnique
@@ -127,23 +128,14 @@ private theorem typed_matrix {p m} {Γ : Context m} (w j t : Fin p) (rho : Fin p
     ht => ht2 : SyntaxTermSyntax.term_rename]
   exact value_type _ _ _ _ _ _ _ hc2 (.conjL hB) ht2 hv
 
-def law {m} (w j t f g : Fin m) : Formula m := .all (.all
-  ((edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-    ((Formula.mem (Fin.last m).castSucc f.castSucc.castSucc).conj
-      (value w.castSucc.castSucc j.castSucc.castSucc t.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))
+source_relation law {m l} (w j t f g : Fin m) via r := ⟪∀ u u1, edge(g, u, u1) ↔ u ∈ f ∧ value(w, j, t, u, u1)⟫
 
 private theorem matrix_law {p m} (w j t : Fin p) (rho : Fin p → Fin m) (f g : Fin m) :
     RelationGraphSyntax.edgeLaw (matrix w j t) rho f g = law (rho w) (rho j) (rho t) f g := by
   simp only [RelationGraphSyntax.edgeLaw, matrix_rel, paramsUp, law]
 
-def mapped {m} (w j t f A g : Fin m) : Formula m :=
-  (SyntaxTermImageSyntax.imageMap w g f A f).conj (law w j t f g)
-
-derive_rename law {m l} (w j t f g) with r using
-  [Formula.iff, Formula.rename, edge_rename, value_rename, Formula.liftRen, Fin.lastCases_last,
-   Fin.lastCases_castSucc]
-
-derive_rename mapped {m l} (w j t f A g) with r using [Formula.rename, SyntaxTermImageSyntax.imageMap_rename, law_rename]
+source_relation mapped {m l} (w j t f A g : Fin m) via r :=
+  ⟪SyntaxTermImageSyntax.imageMap(w, g, f, A, f) ∧ law(w, j, t, f, g)⟫
 
 private theorem exists_map {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w j t f A : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxTermSyntax.contexts w A f))

@@ -19,12 +19,9 @@ def MergerData (w n D mul e zero P W G unit O roots : M.Carrier .set) : Prop :=
 
 /-- Keep the original roots graph. Its MapsTo field comes from Done; only
 its existing algebra laws are repackaged using the established producers. -/
-theorem merger (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem merger (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e zero P W G unit O roots : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hO : MapsTo D W O) (hRoots : MapsTo n W roots)
+    ⟪omegaZeroAndMonoid⟫ (hO : MapsTo D W O) (hRoots : MapsTo n W roots)
     (hSource : ConstructionOperationSource.Merger w n D mul e zero P W G unit O roots) :
     MergerData w n D mul e zero P W G unit O roots := by
   obtain ⟨hP,_,C,L,projection,K,A,I,T,B,hC,hp,hL,hProjection,hEq,_,_,hAction,_,hCopy,

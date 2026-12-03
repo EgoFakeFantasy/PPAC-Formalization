@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingFormulaAtoms
 import PPAC.Migration.ForcingFormulaLifts
 import PPAC.Migration.Internal.SyntaxRenameTargetFields
@@ -52,11 +53,7 @@ theorem property_at {m} {Γ : Context m} (w n : Fin m) (a b R S : Fin 4 → Fin 
     (OriginalUniversalBlock.at_many 16 _ env hp)
   exact .impE hh hi
 
-def earlier {m} (w n : Fin m) : Formula m := .all
-  (((Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)).imp (property w.castSucc (Fin.last m)))
-
-derive_rename earlier {m l} (w n) with r using
-  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation earlier {m l} (w n : Fin m) via r := ⟪∀ u, u ∈ w ∧ u ∈ n → property(w, u)⟫
 
 private theorem earlier_at {m} {Γ : Context m} (w n x : Fin m) (he : Derives Γ (earlier w n))
     (hxw : Derives Γ (.mem x w)) (hxn : Derives Γ (.mem x n)) : Derives Γ (property w x) := by
@@ -186,14 +183,10 @@ open ReplacementPredicates (paramsUp)
 
 def matrix : Formula 2 := property (0 : Fin 1).castSucc (Fin.last 1)
 
-def curried {m} (w n : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp (property w.castSucc (Fin.last m))))
+source_relation curried {m k} (w n : Fin m) via ρ := ⟪∀ u, u ∈ w → u ∈ n → property(w, u)⟫
 
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) x := by
   simp only [matrix, MinimalPredicates.pred, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename curried {m k} (w n) with ρ using
-  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem earlier_of_curried {m} {Γ : Context m} (w n : Fin m) (hc : Derives Γ (curried w n)) : Derives Γ (earlier w n) := by
   assume_object [1] C : (Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)

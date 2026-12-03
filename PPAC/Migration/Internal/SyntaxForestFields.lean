@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxForestFieldValues
 
 /-! 原forest与真实完整字段图在所有内部索引/值上的精确位置双条件。 -/
@@ -47,13 +48,8 @@ theorem full_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w 
       (add hw P) (add hf P) (add hl P) (add hg P) (.conjL hP)
     exact .impE (.conjR hv) (.conjR hP)
 
-def graphLaw {m} (k : Nat) (xs : Fin k → Fin m) (g : Fin m) : Formula m := .all (.all
-  ((edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-    (positions k (fun j => (xs j).castSucc.castSucc) (Fin.last m).castSucc (Fin.last (m+1)))))
-
-derive_rename graphLaw {m n} (k : Nat) (xs : Fin k → Fin m) (g : Fin m) (r : Fin m → Fin n) by
-  simp only [graphLaw, Formula.iff, Formula.rename, edge_rename, positions_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation graphLaw {m n} (k : Nat) (xs : Fin k → Fin m) (g : Fin m) via r :=
+  ⟪∀ u u1, edge(g, u, u1) ↔ positions(k, xs, u, u1)⟫
 
 theorem all_edges {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w : Fin m) (xs : Fin k → Fin m)
     (n l g : Fin m) (hw : Derives Γ (omega w)) (hf : Derives Γ (forest k w xs n))

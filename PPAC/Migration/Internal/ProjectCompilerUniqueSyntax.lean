@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProjectCompilerComplete
 
 /-! The scalar-functionality property and its complete internal member induction hypothesis. -/
@@ -27,11 +28,7 @@ theorem unique_at {m} {Γ : Context m} (w n b q r : Fin m) (hf : Derives Γ (fun
     of_eq (by simp only [propertyBody, Formula.rename, ProjectCompilerCodeSyntax.compiled_rename, assign_old, assign_slot]; rfl) ha
   exact .impE (.impE hi hq) hr
 
-def allIH {m} (w n : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) n.castSucc).imp (functional w.castSucc (Fin.last m)))
-
-derive_rename allIH {m j} (w n) with σ using
-  [Formula.rename, functional_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation allIH {m j} (w n : Fin m) via σ := ⟪∀ u, u ∈ n → functional(w, u)⟫
 
 theorem below_functional {m} {Γ : Context m} (w n x : Fin m)
     (hI : Derives Γ (allIH w n)) (hx : Derives Γ (.mem x n)) : Derives Γ (functional w x) := by

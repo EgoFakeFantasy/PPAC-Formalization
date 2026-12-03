@@ -2,6 +2,7 @@
 CellCuts.Square.realization/intermediate and future_cut's selected successor.
 Keep the supplied source Cell. Reuse the actual Probe/Merger producers and
 full simulation pushouts; targets remain arbitrary internal base changes. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionUnionPushout
 
 namespace PPAC.Migration.ConstructionCellBaseChange
@@ -34,11 +35,9 @@ def Mapped (hM : FirstOrder.Theory.Models M nativeZF)
   ∃ pairs, ConstructionProbeLetters.Representatives WN WN pairs ∧ MapsTo pairs WN GN
 
 /-- Keep the conditional joins already supplied by the full Merger producer. -/
-theorem merger_presentation (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem merger_presentation (hM : FirstOrder.Theory.Models M nativeZF)
     {w n zero N mulN eN PN : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hmN : LeftCancelMonoid N mulN eN) (hcN : Conical N mulN eN) (hJN : ConditionalJoins N mulN)
     (hPN : ConstructionMergerRelations.Prescription n N PN)
     (hValidN : ConstructionMergerRelations.Valid n N mulN PN) :
@@ -59,11 +58,9 @@ theorem merger_presentation (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Construct both source alternatives over the supplied conservative base map.
 No surjectivity premise: this is Cell.map, not only rangeAttachment. -/
-theorem exists_mapped (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_mapped (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero D mul e W G unit O N mulN eN f : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hCell : Cell hM w zero D mul e W G unit O)
     (hOld : Conservative D W mul G O) (hJ : ConditionalJoins D mul)
     (hmN : LeftCancelMonoid N mulN eN) (hcN : Conical N mulN eN) (hJN : ConditionalJoins N mulN)
@@ -140,11 +137,9 @@ def Realized (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Construct the actual mapped cell and realize it in the supplied apex.
 Both new/old equations are retained, not merely the existence of an isomorphism. -/
-theorem realization (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem realization (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD W G unit O F inv : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hBaseA : Base V GV e A PA GA ia) (hBaseB : Base V GV e B PB GB ib)
     (hBaseC : Base V GV e C PC GC ic) (hBaseD : Base V GV e D PD GD idD)
     (hSquare : Square A B C D GA GB GC GD e ia ib ic)
@@ -188,11 +183,9 @@ theorem realization (hM : FirstOrder.Theory.Models M nativeZF)
     WN,GN,unitN,ON,realization,inverse,hCellN,hmWN,hON,hONCons,hR,hRI,hRInv,hFixedN,hRange⟩
 
 /-- Source Square.attachment, consuming the ORIGINAL supplied attachment. -/
-theorem attachment (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem attachment (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hBaseA : Base V GV e A PA GA ia) (hBaseB : Base V GV e B PB GB ib)
     (hBaseC : Base V GV e C PC GC ic) (hBaseD : Base V GV e D PD GD idD)
     (hSquare : Square A B C D GA GB GC GD e ia ib ic)
@@ -203,17 +196,11 @@ theorem attachment (hM : FirstOrder.Theory.Models M nativeZF)
   exact hTarget
 
 def mapped {m : Nat} (w zero D mul e W G unit O N mulN eN f WN GN unitN ON H : Fin m) : Project.Formula 1 m :=
-  (.conj (ConstructionProbePushoutSyntax.hom D W mul G e unit O) (.conj
-  (ConstructionProbeConservativeSyntax.conservative D W mul G O) (.conj (ConstructionProbePushoutSyntax.hom D N mul
-  mulN e eN f) (.conj (ConstructionProbeConservativeSyntax.conservative D N mul mulN f) (.conj
-  (ConstructionCellRestriction.cellFormula w zero N mulN eN WN GN unitN ON) (.conj (ProjectSyntax.encode id
-  (ForcingDiagramPoset.leftCancelMonoid WN GN unitN)) (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.conical WN
-  GN unitN)) (.conj (ConstructionProbeSharedIntersections.conditionalJoins WN GN) (.conj
-  (ConstructionProbePushoutSyntax.hom N WN mulN GN eN unitN ON) (.conj
-  (ConstructionProbeConservativeSyntax.conservative N WN mulN GN ON) (.conj (ConstructionProbePushoutSyntax.hom W WN G
-  GN unit unitN H) (.conj (ConstructionProbeConservativeSyntax.conservative W WN G GN H) (.conj
-  (ConstructionProbePushoutSyntax.isPushout N W WN mulN G GN eN unit unitN O f H ON) (.existsE (.conj
-  (ConstructionProbeLetters.representatives WN.succ WN.succ 0) (ProjectSyntax.encode id (Source.SetLanguage.mapsTo
-  GN.succ 0 WN.succ)))))))))))))))))
+  project_from Mapped {m} (w zero D mul e W G unit O N mulN eN f WN GN unitN ON H) atom_rules [
+    Hom ↦ (model_args% ConstructionProbePushoutSyntax.hom),
+    Conservative ↦ (model_args% ConstructionProbeConservativeSyntax.conservative),
+    Cell ↦ (model_args% ConstructionCellRestriction.cellFormula),
+    IsPushout ↦ (model_args% ConstructionProbePushoutSyntax.isPushout),
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
 
 end PPAC.Migration.ConstructionCellBaseChange

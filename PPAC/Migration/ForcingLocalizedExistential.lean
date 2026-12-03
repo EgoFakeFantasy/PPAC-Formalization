@@ -41,27 +41,12 @@ private theorem force_reindex {k l n : Nat} (env : Fin k → M.Carrier .set) (ot
 /-- Literal source localized_existential. Every quantified name has arbitrary
 internal rank; the one diagram q is specified before choosing the witness.
 Both the strengthened condition and its final support lie on that SAME q. -/
-theorem localized_existential (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k n : Nat}
+model_theorem localized_existential ⟪modelWithDirectedChoice⟫ {k n : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (w mu history kappa unit mark H C incoming base I K B G F mul index p q d0 c Jp Hp Jq Hq z0 : Fin k)
     (phi : Formula (n+1)) (v : Fin n → M.Carrier .set)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hD : Small (env (rho 0)) (env mu))
-    (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul)
-      (env unit) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env unit))
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hFilter : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
-    (hMark : (Project.FirstOrderSemantics.reduct M).mem (env mark) (env (rho 0)))
-    (hProbes : ForcingRootProbes.RootProbes (env index) (env (rho 0)) (env mul) (env unit) (env mark))
-    (hIndex : ¬ Small (env index) (env w))
+    ⟪omegaAndHartogsCardinal⟫
+    ⟪markedOrdinalChoiceDiagram⟫
     (hp : Injection (env (rho 0)) (env I) (env p)) (hq : Injection (env (rho 0)) (env I) (env q))
     (hSubQ : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env q) (env mark) (env p))
     (hJp : Range (env (rho 0)) (env p) (env Jp)) (hHp : ForcingLabelPermutations.Fixing (env G) (env Jp) (env Hp))

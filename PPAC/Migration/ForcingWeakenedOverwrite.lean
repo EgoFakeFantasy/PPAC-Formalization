@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingWeakenedImages
 import PPAC.Migration.ForcingRelationImages
 
@@ -16,14 +17,10 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 private def images {m} (v : Fin 10 → Fin m) : Fin 6 → Fin m :=
   Fin.cases (v 4) (Fin.cases (v 5) (Fin.cases (v 6) (Fin.cases (v 7) (SyntaxAtomSyntax.two (v 8) (v 9)))))
 
-def frame {m} (w a b c d D R S j P Pn Old New : Fin m) (v : Fin 10 → Fin m) : Formula m :=
-  (ForcingWeakenedImages.data w a b c d D R S v).conj
-    ((replacement w b c d S j P Old).conj
-      ((replacement w b c D (v 9) j Pn New).conj
-        (SyntaxRenameTermSyntax.renamed w (v 2) (v 3) c d c D P Pn)))
-derive_rename frame {m l} (w a b c d D R S j P Pn Old New : Fin m) (v : Fin 10 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [frame, Formula.rename, ForcingWeakenedImages.data_rename, replacement_rename, SyntaxRenameTermSyntax.renamed_rename]
-
+source_relation frame {m l} (w a b c d D R S j P Pn Old New : Fin m) (v : Fin 10 → Fin m) via ρ :=
+  ⟪ForcingWeakenedImages.data(w, a, b, c, d, D, R, S, v) ∧ replacement(w, b, c, d, S, j, P, Old)
+    ∧ replacement(w, b, c, D, v @ 9, j, Pn, New)
+    ∧ SyntaxRenameTermSyntax.renamed(w, v @ 2, v @ 3, c, d, c, D, P, Pn)⟫
 private theorem index_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b i : Fin m)
     (hw : Derives Γ (omega w)) (hb : Derives Γ (.mem b w)) (hi : Derives Γ (.mem i b)) : Derives Γ (.mem i w) := by
   have ht := OmegaStructureInduction.omega_transitive w (ZFContext.separation hZ OmegaStructureSyntax.subsetMatrix) hw

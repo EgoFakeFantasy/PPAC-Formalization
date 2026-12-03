@@ -20,8 +20,7 @@ def scaledMember {m : Nat} (w n a q : Fin m) : Project.Formula 1 m :=
 theorem scaledMember_freeClosed {m : Nat} (w n a q : Fin m) : (scaledMember w n a q).FreeClosed := by
   simp -implicitDefEqProofs [scaledMember,Definitional.Formula.FreeClosed,times_freeClosed]
 
-theorem scaledMember_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w n a q : Fin m) :
+model_theorem scaledMember_semantics ⟪modelFormulaEnvironment⟫ (w n a q : Fin m) :
     Project.Formula.satisfies env (scaledMember w n a q) ↔ ∃ r,
       Times hM (env.bound w) (env.bound n) (env.bound q) r ∧ (Project.FirstOrderSemantics.reduct M).mem r (env.bound a) := by
   simp only [scaledMember,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,

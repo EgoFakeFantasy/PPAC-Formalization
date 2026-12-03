@@ -2,7 +2,7 @@
 1/(n+1) approximation and directed-upper recursion. The initial entry is
 parameterized so ConeIdeal can prepend the unit without external Nat recursion.
 All induction uses an actual Separation instance in the original ZF model. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionIdealApproximation
 import PPAC.Migration.ExistingIndexedChoice
 
@@ -29,17 +29,10 @@ def MonotoneAt (D mul node j : M.Carrier .set) : Prop :=
     PureKuratowski.PairMember M j y node → Divides D mul x y
 
 
-def monotoneAt {m : Nat} (D mul node j : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.imp (ConstructionBaseCostBound.natLeF (2 : Fin (m+3)) j.succ.succ.succ)
-  (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge node.succ.succ.succ (2 : Fin (m+3)) (1 : Fin
-  (m+3)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge node.succ.succ.succ j.succ.succ.succ (0 :
-  Fin (m+3)))) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ.succ.succ mul.succ.succ.succ
-  (1 : Fin (m+3)) (0 : Fin (m+3))))))))))
-
-interpret_project_formula monotoneAt {m} (D mul node j) ↔ MonotoneAt
-  closed_with [ProjectSyntax.freeClosed, ConstructionBaseCostBound.natLeF_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionBaseCostBound.natLeF_semantics hM, ConstructionBaseMonoid.divides_semantics (M := M)]
+project_model monotoneAt {m} (D mul node j) ↔ MonotoneAt
+  atom_rules [NatLe ↦ (model_args% ConstructionBaseCostBound.natLeF)]
+  using [source_encoding, source_edge, ConstructionBaseCostBound.natLeF,
+    project_source_rule ConstructionBaseMonoid.divides]
 
 
 def Cofinal (w D mul U node : M.Carrier .set) : Prop := ∀ d,
@@ -52,11 +45,9 @@ def Sequence (w D mul U zero a node : M.Carrier .set) : Prop :=
     (∀ j, (Project.FirstOrderSemantics.reduct M).mem j w → MonotoneAt D mul node j) ∧
     Cofinal w D mul U node
 
-theorem directed_cofinal_sequence (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem directed_cofinal_sequence ⟪modelWithDirectedChoice⟫
     {w Q R top D mul e mark H C U zero a : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hTop : Cut hM w Q top)
+    ⟪rationalCutCarrier⟫ (hTop : Cut hM w Q top)
     (hObj : ConstructionRoundFields.ObjectFields hM w Q R top D mul e mark H C)
     (hU : Directed D mul U)
     (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)

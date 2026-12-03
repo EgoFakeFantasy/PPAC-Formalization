@@ -25,8 +25,7 @@ def Persistent (S w A R : M.Carrier .set) : Prop := ∀ a,
       PureKuratowski.PairMember M a p R → PureKuratowski.PairMember M a r R
 
 /-- Exact union of all internal stages, not just the externally standard ones. -/
-theorem countably_closed (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem countably_closed ⟪modelWithDirectedChoice⟫
     {S w X f : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hf : MapsTo w X f) (hStates : ∀ p, (Project.FirstOrderSemantics.reduct M).mem p X → Condition S w p)
     (hInc : ∀ i j p q, (Project.FirstOrderSemantics.reduct M).mem i j →
@@ -75,8 +74,7 @@ theorem countably_closed (hM : FirstOrder.Theory.Models M nativeZF)
     · exact (hStates q (hf.2 j q hjq)).2.1 a b c ⟨z,hz,hInc i j p q hij hip hjq z hzp⟩ ⟨t,ht,htq⟩
     · exact (hStates p (hf.2 i p hip)).2.1 a b c ⟨z,hz,hzp⟩ ⟨t,ht,hInc j i q p hji hjq hip t htq⟩
 
-theorem countable_fusion (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem countable_fusion ⟪modelWithDirectedChoice⟫
     {S w A R base : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hSmall : Small A w) (hBase : Condition S w base)
     (hPersist : Persistent S w A R) (hDense : Dense S w A R base) :

@@ -15,11 +15,9 @@ open ForcingAtomicRelations (Forces)
 open ForcingPowerName (trueTest)
 set_option maxRecDepth 8192
 
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construct ⟪modelWithDirectedChoice⟫
     (v : Fin 7 → M.Carrier .set) {I K B w mu G F bound r A H : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hp : ForcingProductFamily.Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
     (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingSupportFilter.Filter I G mu F)
     (hr : ForcingSupportSize.Injection (v 0) I r) (hSmall : ForcingSupportSize.Small (v 0) mu)

@@ -1,7 +1,7 @@
 /- Nonnegative differences of arbitrary internal cuts, as required by the
 pinned ProbeMargins.exists_letter_interval. The value is an exact separated
 set of rational gaps; addition recovery is proved, not postulated. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCutLocatedness
 
 namespace PPAC.Migration.ConstructionCutDifference
@@ -21,23 +21,16 @@ def Value (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b gap : M.Carrier .s
   (Project.FirstOrderSemantics.reduct M).mem q gap ↔
     (Project.FirstOrderSemantics.reduct M).mem q Q ∧ GapMember hM w Q a b q
 
-def gapMember {m : Nat} (w Q a b q : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.conj (.mem (.bound 1) (.bound Q.succ.succ))
-    (.conj (.neg (.mem (.bound 1) (.bound a.succ.succ)))
-      (.conj (ConstructionFractionAddition.sum w.succ.succ 1 q.succ.succ 0)
-        (.mem (.bound 0) (.bound b.succ.succ))))))
-
-interpret_project_formula gapMember {m} (w Q a b q) ↔ GapMember hM
-  closed_with [ConstructionFractionAddition.sum_freeClosed]
-  interpreted_with [ConstructionFractionAddition.sum_semantics hM]
+project_model gapMember {m} (w Q a b q) ↔ GapMember hM
+  atom_rules []
+  using [ConstructionFractionAddition.sum]
 
 def value {m : Nat} (w Q a b gap : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound gap.succ))
     (.conj (.mem (.bound 0) (.bound Q.succ)) (gapMember w.succ Q.succ a.succ b.succ 0)))
 
-interpret_project_formula value {m} (w Q a b gap) ↔ Value hM
-  closed_with [gapMember_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, gapMember_semantics hM]
+certify_project_model value {m} (w Q a b gap) ↔ Value hM
+  using [object_iff, gapMember]
 
 theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b : M.Carrier .set) :
     ∃ gap, Value hM w Q a b gap := by
@@ -83,9 +76,8 @@ theorem value_cut (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b gap : M.Ca
   · obtain ⟨q,hq,hnq⟩ := hb.2.2.2
     exact ⟨q,hq,fun h => hnq (gap_subset hM hw hb hg q h)⟩
 
-theorem addition_bound (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b gap : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hab : Subset a b)
+model_theorem addition_bound (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b gap : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hab : Subset a b)
     (hg : Value hM w Q a b gap) : AddBound hM w a gap b := by
   intro p hp
   rcases hp with hp | hp | ⟨q,r,s,hq,hr,hs,hps⟩
@@ -138,9 +130,8 @@ theorem positive_difference (hM : FirstOrder.Theory.Models M nativeZF) {w p r : 
 
 /-- The reverse inclusion is the substantive subtraction law. It uses an
 internal boundary approximation, not just a one-sided bound for a candidate. -/
-theorem addition_recovers (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b gap : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hab : Subset a b)
+model_theorem addition_recovers (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b gap : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hab : Subset a b)
     (hg : Value hM w Q a b gap) : SumCut hM w Q a gap b := by
   classical
   intro p
@@ -180,9 +171,8 @@ theorem addition_recovers (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b ga
         exact Or.inr (Or.inl hpg)
   · exact fun hp => addition_bound hM hw hQ ha hb hab hg p hp.2
 
-theorem exists_difference (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hab : Subset a b) :
+model_theorem exists_difference (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hab : Subset a b) :
     ∃ gap, Cut hM w Q gap ∧ Value hM w Q a b gap ∧ SumCut hM w Q a gap b ∧
       (∀ g, Value hM w Q a b g → g = gap) ∧
       (¬ Subset b a → ∃ p, (Project.FirstOrderSemantics.reduct M).mem p gap) := by
@@ -199,9 +189,8 @@ theorem exists_difference (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b : 
 
 /-- Translation by any cut reflects inclusion, including the empty-cut case.
 The separated internal grid prevents a nonzero difference being lost in a sum. -/
-theorem sum_le_iff (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c ac bc : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : Cut hM w Q c)
+model_theorem sum_le_iff (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c ac bc : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hc : Cut hM w Q c)
     (hac : SumCut hM w Q a c ac) (hbc : SumCut hM w Q b c bc) :
     Subset ac bc ↔ Subset a b := by
   classical
@@ -248,9 +237,8 @@ theorem sum_le_iff (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c ac bc :
       exact heA ▸ heB ▸ hSub
   · exact fun h => ConstructionCutArithmetic.sum_mono hac hbc h (fun _ hp => hp)
 
-theorem sum_strict_iff (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c ac bc : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : Cut hM w Q c)
+model_theorem sum_strict_iff (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c ac bc : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hc : Cut hM w Q c)
     (hac : SumCut hM w Q a c ac) (hbc : SumCut hM w Q b c bc) :
     (Subset ac bc ∧ ¬ Subset bc ac) ↔ (Subset a b ∧ ¬ Subset b a) :=
   and_congr (sum_le_iff hM hw hQ ha hb hc hac hbc) (not_congr (sum_le_iff hM hw hQ hb ha hc hbc hac))

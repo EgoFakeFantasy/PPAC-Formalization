@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxFreeShiftFiber
 
 /-! 全内部 free 头槽弱化的纯对象公式；实际恒等码和位移码在对象量词内绑定。 -/
@@ -16,8 +17,8 @@ def body {m} (w a b B n q : Fin m) : Formula (m+2) :=
 
 def weakened {m} (w a b B n q : Fin m) : Formula m := .ex (.ex (body w a b B n q))
 
-def input {m} (w a b B n : Fin m) : Formula m :=
-  (FormulaCodeSyntax.formulaCode w n a b).conj (successor B b)
+source_relation input {m k} (w a b B n : Fin m) via ρ :=
+  ⟪FormulaCodeSyntax.formulaCode(w, n, a, b) ∧ successor(B, b)⟫
 
 def existsOutput {m} (w a b B n : Fin m) : Formula m := .ex
   (weakened w.castSucc a.castSucc b.castSucc B.castSucc n.castSucc (Fin.last m))
@@ -29,8 +30,6 @@ def uniqueOutput {m} (w a b B n q : Fin m) : Formula m := .all
 theorem weakened_rename {m k} (w a b B n q : Fin m) (ρ : Fin m → Fin k) :
     (weakened w a b B n q).rename ρ = weakened (ρ w) (ρ a) (ρ b) (ρ B) (ρ n) (ρ q) := by
   simp only [weakened, body, Formula.rename, identityCode_rename, shiftCode_rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename input {m k} (w a b B n) with ρ using [Formula.rename, FormulaCodeSyntax.formulaCode_rename, successor_rename]
 
 derive_rename existsOutput {m k} (w a b B n) with ρ using
   [Formula.rename, weakened_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]

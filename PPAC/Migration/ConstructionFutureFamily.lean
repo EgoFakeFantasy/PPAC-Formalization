@@ -2,7 +2,7 @@
 intermediate supremum families. Collect unique definable carriers and
 multiplication graphs using the existing native constructors. Do not assume
 Choice or that an ordinary supremum is already a conservative subobject. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionIntermediate
 
 namespace PPAC.Migration.ConstructionFutureFamily
@@ -141,36 +141,28 @@ def MulAt (GV Domains i G : M.Carrier .set) : Prop :=
 def cutAt {m : Nat} (retained S i C : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge S.succ i.succ 0)) (ConstructionAttachmentCoefficients.intersection C.succ retained.succ 0)))
 
-interpret_project_formula cutAt {m} (retained S i C) ↔ CutAt
-  closed_with [ProjectSyntax.freeClosed, ConstructionAttachmentCoefficients.intersection_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionAttachmentCoefficients.intersection_semantics]
+certify_project_model cutAt {m} (retained S i C) ↔ CutAt
+  using [source_encoding, closure_rule (ConstructionAttachmentCoefficients.intersection_freeClosed),
+    source_edge, interpretation_rule (ConstructionAttachmentCoefficients.intersection_semantics)]
 
 def supAt {m : Nat} (V GV e A Cuts i F : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Cuts.succ i.succ 0)) (ConstructionIntermediate.sup V.succ GV.succ e.succ A.succ 0 F.succ)))
 
-interpret_project_formula supAt {m} (V GV e A Cuts i F) ↔ SupAt
-  closed_with [ProjectSyntax.freeClosed, ConstructionIntermediate.sup_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionIntermediate.sup_semantics hM]
+certify_project_model supAt {m} (V GV e A Cuts i F) ↔ SupAt
+  using [source_encoding, source_edge, ConstructionIntermediate.sup]
 
 def multiplication {m : Nat} (D GV G : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ConstructionProbeLetters.representatives D.succ D.succ 0) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo G.succ 0 D.succ)) (ConstructionConservativeHull.productGraph D.succ GV.succ G.succ))))
 
-interpret_project_formula multiplication {m} (D GV G) ↔ Multiplication
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeLetters.representatives_freeClosed,
-    ConstructionConservativeHull.productGraph_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionProbeLetters.representatives_semantics hM, ForcingSupportSize.mapsTo_semantics (M := M),
-    ConstructionConservativeHull.productGraph_semantics hM]
+certify_project_model multiplication {m} (D GV G) ↔ Multiplication
+  using [source_encoding, ConstructionProbeLetters.representatives,
+    project_source_rule ForcingSupportSize.mapsTo, ConstructionConservativeHull.productGraph]
 
 def mulAt {m : Nat} (GV Domains i G : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ i.succ 0)) (multiplication 0 GV.succ G.succ)))
 
-interpret_project_formula mulAt {m} (GV Domains i G) ↔ MulAt
-  closed_with [ProjectSyntax.freeClosed, multiplication_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    multiplication_semantics hM]
+certify_project_model mulAt {m} (GV Domains i G) ↔ MulAt
+  using [source_encoding, source_edge, multiplication]
 
 def Cuts (I retained S Cuts : M.Carrier .set) : Prop := FunctionOn I Cuts ∧ ∀ i x,
   PureKuratowski.PairMember M i x Cuts ↔ (Project.FirstOrderSemantics.reduct M).mem i I ∧ CutAt retained S i x

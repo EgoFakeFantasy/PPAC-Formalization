@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxMixedFormulaLogicalUnique
 
 /-! 给定内部Property取得普通/量词提升子输出；两张提升表、后继和输出均由对象存在消去取得。 -/
@@ -5,11 +6,8 @@ namespace PPAC.Migration.Internal.SyntaxMixedFormulaCheckExistence
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax SyntaxMixedFormulaOutputSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def existsCheck {m} (advance : Bool) (w x r s a b c d : Fin m) : Formula m := .ex
-  (SyntaxMixedFormulaRecursiveSyntax.check advance w.castSucc x.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m))
-
-derive_rename existsCheck {m k} (advance : Bool) (w x r s a b c d : Fin m) (ρ : Fin m → Fin k) by
-  simp only [existsCheck, Formula.rename, SyntaxMixedFormulaRecursiveSyntax.check_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsCheck {m k} (advance : Bool) (w x r s a b c d : Fin m) via ρ :=
+  ⟪∃ x1, SyntaxMixedFormulaRecursiveSyntax.check(advance, w, x, r, s, a, b, c, d, x1)⟫
 
 theorem intro_exists {m} {Γ : Context m} (advance : Bool) (w x r s a b c d q : Fin m)
     (hq : Derives Γ (SyntaxMixedFormulaRecursiveSyntax.check advance w x r s a b c d q)) : Derives Γ (existsCheck advance w x r s a b c d) := by

@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.InternalProofOperations
 import PPAC.Migration.ForcingLogicalCode
 
@@ -188,9 +189,6 @@ theorem conjunction_axiom {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tes
     (of_eq (by simp only [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map]) (under hI T)) (.conjR ht)
   exact of_eq (proved_rename test w z b I Fin.castSucc).symm out
 
-def input {m} (test : Formula 1) (w z b A B : Fin m) : Formula m :=
-  (formulaCode w A z b).conj ((formulaCode w B z b).conj ((proved test w z b A).conj (proved test w z b B)))
-derive_rename input {m l} (test : Formula 1) (w z b A B : Fin m) (r : Fin m → Fin l) by
-  simp only [input, Formula.rename, formulaCode_rename, proved_rename]
-
+source_relation input {m l} (test : Formula 1) (w z b A B : Fin m) via r :=
+  ⟪formulaCode(w, A, z, b) ∧ formulaCode(w, B, z, b) ∧ proved(test, w, z, b, A) ∧ proved(test, w, z, b, B)⟫
 end PPAC.Migration.InternalProofConjunction

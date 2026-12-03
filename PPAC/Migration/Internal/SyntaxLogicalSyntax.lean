@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxContextReadSyntax
 
 /-! 七种逻辑/量词局部分支的纯AST；真实历史状态读取及严格子码界。 -/
@@ -9,10 +10,10 @@ def binaryTag (kind : Fin 4) : Nat := 5 + kind.val
 def quantifierTag (universal : Bool) : Nat := if universal then 9 else 10
 def binaryCode {m} (kind : Fin 4) (w x y n : Fin m) : Formula m := constructor 2 (binaryTag kind) w (two x y) n
 
-def singleTypes {m} (advance : Bool) (w b f h x : Fin m) : Formula m :=
-  (contexts w b f).conj (check advance h x b f)
-def binaryTypes {m} (w b f h x y : Fin m) : Formula m :=
-  (contexts w b f).conj ((read h x b f).conj (read h y b f))
+source_relation singleTypes {m k} (advance : Bool) (w b f h x : Fin m) via r :=
+  ⟪contexts(w, b, f) ∧ check(advance, h, x, b, f)⟫
+source_relation binaryTypes {m k} (w b f h x y : Fin m) via r :=
+  ⟪contexts(w, b, f) ∧ read(h, x, b, f) ∧ read(h, y, b, f)⟫
 
 def singleData {m} (tag : Nat) (advance : Bool) (w b f h x n : Fin m) : Formula m :=
   (singleCode tag w x n).conj ((Formula.mem x n).conj (check advance h x b f))
@@ -38,11 +39,6 @@ derive_rename singleCode {m k} (tag : Nat) (w x n : Fin m) (r : Fin m → Fin k)
 
 derive_rename binaryCode {m k} (kind : Fin 4) (w x y n : Fin m) (r : Fin m → Fin k) by
   simp only [binaryCode, constructor_rename, two_map]
-
-derive_rename singleTypes {m k} (advance : Bool) (w b f h x : Fin m) (r : Fin m → Fin k) by
-  simp only [singleTypes, Formula.rename, contexts_rename, check_rename]
-
-derive_rename binaryTypes {m k} (w b f h x y) with r using [Formula.rename, contexts_rename, read_rename]
 
 derive_rename singleData {m k} (tag : Nat) (advance : Bool) (w b f h x n : Fin m) (r : Fin m → Fin k) by
   simp only [singleData, Formula.rename, singleCode_rename, check_rename]

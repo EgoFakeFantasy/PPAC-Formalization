@@ -36,8 +36,7 @@ theorem common_transport_iff (hM : FirstOrder.Theory.Models M nativeZF)
     exact (ForcingComponentRebase.common_iff hM hm hJ hStab).mpr
       (ForcingComponentMove.move_common hM hp hFix hRoot hMove h)
 
-theorem at_iff_row (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
+model_theorem at_iff_row ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
     {I G F mul g q bound labels E objects maps root gluePr vertex sigma b r index U A H X Q pr O V : M.Carrier .set}
     (hCode : Code vertex r index U) (hD : Data R Hdom env v G F mul g q bound labels E r A H X Q pr O)
     (hr : PureKuratowski.PairMember M r O objects)
@@ -54,8 +53,7 @@ theorem at_iff_row (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   · rintro ⟨hCommon,x,hx,hs,p,hp,hb⟩
     exact ⟨r,index,U,A,H,X,Q,pr,O,V,x,p,hCommon,hCode,hD,hr,hV,hx,hs,hp,hb⟩
 
-theorem at_transport_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
+model_theorem at_transport_iff ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
     {I K B w G F mu pi inv c act ai mul e g gT q bound labels E objects maps targets targetMaps
       objImage targetImage appImage apps root rootT vertex vertexT gluePr gluePrT Q Z phi sigma sigmaT b bT : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (v 0) mul e)

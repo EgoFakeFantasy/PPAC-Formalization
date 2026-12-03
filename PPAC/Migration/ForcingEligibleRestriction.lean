@@ -28,8 +28,7 @@ theorem edgeLaw_semantics {k : Nat} (env : Fin k → M.Carrier .set) (a f V : Fi
     KuratowskiZF.source_edge,Fin.lastCases_last,Fin.lastCases_castSucc]
   exact ⟨fun h x y => ⟨(h x y).1,(h x y).2⟩,fun h x y => ⟨(h x y).mp,(h x y).mpr⟩⟩
 
-theorem exists_restriction (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem exists_restriction (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w e g r s q labels E X pr ps Q T V U f : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : ForcingProductFamily.Presentation (env (rho 0)) I K B w

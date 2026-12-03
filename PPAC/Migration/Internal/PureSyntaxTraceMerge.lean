@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.BinaryUnionSyntax
 import PPAC.Migration.Internal.PureSyntaxTraceExtension
 
@@ -6,15 +7,10 @@ namespace PPAC.Migration.Internal.PureSyntaxTraceMerge
 open Source SourceAlgebra SourceLogic PureSyntaxTrace
 open SyntaxRenameQuerySyntax (of_eq)
 
-def pairWitness {m} (w r s U : Fin m) : Formula m :=
-  (RestrictionSyntax.subset U w).conj ((PureSyntaxTrace.closed w U).conj ((Formula.mem r U).conj (.mem s U)))
+source_relation pairWitness {m n} (w r s U : Fin m) via ρ :=
+  ⟪RestrictionSyntax.subset(U, w) ∧ PureSyntaxTrace.closed(w, U) ∧ r ∈ U ∧ s ∈ U⟫
 
-def pairCondition {m} (w r s : Fin m) : Formula m := .ex (pairWitness w.castSucc r.castSucc s.castSucc (Fin.last m))
-
-derive_rename pairWitness {m n} (w r s U) with ρ using [Formula.rename, RestrictionSyntax.subset_rename, PureSyntaxTrace.closed_rename]
-
-derive_rename pairCondition {m n} (w r s) with ρ using
-  [Formula.rename, pairWitness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation pairCondition {m n} (w r s : Fin m) via ρ := ⟪∃ x, pairWitness(w, r, s, x)⟫
 
 theorem join_closed {m} {Γ : Context m} (w R S U : Fin m)
     (hu : Derives Γ (BinaryUnionSyntax.joined U R S))

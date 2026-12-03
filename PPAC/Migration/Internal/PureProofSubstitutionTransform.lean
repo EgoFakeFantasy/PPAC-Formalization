@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.PureProofSubstitutionQueries
 import PPAC.Migration.Internal.OriginalTransformExprQuery
 
@@ -49,12 +50,9 @@ def bundle {m} (w : Fin m) (env : Fin 6 → Fin m) : Formula m :=
   (PureSyntaxExprQuery.query substitutionFormula w env).conj
     ((PureSyntaxExprQuery.query substitutionArguments w env).conj (OriginalTransformExprQuery.query substitutionTransform w env))
 
-def specification {m} (w z : Fin m) (env : Fin 6 → Fin m) : Formula m :=
-  (FormulaCodeSyntax.formulaCode w (env 5) z (env 2)).conj
-    (FreeSubstProgramSyntax.executed w z (env 2) (env 0) (env 3) (env 5) (env 1))
-
-derive_rename specification {m l} (w z : Fin m) (env : Fin 6 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [specification, Formula.rename, FormulaCodeSyntax.formulaCode_rename, FreeSubstProgramSyntax.executed_rename]
+source_relation specification {m l} (w z : Fin m) (env : Fin 6 → Fin m) via ρ :=
+  ⟪FormulaCodeSyntax.formulaCode(w, env @ 5, z, env @ 2)
+    ∧ FreeSubstProgramSyntax.executed(w, z, env @ 2, env @ 0, env @ 3, env @ 5, env @ 1)⟫
 
 theorem bundle_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin m) (env : Fin 6 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 6 w env)) (hz : Derives Γ (empty z)) :

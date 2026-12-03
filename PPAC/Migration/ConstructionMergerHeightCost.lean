@@ -29,11 +29,9 @@ def CopiesHeightCost (hM : FirstOrder.Theory.Models M nativeZF)
       ConstructionMergerUniformMargin.Cap D L A FC z t cap ∧ SumCut hM w Q a cap total ∧
       Strict total b ∧ ConstructionMergerUniformMargin.MissedBound D L A FC z t cap
 
-theorem exists_weights (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_weights (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q n D mul e P C L projection A R Height Cost top J CH CC zero one u : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
@@ -84,12 +82,9 @@ theorem exists_weights (hM : FirstOrder.Theory.Models M nativeZF)
     have hMargin := ConstructionMergerUniformMargin.copies_uniform_margin hM hw hz hzw hQ hR hIdGraph hAdd hMul hn hnp hu.1 hone hu hunit htwo htwow hm hc hC hL hp hProj hEq hCopy hJ hCH hCC hHeight hHB hCost hCB hUniform hCoordH hCoordC hEdge hCap hGraphC hzL htL ha hb hReach hne
     exact ConstructionMergerUniformMargin.canonical_uniform hM hw hQ hR hFC ((hR a).mp (hFH.2 z a hza)) hMargin
 
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e P zero Q R Height Cost top one u : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : ForcingDiagramPoset.Conical D mul e)
+    ⟪omegaZeroAndMonoid⟫ (hc : ForcingDiagramPoset.Conical D mul e)
     (hJoins : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
     (hP : ConstructionMergerRelations.Prescription n D P) (hValid : ConstructionMergerRelations.Valid n D mul P)
     (hQ : ConstructionFractionOrder.Carrier w Q)

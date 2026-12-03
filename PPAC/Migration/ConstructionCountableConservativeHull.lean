@@ -2,7 +2,7 @@
 Actual consumers: CellTowers.hull/factors/joins/countable/contains/dependencies_closed
 at 330-348 and ConcreteQuotients.factor_eq at 118. Reuse native internal omega
 closure, actual set functions and the original conservative-inclusion proof. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCountableHull
 import PPAC.Migration.ConstructionConservativeHull
 import PPAC.Migration.ConstructionProbeGateCap
@@ -138,16 +138,11 @@ theorem row_exists (hM : FirstOrder.Theory.Models M nativeZF)
     ZF.countable_insert_l I hZF hw
       (ZF.countable_insert_l I hZF hw (ZF.countable_insert_l I hZF hw (hCount x Y0 hY0) hY1) hY2) hY3⟩
 
-def factor {m : Nat} (D mul e x y z : Fin m) : Project.Formula 1 m :=
-  (.disj (.conj (.mem (.bound z) (.bound D)) (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  mul x z y))) (.conj (.neg (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D mul x y)))
-  (Project.Formula.extensionalEq (.bound z) (.bound e))))
-
-interpret_project_formula factor {m} (D mul e x y z) ↔ Factor
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M), ConstructionBaseMonoid.divides_semantics (M := M)]
+project_model factor {m} (D mul e x y z) ↔ Factor
+  atom_rules []
+  using [interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)),
+    source_encoding, project_source_rule ForcingDiagramOrder.product,
+    project_source_rule ConstructionBaseMonoid.divides]
 
 def join {m : Nat} (D mul e x y j : Fin m) : Project.Formula 1 m :=
   (.disj (.conj (.mem (.bound j) (.bound D)) (ConstructionProbeCones.joinProperty D mul x y j))
@@ -155,41 +150,30 @@ def join {m : Nat} (D mul e x y j : Fin m) : Project.Formula 1 m :=
   (ConstructionProbeCones.joinProperty D.succ mul.succ x.succ y.succ (0 : Fin (m+1))))))
   (Project.Formula.extensionalEq (.bound j) (.bound e))))
 
-interpret_project_formula join {m} (D mul e x y j) ↔ Join
-  closed_with [ConstructionProbeCones.joinProperty_freeClosed]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ConstructionProbeCones.joinProperty_semantics hM]
+certify_project_model join {m} (D mul e x y j) ↔ Join
+  using [interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)),
+    ConstructionProbeCones.joinProperty]
 
 def operation {m : Nat} (D mul e deps x y z : Fin m) : Project.Formula 1 m :=
-  (.disj (ProjectSyntax.encode id (ForcingDiagramOrder.product mul x y z)) (.disj (factor D mul e x
-  y z) (.disj (join D mul e x y z) (.existsE (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge deps.succ x.succ (0 : Fin (m+1)))) (.mem (.bound z.succ) (.bound (0 : Fin
-  (m+1)))))))))
+  project_from Operation {m} (D mul e deps x y z) atom_rules []
 
-interpret_project_formula operation {m} (D mul e deps x y z) ↔ Operation
-  closed_with [ProjectSyntax.freeClosed, factor_freeClosed, join_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M), factor_semantics hM, join_semantics hM]
+certify_project_model operation {m} (D mul e deps x y z) ↔ Operation
+  using [source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product, factor, join]
 
 def row {m : Nat} (D mul e deps x y Y : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound (0 : Fin (m+1))) (.bound Y.succ)) (operation D.succ mul.succ e.succ
   deps.succ x.succ y.succ (0 : Fin (m+1)))))
 
-interpret_project_formula row {m} (D mul e deps x y Y) ↔ Row
-  closed_with [operation_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, operation_semantics hM]
+certify_project_model row {m} (D mul e deps x y Y) ↔ Row
+  using [object_iff, operation]
 
 def Candidate (D mul e deps q Y : M.Carrier .set) : Prop :=
   ∃ x y, PureKuratowski.Code M q x y ∧ Row D mul e deps x y Y
 
-def candidate {m : Nat} (D mul e deps q Y : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound q.succ.succ) (.bound (1 : Fin
-  (m+2))) (.bound (0 : Fin (m+2)))) (row D.succ.succ mul.succ.succ e.succ.succ deps.succ.succ (1 :
-  Fin (m+2)) (0 : Fin (m+2)) Y.succ.succ))))
-
-interpret_project_formula candidate {m} (D mul e deps q Y) ↔ Candidate
-  closed_with [PureKuratowskiProject.code, row_freeClosed]
-  interpreted_with [KuratowskiZF.code_correct hM, row_semantics hM]
+project_model candidate {m} (D mul e deps q Y) ↔ Candidate
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [kuratowski_code, row]
 
 theorem exists_operation_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e P deps B : M.Carrier .set}
@@ -263,8 +247,7 @@ def Result (w D mul e deps A S B G inc : M.Carrier .set) : Prop :=
   ConstructionProbeConservative.Conservative S D G mul inc ∧ ConditionalJoins S G ∧
   DependenciesClosed deps S
 
-theorem exists_traced_hull (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_traced_hull ⟪modelWithDirectedChoice⟫
     {w D mul e deps A : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hm : LeftCancelMonoid D mul e) (hc : Conical D mul e) (hJ : ConditionalJoins D mul)
@@ -317,8 +300,7 @@ theorem exists_traced_hull (hM : FirstOrder.Theory.Models M nativeZF)
     (fun x hx => hSeedS x ((hSeed x).mpr (Or.inl hx))),hClosure,hB,hGMap,hG,hMon,hConical,
     hId,hHom,hCons,hJoins,hDepsClosed⟩
 
-theorem exists_countable_conservative (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_countable_conservative ⟪modelWithDirectedChoice⟫
     {w D mul e deps A : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hm : LeftCancelMonoid D mul e) (hc : Conical D mul e) (hJ : ConditionalJoins D mul)
@@ -327,16 +309,11 @@ theorem exists_countable_conservative (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨_,_,_,_,_,S,B,G,inc,_,hResult⟩ := exists_traced_hull hM hChoice hw hm hc hJ hdeps hA ha
   exact ⟨S,B,G,inc,hResult⟩
 
-def dependencies {m : Nat} (w D deps : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn deps D)) (.forallE (.forallE (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge deps.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2))))
-  (.conj (Project.Formula.subset (.bound (0 : Fin (m+2))) (.bound D.succ.succ))
-  (ProjectSyntax.encode id (ForcingSupportSize.small (0 : Fin (m+2)) w.succ.succ)))))))
-
-interpret_project_formula dependencies {m} (w D deps) ↔ Dependencies
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_subset_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingConditionGraphs.functionOn_semantics (M := M), ForcingSupportSize.small_semantics (M := M)]
+project_model dependencies {m} (w D deps) ↔ Dependencies
+  atom_rules [
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
+    MemberSubset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0]))]
+  using [interpretation_rule (Project.Formula.satisfies_subset_iff), source_encoding, source_edge,
+    project_source_rule ForcingConditionGraphs.functionOn, project_source_rule ForcingSupportSize.small]
 
 end PPAC.Migration.ConstructionCountableConservativeHull

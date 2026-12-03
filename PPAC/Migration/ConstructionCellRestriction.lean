@@ -187,11 +187,9 @@ theorem generator_map {I W WN P PN H : M.Carrier .set}
 /-- Both alternatives of the SAME fixed cell. No caller supplies an
 attachment, simulation, inverse or pushout; all are outputs of the retained
 source producers. The successor stage retains its source subobject field. -/
-theorem restrict_cell (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem restrict_cell (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one V GV e D T retained cut next cell : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
     (hT : Closure V GV e T) (hRet : Closure V GV e retained)
     (hData : ConstructionStepCell.Data hM w zero one V GV e D T cell)
@@ -353,11 +351,9 @@ theorem actual_stages (hM : FirstOrder.Theory.Models M nativeZF)
   · obtain ⟨code,next,N,W,fromBase,after,J,Domains,E,F,L,Out,Images,hcode,hReal,hImage⟩ := hValue
     exact realized_stages hM hv hs hf hr ((ht.2 i code).mp hcode).2.1 hReal j A hImage
 
-theorem selected (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem selected (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one V GV e I R bottom S index cells deps retained i x : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
     (hStages : Stages V GV e S) (hRet : Closure V GV e retained)
     (hTimeline : ConstructionFirstAppearance.Timeline hM V I R bottom S)

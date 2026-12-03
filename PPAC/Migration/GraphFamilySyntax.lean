@@ -1,29 +1,15 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.GraphDomainAlgebra
 
 /-! 任意内部图集合族、相容性及并图结果的纯对象公式。 -/
 namespace PPAC.Migration.GraphFamilySyntax
 open Source SourceAlgebra GraphSyntax InsertSyntax GraphDomainSyntax
 
-def agrees {m} (f h : Fin m) : Formula m :=
-  .all (.all (.all ((edge f.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc).imp
-    ((edge h.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2))).imp
-      (.equal (Fin.last (m+1)).castSucc (Fin.last (m+2)))))))
+source_relation agrees {m k} (f h : Fin m) via r := ⟪∀ u u1 u2, edge(f, u, u1) → edge(h, u, u2) → u1 = u2⟫
 
-def compatible {m} (f : Fin m) : Formula m :=
-  .all (.all ((Formula.mem (Fin.last m).castSucc f.castSucc.castSucc).imp
-    ((Formula.mem (Fin.last (m+1)) f.castSucc.castSucc).imp (agrees (Fin.last m).castSucc (Fin.last (m+1))))))
+source_relation compatible {m k} (f : Fin m) via r := ⟪∀ u u1, u ∈ f → u1 ∈ f → agrees(u, u1)⟫
 
-def memberEdge {m} (f x y : Fin m) : Formula m :=
-  .ex ((Formula.mem (Fin.last m) f.castSucc).conj (edge (Fin.last m) x.castSucc y.castSucc))
-
-derive_rename agrees {m k} (f h) with r using
-  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename compatible {m k} (f) with r using
-  [Formula.rename, agrees_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename memberEdge {m k} (f x y) with r using
-  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation memberEdge {m k} (f x y : Fin m) via r := ⟪∃ x1, x1 ∈ f ∧ edge(x1, x, y)⟫
 
 theorem compatible_at {m} {Γ : Context m} (f h k : Fin m) (hf : Derives Γ (compatible f)) :
     Derives Γ ((Formula.mem h f).imp ((Formula.mem k f).imp (agrees h k))) := by

@@ -1,3 +1,5 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.PairingProjectionNatural
 import PPAC.Migration.Internal.NaturalEvaluationStep
 
@@ -5,34 +7,17 @@ import PPAC.Migration.Internal.NaturalEvaluationStep
 namespace PPAC.Migration.Internal.RawCodeProjectionSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax
 
-def body {m} (head : Bool) (w x y p : Fin m) : Formula m :=
-  (PairingProjectionSyntax.step true false w x p).conj (PairingProjectionSyntax.step false head w p y)
+source_relation body {m l} (head : Bool) (w x y p : Fin m) via ρ :=
+  ⟪PairingProjectionSyntax.step(true, false, w, x, p) ∧ PairingProjectionSyntax.step(false, head, w, p, y)⟫
 
-def step {m} (head : Bool) (w x y : Fin m) : Formula m := .ex (body head w.castSucc x.castSucc y.castSucc (Fin.last m))
-def hasStep {m} (head : Bool) (w x : Fin m) : Formula m := .ex (step head w.castSucc x.castSucc (Fin.last m))
+source_relation step {m l} (head : Bool) (w x y : Fin m) via ρ := ⟪∃ x1, body(head, w, x, y, x1)⟫
+source_relation hasStep {m l} (head : Bool) (w x : Fin m) via ρ := ⟪∃ x1, step(head, w, x, x1)⟫
 def matrix (head : Bool) : Formula 3 := step head 0 1 2
-
-derive_rename body {m l} (head : Bool) (w x y p : Fin m) (ρ : Fin m → Fin l) by
-  simp only [body, Formula.rename, PairingProjectionSyntax.step_rename]
-
-derive_rename step {m l} (head : Bool) (w x y : Fin m) (ρ : Fin m → Fin l) by
-  simp only [step, Formula.rename, body_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename hasStep {m l} (head : Bool) (w x : Fin m) (ρ : Fin m → Fin l) by
-  simp only [hasStep, Formula.rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_rel {m} (head : Bool) (ρ : Fin 1 → Fin m) (x y : Fin m) :
     ReplacementPredicates.rel (matrix head) ρ x y = step head (ρ 0) x y := by
-  have h0 : Fin.lastCases y (Fin.lastCases x ρ) (0 : Fin 3) = ρ 0 := by
-    change Fin.lastCases y (Fin.lastCases x ρ) (0 : Fin 1).castSucc.castSucc = ρ 0
-    simp only [Fin.lastCases_castSucc]
-  have h1 : Fin.lastCases y (Fin.lastCases x ρ) (1 : Fin 3) = x := by
-    change Fin.lastCases y (Fin.lastCases x ρ) (Fin.last 1).castSucc = x
-    simp only [Fin.lastCases_castSucc, Fin.lastCases_last]
-  have h2 : Fin.lastCases y (Fin.lastCases x ρ) (2 : Fin 3) = y := by
-    change Fin.lastCases y (Fin.lastCases x ρ) (Fin.last 2) = y
-    exact Fin.lastCases_last
-  simp only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, step_rename, h0, h1, h2]
+  simp (disch := decide) only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, step_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem intro_step {m} {Γ : Context m} (head : Bool) (w x y p : Fin m)
     (hp : Derives Γ (PairingProjectionSyntax.step true false w x p))

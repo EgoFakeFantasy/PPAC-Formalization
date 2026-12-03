@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.IterationCompatibility
 import PPAC.Migration.GraphInsertExistence
 
@@ -5,15 +6,9 @@ import PPAC.Migration.GraphInsertExistence
 namespace PPAC.Migration.FiniteIterationSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax IterationSyntax
 
-def witness {m} (f d n z a : Fin m) : Formula m := (successor d n).conj (track f d z a)
+source_relation witness {m k} (f d n z a : Fin m) via r := ⟪successor(d, n) ∧ track(f, d, z, a)⟫
 
-def existsTrack {m} (n z a : Fin m) : Formula m := .ex (.ex
-  (witness (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc))
-
-derive_rename witness {m k} (f d n z a) with r using [Formula.rename, successor_rename, track_rename]
-
-derive_rename existsTrack {m k} (n z a) with r using
-  [Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsTrack {m k} (n z a : Fin m) via r := ⟪∃ x x1, witness(x1, x, n, z, a)⟫
 
 theorem intro_track {m} {Γ : Context m} (f d n z a : Fin m) (h : Derives Γ (witness f d n z a)) :
     Derives Γ (existsTrack n z a) := by

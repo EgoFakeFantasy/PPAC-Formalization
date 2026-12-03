@@ -1,16 +1,12 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProjectCompilerHistory
 
 /-! The compiler judgment at a given carrier and its behavior under renaming. -/
 namespace PPAC.Migration.Internal.ProjectCompilerJudgmentSyntax
 open Source SourceAlgebra SourceLogic GraphSyntax SyntaxTermSyntax ProjectCompilerEvaluationSyntax
 
-def atCarrier {m} (w c n b f : Fin m) : Formula m :=
-  (Formula.mem n w).conj ((contexts w b f).conj (.ex
-    ((evaluation w.castSucc c.castSucc n.castSucc (Fin.last m)).conj (edge (Fin.last m) b.castSucc f.castSucc))))
-
-theorem atCarrier_rename {m k} (w c n b f : Fin m) (r : Fin m → Fin k) :
-    (atCarrier w c n b f).rename r = atCarrier (r w) (r c) (r n) (r b) (r f) := by
-  simp only [atCarrier, Formula.rename, contexts_rename, evaluation_rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation atCarrier {m k} (w c n b f : Fin m) via r :=
+  ⟪n ∈ w ∧ contexts(w, b, f) ∧ (∃ x, evaluation(w, c, n, x) ∧ edge(x, b, f))⟫
 
 theorem intro_atCarrier {m} {Γ : Context m} (w c n b f v : Fin m) (hn : Derives Γ (.mem n w))
     (hc : Derives Γ (contexts w b f)) (hv : Derives Γ (evaluation w c n v)) (he : Derives Γ (edge v b f)) :

@@ -1,17 +1,14 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.FormulaCodeRecursive
 
 /-! 已知原构造的完整类型条件；替换只使用对象等词规则。 -/
 namespace PPAC.Migration.Internal.FormulaCodeBranchSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxTermSyntax FormulaCodeSyntax FormulaCodeRecursiveSyntax
 
-def singleTypes {m} (advance : Bool) (w b f x : Fin m) : Formula m :=
-  (contexts w b f).conj (stepCheck advance w x b f)
-def binaryTypes {m} (w b f x y : Fin m) : Formula m :=
-  (contexts w b f).conj ((formulaCode w x b f).conj (formulaCode w y b f))
-
-derive_rename singleTypes {m k} (advance : Bool) (w b f x : Fin m) (r : Fin m → Fin k) by
-  simp only [singleTypes, Formula.rename, contexts_rename, stepCheck_rename]
-derive_rename binaryTypes {m k} (w b f x y) with r using [Formula.rename, contexts_rename, formulaCode_rename]
+source_relation singleTypes {m k} (advance : Bool) (w b f x : Fin m) via r :=
+  ⟪contexts(w, b, f) ∧ stepCheck(advance, w, x, b, f)⟫
+source_relation binaryTypes {m k} (w b f x y : Fin m) via r :=
+  ⟪contexts(w, b, f) ∧ formulaCode(w, x, b, f) ∧ formulaCode(w, y, b, f)⟫
 
 theorem check_subst_child {m} {Γ : Context m} (advance : Bool) (w x y b f : Fin m)
     (he : Derives Γ (.equal x y)) (hr : Derives Γ (stepCheck advance w x b f)) :

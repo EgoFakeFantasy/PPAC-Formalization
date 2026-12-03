@@ -2,7 +2,7 @@
 inclusion maps, collected over every internal diagram and comparable pair.
 Consumers: ConcreteSystem.label_available_center/labelFiberEmbedding and the
 already migrated actual ComponentGluing, not a second quotient backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingComponentGluing
 
 namespace PPAC.Migration.ForcingLabelSystem
@@ -116,19 +116,12 @@ def objectFamily {m : Nat} (D diagrams objects : Fin m) : Project.Formula 1 m :=
     (.conj (.mem (.bound 1) (.bound diagrams.succ.succ))
       (ProjectSyntax.encode id (ForcingSupportedNames.range D.succ.succ 1 0)))))
 
-def mapRow {m : Nat} (objects z f : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.existsE
-    (.conj (ProjectSyntax.encode id (PairSyntax.ordered z.succ.succ.succ.succ 3 2))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge objects.succ.succ.succ.succ 3 1))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge objects.succ.succ.succ.succ 2 0))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo f.succ.succ.succ.succ 1 0))
-      (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph 1 f.succ.succ.succ.succ)))))))))
-
-interpret_project_formula mapRow {m} (objects z f) ↔ MapRow
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code,
-    KuratowskiZF.source_edge, ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingConditionGraphs.identityGraph_semantics (M := M)]
+project_model mapRow {m} (objects z f) ↔ MapRow
+  atom_rules [
+    Code ↦ (ProjectSyntax.encode id (model_args% PairSyntax.ordered)),
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
+  using [source_encoding, interpretation_rule (KuratowskiZF.source_code), source_edge,
+    project_source_rule ForcingSupportSize.mapsTo, project_source_rule ForcingConditionGraphs.identityGraph]
 
 def mapFamily {m : Nat} (objects S maps : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge maps.succ.succ 1 0))

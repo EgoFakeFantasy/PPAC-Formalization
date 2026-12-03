@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.HornLookupSoundPoint
 
 /-! 原Foundation及Separation在内部ω上关闭任意闭合轨迹的可靠性，不要求外部有限或标准。 -/
@@ -9,14 +10,10 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 def matrix : Formula 3 := property (0 : Fin 2).castSucc (1 : Fin 2).castSucc (Fin.last 2)
 
-def curried {m} (w R n : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp (property w.castSucc R.castSucc (Fin.last m))))
+source_relation curried {m k} (w R n : Fin m) via ρ := ⟪∀ u, u ∈ w → u ∈ n → property(w, R, u)⟫
 
 theorem matrix_pred {m} (ρ : Fin 2 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) x := by
   simp only [matrix, MinimalPredicates.pred, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename curried {m k} (w R n) with ρ using
-  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem earlier_of_curried {m} {Γ : Context m} (w R n : Fin m) (hc : Derives Γ (curried w R n)) : Derives Γ (earlier w R n) := by
   assume_object [1] C : (Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)

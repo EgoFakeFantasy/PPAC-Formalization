@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxNumerals
 
 /-! 固定有限字段数的原Nil/Cons向量；k索引有限公式，字段值及候选码均为内部对象。 -/
@@ -14,9 +15,6 @@ def forest {m} : (k : Nat) → Fin m → (Fin k → Fin m) → Fin m → Formula
       ((forest k w.castSucc (fun i => (xs i.succ).castSucc) (Fin.last m)).conj
         (consCode w.castSucc (xs 0).castSucc (Fin.last m) n.castSucc)))
 
-def existsForest {m} (k : Nat) (w : Fin m) (xs : Fin k → Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) w.castSucc).conj (forest k w.castSucc (fun i => (xs i).castSucc) (Fin.last m)))
-
 derive_rename inputs {m n} (k : Nat) (w : Fin m) (xs : Fin k → Fin m) (s : Fin m → Fin n) by
   induction k with
   | zero => rfl
@@ -28,8 +26,8 @@ derive_rename forest {m n} (k : Nat) (w : Fin m) (xs : Fin k → Fin m) (x : Fin
   | succ k ih =>
     simp only [forest, Formula.rename, ih, consCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-derive_rename existsForest {m n} (k : Nat) (w : Fin m) (xs : Fin k → Fin m) (s : Fin m → Fin n) by
-  simp only [existsForest, Formula.rename, forest_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsForest {m n} (k : Nat) (w : Fin m) (xs : Fin k → Fin m) via s :=
+  ⟪∃ x, x ∈ w ∧ forest(k, w, xs, x)⟫
 
 theorem intro_inputs {m} {Γ : Context m} (k : Nat) (w : Fin m) (xs : Fin k → Fin m)
     (hs : ∀ i, Derives Γ (.mem (xs i) w)) : Derives Γ (inputs k w xs) := by

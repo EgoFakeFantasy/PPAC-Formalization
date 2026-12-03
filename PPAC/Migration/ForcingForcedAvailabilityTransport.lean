@@ -15,8 +15,7 @@ open ForcingSupportSize (Injection)
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
 
-theorem available_permute_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul act : Fin k)
+model_theorem available_permute_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul act : Fin k)
     {I K B w G F mu pi inv c ai one bound ac d movedD r movedRoot tau movedTau n : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) I K B w G F mu pi inv c (env act) ai)
@@ -70,8 +69,7 @@ theorem available_permute_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Na
       ForcingLocalNameTransport.local_name_move hM hData hBound hSubset hImage hFix hMovedFix hLocal hSigma,
       (ForcingPersistentCovariance.eqF_transport_iff hM env rho mul act hm hp hPi hAct hCohen hdd hr hMovedRoot hComp hSigma hTau).mpr hEq⟩
 
-theorem carrier_permute_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul act : Fin k)
+model_theorem carrier_permute_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul act : Fin k)
     {I K B w G F mu pi inv c ai one bound ac d movedD r movedRoot tau movedTau index U : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) I K B w G F mu pi inv c (env act) ai)

@@ -2,7 +2,7 @@
 Combine the already constructed per-coordinate WHOLE-class bounds by native
 formula-indexed omega induction and the existing binary Cut maximum.
 No internal choice function, new finite fold/recursor or standardness premise. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerCoordinateMargin
 
 namespace PPAC.Migration.ConstructionMergerUniformMargin
@@ -28,28 +28,17 @@ def Stage (hM : FirstOrder.Theory.Models M nativeZF)
   Subset k n → ∃ bound total, Cut hM w Q bound ∧ SumCut hM w Q a bound total ∧ Strict total b ∧
     ∀ i, (Project.FirstOrderSemantics.reduct M).mem i k → ClassBound D L A projection NC i z t bound
 
-def classBound {m : Nat} (D L A projection NC i z t bound : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.imp (.mem (.bound 1) (.bound L.succ.succ)) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge NC.succ.succ 1 0)) (.imp (ConstructionMergerCopyCones.reaches D.succ.succ
-  A.succ.succ 1 t.succ.succ) (.imp (.neg (ConstructionMergerCopyCones.reaches D.succ.succ
-  A.succ.succ 1 z.succ.succ)) (.imp (ConstructionMergerCoordinates.hasRep projection.succ.succ
-  i.succ.succ 1) (Project.Formula.subset (.bound 0) (.bound bound.succ.succ)))))))))
-
-interpret_project_formula classBound {m} (D L A projection NC i z t bound) ↔ ClassBound
-  closed_with [ProjectSyntax.freeClosed, ConstructionMergerCopyCones.reaches_freeClosed,
-    ConstructionMergerCoordinates.hasRep_freeClosed]
-  interpreted_with [ConstructionRealCuts.Subset, Project.Formula.satisfies_subset_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionMergerCopyCones.reaches_semantics hM, ConstructionMergerCoordinates.hasRep_semantics hM]
+project_model classBound {m} (D L A projection NC i z t bound) ↔ ClassBound
+  atom_rules [
+    Subset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0]))]
+  using [interpretation_rule (ConstructionRealCuts.Subset),
+    interpretation_rule (Project.Formula.satisfies_subset_iff), source_encoding, source_edge,
+    ConstructionMergerCopyCones.reaches, ConstructionMergerCoordinates.hasRep]
 
 def stage {m : Nat} (w Q n D L A projection NC z t a b k : Fin m) : Project.Formula 1 m :=
-  (.imp (Project.Formula.subset (.bound k) (.bound n)) (.existsE (.existsE (.conj
-  (ConstructionRealCuts.cut w.succ.succ Q.succ.succ 1) (.conj (ConstructionCutAddition.sumCut
-  w.succ.succ Q.succ.succ a.succ.succ 1 0) (.conj (.conj (Project.Formula.subset (.bound 0) (.bound
-  b.succ.succ)) (.neg (Project.Formula.subset (.bound b.succ.succ) (.bound 0)))) (.forallE (.imp
-  (.mem (.bound 0) (.bound k.succ.succ.succ)) (classBound D.succ.succ.succ L.succ.succ.succ
-  A.succ.succ.succ projection.succ.succ.succ NC.succ.succ.succ 0 z.succ.succ.succ t.succ.succ.succ
-  2)))))))))
+  project_from Stage {m} (w Q n D L A projection NC z t a b k) atom_rules [
+    Subset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0])),
+    Strict ↦ (.conj (Project.Formula.subset (.bound coord[1]) (.bound coord[0])) (.neg (Project.Formula.subset (.bound coord[0]) (.bound coord[1]))))]
 
 interpret_project_formula stage {m} (w Q n D L A projection NC z t a b k) ↔ Stage hM
   closed_with [ConstructionRealCuts.cut_freeClosed, ConstructionCutAddition.sumCut_freeClosed, classBound_freeClosed]
@@ -123,11 +112,9 @@ def UniformAt (hM : FirstOrder.Theory.Models M nativeZF)
     (w Q D L A NC z t a b : M.Carrier .set) : Prop :=
   ∃ bound total, Cut hM w Q bound ∧ SumCut hM w Q a bound total ∧ Strict total b ∧ MissedBound D L A NC z t bound
 
-theorem copies_uniform_margin (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem copies_uniform_margin (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero add mulCut Id n CH CC D mul e P C L projection A Height Cost top J one u two unitHeight cap z t a b NC : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hId : ForcingConditionGraphs.IdentityGraph R Id)
     (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
@@ -188,16 +175,9 @@ def Cap (D L A NC z t cap : M.Carrier .set) : Prop := ∃ f,
   Family D L A NC z t f ∧ ConstructionRealCuts.UpperBound f cap ∧
     ∀ c, ConstructionRealCuts.UpperBound f c → Subset cap c
 
-def costMember {m : Nat} (D L A NC z t cd : Fin m) : Project.Formula 1 m :=
-  .existsE (.conj (.mem (.bound 0) (.bound L.succ))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge NC.succ 0 cd.succ))
-      (.conj (ConstructionMergerCopyCones.reaches D.succ A.succ 0 t.succ)
-        (.neg (ConstructionMergerCopyCones.reaches D.succ A.succ 0 z.succ)))))
-
-interpret_project_formula costMember {m} (D L A NC z t cd) ↔ CostMember
-  closed_with [ProjectSyntax.freeClosed, ConstructionMergerCopyCones.reaches_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionMergerCopyCones.reaches_semantics hM]
+project_model costMember {m} (D L A NC z t cd) ↔ CostMember
+  atom_rules []
+  using [source_encoding, source_edge, ConstructionMergerCopyCones.reaches]
 
 theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF) {D L A NC R z t : M.Carrier .set}
     (hNC : MapsTo L R NC) : ∃ f, Family D L A NC z t f ∧ Subset f R := by
@@ -219,10 +199,9 @@ theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF) {D L A NC R z t
     exact (hf cd).mpr ⟨hNC.2 d cd hdc,(he cd).mpr hcd⟩
 
 /-- Construct the actual missed-cost supremum, not just a pointwise upper bound. -/
-theorem canonical_uniform (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem canonical_uniform (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D L A NC z t a b : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
+    ⟪rationalCutCarrier⟫
     (hNC : MapsTo L R NC) (ha : Cut hM w Q a)
     (hUniform : UniformAt hM w Q D L A NC z t a b) :
     ∃ bound total, Cut hM w Q bound ∧ Cap D L A NC z t bound ∧

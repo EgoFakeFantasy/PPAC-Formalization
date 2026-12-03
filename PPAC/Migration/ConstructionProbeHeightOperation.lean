@@ -1,7 +1,7 @@
 /- Pinned rawHeight: an actual affine operation for the already accepted
 Raw evalHom. Native function construction supplies a total extension; on
 letters and cut values its equation is exactly offset + scale * value. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCutProduct
 import PPAC.Migration.ConstructionProbeHomEvaluationSyntax
 
@@ -17,21 +17,12 @@ def Affine (hM : FirstOrder.Theory.Models M nativeZF) (w Q O V s v y : M.Carrier
   ∃ o d p, PureKuratowski.PairMember M s o O ∧ PureKuratowski.PairMember M s d V ∧
     ConstructionCutProduct.Value hM w Q d v p ∧ ConstructionCutAddition.SumCut hM w Q o p y
 
-def affine {m : Nat} (w Q O V s v y : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ s.succ.succ.succ 2))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge V.succ.succ.succ s.succ.succ.succ 1))
-      (.conj (ConstructionCutProduct.value w.succ.succ.succ Q.succ.succ.succ 1 v.succ.succ.succ 0)
-        (ConstructionCutAddition.sumCut w.succ.succ.succ Q.succ.succ.succ 2 0 y.succ.succ.succ))))))
+project_model affine {m} (w Q O V s v y) ↔ Affine hM
+  atom_rules []
+  using [source_encoding, source_edge, ConstructionCutProduct.value, ConstructionCutAddition.sumCut]
 
-interpret_project_formula affine {m} (w Q O V s v y) ↔ Affine hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionCutProduct.value_freeClosed,
-    ConstructionCutAddition.sumCut_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionCutProduct.value_semantics hM, ConstructionCutAddition.sumCut_semantics hM]
-
-theorem affine_total (hM : FirstOrder.Theory.Models M nativeZF) {w Q R S O V s v : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hO : MapsTo S R O) (hV : MapsTo S R V)
+model_theorem affine_total (hM : FirstOrder.Theory.Models M nativeZF) {w Q R S O V s v : M.Carrier .set}
+    ⟪rationalCutCarrier⟫ (hO : MapsTo S R O) (hV : MapsTo S R V)
     (hs : (Project.FirstOrderSemantics.reduct M).mem s S) (hv : (Project.FirstOrderSemantics.reduct M).mem v R) :
     ∃ y, (Project.FirstOrderSemantics.reduct M).mem y R ∧ Affine hM w Q O V s v y := by
   obtain ⟨o,ho,_⟩ := hO.1.2 s hs
@@ -59,15 +50,10 @@ def Case (hM : FirstOrder.Theory.Models M nativeZF) (w Q R S zero O V s v y : M.
     Affine hM w Q O V s v y) ∨
   (¬ ((Project.FirstOrderSemantics.reduct M).mem s S ∧ (Project.FirstOrderSemantics.reduct M).mem v R) ∧ y = zero)
 
-def operationCase {m : Nat} (w Q R S zero O V s v y : Fin m) : Project.Formula 1 m :=
-  .disj (.conj (.conj (.mem (.bound s) (.bound S)) (.mem (.bound v) (.bound R))) (affine w Q O V s v y))
-    (.conj (.neg (.conj (.mem (.bound s) (.bound S)) (.mem (.bound v) (.bound R))))
-      (Project.Formula.extensionalEq (.bound y) (.bound zero)))
-
-interpret_project_formula operationCase {m} (w Q R S zero O V s v y) ↔ Case hM
-  closed_with [affine_freeClosed]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    affine_semantics hM]
+project_model operationCase {m} (w Q R S zero O V s v y) ↔ Case hM
+  atom_rules []
+  using [interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)),
+    affine]
 
 theorem case_unique (hM : FirstOrder.Theory.Models M nativeZF) {w Q R S zero O V s v y z : M.Carrier .set}
     (hO : MapsTo S R O) (hV : MapsTo S R V)
@@ -80,9 +66,8 @@ theorem case_unique (hM : FirstOrder.Theory.Models M nativeZF) {w Q R S zero O V
     · exact (hn h).elim
     · exact he.trans he'.symm
 
-theorem case_total (hM : FirstOrder.Theory.Models M nativeZF) {w Q R S zero O V : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hO : MapsTo S R O) (hV : MapsTo S R V)
+model_theorem case_total (hM : FirstOrder.Theory.Models M nativeZF) {w Q R S zero O V : M.Carrier .set}
+    ⟪rationalCutCarrier⟫ (hO : MapsTo S R O) (hV : MapsTo S R V)
     (hz : (Project.FirstOrderSemantics.reduct M).mem zero R) (s v : M.Carrier .set) :
     ∃ y, (Project.FirstOrderSemantics.reduct M).mem y R ∧ Case hM w Q R S zero O V s v y := by
   classical
@@ -91,9 +76,8 @@ theorem case_total (hM : FirstOrder.Theory.Models M nativeZF) {w Q R S zero O V 
     exact ⟨y,hy,Or.inl ⟨h,ha⟩⟩
   · exact ⟨zero,hz,Or.inr ⟨h,rfl⟩⟩
 
-theorem case_range (hM : FirstOrder.Theory.Models M nativeZF) {w Q R S zero O V s v y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hO : MapsTo S R O) (hV : MapsTo S R V)
+model_theorem case_range (hM : FirstOrder.Theory.Models M nativeZF) {w Q R S zero O V s v y : M.Carrier .set}
+    ⟪rationalCutCarrier⟫ (hO : MapsTo S R O) (hV : MapsTo S R V)
     (hz : (Project.FirstOrderSemantics.reduct M).mem zero R) (hy : Case hM w Q R S zero O V s v y) :
     (Project.FirstOrderSemantics.reduct M).mem y R := by
   obtain ⟨z,hz',hzv⟩ := case_total hM hw hQ hR hO hV hz s v
@@ -106,8 +90,7 @@ def pairCase {m : Nat} (w Q R S zero O V p y : Fin m) : Project.Formula 1 m :=
 theorem pairCase_freeClosed {m : Nat} (w Q R S zero O V p y : Fin m) : (pairCase w Q R S zero O V p y).FreeClosed := by
   simp -implicitDefEqProofs [pairCase,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,operationCase_freeClosed]
 
-theorem pairCase_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R S zero O V p y : Fin m) :
+model_theorem pairCase_semantics ⟪modelFormulaEnvironment⟫ (w Q R S zero O V p y : Fin m) :
     Project.Formula.satisfies env (pairCase w Q R S zero O V p y) ↔ ∃ s v, PureKuratowski.Code M (env.bound p) s v ∧
       Case hM (env.bound w) (env.bound Q) (env.bound R) (env.bound S) (env.bound zero)
         (env.bound O) (env.bound V) s v (env.bound y) := by
@@ -119,9 +102,8 @@ def Graph (hM : FirstOrder.Theory.Models M nativeZF) (w Q R S zero O V N G : M.C
   Product G s v y ↔ (Project.FirstOrderSemantics.reduct M).mem s N ∧
     (Project.FirstOrderSemantics.reduct M).mem v N ∧ Case hM w Q R S zero O V s v y
 
-theorem exists_operation (hM : FirstOrder.Theory.Models M nativeZF) {w Q R S zero O V : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hO : MapsTo S R O) (hV : MapsTo S R V)
+model_theorem exists_operation (hM : FirstOrder.Theory.Models M nativeZF) {w Q R S zero O V : M.Carrier .set}
+    ⟪rationalCutCarrier⟫ (hO : MapsTo S R O) (hV : MapsTo S R V)
     (hz : (Project.FirstOrderSemantics.reduct M).mem zero R) (N : M.Carrier .set) :
     ∃ J G, Representatives N N J ∧ MapsTo J R G ∧ Graph hM w Q R S zero O V N G := by
   obtain ⟨J,hJ⟩ := ConstructionProbeLetters.exists_representatives hM N N

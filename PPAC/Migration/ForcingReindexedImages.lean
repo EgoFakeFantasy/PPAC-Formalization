@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingBinderFormula
 import PPAC.Migration.Internal.SyntaxTermImagePushBoth
 
@@ -12,13 +13,10 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 2500000
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def data {m} (w a b c d C D R S I J : Fin m) (v : Fin 6 → Fin m) : Formula m :=
-  (encodings w (v 0) (v 1) a b c d R S).conj
-    ((SyntaxTermImagePushBoth.both w I J c d C D (v 0) (v 1) a b (v 2) (v 3)).conj
-      (encodings w (v 2) (v 3) a b C D (v 4) (v 5)))
-
-derive_rename data {m l} (w a b c d C D R S I J : Fin m) (v : Fin 6 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [data, Formula.rename, encodings_rename, SyntaxTermImagePushBoth.both_rename]
+source_relation data {m l} (w a b c d C D R S I J : Fin m) (v : Fin 6 → Fin m) via ρ :=
+  ⟪encodings(w, v @ 0, v @ 1, a, b, c, d, R, S)
+    ∧ SyntaxTermImagePushBoth.both(w, I, J, c, d, C, D, v @ 0, v @ 1, a, b, v @ 2, v @ 3)
+    ∧ encodings(w, v @ 2, v @ 3, a, b, C, D, v @ 4, v @ 5)⟫
 
 def body {m} (w a b c d C D R S I J : Fin m) : Formula (m+6) :=
   data (old 6 w) (old 6 a) (old 6 b) (old 6 c) (old 6 d) (old 6 C) (old 6 D)
@@ -242,16 +240,12 @@ private theorem formula {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (four R P R2 (v 4)) (four S Q S2 (v 5)) n u t t o hw
     (term_diagram hZ w a b c d C D R S I J F G P Q I2 J2 R2 S2 v hf) h0 h1 h2 h3
 
-def comparisonInput {m} (w a b c d C D R S I J F G P Q n u t o : Fin m) (v : Fin 6 → Fin m) : Formula m :=
-  (omega w).conj ((data w a b c d C D R S I J v).conj
-    ((IndexTermRenameTransportSyntax.realization w I J F G c d C D P Q).conj
-      ((SyntaxMixedFormulaJudgmentSyntax.substituted w R S a b c d n u).conj
-        ((SyntaxMixedFormulaJudgmentSyntax.substituted w P Q c d C D u t).conj
-          (SyntaxMixedFormulaJudgmentSyntax.substituted w (v 4) (v 5) a b C D n o)))))
-
-derive_rename comparisonInput {m l} (w a b c d C D R S I J F G P Q n u t o : Fin m) (v : Fin 6 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [comparisonInput, Formula.rename, omega_rename, data_rename,
-    IndexTermRenameTransportSyntax.realization_rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
+source_relation comparisonInput {m l} (w a b c d C D R S I J F G P Q n u t o : Fin m) (v : Fin 6 → Fin m) via ρ :=
+  ⟪omega(w) ∧ data(w, a, b, c, d, C, D, R, S, I, J, v)
+    ∧ IndexTermRenameTransportSyntax.realization(w, I, J, F, G, c, d, C, D, P, Q)
+    ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, R, S, a, b, c, d, n, u)
+    ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, P, Q, c, d, C, D, u, t)
+    ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, v @ 4, v @ 5, a, b, C, D, n, o)⟫
 
 /-- Produce and eliminate all four identity-index/image witnesses. Only
 actual push/realization records and three actual formula queries remain. -/

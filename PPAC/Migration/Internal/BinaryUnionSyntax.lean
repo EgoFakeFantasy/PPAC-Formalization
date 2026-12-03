@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.PureSyntaxTraceRules
 import PPAC.Migration.InsertExistence
 
@@ -6,17 +7,9 @@ namespace PPAC.Migration.Internal.BinaryUnionSyntax
 open Source SourceAlgebra SourceLogic PairSyntax InsertSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-def joined {m} (U R S : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) U.castSucc).iff
-    ((Formula.mem (Fin.last m) R.castSucc).disj (.mem (Fin.last m) S.castSucc)))
+source_relation joined {m n} (U R S : Fin m) via ρ := ⟪∀ u, u ∈ U ↔ u ∈ R ∨ u ∈ S⟫
 
-def exists_join {m} (R S : Fin m) : Formula m := .ex (joined (Fin.last m) R.castSucc S.castSucc)
-
-derive_rename joined {m n} (U R S) with ρ using
-  [Formula.iff, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename exists_join {m n} (R S) with ρ using
-  [Formula.rename, joined_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation exists_join {m n} (R S : Fin m) via ρ := ⟪∃ x, joined(x, R, S)⟫
 
 theorem at_point {m} {Γ : Context m} (U R S z : Fin m) (hu : Derives Γ (joined U R S)) :
     Derives Γ ((Formula.mem z U).iff ((Formula.mem z R).disj (.mem z S))) := by

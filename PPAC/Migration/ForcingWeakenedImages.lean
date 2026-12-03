@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingReindexedImages
 import PPAC.Migration.ForcingFreshBackground
 import PPAC.Migration.Internal.SyntaxWeakenFreeLogicalInternal
@@ -22,19 +23,11 @@ private theorem images_map {m l} (v : Fin 10 → Fin m) (ρ : Fin m → Fin l) :
   have h : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 := by omega
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
-def input {m} (w a b c d D R S : Fin m) : Formula m :=
-  (omega w).conj ((successor D d).conj (SyntaxMixedImageCodeSyntax.termLists w a b c d R S))
-derive_rename input {m l} (w a b c d D R S) with ρ using
-  [Formula.rename, omega_rename, successor_rename, SyntaxMixedImageCodeSyntax.termLists_rename]
-
-def operations {m} (w c d D Ib Jb I J : Fin m) : Formula m :=
-  (SyntaxIdentityMapSyntax.identityCode w c Ib).conj
-    ((SyntaxFreeShiftSyntax.shiftCode w d D Jb).conj
-      ((SyntaxMapCodeSyntax.encoded w I c c Ib).conj (SyntaxMapCodeSyntax.encoded w J d D Jb)))
-derive_rename operations {m l} (w c d D Ib Jb I J) with ρ using
-  [Formula.rename, SyntaxIdentityMapSyntax.identityCode_rename, SyntaxFreeShiftSyntax.shiftCode_rename,
-   SyntaxMapCodeSyntax.encoded_rename]
-
+source_relation input {m l} (w a b c d D R S : Fin m) via ρ :=
+  ⟪omega(w) ∧ successor(D, d) ∧ SyntaxMixedImageCodeSyntax.termLists(w, a, b, c, d, R, S)⟫
+source_relation operations {m l} (w c d D Ib Jb I J : Fin m) via ρ :=
+  ⟪SyntaxIdentityMapSyntax.identityCode(w, c, Ib) ∧ SyntaxFreeShiftSyntax.shiftCode(w, d, D, Jb)
+    ∧ SyntaxMapCodeSyntax.encoded(w, I, c, c, Ib) ∧ SyntaxMapCodeSyntax.encoded(w, J, d, D, Jb)⟫
 def data {m} (w a b c d D R S : Fin m) (v : Fin 10 → Fin m) : Formula m :=
   (input w a b c d D R S).conj ((operations w c d D (v 0) (v 1) (v 2) (v 3)).conj
     (ForcingReindexedImages.data w a b c d c D R S (v 2) (v 3) (images v)))
@@ -140,13 +133,9 @@ theorem produce {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b c d D R
     (of_eq (input_rename w a b c d D R S (old 2)) (HornBinderRules.under_body 2 hi E)) (.conjL hE) (.conjR hE)
   exact of_eq (produced_rename w a b c d D R S (old 2)).symm ho
 
-def queryInput {m} (w a b c d D R S n u o : Fin m) (v : Fin 10 → Fin m) : Formula m :=
-  (data w a b c d D R S v).conj
-    ((SyntaxMixedFormulaJudgmentSyntax.substituted w R S a b c d n u).conj
-      (SyntaxMixedFormulaJudgmentSyntax.substituted w (v 8) (v 9) a b c D n o))
-derive_rename queryInput {m l} (w a b c d D R S n u o : Fin m) (v : Fin 10 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [queryInput, Formula.rename, data_rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
-
+source_relation queryInput {m l} (w a b c d D R S n u o : Fin m) (v : Fin 10 → Fin m) via ρ :=
+  ⟪data(w, a, b, c, d, D, R, S, v) ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, R, S, a, b, c, d, n, u)
+    ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, v @ 8, v @ 9, a, b, c, D, n, o)⟫
 private theorem at_realization {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a b c d D R S n u o P Q F G : Fin m) (v : Fin 10 → Fin m)
     (hi : Derives Γ (queryInput w a b c d D R S n u o v))

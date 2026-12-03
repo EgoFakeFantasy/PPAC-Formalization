@@ -26,11 +26,9 @@ variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Unlike the earlier global partial-uniqueness lemma, source only assumes
 functionality ON A. The two genuine applications have the same member of A. -/
-theorem unique_on (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem unique_on ⟪applicationEnvironment⟫
     {P p q f A B D d a y z : M.Carrier .set}
-    (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+    ⟪preorderPresentation⟫
     (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R env q p)
     (hf : Force R H env (args3 f A B) P p (Source.SetLanguage.mapsTo 0 1 2))
     (ha : Predicate H env a) (hy : Predicate H env y) (hz : Predicate H env z)
@@ -70,8 +68,7 @@ def subsetFormula : Formula 6 :=
 def relation {k : Nat} (rho : Fin 7 → Fin k) (G F mul f A D d : Fin k) : Formula (k+3) :=
   ForcingMapCalculus.relationOf rho G F mul (four f A D d) subsetFormula
 
-theorem relation_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul f A D d : Fin k)
+model_theorem relation_semantics (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul f A D d : Fin k)
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     {p a y : M.Carrier .set} (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) :
     ForcingRelationGraphForcing.Holds (relation rho G F mul f A D d) env p a y ↔
@@ -85,13 +82,9 @@ theorem relation_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- Full source subset_image_surjection, for the actual raw bounded-default
 collector. The graph and common support are constructed below in models. -/
-theorem graph_surjection (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem graph_surjection (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F mul top f A target D d : Fin k) {graph p : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))

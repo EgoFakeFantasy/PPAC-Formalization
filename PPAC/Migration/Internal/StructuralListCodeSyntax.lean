@@ -1,19 +1,16 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.StructuralListEncodeReadback
 
 /-! 原列表码的全内部字段单射性质；比较全部实际长度、任意码及所有输出对象。 -/
 namespace PPAC.Migration.Internal.StructuralListCodeSyntax
 open Source SourceAlgebra SourceLogic StructuralListSyntax StructuralListLengthSyntax StructuralListFieldSyntax
 
-def agree {m} (w r a b : Fin m) : Formula m := .all (.all
-  ((Formula.mem (Fin.last m).castSucc r.castSucc.castSucc).imp
-    ((field w.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-      (field w.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))
+source_relation agree {m k} (w r a b : Fin m) via s :=
+  ⟪∀ u u1, u ∈ r → (field(w, a, u, u1) ↔ field(w, b, u, u1))⟫
 
-def property {m} (w r : Fin m) : Formula m := .all (.all
-  ((hasLength w.castSucc.castSucc (Fin.last m).castSucc r.castSucc.castSucc).imp
-    ((hasLength w.castSucc.castSucc (Fin.last (m+1)) r.castSucc.castSucc).imp
-      ((agree w.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).imp
-        (.equal (Fin.last m).castSucc (Fin.last (m+1)))))))
+source_relation property {m k} (w r : Fin m) via s :=
+  ⟪∀ u u1, hasLength(w, u, r) → hasLength(w, u1, r) → agree(w, r, u, u1) → u = u1⟫
 
 def matrix : Formula 2 := property 0 1
 
@@ -23,23 +20,12 @@ def consViewBody {m} (w n r : Fin m) : Formula (m+2) :=
 
 def consView {m} (w n r : Fin m) : Formula m := .ex (.ex (consViewBody w n r))
 
-theorem agree_rename {m k} (w r a b : Fin m) (s : Fin m → Fin k) : (agree w r a b).rename s = agree (s w) (s r) (s a) (s b) := by
-  simp only [agree, Formula.rename, Formula.iff, field_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem property_rename {m k} (w r : Fin m) (s : Fin m → Fin k) : (property w r).rename s = property (s w) (s r) := by
-  simp only [property, Formula.rename, hasLength_rename, agree_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem consView_rename {m k} (w n r : Fin m) (s : Fin m → Fin k) : (consView w n r).rename s = consView (s w) (s n) (s r) := by
   simp only [consView, consViewBody, Formula.rename, hasLength_rename, consCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) x := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 2) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 1).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 2) = x := by
-    change Fin.lastCases x ρ (Fin.last 1) = x
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred, matrix, property_rename, h0, h1]
+  simp (disch := decide) only [MinimalPredicates.pred, matrix, property_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem agree_at {m} {Γ : Context m} (w r a b i y : Fin m) (ha : Derives Γ (agree w r a b))
     (hi : Derives Γ (.mem i r)) : Derives Γ ((field w a i y).iff (field w b i y)) := by

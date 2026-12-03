@@ -2,7 +2,7 @@
 Actual SAME source recursive tower; INTERNAL ordinal induction on a pure
 stage-size formula. Reuse existing full successor SizeBound and actual
 canonical colimit Bound; object Choice explicit only for source union bound. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerMapSucc
 
 namespace PPAC.Migration.ConstructionTowerCardinality
@@ -41,22 +41,18 @@ def atStage {m : Nat} (S mu i : Fin m) : Project.Formula 1 m :=
   (.forallE (.imp (ConstructionTowerHistory.field 0 S.succ i.succ (0 : Fin (m+1))) (ProjectSyntax.encode id
   (ForcingSupportSize.small (0 : Fin (m+1)) mu.succ))))
 
-interpret_project_formula atStage {m} (S mu i) ↔ At
-  closed_with [ProjectSyntax.freeClosed, ConstructionTowerHistory.field_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionTowerHistory.field_semantics hM 0, ForcingSupportSize.small_semantics (M := M)]
+certify_project_model atStage {m} (S mu i) ↔ At
+  using [source_encoding, ConstructionTowerHistory.field 0, project_source_rule ForcingSupportSize.small]
 
 
 def allSmall {m : Nat} (J S mu : Fin m) : Project.Formula 1 m :=
   (.forallE (.imp (.mem (.bound (0 : Fin (m+1))) (.bound J.succ)) (atStage S.succ mu.succ (0 : Fin (m+1)))))
 
-interpret_project_formula allSmall {m} (J S mu) ↔ AllSmall
-  closed_with [atStage_freeClosed]
-  interpreted_with [atStage_semantics hM]
+certify_project_model allSmall {m} (J S mu) ↔ AllSmall
+  using [atStage]
 
 
-theorem stage_small (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem stage_small ⟪modelWithDirectedChoice⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u lengthBound Schedule)
     (hRec : Recursive hM w Q R top D mul e mark H C zero one lengthBound Schedule lengthBound history)
     (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
@@ -131,9 +127,7 @@ theorem stage_small (hM : FirstOrder.Theory.Models M nativeZF)
   exact hAll hi
 
 
-theorem exists_tower (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_tower ⟪orderedModelWithDirectedChoice⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u lengthBound Schedule)
     (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
     (hD : Small D mu) (hLength : Small lengthBound mu) :

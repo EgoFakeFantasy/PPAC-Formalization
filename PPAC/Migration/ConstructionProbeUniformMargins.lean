@@ -32,8 +32,7 @@ theorem atTarget_freeClosed {m : Nat} (w Q W G HL LC z : Fin m) : (atTarget w Q 
   simp -implicitDefEqProofs [atTarget,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
     ConstructionProbeIntervalsSyntax.uniformAt_freeClosed]
 
-theorem atTarget_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q W G HL LC z : Fin m) :
+model_theorem atTarget_semantics ⟪modelFormulaEnvironment⟫ (w Q W G HL LC z : Fin m) :
     Project.Formula.satisfies env (atTarget w Q W G HL LC z) ↔
       ∀ x hx hz, (Project.FirstOrderSemantics.reduct M).mem x (env.bound W) →
         (Project.FirstOrderSemantics.reduct M).mem (env.bound z) (env.bound W) →
@@ -81,11 +80,9 @@ theorem uniform_trans (hM : FirstOrder.Theory.Models M nativeZF)
   · exact fun p hp => (hMax p).mpr (Or.inr (hMiss2 d cd hd hdc hdz hdm p hp))
 
 /-- The full source uniform margin, not an external-depth or fixed-code theorem. -/
-theorem uniform_margin (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem uniform_margin (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul S A b zero W Emb H C Off V B F K E one u unit four e G unitW I HL LC Cap : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
     (hu : Coordinates w u one one) (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (hunit : Principal hM w Q u unit)

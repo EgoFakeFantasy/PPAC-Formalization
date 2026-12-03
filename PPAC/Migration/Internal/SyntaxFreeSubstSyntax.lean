@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxOpenTerm
 import PPAC.Migration.Internal.SyntaxWeakenFreeUnique
 
@@ -9,20 +10,14 @@ open SyntaxTermSyntax (contexts contexts_rename branch branch_rename)
 open StructuralListEncodeSyntax (encoding encoding_rename)
 open SyntaxIndexMapSyntax (indexMap indexMap_rename)
 
-def values {m} (w f c : Fin m) : Formula m := .all (.all
-  ((edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).imp
-    (branch false w.castSucc.castSucc c.castSucc.castSucc (Fin.last (m+1)))))
+source_relation values {m k} (w f c : Fin m) via ρ := ⟪∀ u u1, edge(f, u, u1) → branch(false, w, c, u1)⟫
 
-def termGraph {m} (w f a c : Fin m) : Formula m := (contexts w a c).conj
-  ((SequenceSyntax.sequence f a w).conj (values w f c))
+source_relation termGraph {m k} (w f a c : Fin m) via ρ :=
+  ⟪contexts(w, a, c) ∧ SequenceSyntax.sequence(f, a, w) ∧ values(w, f, c)⟫
 
-def decodedValue {m} (w f i j : Fin m) : Formula m := .ex
-  ((edge f.castSucc i.castSucc (Fin.last m)).conj
-    (code false w.castSucc j.castSucc (Fin.last m)))
+source_relation decodedValue {m k} (w f i j : Fin m) via ρ := ⟪∃ x, edge(f, i, x) ∧ code(false, w, j, x)⟫
 
-def encodedValue {m} (w r i t : Fin m) : Formula m := .ex
-  ((edge r.castSucc i.castSucc (Fin.last m)).conj
-    (code false w.castSucc (Fin.last m) t.castSucc))
+source_relation encodedValue {m k} (w r i t : Fin m) via ρ := ⟪∃ x, edge(r, i, x) ∧ code(false, w, x, t)⟫
 
 def decodeMatrix : Formula 4 := decodedValue (0 : Fin 2).castSucc.castSucc (1 : Fin 2).castSucc.castSucc (Fin.last 2).castSucc (Fin.last 3)
 
@@ -49,17 +44,6 @@ def codeBody {m} (w a c L S : Fin m) : Formula (m+2) :=
       (SyntaxMapCodeSyntax.encoded w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc c.castSucc.castSucc S.castSucc.castSucc))
 
 def codeConversion {m} (w a c L S : Fin m) : Formula m := .ex (.ex (codeBody w a c L S))
-
-derive_rename values {m k} (w f c) with ρ using
-  [Formula.rename, edge_rename, branch_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename termGraph {m k} (w f a c) with ρ using [Formula.rename, contexts_rename, SequenceSyntax.sequence_rename, values_rename]
-
-derive_rename decodedValue {m k} (w f i j) with ρ using
-  [Formula.rename, edge_rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename encodedValue {m k} (w r i t) with ρ using
-  [Formula.rename, edge_rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem decodeMatrix_rel {m} (ρ : Fin 2 → Fin m) (i j : Fin m) :
     rel decodeMatrix ρ i j = decodedValue (ρ 0) (ρ 1) i j := by

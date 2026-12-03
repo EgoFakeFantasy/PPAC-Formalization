@@ -1,22 +1,16 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.IterationContext
 
 /-! 每个内部长度的末值关系及Replacement矩阵，全部以实际有限轨迹定义。 -/
 namespace PPAC.Migration.IterationValueSyntax
 open Source SourceAlgebra SourceLogic GraphSyntax FiniteIterationSyntax
 
-def value {m} (n z a r : Fin m) : Formula m := .ex (.ex
-  ((witness (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc).conj
-    (edge (Fin.last (m+1)) n.castSucc.castSucc r.castSucc.castSucc)))
+source_relation value {m k} (n z a r : Fin m) via ρ := ⟪∃ x x1, witness(x1, x, n, z, a) ∧ edge(x1, n, r)⟫
 
-def valueExists {m} (n z a : Fin m) : Formula m := .ex (value n.castSucc z.castSucc a.castSucc (Fin.last m))
+source_relation valueExists {m k} (n z a : Fin m) via ρ := ⟪∃ x, value(n, z, a, x)⟫
 
 def matrix : Formula 4 := value 2 0 1 3
-
-derive_rename value {m k} (n z a r) with ρ using
-  [Formula.rename, witness_rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename valueExists {m k} (n z a) with ρ using
-  [Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_value {m} {Γ : Context m} (f d n z a r : Fin m)
     (hf : Derives Γ (witness f d n z a)) (hr : Derives Γ (edge f n r)) : Derives Γ (value n z a r) := by
@@ -43,43 +37,16 @@ theorem eliminate_value {m} {Γ : Context m} (n z a r : Fin m) (q : Formula m)
 
 theorem matrix_rel {m} (ρ : Fin 2 → Fin m) (n r : Fin m) :
     ReplacementPredicates.rel matrix ρ n r = value n (ρ 0) (ρ 1) r := by
-  have h0 : Fin.lastCases r (Fin.lastCases n ρ) (0 : Fin 4) = ρ 0 := by
-    change Fin.lastCases r (Fin.lastCases n ρ) (0 : Fin 2).castSucc.castSucc = ρ 0
-    simp only [Fin.lastCases_castSucc]
-  have h1 : Fin.lastCases r (Fin.lastCases n ρ) (1 : Fin 4) = ρ 1 := by
-    change Fin.lastCases r (Fin.lastCases n ρ) (1 : Fin 2).castSucc.castSucc = ρ 1
-    simp only [Fin.lastCases_castSucc]
-  have h2 : Fin.lastCases r (Fin.lastCases n ρ) (2 : Fin 4) = n := by
-    change Fin.lastCases r (Fin.lastCases n ρ) (Fin.last 2).castSucc = n
-    simp only [Fin.lastCases_castSucc, Fin.lastCases_last]
-  have h3 : Fin.lastCases r (Fin.lastCases n ρ) (3 : Fin 4) = r := by
-    change Fin.lastCases r (Fin.lastCases n ρ) (Fin.last 3) = r
-    exact Fin.lastCases_last
-  simp only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, value_rename, h0, h1, h2, h3]
+  simp (disch := decide) only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, value_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
-def uniqueValue {m} (n z a r : Fin m) : Formula m := .all
-  ((value n.castSucc z.castSucc a.castSucc (Fin.last m)).imp (.equal (Fin.last m) r.castSucc))
+source_relation uniqueValue {m k} (n z a r : Fin m) via ρ := ⟪∀ u, value(n, z, a, u) → u = r⟫
 
-def valueFiber {m} (n z a : Fin m) : Formula m := .ex
-  ((value n.castSucc z.castSucc a.castSucc (Fin.last m)).conj (uniqueValue n.castSucc z.castSucc a.castSucc (Fin.last m)))
+source_relation valueFiber {m k} (n z a : Fin m) via ρ := ⟪∃ x, value(n, z, a, x) ∧ uniqueValue(n, z, a, x)⟫
 
-def imageValue {m} (w z a r : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) w.castSucc).conj (value (Fin.last m) z.castSucc a.castSucc r.castSucc))
+source_relation imageValue {m k} (w z a r : Fin m) via ρ := ⟪∃ x, x ∈ w ∧ value(x, z, a, r)⟫
 
-def range {m} (c w z a : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) c.castSucc).iff (imageValue w.castSucc z.castSucc a.castSucc (Fin.last m)))
-
-derive_rename uniqueValue {m k} (n z a r) with ρ using
-  [Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename valueFiber {m k} (n z a) with ρ using
-  [Formula.rename, value_rename, uniqueValue_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename imageValue {m k} (w z a r) with ρ using
-  [Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename range {m k} (c w z a) with ρ using
-  [Formula.iff, Formula.rename, imageValue_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation range {m k} (c w z a : Fin m) via ρ := ⟪∀ u, u ∈ c ↔ imageValue(w, z, a, u)⟫
 
 theorem matrix_fiber {m} (ρ : Fin 2 → Fin m) (n : Fin m) :
     ReplacementPredicates.fiber matrix ρ n = valueFiber n (ρ 0) (ρ 1) := by

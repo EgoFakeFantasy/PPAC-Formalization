@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProofMPQueries
 
 /-! 原MP全部六项实际查询按原顺序合并；接受定义不使用公式类型或字段规格作为预言机。 -/
@@ -7,19 +8,14 @@ open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax ProofMPSyntax
 def formulaQueries {m} (w : Fin m) (env : Fin 5 → Fin m) : Formula m :=
   (PureSyntaxExprQuery.query conclusionQuery w env).conj (PureSyntaxExprQuery.query antecedentQuery w env)
 
-def formulas {m} (w z : Fin m) (env : Fin 5 → Fin m) : Formula m :=
-  (FormulaCodeSyntax.formulaCode w (env 1) z (env 0)).conj (FormulaCodeSyntax.formulaCode w (env 4) z (env 0))
+source_relation formulas {m l} (w z : Fin m) (env : Fin 5 → Fin m) via ρ :=
+  ⟪FormulaCodeSyntax.formulaCode(w, env @ 1, z, env @ 0) ∧ FormulaCodeSyntax.formulaCode(w, env @ 4, z, env @ 0)⟫
 
 def bundle {m} (w : Fin m) (env : Fin 5 → Fin m) : Formula m :=
   (PureSyntaxExprQuery.query conclusionQuery w env).conj ((PureSyntaxExprQuery.query antecedentQuery w env).conj (projections w env))
 
-def specification {m} (w z : Fin m) (env : Fin 5 → Fin m) : Formula m := (formulas w z env).conj (metadata w z env)
-
-derive_rename formulas {m l} (w z : Fin m) (env : Fin 5 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [formulas, Formula.rename, FormulaCodeSyntax.formulaCode_rename]
-
-derive_rename specification {m l} (w z : Fin m) (env : Fin 5 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [specification, Formula.rename, formulas_rename, metadata_rename]
+source_relation specification {m l} (w z : Fin m) (env : Fin 5 → Fin m) via ρ :=
+  ⟪formulas(w, z, env) ∧ metadata(w, z, env)⟫
 
 theorem formulas_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin m) (env : Fin 5 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 5 w env)) (hz : Derives Γ (empty z)) :

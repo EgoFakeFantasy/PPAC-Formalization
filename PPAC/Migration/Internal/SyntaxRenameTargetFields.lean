@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxComposeGraph
 
 /-! 已知源原构造时，正式Rename实际取得同种目标字段；见证全部保留对象存在量词。 -/
@@ -6,14 +7,8 @@ open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax Syntax
 open SyntaxMapCodeSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def singleTarget {m} (tag : Nat) (w q : Fin m) : Formula m := .ex (singleCode tag w.castSucc (Fin.last m) q.castSucc)
-def binaryTarget {m} (kind : Fin 4) (w q : Fin m) : Formula m := .ex (.ex (binaryCode kind w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) q.castSucc.castSucc))
-
-derive_rename singleTarget {m k} (tag : Nat) (w q : Fin m) (ρ : Fin m → Fin k) by
-  simp only [singleTarget, Formula.rename, singleCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename binaryTarget {m k} (kind : Fin 4) (w q : Fin m) (ρ : Fin m → Fin k) by
-  simp only [binaryTarget, Formula.rename, binaryCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation singleTarget {m k} (tag : Nat) (w q : Fin m) via ρ := ⟪∃ x, singleCode(tag, w, x, q)⟫
+source_relation binaryTarget {m k} (kind : Fin 4) (w q : Fin m) via ρ := ⟪∃ x x1, binaryCode(kind, w, x, x1, q)⟫
 
 theorem single {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)
     (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))

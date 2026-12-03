@@ -1,20 +1,14 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.SingletonGraphLogic
 
 /-! 在对象层构造单点域及单点函数图，存在见证均由原exI/exE处理。 -/
 namespace PPAC.Migration.SingletonMap
 open Source SourceAlgebra SourceLogic PairSyntax GraphSyntax GraphLogic
 
-def witness {m} (f d p x y : Fin m) : Formula m :=
-  (pair d x x).conj ((pair f p p).conj ((ordered p x y).conj (functionOn f d)))
+source_relation witness {m k} (f d p x y : Fin m) via r :=
+  ⟪pair(d, x, x) ∧ pair(f, p, p) ∧ ordered(p, x, y) ∧ functionOn(f, d)⟫
 
-def existsMap {m} (x y : Fin m) : Formula m :=
-  .ex (.ex (.ex (witness (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc
-    (Fin.last (m+2)) x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc)))
-
-derive_rename witness {m k} (f d p x y) with r using [Formula.rename, pair_rename, ordered_rename, functionOn_rename]
-
-derive_rename existsMap {m k} (x y) with r using
-  [Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsMap {m k} (x y : Fin m) via r := ⟪∃ x1 x2 x3, witness(x2, x1, x3, x, y)⟫
 
 theorem intro_map {m} {Γ : Context m} (d f p x y : Fin m)
     (hw : Derives Γ (witness f d p x y)) : Derives Γ (existsMap x y) := by

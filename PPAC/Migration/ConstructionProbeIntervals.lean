@@ -18,9 +18,8 @@ theorem le_strict_trans {a b c : M.Carrier .set} (hab : Subset a b) (hbc : Stric
   ⟨fun p hp => hbc.1 p (hab p hp),fun h => hbc.2 (fun p hp => hab p (h p hp))⟩
 
 /-- Reassociation of the already defined actual sum relation. -/
-theorem reassociate (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c ab bc result : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : Cut hM w Q c)
+model_theorem reassociate (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c ab bc result : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hc : Cut hM w Q c)
     (hab : SumCut hM w Q a b ab) (hbc : SumCut hM w Q b c bc) :
     SumCut hM w Q ab c result ↔ SumCut hM w Q a bc result := by
   constructor

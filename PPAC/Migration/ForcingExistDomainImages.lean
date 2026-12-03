@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingReflexiveImages
 import PPAC.Migration.Internal.StructuralListFieldGraphFiber
 import PPAC.Migration.Internal.SyntaxNumeralMembers
@@ -26,12 +27,10 @@ def input {m} (k : Nat) (w f h c T Base I Name : Fin m) : Formula m :=
 derive_rename input {m l} (k : Nat) (w f h c T Base I Name : Fin m) (r : Fin m → Fin l) by
   simp only [input, Formula.rename, omega_rename, SyntaxNumeralSyntax.numeral_rename, termList_rename, SyntaxTermSyntax.term_rename]
 
-def data {m} (k : Nat) (w f h c T Base I Name Whole G D : Fin m) : Formula m :=
-  (input k w f h c T Base I Name).conj
-    ((ForcingReflexiveImages.replacement w f c T Base I Name Whole).conj
-      ((StructuralListFieldGraphSyntax.fields w Whole h G).conj (encoded w G h c T D)))
-derive_rename data {m l} (k : Nat) (w f h c T Base I Name Whole G D : Fin m) (r : Fin m → Fin l) by
-  simp only [data, Formula.rename, input_rename, ForcingReflexiveImages.replacement_rename, StructuralListFieldGraphSyntax.fields_rename, encoded_rename]
+source_relation data {m l} (k : Nat) (w f h c T Base I Name Whole G D : Fin m) via r :=
+  ⟪input(k, w, f, h, c, T, Base, I, Name)
+    ∧ ForcingReflexiveImages.replacement(w, f, c, T, Base, I, Name, Whole)
+    ∧ StructuralListFieldGraphSyntax.fields(w, Whole, h, G) ∧ encoded(w, G, h, c, T, D)⟫
 def body {m} (k : Nat) (w f h c T Base I Name : Fin m) : Formula (m+3) :=
   data k (old 3 w) (old 3 f) (old 3 h) (old 3 c) (old 3 T) (old 3 Base) (old 3 I) (old 3 Name) (slot 3 0) (slot 3 1) (slot 3 2)
 def produced {m} (k : Nat) (w f h c T Base I Name : Fin m) : Formula m := existsMany 3 (body k w f h c T Base I Name)

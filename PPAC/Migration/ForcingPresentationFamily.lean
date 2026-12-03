@@ -59,8 +59,7 @@ theorem member_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7
   simp only [member,Member,Formula.Realize,record_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
-theorem construct_index (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G X : Fin k)
+model_theorem construct_index (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G X : Fin k)
     (hDiagrams : ForcingDiagramCarrier.Carrier (env (rho 0)) (env I) (env (rho 4))) :
     ∃ indices, Index (fun j => env (rho j)) (env I) (env G) (env X) indices := by
   obtain ⟨bound,hBound⟩ := ForcingCohenCoordinates.exists_cartesian hM (env X) (env (rho 4))
@@ -108,8 +107,7 @@ private theorem code_unique (hM : FirstOrder.Theory.Models M nativeZF) {z z' top
 
 /-- The source presentationPartial is a canonical graph, not a chosen
 representative. Its actual uniqueness allows a native ZF function image. -/
-theorem selected_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem selected_unique ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
     {v : Fin 7 → M.Carrier .set} {I K G F top one c hi X i graph graph' : M.Carrier .set}
     (h : Selected R Hdom env v I K G F top one c hi X i graph)
     (h' : Selected R Hdom env v I K G F top one c hi X i graph') : graph = graph' := by
@@ -132,12 +130,9 @@ theorem selected_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- Each actual index produces its source graph by the accepted constructor;
 all source support/uniqueness witnesses are discharged, not supplied as a family. -/
-theorem exists_selected (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem exists_selected (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F mul top one values c lo hi X labels : Fin k) {i : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w)) (hK : ¬ ForcingSupportSize.Small (env K) (env w))
     (hc : ForcingSupportSize.Injection (env K) (env values) (env c)) (ht : ForcingWithTopCarrier.Empty (env top))
@@ -209,8 +204,7 @@ theorem selected_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
 /-- The actual source family is a full INTERNAL function graph, constructed
 by the existing functional-image/function constructors because its values are
 unique. No Choice, external family, rank bound or assumed function is used. -/
-theorem construct_family (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K G F top one c hi X : Fin k) (indices : M.Carrier .set)
+model_theorem construct_family (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K G F top one c hi X : Fin k) (indices : M.Carrier .set)
     (R : Formula (k+2)) (Hdom : Formula (k+1))
     (hEach : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i (indices) →
       ∃ graph, Selected R Hdom env (fun j => env (rho j)) (env I) (env K) (env G) (env F)
@@ -265,12 +259,9 @@ theorem family_laws {k : Nat} {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : 
 /-- Actual source PresentationIndex and presentationPartial family. Every
 index and every function value is constructed; all three consumer laws follow
 from the real graph constructor. The source ground Choice is unnecessary here. -/
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F mul top one values c lo hi X labels : Fin k)
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w)) (hK : ¬ ForcingSupportSize.Small (env K) (env w))
     (hc : ForcingSupportSize.Injection (env K) (env values) (env c)) (ht : ForcingWithTopCarrier.Empty (env top))

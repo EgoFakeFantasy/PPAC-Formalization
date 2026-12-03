@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingRelationSource
 import PPAC.Migration.ForcingReflexiveImages
 import PPAC.Migration.Internal.TermImageQuotationFields
@@ -86,12 +87,9 @@ theorem mapped_variable_arity {n m} {Γ : Context m} {tb tf : PureSyntaxQuotatio
     hw (Derives.conjR he) hx)) hq
   exact Derives.impE (Derives.conjL (mapped_field_arity hZ ρ j w z f A T B F I u hw he hi)) (Derives.conjR hAt)
 
-def guardPath {m} (w z f t c d B F V K B0 D x u v y : Fin m) : Formula m :=
-  (SyntaxCodedMixedTermSyntax.substituted w B F z f t f x u).conj
-    ((SyntaxCodedMixedTermSyntax.substituted w V K t f c d u v).conj
-      (SyntaxCodedMixedTermSyntax.substituted w B0 D z f c d x y))
-
-derive_rename guardPath {m l} (w z f t c d B F V K B0 D x u v y) with ρ using
-  [Formula.rename, SyntaxCodedMixedTermSyntax.substituted_rename]
+source_relation guardPath {m l} (w z f t c d B F V K B0 D x u v y : Fin m) via ρ :=
+  ⟪SyntaxCodedMixedTermSyntax.substituted(w, B, F, z, f, t, f, x, u)
+    ∧ SyntaxCodedMixedTermSyntax.substituted(w, V, K, t, f, c, d, u, v)
+    ∧ SyntaxCodedMixedTermSyntax.substituted(w, B0, D, z, f, c, d, x, y)⟫
 
 end PPAC.Migration.ForcingRelationImages

@@ -1,6 +1,7 @@
 /- Pinned SaturatedMonoids.Saturation.complement_probes:180.
 Consume the SAME final Probe family at a=unit, b=mark, using the existing
 internal constant path. No new recursion or choice backend. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSaturationMergers
 
 namespace PPAC.Migration.ConstructionSaturationComplement
@@ -52,9 +53,7 @@ def ComplementTower (hM : FirstOrder.Theory.Models M nativeZF)
   ConstructionSaturationMergers.MergerTower hM w Q R top D mul e mark H C zero one u K mu kappa B ∧
     AllHistoriesComplement hM w Q R top D mul e mark H C zero one K mu kappa B
 
-theorem tower_complement (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem tower_complement ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u K mu kappa B : M.Carrier .set}
     (hTower : ConstructionSaturationMergers.MergerTower hM w Q R top D mul e mark H C zero one u K mu kappa B) :
     ComplementTower hM w Q R top D mul e mark H C zero one u K mu kappa B := by
@@ -71,22 +70,8 @@ theorem tower_complement (hM : FirstOrder.Theory.Models M nativeZF)
     hCtx.2.2.2.2.2.2.2.2.1
     (fun node hPath => hProbe.2 history P F hRec hF N m v a W V incoming base v a node
       hRow hObj.2.2.2.1 hObj.2.2.2.2.1 hPath)
-theorem exists_complement_tower (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
-    {w Q R top D mul e mark H C zero one u K mu : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hCoordinates : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hTop : ConstructionRealCuts.Principal hM w Q u top)
-    (hObj : ConstructionRoundFields.ObjectFields hM w Q R top D mul e mark H C)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hK : ∃ k, (Project.FirstOrderSemantics.reduct M).mem k K)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hpow : (Project.FirstOrderSemantics.reduct M).IsCardinalExponentiation (KuratowskiZF.interpretation hM) mu mu w)
+model_theorem exists_complement_tower ⟪orderedModelWithDirectedChoice⟫
+    ⟪saturationRoundParameters⟫
     (hD : ForcingSupportSize.Small D mu) (hKSmall : ForcingSupportSize.Small K mu) (hOmegaOne : ConstructionSaturationIndex.OmegaOneLe hM w mu) :
     ∃ kappa B, ComplementTower hM w Q R top D mul e mark H C zero one u K mu kappa B := by
   obtain ⟨kappa,B,hTower⟩ := ConstructionSaturationMergers.exists_merger_tower hM hOrder hChoice
@@ -95,10 +80,8 @@ theorem exists_complement_tower (hM : FirstOrder.Theory.Models M nativeZF)
 
 
 def complement {m : Nat} (K N mul mark : Fin m) : Project.Formula 1 m :=
-  (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection (0 : Fin (m+1)) K.succ N.succ))
-  (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+1)).succ.succ (1 :
-  Fin (m+3)) (0 : Fin (m+3)))) (.neg (ProjectSyntax.encode id (ConstructionBaseMonoid.divides
-  N.succ.succ.succ mul.succ.succ.succ mark.succ.succ.succ (0 : Fin (m+3))))))))))
+  project_from Complement {m} (K N mul mark) atom_rules [
+    Injection ↦ (ProjectSyntax.encode id (Source.SetLanguage.injection coord[0] coord[2] coord[1]))]
 
 
 

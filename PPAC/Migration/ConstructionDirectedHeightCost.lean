@@ -1,7 +1,7 @@
 /- Pinned DirectLimits.cost_le_old_sup:222 / old_cost_supremum:251 /
 heightCost:295. Same actual monoid and two actual descended weight graphs.
 Preserve the actual least upper bound, including empty/incomparable intervals. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedWeights
 
 namespace PPAC.Migration.ConstructionDirectedHeightCost
@@ -38,12 +38,8 @@ def OldSuprema (hM : FirstOrder.Theory.Models M nativeZF) (w Q D L mul G Ci LC f
 
 /-- Source cost_le_old_sup: every arbitrary new missed divisor is tested
 at an actual common future; source hSup supplies the SAME old cap. -/
-theorem missed_bound_limit (hM : FirstOrder.Theory.Models M nativeZF)
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G) (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
+model_theorem missed_bound_limit (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪directedColimitProjection⟫ (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
     (hWC : WeightFamily J Domains R Costs) (hLC : MapsTo L R LC)
     (hCostGraph : ConstructionDirectedWeights.Graph J Domains Costs projection LC)
@@ -84,12 +80,8 @@ theorem missed_bound_limit (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Source old_cost_supremum: the old cap remains the ACTUAL least bound,
 using old costs embedded unchanged and all later missed costs bounded above. -/
-theorem cap_limit (hM : FirstOrder.Theory.Models M nativeZF)
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G) (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
+model_theorem cap_limit (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪directedColimitProjection⟫ (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
     (hWC : WeightFamily J Domains R Costs) (hLC : MapsTo L R LC)
     (hCostGraph : ConstructionDirectedWeights.Graph J Domains Costs projection LC)
@@ -121,12 +113,8 @@ theorem cap_limit (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Construct both exact families and SAME unique cap for ALL old pairs.
 The bounded-union interface already handles empty families; no extra cases. -/
-theorem old_suprema (hM : FirstOrder.Theory.Models M nativeZF)
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G) (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
+model_theorem old_suprema (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪directedColimitProjection⟫ (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
     (hWC : WeightFamily J Domains R Costs) (hLC : MapsTo L R LC)
     (hCostGraph : ConstructionDirectedWeights.Graph J Domains Costs projection LC)
@@ -152,18 +140,13 @@ theorem old_suprema (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨f0,f1,cap,hF0,hF1,hCapCut,hCap,hCapL,fun c0 c1 hc0 hc1 =>
     (ConstructionProbeCostSupremum.cap_unique hM hc0 hCap).trans (ConstructionProbeCostSupremum.cap_unique hM hCapL hc1)⟩
 
-theorem exact_margins (hM : FirstOrder.Theory.Models M nativeZF)
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G) (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
+model_theorem exact_margins (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪directedColimitProjection⟫ (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
     (hWC : WeightFamily J Domains R Costs) (hLC : MapsTo L R LC)
     (hCostGraph : ConstructionDirectedWeights.Graph J Domains Costs projection LC)
     (hSup : SupremumLaws J E Domains F Muls Costs)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
+    ⟪rationalCutCarrier⟫
     (hWH : WeightFamily J Domains R Heights) (hHL : MapsTo L R HL)
     (hHeightGraph : ConstructionDirectedWeights.Graph J Domains Heights projection HL)
     (hUniform : UniformFamily hM w Q J Domains Muls Heights Costs) :
@@ -211,15 +194,10 @@ def Laws (hM : FirstOrder.Theory.Models M nativeZF)
         (PureKuratowski.PairMember M fx r LC ↔ PureKuratowski.PairMember M x r Ci)) ∧
       OldSuprema hM w Q D L mul G Ci LC f
 
-theorem exists_weights (hM : FirstOrder.Theory.Models M nativeZF)
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G) (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
+model_theorem exists_weights (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪directedColimitProjection⟫ (hGraph : ConstructionDirectedProduct.Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R) (hTop : Cut hM w Q top)
+    ⟪rationalCutCarrier⟫ (hTop : Cut hM w Q top)
     (hWH : WeightFamily J Domains R Heights) (hWC : WeightFamily J Domains R Costs)
     (hStableH : Stable J E Domains F Heights) (hStableC : Stable J E Domains F Costs)
     (hHB : HeightBounds J Heights top) (hCB : CostBounds J Costs top)
@@ -243,19 +221,9 @@ theorem exists_weights (hM : FirstOrder.Theory.Models M nativeZF)
   · intro x fx r hfx
     exact ConstructionDirectedWeights.projection_equation hWC hLC hCG hi hD hCi ((hFG x fx).mp hfx).1 ((hFG x fx).mp hfx).2
 
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     (J E Domains F Muls Units w Q R top Heights Costs : M.Carrier .set)
-    (hne : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hFam : Family J Domains Muls Units) (hHom : HomLaws J E Domains F Muls Units)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R) (hTop : Cut hM w Q top)
-    (hWH : WeightFamily J Domains R Heights) (hWC : WeightFamily J Domains R Costs)
-    (hStableH : Stable J E Domains F Heights) (hStableC : Stable J E Domains F Costs)
-    (hHB : HeightBounds J Heights top) (hCB : CostBounds J Costs top)
-    (hUniform : UniformFamily hM w Q J Domains Muls Heights Costs)
-    (hSup : SupremumLaws J E Domains F Muls Costs) :
+    ⟪directedLimitData⟫ :
     ∃ C L projection B G unit, Representatives J Domains C ∧ MapsTo C L projection ∧ Carrier J E Domains F C L ∧
       Projection J E Domains F C projection ∧ EqualityLaw J E Domains F projection ∧
       ConstructionProbeLetters.Representatives L L B ∧ MapsTo B L G ∧ ConstructionDirectedProduct.Graph J Domains Muls projection G ∧
@@ -275,108 +243,33 @@ theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨C,L,projection,B,G,unit,hC,hp,hL,hP,hEq,hB,hG,hGraph,hu,hImage,hMon,hCon,hJoins,hStages,HL,LC,hWeights⟩
 
 
-def exactMargins {m : Nat} (w Q D mul H C : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  H.succ.succ.succ.succ (3 : Fin (m+4)) (1 : Fin (m+4)))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge H.succ.succ.succ.succ (2 : Fin (m+4)) (0 : Fin (m+4)))) (.imp
-  (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ.succ.succ.succ mul.succ.succ.succ.succ (3
-  : Fin (m+4)) (2 : Fin (m+4)))) (.imp (.neg (ProjectSyntax.encode id (ConstructionBaseMonoid.divides
-  D.succ.succ.succ.succ mul.succ.succ.succ.succ (2 : Fin (m+4)) (3 : Fin (m+4))))) (.existsE (.existsE
-  (.conj (ConstructionRealCuts.cut w.succ.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ.succ (1 : Fin
-  (m+6))) (.conj (ConstructionProbeCostSupremum.cap D.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ C.succ.succ.succ.succ.succ.succ (3 : Fin (m+4)).succ.succ (2 : Fin
-  (m+4)).succ.succ (1 : Fin (m+6))) (.conj (ConstructionCutAddition.sumCut w.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ (1 : Fin (m+4)).succ.succ (1 : Fin (m+6)) (0 : Fin (m+6))) (.conj (.conj
-  (Project.Formula.subset (.bound (0 : Fin (m+6))) (.bound (0 : Fin (m+4)).succ.succ)) (.neg
-  (Project.Formula.subset (.bound (0 : Fin (m+4)).succ.succ) (.bound (0 : Fin (m+6))))))
-  (ConstructionProbeIntervalsSyntax.missedBound D.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ C.succ.succ.succ.succ.succ.succ (3 : Fin (m+4)).succ.succ (2 : Fin
-  (m+4)).succ.succ (1 : Fin (m+6)))))))))))))))))
-
-interpret_project_formula exactMargins {m} (w Q D mul H C) ↔ ExactMargins hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionRealCuts.cut_freeClosed,
-    ConstructionProbeCostSupremum.cap_freeClosed, ConstructionCutAddition.sumCut_freeClosed,
-    ConstructionProbeIntervalsSyntax.missedBound_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionRealCuts.cut_semantics hM, ConstructionProbeCostSupremum.cap_semantics hM,
-    ConstructionCutAddition.sumCut_semantics hM, ConstructionProbeIntervalsSyntax.missedBound_semantics hM,
-    ConstructionBaseMonoid.divides_semantics (M := M), Project.Formula.satisfies_subset_iff]
+project_model exactMargins {m} (w Q D mul H C) ↔ ExactMargins hM
+  atom_rules [
+    Strict ↦ (.conj (Project.Formula.subset (.bound coord[1]) (.bound coord[0])) (.neg (Project.Formula.subset (.bound coord[0]) (.bound coord[1])))),
+    MissedBound ↦ (model_args% ConstructionProbeIntervalsSyntax.missedBound)]
+  using [source_encoding, source_edge, ConstructionRealCuts.cut, ConstructionProbeCostSupremum.cap,
+    ConstructionCutAddition.sumCut, ConstructionProbeIntervalsSyntax.missedBound,
+    project_source_rule ConstructionBaseMonoid.divides,
+    interpretation_rule (Project.Formula.satisfies_subset_iff)]
 
 
 def oldSuprema {m : Nat} (w Q D L mul G Ci LC f : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  f.succ.succ.succ.succ (3 : Fin (m+4)) (1 : Fin (m+4)))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge f.succ.succ.succ.succ (2 : Fin (m+4)) (0 : Fin (m+4)))) (.existsE (.existsE
-  (.existsE (.conj (ConstructionProbeCostSupremum.family D.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ Ci.succ.succ.succ.succ.succ.succ.succ (3 : Fin
-  (m+4)).succ.succ.succ (2 : Fin (m+4)).succ.succ.succ (2 : Fin (m+7))) (.conj
-  (ConstructionProbeCostSupremum.family L.succ.succ.succ.succ.succ.succ.succ
-  G.succ.succ.succ.succ.succ.succ.succ LC.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+4)).succ.succ.succ
-  (0 : Fin (m+4)).succ.succ.succ (1 : Fin (m+7))) (.conj (ConstructionRealCuts.cut
-  w.succ.succ.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ.succ.succ (0 : Fin (m+7))) (.conj
-  (ConstructionProbeCostSupremum.cap D.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ Ci.succ.succ.succ.succ.succ.succ.succ (3 : Fin
-  (m+4)).succ.succ.succ (2 : Fin (m+4)).succ.succ.succ (0 : Fin (m+7))) (.conj
-  (ConstructionProbeCostSupremum.cap L.succ.succ.succ.succ.succ.succ.succ
-  G.succ.succ.succ.succ.succ.succ.succ LC.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+4)).succ.succ.succ
-  (0 : Fin (m+4)).succ.succ.succ (0 : Fin (m+7))) (.forallE (.forallE (.imp
-  (ConstructionProbeCostSupremum.cap D.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ Ci.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin
-  (m+4)).succ.succ.succ.succ.succ (2 : Fin (m+4)).succ.succ.succ.succ.succ (1 : Fin (m+9))) (.imp
-  (ConstructionProbeCostSupremum.cap L.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  G.succ.succ.succ.succ.succ.succ.succ.succ.succ LC.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin
-  (m+4)).succ.succ.succ.succ.succ (0 : Fin (m+4)).succ.succ.succ.succ.succ (0 : Fin (m+9)))
-  (Project.Formula.extensionalEq (.bound (1 : Fin (m+9))) (.bound (0 : Fin (m+9))))))))))))))))))))))
+  project_from OldSuprema {m} (w Q D L mul G Ci LC f) atom_rules []
 
-interpret_project_formula oldSuprema {m} (w Q D L mul G Ci LC f) ↔ OldSuprema hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionRealCuts.cut_freeClosed,
-    ConstructionProbeCostSupremum.family_freeClosed, ConstructionProbeCostSupremum.cap_freeClosed,
-    Project.Formula.extensionalEq]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionRealCuts.cut_semantics hM, ConstructionProbeCostSupremum.family_semantics hM,
-    ConstructionProbeCostSupremum.cap_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+certify_project_model oldSuprema {m} (w Q D L mul G Ci LC f) ↔ OldSuprema hM
+  using [source_encoding, source_edge, ConstructionRealCuts.cut, ConstructionProbeCostSupremum.family,
+    ConstructionProbeCostSupremum.cap, extensional_eq]
 
 
 def laws {m : Nat} (w Q R top J Domains Muls Heights Costs L projection G HL LC : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo HL L R)) (.conj
-  (ConstructionDirectedWeights.graph J Domains Heights projection HL) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.mapsTo LC L R)) (.conj (ConstructionDirectedWeights.graph J Domains Costs projection
-  LC) (.conj (ConstructionCutWeights.rangeBound top HL) (.conj (ConstructionProbeGateCap.bounds top LC)
-  (.conj (ConstructionProbeIntervalsSyntax.uniformMargins w Q L G HL LC) (.conj (exactMargins w Q L G HL LC)
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (5 : Fin (m+6))) (.bound
-  J.succ.succ.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Domains.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (4 : Fin (m+6)))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge Muls.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (3 : Fin (m+6)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Heights.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (2
-  : Fin (m+6)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Costs.succ.succ.succ.succ.succ.succ
-  (5 : Fin (m+6)) (1 : Fin (m+6)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (0 : Fin
-  (m+6)) (4 : Fin (m+6)) L.succ.succ.succ.succ.succ.succ)) (.imp (.forallE (.forallE (.iff
-  (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+6)).succ.succ (1 : Fin (m+8)) (0 : Fin
-  (m+8)))) (.conj (.mem (.bound (1 : Fin (m+8))) (.bound (4 : Fin (m+6)).succ.succ)) (ProjectSyntax.encode
-  id (ForcingDiagramOrder.product projection.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin
-  (m+6)).succ.succ (1 : Fin (m+8)) (0 : Fin (m+8)))))))) (.conj (.forallE (.forallE (.forallE (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+6)).succ.succ.succ (2 : Fin (m+9)) (1 : Fin
-  (m+9)))) (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge
-  HL.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+9)) (0 : Fin (m+9)))) (ProjectSyntax.encode id
-  (Source.SetLanguage.edge (2 : Fin (m+6)).succ.succ.succ (2 : Fin (m+9)) (0 : Fin (m+9))))))))) (.conj
-  (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin
-  (m+6)).succ.succ.succ (2 : Fin (m+9)) (1 : Fin (m+9)))) (.iff (ProjectSyntax.encode id
-  (Source.SetLanguage.edge LC.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+9)) (0 : Fin (m+9))))
-  (ProjectSyntax.encode id (Source.SetLanguage.edge (1 : Fin (m+6)).succ.succ.succ (2 : Fin (m+9)) (0 : Fin
-  (m+9))))))))) (oldSuprema w.succ.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ.succ (4 : Fin (m+6))
-  L.succ.succ.succ.succ.succ.succ (3 : Fin (m+6)) G.succ.succ.succ.succ.succ.succ (1 : Fin (m+6))
-  LC.succ.succ.succ.succ.succ.succ (0 : Fin (m+6))))))))))))))))))))))))))
+  project_from Laws {m} (w Q R top J Domains Muls Heights Costs L projection G HL LC) atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
+    UniformMargins ↦ (model_args% ConstructionProbeIntervalsSyntax.uniformMargins)]
 
-interpret_project_formula laws {m} (w Q R top J Domains Muls Heights Costs L projection G HL LC) ↔ Laws hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedWeights.graph_freeClosed,
-    ConstructionCutWeights.rangeBound_freeClosed, ConstructionProbeGateCap.bounds_freeClosed,
-    ConstructionProbeIntervalsSyntax.uniformMargins_freeClosed, exactMargins_freeClosed, oldSuprema_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M), ForcingDiagramOrder.product_semantics (M := M),
-    ConstructionDirectedWeights.graph_semantics hM, ConstructionCutWeights.rangeBound_semantics hM,
-    ConstructionProbeGateCap.bounds_semantics hM, ConstructionProbeIntervalsSyntax.uniformMargins_semantics hM,
-    exactMargins_semantics hM, oldSuprema_semantics hM]
+certify_project_model laws {m} (w Q R top J Domains Muls Heights Costs L projection G HL LC) ↔ Laws hM
+  using [object_iff, source_encoding, source_edge, project_source_rule ForcingSupportSize.mapsTo,
+    project_source_rule ForcingDiagramOrder.product, ConstructionDirectedWeights.graph,
+    ConstructionCutWeights.rangeBound, ConstructionProbeGateCap.bounds,
+    ConstructionProbeIntervalsSyntax.uniformMargins, exactMargins, oldSuprema]
 
 end PPAC.Migration.ConstructionDirectedHeightCost

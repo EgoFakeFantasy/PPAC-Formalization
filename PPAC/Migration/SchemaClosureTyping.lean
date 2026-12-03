@@ -1,3 +1,4 @@
+import PPAC.Migration.MatrixCoordinates
 /- Type preservation of the ORIGINAL tag-9 closure at EVERY internal count.
 Consume the existing recursion, equations, omega induction and addition; no new
 recursor or standard-code restriction. The finite schema-shell typing remains
@@ -37,13 +38,8 @@ def matrix : Source.Formula 2 := property 0 1
 
 theorem matrix_pred {m} (r : Fin 1 → Fin m) (x : Fin m) :
     MinimalPredicates.pred matrix r x = property (r 0) x := by
-  have h0 : Fin.lastCases x r (0 : Fin 2) = r 0 := by
-    change Fin.lastCases x r (0 : Fin 1).castSucc = r 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x r (1 : Fin 2) = x := by
-    change Fin.lastCases x r (Fin.last 1) = x
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred,matrix,property_rename,h0,h1]
+  simp (disch := decide) only [MinimalPredicates.pred, matrix, property_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem property_at {m} {Γ : Context m} (w n a d b f out : Fin m)
     (h : Derives Γ (property w n)) (hb : Derives Γ (Source.Formula.mem b w))

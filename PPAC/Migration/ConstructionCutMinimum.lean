@@ -29,16 +29,14 @@ theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF) {a b c d : M.Car
     (hc : Value a b c) (hd : Value a b d) : c = d :=
   (ModelTransfer.extensionality hM).eq_of_same_members c d (fun p => (hc p).trans (hd p).symm)
 
-theorem exists_minimum (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) : ∃ c, Cut hM w Q c ∧ Value a b c := by
+model_theorem exists_minimum (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b : M.Carrier .set}
+    ⟪twoRationalCuts⟫ : ∃ c, Cut hM w Q c ∧ Value a b c := by
   rcases cuts_total hM hw hQ ha hb with hab | hba
   · exact ⟨a,ha,fun p => ⟨fun hp => ⟨hp,hab p hp⟩,And.left⟩⟩
   · exact ⟨b,hb,fun p => ⟨fun hp => ⟨hba p hp,hp⟩,And.right⟩⟩
 
-theorem value_cases (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : Value a b c) : c = a ∨ c = b := by
+model_theorem value_cases (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hc : Value a b c) : c = a ∨ c = b := by
   rcases cuts_total hM hw hQ ha hb with hab | hba
   · exact Or.inl (value_unique hM hc (fun p => ⟨fun hp => ⟨hp,hab p hp⟩,And.left⟩))
   · exact Or.inr (value_unique hM hc (fun p => ⟨fun hp => ⟨hba p hp,hp⟩,And.right⟩))
@@ -46,9 +44,8 @@ theorem value_cases (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Ca
 theorem value_bounds {a b c : M.Carrier .set} (hc : Value a b c) : Subset c a ∧ Subset c b :=
   ⟨fun p hp => ((hc p).mp hp).1,fun p hp => ((hc p).mp hp).2⟩
 
-theorem value_nonempty (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : Value a b c)
+model_theorem value_nonempty (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hc : Value a b c)
     (han : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p a)
     (hbn : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p b) :
     ∃ p, (Project.FirstOrderSemantics.reduct M).mem p c := by

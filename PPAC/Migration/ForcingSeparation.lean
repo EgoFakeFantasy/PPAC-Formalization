@@ -79,10 +79,9 @@ theorem entry_permute (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨image,q,edge_action hM ha hs he hc hp hpq,hc,hpq⟩
 
 /-- Reuse the source group covariance and generic HS.smul under its Normal premise. -/
-theorem normal_context (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem normal_context (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F pi inv c r i : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (hpi : Permutation I pi) (hinv : Permutation I inv) (hpii : InverseGraph pi inv)
     (hcc : Permutation G c) (hc : ForcingConjugationGraph.Graph I G pi inv c)
     (hA : MapRel actionFormula v pi r) (hB : MapRel actionFormula v inv i) :
@@ -95,13 +94,11 @@ theorem normal_context (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 →
     ForcingProductCovariance.covariance hM v hp hG hinv hc hA' hB',
     hF.2.2.2 pi inv c hpi hinv.1 hpii hcc hc⟩
 
-theorem domain_transport (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F r : Fin k)
+model_theorem domain_transport (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F r : Fin k)
     {I K B w pi : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F)) (hpi : Permutation I pi)
+    ⟪actionAndFilter⟫ (hpi : Permutation I pi)
     (hA : MapRel actionFormula (fun j => env (rho j)) pi (env r)) :
     ForcingFormulaSymmetry.DomainTransport (ForcingConditionAction.actFormula (rho 6) r)
       (ForcingPairUnion.domain rho G F) env := by
@@ -132,13 +129,12 @@ theorem domain_transport (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- The existing full formula symmetry, for the literal HS domain and any
 internally obtained action graph. No extra ambient parameter is assumed. -/
-theorem symmetry (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
+model_theorem symmetry (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
     {I K B w pi a p q : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F)) (hpi : Permutation I pi)
+    ⟪actionAndFilter⟫ (hpi : Permutation I pi)
     (hA : MapRel actionFormula (fun j => env (rho j)) pi a)
     (phi : Formula n) (v v' : Fin n → M.Carrier .set)
     (hv : ∀ j, Action (env (rho 6)) a (v j) (v' j))
@@ -300,13 +296,12 @@ theorem testFormula_semantics {k n : Nat} (env : Fin k → M.Carrier .set)
 
 /-- Literal separationTest_permute: a selected edge index is transported to
 an actual edge of the same fixed name, and its forcing test is preserved. -/
-theorem test_permute (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
+model_theorem test_permute (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
     {I K B w pi a sigma f i child image p q : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F)) (hpi : Permutation I pi)
+    ⟪actionAndFilter⟫ (hpi : Permutation I pi)
     (hA : MapRel actionFormula (fun j => env (rho j)) pi a)
     (hs : ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) sigma)
     (hf : Family sigma f) (hfix : Action (env (rho 6)) a sigma sigma)
@@ -349,13 +344,12 @@ theorem test_permute (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
 
 /-- Instantiate the source collection with its literal child-index family,
 actual separation test and the constructed common subgroup. -/
-theorem exists_separate (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
+model_theorem exists_separate (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul sigma : Fin k)
     {I K B w : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪actionAndFilter⟫
     (hs : ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env sigma))
     (v : Fin n → Fin k)
     (hv : ∀ j, ForcingHS.HS actionFormula (fun l => env (rho l)) (env G) (env (rho 6)) (env F) (env (v j)))

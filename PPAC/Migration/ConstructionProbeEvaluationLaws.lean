@@ -22,8 +22,7 @@ def lengthSchema {m : Nat} (p : Project.UnarySchema m) : Project.UnarySchema (m+
   freeClosed := by
     simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
-theorem lengthSchema_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (p : Project.UnarySchema m)
+model_theorem lengthSchema_semantics ⟪modelFormulaEnvironment⟫ (p : Project.UnarySchema m)
     (D S n : M.Carrier .set) :
     (lengthSchema p).denote ((env.push D).push S) n ↔
       ∀ f x q, MapsTo n S f → (Project.FirstOrderSemantics.reduct M).mem x D →
@@ -43,12 +42,9 @@ theorem lengthSchema_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : N
   rfl
 
 /-- Adapt the source inductive Raw eliminator; every property is a pure formula. -/
-theorem raw_induction (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (p : Project.UnarySchema m)
+model_theorem raw_induction ⟪modelFormulaEnvironment⟫ (p : Project.UnarySchema m)
     {w D S zero : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hOld : ∀ x q, Old zero D x q → p.denote env q)
     (hCons : ∀ s t q, Cons w D S s t q → p.denote env t → p.denote env q) :
     ∀ q, Raw w D S q → p.denote env q := by
@@ -88,12 +84,9 @@ theorem raw_induction (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
   exact hAll n hn f x q hf hx hq
 
 /-- Source Raw.eval_oldAct, by its two constructor cases. -/
-theorem eval_oldAct (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem eval_oldAct (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I a q r input v y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (ha : OldAct w D S zero mul A a q r)
     (hv : Eval hM w D S zero mul A b W E q input v)
@@ -117,8 +110,7 @@ theorem injective_freeClosed {m : Nat} (w D S zero mul A b W E q : Fin m) :
   simp -implicitDefEqProofs [injective,Definitional.Formula.FreeClosed,
     ConstructionProbeEvaluationSyntax.eval_freeClosed,Project.Formula.extensionalEq_freeClosed_iff]
 
-theorem injective_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D S zero mul A b W E q : Fin m) :
+model_theorem injective_semantics ⟪modelFormulaEnvironment⟫ (w D S zero mul A b W E q : Fin m) :
     Project.Formula.satisfies env (injective w D S zero mul A b W E q) ↔
       ∀ input other y, Eval hM (env.bound w) (env.bound D) (env.bound S) (env.bound zero) (env.bound mul) (env.bound A) (env.bound b) (env.bound W) (env.bound E) (env.bound q) input y →
         Eval hM (env.bound w) (env.bound D) (env.bound S) (env.bound zero) (env.bound mul) (env.bound A) (env.bound b) (env.bound W) (env.bound E) (env.bound q) other y → input = other := by
@@ -128,12 +120,9 @@ theorem injective_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
   rfl
 
 /-- Source Raw.eval_injective; the induction predicate is explicitly separable. -/
-theorem eval_injective (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem eval_injective (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I q input other y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hinput : Eval hM w D S zero mul A b W E q input y)
     (hother : Eval hM w D S zero mul A b W E q other y) : input = other := by
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 9 := {
@@ -164,12 +153,9 @@ theorem eval_injective (hM : FirstOrder.Theory.Models M nativeZF)
   exact (he q).mp (hAll q (eval_raw hM hinput)) input other y hinput hother
 
 /-- Source Word.eval_letterAct, keeping its head-divisibility split. -/
-theorem eval_letterAct (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem eval_letterAct (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I s q r input v y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (ha : LetterAct w D S zero mul A b W E s q r)
     (hv : Eval hM w D S zero mul A b W E q input v)

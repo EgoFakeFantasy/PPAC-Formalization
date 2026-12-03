@@ -27,13 +27,9 @@ def Witness {k : Nat} (L : Formula (k+2)) (H : Formula (k+1)) (env : Fin k → M
     ∃ beta, Ordinal beta ∧ ∃ checked, Checked top beta checked ∧
       ∃ J, Predicate H env J ∧ Force L H env (args3 J X checked) P r (Source.SetLanguage.injection 0 1 2)
 
-theorem wellorderable_check_dense (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F mul top : Fin k)
+model_theorem wellorderable_check_dense (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F mul top : Fin k)
     {X p : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
@@ -72,10 +68,8 @@ theorem wellorderable_check_dense (hM : FirstOrder.Theory.Models M nativeZF) {k 
       (Fin.cases (ForcingAtomicBasic.eq_mono hM hpre ht hts hEq) (fun i => Fin.elim0 i))) j
 
 -- Retain the existing native injection eliminator verbatim; see SOURCE_LOCK.
-private theorem injection_one (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P p q f X Y x y z : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+private model_theorem injection_one ⟪applicationEnvironment⟫
+    {P p q f X Y x y z : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 f X Y) P p (Source.SetLanguage.injection 0 1 2))
     (hx : ForcingClassEvaluation.Predicate H env x) (hy : ForcingClassEvaluation.Predicate H env y)
     (hz : ForcingClassEvaluation.Predicate H env z)

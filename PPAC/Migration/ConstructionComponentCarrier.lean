@@ -3,7 +3,7 @@ The actual ground set of ALL vertices over the given root is a separation of
 Diagram(D,I) × (D × Power(D)). Reuse the existing full diagram carrier,
 native powerset/cartesian products and separation. No countability or rank
 bound is imposed. Consumers: component chains and the full glued component. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionComponentVertices
 import PPAC.Migration.ForcingDiagramCarrier
 
@@ -48,18 +48,14 @@ def code {m : Nat} (v r a U : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (PureKuratowskiProject.code (.bound 0) (.bound a.succ) (.bound U.succ))
     (PureKuratowskiProject.code (.bound v.succ) (.bound r.succ) (.bound 0)))
 
-interpret_project_formula code {m} (v r a U) ↔ Code
-  closed_with [PureKuratowskiProject.code]
-  interpreted_with [KuratowskiZF.code_correct hM]
+certify_project_model code {m} (v r a U) ↔ Code
+  using [kuratowski_code]
 
 def encodedVertex {m : Nat} (D I mul q v : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.conj (code v.succ.succ.succ 2 1 0)
-    (ConstructionComponentVertices.vertex D.succ.succ.succ I.succ.succ.succ
-      mul.succ.succ.succ q.succ.succ.succ 2 1 0))))
+  project_from EncodedVertex {m} (D I mul q v) atom_rules []
 
-interpret_project_formula encodedVertex {m} (D I mul q v) ↔ EncodedVertex
-  closed_with [code_freeClosed, ConstructionComponentVertices.vertex_freeClosed]
-  interpreted_with [code_semantics hM, ConstructionComponentVertices.vertex_semantics hM]
+certify_project_model encodedVertex {m} (D I mul q v) ↔ EncodedVertex
+  using [code, ConstructionComponentVertices.vertex]
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (D I mul q : M.Carrier .set) :
     ∃ V, Carrier D I mul q V := by
@@ -89,8 +85,7 @@ theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (D I mul q : M
 def carrier {m : Nat} (D I mul q V : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound V.succ)) (encodedVertex D.succ I.succ mul.succ q.succ 0))
 
-interpret_project_formula carrier {m} (D I mul q V) ↔ Carrier
-  closed_with [encodedVertex_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, encodedVertex_semantics hM]
+certify_project_model carrier {m} (D I mul q V) ↔ Carrier
+  using [object_iff, encodedVertex]
 
 end PPAC.Migration.ConstructionComponentCarrier

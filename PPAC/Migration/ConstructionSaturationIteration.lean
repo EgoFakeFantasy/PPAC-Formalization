@@ -3,7 +3,7 @@ The actual outer history operator, with the EXISTING initial/limit and the
 trace-bearing complete-round successor. It is total and unique on ALL
 internal set histories. Instantiate the original native ordinal recursor;
 no host well-foundedness and no arbitrary supplied step/tower. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSaturationIterationCases
 
 namespace PPAC.Migration.ConstructionSaturationIteration
@@ -26,9 +26,7 @@ def Operation (hM : FirstOrder.Theory.Models M nativeZF)
     Case hM w Q R top D mul e mark H C zero one K mu J S output) ∨
   (¬ (∃ J, Good hM w Q R top D mul e mark H C mu lengthBound S J)) ∧ output = zero
 
-theorem total_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem total_unique ⟪orderedModelWithDirectedChoice⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u K mu lengthBound)
     (S : M.Carrier .set) :
     ∃ output, Operation hM w Q R top D mul e mark H C zero one K mu lengthBound S output ∧
@@ -53,9 +51,7 @@ theorem total_unique (hM : FirstOrder.Theory.Models M nativeZF)
     · exact False.elim (hGood ⟨J,hJ⟩)
     · exact he
 
-theorem valid_step (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem valid_step ⟪orderedModelWithDirectedChoice⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u K mu lengthBound)
     (hGood : Good hM w Q R top D mul e mark H C mu lengthBound S J)
     (hOp : Operation hM w Q R top D mul e mark H C zero one K mu lengthBound S output) :
@@ -71,31 +67,17 @@ theorem valid_step (hM : FirstOrder.Theory.Models M nativeZF)
       hGood.1 hGood.2.1 hGood.2.2.1 hGood.2.2.2 hCase⟩
   · exact False.elim (hn ⟨J,hGood⟩)
 
-def good {m : Nat} (w Q R top D mul e mark H C mu lengthBound S J : Fin m) : Project.Formula 1 m :=
-  (.conj (Project.Formula.isOrdinal (.bound J)) (.conj (.mem (.bound J) (.bound lengthBound)) (.conj
-  (ConstructionTowerValidity.valid w Q R top D mul e mark H C J S) (ConstructionTowerCardinality.allSmall J
-  S mu))))
-
-interpret_project_formula good {m} (w Q R top D mul e mark H C mu lengthBound S J) ↔ Good hM
-  closed_with [Project.Formula.isOrdinal, ConstructionTowerValidity.valid_freeClosed,
-    ConstructionTowerCardinality.allSmall_freeClosed]
-  interpreted_with [Project.Formula.satisfies_isOrdinal_iff, ConstructionTowerValidity.valid_semantics hM,
-    ConstructionTowerCardinality.allSmall_semantics hM]
+project_model good {m} (w Q R top D mul e mark H C mu lengthBound S J) ↔ Good hM
+  atom_rules [IsOrdinal ↦ (Project.Formula.isOrdinal (.bound coord[0]))]
+  using [project_shape_rule isOrdinal, ConstructionTowerValidity.valid, ConstructionTowerCardinality.allSmall]
 
 
 def operation {m : Nat} (w Q R top D mul e mark H C zero one K mu lengthBound S output : Fin m) : Project.Formula 1 m :=
-  (.disj (.existsE (.conj (good w.succ Q.succ R.succ top.succ D.succ mul.succ e.succ mark.succ H.succ C.succ
-  mu.succ lengthBound.succ S.succ (0 : Fin (m+1))) (ConstructionSaturationIterationCases.caseValue w.succ
-  Q.succ R.succ top.succ D.succ mul.succ e.succ mark.succ H.succ C.succ zero.succ one.succ K.succ mu.succ (0
-  : Fin (m+1)) S.succ output.succ))) (.conj (.neg (.existsE (good w.succ Q.succ R.succ top.succ D.succ
-  mul.succ e.succ mark.succ H.succ C.succ mu.succ lengthBound.succ S.succ (0 : Fin (m+1)))))
-  (Project.Formula.extensionalEq (.bound output) (.bound zero))))
+  project_from Operation {m} (w Q R top D mul e mark H C zero one K mu lengthBound S output) atom_rules [
+    Case ↦ (model_args% ConstructionSaturationIterationCases.caseValue)]
 
-interpret_project_formula operation {m} (w Q R top D mul e mark H C zero one K mu lengthBound S output) ↔ Operation hM
-  closed_with [good_freeClosed, ConstructionSaturationIterationCases.caseValue_freeClosed,
-    Project.Formula.extensionalEq]
-  interpreted_with [good_semantics hM, ConstructionSaturationIterationCases.caseValue_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+certify_project_model operation {m} (w Q R top D mul e mark H C zero one K mu lengthBound S output) ↔ Operation hM
+  using [good, ConstructionSaturationIterationCases.caseValue, extensional_eq]
 
 
 def operatorSchema : Project.BinarySchema 15 where
@@ -130,9 +112,7 @@ theorem schema_semantics (hM : FirstOrder.Theory.Models M nativeZF)
   operation_semantics hM (((operatorEnv w Q R top D mul e mark H C zero one K mu lengthBound).push S).push output)
     2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 1 0
 
-theorem class_function (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem class_function ⟪orderedModelWithDirectedChoice⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u K mu lengthBound) :
     (Project.FirstOrderSemantics.reduct M).IsClassFunctionOnTransfiniteSequences
       (KuratowskiZF.interpretation hM)
@@ -147,9 +127,7 @@ def Recursive (hM : FirstOrder.Theory.Models M nativeZF)
   (Project.FirstOrderSemantics.reduct M).IsRecursiveSequence (KuratowskiZF.interpretation hM)
     (Operation hM w Q R top D mul e mark H C zero one K mu lengthBound) history length
 
-theorem recursive_exists (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem recursive_exists ⟪orderedModelWithDirectedChoice⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u K mu lengthBound)
     {length : M.Carrier .set} (hLength : (Project.FirstOrderSemantics.reduct M).IsOrdinal length) :
     ∃ history, Recursive hM w Q R top D mul e mark H C zero one K mu lengthBound length history := by

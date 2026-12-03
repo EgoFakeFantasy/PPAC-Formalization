@@ -51,13 +51,9 @@ def Empty {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     ¬ Forces false (orderFormula (rho 0) mul) env (env (rho 6)) x (env X) q
 
 /-- The actual common support and empty graph are constructor OUTPUTS. -/
-theorem empty_domain_injection (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F mul top X Y : Fin k)
+model_theorem empty_domain_injection (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F mul top X Y : Fin k)
     {p : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
@@ -113,13 +109,9 @@ theorem empty_domain_injection (hM : FirstOrder.Theory.Models M nativeZF) {k : N
 
 /-- No ordinal witness is supplied: reuse the existing empty-ordinal native
 certificate, actual check constructor and the already completed injection law. -/
-theorem empty_domain_wellorderable (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F mul top X : Fin k)
+model_theorem empty_domain_wellorderable (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F mul top X : Fin k)
     {p : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
@@ -168,13 +160,9 @@ theorem empty_domain_wellorderable (hM : FirstOrder.Theory.Models M nativeZF) {k
 
 /-- Exactly one actual HS member below one condition. No simultaneous choice
 of defaults, wellorders, quotient maps or family of names is involved. -/
-theorem nonwellorderable_member_dense (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F mul top X : Fin k)
+model_theorem nonwellorderable_member_dense (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F mul top X : Fin k)
     {p : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))

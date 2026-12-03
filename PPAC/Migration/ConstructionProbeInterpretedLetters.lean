@@ -1,5 +1,5 @@
 /- Pinned Path.interpretedLetter: descend f(x)*p(i) through the actual letter quotient. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbePresentationTransitions
 
 namespace PPAC.Migration.ConstructionProbeInterpretedLetters
@@ -19,17 +19,9 @@ def Value (f p mulN projection s y : M.Carrier .set) : Prop := ∃ i x fx pi,
   Product projection i x s ∧ PureKuratowski.PairMember M x fx f ∧
   PureKuratowski.PairMember M i pi p ∧ Product mulN fx pi y
 
-def value {m : Nat} (f p mulN projection s y : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product
-    projection.succ.succ.succ.succ 3 2 s.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.edge f.succ.succ.succ.succ 2 1)) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.edge p.succ.succ.succ.succ 3 0)) (ProjectSyntax.encode id (ForcingDiagramOrder.product
-    mulN.succ.succ.succ.succ 1 0 y.succ.succ.succ.succ)))))))))
-
-interpret_project_formula value {m} (f p mulN projection s y) ↔ Value
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M), KuratowskiZF.source_edge]
+project_model value {m} (f p mulN projection s y) ↔ Value
+  atom_rules []
+  using [source_encoding, project_source_rule ForcingDiagramOrder.product, source_edge]
 
 /-- The original lift compatibility calculation, with actual graph values. -/
 theorem value_transition {w D mul node factor N mulN f p i j x z fx fz pi pj y : M.Carrier .set}

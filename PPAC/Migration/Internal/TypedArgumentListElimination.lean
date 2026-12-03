@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.OriginalNumericTermProgram
 
 /-! 有类型原参数列表的实际Cons分解：内部前驱长度、头项合法性及完整尾列表类型。 -/
@@ -5,14 +6,9 @@ namespace PPAC.Migration.Internal.TypedArgumentListElimination
 open Source SourceAlgebra SourceLogic OmegaSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-def consParts {m} (w k a b h t : Fin m) : Formula m := .ex
-  (((Formula.mem (Fin.last m) w.castSucc).conj (successor k.castSucc (Fin.last m))).conj
-    ((SyntaxTermSyntax.term w.castSucc a.castSucc b.castSucc h.castSucc).conj
-      (SyntaxMixedImageCodeSyntax.termList w.castSucc (Fin.last m) a.castSucc b.castSucc t.castSucc)))
-
-theorem consParts_rename {m n} (w k a b h t : Fin m) (ρ : Fin m → Fin n) :
-    (consParts w k a b h t).rename ρ = consParts (ρ w) (ρ k) (ρ a) (ρ b) (ρ h) (ρ t) := by
-  simp only [consParts, Formula.rename, successor_rename, SyntaxTermSyntax.term_rename, SyntaxMixedImageCodeSyntax.termList_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation consParts {m n} (w k a b h t : Fin m) via ρ :=
+  ⟪∃ x, (x ∈ w ∧ successor(k, x)) ∧ SyntaxTermSyntax.term(w, a, b, h)
+    ∧ SyntaxMixedImageCodeSyntax.termList(w, x, a, b, t)⟫
 
 theorem head_term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w k a b h t n ell : Fin m)
     (hw : Derives Γ (omega w)) (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w k a b n))

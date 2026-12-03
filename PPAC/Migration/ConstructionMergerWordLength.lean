@@ -108,11 +108,9 @@ theorem lengthProductAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0
     GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M)]
   rfl
 
-theorem product_length (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem product_length (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W plus H T left right out a b c : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w) (hAdd : AdditionGraph hM w plus)
+    ⟪omegaWithZero⟫ (hAdd : AdditionGraph hM w plus)
     (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hl : (Project.FirstOrderSemantics.reduct M).mem left W) (hp : Product H left right out)
     (ha : Length w D L left a) (hb : Length w D L right b) (hc : Length w D L out c) : Product plus a b c := by

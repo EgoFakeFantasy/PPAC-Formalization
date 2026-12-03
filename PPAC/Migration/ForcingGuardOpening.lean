@@ -1,4 +1,5 @@
 
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingRelationGuardFormula
 
 /-! Actual original member OR relation guard compilation, lifted opening and
@@ -18,10 +19,8 @@ derive_rename direct {m l} (w z f T P S t N Y) with ρ using
   [Formula.rename, SyntaxForestSyntax.forest_rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename,
    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def data {k m} (order : Bool) (Reln : Source.Formula (k+2)) (w z f T P S A head q Y : Fin m) (v : Fin 4 → Fin m) : Formula m :=
-  (ForcingGuardCode.matrix order Reln w A f head q v).conj (direct w z f T P S (v 0) (v 1) Y)
-derive_rename data {k m l} (order : Bool) (Reln : Source.Formula (k+2)) (w z f T P S A head q Y : Fin m) (v : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [data, Formula.rename, ForcingGuardCode.matrix_rename, direct_rename]
+source_relation data {k m l} (order : Bool) (Reln : Source.Formula (k+2)) (w z f T P S A head q Y : Fin m) (v : Fin 4 → Fin m) via ρ :=
+  ⟪ForcingGuardCode.matrix(order, Reln, w, A, f, head, q, v) ∧ direct(w, z, f, T, P, S, v @ 0, v @ 1, Y)⟫
 def body {k m} (order : Bool) (Reln : Source.Formula (k+2)) (w z f T P S A head q Y : Fin m) : Formula (m+4) :=
   data order Reln (old 4 w) (old 4 z) (old 4 f) (old 4 T) (old 4 P) (old 4 S) (old 4 A) (old 4 head) (old 4 q) (old 4 Y) (slot 4)
 def result {k m} (order : Bool) (Reln : Source.Formula (k+2)) (w z f T P S A head q Y : Fin m) : Formula m :=

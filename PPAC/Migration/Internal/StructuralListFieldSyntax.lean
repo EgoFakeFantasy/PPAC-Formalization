@@ -1,20 +1,13 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.StructuralListPositions
 
 /-! 字段值是实际tail求值之后的原head投影；所有中间值保持内部对象见证。 -/
 namespace PPAC.Migration.Internal.StructuralListFieldSyntax
 open Source SourceAlgebra SourceLogic StructuralListProjectionSyntax
 
-def field {m} (w n i y : Fin m) : Formula m := .ex
-  ((iteration false w.castSucc n.castSucc i.castSucc (Fin.last m)).conj (step true w.castSucc (Fin.last m) y.castSucc))
+source_relation field {m k} (w n i y : Fin m) via s := ⟪∃ x, iteration(false, w, n, i, x) ∧ step(true, w, x, y)⟫
 
-def existsField {m} (w n i : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) w.castSucc).conj (field w.castSucc n.castSucc i.castSucc (Fin.last m)))
-
-derive_rename field {m k} (w n i y) with s using
-  [Formula.rename, iteration_rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsField {m k} (w n i) with s using
-  [Formula.rename, field_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsField {m k} (w n i : Fin m) via s := ⟪∃ x, x ∈ w ∧ field(w, n, i, x)⟫
 
 theorem intro_field {m} {Γ : Context m} (w n i y t : Fin m)
     (ht : Derives Γ (iteration false w n i t)) (hy : Derives Γ (step true w t y)) : Derives Γ (field w n i y) := by

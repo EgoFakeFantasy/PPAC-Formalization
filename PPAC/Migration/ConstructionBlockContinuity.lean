@@ -147,9 +147,7 @@ def OuterData (B history F terminalLegs V Domains E Images : M.Carrier .set) : P
     Continuous B Images
 
 /-- All actual outer limit stages, including the final internal limit. -/
-theorem outer_continuous (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem outer_continuous ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u K mu B history P F kappa
       V mulV unitV markV HV CV terminalLegs baseV : M.Carrier .set}
     (hctx : ConstructionSaturationIterationCases.Context hM w Q R top D mul e mark H C zero one u K mu B)

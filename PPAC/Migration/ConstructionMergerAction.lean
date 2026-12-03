@@ -2,7 +2,7 @@
 Actual internal right action on the prescribed quotient; injectivity is in the
 OLD factor, exactly as RightFreeAction requires, not cancellation of the copy.
 Consumer: literal Merger Word.act/product and its left cancellation. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerCopies
 
 namespace PPAC.Migration.ConstructionMergerAction
@@ -87,17 +87,9 @@ theorem factor_injective (hM : FirstOrder.Theory.Models M nativeZF)
   have hEqProd := copy_injective hC hp hEq haxd hayd
   exact (hm.2.1 a ha).2.2 x y ax hxD hy.1 hax (hEqProd.symm ▸ hay)
 
-def act {m0 : Nat} (D mul projection c m d : Fin m0) : Project.Formula 1 m0 :=
-  (.conj (.mem (.bound m) (.bound D)) (.existsE (.existsE (.existsE (.conj (.mem (.bound 1) (.bound
-  D.succ.succ.succ)) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ.succ
-  2 1 c.succ.succ.succ)) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product mul.succ.succ.succ 1
-  m.succ.succ.succ 0)) (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ.succ 2 0
-  d.succ.succ.succ)))))))))
-
-interpret_project_formula act {m0} (D mul projection c m d) ↔ Act
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M)]
+project_model act {m0} (D mul projection c m d) ↔ Act
+  atom_rules []
+  using [source_encoding, project_source_rule ForcingDiagramOrder.product]
 
 def actPair {m0 : Nat} (D mul projection p d : Fin m0) : Project.Formula 1 m0 :=
   (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0)) (act
@@ -197,22 +189,11 @@ def actionTable {m0 : Nat} (D mul projection A : Fin m0) : Project.Formula 1 m0 
   (.forallE (.forallE (.forallE (.iff (ProjectSyntax.encode id (ForcingDiagramOrder.product A.succ.succ.succ
   2 1 0)) (act D.succ.succ.succ mul.succ.succ.succ projection.succ.succ.succ 2 1 0)))))
 
-interpret_project_formula actionTable {m0} (D mul projection A) ↔ ActionTable
-  closed_with [ProjectSyntax.freeClosed, act_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M), act_semantics hM]
+certify_project_model actionTable {m0} (D mul projection A) ↔ ActionTable
+  using [object_iff, source_encoding, project_source_rule product, act]
 
 def rightFreeAction {m0 : Nat} (mul e L A : Fin m0) : Project.Formula 1 m0 :=
-  (.conj (.forallE (.imp (.mem (.bound 0) (.bound L.succ)) (ProjectSyntax.encode id
-  (ForcingDiagramOrder.product A.succ 0 e.succ 0)))) (.conj (.forallE (.forallE (.forallE (.forallE
-  (.forallE (.forallE (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  mul.succ.succ.succ.succ.succ.succ 4 3 2)) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  A.succ.succ.succ.succ.succ.succ 5 4 1)) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  A.succ.succ.succ.succ.succ.succ 1 3 0)) (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  A.succ.succ.succ.succ.succ.succ 5 2 0))))))))))) (.forallE (.forallE (.forallE (.forallE (.imp
-  (ProjectSyntax.encode id (ForcingDiagramOrder.product A.succ.succ.succ.succ 3 2 0)) (.imp
-  (ProjectSyntax.encode id (ForcingDiagramOrder.product A.succ.succ.succ.succ 3 1 0))
-  (Project.Formula.extensionalEq (.bound 2) (.bound 1))))))))))
+  project_from RightFreeAction {m0} (mul e L A) atom_rules []
 
 interpret_project_formula rightFreeAction {m0} (mul e L A) ↔ RightFreeAction
   closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq]
@@ -220,16 +201,9 @@ interpret_project_formula rightFreeAction {m0} (mul e L A) ↔ RightFreeAction
     GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M)]
 
 def copyLaw {m0 : Nat} (D mul projection A : Fin m0) : Project.Formula 1 m0 :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 1) (.bound
-  D.succ.succ.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  projection.succ.succ.succ.succ.succ.succ 5 4 2)) (.imp (ProjectSyntax.encode id
-  (ForcingDiagramOrder.product mul.succ.succ.succ.succ.succ.succ 4 1 3)) (.iff (ProjectSyntax.encode id
-  (ForcingDiagramOrder.product A.succ.succ.succ.succ.succ.succ 2 1 0)) (ProjectSyntax.encode id
-  (ForcingDiagramOrder.product projection.succ.succ.succ.succ.succ.succ 5 3 0))))))))))))
+  project_from CopyLaw {m0} (D mul projection A) atom_rules []
 
-interpret_project_formula copyLaw {m0} (D mul projection A) ↔ CopyLaw
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M)]
+certify_project_model copyLaw {m0} (D mul projection A) ↔ CopyLaw
+  using [object_iff, source_encoding, project_source_rule product]
 
 end PPAC.Migration.ConstructionMergerAction

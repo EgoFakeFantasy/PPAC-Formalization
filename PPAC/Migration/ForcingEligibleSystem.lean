@@ -2,6 +2,7 @@
 Bind every law to the SAME actual internal object and map families. All local
 quotient/eligibility mathematics is reused; Data uniqueness aligns witnesses.
 The certificate uses the existing internal L, without object Choice in nativeZF. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingEligibleMapFamily
 
 namespace PPAC.Migration.ForcingEligibleSystem
@@ -13,8 +14,7 @@ open ForcingProductSymmetry (orderFormula)
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1600000
 
-theorem map_data (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem map_data ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
     {v : Fin 7 → M.Carrier .set} {G F mul g q nameBound labels E diagrams objects S maps r s Or Os z a : M.Carrier .set}
     (hObj : ForcingEligibleFamily.Family R Hdom env v G F mul g q nameBound labels E diagrams objects)
     (hMaps : ForcingEligibleMapFamily.Family R Hdom env v G F mul g q nameBound labels E S maps)
@@ -76,8 +76,7 @@ def System (D objects maps : M.Carrier .set) : Prop :=
   ForcingEligibleMapFamily.Compatible objects maps ∧ Identity objects maps ∧
     Composition objects maps ∧ Injective objects maps ∧ Intersection D objects maps
 
-theorem identity_of_families (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem identity_of_families ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
     {v : Fin 7 → M.Carrier .set} {G F mul g q nameBound labels E diagrams objects S maps : M.Carrier .set}
     (hObj : ForcingEligibleFamily.Family R Hdom env v G F mul g q nameBound labels E diagrams objects)
     (hMaps : ForcingEligibleMapFamily.Family R Hdom env v G F mul g q nameBound labels E S maps) : Identity objects maps := by
@@ -88,8 +87,7 @@ theorem identity_of_families (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat
   exact ForcingEligibleRestriction.restrict_refl
     (ForcingLocalRestriction.restrict_refl hpr hQr hPr hR) (fun x hx => ((hOr x).mp hx).1) hA
 
-theorem composition_of_families (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem composition_of_families ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
     {v : Fin 7 → M.Carrier .set} {G F mul g q nameBound labels E diagrams objects S maps : M.Carrier .set}
     (hObj : ForcingEligibleFamily.Family R Hdom env v G F mul g q nameBound labels E diagrams objects)
     (hS : ForcingEligibleMapFamily.Arrows (v 0) mul diagrams S)
@@ -116,12 +114,9 @@ theorem composition_of_families (hM : FirstOrder.Theory.Models M nativeZF) {k : 
     (ForcingLocalRestriction.restrict_restrict hXY hYZ hpr hps hpt hf12 h01 h12 h02)
     (fun x hx => ((hOr x).mp hx).1) hA01 hA12 hA02 ha
 
-theorem system_of_families (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem system_of_families ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
     {w mu history kappa e mark H C incoming base I K B c t b labels nameBound g q Aq fixingQ E objects S maps : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
     (hD : Small (env (rho 0)) mu) (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
     (hRow : ConstructionTowerHistory.Row history kappa (env (rho 0)) (env mul) e mark H C incoming base kappa)
@@ -238,9 +233,7 @@ def intersection {m : Nat} (D objects maps : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up objects) p OP)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up objects) s0 O0)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up objects) s1 O1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up objects) v OV)) (.imp (ProjectSyntax.encode id (PairSyntax.ordered z0 s0 v)) (.imp (ProjectSyntax.encode id (PairSyntax.ordered z1 s1 v)) (.imp (ProjectSyntax.encode id (PairSyntax.ordered zk0 p s0)) (.imp (ProjectSyntax.encode id (PairSyntax.ordered zk1 p s1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up maps) z0 a0)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up maps) z1 a1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up maps) zk0 b0)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up maps) zk1 b1)) (.imp (ConstructionDiagramPlacements.rangeIntersection (up D) s0 s1 p) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge a0 x0 y)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge a1 x1 y)) (ProjectSyntax.encode id (ForcingLocalIntersection.result OP b0 b1 x0 x1))))))))))))))))))))))))))))))))))))
 
 def system {m : Nat} (D objects maps : Fin m) : Project.Formula 1 m :=
-  .conj (ProjectSyntax.encode id (ForcingEligibleMapFamily.compatible objects maps))
-    (.conj (identity objects maps) (.conj (composition objects maps)
-      (.conj (injective objects maps) (intersection D objects maps))))
+  project_from System {m} (D objects maps) atom_rules []
 
 
 end PPAC.Migration.ForcingEligibleSystem

@@ -16,17 +16,9 @@ open ForcingForcedAvailability (Carrier carrier carrier_freeClosed carrier_seman
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
 
-private theorem class_ideal (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau : Fin k)
+private model_theorem class_ideal ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau : Fin k)
     {d U : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hSmall : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
+    ⟪smallMergerDiagram⟫
     (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
@@ -77,8 +69,7 @@ private theorem class_ideal (hM : FirstOrder.Theory.Models M nativeZF)
   exact ForcingSystemAvailability.carrier_ideal hM hm hp.2.2.2.1 hObjMap hS hMap hSys
     hrO hActual.1 ha hActual.2
 
-private theorem carrier_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+private model_theorem carrier_mono (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w one d e r a tau bound U V : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hp : ForcingProductFamily.Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
@@ -93,8 +84,7 @@ private theorem carrier_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat
   exact (hV n).mpr ⟨hn,hna,s,A,H,sigma,hs,hSub,hA,hH,hLocal,
     ForcingPrincipalFilter.eqF_mono hM env rho mul hm hp he hr hde hEq⟩
 
-private theorem availability_family (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul bound r a tau : Fin k) :
+private model_theorem availability_family (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul bound r a tau : Fin k) :
     ∃ graph, ∀ d U, PureKuratowski.PairMember M d U graph ↔
       (Project.FirstOrderSemantics.reduct M).mem d (env (rho 3)) ∧
         Carrier (orderFormula (rho 0) mul) env (fun j => env (rho j)) (env G) (env F) (env mul)
@@ -127,16 +117,8 @@ private theorem availability_family (hM : FirstOrder.Theory.Models M nativeZF) {
     schema penv ht hu (fun d U hd hU => (hImage U).mpr ⟨d,hd,hU⟩)
   exact ⟨graph,fun d U => (hGraph d U).trans (and_congr_right (fun _ => hRel d U))⟩
 
-theorem class_dense_stable (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau d Qcuts Rcuts realTop : Fin k)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hSmall : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
+model_theorem class_dense_stable ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau d Qcuts Rcuts realTop : Fin k)
+    ⟪smallMergerDiagram⟫
     (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
@@ -198,16 +180,8 @@ theorem class_dense_stable (hM : FirstOrder.Theory.Models M nativeZF)
   have eUV := hStable f U V hfC hef heU hfV
   exact eUV.symm ▸ ((hGraph f V).mp hfV).2
 
-theorem class_dense_vertex (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau d Qcuts Rcuts realTop : Fin k)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hSmall : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
+model_theorem class_dense_vertex ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau d Qcuts Rcuts realTop : Fin k)
+    ⟪smallMergerDiagram⟫
     (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))

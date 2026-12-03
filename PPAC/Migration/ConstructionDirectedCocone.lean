@@ -2,7 +2,7 @@
 canonical stage graphs using existing Replacement and function construction.
 Naturality and all original weighted/pointed/conservative leg fields follow
 for this SAME actual internal family. No object Choice premise. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedLiftSyntax
 
 namespace PPAC.Migration.ConstructionDirectedCocone
@@ -28,39 +28,19 @@ def Cocone (J E Domains F L projection K : M.Carrier .set) : Prop :=
       ∀ x z, PureKuratowski.PairMember M x z ki ↔
         (Project.FirstOrderSemantics.reduct M).mem x D ∧ Product projection i x z
 
-def stageMap {m : Nat} (Domains L projection i f : Fin m) : Project.Formula 1 m :=
-  (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ i.succ (0 : Fin (m+1))))
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo f.succ (0 : Fin (m+1)) L.succ)) (.forallE
-  (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ.succ (1 : Fin (m+3)) (0 :
-  Fin (m+3)))) (.conj (.mem (.bound (1 : Fin (m+3))) (.bound (0 : Fin (m+1)).succ.succ))
-  (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ.succ i.succ.succ.succ (1 : Fin
-  (m+3)) (0 : Fin (m+3)))))))))))
-
-interpret_project_formula stageMap {m} (Domains L projection i f) ↔ StageMap
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M), ForcingDiagramOrder.product_semantics (M := M)]
+project_model stageMap {m} (Domains L projection i f) ↔ StageMap
+  atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
+  using [object_iff, source_encoding, source_edge, project_source_rule ForcingSupportSize.mapsTo,
+    project_source_rule ForcingDiagramOrder.product]
 
 
 def cocone {m : Nat} (J E Domains F L projection K : Fin m) : Project.Formula 1 m :=
-  (.conj (ConstructionDirectedWeightData.weightFamily J Domains L K) (.conj
-  (ConstructionDirectedWeightData.stable J E Domains F K) (.forallE (.forallE (.forallE (.imp (.mem (.bound
-  (2 : Fin (m+3))) (.bound J.succ.succ.succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Domains.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3)))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge K.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3)))) (.forallE (.forallE (.iff
-  (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+3)).succ.succ (1 : Fin (m+5)) (0 : Fin
-  (m+5)))) (.conj (.mem (.bound (1 : Fin (m+5))) (.bound (1 : Fin (m+3)).succ.succ)) (ProjectSyntax.encode
-  id (ForcingDiagramOrder.product projection.succ.succ.succ.succ.succ (2 : Fin (m+3)).succ.succ (1 : Fin
-  (m+5)) (0 : Fin (m+5))))))))))))))))
+  project_from Cocone {m} (J E Domains F L projection K) atom_rules []
 
-interpret_project_formula cocone {m} (J E Domains F L projection K) ↔ Cocone
-  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedWeightData.weightFamily_freeClosed,
-    ConstructionDirectedWeightData.stable_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionDirectedWeightData.weightFamily_semantics hM, ConstructionDirectedWeightData.stable_semantics hM,
-    ForcingDiagramOrder.product_semantics (M := M)]
+certify_project_model cocone {m} (J E Domains F L projection K) ↔ Cocone
+  using [object_iff, source_encoding, source_edge, ConstructionDirectedWeightData.weightFamily,
+    ConstructionDirectedWeightData.stable, project_source_rule ForcingDiagramOrder.product]
 
 
 theorem stage_map_unique (hM : FirstOrder.Theory.Models M nativeZF)

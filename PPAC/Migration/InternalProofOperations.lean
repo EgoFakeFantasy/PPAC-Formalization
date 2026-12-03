@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.InternalMPProof
 import PPAC.Migration.Internal.SyntaxTopFormulaTyping
 
@@ -89,11 +90,9 @@ private theorem logical_payload {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have hp := ProofTreeNodeBackward.matrix_backward test hZ 0 w code env hw ht (.conjI hn (.conjI hc HornRuleSyntax.truth_proved))
   exact package hZ test 0 w z code env hw hz hn hc hp
 
-def strengtheningInput {m} (test : Formula 1) (w z b B F N p : Fin m) : Formula m :=
-  (successor B b).conj ((WeakenFreeProgramSyntax.executed w z b B F N).conj
-    ((Formula.mem p w).conj (InternalMPProof.annotated test w z B N p)))
-derive_rename strengtheningInput {m l} (test : Formula 1) (w z b B F N p : Fin m) (r : Fin m → Fin l) by
-  simp only [strengtheningInput, Formula.rename, successor_rename, WeakenFreeProgramSyntax.executed_rename, InternalMPProof.annotated_rename]
+source_relation strengtheningInput {m l} (test : Formula 1) (w z b B F N p : Fin m) via r :=
+  ⟪successor(B, b) ∧ WeakenFreeProgramSyntax.executed(w, z, b, B, F, N) ∧ p ∈ w
+    ∧ InternalMPProof.annotated(test, w, z, B, N, p)⟫
 private theorem strengthening_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w z b B F N p : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (strengtheningInput test w z b B F N p)) : Derives Γ (environmentNat 3 w (SetLanguage.args3 b F p)) := by
   have ht := WeakenFreeProgramValue.source_type hZ w z b B F N hw (.conjL (.conjR hi))
@@ -127,10 +126,8 @@ private theorem strengthening_payload {m} {Γ : Context m} (hZ : ZFContext.Evide
     (.conjI hn3 (.conjI hc (.conjI (.conjL (.conjR (.conjR (.conjR hi)))) HornRuleSyntax.truth_proved)))
   exact package hZ test 4 w z code (SetLanguage.args3 b F p) hw hz hn3 hc hp
 
-def substitutionInput {m} (test : Formula 1) (w z b a L F N p : Fin m) : Formula m :=
-  (FreeSubstProgramSyntax.executed w z a b L N F).conj ((Formula.mem p w).conj (InternalMPProof.annotated test w z a N p))
-derive_rename substitutionInput {m l} (test : Formula 1) (w z b a L F N p : Fin m) (r : Fin m → Fin l) by
-  simp only [substitutionInput, Formula.rename, FreeSubstProgramSyntax.executed_rename, InternalMPProof.annotated_rename]
+source_relation substitutionInput {m l} (test : Formula 1) (w z b a L F N p : Fin m) via r :=
+  ⟪FreeSubstProgramSyntax.executed(w, z, a, b, L, N, F) ∧ p ∈ w ∧ InternalMPProof.annotated(test, w, z, a, N, p)⟫
 private theorem arguments_natural {m} {Γ : Context m} (w a b L : Fin m) (hl : Derives Γ (SyntaxFreeSubstSyntax.termList w a b L)) : Derives Γ (.mem L w) := by
   obtain_object hT : T := SyntaxFreeSubstSyntax.listBody w a b L from hl in Δ : Γ
   exact .conjL (.conjL (.conjL hT))
@@ -234,12 +231,9 @@ theorem substitution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : F
     (congrArg (existsResult test 5 w.castSucc z.castSucc) (five_map b F a L p Fin.castSucc))
   exact of_eq he.symm ho
 
-def forallInput {m} (test : Formula 1) (w z b a B F G p : Fin m) : Formula m :=
-  (SyntaxTopFormulaSyntax.abstracted w z b a B F G).conj
-    ((Formula.mem p w).conj (InternalMPProof.annotated test w z B F p))
-derive_rename forallInput {m l} (test : Formula 1) (w z b a B F G p : Fin m) (r : Fin m → Fin l) by
-  simp only [forallInput, Formula.rename, SyntaxTopFormulaSyntax.abstracted_rename, InternalMPProof.annotated_rename]
-
+source_relation forallInput {m l} (test : Formula 1) (w z b a B F G p : Fin m) via r :=
+  ⟪SyntaxTopFormulaSyntax.abstracted(w, z, b, a, B, F, G) ∧ p ∈ w
+    ∧ InternalMPProof.annotated(test, w, z, B, F, p)⟫
 private def forallParent {m} (test : Formula 1) (w z b U p : Fin m) : Formula m :=
   existsResult test 3 w z (SetLanguage.args3 b U p)
 private theorem forallParent_rename {m l} (test : Formula 1) (w z b U p : Fin m) (r : Fin m → Fin l) :

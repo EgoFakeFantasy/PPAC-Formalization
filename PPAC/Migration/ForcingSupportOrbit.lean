@@ -21,8 +21,7 @@ def conditionMoved {k : Nat} (rho : Fin 7 → Fin k) (g z out : Fin k) : Formula
   .ex ((ReplacementPredicates.rel actionFormula (paramsUp rho) g.castSucc (Fin.last k)).conj
     (Source.SetLanguage.edge (Fin.last k) z.castSucc out.castSucc))
 
-theorem conditionMoved_semantics {k : Nat} (env : Fin k → M.Carrier .set)
-    (rho : Fin 7 → Fin k) (g z out : Fin k) :
+model_theorem conditionMoved_semantics ⟪diagramAssignment⟫ (g z out : Fin k) :
     Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (conditionMoved rho g z out) ↔
       ConditionMoved (fun i => env (rho i)) (env g) (env z) (env out) := by
   simp only [conditionMoved,ConditionMoved,Formula.Realize,
@@ -54,10 +53,9 @@ theorem condition_mem {v : Fin 7 → M.Carrier .set} {g z x : M.Carrier .set}
   exact (ForcingProductFamily.action_permutation ((mapRel_action _ _ _).mp hA)).1.2 z x hx
 
 /-- Both original families are constructed as exact internal graphs. -/
-theorem exists_families (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem exists_families (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G H sigma z : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G)
+    ⟪permutationPresentation⟫
     (hH : (Project.FirstOrderSemantics.reduct M).MemberSubset H G)
     (hz : (Project.FirstOrderSemantics.reduct M).mem z (v 6)) :
     ∃ f a, NameFamily v H sigma f ∧ ActivationFamily v H z a := by
@@ -104,10 +102,9 @@ theorem exists_families (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 �
     (fun _ _ _ hm => condition_mem ((hrA _ _).mp hm))
   exact ⟨f,a,hNF,fun g out => (ha g out).trans (and_congr Iff.rfl (hrA g out))⟩
 
-theorem family_HS (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem family_HS (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F H sigma f : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (hH : (Project.FirstOrderSemantics.reduct M).MemberSubset H G)
     (hs : ForcingHS.HS actionFormula v G (v 6) F sigma) (hf : NameFamily v H sigma f) :
     ForcingCollectedHS.FamilyHS v G (v 6) F H f := by
@@ -119,10 +116,9 @@ theorem activations {v : Fin 7 → M.Carrier .set} {H z a : M.Carrier .set}
     (ha : ActivationFamily v H z a) : ForcingMixLaws.Activations (v 6) H a :=
   fun g out _ he => condition_mem ((ha g out).mp he).2
 
-theorem permutes (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem permutes (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G H sigma z f a : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hH : ForcingConjugationGraph.Subgroup I G H)
+    ⟪permutationPresentation⟫ (hH : ForcingConjugationGraph.Subgroup I G H)
     (hz : (Project.FirstOrderSemantics.reduct M).mem z (v 6))
     (hf : NameFamily v H sigma f) (ha : ActivationFamily v H z a) :
     ForcingEquivariantMix.Permutes v H H f a := by
@@ -145,10 +141,9 @@ theorem permutes (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Car
       (ForcingProductFamily.action_permutation hBactual).1 hProd hsi hsj⟩,
     (ha j b).mpr ⟨hj,C,hCrel,(hProd z b).mpr ⟨hz,t,hzt,htb⟩⟩,hsj,htb⟩
 
-theorem identity_members (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem identity_members (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G H sigma z f a : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hH : ForcingConjugationGraph.Subgroup I G H)
+    ⟪permutationPresentation⟫ (hH : ForcingConjugationGraph.Subgroup I G H)
     (hn : ForcingNames.IsName (v 6) sigma) (hz : (Project.FirstOrderSemantics.reduct M).mem z (v 6))
     (hf : NameFamily v H sigma f) (ha : ActivationFamily v H z a) :
     ∃ e, (Project.FirstOrderSemantics.reduct M).mem e H ∧

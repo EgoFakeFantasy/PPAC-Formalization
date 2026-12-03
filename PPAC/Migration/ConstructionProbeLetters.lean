@@ -1,6 +1,6 @@
 /- Actual internal direct-limit letters for pinned ProbeWords.Path.Letters.
 Representatives are omega x D; classes use the original common-stage relation. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeTransitions
 
 namespace PPAC.Migration.ConstructionProbeLetters
@@ -40,15 +40,10 @@ theorem related_trans {w D mul F p q r : M.Carrier .set} (hL : MeetsLaws w D mul
   obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
   exact ⟨i,x,k,z,hp,hr,hL.2.2.1 i x j y k z hxy hyz⟩
 
-def related {m : Nat} (w D mul F p q : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.existsE (.conj
-    (PureKuratowskiProject.code (.bound p.succ.succ.succ.succ) (.bound 3) (.bound 2))
-    (.conj (PureKuratowskiProject.code (.bound q.succ.succ.succ.succ) (.bound 1) (.bound 0))
-      (meets w.succ.succ.succ.succ D.succ.succ.succ.succ mul.succ.succ.succ.succ F.succ.succ.succ.succ 3 2 1 0))))))
-
-interpret_project_formula related {m} (w D mul F p q) ↔ Related
-  closed_with [PureKuratowskiProject.code, meets_freeClosed]
-  interpreted_with [KuratowskiZF.code_correct hM, meets_semantics hM]
+project_model related {m} (w D mul F p q) ↔ Related
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [kuratowski_code, meets]
 
 def Class (w D mul F C p c : M.Carrier .set) : Prop := ∀ q,
   (Project.FirstOrderSemantics.reduct M).mem q c ↔
@@ -58,9 +53,8 @@ def eqClass {m : Nat} (w D mul F C p c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound C.succ)) (related w.succ D.succ mul.succ F.succ p.succ 0)))
 
-interpret_project_formula eqClass {m} (w D mul F C p c) ↔ Class
-  closed_with [related_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, related_semantics hM]
+certify_project_model eqClass {m} (w D mul F C p c) ↔ Class
+  using [object_iff, related]
 
 theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) (w D mul F C p : M.Carrier .set) :
     ∃ c, Class w D mul F C p c := by
@@ -176,45 +170,28 @@ theorem projection_onto {w D mul F C L projection : M.Carrier .set}
   obtain ⟨p,hpC,hclass⟩ := (hL c).mp hc
   exact ⟨p,hpC,(hp p c).mpr ⟨hpC,hclass⟩⟩
 
-def representatives {m : Nat} (w D C : Fin m) : Project.Formula 1 m :=
-  (.forallE (.iff (.mem (.bound 0) (.bound C.succ)) (.existsE (.existsE (.conj (.mem (.bound 1) (.bound
-    w.succ.succ.succ)) (.conj (.mem (.bound 0) (.bound D.succ.succ.succ)) (PureKuratowskiProject.code (.bound 2)
-    (.bound 1) (.bound 0))))))))
-
-interpret_project_formula representatives {m} (w D C) ↔ Representatives
-  closed_with [PureKuratowskiProject.code]
-  interpreted_with [Project.Formula.satisfies_iff_iff, KuratowskiZF.code_correct hM]
+project_model representatives {m} (w D C) ↔ Representatives
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [object_iff, kuratowski_code]
 
 def letters {m : Nat} (w D mul F C L : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound L.succ)) (.existsE (.conj (.mem (.bound 0) (.bound C.succ.succ))
     (eqClass w.succ.succ D.succ.succ mul.succ.succ F.succ.succ C.succ.succ 0 1)))))
 
-interpret_project_formula letters {m} (w D mul F C L) ↔ Letters
-  closed_with [eqClass_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, eqClass_semantics hM]
+certify_project_model letters {m} (w D mul F C L) ↔ Letters
+  using [object_iff, eqClass]
 
 def projectionGraph {m : Nat} (w D mul F C projection : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge projection.succ.succ 1 0)) (.conj
-    (.mem (.bound 1) (.bound C.succ.succ)) (eqClass w.succ.succ D.succ.succ mul.succ.succ F.succ.succ
-    C.succ.succ 1 0)))))
+  project_from Projection {m} (w D mul F C projection) atom_rules [Class ↦ (model_args% eqClass)]
 
-interpret_project_formula projectionGraph {m} (w D mul F C projection) ↔ Projection
-  closed_with [ProjectSyntax.freeClosed, eqClass_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    eqClass_semantics hM]
+certify_project_model projectionGraph {m} (w D mul F C projection) ↔ Projection
+  using [object_iff, source_encoding, source_edge, eqClass]
 
 def equalityLaw {m : Nat} (w D mul F projection : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-    projection.succ.succ.succ.succ 3 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-    projection.succ.succ.succ.succ 2 0)) (.iff (Project.Formula.extensionalEq (.bound 1) (.bound 0)) (related w.succ.succ.succ.succ
-    D.succ.succ.succ.succ mul.succ.succ.succ.succ F.succ.succ.succ.succ 3 2))))))))
+  project_from EqualityLaw {m} (w D mul F projection) atom_rules []
 
-interpret_project_formula equalityLaw {m} (w D mul F projection) ↔ EqualityLaw
-  closed_with [Project.Formula.extensionalEq, ProjectSyntax.freeClosed, related_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    related_semantics hM]
+certify_project_model equalityLaw {m} (w D mul F projection) ↔ EqualityLaw
+  using [object_iff, extensional_eq, source_encoding, source_edge, related]
 
 end PPAC.Migration.ConstructionProbeLetters

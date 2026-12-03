@@ -1,4 +1,5 @@
 
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.GraphPointwiseEntries
 import PPAC.Migration.GraphInsertElimination
 
@@ -6,22 +7,14 @@ import PPAC.Migration.GraphInsertElimination
 namespace PPAC.Migration.Internal.SequenceSyntax
 open Source SourceAlgebra SourceLogic GraphSyntax OmegaSyntax
 
-def bounded {m} (f b : Fin m) : Formula m := .all (.all
-  ((edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).imp
-    (.mem (Fin.last (m+1)) b.castSucc.castSucc)))
-def sequence {m} (f n b : Fin m) : Formula m := (functionOn f n).conj (bounded f b)
-def value {m} (f i b : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) b.castSucc).conj (valueAt f.castSucc i.castSucc (Fin.last m)))
+source_relation bounded {m k} (f b : Fin m) via r := ⟪∀ u u1, edge(f, u, u1) → u1 ∈ b⟫
+source_relation sequence {m k} (f n b : Fin m) via r := ⟪functionOn(f, n) ∧ bounded(f, b)⟫
+source_relation value {m k} (f i b : Fin m) via r := ⟪∃ x, x ∈ b ∧ valueAt(f, i, x)⟫
 def append {m} (g k f n y b : Fin m) : Formula m := (sequence g k b).conj
   ((GraphInsertSyntax.edgeLaw g f n y).conj (RestrictionSyntax.restrict f g n))
 def appendExists {m} (k f n y b : Fin m) : Formula m := .ex
   (append (Fin.last m) k.castSucc f.castSucc n.castSucc y.castSucc b.castSucc)
 
-derive_rename bounded {m k} (f b) with r using
-  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-derive_rename sequence {m k} (f n b) with r using [Formula.rename, functionOn_rename, bounded_rename]
-derive_rename value {m k} (f i b) with r using
-  [Formula.rename, valueAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 derive_rename append {m k} (g d f n y b) with r using
   [Formula.rename, sequence_rename, GraphInsertSyntax.edgeLaw_rename, RestrictionSyntax.restrict_rename]
 derive_rename appendExists {m k} (d f n y b) with r using

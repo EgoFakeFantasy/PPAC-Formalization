@@ -2,7 +2,7 @@
 detector_fixed_eventually and StableSelectors.representative_eventually.
 The existing internal uniformization constructs actual representative and
 detector function graphs. Consumer: concrete component_selector_dense. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCountableGerms
 import PPAC.Migration.ExistingSmallUnion
 
@@ -41,58 +41,41 @@ def Detectors (D I chain X reps det : M.Carrier .set) : Prop := MapsTo X I det �
 def point {m : Nat} (D chain n x : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge chain.succ.succ.succ.succ.succ n.succ.succ.succ.succ.succ 4)) (.conj (ConstructionComponentCarrier.code 4 3 2 1) (.conj (ProjectSyntax.encode id (ForcingSupportedNames.range D.succ.succ.succ.succ.succ 3 0)) (.mem (.bound x.succ.succ.succ.succ.succ) (.bound 0))))))))))
 
-interpret_project_formula point {m} (D chain n x) ↔ Point
-  closed_with [ProjectSyntax.freeClosed, ConstructionComponentCarrier.code_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionComponentCarrier.code_semantics hM, ForcingSupportedNames.range_semantics (M := M)]
+certify_project_model point {m} (D chain n x) ↔ Point
+  using [source_encoding, source_edge, ConstructionComponentCarrier.code,
+    project_source_rule ForcingSupportedNames.range]
 
 def representatives {m : Nat} (H Q reps : Fin m) : Project.Formula 1 m :=
-  .conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo reps Q H))
-    (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge reps.succ.succ 1 0))
-      (.mem (.bound 0) (.bound 1)))))
+  project_from Representatives {m} (H Q reps) atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
 
-interpret_project_formula representatives {m} (H Q reps) ↔ Representatives
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M)]
+certify_project_model representatives {m} (H Q reps) ↔ Representatives
+  using [source_encoding, source_edge, project_source_rule ForcingSupportSize.mapsTo]
 
 def nonidentity {m : Nat} (w D chain Q reps N : Fin m) : Project.Formula 1 m :=
-  .forallE (.iff (.mem (.bound 0) (.bound N.succ)) (.conj (.mem (.bound 0) (.bound Q.succ))
-    (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge reps.succ.succ 1 0))
-      (.neg (ForcingTailCovariance.tailFixes w.succ.succ D.succ.succ 0 chain.succ.succ))))))
+  project_from Nonidentity {m} (w D chain Q reps N) atom_rules []
 
-interpret_project_formula nonidentity {m} (w D chain Q reps N) ↔ Nonidentity
-  closed_with [ProjectSyntax.freeClosed, ForcingTailCovariance.tailFixes_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingTailCovariance.tailFixes_semantics hM]
+certify_project_model nonidentity {m} (w D chain Q reps N) ↔ Nonidentity
+  using [object_iff, source_encoding, source_edge, ForcingTailCovariance.tailFixes]
 
 def detects {m : Nat} (D chain reps p x : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.existsE
-    (.conj (PureKuratowskiProject.code (.bound p.succ.succ.succ.succ) (.bound 3) (.bound 2))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge reps.succ.succ.succ.succ 3 1))
-    (.conj (point D.succ.succ.succ.succ chain.succ.succ.succ.succ 2 x.succ.succ.succ.succ)
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge 1 x.succ.succ.succ.succ 0))
-      (.neg (Project.Formula.extensionalEq (.bound 0) (.bound x.succ.succ.succ.succ))))))))))
+  project_from Detects {m} (D chain reps p x) atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0])),
+    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
 
-interpret_project_formula detects {m} (D chain reps p x) ↔ Detects
-  closed_with [ProjectSyntax.freeClosed, point_freeClosed, PureKuratowskiProject.code, Project.Formula.extensionalEq]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge, point_semantics hM]
+certify_project_model detects {m} (D chain reps p x) ↔ Detects
+  using [interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)),
+    interpretation_rule (KuratowskiZF.code_correct hM), source_encoding, source_edge, point,
+    closure_rule (PureKuratowskiProject.code), closure_rule (Project.Formula.extensionalEq)]
 
 def detectors {m : Nat} (D I chain X reps det : Fin m) : Project.Formula 1 m :=
-  .conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo det X I))
-    (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge det.succ.succ 1 0))
-      (detects D.succ.succ chain.succ.succ reps.succ.succ 1 0))))
+  project_from Detectors {m} (D I chain X reps det) atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
 
-interpret_project_formula detectors {m} (D I chain X reps det) ↔ Detectors
-  closed_with [ProjectSyntax.freeClosed, detects_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M), detects_semantics hM]
+certify_project_model detectors {m} (D I chain X reps det) ↔ Detectors
+  using [source_encoding, source_edge, project_source_rule ForcingSupportSize.mapsTo, detects]
 
-theorem exists_representatives (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_representatives ⟪modelWithDirectedChoice⟫
     {w D I mul q zero root vertices chain H Q : M.Carrier .set}
     (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
     (hC : Chain w D I mul q zero root vertices chain) (hQ : Classes w D chain H Q) :
@@ -152,8 +135,7 @@ theorem detector_exists (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨x,hAI x hx,C,n,pi,y,hp,hpi,⟨v,r,a,U,A,hv,hCode,hA,hx⟩,hxy,
     fun he => hxx (he ▸ hxy)⟩
 
-theorem exists_detectors (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_detectors ⟪modelWithDirectedChoice⟫
     {w D I mul q zero root vertices chain H Q reps N X : M.Carrier .set}
     (hC : Chain w D I mul q zero root vertices chain) (hH : Carrier D I mul q root H)
     (hReps : Representatives H Q reps) (hN : Nonidentity w D chain Q reps N)
@@ -265,8 +247,7 @@ def Laws (w D chain det : M.Carrier .set) : Prop :=
     PureKuratowski.Code M p C n → PureKuratowski.PairMember M p x det → NatLe N n →
       (PureKuratowski.PairMember M x y pi ↔ PureKuratowski.PairMember M x y sigma))
 
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construction ⟪modelWithDirectedChoice⟫
     {w D I mul q zero root vertices chain H Q : M.Carrier .set}
     (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
     (hC : Chain w D I mul q zero root vertices chain)

@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingTargetTheory
 import PPAC.Migration.ForcingProofContext
 import PPAC.Migration.ForcingWeakenedImages
@@ -17,12 +18,9 @@ open SyntaxRenameQuerySyntax (of_eq)
 open SyntaxMixedFormulaJudgmentSyntax (substituted substituted_rename)
 open ForcingTargetTheory (compilerPremise compilerEmptyName compilerGroundCarrierSlot compilerMemberAtGround)
 
-def carrierFields {m} (w S K i term : Fin m) : Formula m :=
-  (numeral 33 i).conj
-    ((StructuralListFieldSyntax.field w S i term).conj
-      (StructuralListFieldSyntax.field w S K term))
-
-derive_rename carrierFields {m l} (w S K i term) with r using [Formula.rename, numeral_rename, StructuralListFieldSyntax.field_rename]
+source_relation carrierFields {m l} (w S K i term : Fin m) via r :=
+  ⟪numeral(33, i) ∧ StructuralListFieldSyntax.field(w, S, i, term)
+    ∧ StructuralListFieldSyntax.field(w, S, K, term)⟫
 
 def carrierAlignmentData {m} (w f j K S i term : Fin m) : Formula m :=
   (carrierFields w S K i term).conj

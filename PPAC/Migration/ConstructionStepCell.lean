@@ -1,7 +1,7 @@
 /- Pinned CellTowers.stepCell/coefficients/dependencies.
 Encode the COMPLETE actual presentation, its terminal embedding and the
 existing parameter/support/dependency graphs in ONE internal record. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionFlatAttachments
 
 namespace PPAC.Migration.ConstructionStepCell
@@ -25,10 +25,9 @@ def typedProduct {m : Nat} (D mul : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (ConstructionProbeLetters.representatives D.succ D.succ 0)
     (ProjectSyntax.encode id (Source.SetLanguage.mapsTo mul.succ 0 D.succ)))
 
-interpret_project_formula typedProduct {m} (D mul) ↔ TypedProduct
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeLetters.representatives_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionProbeLetters.representatives_semantics hM, ForcingSupportSize.mapsTo_semantics (M := M)]
+certify_project_model typedProduct {m} (D mul) ↔ TypedProduct
+  using [source_encoding, ConstructionProbeLetters.representatives,
+    project_source_rule ForcingSupportSize.mapsTo]
 
 def Probe (hM : FirstOrder.Theory.Models M nativeZF)
     (w zero V GV unitV D R cell : M.Carrier .set) : Prop :=
@@ -92,12 +91,9 @@ theorem dependencies (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Use the retained mapped presentation and actual embedding. The
 Merger internal finite index is recovered from the ORIGINAL Request. -/
-theorem from_attached (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem from_attached ⟪constructibleOrderModel⟫
     {w zero one D0 mul0 e0 request N mulN eN markN f W G unit O roots V GV unitV leg nextLeg S R : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w) (hne : zero ≠ one)
+    ⟪omegaWithZero⟫ (hne : zero ≠ one)
     (hRequest : ConstructionRequestSchedule.Request w D0 mul0 e0 zero one request)
     (h : ConstructionSelectedAttachments.Attached hM w zero one request N mulN eN markN f W G unit O roots V GV unitV leg nextLeg S R) :
     ∃ cell, Data hM w zero one V GV unitV S R cell := by
@@ -131,8 +127,7 @@ theorem from_attached (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Recover Context.Requests from the same serialized complete round.
 The already selected original raw and both literal ranges stay unchanged. -/
-theorem from_block (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem from_block ⟪constructibleOrderModel⟫
     {w Q values top zero one K mu history outerF i code V GV unitV J Out j k A0 A1 : M.Carrier .set}
     (ht : ConstructionBlockTraces.At hM w Q values top zero one K mu history outerF i code)
     (ha : ConstructionBlockAttachments.At hM w Q values top zero one code V GV unitV J Out j k A0 A1) :
@@ -148,8 +143,7 @@ theorem from_block (hM : FirstOrder.Theory.Models M nativeZF)
     hReq,_,_,_,_,_,_,_,_,_,_,_,_,hAttached⟩ := hSelected
   exact from_attached hM hOrder hw hz hzw (ConstructionRequestSchedule.zero_ne_one hz hone) (hRequests j request hReq) hAttached
 
-theorem from_step (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem from_step ⟪constructibleOrderModel⟫
     {w Q values top zero one K mu history outerF kappa traces V GV unitV A0 A1 : M.Carrier .set}
     (ht : ConstructionBlockTraces.Family hM w Q values top zero one K mu history outerF kappa traces)
     (h : ConstructionFlatAttachments.Step hM w Q values top zero one traces V GV unitV A0 A1)
@@ -158,168 +152,47 @@ theorem from_step (hM : FirstOrder.Theory.Models M nativeZF)
   · exact (hne he).elim
   · exact from_block hM hOrder ((ht.2 i code).mp hcode).2.1 ha
 
-def probe {m : Nat} (w zero V GV unitV D R cell : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionRoundSelection.pack 28
-  27 26 25 24 23 22 21 20 7) (.conj (ConstructionRoundSelection.pack 19 18 17 16 15 14 13 12 11 6) (.conj
-  (ConstructionRoundSelection.pack 10 9 8 7 6
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  5) (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  28
-  unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))
-  (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.conical
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  28
-  unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))
-  (.conj (ConstructionProbeSharedIntersections.conditionalJoins
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  28) (.conj (ConstructionProbePushoutSyntax.presentation
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  28
-  unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  27 26 25 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9) (.conj (ConstructionProbePushoutSyntax.hom 14
-  V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  12
-  GV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  13
-  unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  8) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection 8 14
-  V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))
-  (.conj (ConstructionAttachmentCoefficients.oldFixed 9 8) (.conj (ProjectSyntax.encode id
-  (ForcingSupportedNames.range 14 8
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))
-  (.conj (ConstructionCellParameters.probeParameters 27 26 25 24 4) (.conj (ConstructionCellParameters.result
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  14
-  V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  GV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  9 10 8
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  4 3 2 1 0) (.conj (ConstructionRoundSelection.pack
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  5 4 3 2 1 0
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  cell.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.conj (.neg (Project.Formula.extensionalEq (.bound 26) (.bound unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))) (.conj (.neg (Project.Formula.extensionalEq (.bound 25) (.bound unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))) (.conj (ConstructionProbePath.terminalTable w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 28 24 27 22) (.conj (ConstructionProbeConservativeSyntax.conservative D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 14 28 12 9) (.conj (ConstructionConservativeHull.closure V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.conj (ConstructionConservativeHull.productGraph D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 28) (typedProduct D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 28))))))))))))))))))))))))))))))))))))))))))))))))))
-
-interpret_project_formula probe {m} (w zero V GV unitV D R cell) ↔ Probe hM
-  closed_with [ConstructionConservativeHull.closure_freeClosed, ConstructionConservativeHull.productGraph_freeClosed,
-    Project.Formula.extensionalEq, ConstructionProbePath.terminalTable_freeClosed,
-    ConstructionProbeConservativeSyntax.conservative_freeClosed, ProjectSyntax.freeClosed,
-    ConstructionRoundSelection.pack_freeClosed, ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,
-    ConstructionProbePushoutSyntax.presentation_freeClosed, ConstructionProbePushoutSyntax.hom_freeClosed,
-    ConstructionAttachmentCoefficients.oldFixed_freeClosed, ConstructionCellParameters.probeParameters_freeClosed,
-    ConstructionCellParameters.result_freeClosed, typedProduct_freeClosed]
-  interpreted_with [ConstructionConservativeHull.closure_semantics hM,
-    ConstructionConservativeHull.productGraph_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ConstructionProbePath.terminalTable_semantics hM, ConstructionProbeConservativeSyntax.conservative_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M), ForcingDiagramPoset.conical_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M), ForcingSupportedNames.range_semantics (M := M),
-    ConstructionRoundSelection.pack_semantics hM, ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ConstructionProbePushoutSyntax.presentation_semantics hM, ConstructionProbePushoutSyntax.hom_semantics hM,
-    ConstructionAttachmentCoefficients.oldFixed_semantics hM, ConstructionCellParameters.probeParameters_semantics hM,
-    ConstructionCellParameters.result_semantics hM, typedProduct_semantics hM]
+project_model probe {m} (w zero V GV unitV D R cell) ↔ Probe hM
+  atom_rules [
+    Presentation ↦ (model_args% ConstructionProbePushoutSyntax.presentation),
+    Hom ↦ (model_args% ConstructionProbePushoutSyntax.hom),
+    Injection ↦ (ProjectSyntax.encode id (Source.SetLanguage.injection coord[0] coord[2] coord[1])),
+    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0]))),
+    Conservative ↦ (model_args% ConstructionProbeConservativeSyntax.conservative)]
+  using [ConstructionConservativeHull.closure, ConstructionConservativeHull.productGraph, extensional_eq,
+    ConstructionProbePath.terminalTable, ConstructionProbeConservativeSyntax.conservative, source_encoding,
+    project_source_rule ForcingDiagramPoset.leftCancelMonoid, project_source_rule ForcingDiagramPoset.conical,
+    project_source_rule ForcingSupportSize.injection, project_source_rule ForcingSupportedNames.range,
+    ConstructionRoundSelection.pack, ConstructionProbeSharedIntersections.conditionalJoins,
+    ConstructionProbePushoutSyntax.presentation, ConstructionProbePushoutSyntax.hom,
+    ConstructionAttachmentCoefficients.oldFixed, ConstructionCellParameters.probeParameters,
+    ConstructionCellParameters.result, typedProduct]
 
 def merger {m : Nat} (w zero one V GV unitV D R cell : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.conj (ConstructionRoundSelection.pack 21 20 19 18 17 16 15 14 13 6) (.conj (ConstructionRoundSelection.pack 12
-  11 10 9 8 7 6
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  5) (.conj (.mem (.bound 20) (.bound
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))
-  (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  21
-  unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))
-  (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.conical
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  21
-  unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))
-  (.conj (ConstructionProbeSharedIntersections.conditionalJoins
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  21) (.conj (ConstructionMergerRelations.valid 20
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  21 19) (.conj (ConstructionMergerPushout.presentation
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  20
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  21
-  unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  19 18 17 16 15 14 13 12 11 10 9 8) (.conj (ConstructionProbePushoutSyntax.hom 14
-  V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  11
-  GV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  10
-  unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  7) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection 7 14
-  V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))
-  (.conj (ConstructionAttachmentCoefficients.oldFixed 9 7) (.conj (ProjectSyntax.encode id
-  (ForcingSupportedNames.range 14 7
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))
-  (.conj (ConstructionCellParameters.mergerParameters 19 4) (.conj (ConstructionCellParameters.result
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  20 14
-  V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  GV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  9 8 7
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 4
-  3 2 1 0) (.conj (ConstructionRoundSelection.pack
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  5 4 3 2 1 0
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  cell.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid 14 11 10)) (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.conical 14 11 10)) (.conj (ConstructionConservativeHull.closure V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.conj (ConstructionConservativeHull.productGraph D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 21) (.conj (ConstructionRequestCarrier.wellFormed 20 D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 19) (typedProduct D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 21)))))))))))))))))))))))))))))))))))))))))))
+  project_from Merger {m} (w zero one V GV unitV D R cell) atom_rules [
+    Hom ↦ (model_args% ConstructionProbePushoutSyntax.hom),
+    Injection ↦ (ProjectSyntax.encode id (Source.SetLanguage.injection coord[0] coord[2] coord[1]))]
 
-interpret_project_formula merger {m} (w zero one V GV unitV D R cell) ↔ Merger
-  closed_with [ConstructionRequestCarrier.wellFormed_freeClosed, ConstructionConservativeHull.closure_freeClosed,
-    ConstructionConservativeHull.productGraph_freeClosed, ProjectSyntax.freeClosed,
-    ConstructionRoundSelection.pack_freeClosed, ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,
-    ConstructionMergerRelations.valid_freeClosed, ConstructionMergerPushout.presentation_freeClosed,
-    ConstructionProbePushoutSyntax.hom_freeClosed, ConstructionAttachmentCoefficients.oldFixed_freeClosed,
-    ConstructionCellParameters.mergerParameters_freeClosed, ConstructionCellParameters.result_freeClosed,
-    typedProduct_freeClosed]
-  interpreted_with [ConstructionRequestCarrier.wellFormed_semantics hM,
-    ConstructionConservativeHull.closure_semantics hM, ConstructionConservativeHull.productGraph_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M), ForcingDiagramPoset.conical_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M), ForcingSupportedNames.range_semantics (M := M),
-    ConstructionRoundSelection.pack_semantics hM, ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ConstructionMergerRelations.valid_semantics hM, ConstructionMergerPushout.presentation_semantics hM,
-    ConstructionProbePushoutSyntax.hom_semantics hM, ConstructionAttachmentCoefficients.oldFixed_semantics hM,
-    ConstructionCellParameters.mergerParameters_semantics hM, ConstructionCellParameters.result_semantics hM,
-    typedProduct_semantics hM]
+certify_project_model merger {m} (w zero one V GV unitV D R cell) ↔ Merger
+  using [ConstructionRequestCarrier.wellFormed, ConstructionConservativeHull.closure,
+    ConstructionConservativeHull.productGraph, source_encoding,
+    project_source_rule ForcingDiagramPoset.leftCancelMonoid, project_source_rule ForcingDiagramPoset.conical,
+    project_source_rule ForcingSupportSize.injection, project_source_rule ForcingSupportedNames.range,
+    ConstructionRoundSelection.pack, ConstructionProbeSharedIntersections.conditionalJoins,
+    ConstructionMergerRelations.valid, ConstructionMergerPushout.presentation,
+    ConstructionProbePushoutSyntax.hom, ConstructionAttachmentCoefficients.oldFixed,
+    ConstructionCellParameters.mergerParameters, ConstructionCellParameters.result, typedProduct]
 
 def data {m : Nat} (w zero one V GV unitV D R cell : Fin m) : Project.Formula 1 m :=
   (.disj (probe w zero V GV unitV D R cell) (merger w zero one V GV unitV D R cell))
 
-interpret_project_formula data {m} (w zero one V GV unitV D R cell) ↔ Data hM
-  closed_with [probe_freeClosed, merger_freeClosed]
-  interpreted_with [probe_semantics hM, merger_semantics hM]
+certify_project_model data {m} (w zero one V GV unitV D R cell) ↔ Data hM
+  using [probe, merger]
 
 def dependencyField {m : Nat} (zero cell deps : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (ConstructionRoundSelection.pack 5 4 3 2 1 0
-  deps.succ.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ.succ
-  cell.succ.succ.succ.succ.succ.succ)))))))
+  project_from DependencyField {m} (zero cell deps) atom_rules []
 
-interpret_project_formula dependencyField {m} (zero cell deps) ↔ DependencyField
-  closed_with [ConstructionRoundSelection.pack_freeClosed]
-  interpreted_with [ConstructionRoundSelection.pack_semantics hM]
+certify_project_model dependencyField {m} (zero cell deps) ↔ DependencyField
+  using [ConstructionRoundSelection.pack]
 
 end PPAC.Migration.ConstructionStepCell

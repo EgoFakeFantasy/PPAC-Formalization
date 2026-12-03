@@ -1,5 +1,5 @@
 /- Native pure-set certificate for the pinned liftHom into every internal monoid. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeLiftHom
 import PPAC.Migration.ConstructionProbeGeneratorSyntax
 
@@ -16,9 +16,7 @@ def preservesProducts {m : Nat} (mul mulN F : Fin m) : Project.Formula 1 m :=
     (Source.SetLanguage.edge F.succ.succ.succ.succ.succ.succ 3 0)) (ProjectSyntax.encode id
     (ForcingDiagramOrder.product mulN.succ.succ.succ.succ.succ.succ 2 1 0))))))))))))
 
-interpret_project_formula preservesProducts {m} (mul mulN F) ↔ PreservesProducts
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M)]
+certify_project_model preservesProducts {m} (mul mulN F) ↔ PreservesProducts
+  using [source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product]
 
 end PPAC.Migration.ConstructionProbeLiftHomSyntax

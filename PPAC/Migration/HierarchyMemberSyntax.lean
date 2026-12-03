@@ -1,37 +1,19 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.HierarchyHistory
 
 /-! 层成员递归的纯对象存在式；索引、历史输出及子集均为内部集合。 -/
 namespace PPAC.Migration.HierarchyMemberSyntax
 open Source SourceAlgebra SourceLogic GraphSyntax RestrictionSyntax HierarchyLayerSyntax
 
-def graphData {m} (a h z b v : Fin m) : Formula m :=
-  (Formula.mem b a).conj ((edge h b v).conj (subset z v))
+source_relation graphData {m k} (a h z b v : Fin m) via r := ⟪b ∈ a ∧ edge(h, b, v) ∧ subset(z, v)⟫
 
-def layerData {m} (a z b v : Fin m) : Formula m :=
-  (Formula.mem b a).conj ((layer b v).conj (subset z v))
+source_relation layerData {m k} (a z b v : Fin m) via r := ⟪b ∈ a ∧ layer(b, v) ∧ subset(z, v)⟫
 
-def graphMember {m} (a h z : Fin m) : Formula m := .ex (.ex
-  (graphData a.castSucc.castSucc h.castSucc.castSucc z.castSucc.castSucc
-    (Fin.last m).castSucc (Fin.last (m+1))))
+source_relation graphMember {m k} (a h z : Fin m) via r := ⟪∃ x x1, graphData(a, h, z, x, x1)⟫
 
-def layerMember {m} (a z : Fin m) : Formula m := .ex (.ex
-  (layerData a.castSucc.castSucc z.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
+source_relation layerMember {m k} (a z : Fin m) via r := ⟪∃ x x1, layerData(a, z, x, x1)⟫
 
-def membership {m} (a y : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) y.castSucc).iff (layerMember a.castSucc (Fin.last m)))
-
-derive_rename graphData {m k} (a h z b v) with r using [Formula.rename, edge_rename, subset_rename]
-
-derive_rename layerData {m k} (a z b v) with r using [Formula.rename, layer_rename, subset_rename]
-
-derive_rename graphMember {m k} (a h z) with r using
-  [Formula.rename, graphData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename layerMember {m k} (a z) with r using
-  [Formula.rename, layerData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename membership {m k} (a y) with r using
-  [Formula.rename, Formula.iff, layerMember_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation membership {m k} (a y : Fin m) via r := ⟪∀ u, u ∈ y ↔ layerMember(a, u)⟫
 
 theorem intro_graphMember {m} {Γ : Context m} (a h z b v : Fin m)
     (hw : Derives Γ (graphData a h z b v)) : Derives Γ (graphMember a h z) := by

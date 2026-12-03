@@ -60,8 +60,7 @@ theorem eqG_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
     ForcingAtomicRelations.forces_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
-theorem eqG_refl (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem eqG_refl (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e g r : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
@@ -75,14 +74,12 @@ theorem eqG_refl (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     hp.2.2.2.2.1 hp.2.2.2.1 hp.2.2.2.2.2
   exact ⟨d,z,hd,hz,ForcingAtomicBasic.eq_refl hM hpre sigma z hzW⟩
 
-theorem eqG_symm (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {env : Fin k → M.Carrier .set} {W g r sigma tau : M.Carrier .set}
+model_theorem eqG_symm ⟪modelRelationArity⟫ {env : Fin k → M.Carrier .set} {W g r sigma tau : M.Carrier .set}
     (h : EqG R env W g r sigma tau) : EqG R env W g r tau sigma := by
   obtain ⟨d,z,hd,hz,he⟩ := h
   exact ⟨d,z,hd,hz,ForcingAtomicBasic.eq_symm hM he⟩
 
-theorem eqG_trans (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem eqG_trans (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e g r sigma tau upsilon : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
@@ -106,8 +103,7 @@ theorem eqG_trans (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- Source quotient restriction's well-definedness: keep the same Cohen
 witness and strengthen only the ground diagram. -/
-theorem eqG_restrict (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem eqG_restrict (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e g r s sigma tau : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))

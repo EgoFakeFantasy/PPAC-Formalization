@@ -3,7 +3,7 @@ at each internal alpha is unique. Collection and Union produce ONE bounding
 set for every alpha in K, independent of row data and Cohen conditions.
 Reuse the accepted ordinal-enumeration/order proof; object Choice is
 supplied only inside the existing L interpretation. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermBestCoset
 import PPAC.Migration.ConstructionScheduleOrder
 
@@ -16,15 +16,9 @@ set_option maxHeartbeats 8000000
 def PatternSpace (w N B alpha T : M.Carrier .set) : Prop := ∃ A S E,
   Space alpha B A ∧ Space w A S ∧ Classes w S E ∧ Space N E T
 
-def patternSpace {m : Nat} (w N B alpha T : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.conj (ConstructionGermEventual.space alpha.succ.succ.succ B.succ.succ.succ 2)
-    (.conj (ConstructionGermEventual.space w.succ.succ.succ 2 1)
-      (.conj (ConstructionGermEventual.classes w.succ.succ.succ 1 0)
-        (ConstructionGermEventual.space N.succ.succ.succ 0 T.succ.succ.succ))))))
-
-interpret_project_formula patternSpace {m} (w N B alpha T) ↔ PatternSpace
-  closed_with [ConstructionGermEventual.space_freeClosed, ConstructionGermEventual.classes_freeClosed]
-  interpreted_with [ConstructionGermEventual.space_semantics hM, ConstructionGermEventual.classes_semantics hM]
+project_model patternSpace {m} (w N B alpha T) ↔ PatternSpace
+  atom_rules []
+  using [ConstructionGermEventual.space, ConstructionGermEventual.classes]
 
 theorem function_space_unique (hM : FirstOrder.Theory.Models M nativeZF) {A B S T : M.Carrier .set}
     (hS : Space A B S) (hT : Space A B T) : S = T :=
@@ -55,14 +49,11 @@ def Covers (w N B K O : M.Carrier .set) : Prop := ∀ alpha T,
   (Project.FirstOrderSemantics.reduct M).mem alpha K → PatternSpace w N B alpha T →
     (Project.FirstOrderSemantics.reduct M).MemberSubset T O
 
-def covers {m : Nat} (w N B K O : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.imp (.mem (.bound 1) (.bound K.succ.succ))
-    (.imp (patternSpace w.succ.succ N.succ.succ B.succ.succ 1 0)
-      (Project.Formula.subset (.bound 0) (.bound O.succ.succ)))))
-
-interpret_project_formula covers {m} (w N B K O) ↔ Covers
-  closed_with [patternSpace_freeClosed, Project.Formula.subset]
-  interpreted_with [Project.Formula.satisfies_subset_iff, patternSpace_semantics hM]
+project_model covers {m} (w N B K O) ↔ Covers
+  atom_rules [
+    MemberSubset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0]))]
+  using [interpretation_rule (Project.Formula.satisfies_subset_iff), patternSpace,
+    closure_rule (Project.Formula.subset)]
 
 theorem exists_cover (hM : FirstOrder.Theory.Models M nativeZF)
     {w : M.Carrier .set} (N B K : M.Carrier .set)

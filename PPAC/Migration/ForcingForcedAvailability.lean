@@ -48,13 +48,10 @@ theorem available_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Na
     ForcingPrincipalFilter.eqF_semantics hM]
   rfl
 
-theorem actual_available_iff (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem actual_available_iff ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
     {w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq
       d g oi objects S mi maps r a Ar Hr X Q pr Or tau x n : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
     (hSmall : ForcingSupportSize.Small (env (rho 0)) mu)
     (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
@@ -181,13 +178,10 @@ theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
 
 /-- The chosen normalized name has a class in the actual exact fiber.
 System laws are obtained from the existing family producer, not assumed. -/
-theorem exists_fiber_principal (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem exists_fiber_principal ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
     {w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq
       d g oi objects S mi maps r a Ar Hr X Q pr Or tau U z : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
     (hSmall : ForcingSupportSize.Small (env (rho 0)) mu)
     (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)

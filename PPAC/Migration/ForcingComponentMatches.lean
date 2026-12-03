@@ -1,7 +1,7 @@
 /- Pinned ComponentGluing.Point/Matches/refl/symm/trans/same/common:301-347.
 The comparison uses actual common contractions and the SAME literal restriction
 maps. Consumer: gluingSetoid/Glued/toGlued; no independently chosen bijections. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingComponentFibers
 
 namespace PPAC.Migration.ForcingComponentMatches
@@ -225,29 +225,23 @@ theorem related_onto_common (hM : FirstOrder.Theory.Models M nativeZF)
 def related {m : Nat} (D I mul q objects maps v X x w Y y : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionComponentCofinal.encodedArrow D.succ.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ.succ v.succ.succ.succ.succ.succ.succ.succ 6 4) (.conj (ConstructionComponentCofinal.encodedArrow D.succ.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ.succ w.succ.succ.succ.succ.succ.succ.succ 6 3) (.conj (ForcingComponentFibers.vertexFiber D.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ.succ 6 5) (.conj (ForcingComponentFibers.arrowMap maps.succ.succ.succ.succ.succ.succ.succ v.succ.succ.succ.succ.succ.succ.succ 6 X.succ.succ.succ.succ.succ.succ.succ 5 2) (.conj (ForcingComponentFibers.arrowMap maps.succ.succ.succ.succ.succ.succ.succ w.succ.succ.succ.succ.succ.succ.succ 6 Y.succ.succ.succ.succ.succ.succ.succ 5 1) (.conj (.mem (.bound 0) (.bound 5)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge 2 0 x.succ.succ.succ.succ.succ.succ.succ)) (ProjectSyntax.encode id (Source.SetLanguage.edge 1 0 y.succ.succ.succ.succ.succ.succ.succ))))))))))))))))
 
-interpret_project_formula related {m} (D I mul q objects maps v X x w Y y) ↔ Related
-  closed_with [ProjectSyntax.freeClosed, ConstructionComponentCofinal.encodedArrow_freeClosed,
-    ForcingComponentFibers.vertexFiber_freeClosed, ForcingComponentFibers.arrowMap_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionComponentCofinal.encodedArrow_semantics hM, ForcingComponentFibers.vertexFiber_semantics hM,
-    ForcingComponentFibers.arrowMap_semantics hM]
+certify_project_model related {m} (D I mul q objects maps v X x w Y y) ↔ Related
+  using [source_encoding, source_edge, ConstructionComponentCofinal.encodedArrow,
+    ForcingComponentFibers.vertexFiber, ForcingComponentFibers.arrowMap]
 
 def point {m : Nat} (D I mul q objects maps p : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (PairSyntax.ordered p.succ.succ.succ 2 0)) (.conj (ConstructionComponentCarrier.encodedVertex D.succ.succ.succ I.succ.succ.succ mul.succ.succ.succ q.succ.succ.succ 2) (.conj (ForcingComponentFibers.vertexFiber D.succ.succ.succ mul.succ.succ.succ objects.succ.succ.succ maps.succ.succ.succ 2 1) (.mem (.bound 0) (.bound 1))))))))
 
-interpret_project_formula point {m} (D I mul q objects maps p) ↔ Point
-  closed_with [ProjectSyntax.freeClosed, ConstructionComponentCarrier.encodedVertex_freeClosed,
-    ForcingComponentFibers.vertexFiber_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code,
-    ConstructionComponentCarrier.encodedVertex_semantics hM, ForcingComponentFibers.vertexFiber_semantics hM]
+certify_project_model point {m} (D I mul q objects maps p) ↔ Point
+  using [source_encoding, interpretation_rule (KuratowskiZF.source_code),
+    ConstructionComponentCarrier.encodedVertex, ForcingComponentFibers.vertexFiber]
 
 def matching {m : Nat} (D I mul q objects maps p r : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (PairSyntax.ordered p.succ.succ.succ.succ.succ.succ 5 3)) (.conj (ProjectSyntax.encode id (PairSyntax.ordered r.succ.succ.succ.succ.succ.succ 2 0)) (.conj (ForcingComponentFibers.vertexFiber D.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ 5 4) (.conj (ForcingComponentFibers.vertexFiber D.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ 2 1) (related D.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ 5 4 3 2 1 0)))))))))))
 
-interpret_project_formula matching {m} (D I mul q objects maps p r) ↔ Matches
-  closed_with [ProjectSyntax.freeClosed, ForcingComponentFibers.vertexFiber_freeClosed, related_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code,
-    ForcingComponentFibers.vertexFiber_semantics hM, related_semantics hM]
+certify_project_model matching {m} (D I mul q objects maps p r) ↔ Matches
+  using [source_encoding, interpretation_rule (KuratowskiZF.source_code), ForcingComponentFibers.vertexFiber,
+    related]
 
 def Carrier (D I mul q objects maps P : M.Carrier .set) : Prop := ∀ p,
   (Project.FirstOrderSemantics.reduct M).mem p P ↔ Point D I mul q objects maps p
@@ -284,13 +278,11 @@ def Laws (D I mul q objects maps : M.Carrier .set) : Prop :=
   (∀ p r v x w y, PureKuratowski.Code M p v x → PureKuratowski.Code M r w y →
     Matches D I mul q objects maps p r → EncodedCommon D I mul q v w)
 
-theorem laws_of_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem laws_of_system (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e q diagrams objImage objects S mapImage maps : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams) (hObj : MapsTo diagrams objImage objects)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S) (hMaps : MapsTo S mapImage maps)
-    (hSys : ForcingEligibleSystem.System D objects maps) : Laws D I mul q objects maps := by
+    ⟪diagramSystemMap⟫ : Laws D I mul q objects maps := by
   have hC := ForcingComponentFibers.coherent_of_system hM hm hJ hDiagrams hObj hS hMaps hSys (q := q)
   exact ⟨fun _ hp => matches_refl hm hC hp,fun _ _ h => matches_symm h,
     fun _ _ _ h1 h2 => matches_trans hM hm hJ hDiagrams hObj hMaps hC h1 h2,

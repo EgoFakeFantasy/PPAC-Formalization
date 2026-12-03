@@ -2,7 +2,7 @@
 permute_eq_of_pullback_eq:35-58. Actual consumer: LocalWitness.equal_of_record_eq,
 then CodeCardinals.ordinalType_cardinal_le.single. Reuse native definable
 functions, Separation, existing coordinate graphs and Entry/Moved/extensionality. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingCohenCounting
 
 namespace PPAC.Migration.ForcingLocalRecordPullback
@@ -120,18 +120,12 @@ def Pullback (A r p q : M.Carrier .set) : Prop :=
   ∀ a k b, Entry q a k b ↔ (Project.FirstOrderSemantics.reduct M).mem a A ∧
     ∃ i, PureKuratowski.PairMember M a i r ∧ Entry p i k b
 
-def pullback {m : Nat} (A r p q : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.forallE (.iff
-    (ConstructionCohenCompatibility.entry q.succ.succ.succ 2 1 0)
-    (.conj (.mem (.bound 2) (.bound A.succ.succ.succ))
-      (.existsE (.conj (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 3) .newest (.bound r.succ.succ.succ.succ))
-        (ConstructionCohenCompatibility.entry p.succ.succ.succ.succ 0 2 1)))))))
-
-interpret_project_formula pullback {m} (A r p q) ↔ Pullback
-  closed_with [ConstructionCohenCompatibility.entry_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),
-    ConstructionCohenCompatibility.entry_semantics hM]
+project_model pullback {m} (A r p q) ↔ Pullback
+  atom_rules [
+    PairMember ↦ (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound coord[2]) .newest (.bound coord[0]))]
+  using [object_iff,
+    interpretation_rule (Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM)),
+    ConstructionCohenCompatibility.entry]
 
 theorem preimage_pullback (hM : FirstOrder.Theory.Models M nativeZF) {A I K B C S D T w r f g p q : M.Carrier .set}
     (hC : Cartesian A K C) (hS : Cartesian C B S) (hD : Cartesian I K D) (hT : Cartesian D B T)
@@ -177,10 +171,9 @@ def supported {m : Nat} (A r p : Fin m) : Project.Formula 1 m :=
     (.existsE (.conj (.mem .newest (.bound A.succ.succ.succ.succ))
       (Project.Formula.orderedPairMem PureKuratowskiProject.convention .newest (.bound 3) (.bound r.succ.succ.succ.succ)))))))
 
-interpret_project_formula supported {m} (A r p) ↔ Supported
-  closed_with [ConstructionCohenCompatibility.entry_freeClosed]
-  interpreted_with [Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),
-    ConstructionCohenCompatibility.entry_semantics hM]
+certify_project_model supported {m} (A r p) ↔ Supported
+  using [interpretation_rule (Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM)),
+    ConstructionCohenCompatibility.entry]
 
 theorem supported_iff {A r p H : M.Carrier .set} (hH : ConstructionCohenCompatibility.Support p H) :
     Supported A r p ↔ ∀ i, (Project.FirstOrderSemantics.reduct M).mem i H →

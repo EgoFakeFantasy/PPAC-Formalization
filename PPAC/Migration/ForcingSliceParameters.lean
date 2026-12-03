@@ -153,12 +153,8 @@ theorem parameter_spec_iff {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin
   refine (core_spec env _ _ _ _ _ _ _ _ _ _ _ _ i v).trans ?_
   simp only [Spec,PiecesWith,ForcingPairUnion.domain_semantics (M := M),fixedPredicate_semantics,checkPredicate_semantics]
 
-theorem parameter_exists (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F S mul top O f s A X Y : Fin k)
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+model_theorem parameter_exists (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F S mul top O f s A X Y : Fin k)
+    ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
     (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
     (ht : ForcingWithTopCarrier.Empty (env top))
@@ -213,8 +209,7 @@ private theorem separated_unique (hM : FirstOrder.Theory.Models M nativeZF) {k n
     ⟨hsub hn (fun child p he => (hc' child p).mpr ((hc child p).mp he)) z,
       hsub hn' (fun child p he => (hc child p).mpr ((hc' child p).mp he)) z⟩)
 
-theorem parameter_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F S mul top O f s A X Y : Fin k)
+model_theorem parameter_unique (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F S mul top O f s A X Y : Fin k)
     {i : M.Carrier .set} {v v' : Fin 2 → M.Carrier .set}
     (h : ForcingUniformMaximum.ParameterSpec (M := M) env (parameterFormula rho G F S mul top O f s A X Y) i v)
     (h' : ForcingUniformMaximum.ParameterSpec (M := M) env (parameterFormula rho G F S mul top O f s A X Y) i v') : v = v' := by

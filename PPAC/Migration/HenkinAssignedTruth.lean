@@ -202,9 +202,8 @@ termination_by sizeOf p
 open HenkinCongruence HenkinRelations HenkinInstantiation
 local notation "I" => KuratowskiZF.interpretation hM
 
-private theorem basis_truth {w z F H P T X E R K B ne free a b U S n}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (reached : Reached hM H b)
+private model_theorem basis_truth {w z F H P T X E R K B ne free a b U S n}
+    ⟪quotientWithQuotedFalsum⟫ (reached : Reached hM H b)
     (p : Fm [] free) (basis : HenkinFormulaBasis.InBasis p)
     (env : FirstOrder.Env (CodedMembership.onCode hM K B ne) [] free)
     (cs ts : Fin free.length → (V).Domain)
@@ -249,9 +248,8 @@ private theorem implies_at {w z F H P T X E R free a b U S n q}
 
 /-- Truth for the actual original-checker query with the supplied named
 assignment. Every connective is allowed and every name is internal to M. -/
-theorem at_names {w z F H P T X E R K B ne free a b U S n}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (reached : Reached hM H b)
+model_theorem at_names {w z F H P T X E R K B ne free a b U S n}
+    ⟪quotientWithQuotedFalsum⟫ (reached : Reached hM H b)
     (p : Fm [] free) (env : FirstOrder.Env (CodedMembership.onCode hM K B ne) [] free)
     (cs ts : Fin free.length → (V).Domain)
     (args : HenkinNameValuation.Assignment (M := M) free w z a b U S ts)

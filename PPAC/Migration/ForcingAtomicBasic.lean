@@ -44,24 +44,21 @@ theorem preorder_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formu
   simp only [preorder,PreorderOn,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
     paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
 
-theorem condition (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P x y p : M.Carrier .set}
+model_theorem condition ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P x y p : M.Carrier .set}
     {equality : Bool} (h : Forces equality R params P x y p) :
     (Definitional.Project.FirstOrderSemantics.reduct M).mem p P := by
   cases equality with
   | false => exact ((ForcingAtomicRelations.mem_iff hM R params P x y p).mp h).1
   | true => exact ((ForcingAtomicRelations.eq_iff hM R params P x y p).mp h).1
 
-theorem mem_mono (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P x y p q : M.Carrier .set}
+model_theorem mem_mono ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P x y p q : M.Carrier .set}
     (hpre : PreorderOn R params P) (hq : (Definitional.Project.FirstOrderSemantics.reduct M).mem q P)
     (hqp : MapRel R params q p) (h : Forces false R params P x y p) : Forces false R params P x y q := by
   obtain ⟨hp,hm⟩ := (ForcingAtomicRelations.mem_iff hM R params P x y p).mp h
   exact (ForcingAtomicRelations.mem_iff hM R params P x y q).mpr
     ⟨hq,fun r hr hrq => hm r hr (hpre.2 r q p hr hq hp hrq hqp)⟩
 
-theorem eq_mono (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P x y p q : M.Carrier .set}
+model_theorem eq_mono ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P x y p q : M.Carrier .set}
     (hpre : PreorderOn R params P) (hq : (Definitional.Project.FirstOrderSemantics.reduct M).mem q P)
     (hqp : MapRel R params q p) (h : Forces true R params P x y p) : Forces true R params P x y q := by
   obtain ⟨hp,h1,h2⟩ := (ForcingAtomicRelations.eq_iff hM R params P x y p).mp h
@@ -69,8 +66,7 @@ theorem eq_mono (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (fun nu r hr he s hs hsq hsr => h1 nu r hr he s hs (hpre.2 s q p hs hq hp hsq hqp) hsr),
     (fun nu r hr he s hs hsq hsr => h2 nu r hr he s hs (hpre.2 s q p hs hq hp hsq hqp) hsr)⟩
 
-theorem eq_symm (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P x y p : M.Carrier .set}
+model_theorem eq_symm ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P x y p : M.Carrier .set}
     (h : Forces true R params P x y p) : Forces true R params P y x p := by
   obtain ⟨hp,h1,h2⟩ := (ForcingAtomicRelations.eq_iff hM R params P x y p).mp h
   exact (ForcingAtomicRelations.eq_iff hM R params P y x p).mpr ⟨hp,h2,h1⟩
@@ -79,8 +75,7 @@ def Dense {n : Nat} (equality : Bool) (R : Formula (n+2)) (params : Fin n → M.
   ∀ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P → MapRel R params q p →
     ∃ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R params r q ∧ Forces equality R params P x y r
 
-theorem mem_of_dense (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P x y p : M.Carrier .set}
+model_theorem mem_of_dense ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P x y p : M.Carrier .set}
     (hpre : PreorderOn R params P) (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
     (h : Dense false R params P x y p) : Forces false R params P x y p := by
   apply (ForcingAtomicRelations.mem_iff hM R params P x y p).mpr
@@ -91,8 +86,7 @@ theorem mem_of_dense (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     ((ForcingAtomicRelations.mem_iff hM R params P x y r).mp hrm).2 r hr (hpre.1 r hr)
   exact ⟨s,nu,t,hs,hpre.2 s r q hs hr hq hsr hrq,ht,he,hst,heq⟩
 
-theorem eq_of_dense (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P x y p : M.Carrier .set}
+model_theorem eq_of_dense ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P x y p : M.Carrier .set}
     (hpre : PreorderOn R params P) (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
     (h : Dense true R params P x y p) : Forces true R params P x y p := by
   have step : ∀ a b, Dense true R params P a b p → ForcingAtomicRelations.EqHalf R params P a b p := by
@@ -109,8 +103,7 @@ theorem eq_of_dense (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   obtain ⟨r,hr,hrq,hrf⟩ := h q hq hqp
   exact ⟨r,hr,hrq,eq_symm hM hrf⟩
 
-theorem mem_of_edge_eq (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P x y nu p r : M.Carrier .set}
+model_theorem mem_of_edge_eq ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P x y nu p r : M.Carrier .set}
     (hpre : PreorderOn R params P) (hr : (Definitional.Project.FirstOrderSemantics.reduct M).mem r P)
     (hpr : MapRel R params p r) (he : PureKuratowski.PairMember M nu r y)
     (h : Forces true R params P x nu p) : Forces false R params P x y p := by
@@ -132,8 +125,7 @@ theorem reflexiveAt_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Fo
   simp only [reflexiveAt,Formula.Realize,ForcingAtomicRelations.forces_semantics (M := M),
     paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
 
-theorem eq_refl (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P : M.Carrier .set}
+model_theorem eq_refl ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P : M.Carrier .set}
     (hpre : PreorderOn R params P) (x p : M.Carrier .set)
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P) : Forces true R params P x x p := by
   let matrix := reflexiveAt R (fun i => i.castSucc.castSucc) (Fin.last n).castSucc (Fin.last (n+1))

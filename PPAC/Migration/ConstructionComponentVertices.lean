@@ -3,7 +3,7 @@
 The root equation and actual bounded ideal are retained. All diagrams, indices
 and ideals are internal sets. Reuse old Sub/index_unique and actual ideal
 contraction; no host category, quotient, or finite-path induction is substituted. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionIdealContraction
 import PPAC.Migration.ForcingDiagramPoset
 
@@ -179,38 +179,22 @@ theorem contraction_unique (hM : FirstOrder.Theory.Models M nativeZF)
       (index_mul hm hv hw hf) (index_mul hm hv hz hg),
     ConstructionIdealContraction.contract_unique hM hf.2.2 hg.2.2⟩
 
-def vertex {m : Nat} (D I mul q r a U : Fin m) : Project.Formula 1 m :=
-  .conj (ProjectSyntax.encode id (Source.SetLanguage.injection r D I))
-    (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.sub D mul r a q))
-      (ConstructionIdealProbes.coneIdeal D mul a U))
-
-interpret_project_formula vertex {m} (D I mul q r a U) ↔ Vertex
-  closed_with [ProjectSyntax.freeClosed, ConstructionIdealProbes.coneIdeal_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.injection_semantics (M := M), ForcingDiagramOrder.sub_semantics (M := M),
-    ConstructionIdealProbes.coneIdeal_semantics hM]
+project_model vertex {m} (D I mul q r a U) ↔ Vertex
+  atom_rules [
+    Injection ↦ (ProjectSyntax.encode id (Source.SetLanguage.injection coord[0] coord[2] coord[1]))]
+  using [source_encoding, project_source_rule ForcingSupportSize.injection,
+    project_source_rule ForcingDiagramOrder.sub, ConstructionIdealProbes.coneIdeal]
 
 def arrow {m : Nat} (D mul r U s V n : Fin m) : Project.Formula 1 m :=
-  .conj (.mem (.bound n) (.bound U))
-    (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.sub D mul r n s))
-      (ConstructionIdealContraction.contract D mul n U V))
+  project_from Arrow {m} (D mul r U s V n) atom_rules []
 
-interpret_project_formula arrow {m} (D mul r U s V n) ↔ Arrow
-  closed_with [ProjectSyntax.freeClosed, ConstructionIdealContraction.contract_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.sub_semantics (M := M), ConstructionIdealContraction.contract_semantics hM]
+certify_project_model arrow {m} (D mul r U s V n) ↔ Arrow
+  using [source_encoding, project_source_rule ForcingDiagramOrder.sub, ConstructionIdealContraction.contract]
 
 def common {m : Nat} (D I mul q r U s V : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (vertex D.succ.succ.succ.succ.succ
-  I.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ (4 : Fin (m+5))
-  (3 : Fin (m+5)) (2 : Fin (m+5))) (.conj (arrow D.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ r.succ.succ.succ.succ.succ U.succ.succ.succ.succ.succ (4 : Fin (m+5))
-  (2 : Fin (m+5)) (1 : Fin (m+5))) (arrow D.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ
-  s.succ.succ.succ.succ.succ V.succ.succ.succ.succ.succ (4 : Fin (m+5)) (2 : Fin (m+5)) (0 : Fin
-  (m+5))))))))))
+  project_from Common {m} (D I mul q r U s V) atom_rules []
 
-interpret_project_formula common {m} (D I mul q r U s V) ↔ Common
-  closed_with [vertex_freeClosed, arrow_freeClosed]
-  interpreted_with [vertex_semantics hM, arrow_semantics hM]
+certify_project_model common {m} (D I mul q r U s V) ↔ Common
+  using [vertex, arrow]
 
 end PPAC.Migration.ConstructionComponentVertices

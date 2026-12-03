@@ -110,8 +110,7 @@ theorem mapRow_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
     Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
-theorem exists_map_row (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem exists_map_row (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w e g q nameBound labels E r s z : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : ForcingProductFamily.Presentation (env (rho 0)) I K B w
@@ -136,8 +135,7 @@ theorem exists_map_row (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨a,r,s,Ar,Hr,Xr,Qr,pr,Or,As,Hs,Xs,Qs,ps,Os,f,hz,
     ⟨hAr,hHr,hXr,hpr,hQr,hPr,hOr⟩,⟨hAs,hHs,hXs,hps,hQs,hPs,hOs⟩,hf,hR,ha,hA⟩
 
-theorem map_row_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem map_row_unique ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
     {v : Fin 7 → M.Carrier .set} {G F mul g q nameBound labels E z a b : M.Carrier .set}
     (ha : MapRow R Hdom env v G F mul g q nameBound labels E z a)
     (hb : MapRow R Hdom env v G F mul g q nameBound labels E z b) : a = b := by
@@ -185,8 +183,7 @@ theorem family_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
     mapRow_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   exact ⟨fun h z a => ⟨(h z a).1,(h z a).2⟩,fun h z a => ⟨(h z a).mp,(h z a).mpr⟩⟩
 
-theorem exists_family_at_filter (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem exists_family_at_filter (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     (I K B w e q nameBound labels E : Fin k) (g S : M.Carrier .set)
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env e))
     (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
@@ -250,8 +247,7 @@ def compatible {m : Nat} (objects maps : Fin m) : Formula m :=
     ((Source.SetLanguage.edge (up objects) s Os).imp ((PairSyntax.ordered z r s).imp
       ((Source.SetLanguage.edge (up maps) z a).imp (Source.SetLanguage.mapsTo a Or Os))))))))))
 
-theorem compatible_of_families (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem compatible_of_families ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
     {v : Fin 7 → M.Carrier .set} {G F mul g q nameBound labels E diagrams objects S maps : M.Carrier .set}
     (hObj : ForcingEligibleFamily.Family R Hdom env v G F mul g q nameBound labels E diagrams objects)
     (hMaps : Family R Hdom env v G F mul g q nameBound labels E S maps) : Compatible objects maps := by

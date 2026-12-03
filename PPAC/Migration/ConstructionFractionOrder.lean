@@ -2,7 +2,7 @@
 height/cost. All arithmetic is the existing native arithmetic on internal
 omega. Pair codes form a total preorder, not an antisymmetric order: equal
 fractions may have distinct codes. No real-field completion is asserted. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionBaseWeights
 import YesMetaZFC.SetTheory.Ord.NaturalPrime
 
@@ -175,28 +175,20 @@ theorem le_trans (hM : FirstOrder.Theory.Models M nativeZF) {w q r s : M.Carrier
   exact (le_iff_cross hM hq hs).mpr ⟨af,eb,haf,heb,
     (mul_le_iff hM hw hr.2.1 hr.2.2.1 hAf hEb hdaf hdeb).mp h4⟩
 
-def coordinates {m : Nat} (w q a b : Fin m) : Project.Formula 1 m :=
-  .conj (.mem (.bound a) (.bound w)) (.conj (.mem (.bound b) (.bound w))
-    (.conj (.existsE (.mem (.bound 0) (.bound b.succ)))
-      (PureKuratowskiProject.code (.bound q) (.bound a) (.bound b))))
-
-interpret_project_formula coordinates {m} (w q a b) ↔ Coordinates
-  closed_with [PureKuratowskiProject.code]
-  interpreted_with [KuratowskiZF.code_correct hM]
+project_model coordinates {m} (w q a b) ↔ Coordinates
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [kuratowski_code]
 
 def fraction {m : Nat} (w q : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (coordinates w.succ.succ q.succ.succ 1 0))
 
-interpret_project_formula fraction {m} (w q) ↔ Fraction
-  closed_with [coordinates_freeClosed]
-  interpreted_with [coordinates_semantics hM]
+certify_project_model fraction {m} (w q) ↔ Fraction
+  using [coordinates]
 
-def cross {m : Nat} (a b c d : Fin m) : Project.Formula 1 m := .existsE (.existsE
-  (.conj (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention
-    (.bound 1) (.bound a.succ.succ) (.bound d.succ.succ))
-    (.conj (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention
-      (.bound 0) (.bound c.succ.succ) (.bound b.succ.succ))
-      (.disj (Project.Formula.extensionalEq (.bound 1) (.bound 0)) (.mem (.bound 1) (.bound 0))))))
+def cross {m : Nat} (a b c d : Fin m) : Project.Formula 1 m := project_from Cross {m} (a b c d) atom_rules [
+    Mul ↦ (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention (.bound coord[0]) (.bound coord[2]) (.bound coord[1])),
+    NatLe ↦ (.disj (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])) (.mem (.bound coord[1]) (.bound coord[0])))]
 
 interpret_project_formula cross {m} (a b c d) ↔ Cross hM
   closed_with []
@@ -204,13 +196,10 @@ interpret_project_formula cross {m} (a b c d) ↔ Cross hM
     Project.Formula.satisfies_isOrdinalMultiplication_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)]
 
 def le {m : Nat} (w q r : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.existsE
-    (.conj (coordinates w.succ.succ.succ.succ q.succ.succ.succ.succ 3 2)
-      (.conj (coordinates w.succ.succ.succ.succ r.succ.succ.succ.succ 1 0) (cross (3 : Fin (m+4)) 2 1 0))))))
+  project_from Le {m} (w q r) atom_rules []
 
-interpret_project_formula le {m} (w q r) ↔ Le hM
-  closed_with [coordinates_freeClosed, cross_freeClosed]
-  interpreted_with [coordinates_semantics hM, cross_semantics hM]
+certify_project_model le {m} (w q r) ↔ Le hM
+  using [coordinates, cross]
 
 def Carrier (w Q : M.Carrier .set) : Prop :=
   ∀ q, (Project.FirstOrderSemantics.reduct M).mem q Q ↔ Fraction w q
@@ -218,9 +207,8 @@ def Carrier (w Q : M.Carrier .set) : Prop :=
 def carrier {m : Nat} (w Q : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound Q.succ)) (fraction w.succ 0))
 
-interpret_project_formula carrier {m} (w Q) ↔ Carrier
-  closed_with [fraction_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, fraction_semantics hM]
+certify_project_model carrier {m} (w Q) ↔ Carrier
+  using [object_iff, fraction]
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (w : M.Carrier .set) : ∃ Q, Carrier w Q := by
   have hZF := ModelTransfer.project_models_iff.mp hM

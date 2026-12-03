@@ -1,7 +1,7 @@
 /- Full object sentence for the ACTUAL canonical ordinal schedule.
 All previous exhaustive schedule/order fields retained; native ordinal
 collapse/inverse/composition construct actual transported graphs and places. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionOrdinalSchedule
 
 namespace PPAC.Migration.ConstructionOrdinalScheduleSyntax
@@ -49,17 +49,12 @@ def data {m : Nat} (Requests K A I top base Schedule Place r R ordinal collapse 
   (ProjectSyntax.encode id (ForcingDiagramOrder.product ordPlace.succ.succ.succ.succ (3 : Fin (m+4)) (2 :
   Fin (m+4)) (0 : Fin (m+4))))))))))))))))))))))))))))
 
-interpret_project_formula data {m} (Requests K A I top base Schedule Place r R ordinal collapse inverse ordSchedule ordPlace last) ↔ Data hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionScheduleOrderSyntax.orderedData_freeClosed,
-    ConstructionProbeMappedPathSyntax.nodeMap_freeClosed, Project.Formula.extensionalEq]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionScheduleOrderSyntax.orderedData_semantics hM,
-    Project.Formula.satisfies_isWellOrderCollapseFunction_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isBijectionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ForcingSupportSize.mapsTo_semantics (M := M), ForcingSupportSize.injection_semantics (M := M),
-    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM, Project.Formula.satisfies_isOrdinal_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M)]
+certify_project_model data {m} (Requests K A I top base Schedule Place r R ordinal collapse inverse ordSchedule ordPlace last) ↔ Data hM
+  using [object_iff, source_encoding, source_edge, ConstructionScheduleOrderSyntax.orderedData,
+    interpretation_rule (Project.Formula.satisfies_isWellOrderCollapseFunction_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)),
+    interpretation_rule (Project.Formula.satisfies_isBijectionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)),
+    project_source_rule ForcingSupportSize.mapsTo, project_source_rule ForcingSupportSize.injection,
+    ConstructionProbeMappedPathSyntax.nodeMap, interpretation_rule (Project.Formula.satisfies_isOrdinal_iff),
+    extensional_eq, project_source_rule ForcingDiagramOrder.product]
 
 end PPAC.Migration.ConstructionOrdinalScheduleSyntax

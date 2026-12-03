@@ -2,6 +2,7 @@
 The actual condition and literal normalized label class move together, with
 unchanged root restriction and exclusion at every stronger Product condition.
 Consumer: classFiber_dense_lower / CodeCardinals.ordinalType_lower_count. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingOutsideLocal
 import PPAC.Migration.ForcingRelationClassMove
 
@@ -58,13 +59,11 @@ theorem restrict_permute_of_fixes (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Pull every target extension back through the actual Product permutation.
 No filter or supplied target exclusion is used. -/
-theorem outside_move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem outside_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w pi a z z' sigma sigma' list : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F)) (hpi : Permutation I pi)
+    ⟪actionAndFilter⟫ (hpi : Permutation I pi)
     (ha : MapRel actionFormula (fun j => env (rho j)) pi a)
     (hzz : PureKuratowski.PairMember M z z' a)
     (hs : Action (env (rho 6)) a sigma sigma') (hl : Action (env (rho 6)) a list list)
@@ -85,14 +84,12 @@ theorem outside_move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- A concrete labelClass value is already the normalized local name when its
 label and E are supported in the stated local set. -/
-theorem local_value (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem local_value (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w mu c top bit labels E j name bound J fixing : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty top)
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c top bit labels)
     (hBound : ForcingLabelBound.LabelBound (env (rho 6)) I K c top bit bound)
@@ -111,14 +108,12 @@ theorem local_value (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       ((hG pi).mp hpiG) ha (hEf pi hpi a ha) (hfixed j hj) hn hn
 
 /-- Actual labelClass values force the full source isClass formula at every condition. -/
-theorem value_isClass (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem value_isClass (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w mu one c top bit labels E j name : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty top)
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c top bit labels)
@@ -147,14 +142,12 @@ theorem value_isClass (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- One actual copy over the common root. The target name and Cohen condition
 are constructed; only the source outside witness is an input. -/
-theorem copy (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem copy (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w mu one c top bit labels E j sigma bound J H A HA list s t pi d delta z : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hc : ForcingConditionGraphs.FunctionOn K c) (htop : ForcingWithTopCarrier.Empty top)
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c top bit labels)
@@ -286,9 +279,7 @@ theorem family_freeClosed {k n : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
 
 /-- Source choose, on all members of the actual internal index set. The
 codomain is the already available product of conditions and bounded names. -/
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem construct ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (G F mul I K B w mu one c top bit labels E j sigma bound J H list s p pos d delta z indices : Fin k) (targets : M.Carrier .set)
     (hp : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -407,12 +398,9 @@ def Targets (D I mul r pos p indices multipliers output : M.Carrier .set) : Prop
       ∃ m, PureKuratowski.PairMember M i m multipliers ∧ ForcingDiagramOrder.Sub D mul r m t
 
 def targets {n : Nat} (D I mul r pos p indices multipliers output : Fin n) : Project.Formula 1 n :=
-  .conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn output indices))
-    (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge output.succ.succ 1 0))
-      (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection 0 D.succ.succ I.succ.succ))
-      (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.sub D.succ.succ mul.succ.succ 0 pos.succ.succ p.succ.succ))
-      (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge multipliers.succ.succ.succ 2 0))
-        (ProjectSyntax.encode id (ForcingDiagramOrder.sub D.succ.succ.succ mul.succ.succ.succ r.succ.succ.succ 0 1)))))))))
+  project_from Targets {n} (D I mul r pos p indices multipliers output) atom_rules [
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
+    Injection ↦ (ProjectSyntax.encode id (Source.SetLanguage.injection coord[0] coord[2] coord[1]))]
 
 theorem construct_targets_at (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : Fin k → M.Carrier .set) (D I mul one r p pos product indices Y : Fin k)
@@ -463,9 +451,7 @@ theorem construct_targets_at (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat
   have eq := ForcingDiagramPoset.injection_ext hM hv hp (fun x z => (hrv x z).trans (hSub x z).symm)
   exact ⟨ht,eq ▸ hsv,m,him,hmt⟩
 
-theorem source_family_at (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem source_family_at ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (G F mul I K B w mu one c top bit labels E j sigma bound J H list s p pos d delta z indices r product : Fin k)
     (multipliers : M.Carrier .set)
     (hp : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))

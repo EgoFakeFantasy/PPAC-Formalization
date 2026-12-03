@@ -48,13 +48,11 @@ theorem lift_le (hM : FirstOrder.Theory.Models M nativeZF)
   exact Or.inr ⟨b,b',hqb,htb,e.symm ▸ e'.symm ▸ hle⟩
 
 /-- Equality specialization of the already proved actual Product symmetry. -/
-theorem eq_symmetry (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem eq_symmetry (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w pi a p q x y x' y' : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F)) (hpi : Permutation I pi)
+    ⟪actionAndFilter⟫ (hpi : Permutation I pi)
     (hA : MapRel actionFormula (fun j => env (rho j)) pi a)
     (hx : Action (env (rho 6)) a x x') (hy : Action (env (rho 6)) a y y')
     (hpW : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
@@ -69,21 +67,10 @@ theorem eq_symmetry (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ForcingSeparation.symmetry hM env rho G F mul hp hG hF hpi hA
     (.equal (0 : Fin 2) 1) (Source.SetLanguage.args2 x y) (Source.SetLanguage.args2 x' y') hv hpW hpq
 
-theorem active_equal_independent (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem active_equal_independent ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
     {w mu history kappa e mark H C incoming base I K B p s0 s1 v alpha beta sa sb
       d A0 A1 fixing0 fixing1 delta da db za zb z r sigma0 sigma1 actA actB x y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
-    (hD : Small (env (rho 0)) mu) (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
-    (hRow : ConstructionTowerHistory.Row history kappa (env (rho 0)) (env mul) e mark H C incoming base kappa)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hFilter : ForcingSupportFilter.Filter I (env G) mu (env F))
-    (hp : Injection (env (rho 0)) I p) (hs0 : Injection (env (rho 0)) I s0)
+    ⟪activeDiagramSystem⟫ (hs0 : Injection (env (rho 0)) I s0)
     (hs1 : Injection (env (rho 0)) I s1) (hv : Injection (env (rho 0)) I v)
     (hInter : ConstructionDiagramPlacements.RangeIntersection (env (rho 0)) s0 s1 p)
     (hv0 : ForcingDiagramOrder.Le (env (rho 0)) (env mul) v s0)

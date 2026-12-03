@@ -2,7 +2,7 @@
 Actual consumer: ChoiceFailure.forces_at_supporting_root and
 LocalQuotients.active_equal. Reuse native placement extension, existing
 diagram amalgamation and Cohen union; no supplied output permutation/lower bound. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDescentPlacement
 
 namespace PPAC.Migration.ConstructionCompatiblePlacement
@@ -33,11 +33,9 @@ def Result (D I mul CC S w p s0 s1 d0 d1 pi q : M.Carrier .set) : Prop :=
       PureKuratowski.Code M q a t ∧ PureKuratowski.Code M c0 d0 s0 ∧ PureKuratowski.Code M c1 d1P s1P ∧
       ForcingProductAction.Le D mul q c0 ∧ ForcingProductAction.Le D mul q c1
 
-theorem compatible_placement (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem compatible_placement ⟪modelWithDirectedChoice⟫
     {w mu history kappa D mul e mark H C incoming base I K B CC S p s0 s1 d0 d1 : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
     (hD : Small D mu) (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
     (hRow : ConstructionTowerHistory.Row history kappa D mul e mark H C incoming base kappa)
@@ -152,9 +150,7 @@ def compatible {m : Nat} (p q : Fin m) : Project.Formula 1 m :=
       (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge q.succ.succ.succ 2 0))
         (Project.Formula.extensionalEq (.bound 1) (.bound 0))))))
 
-interpret_project_formula compatible {m} (p q) ↔ Compatible
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+certify_project_model compatible {m} (p q) ↔ Compatible
+  using [source_encoding, source_edge, extensional_eq]
 
 end PPAC.Migration.ConstructionCompatiblePlacement

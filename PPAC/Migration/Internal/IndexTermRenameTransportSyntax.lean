@@ -1,15 +1,14 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.IndexTermImageCodeUnique
 
 /-! 两个真实索引图与其变量项像图及原列表码之间的完整对象对应。 -/
 namespace PPAC.Migration.Internal.IndexTermRenameTransportSyntax
 open Source SourceAlgebra SourceLogic
 
-def realization {m} (w r s f g a b c d R S : Fin m) : Formula m :=
-  (SyntaxVariableImageSyntax.mapped true w r a c d f).conj
-    ((SyntaxVariableImageSyntax.mapped false w s b c d g).conj (SyntaxMixedImageCodeSyntax.encodings w f g a b c d R S))
-
-derive_rename realization {m k} (w r s f g a b c d R S) with ρ using
-  [Formula.rename, SyntaxVariableImageSyntax.mapped_rename, SyntaxMixedImageCodeSyntax.encodings_rename]
+source_relation realization {m k} (w r s f g a b c d R S : Fin m) via ρ :=
+  ⟪SyntaxVariableImageSyntax.mapped(true, w, r, a, c, d, f)
+    ∧ SyntaxVariableImageSyntax.mapped(false, w, s, b, c, d, g)
+    ∧ SyntaxMixedImageCodeSyntax.encodings(w, f, g, a, b, c, d, R, S)⟫
 
 theorem index_maps {m} {Γ : Context m} (w r s f g a b c d R S : Fin m)
     (he : Derives Γ (realization w r s f g a b c d R S)) : Derives Γ (SyntaxIndexMapSyntax.maps w r s a b c d) :=
@@ -31,11 +30,8 @@ theorem selected_encoded {m} {Γ : Context m} (isBound : Bool) (w r s f g a b c 
     Derives Γ (SyntaxMixedImageCodeSyntax.encoded w (SyntaxIndexMapSyntax.selectMap isBound f g) (SyntaxTermSyntax.limit isBound a b) c d (SyntaxIndexMapSyntax.selectMap isBound R S)) :=
   SyntaxCodedMixedTermFields.selected_encoded isBound w f g a b c d R S (.conjR (.conjR he))
 
-def realizationExists {m} (w r s a b c d R S : Fin m) : Formula m := .ex (.ex
-  (realization w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc))
-
-derive_rename realizationExists {m k} (w r s a b c d R S) with ρ using
-  [Formula.rename, realization_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation realizationExists {m k} (w r s a b c d R S : Fin m) via ρ :=
+  ⟪∃ x x1, realization(w, r, s, x, x1, a, b, c, d, R, S)⟫
 
 theorem intro_realization {m} {Γ : Context m} (w r s f g a b c d R S : Fin m)
     (he : Derives Γ (realization w r s f g a b c d R S)) : Derives Γ (realizationExists w r s a b c d R S) := by

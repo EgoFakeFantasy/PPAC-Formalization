@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.NativeProofQuotation
 import PPAC.Migration.ForcingNegMemberProof
 import PPAC.Migration.ForcingProofContext
@@ -325,12 +326,8 @@ derive_rename directData {k m l} (equality : Bool) (Reln : Formula (k+2)) (w a f
     substituted_rename, SyntaxForestSyntax.forest_rename, ProofTreeEntryFacts.args2_map,
     SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
 
-def direct {k m} (equality : Bool) (Reln : Formula (k+2)) (w a f z b D S x y F : Fin m) : Formula m :=
-  existsMany 5 (directData equality Reln (old 5 w) (old 5 a) (old 5 f) (old 5 z) (old 5 b)
-    (old 5 D) (old 5 S) (old 5 x) (old 5 y) (old 5 F) (slot 5))
-
-derive_rename direct {k m l} (equality : Bool) (Reln : Formula (k+2)) (w a f z b D S x y F : Fin m) (r : Fin m → Fin l) by
-  simp only [direct, existsMany_rename, directData_rename, lift_old, lift_slot]
+source_relation direct {k m l} (equality : Bool) (Reln : Formula (k+2)) (w a f z b D S x y F : Fin m) via r :=
+  ⟪∃ᵥ witnesses : 5, directData(equality, Reln, w, a, f, z, b, D, S, x, y, F, witnesses)⟫
 
 private theorem with_pair_outputs {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (equality : Bool) (Reln : Formula (k+2)) (w t a f z b D S x y X Y C N F : Fin m)

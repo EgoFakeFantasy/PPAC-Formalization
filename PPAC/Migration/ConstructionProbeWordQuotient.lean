@@ -17,11 +17,9 @@ def QuotientValue (w D S zero mul A W a q r : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem q W ∧
   (Project.FirstOrderSemantics.reduct M).mem r W ∧ OldAct w D S zero mul A a r q
 
-theorem quotient_total (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem quotient_total (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W a q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : WordCarrier w D S mul A b W)
     (ha : (Project.FirstOrderSemantics.reduct M).mem a D)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q W)
@@ -42,12 +40,9 @@ theorem quotient_unique (hM : FirstOrder.Theory.Models M nativeZF)
 theorem oldAct_quotient {w D S zero mul A W a q r : M.Carrier .set}
     (h : QuotientValue w D S zero mul A W a q r) : OldAct w D S zero mul A a r q := h.2.2
 
-theorem quotient_oldAct_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem quotient_oldAct_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A W b e a q r t : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hALaws : ActionLaws mul e S A)
+    ⟪omegaZeroAndMonoid⟫ (hALaws : ActionLaws mul e S A)
     (hW : WordCarrier w D S mul A b W)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q W)
     (hact : OldAct w D S zero mul A a q r) :

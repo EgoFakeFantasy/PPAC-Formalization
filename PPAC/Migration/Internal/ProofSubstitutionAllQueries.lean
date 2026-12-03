@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProofSubstitutionProjection
 import PPAC.Migration.Internal.RawCodeFieldAtConstructor
 import PPAC.Migration.Internal.PureProofSubstitutionTransform
@@ -14,11 +15,8 @@ def bundle {m} (w : Fin m) (env : Fin 6 → Fin m) : Formula m :=
         ((ProjectionExprQuery.query formulaProjection w env).conj
           (OriginalTransformExprQuery.query substitutionTransform w env))))
 
-def specification {m} (w z : Fin m) (env : Fin 6 → Fin m) : Formula m :=
-  (PureProofSubstitutionTransform.specification w z env).conj (metadata w z env)
-
-derive_rename specification {m l} (w z : Fin m) (env : Fin 6 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [specification, Formula.rename, PureProofSubstitutionTransform.specification_rename, metadata_rename]
+source_relation specification {m l} (w z : Fin m) (env : Fin 6 → Fin m) via ρ :=
+  ⟪PureProofSubstitutionTransform.specification(w, z, env) ∧ metadata(w, z, env)⟫
 
 theorem bundle_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin m) (env : Fin 6 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 6 w env)) (hz : Derives Γ (empty z)) :

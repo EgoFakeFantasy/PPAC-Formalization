@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.FreeSubstProgramValue
 import PPAC.Migration.Internal.SyntaxWeakenFreeUnique
 
@@ -6,19 +7,15 @@ namespace PPAC.Migration.Internal.WeakenFreeProgramSyntax
 open Source SourceAlgebra SourceLogic
 open SyntaxRenameQuerySyntax (of_eq)
 
-def ready {m} (w a b B n q I J R S : Fin m) : Formula m :=
-  (SyntaxIdentityMapSyntax.identityCode w a I).conj ((SyntaxFreeShiftSyntax.shiftCode w b B J).conj
-    ((IndexTermImageCodeSyntax.environment w I J R S a b a B).conj
-      (FormulaTransformExecutionSyntax.executed w R S a b a B n q)))
+source_relation ready {m k} (w a b B n q I J R S : Fin m) via ρ :=
+  ⟪SyntaxIdentityMapSyntax.identityCode(w, a, I) ∧ SyntaxFreeShiftSyntax.shiftCode(w, b, B, J)
+    ∧ IndexTermImageCodeSyntax.environment(w, I, J, R, S, a, b, a, B)
+    ∧ FormulaTransformExecutionSyntax.executed(w, R, S, a, b, a, B, n, q)⟫
 
 def body {m} (w a b B n q : Fin m) : Formula (m+4) :=
   ready w.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc B.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
 
 def executed {m} (w a b B n q : Fin m) : Formula m := .ex (.ex (.ex (.ex (body w a b B n q))))
-
-theorem ready_rename {m k} (w a b B n q I J R S : Fin m) (ρ : Fin m → Fin k) :
-    (ready w a b B n q I J R S).rename ρ = ready (ρ w) (ρ a) (ρ b) (ρ B) (ρ n) (ρ q) (ρ I) (ρ J) (ρ R) (ρ S) := by
-  simp only [ready, Formula.rename, SyntaxIdentityMapSyntax.identityCode_rename, SyntaxFreeShiftSyntax.shiftCode_rename, IndexTermImageCodeSyntax.environment_rename, FormulaTransformExecutionSyntax.executed_rename]
 
 derive_rename executed {m k} (w a b B n q) with ρ using
   [body, Formula.rename, ready_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]

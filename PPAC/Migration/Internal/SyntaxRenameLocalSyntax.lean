@@ -1,44 +1,37 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxRenameLogicalSyntax
 
 /-! 全11类实际重命名分支；两个内部映射码实际解码出完整图后供原子项分支使用。 -/
 namespace PPAC.Migration.Internal.SyntaxRenameLocalSyntax
 open Source SourceAlgebra SourceLogic SyntaxMapCodeSyntax SyntaxRenameQuerySyntax
 
-def cases {m} (w R S r s a b c d h n q : Fin m) : Formula m :=
-  ((SyntaxRenameAtomSyntax.nullary false w a b c d n q).disj (SyntaxRenameAtomSyntax.nullary true w a b c d n q)).disj
-    ((SyntaxRenameAtomSyntax.membership w r s a b c d n q).disj
-      ((SyntaxRenameAtomSyntax.equality w r s a b c d n q).disj
-        ((SyntaxRenameLogicalSyntax.single 4 false w h R S a b c d n q).disj
-          ((SyntaxRenameLogicalSyntax.binary 0 w h R S a b c d n q).disj
-            ((SyntaxRenameLogicalSyntax.binary 1 w h R S a b c d n q).disj
-              ((SyntaxRenameLogicalSyntax.binary 2 w h R S a b c d n q).disj
-                ((SyntaxRenameLogicalSyntax.binary 3 w h R S a b c d n q).disj
-                  ((SyntaxRenameLogicalSyntax.single 9 true w h R S a b c d n q).disj
-                    (SyntaxRenameLogicalSyntax.single 10 true w h R S a b c d n q)))))))))
+source_relation cases {m k} (w R S r s a b c d h n q : Fin m) via ρ :=
+  ⟪(SyntaxRenameAtomSyntax.nullary(false, w, a, b, c, d, n, q)
+    ∨ SyntaxRenameAtomSyntax.nullary(true, w, a, b, c, d, n, q))
+    ∨ SyntaxRenameAtomSyntax.membership(w, r, s, a, b, c, d, n, q)
+    ∨ SyntaxRenameAtomSyntax.equality(w, r, s, a, b, c, d, n, q)
+    ∨ SyntaxRenameLogicalSyntax.single(4, false, w, h, R, S, a, b, c, d, n, q)
+    ∨ SyntaxRenameLogicalSyntax.binary(0, w, h, R, S, a, b, c, d, n, q)
+    ∨ SyntaxRenameLogicalSyntax.binary(1, w, h, R, S, a, b, c, d, n, q)
+    ∨ SyntaxRenameLogicalSyntax.binary(2, w, h, R, S, a, b, c, d, n, q)
+    ∨ SyntaxRenameLogicalSyntax.binary(3, w, h, R, S, a, b, c, d, n, q)
+    ∨ SyntaxRenameLogicalSyntax.single(9, true, w, h, R, S, a, b, c, d, n, q)
+    ∨ SyntaxRenameLogicalSyntax.single(10, true, w, h, R, S, a, b, c, d, n, q)⟫
 
-theorem cases_rename {m k} (w R S r s a b c d h n q : Fin m) (ρ : Fin m → Fin k) :
-    (cases w R S r s a b c d h n q).rename ρ = cases (ρ w) (ρ R) (ρ S) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ h) (ρ n) (ρ q) := by
-  simp only [cases, Formula.rename, SyntaxRenameAtomSyntax.nullary_rename, SyntaxRenameAtomSyntax.membership_rename, SyntaxRenameAtomSyntax.equality_rename, SyntaxRenameLogicalSyntax.single_rename, SyntaxRenameLogicalSyntax.binary_rename]
-
-def localRenameData {m} (w R S a b c d h n q r s : Fin m) : Formula m :=
-  (encoded w r a c R).conj ((encoded w s b d S).conj (cases w R S r s a b c d h n q))
+source_relation localRenameData {m k} (w R S a b c d h n q r s : Fin m) via ρ :=
+  ⟪encoded(w, r, a, c, R) ∧ encoded(w, s, b, d, S) ∧ cases(w, R, S, r, s, a, b, c, d, h, n, q)⟫
 
 def localRenameBody {m} (w R S a b c d h n q : Fin m) : Formula (m+2) :=
   localRenameData w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc h.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
 
 def localRename {m} (w R S a b c d h n q : Fin m) : Formula m := .ex (.ex (localRenameBody w R S a b c d h n q))
 
-derive_rename localRenameData {m k} (w R S a b c d h n q r s) with ρ using [Formula.rename, encoded_rename, cases_rename]
-
 theorem localRename_rename {m k} (w R S a b c d h n q : Fin m) (ρ : Fin m → Fin k) :
     (localRename w R S a b c d h n q).rename ρ = localRename (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ h) (ρ n) (ρ q) := by
   simp only [localRename, localRenameBody, Formula.rename, localRenameData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def content {m} (w R S a b c d h n q : Fin m) : Formula m :=
-  (FormulaCodeSyntax.formulaCode w n a b).conj (localRename w R S a b c d h n q)
-
-derive_rename content {m k} (w R S a b c d h n q) with ρ using
-  [Formula.rename, FormulaCodeSyntax.formulaCode_rename, localRename_rename]
+source_relation content {m k} (w R S a b c d h n q : Fin m) via ρ :=
+  ⟪FormulaCodeSyntax.formulaCode(w, n, a, b) ∧ localRename(w, R, S, a, b, c, d, h, n, q)⟫
 
 theorem subst_R {m} {Γ : Context m} (w R S a b c d h n q R1 : Fin m)
     (he : Derives Γ (.equal R R1)) (hc : Derives Γ (content w R S a b c d h n q)) :

@@ -1,6 +1,6 @@
 /- Pinned ProbeGates.Path.transitions_from_adjacent.
 Reuse native IsOmega.induction on an explicit pure formula; no target cancellation. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeIndexedGeneratorsSyntax
 
 namespace PPAC.Migration.ConstructionProbePresentationTransitions
@@ -18,18 +18,9 @@ def Transport (factor f p mulN i j : M.Carrier .set) : Prop := ∀ d fd pi pj,
   Product factor i j d → PureKuratowski.PairMember M d fd f →
   PureKuratowski.PairMember M i pi p → PureKuratowski.PairMember M j pj p → Product mulN fd pj pi
 
-def transport {m : Nat} (factor f p mulN i j : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product
-    factor.succ.succ.succ.succ i.succ.succ.succ.succ j.succ.succ.succ.succ 3)) (.imp (ProjectSyntax.encode id
-    (Source.SetLanguage.edge f.succ.succ.succ.succ 3 2)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-    p.succ.succ.succ.succ i.succ.succ.succ.succ 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-    p.succ.succ.succ.succ j.succ.succ.succ.succ 0)) (ProjectSyntax.encode id (ForcingDiagramOrder.product
-    mulN.succ.succ.succ.succ 2 0 1))))))))))
-
-interpret_project_formula transport {m} (factor f p mulN i j) ↔ Transport
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M), KuratowskiZF.source_edge]
+project_model transport {m} (factor f p mulN i j) ↔ Transport
+  atom_rules []
+  using [source_encoding, project_source_rule ForcingDiagramOrder.product, source_edge]
 
 def Stage (w factor f p mulN j : M.Carrier .set) : Prop := ∀ i,
   (Project.FirstOrderSemantics.reduct M).mem i w → NatLe i j → Transport factor f p mulN i j
@@ -38,9 +29,8 @@ def stage {m : Nat} (w factor f p mulN j : Fin m) : Project.Formula 1 m :=
   .forallE (.imp (.mem (.bound 0) (.bound w.succ)) (.imp (natLeF 0 j.succ)
     (transport factor.succ f.succ p.succ mulN.succ 0 j.succ)))
 
-interpret_project_formula stage {m} (w factor f p mulN j) ↔ Stage
-  closed_with [natLeF_freeClosed, transport_freeClosed]
-  interpreted_with [natLeF_semantics hM, transport_semantics hM]
+certify_project_model stage {m} (w factor f p mulN j) ↔ Stage
+  using [natLeF, transport]
 
 def Adjacent (w factor f p mulN : M.Carrier .set) : Prop := ∀ i j,
   (Project.FirstOrderSemantics.reduct M).mem i w → (Project.FirstOrderSemantics.reduct M).mem j w →

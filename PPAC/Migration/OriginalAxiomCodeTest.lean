@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.SchemaShellTyping
 import PPAC.Migration.Internal.FixedAxiomTableSyntax
 
@@ -168,12 +169,8 @@ theorem test_iff_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (target :
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, omega_rename, rowTest_rename,
       Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI (add hw _) (.hyp (Or.inl rfl)))
 
-def closedCode {m} (w f : Fin m) : Source.Formula m := .ex
-  ((empty (Fin.last m)).conj (FormulaCodeSyntax.formulaCode w.castSucc f.castSucc (Fin.last m) (Fin.last m)))
-
-derive_rename closedCode {m l} (w f) with r using
-  [Formula.rename, empty_rename, FormulaCodeSyntax.formulaCode_rename, Formula.liftRen, Fin.lastCases_last,
-   Fin.lastCases_castSucc]
+source_relation closedCode {m l} (w f : Fin m) via r :=
+  ⟪∃ x, empty(x) ∧ FormulaCodeSyntax.formulaCode(w, f, x, x)⟫
 
 theorem schemaBranch_typed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (collection : Bool) (w c f : Fin m)
     (hw : Derives Γ (omega w)) (h : Derives Γ (schemaBranch collection w c f)) : Derives Γ (closedCode w f) := by

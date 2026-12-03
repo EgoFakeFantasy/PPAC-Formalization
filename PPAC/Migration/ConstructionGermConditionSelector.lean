@@ -2,7 +2,7 @@
 The domain is separated from the existing full condition carrier. The graph
 uses Selected totality and uniqueness, so there is no additional choice.
 Its common pattern order is supplied by the accepted L construction. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermSelected
 
 namespace PPAC.Migration.ConstructionGermConditionSelector
@@ -17,16 +17,10 @@ set_option maxHeartbeats 8000000
 def Domain (w D chain H G N K C B lo hi det S P : M.Carrier .set) : Prop := ∀ p,
   (Project.FirstOrderSemantics.reduct M).mem p P ↔ Condition S w p ∧ ConstructionGermGoodDense.Good w D chain H G N K C B lo hi det p
 
-def domain {m : Nat} (w D chain H G N K C B lo hi det S P : Fin m) : Project.Formula 1 m :=
-  .forallE (.iff (.mem (.bound 0) (.bound P.succ))
-    (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition S.succ w.succ 0))
-      (ConstructionGermGoodDense.good w.succ D.succ chain.succ H.succ G.succ N.succ K.succ C.succ B.succ lo.succ hi.succ det.succ 0)))
-
-interpret_project_formula domain {m} (w D chain H G N K C B lo hi det S P) ↔ Domain
-  closed_with [ProjectSyntax.freeClosed, ConstructionGermGoodDense.good_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenConditions.condition_semantics (M := M), ConstructionGermGoodDense.good_semantics hM]
+project_model domain {m} (w D chain H G N K C B lo hi det S P) ↔ Domain
+  atom_rules []
+  using [object_iff, source_encoding, project_source_rule ForcingCohenConditions.condition,
+    ConstructionGermGoodDense.good]
 
 theorem exists_domain (hM : FirstOrder.Theory.Models M nativeZF) (w D chain H G N K C B lo hi det S : M.Carrier .set) :
     ∃ P, Domain w D chain H G N K C B lo hi det S P := by
@@ -46,20 +40,13 @@ def Selector (w D chain H G N K C B lo hi det order S P f : M.Carrier .set) : Pr
   Domain w D chain H G N K C B lo hi det S P ∧ MapsTo P G f ∧ ∀ p c,
     PureKuratowski.PairMember M p c f ↔ Condition S w p ∧ Selected w D chain H G N K C B lo hi det order p c
 
-def selector {m : Nat} (w D chain H G N K C B lo hi det order S P f : Fin m) : Project.Formula 1 m :=
-  .conj (domain w D chain H G N K C B lo hi det S P)
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo f P G))
-      (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ 1 0))
-        (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition S.succ.succ w.succ.succ 1))
-          (ConstructionGermSelected.selected w.succ.succ D.succ.succ chain.succ.succ H.succ.succ G.succ.succ N.succ.succ K.succ.succ
-            C.succ.succ B.succ.succ lo.succ.succ hi.succ.succ det.succ.succ order.succ.succ 1 0))))))
-
-interpret_project_formula selector {m} (w D chain H G N K C B lo hi det order S P f) ↔ Selector
-  closed_with [ProjectSyntax.freeClosed, domain_freeClosed, ConstructionGermSelected.selected_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, domain_semantics hM,
-    ConstructionGermSelected.selected_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingCohenConditions.condition_semantics (M := M), KuratowskiZF.source_edge]
+project_model selector {m} (w D chain H G N K C B lo hi det order S P f) ↔ Selector
+  atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
+  using [closure_rule (ProjectSyntax.freeClosed), object_iff, domain, ConstructionGermSelected.selected,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)),
+    project_source_rule ForcingSupportSize.mapsTo, project_source_rule ForcingCohenConditions.condition,
+    source_edge]
 
 theorem exists_selector (hM : FirstOrder.Theory.Models M nativeZF)
     {w D chain H G N K C B lo hi det order O S : M.Carrier .set}
@@ -92,8 +79,7 @@ theorem exists_selector (hM : FirstOrder.Theory.Models M nativeZF)
   · rintro ⟨hp,hc⟩
     exact ⟨(hP p).mpr ⟨hp,hc.1⟩,(he p c).mpr hc⟩
 
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construction ⟪modelWithDirectedChoice⟫
     {w D chain H G N K C B lo hi det S : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal K)

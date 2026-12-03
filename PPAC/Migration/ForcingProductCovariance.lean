@@ -67,10 +67,9 @@ theorem conjugacy (hM : FirstOrder.Theory.Models M nativeZF)
     ForcingProductFamily.multiplication hM hp hinv hgi hG hB ha,
     ForcingProductFamily.multiplication hM hp hm hpm hA ha hH⟩
 
-theorem covariance (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem covariance (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G pi inv c r i : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hinv : Permutation I inv)
+    ⟪permutationPresentation⟫ (hinv : Permutation I inv)
     (hc : ForcingConjugationGraph.Graph I G pi inv c)
     (hA : Action (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) pi r)
     (hB : Action (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) inv i) :
@@ -79,10 +78,9 @@ theorem covariance (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.C
   exact conjugacy hM hp hinv ((hG g).mp hg) ((hc g h).mp hgh).2.2 hA hB
     ((ForcingProductFamily.mapRel_action v g s).mp hgs) ((ForcingProductFamily.mapRel_action v h t).mp hht)
 
-theorem context (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem context (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F mu pi inv c r i : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hpi : Permutation I pi) (hinv : Permutation I inv)
+    ⟪permutationPresentation⟫ (hpi : Permutation I pi) (hinv : Permutation I inv)
     (hpii : InverseGraph pi inv) (hcc : Permutation G c) (hc : ForcingConjugationGraph.Graph I G pi inv c)
     (hA : Action (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) pi r)
     (hB : Action (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) inv i)

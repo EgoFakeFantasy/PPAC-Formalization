@@ -16,11 +16,9 @@ open ForcingSupportSize (MapsTo)
 set_option maxRecDepth 8192
 
 /-- Source cons cancellation, directly from existing generator products. -/
-theorem cons_dvd_cons_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem cons_dvd_cons_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unitW s gen Y Z qY qZ : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (hAlpha : ConstructionProbeAlphabet.Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
@@ -41,11 +39,9 @@ theorem cons_dvd_cons_iff (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Exact source same-head margin, with witness scale(s)*suffixBound.
 Every outside-block divisor divides both endpoints and hence cannot be missed. -/
-theorem uniform_margin_same_head (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem uniform_margin_same_head (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Emb H C Off V Cap LC HL e G unitW E I s Y Z qY qZ hy hzv x y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hCon : ForcingDiagramPoset.Conical D mul e)
     (hAlpha : ConstructionProbeAlphabet.Alphabet D mul e S I A E)

@@ -2,7 +2,7 @@
 Consume the SAME selected complete successor and existing all-old-leg update;
 append its OWN actual identity leg. The common codec has six Object fields,
 full incoming family, fromBase and the ACTUAL new internal index J. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerInitial
 
 namespace PPAC.Migration.ConstructionTowerCanonicalSuccessor
@@ -23,8 +23,7 @@ def Value (hM : FirstOrder.Theory.Models M nativeZF)
     ConstructionTowerSuccessor.SelfExtension J next Domains Out W identity NewDomains NewOut ∧
     ConstructionRoundSelection.Pack W G unitW markW HL LC NewOut baseW J output
 
-theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem value_unique ⟪constructibleOrderModel⟫
     {w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request
       J E Domains F Muls Units Marks Heights Costs K Origins next x y : M.Carrier .set}
     (hx : Value hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins next x)
@@ -42,13 +41,10 @@ theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨rfl,rfl,rfl⟩ := ConstructionTowerCanonicalLimit.self_unique hM hSelf hSelf'
   exact ConstructionTowerCanonicalLimit.packet_unique hM hPack hPack'
 
-theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem exists_value ⟪constructibleOrderModel⟫
     {w Q R top zero one u D mul e mark H C N mulN eN markN HN CN f request
       J E Domains F Muls Units Marks Heights Costs K Origins next : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : ConstructionRealCuts.CutCarrier hM w Q R)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
@@ -78,64 +74,9 @@ theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF)
     ⟨raw,W,G,unitW,markW,HL,LC,O,baseW,roots,Out,identity,NewDomains,NewOut,hExt,hRaw,hGraph,hOut,hSelf,hPack⟩
   exact ⟨output,hV,fun other hOther => value_unique hM hOrder hOther hV⟩
 
-def value {m : Nat} (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins next output : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionTowerSuccessor.extended
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  N.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mulN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  eN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  markN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  HN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  CN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  f.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  request.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  E.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Domains.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Muls.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Units.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Marks.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Heights.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Costs.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  K.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Origins.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (13 : Fin (m+14))) (.conj
-  (ConstructionRoundSelection.pack (12 : Fin (m+14)) (11 : Fin (m+14)) (10 : Fin (m+14)) (9 : Fin (m+14)) (8
-  : Fin (m+14)) (7 : Fin (m+14)) (6 : Fin (m+14)) (5 : Fin (m+14)) (4 : Fin (m+14)) (13 : Fin (m+14)))
-  (.conj (ConstructionTowerSuccessor.graph
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Domains.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  K.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+14)) (12 : Fin (m+14))
-  (3 : Fin (m+14))) (.conj (ConstructionDirectedWeightData.weightFamily
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Domains.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (12 : Fin (m+14)) (3 : Fin
-  (m+14))) (.conj (ConstructionTowerSuccessor.selfExtension
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  next.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Domains.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin (m+14)) (12 : Fin
-  (m+14)) (2 : Fin (m+14)) (1 : Fin (m+14)) (0 : Fin (m+14))) (ConstructionRoundSelection.pack (12 : Fin
-  (m+14)) (11 : Fin (m+14)) (10 : Fin (m+14)) (9 : Fin (m+14)) (8 : Fin (m+14)) (7 : Fin (m+14)) (0 : Fin
-  (m+14)) (5 : Fin (m+14)) J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  output.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))))))))))))))))))))
-
-interpret_project_formula value {m} (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins next output) ↔ Value hM
-  closed_with [ConstructionTowerSuccessor.extended_freeClosed, ConstructionRoundSelection.pack_freeClosed,
-    ConstructionTowerSuccessor.graph_freeClosed, ConstructionDirectedWeightData.weightFamily_freeClosed,
-    ConstructionTowerSuccessor.selfExtension_freeClosed]
-  interpreted_with [ConstructionTowerSuccessor.extended_semantics hM, ConstructionRoundSelection.pack_semantics hM,
-    ConstructionTowerSuccessor.graph_semantics hM, ConstructionDirectedWeightData.weightFamily_semantics hM,
-    ConstructionTowerSuccessor.selfExtension_semantics hM]
+project_model value {m} (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins next output) ↔ Value hM
+  atom_rules []
+  using [ConstructionTowerSuccessor.extended, ConstructionRoundSelection.pack, ConstructionTowerSuccessor.graph,
+    ConstructionDirectedWeightData.weightFamily, ConstructionTowerSuccessor.selfExtension]
 
 end PPAC.Migration.ConstructionTowerCanonicalSuccessor

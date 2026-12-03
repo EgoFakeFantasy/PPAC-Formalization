@@ -73,13 +73,12 @@ theorem mem_separate (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
 
 /-- Instantiate the constructed name at arbitrary internal parameter values;
 Fin.addCases merely supplies slots for the existing pure object formula. -/
-theorem exists_at_values (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
+model_theorem exists_at_values (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
     {I K B w sigma : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪actionAndFilter⟫
     (hs : ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) sigma)
     (v : Fin n → M.Carrier .set)
     (hv : ∀ j, ForcingHS.HS actionFormula (fun l => env (rho l)) (env G) (env (rho 6)) (env F) (v j))
@@ -160,13 +159,12 @@ theorem force_close (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
       · simpa only [Fin.lastCases_last] using hx
       · simpa only [Fin.lastCases_castSucc] using hv i
 
-theorem forces_separation (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
+model_theorem forces_separation (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
     {I K B w p : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪actionAndFilter⟫
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hcond : (Definitional.Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
     (phi : Formula (n+1)) :

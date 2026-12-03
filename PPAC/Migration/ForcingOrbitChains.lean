@@ -16,8 +16,7 @@ def Family (w D I mul q zero V Q reps chains : M.Carrier .set) : Prop :=
     PureKuratowski.PairMember M C f chains →
       ∃ v, PureKuratowski.PairMember M C v reps ∧ Chain w D I mul q zero v V f
 
-theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_family ⟪modelWithDirectedChoice⟫
     {w rationals reals top D I mul one mark H cells q zero V Q reps : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hQ : ConstructionFractionOrder.Carrier w rationals)

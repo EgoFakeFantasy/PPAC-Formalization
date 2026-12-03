@@ -64,8 +64,7 @@ interpret_project_formula picked {m} (w zero one V GV unitV I R S i cell) ↔ Pi
 def atNew {m : Nat} (w zero one V GV unitV I R S cells : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (ConstructionFirstAppearance.newAt I.succ.succ R.succ.succ S.succ.succ 1 0) (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge cells.succ.succ.succ.succ.succ.succ.succ 6 4)) (.conj (ConstructionFirstAppearance.cover I.succ.succ.succ.succ.succ.succ.succ R.succ.succ.succ.succ.succ.succ.succ 6 3) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge S.succ.succ.succ.succ.succ.succ.succ 6 2)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge S.succ.succ.succ.succ.succ.succ.succ 3 1)) (.conj (.neg (Project.Formula.extensionalEq (.bound 2) (.bound 1))) (.conj (ConstructionStepCell.data w.succ.succ.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ.succ.succ one.succ.succ.succ.succ.succ.succ.succ V.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ unitV.succ.succ.succ.succ.succ.succ.succ 2 1 4) (.conj (ConstructionStepCell.dependencyField zero.succ.succ.succ.succ.succ.succ.succ 4 0) (.conj (ConstructionCountableConservativeHull.dependencies w.succ.succ.succ.succ.succ.succ.succ 1 0) (.conj (.mem (.bound 5) (.bound 1)) (.neg (.mem (.bound 5) (.bound 2))))))))))))))))))))
 
-theorem picked_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem picked_unique ⟪constructibleOrderModel⟫
     {w zero one V GV unitV I R S i x y : M.Carrier .set}
     (hx : Picked hM w zero one V GV unitV I R S i x) (hy : Picked hM w zero one V GV unitV I R S i y) : x = y := by
   rcases hx with ⟨hx,hxmin⟩ | ⟨hnx,rfl⟩
@@ -79,8 +78,7 @@ theorem picked_unique (hM : FirstOrder.Theory.Models M nativeZF)
     · exact False.elim (hnx ⟨y,hy⟩)
     · rfl
 
-theorem picked_total (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem picked_total ⟪constructibleOrderModel⟫
     (w zero one V GV unitV I R S i : M.Carrier .set) : ∃ cell, Picked hM w zero one V GV unitV I R S i cell := by
   classical
   let schema : Project.UnarySchema 10 := {
@@ -97,8 +95,7 @@ theorem picked_total (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨cell,Or.inl ⟨(he cell).mp hCell,fun other hOther => hMin other ((he other).mpr hOther)⟩⟩
   · exact ⟨zero,Or.inr ⟨hn,rfl⟩⟩
 
-theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem exists_graph ⟪constructibleOrderModel⟫
     (w zero one V GV unitV I R S : M.Carrier .set) :
     ∃ cells, Graph hM w zero one V GV unitV I R S cells := by
   let schema : Project.BinarySchema 9 := {
@@ -156,8 +153,7 @@ theorem at_new (hM : FirstOrder.Theory.Models M nativeZF)
   subst T'
   exact ⟨cell,j,D,T,deps,hCell,hij,hD,hT,hne,hData,hField,hDeps,hxT',fun hxD => hnot ⟨D,hD,hxD⟩⟩
 
-theorem assembly (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem assembly ⟪constructibleOrderModel⟫
     {w Q values top D mul e mark H C zero one K mu B history P outerF kappa
       V GV unitV markV HV CV terminalLegs baseV traces Indices A r I R S : M.Carrier .set}
     (hv : Valid hM w Q values top D mul e mark H C B history)
@@ -181,9 +177,7 @@ theorem assembly (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨cell,j,D,T,hij,hD,hT,hne,hData⟩
   exact at_new hM hd.2.2.2.2.2.2.1 hg.1 hCells hn hx
 
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construction ⟪orderedModelWithDirectedChoice⟫
     {w Q values top D mul e mark H C zero one u K mu B history P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV : M.Carrier .set}
     (hctx : ConstructionSaturationIterationCases.Context hM w Q values top D mul e mark H C zero one u K mu B)

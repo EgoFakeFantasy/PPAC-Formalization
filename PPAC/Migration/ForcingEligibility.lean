@@ -64,8 +64,7 @@ theorem eligibleName_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
   simp only [ht]
   rfl
 
-theorem eligibleName_transport (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem eligibleName_transport (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w e g r labels E sigma tau : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
@@ -98,8 +97,7 @@ theorem eligibleName_transport (hM : FirstOrder.Theory.Models M nativeZF) {k : N
     (args3 sigma labels E) (args3 tau labels E) q hqW htuple).mp
       (ForcingFormula.mono hM hpre (isClass 0 1 2) (args3 sigma labels E) hzW hqW hqz hforce)⟩
 
-theorem eligibleName_restrict (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem eligibleName_restrict (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w e g r s labels E sigma : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
@@ -138,8 +136,7 @@ theorem eligible_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
     paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
-theorem eligible_ofName (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem eligible_ofName (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w e g r labels E X pr sigma cls : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
@@ -156,8 +153,7 @@ theorem eligible_ofName (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       ((ForcingLocalQuotient.equality_law hM env rho mul hm hp hg hr hPr tau sigma cls cls htc hsc).mp rfl) ht
   · exact fun h => ⟨sigma,hsc,h⟩
 
-theorem eligible_restrict (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem eligible_restrict (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w e g r s labels E X pr ps f x y : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))

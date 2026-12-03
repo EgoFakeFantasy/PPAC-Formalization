@@ -20,11 +20,9 @@ open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ForcingSupportSize (MapsTo)
 set_option maxRecDepth 8192
 
-theorem product_old_ne_snoc (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem product_old_ne_snoc (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W B H T plus left oldq snocq out m s t : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hH : MapsTo B W H) (hAdd : AdditionGraph hM w plus)
     (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hl : (Project.FirstOrderSemantics.reduct M).mem left W) (hOld : Old zero D m oldq)
@@ -64,11 +62,9 @@ theorem cancelAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
     GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M)]
   rfl
 
-theorem product_left_cancel (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem product_left_cancel (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A e W B H T plus left q right out : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hH : MapsTo B W H) (hAdd : AdditionGraph hM w plus)
     (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hFree : RightFreeAction mul e W T)
@@ -103,12 +99,9 @@ theorem product_left_cancel (hM : FirstOrder.Theory.Models M nativeZF)
       exact ConstructionProbeRaw.cons_unique hM hw hCons hRight)
   exact (he q).mp (hAll q ((hW q).mp hq)) left right out hl hr hp hp'
 
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e P zero : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : Conical D mul e)
+    ⟪omegaZeroAndMonoid⟫ (hc : Conical D mul e)
     (hP : ConstructionMergerRelations.Prescription n D P) (hValid : ConstructionMergerRelations.Valid n D mul P) :
     ∃ C L projection K A W I T B H unit, (Representatives n D C ∧ MapsTo C L projection ∧
       ConstructionMergerCopies.Copies n D mul P C L ∧ ConstructionMergerCopies.Projection n D mul P C projection ∧

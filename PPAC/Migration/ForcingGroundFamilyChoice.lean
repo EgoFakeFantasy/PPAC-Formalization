@@ -25,10 +25,9 @@ open ForcingSupportingRoot (Code)
 set_option maxRecDepth 65536
 set_option maxHeartbeats 1600000
 
-private theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+private model_theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F t x checked : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (ht : ForcingWithTopCarrier.Empty t) (hc : Checked t x checked) :
     ForcingHS.HS actionFormula v G (v 6) F checked := by
   have htW := (hp.2.2.2.2.2 t).mpr (Or.inl ht)
@@ -38,10 +37,8 @@ private theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7
   exact ⟨act,(mapRel_action v pi act).mpr ha,(ForcingProductFamily.action_permutation ha).1,
     Or.inl ⟨htW,ForcingProductFamily.top_fixed hp ht ha⟩⟩
 
-private theorem app_input_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set} {P p F x x' y : M.Carrier .set}
-    (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P) (he : Forces true R env P x x' p) :
+private model_theorem app_input_congr ⟪applicationEnvironment⟫ {P p F x x' y : M.Carrier .set}
+    ⟪preorderPresentation⟫ (he : Forces true R env P x x' p) :
     Force R H env (args3 F x y) P p (Source.SetLanguage.edge 0 1 2) ↔
       Force R H env (args3 F x' y) P p (Source.SetLanguage.edge 0 1 2) := by
   apply ForcingFormula.tuple_congr hM hpre _ _ _ p hp
@@ -51,8 +48,7 @@ private theorem app_input_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : 
 
 /-- Exact source indexedGraph_choiceForFamily: full internal choice graph,
 including the source functionOn no-junk and unique-value conjuncts. -/
-theorem indexedGraph_choiceForFamily (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul t : Fin k)
+model_theorem indexedGraph_choiceForFamily (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul t : Fin k)
     {I K B w X f graph checkedX family p : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -130,9 +126,7 @@ theorem selected_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat
 
 /-- The actual source host choose is replaced by Collection and the existing
 bounded internal uniformization, applied to the precise selected-name formula. -/
-theorem choose_family (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F Hq top family zq X : Fin k)
+model_theorem choose_family ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F Hq top family zq X : Fin k)
     (R : Formula (k+2)) (H : Formula (k+1))
     (hEach : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i (env X) → ∃ nu,
       Selected R H env (fun j => env (rho j)) (env G) (env F) (env Hq) (env top) (env family) (env zq) i nu) :
@@ -160,27 +154,11 @@ private theorem code_unique (hM : FirstOrder.Theory.Models M nativeZF) {z z' d q
   subst c'
   exact ForcingWithTopCarrier.single_unique hM hs hs'
 
-theorem ground_family_choice (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem ground_family_choice ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (w mu history kappa unit mark H C incoming base I K B G F mul index p q d0 Jp Hp Jq Hq z0 : Fin k)
     (top X checkedX family zq : Fin k)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hD : Small (env (rho 0)) (env mu))
-    (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul)
-      (env unit) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env unit))
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hFilter : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
-    (hMark : (Project.FirstOrderSemantics.reduct M).mem (env mark) (env (rho 0)))
-    (hProbes : ForcingRootProbes.RootProbes (env index) (env (rho 0)) (env mul) (env unit) (env mark))
-    (hIndex : ¬ Small (env index) (env w))
+    ⟪omegaAndHartogsCardinal⟫
+    ⟪markedOrdinalChoiceDiagram⟫
     (hp : Injection (env (rho 0)) (env I) (env p)) (hq : Injection (env (rho 0)) (env I) (env q))
     (hSubQ : ForcingDiagramOrder.Sub (env (rho 0)) (env mul) (env q) (env mark) (env p))
     (hJp : Range (env (rho 0)) (env p) (env Jp)) (hHp : ForcingLabelPermutations.Fixing (env G) (env Jp) (env Hp))

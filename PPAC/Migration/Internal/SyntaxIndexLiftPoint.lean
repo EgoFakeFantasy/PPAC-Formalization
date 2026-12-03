@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxIndexLiftSyntax
 
 /-! 提升关系在真实零/后继上的全部内部点性质；原域和值域界由原图恢复。 -/
@@ -5,11 +6,7 @@ namespace PPAC.Migration.Internal.SyntaxIndexLiftPoint
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax SyntaxIndexMapSyntax SyntaxIndexLiftSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def output {m} (r k y : Fin m) : Formula m := .ex
-  ((edge r.castSucc k.castSucc (Fin.last m)).conj (successor y.castSucc (Fin.last m)))
-
-derive_rename output {m n} (r k y) with ρ using
-  [Formula.rename, edge_rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation output {m n} (r k y : Fin m) via ρ := ⟪∃ x, edge(r, k, x) ∧ successor(y, x)⟫
 
 theorem shifted_empty_conflict {m} {Γ : Context m} (r a x y : Fin m)
     (hx : Derives Γ (empty x)) (hv : Derives Γ (shifted r a x y)) : Derives Γ .bot := by

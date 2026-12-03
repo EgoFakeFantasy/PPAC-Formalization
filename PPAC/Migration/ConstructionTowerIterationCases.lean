@@ -2,7 +2,7 @@
 the THREE actual deterministic cases on the SAME full record history.
 Fixed Context is only the already accepted source geometric/base/Schedule
 contract. Internal L/order is supplied by the existing producer. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerHistoryClosure
 
 namespace PPAC.Migration.ConstructionTowerIterationCases
@@ -94,8 +94,7 @@ theorem initial_continues (hM : FirstOrder.Theory.Models M nativeZF)
     · exact False.elim (hz i (ForcingConditionGraphs.function_input hS hc))
     · exact (hConst i code).mpr ⟨(mem_one i).mpr hi,he⟩
 
-theorem case_exists (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem case_exists ⟪constructibleOrderModel⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u lengthBound Schedule)
     (hJ : (Project.FirstOrderSemantics.reduct M).IsOrdinal J)
     (hBound : (Project.FirstOrderSemantics.reduct M).mem J lengthBound)
@@ -119,8 +118,7 @@ theorem case_exists (hM : FirstOrder.Theory.Models M nativeZF)
         (nonzero_nonempty hM hz he) hw hQ hR hTop zero
       exact ⟨out,Or.inr (Or.inr ⟨he,hs,hValue⟩)⟩
 
-theorem case_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem case_unique ⟪constructibleOrderModel⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u lengthBound Schedule)
     (hJ : (Project.FirstOrderSemantics.reduct M).IsOrdinal J)
     (hV : Valid hM w Q R top D mul e mark H C J S)
@@ -171,41 +169,22 @@ def context {m : Nat} (w Q R top D mul e mark H C zero one u lengthBound Schedul
   lengthBound)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn Schedule lengthBound))
   (ConstructionRequestSchedule.requests Schedule w D mul e zero one))))))))))))
 
-interpret_project_formula context {m} (w Q R top D mul e mark H C zero one u lengthBound Schedule) ↔ Context hM
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.isOmega, ConstructionFractionOrder.carrier_freeClosed,
-    ConstructionRealCuts.cutCarrier_freeClosed, ConstructionFractionOrder.coordinates_freeClosed,
-    Project.Formula.isOrdinalOne, ConstructionRealCuts.principal_freeClosed,
-    ConstructionRoundStepSyntax.objectFields_freeClosed, Project.Formula.isEmpty, Project.Formula.isOrdinal,
-    ConstructionRequestSchedule.requests_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isOmega_iff, ConstructionFractionOrder.carrier_semantics hM,
-    ConstructionRealCuts.cutCarrier_semantics hM, ConstructionFractionOrder.coordinates_semantics hM,
-    Project.Formula.satisfies_isOrdinalOne_iff, ConstructionRealCuts.principal_semantics hM,
-    ConstructionRoundStepSyntax.objectFields_semantics hM, Project.Formula.satisfies_isEmpty_iff,
-    Project.Formula.satisfies_isOrdinal_iff, ForcingConditionGraphs.functionOn_semantics (M := M),
-    ConstructionRequestSchedule.requests_semantics hM]
+certify_project_model context {m} (w Q R top D mul e mark H C zero one u lengthBound Schedule) ↔ Context hM
+  using [source_encoding, project_shape_rule isOmega, ConstructionFractionOrder.carrier,
+    ConstructionRealCuts.cutCarrier, ConstructionFractionOrder.coordinates, project_shape_rule isOrdinalOne,
+    ConstructionRealCuts.principal, ConstructionRoundStepSyntax.objectFields, project_shape_rule isEmpty,
+    project_shape_rule isOrdinal, project_source_rule ForcingConditionGraphs.functionOn,
+    ConstructionRequestSchedule.requests]
 
 
 def caseValue {m : Nat} (w Q R top D mul e mark H C zero one Schedule J S output : Fin m) : Project.Formula 1 m :=
-  (.disj (.conj (Project.Formula.extensionalEq (.bound J) (.bound zero)) (ConstructionTowerInitial.value w Q R
-  top D mul e mark H C zero one output)) (.disj (.conj (.neg (Project.Formula.extensionalEq (.bound J)
-  (.bound zero))) (.existsE (.existsE (.conj (Project.Formula.isSuccessor (.bound J.succ.succ) (.bound (1 :
-  Fin (m+2)))) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Schedule.succ.succ (1 : Fin (m+2))
-  (0 : Fin (m+2)))) (ConstructionTowerHistorySuccessor.value w.succ.succ Q.succ.succ R.succ.succ
-  top.succ.succ D.succ.succ mul.succ.succ e.succ.succ mark.succ.succ H.succ.succ C.succ.succ zero.succ.succ
-  one.succ.succ (0 : Fin (m+2)) (1 : Fin (m+2)) J.succ.succ S.succ.succ output.succ.succ)))))) (.conj (.neg
-  (Project.Formula.extensionalEq (.bound J) (.bound zero))) (.conj (.neg (.existsE
-  (Project.Formula.isSuccessor (.bound J.succ) (.bound (0 : Fin (m+1))))))
-  (ConstructionTowerHistoryLimit.value w Q R top D mul e mark H C J S zero output)))))
+  project_from Case {m} (w Q R top D mul e mark H C zero one Schedule J S output) atom_rules [
+    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
 
-interpret_project_formula caseValue {m} (w Q R top D mul e mark H C zero one Schedule J S output) ↔ Case hM
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, ConstructionTowerInitial.value_freeClosed,
-    Project.Formula.isSuccessor, ConstructionTowerHistorySuccessor.value_freeClosed,
-    ConstructionTowerHistoryLimit.value_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ConstructionTowerInitial.value_semantics hM, Project.Formula.satisfies_isSuccessor_iff,
-    ConstructionTowerHistorySuccessor.value_semantics hM, ConstructionTowerHistoryLimit.value_semantics hM]
+certify_project_model caseValue {m} (w Q R top D mul e mark H C zero one Schedule J S output) ↔ Case hM
+  using [source_encoding, source_edge, extensional_eq, ConstructionTowerInitial.value,
+    project_shape_rule isSuccessor, ConstructionTowerHistorySuccessor.value,
+    ConstructionTowerHistoryLimit.value]
 
 
 end PPAC.Migration.ConstructionTowerIterationCases

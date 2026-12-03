@@ -2,7 +2,7 @@
 pushout lifts by the existing native functional-image/function constructors,
 then consume the SAME actual-union lift. All target monoids remain internal
 and arbitrary. Consumer: future_cut's limit branch. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSubobjectUnion
 
 namespace PPAC.Migration.ConstructionUnionPushout
@@ -144,20 +144,14 @@ theorem local_unique {K Bs Ds BMs DMs C e Q GQ uQ b c i l r : M.Carrier .set}
 def agree {m : Nat} (D f g : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (.mem (.bound 1) (.bound D.succ.succ)) (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ 1 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge g.succ.succ 1 0))))))
 
-interpret_project_formula agree {m} (D f g) ↔ Agree
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+certify_project_model agree {m} (D f g) ↔ Agree
+  using [object_iff, source_encoding, source_edge]
 
 def localLift {m : Nat} (Bs Ds BMs DMs C e Q GQ uQ b c i lift : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Bs.succ.succ.succ.succ i.succ.succ.succ.succ 3)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Ds.succ.succ.succ.succ i.succ.succ.succ.succ 2)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge BMs.succ.succ.succ.succ i.succ.succ.succ.succ 1)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge DMs.succ.succ.succ.succ i.succ.succ.succ.succ 0)) (.conj (ConstructionProbePushoutSyntax.hom 2 Q.succ.succ.succ.succ 0 GQ.succ.succ.succ.succ e.succ.succ.succ.succ uQ.succ.succ.succ.succ lift.succ.succ.succ.succ) (.conj (agree 3 lift.succ.succ.succ.succ b.succ.succ.succ.succ) (.conj (agree C.succ.succ.succ.succ lift.succ.succ.succ.succ c.succ.succ.succ.succ) (.forallE (.imp (ConstructionProbePushoutSyntax.hom 3 Q.succ.succ.succ.succ.succ 1 GQ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ uQ.succ.succ.succ.succ.succ 0) (.imp (agree 4 0 b.succ.succ.succ.succ.succ) (.imp (agree C.succ.succ.succ.succ.succ 0 c.succ.succ.succ.succ.succ) (Project.Formula.extensionalEq (.bound 0) (.bound lift.succ.succ.succ.succ.succ)))))))))))))))))
 
-interpret_project_formula localLift {m} (Bs Ds BMs DMs C e Q GQ uQ b c i lift) ↔ LocalLift
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbePushoutSyntax.hom_freeClosed, agree_freeClosed,
-    Project.Formula.extensionalEq]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionProbePushoutSyntax.hom_semantics hM, agree_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+certify_project_model localLift {m} (Bs Ds BMs DMs C e Q GQ uQ b c i lift) ↔ LocalLift
+  using [source_encoding, source_edge, ConstructionProbePushoutSyntax.hom, agree, extensional_eq]
 
 def LiftFamily (K Bs Ds BMs DMs C e Q GQ uQ b c Legs : M.Carrier .set) : Prop :=
   FunctionOn K Legs ∧ ∀ i lift, PureKuratowski.PairMember M i lift Legs ↔
@@ -379,21 +373,13 @@ theorem union_square (hM : FirstOrder.Theory.Models M nativeZF)
   exact union_pushout hM hE hne hF hBs hDs hBM hDM hB hD
     hBaseB.2.2.2.1 hBaseD.2.2.2.1 hBaseA.2.2.2.2.2.2.1 hBaseB.2.2.2.2.2.2.1 hBaseC.2.2.2.2.2.2.1
 
-def square {m : Nat} (A B C D GA GB GC GD e ia ib ic : Fin m) : Project.Formula 1 m :=
-  (.conj (Project.Formula.subset (.bound A) (.bound B)) (.conj (Project.Formula.subset (.bound A) (.bound C)) (.conj
-  (Project.Formula.subset (.bound B) (.bound D)) (.conj (Project.Formula.subset (.bound C) (.bound D)) (.conj
-  (ConstructionProbePushoutSyntax.hom A B GA GB e e ia) (.conj (ConstructionProbeConservativeSyntax.conservative A B
-  GA GB ia) (.conj (ConstructionProbePushoutSyntax.hom A C GA GC e e ia) (.conj
-  (ConstructionProbeConservativeSyntax.conservative A C GA GC ia) (.conj (ConstructionProbePushoutSyntax.hom B D GB GD
-  e e ib) (.conj (ConstructionProbeConservativeSyntax.conservative B D GB GD ib) (.conj
-  (ConstructionProbePushoutSyntax.hom C D GC GD e e ic) (.conj (ConstructionProbeConservativeSyntax.conservative C D
-  GC GD ic) (ConstructionProbePushoutSyntax.isPushout C B D GC GB GD e e e ia ia ib ic)))))))))))))
-
-interpret_project_formula square {m} (A B C D GA GB GC GD e ia ib ic) ↔ Square
-  closed_with [Project.Formula.subset, ConstructionProbePushoutSyntax.hom_freeClosed,
-    ConstructionProbeConservativeSyntax.conservative_freeClosed, ConstructionProbePushoutSyntax.isPushout_freeClosed]
-  interpreted_with [Project.Formula.satisfies_subset_iff, ConstructionProbePushoutSyntax.hom_semantics hM,
-    ConstructionProbeConservativeSyntax.conservative_semantics hM,
-    ConstructionProbePushoutSyntax.isPushout_semantics hM]
+project_model square {m} (A B C D GA GB GC GD e ia ib ic) ↔ Square
+  atom_rules [
+    Subset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0])),
+    Hom ↦ (model_args% ConstructionProbePushoutSyntax.hom),
+    Conservative ↦ (model_args% ConstructionProbeConservativeSyntax.conservative),
+    IsPushout ↦ (model_args% ConstructionProbePushoutSyntax.isPushout)]
+  using [project_shape_rule subset, ConstructionProbePushoutSyntax.hom,
+    ConstructionProbeConservativeSyntax.conservative, ConstructionProbePushoutSyntax.isPushout]
 
 end PPAC.Migration.ConstructionUnionPushout

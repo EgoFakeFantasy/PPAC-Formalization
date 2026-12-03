@@ -1,6 +1,6 @@
 /- Pinned ProbePresentations.Word.transport_quotient/letterAct/mul/transportHom.
 Use the existing literal Word graph, reduction laws and pure Raw induction. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeWordTransport
 import PPAC.Migration.ConstructionProbeWordMonoidSyntax
 
@@ -72,30 +72,13 @@ def EvalMapAt (hM : FirstOrder.Theory.Models M nativeZF)
     PureKuratowski.PairMember M y Y H → Eval hM w D S zero mul A b W E q input y →
       Eval hM w N SN zero mulN AN fb WN EN Q inputN Y
 
-def evalMapAt {m : Nat} (w D N S SN zero mul mulN A AN b fb W WN E EN H q : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge H.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ 4)) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge H.succ.succ.succ.succ.succ 3 2)) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge H.succ.succ.succ.succ.succ 1 0)) (.imp (eval
-  w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ S.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ A.succ.succ.succ.succ.succ
-  b.succ.succ.succ.succ.succ W.succ.succ.succ.succ.succ E.succ.succ.succ.succ.succ
-  q.succ.succ.succ.succ.succ 3 1) (eval w.succ.succ.succ.succ.succ N.succ.succ.succ.succ.succ
-  SN.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ mulN.succ.succ.succ.succ.succ
-  AN.succ.succ.succ.succ.succ fb.succ.succ.succ.succ.succ WN.succ.succ.succ.succ.succ
-  EN.succ.succ.succ.succ.succ 4 2 0))))))))))
+project_model evalMapAt {m} (w D N S SN zero mul mulN A AN b fb W WN E EN H q) ↔ EvalMapAt hM
+  atom_rules [Eval ↦ (model_args% eval)]
+  using [source_encoding, source_edge, eval]
 
-interpret_project_formula evalMapAt {m} (w D N S SN zero mul mulN A AN b fb W WN E EN H q) ↔ EvalMapAt hM
-  closed_with [ProjectSyntax.freeClosed, eval_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    eval_semantics hM]
-
-theorem eval_transport (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem eval_transport (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g W WN E EN e eN I IN H : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
+    ⟪omegaZeroAndMonoid⟫ (hmN : LeftCancelMonoid N mulN eN)
     (hAlpha : Alphabet D mul e S I A E) (hAlphaN : Alphabet N mulN eN SN IN AN EN)
     (hf : MapsTo D N f) (hg : MapsTo S SN g) (hb : PureKuratowski.PairMember M b fb f)
     (hW : WordCarrier w D S mul A b W) (hWN : WordCarrier w N SN mulN AN fb WN)
@@ -135,12 +118,9 @@ theorem eval_transport (hM : FirstOrder.Theory.Models M nativeZF)
         ⟨V,(he t).mp ih T input inputN v V hT hInput hV hv,hRed.2 s gs v V y Y hgs hV hY hLetter⟩
   exact fun q hq => (he q).mp (hAll q hq)
 
-theorem transport_mul (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem transport_mul (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g W WN E EN e eN I IN H G GN : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
+    ⟪omegaZeroAndMonoid⟫ (hmN : LeftCancelMonoid N mulN eN)
     (hAlpha : Alphabet D mul e S I A E) (hAlphaN : Alphabet N mulN eN SN IN AN EN)
     (hf : MapsTo D N f) (hg : MapsTo S SN g) (hb : PureKuratowski.PairMember M b fb f)
     (hW : WordCarrier w D S mul A b W) (hWN : WordCarrier w N SN mulN AN fb WN)
@@ -155,12 +135,9 @@ theorem transport_mul (hM : FirstOrder.Theory.Models M nativeZF)
     eval_transport hM hw hz hzw hm hmN hAlpha hAlphaN hf hg hb hW hWN hH hCtor hSim hRed
       q (word_raw hW hq) Q input inputN y Y hQ hInput hY hEval⟩
 
-theorem exists_transport_hom (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_transport_hom (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g W WN E EN e eN I IN G GN unit unitN : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
+    ⟪omegaZeroAndMonoid⟫ (hmN : LeftCancelMonoid N mulN eN)
     (hAlpha : Alphabet D mul e S I A E) (hAlphaN : Alphabet N mulN eN SN IN AN EN)
     (hf : Injection D N f) (hPres : PreservesProducts mul mulN f)
     (hFactors : ConstructionProbeAlphabetMap.FactorConservation N mulN f)

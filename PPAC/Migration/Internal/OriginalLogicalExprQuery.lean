@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.LogicalTableRenaming
 
 /-! 原logical查询的实际EX行见证；直接使用已验收准确27逻辑模式纯关系表。 -/
@@ -9,14 +10,12 @@ open YesMetaZFC.Automation.ObjectHorn (Expr)
 def query {m a} (e : Expr a) (w : Fin m) (env : Fin a → Fin m) : Formula m := .ex
   ((graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (LogicalOriginalNodeSyntax.table w.castSucc (Fin.last m)))
 
-def rowQuery {m} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) : Formula m := .ex
-  ((SyntaxNodeSyntax.constructor k tag w.castSucc (fun i => (xs i).castSucc) (Fin.last m)).conj (LogicalOriginalNodeSyntax.table w.castSucc (Fin.last m)))
+source_relation rowQuery {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) via ρ :=
+  ⟪∃ x, SyntaxNodeSyntax.constructor(k, tag, w, xs, x) ∧ LogicalOriginalNodeSyntax.table(w, x)⟫
+  using [SyntaxNodeSyntax.constructor_rename, LogicalTableRenaming.table_rename]
 
 derive_rename query {m a l} (e : Expr a) (w : Fin m) (env : Fin a → Fin m) (ρ : Fin m → Fin l) by
   simp only [query, Formula.rename, graph_rename, LogicalTableRenaming.table_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename rowQuery {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (ρ : Fin m → Fin l) by
-  simp only [rowQuery, Formula.rename, SyntaxNodeSyntax.constructor_rename, LogicalTableRenaming.table_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem constructor_query_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : Nat) (es : Fin k → Expr a)
     (w : Fin m) (env : Fin a → Fin m) (xs : Fin k → Fin m)

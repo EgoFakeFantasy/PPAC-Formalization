@@ -4,6 +4,7 @@ is a formula with arbitrary parameters. A row stores ((sigma,tau),(mem,eq)).
 Only recursive queries to the three source predecessors occur. This constructs
 the concrete step, not a solution of its recursive equations. No forcing law,
 external well-foundedness, choice function, or rank bound is assumed. -/
+import PPAC.Migration.SymmetricModelHypotheses
 import PPAC.Migration.ForcingMapLaws
 
 namespace PPAC.Migration.ForcingAtomicStep
@@ -180,8 +181,7 @@ theorem equation_exists (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     simpa only [ee, E, inputs, rho, pp, gg, xx, yy, Fin.lastCases_last, Fin.lastCases_castSucc] using
       eqBody_semantics (M := M) (Fin.lastCases p inputs) R rho pp gg xx yy (Fin.last (n+4))
 
-theorem equation_unique (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P g x y a b : M.Carrier .set}
+model_theorem equation_unique ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P g x y a b : M.Carrier .set}
     (ha : Equation R params P g x y a) (hb : Equation R params P g x y b) : a = b := by
   obtain ⟨ma, ea, hca, hma, hea⟩ := ha
   obtain ⟨mb, eb, hcb, hmb, heb⟩ := hb

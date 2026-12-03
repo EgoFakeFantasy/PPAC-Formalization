@@ -15,3 +15,8 @@
 - **Tried**: 用逐点 lambda 替换函数复合，并通过显式声明引用筛选旧的辅助定理。
 - **Blocker**: 下游的 `simp only` 匹配原复合式，点记法调用的 `ForcingSeparationTuple.ready` 也仍在证明路径上。
 - **Do Not / Next**: 保留 15 个原复合签名及原元组见证，从当前源码全量编译确认依赖。
+
+- **Target**: `OrdinalRecursionTotal.hasValue` 和 `OrdinalLeastSyntax.fiber` 的坐标族提升。
+- **Tried**: 在源公式记法中用逐点 `Fin.castSucc` 展开原 `paramsUp`。
+- **Blocker**: 新旧公式由 `rfl` 相等，但 `NaturalRecursionTotal.operator_total` 的 `extend_up` 和 `WitnessRankSyntax.least_fiber` 的 `append_up` 匹配不到展开式。
+- **Do Not / Next**: 这些参数提升保留具名构造；两个下游模块已在全仓构建中重新通过。

@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.OriginalUniversalBlock
 
 /-! 对全部十个变化环境参数及任意输出量化的对象正确性与严格成员归纳假设。 -/
@@ -38,11 +39,7 @@ theorem correct_at {m} {Γ : Context m} (three : Bool) (w n mode depth P a b c I
     of_eq (by simp only [body, correctAt_rename, assign_old, assign_slot]; rfl) hi
   exact .impE (.impE he hf) hn
 
-def allFramesIH {m} (three : Bool) (w n : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) n.castSucc).imp (correct three w.castSucc (Fin.last m)))
-
-derive_rename allFramesIH {m j} (three : Bool) (w n : Fin m) (ρ : Fin m → Fin j) by
-  simp only [allFramesIH, Formula.rename, correct_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation allFramesIH {m j} (three : Bool) (w n : Fin m) via ρ := ⟪∀ u, u ∈ n → correct(three, w, u)⟫
 
 theorem allFramesIH_at {m} {Γ : Context m} (three : Bool) (w n x : Fin m)
     (hi : Derives Γ (allFramesIH three w n)) (hx : Derives Γ (.mem x n)) : Derives Γ (correct three w x) := by

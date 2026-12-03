@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.TypedArgumentListConstruction
 
 /-! 有类型原列表的完整内部Nil/Cons分支公式；组件及前驱长度均由对象量词绑定。 -/
@@ -5,11 +6,12 @@ namespace PPAC.Migration.Internal.TypedArgumentListCases
 open Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-def nilCase {m} (w k a b n : Fin m) : Formula m :=
-  (StructuralListSyntax.nilCode w n).conj ((empty k).conj (SyntaxTermSyntax.contexts w a b))
+source_relation nilCase {m j} (w k a b n : Fin m) via ρ :=
+  ⟪StructuralListSyntax.nilCode(w, n) ∧ empty(k) ∧ SyntaxTermSyntax.contexts(w, a, b)⟫
 
-def consData {m} (w k a b n h t : Fin m) : Formula m :=
-  ((Formula.mem h w).conj (.mem t w)).conj ((StructuralListSyntax.consCode w h t n).conj (TypedArgumentListElimination.consParts w k a b h t))
+source_relation consData {m j} (w k a b n h t : Fin m) via ρ :=
+  ⟪(h ∈ w ∧ t ∈ w) ∧ StructuralListSyntax.consCode(w, h, t, n)
+    ∧ TypedArgumentListElimination.consParts(w, k, a, b, h, t)⟫
 
 def consBody {m} (w k a b n : Fin m) : Formula (m+2) :=
   consData (old 2 w) (old 2 k) (old 2 a) (old 2 b) (old 2 n) (slot 2 0) (slot 2 1)
@@ -17,12 +19,6 @@ def consBody {m} (w k a b n : Fin m) : Formula (m+2) :=
 def consCase {m} (w k a b n : Fin m) : Formula m := existsMany 2 (consBody w k a b n)
 
 def cases {m} (w k a b n : Fin m) : Formula m := (nilCase w k a b n).disj (consCase w k a b n)
-
-derive_rename nilCase {m j} (w k a b n) with ρ using
-  [Formula.rename, StructuralListSyntax.nilCode_rename, empty_rename, SyntaxTermSyntax.contexts_rename]
-
-derive_rename consData {m j} (w k a b n h t) with ρ using
-  [Formula.rename, StructuralListSyntax.consCode_rename, TypedArgumentListElimination.consParts_rename]
 
 theorem consBody_lift {m j} (w k a b n : Fin m) (ρ : Fin m → Fin j) :
     (consBody w k a b n).rename (lift 2 ρ) = consBody (ρ w) (ρ k) (ρ a) (ρ b) (ρ n) := by

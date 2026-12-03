@@ -71,8 +71,7 @@ def Covariant {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set)
     (Project.FirstOrderSemantics.reduct M).mem a X → Condition S w d → Condition S w q →
     ConstructionCohenCompatibility.Moved pi d q → MapRel R env a d → MapRel R env a q
 
-theorem lift_covariance (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
+model_theorem lift_covariance ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
     {I K B w H X pi act a z t : M.Carrier .set}
     (hpres : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
     (hR : Covariant R env (v 2) w H X)

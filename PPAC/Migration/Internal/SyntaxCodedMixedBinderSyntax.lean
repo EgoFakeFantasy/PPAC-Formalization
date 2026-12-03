@@ -1,21 +1,22 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxCodedMixedTermFields
 
 /-! 原数值混合环境码的binder提升；四个实际输入/输出图均为对象存在见证。 -/
 namespace PPAC.Migration.Internal.SyntaxCodedMixedBinderSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax
 
-def state {m} (w R S a b c d A C K H r s k h : Fin m) : Formula m :=
-  (SyntaxMixedImageCodeSyntax.encodings w r s a b c d R S).conj
-    ((SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k h).conj
-      (SyntaxMixedImageCodeSyntax.encodings w k h A b C d K H))
+source_relation state {m j} (w R S a b c d A C K H r s k h : Fin m) via ρ :=
+  ⟪SyntaxMixedImageCodeSyntax.encodings(w, r, s, a, b, c, d, R, S)
+    ∧ SyntaxMixedImageBinderSyntax.lifted(w, r, s, a, b, c, d, A, C, k, h)
+    ∧ SyntaxMixedImageCodeSyntax.encodings(w, k, h, A, b, C, d, K, H)⟫
 
 def body {m} (w R S a b c d A C K H : Fin m) : Formula (m+4) := state w.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc K.castSucc.castSucc.castSucc.castSucc H.castSucc.castSucc.castSucc.castSucc
   (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
 
 def lifted {m} (w R S a b c d A C K H : Fin m) : Formula m := .ex (.ex (.ex (.ex (body w R S a b c d A C K H))))
 
-def input {m} (w R S a b c d A C : Fin m) : Formula m :=
-  (SyntaxMixedImageCodeSyntax.termLists w a b c d R S).conj ((successor A a).conj (successor C c))
+source_relation input {m j} (w R S a b c d A C : Fin m) via ρ :=
+  ⟪SyntaxMixedImageCodeSyntax.termLists(w, a, b, c, d, R, S) ∧ successor(A, a) ∧ successor(C, c)⟫
 
 def tail {m} (w R S a b c d A C K : Fin m) : Formula m := .ex
   (lifted w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc K.castSucc (Fin.last m))
@@ -23,14 +24,8 @@ def tail {m} (w R S a b c d A C K : Fin m) : Formula m := .ex
 def existsPair {m} (w R S a b c d A C : Fin m) : Formula m := .ex
   (tail w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc (Fin.last m))
 
-derive_rename state {m j} (w R S a b c d A C K H r s k h) with ρ using
-  [Formula.rename, SyntaxMixedImageCodeSyntax.encodings_rename, SyntaxMixedImageBinderSyntax.lifted_rename]
-
 derive_rename lifted {m j} (w R S a b c d A C K H) with ρ using
   [body, Formula.rename, state_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename input {m j} (w R S a b c d A C) with ρ using
-  [Formula.rename, SyntaxMixedImageCodeSyntax.termLists_rename, successor_rename]
 
 derive_rename tail {m j} (w R S a b c d A C K) with ρ using
   [Formula.rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]

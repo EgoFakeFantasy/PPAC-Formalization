@@ -67,30 +67,16 @@ theorem restricted_fixed_subset (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Pinned ConcreteQuotients.preliminary_ordinalCount:339-353 and
 quotient_bijection_above:387-397: discharge AllCounts for every orbit record. -/
-theorem all_counts (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem all_counts ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero vertices names diagrams objImage objects maps Q arrows mapImage high records d0 p b Ap Hp XP ordinal enum list Power continuum s j sigma d z : Fin k)
     (families : Fin 16 → Fin k)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
+    ⟪diagramActionAndFilter⟫
+    ⟪omegaAndHartogsCardinal⟫
     (hSmallD : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hLabelMap : ForcingConditionGraphs.FunctionOn (env K) (env labelMap))
-    (hTop : ForcingWithTopCarrier.Empty (env top))
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env labels))
-    (hLabelBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env bound))
+    ⟪mergersAndRows⟫
+    ⟪boundedLabels⟫
     (hq : Injection (env (rho 0)) (env I) (env q))
-    (hRange : ForcingSupportedNames.Range (env (rho 0)) (env q) (env A))
-    (hHq : ForcingLabelPermutations.Fixing (env G) (env A) (env Hq))
-    (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
+    ⟪supportedRange⟫
     (hzero : ForcingWithTopCarrier.Empty (env zero))
     (hNames : ForcingPowerName.Candidates (fun j => env (rho j)) (env G) (env F) (env bound) (env names))
     (hDiagrams : ForcingDiagramCarrier.Carrier (env (rho 0)) (env I) (env diagrams))
@@ -238,47 +224,20 @@ theorem all_counts (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Pinned ConcreteQuotients.quotient_bijection_above:369-397.
 Construct the HS, Fix(q.range)-supported assignment graph and force it to be a
 bijection from labels to name (quotientName E) at z0 = (d0, q). -/
-theorem quotient_bijection_above (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem quotient_bijection_above ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero vertices names diagrams objImage objects maps Q pr arrows mapImage high records d0 name z0 Qcuts Rcuts realTop groundValues lo p b Ap Hp XP ordinal enum list Power continuum s j sigma d z : Fin k)
     (families : Fin 16 → Fin k)
     (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
+    ⟪diagramActionAndFilter⟫
+    ⟪omegaAndHartogsCardinal⟫
     (hSmallD : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hLabelMap : ForcingConditionGraphs.FunctionOn (env K) (env labelMap))
-    (hTop : ForcingWithTopCarrier.Empty (env top))
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env labels))
-    (hLabelBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env bound))
+    ⟪mergersAndRows⟫
+    ⟪boundedLabels⟫
     (hq : Injection (env (rho 0)) (env I) (env q))
-    (hRange : ForcingSupportedNames.Range (env (rho 0)) (env q) (env A))
-    (hHq : ForcingLabelPermutations.Fixing (env G) (env A) (env Hq))
-    (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
+    ⟪supportedRange⟫
     (hzero : ForcingWithTopCarrier.Empty (env zero))
     (hNames : ForcingPowerName.Candidates (fun j => env (rho j)) (env G) (env F) (env bound) (env names))
-    (hDiagrams : ForcingDiagramCarrier.Carrier (env (rho 0)) (env I) (env diagrams))
-    (hObj : MapsTo (env diagrams) (env objImage) (env objects))
-    (hObjects : ForcingLabelSystem.Objects (env (rho 0)) (env diagrams) (env objects))
-    (hCommon : ForcingConcreteLabels.CommonFibers (env (rho 0)) (env I) (env mul) (env objects) (env maps))
-    (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
-    (hQuotient : ForcingOrbitQuotient.Classes (env (rho 0)) (env I) (env mul) (env q) (env vertices) (env Q))
-    (hProjection : ForcingOrbitQuotient.Projection (env (rho 0)) (env I) (env mul) (env q) (env vertices) (env pr))
-    (hReps : ConstructionGermDetectors.Representatives (env vertices) (env Q) (env (families 0)))
-    (hChains : ForcingOrbitChains.Family (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env vertices) (env Q) (env (families 0)) (env (families 1)))
-    (hArrows : ForcingEligibleMapFamily.Arrows (env (rho 0)) (env mul) (env diagrams) (env arrows))
-    (hMaps : MapsTo (env arrows) (env mapImage) (env maps))
-    (hMapFamily : ForcingLabelSystem.Maps (env objects) (env arrows) (env maps))
-    (hRecords : ForcingOrbitParameterFamily.Family hM env rho I K B w G F mul q bound labels E zero names high objects maps (families 0) (families 1) Q (env records))
-    (hProjections : ForcingAssignedParameters.Projections (env high) (env Q) (env records) (env (families 0)) (env (families 1)) (env (families 2)) (env (families 3)) (env (families 4)) (env (families 5)) (env (families 6)) (env (families 7)) (env (families 8)) (env (families 9)) (env (families 10)) (env (families 11)) (env (families 12)) (env (families 13)) (env (families 14)) (env (families 15)))
+    ⟪assignmentGraphDiagrams⟫
     (hQ : ConstructionFractionOrder.Carrier (env w) (env Qcuts))
     (hR : ConstructionRealCuts.CutCarrier hM (env w) (env Qcuts) (env Rcuts))
     (hTopCut : ConstructionRealCuts.Cut hM (env w) (env Qcuts) (env realTop))

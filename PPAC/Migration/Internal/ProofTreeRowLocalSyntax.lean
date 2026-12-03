@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProofAllTableRenaming
 import YesMetaZFC.Automation.ObjectProofTree
 
@@ -5,23 +6,14 @@ import YesMetaZFC.Automation.ObjectProofTree
 namespace PPAC.Migration.Internal.ProofTreeRowLocalSyntax
 open Source SourceAlgebra SourceLogic
 
-def fieldCheck {m} (test : Formula 1) (w row z : Fin m) : Formula m := .ex
-  ((RawCodeFieldSyntax.field w.castSucc row.castSucc z.castSucc (Fin.last m)).conj (ProofAllNodeSyntax.table test w.castSucc (Fin.last m)))
+source_relation fieldCheck {m l} (test : Formula 1) (w row z : Fin m) via ρ :=
+  ⟪∃ x, RawCodeFieldSyntax.field(w, row, z, x) ∧ ProofAllNodeSyntax.table(test, w, x)⟫
+  using [RawCodeFieldSyntax.field_rename, ProofAllTableRenaming.table_rename]
 
-def atZero {m} (test : Formula 1) (w row : Fin m) : Formula m := .ex
-  ((OmegaSyntax.empty (Fin.last m)).conj (fieldCheck test w.castSucc row.castSucc (Fin.last m)))
+source_relation atZero {m l} (test : Formula 1) (w row : Fin m) via ρ :=
+  ⟪∃ x, OmegaSyntax.empty(x) ∧ fieldCheck(test, w, row, x)⟫
 
-def localCondition {m} (test : Formula 1) (w row : Fin m) : Formula m := .ex
-  ((PairingProjectionSyntax.step true true w.castSucc row.castSucc (Fin.last m)).conj
-    ((OmegaSyntax.empty (Fin.last m)).imp (atZero test w.castSucc row.castSucc)))
-
-derive_rename fieldCheck {m l} (test : Formula 1) (w row z : Fin m) (ρ : Fin m → Fin l) by
-  simp only [fieldCheck, Formula.rename, RawCodeFieldSyntax.field_rename, ProofAllTableRenaming.table_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename atZero {m l} (test : Formula 1) (w row : Fin m) (ρ : Fin m → Fin l) by
-  simp only [atZero, Formula.rename, OmegaSyntax.empty_rename, fieldCheck_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename localCondition {m l} (test : Formula 1) (w row : Fin m) (ρ : Fin m → Fin l) by
-  simp only [localCondition, Formula.rename, PairingProjectionSyntax.step_rename, OmegaSyntax.empty_rename, atZero_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation localCondition {m l} (test : Formula 1) (w row : Fin m) via ρ :=
+  ⟪∃ x, PairingProjectionSyntax.step(true, true, w, row, x) ∧ (OmegaSyntax.empty(x) → atZero(test, w, row))⟫
 
 end PPAC.Migration.Internal.ProofTreeRowLocalSyntax

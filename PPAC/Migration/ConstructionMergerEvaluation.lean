@@ -69,11 +69,9 @@ def EvaluationLaws (w D S zero mulN f g F : M.Carrier .set) : Prop :=
 
 /-- Build the evaluation graph on the SAME complete Raw carrier. No supplied
 fold graph, external finite length or new recursion backend is used. -/
-theorem exists_evaluation (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_evaluation (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero W N J mulN f g : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D S W) (hJ : Representatives N N J) (hMul : MapsTo J N mulN)
     (hf : MapsTo D N f) (hg : MapsTo S N g) :
     ∃ F, MapsTo W N F ∧ EvaluationLaws w D S zero mulN f g F := by
@@ -149,8 +147,7 @@ theorem multiplicativeAt_freeClosed {m : Nat} (H mulN F q : Fin m) :
     (multiplicativeAt H mulN F q).FreeClosed := by
   simp -implicitDefEqProofs [multiplicativeAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
-theorem multiplicativeAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (H mulN F q : Fin m) :
+model_theorem multiplicativeAt_semantics ⟪modelFormulaEnvironment⟫ (H mulN F q : Fin m) :
     Project.Formula.satisfies env (multiplicativeAt H mulN F q) ↔ ∀ x xq fx fq fxq,
       Product (env.bound H) x (env.bound q) xq → PureKuratowski.PairMember M x fx (env.bound F) →
       PureKuratowski.PairMember M (env.bound q) fq (env.bound F) →
@@ -162,11 +159,9 @@ theorem multiplicativeAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m
 
 /-- Source evaluate_mul, by the existing object-formula induction on the
 RIGHT internal word, preserving the literal source multiplication order. -/
-theorem evaluate_mul (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem evaluate_mul (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A W N mulN f g F T H : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D S W) (hF : MapsTo W N F) (hf : MapsTo D N f) (hg : MapsTo S N g)
     (hAssoc : Associative N mulN) (hPres : ConstructionProbeLiftHom.PreservesProducts mul mulN f)
     (hEq : Equivariant A f g mulN) (hTable : ActionTable w D S zero mul A T)
@@ -201,11 +196,9 @@ theorem evaluate_mul (hM : FirstOrder.Theory.Models M nativeZF)
   exact (he y).mp (hAll y ((hW y).mp (function_input hF.1 hy))) x z fx fy fz hProd hx hy hzv
 
 /-- Uniqueness of actual internal graphs, using the existing agreement formula. -/
-theorem evaluation_unique (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem evaluation_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero W N J mulN f g F K : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D S W) (hMul : MapsTo J N mulN) (hf : MapsTo D N f) (hg : MapsTo S N g)
     (hF : MapsTo W N F) (hK : MapsTo W N K)
     (hL : EvaluationLaws w D S zero mulN f g F) (hL' : EvaluationLaws w D S zero mulN f g K) : F = K := by
@@ -293,11 +286,9 @@ theorem hom_recurrence (hM : FirstOrder.Theory.Models M nativeZF)
     exact (product_unique hM hMul hp hProdN) ▸ hzv
 
 /-- Actual liftHom plus uniqueness among ALL internal monoid homomorphisms. -/
-theorem existsUnique_lift (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem existsUnique_lift (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A e W T H unit N J mulN eN f g : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D S W) (hUnit : Old zero D e unit) (hUW : Unit W H unit)
     (hTable : ActionTable w D S zero mul A T)
     (hProduct : ConstructionMergerWordProduct.Laws w D S zero T H)

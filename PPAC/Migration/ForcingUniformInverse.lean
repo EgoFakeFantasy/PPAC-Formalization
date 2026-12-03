@@ -52,8 +52,7 @@ theorem leastValue_semantics {k n : Nat} (env : Fin n → M.Carrier .set)
     Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
-theorem least_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {lp : Fin k → M.Carrier .set} {P X f p q x i : M.Carrier .set}
+model_theorem least_mono ⟪modelRelationArity⟫ {lp : Fin k → M.Carrier .set} {P X f p q x i : M.Carrier .set}
     (hpre : PreorderOn R lp P) (hq : (Project.FirstOrderSemantics.reduct M).mem q P)
     (hqp : MapRel R lp q p) (hi : LeastValue R lp P X f p x i) :
     LeastValue R lp P X f q x i := by
@@ -63,8 +62,7 @@ theorem least_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   intro j fj hj hji hfj r hr hrq
   exact hi.2.2.2 j fj hj hji hfj r hr (hpre.2 r q p hr hq hp hrq hqp)
 
-theorem least_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {lp : Fin k → M.Carrier .set} {P X f p x y i : M.Carrier .set}
+model_theorem least_congr ⟪modelRelationArity⟫ {lp : Fin k → M.Carrier .set} {P X f p x y i : M.Carrier .set}
     (hpre : PreorderOn R lp P) (he : Forces true R lp P x y p) :
     LeastValue R lp P X f p x i ↔ LeastValue R lp P X f p y i := by
   have step {a b : M.Carrier .set} (hab : Forces true R lp P a b p)
@@ -76,8 +74,7 @@ theorem least_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       (ForcingAtomicLaws.eq_trans hM hpre (ForcingAtomicBasic.eq_mono hM hpre hq hqp hab) hb)
   exact ⟨step he,step (ForcingAtomicBasic.eq_symm hM he)⟩
 
-theorem least_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {lp : Fin k → M.Carrier .set} {P X f p x i j : M.Carrier .set}
+model_theorem least_unique ⟪modelRelationArity⟫ {lp : Fin k → M.Carrier .set} {P X f p x i j : M.Carrier .set}
     (hpre : PreorderOn R lp P) (hi : LeastValue R lp P X f p x i)
     (hj : LeastValue R lp P X f p x j) : i = j := by
   obtain hij | hij | hji := ForcingOrdinalDecision.ordinal_compare hM hi.1 hj.1
@@ -118,8 +115,7 @@ theorem holds_semantics {k n : Nat} (env : Fin n → M.Carrier .set)
     leastValue_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
-theorem relation_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {lp : Fin k → M.Carrier .set} {P X f top p x x' y y' : M.Carrier .set}
+model_theorem relation_congr ⟪modelRelationArity⟫ {lp : Fin k → M.Carrier .set} {P X f top p x x' y y' : M.Carrier .set}
     (hpre : PreorderOn R lp P) (hx : Forces true R lp P x x' p) (hy : Forces true R lp P y y' p) :
     Holds R lp P X f top p x y ↔ Holds R lp P X f top p x' y' := by
   have hp := ForcingAtomicBasic.condition hM hx
@@ -153,8 +149,7 @@ theorem relation_regular {k : Nat} {R : Formula (k+2)} {lp : Fin k → M.Carrier
   obtain ⟨s,hs,hsr,rest⟩ := hh r hr (hpre.1 r hr)
   exact ⟨s,hs,hpre.2 s r q hs hr hq hsr hrq,rest⟩
 
-theorem relation_one (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {lp : Fin k → M.Carrier .set} {P X f top p x y z : M.Carrier .set}
+model_theorem relation_one ⟪modelRelationArity⟫ {lp : Fin k → M.Carrier .set} {P X f top p x y z : M.Carrier .set}
     (hpre : PreorderOn R lp P) (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
     (hy : Holds R lp P X f top p x y) (hz : Holds R lp P X f top p x z) :
     Forces true R lp P y z p := by
@@ -170,8 +165,7 @@ theorem relation_one (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ForcingAtomicLaws.eq_trans hM hpre (ForcingAtomicBasic.eq_mono hM hpre hs hsr hyi)
       (ForcingAtomicBasic.eq_symm hM hzj)⟩
 
-theorem relation_inj (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {lp : Fin k → M.Carrier .set} {P X f top p x y z : M.Carrier .set}
+model_theorem relation_inj ⟪modelRelationArity⟫ {lp : Fin k → M.Carrier .set} {P X f top p x y z : M.Carrier .set}
     (hpre : PreorderOn R lp P) (ht : (Project.FirstOrderSemantics.reduct M).mem top P)
     (htop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel R lp q top)
     (hf : ForcingConditionGraphs.FunctionOn X f)

@@ -33,8 +33,7 @@ def rightFactorsAt {m : Nat} (GN H y : Fin m) : Project.Formula 1 m :=
 theorem rightFactorsAt_freeClosed {m : Nat} (GN H y : Fin m) : (rightFactorsAt GN H y).FreeClosed := by
   simp -implicitDefEqProofs [rightFactorsAt, Definitional.Formula.FreeClosed, ProjectSyntax.freeClosed]
 
-theorem rightFactorsAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (GN H y : Fin m) :
+model_theorem rightFactorsAt_semantics ⟪modelFormulaEnvironment⟫ (GN H y : Fin m) :
     Project.Formula.satisfies env (rightFactorsAt GN H y) ↔ ∀ x fx fy q,
       PureKuratowski.PairMember M x fx (env.bound H) → PureKuratowski.PairMember M (env.bound y) fy (env.bound H) →
       Product (env.bound GN) fx q fy → ∃ r, PureKuratowski.PairMember M r q (env.bound H) := by
@@ -60,8 +59,7 @@ def commonTargetAt {m : Nat} (W WN G GN H c : Fin m) : Project.Formula 1 m :=
 theorem commonTargetAt_freeClosed {m : Nat} (W WN G GN H c : Fin m) : (commonTargetAt W WN G GN H c).FreeClosed := by
   simp -implicitDefEqProofs [commonTargetAt, Definitional.Formula.FreeClosed, ProjectSyntax.freeClosed]
 
-theorem commonTargetAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (W WN G GN H c : Fin m) :
+model_theorem commonTargetAt_semantics ⟪modelFormulaEnvironment⟫ (W WN G GN H c : Fin m) :
     Project.Formula.satisfies env (commonTargetAt W WN G GN H c) ↔ ∀ x y fx fy,
       PureKuratowski.PairMember M x fx (env.bound H) → PureKuratowski.PairMember M y fy (env.bound H) →
       Divides (env.bound WN) (env.bound GN) fx (env.bound c) → Divides (env.bound WN) (env.bound GN) fy (env.bound c) →
@@ -123,10 +121,8 @@ theorem transport_injective (hM : FirstOrder.Theory.Models M nativeZF)
   intro x y z hx hy
   exact ConstructionProbeRawTransport.value_injective hM hf hg ((hGraph x z).mp hx) ((hGraph y z).mp hy)
 
-theorem transport_act (hM : FirstOrder.Theory.Models M nativeZF)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem transport_act (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪omegaWithZero⟫
     (hf : MapsTo D N f) (hg : MapsTo L LN g) (hPres : PreservesProducts mul mulN f)
     (hEq : ConstructionMergerEvaluation.Equivariant A f g AN)
     (hH : MapsTo W WN H) (hGraph : Graph w D L LN f g H)
@@ -148,10 +144,8 @@ theorem transport_act (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Source transport_mul, using the existing multiplicativeAt formula and
 internal Raw induction, not Lean induction on a host list of letters. -/
-theorem transport_mul (hM : FirstOrder.Theory.Models M nativeZF)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem transport_mul (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪omegaWithZero⟫
     (hf : MapsTo D N f) (hg : MapsTo L LN g) (hPres : PreservesProducts mul mulN f)
     (hEq : ConstructionMergerEvaluation.Equivariant A f g AN)
     (hH : MapsTo W WN H) (hGraph : Graph w D L LN f g H) : PreservesProducts G GN H := by
@@ -184,10 +178,8 @@ theorem transport_mul (hM : FirstOrder.Theory.Models M nativeZF)
   intro x y z fx fy fz hProd hx hy hzv
   exact (he y).mp (hAll y ((hA.word y).mp (function_input hH.1 hy))) x z fx fy fz hProd hx hy hzv
 
-theorem transport_hom (hM : FirstOrder.Theory.Models M nativeZF)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem transport_hom (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪omegaWithZero⟫
     (hf : Hom D N mul mulN e eN f) (hg : MapsTo L LN g)
     (hEq : ConstructionMergerEvaluation.Equivariant A f g AN)
     (hH : MapsTo W WN H) (hGraph : Graph w D L LN f g H) : Hom W WN G GN unit unitN H :=
@@ -196,10 +188,8 @@ theorem transport_hom (hM : FirstOrder.Theory.Models M nativeZF)
 
 
 omit hB in
-theorem old_preimage (hM : FirstOrder.Theory.Models M nativeZF)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem old_preimage (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪omegaWithZero⟫
     (hf : MapsTo D N f) (hg : MapsTo L LN g) (hH : MapsTo W WN H) (hGraph : Graph w D L LN f g H)
     {q fq a : M.Carrier .set} (hMap : PureKuratowski.PairMember M q fq H) (hOld : Old zero N a fq) :
     ∃ x, Old zero D x q ∧ PureKuratowski.PairMember M x a f := by
@@ -211,10 +201,8 @@ theorem old_preimage (hM : FirstOrder.Theory.Models M nativeZF)
     exact (ConstructionProbeRaw.old_ne_cons hz hOld hConsN).elim
 
 omit hB in
-theorem snoc_preimage (hM : FirstOrder.Theory.Models M nativeZF)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem snoc_preimage (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪omegaWithZero⟫
     (hf : MapsTo D N f) (hg : MapsTo L LN g) (hH : MapsTo W WN H) (hGraph : Graph w D L LN f g H)
     {q fq gs ft : M.Carrier .set} (hMap : PureKuratowski.PairMember M q fq H) (hConsN : Cons w N LN gs ft fq) :
     ∃ s t, Cons w D L s t q ∧ PureKuratowski.PairMember M s gs g ∧ PureKuratowski.PairMember M t ft H := by
@@ -227,10 +215,8 @@ theorem snoc_preimage (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Source transport_factors: a specific target right factor is the image of
 an old word. Induction is on an internal result word, through rightFactorsAt. -/
-theorem transport_factors (hM : FirstOrder.Theory.Models M nativeZF)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem transport_factors (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪omegaWithZero⟫
     (hf : Conservative D N mul mulN f) (hg : MapsTo L LN g)
     (hCopyFactors : ConstructionMergerCopiesMap.CopyFactors AN f g)
     (hH : MapsTo W WN H) (hGraph : Graph w D L LN f g H) :
@@ -302,10 +288,8 @@ theorem transport_dvd_iff (hM : FirstOrder.Theory.Models M nativeZF)
 
 
 omit hB in
-theorem old_divides_iff (hM : FirstOrder.Theory.Models M nativeZF)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem old_divides_iff (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪omegaWithZero⟫
     {x y ox oy : M.Carrier .set} (hx : Old zero D x ox) (hy : Old zero D y oy) :
     Divides W G ox oy ↔ Divides D mul x y :=
   ConstructionMergerWordDivisibility.old_dvd_iff hM hw hz hzw hA.word hA.product_representatives
@@ -328,10 +312,8 @@ theorem word_divides_trans (hM : FirstOrder.Theory.Models M nativeZF) {x y z : M
 /-- Source transport_common_below: formula induction on the arbitrary internal
 TARGET word. Unequal lengths use division reflection; equal lengths consume the
 actual Copies common-below theorem, without restricting the target upper bound. -/
-theorem transport_common_below (hM : FirstOrder.Theory.Models M nativeZF)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem transport_common_below (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪omegaWithZero⟫
     (hf : Conservative D N mul mulN f) (hg : MapsTo L LN g)
     (hJoins : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
     (hCopyCommon : ConstructionMergerCopiesMap.CopyCommon D N L A AN g)
@@ -407,10 +389,8 @@ theorem transport_common_below (hM : FirstOrder.Theory.Models M nativeZF)
   exact (he c).mp (hAll c hc)
 
 /-- All four source Conservative fields for the actual internal Raw transport. -/
-theorem transport_conservative (hM : FirstOrder.Theory.Models M nativeZF)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem transport_conservative (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪omegaWithZero⟫
     (hf : Conservative D N mul mulN f) (hJoins : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
     (hCopy : ConstructionMergerCopiesMap.Laws D N L LN projection projectionN A AN f g)
     (hH : MapsTo W WN H) (hGraph : Graph w D L LN f g H) (hMul : PreservesProducts G GN H) :
@@ -437,10 +417,8 @@ theorem transport_conservative (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- The existing pushout simulation and the literal Raw transport are the SAME
 set graph, by old/snoc equations and the existing object agreement induction. -/
-theorem raw_eq_simulation (hM : FirstOrder.Theory.Models M nativeZF)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem raw_eq_simulation (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪omegaWithZero⟫
     (hf : MapsTo D N f) (hg : MapsTo L LN g)
     (hRep : ConstructionProbeLettersMapSyntax.RepresentativeLaw projection projectionN f g)
     (hH : MapsTo W WN H) (hGraph : Graph w D L LN f g H) {K : M.Carrier .set}
@@ -489,10 +467,8 @@ theorem raw_eq_simulation (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Pinned mergerSimulation_conservative for the already constructed actual
 simulation, not a new abstract map with a different codomain or presentation. -/
-theorem simulation_conservative (hM : FirstOrder.Theory.Models M nativeZF)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem simulation_conservative (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪omegaWithZero⟫
     (hf : Conservative D N mul mulN f) (hPres : PreservesProducts mul mulN f)
     (hOne : PureKuratowski.PairMember M e eN f)
     (hMap : ConstructionMergerPrescriptionMap.Mapped P f PN)

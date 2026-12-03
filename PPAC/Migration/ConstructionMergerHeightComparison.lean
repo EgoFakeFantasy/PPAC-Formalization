@@ -62,8 +62,7 @@ theorem sumCompareAt_freeClosed {m : Nat} (w R add Id zero q : Fin m) :
   simp -implicitDefEqProofs [sumCompareAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
     PureKuratowskiProject.code,ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
 
-theorem sumCompareAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w R add Id zero q : Fin m) :
+model_theorem sumCompareAt_semantics ⟪modelFormulaEnvironment⟫ (w R add Id zero q : Fin m) :
     Project.Formula.satisfies env (sumCompareAt w R add Id zero q) ↔
       ∀ n f g r y v, (Project.FirstOrderSemantics.reduct M).mem n (env.bound w) →
         MapsTo n (env.bound R) f → MapsTo n (env.bound R) g →
@@ -80,11 +79,9 @@ theorem sumCompareAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : N
     KuratowskiZF.code_correct hM,ForcingSupportSize.mapsTo_semantics (M := M),ConstructionProbeHomEvaluationSyntax.eval_semantics hM]
   rfl
 
-theorem sum_eval_comparison (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem sum_eval_comparison (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero add Id n f g q r y v : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hf : MapsTo n R f) (hg : MapsTo n R g)
@@ -163,11 +160,9 @@ theorem sum_eval_comparison (hM : FirstOrder.Theory.Models M nativeZF)
       exact hStep.2 (Or.inl (hdEq ▸ hstrict)))
   exact (he q).mp (hall q (ConstructionProbeHomEvaluation.eval_raw hM hy)) n f g r y v hn hf hg hq hr hy hv hmono
 
-theorem coordinate_sum_comparison (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem coordinate_sum_comparison (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero add Id n CH z t y v : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
@@ -186,11 +181,9 @@ theorem coordinate_sum_comparison (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Literal source strict monotonicity on the SAME prescribed copies and
 finite-average graph. Existing old UniformMargins supplies coordinate
 strictness; actual quotient representation supplies a strict coordinate. -/
-theorem copiesHeight_order (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem copiesHeight_order (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero add Id n CH z t a b D mul e P C L projection A Height Cost top J : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n)
@@ -270,10 +263,9 @@ theorem division_subset (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Source copiesCost_le_one:257, in fact strict under the original old
 height bound. The actual min/old-unit-height/2/n formula supplies the bound;
 no additional cost-bound or positive-cost oracle is required. -/
-theorem copiesCost_unit_bound (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem copiesCost_unit_bound (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R one n two D Height e unitHeight top cap mulCut Id CC z a : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (ho : (Project.FirstOrderSemantics.reduct M).mem one w)
+    ⟪rationalCutCarrier⟫ (ho : (Project.FirstOrderSemantics.reduct M).mem one w)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p n)
     (htwo : (Project.FirstOrderSemantics.reduct M).SuccessorOf two one)

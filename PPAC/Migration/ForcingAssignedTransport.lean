@@ -13,8 +13,7 @@ set_option maxHeartbeats 8000000
 
 open ForcingAssigned (Assigned assigned assigned_freeClosed assigned_semantics context Germs germs germs_freeClosed germs_semantics)
 
-theorem assigned_permute (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem assigned_permute (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I G F mul q bound labels E w top K B zero Q s sAct sAc d e vertex movedVertex label movedLabel tau movedTau : Fin k) (families : Fin 16 → Fin k)
     (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
@@ -35,10 +34,8 @@ theorem assigned_permute (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     hp hq hs hsFix hsAct hsCohen hsD hsVertex hsLabel hsTau hOrbit
   exact ⟨a,root,chain,codes,order,ranks,selection,rankBound,labelSet,tab,r,germGroup,quotient,nonidentity,high,detector,patternOrder,ha,hFields,hOutput⟩
 
-theorem assigned_restrict (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q one d vertex vertexT n label tau : Fin k) (families : Fin 16 → Fin k)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+model_theorem assigned_restrict (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E w top K B zero Q one d vertex vertexT n label tau : Fin k) (families : Fin 16 → Fin k)
+    ⟪monoidAndPresentation⟫
     (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
     (hGerms : Germs (env (rho 0)) (env I) (env mul) (env q) (env (families 0)) (env (families 10)))
     (hf : ConstructionComponentCofinal.EncodedArrow (env (rho 0)) (env I) (env mul) (env q) (env vertexT) (env vertex) (env n))

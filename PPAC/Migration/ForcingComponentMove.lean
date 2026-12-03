@@ -1,7 +1,7 @@
 /- Pinned ConcreteSystem.Vertex.permute/Arrow.move/Common.move:285-325.
 Use existing diagram permutation/Sub and the entire existing vertex carrier.
 Root index and ideal are literally retained; no second geometry backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingComponentGluing
 
 namespace PPAC.Migration.ForcingComponentMove
@@ -88,12 +88,9 @@ theorem move_common (hM : FirstOrder.Theory.Models M nativeZF)
 def move {m : Nat} (D I mul q pi v V : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionComponentCarrier.code v.succ.succ.succ.succ 3 2 1) (.conj (ConstructionComponentCarrier.code V.succ.succ.succ.succ 0 2 1) (.conj (ConstructionComponentVertices.vertex D.succ.succ.succ.succ I.succ.succ.succ.succ mul.succ.succ.succ.succ q.succ.succ.succ.succ 3 2 1) (.conj (ConstructionComponentVertices.vertex D.succ.succ.succ.succ I.succ.succ.succ.succ mul.succ.succ.succ.succ q.succ.succ.succ.succ 0 2 1) (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph D.succ.succ.succ.succ pi.succ.succ.succ.succ 3 0))))))))))
 
-interpret_project_formula move {m} (D I mul q pi v V) ↔ Move
-  closed_with [ConstructionComponentCarrier.code_freeClosed, ConstructionComponentVertices.vertex_freeClosed,
-    ProjectSyntax.freeClosed]
-  interpreted_with [ConstructionComponentCarrier.code_semantics hM, ConstructionComponentVertices.vertex_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.compositionGraph_semantics (M := M)]
+certify_project_model move {m} (D I mul q pi v V) ↔ Move
+  using [ConstructionComponentCarrier.code, ConstructionComponentVertices.vertex, source_encoding,
+    project_source_rule ForcingConditionGraphs.compositionGraph]
 
 def graph {m : Nat} (D I mul q pi vertices g : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge g.succ.succ 1 0))

@@ -2,7 +2,7 @@
 schedule/place. Full internal Request carrier and ACTUAL exhaustive schedule/
 placement graphs, arbitrary K. Ordering/ordinalization and cardinal bounds
 are explicitly NOT asserted by this data-construction endpoint. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCompleteSchedule
 
 namespace PPAC.Migration.ConstructionCompleteScheduleSyntax
@@ -34,15 +34,11 @@ def data {m : Nat} (Requests K A I top base Schedule Place : Fin m) : Project.Fo
   (ConstructionCompleteSchedule.graph I.succ A.succ base.succ (0 : Fin (m+1)))
   (Project.Formula.extensionalEq (.bound (0 : Fin (m+1))) (.bound Schedule.succ)))))))))))))))))
 
-interpret_project_formula data {m} (Requests K A I top base Schedule Place) ↔ Data
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeLetters.representatives_freeClosed,
-    ConstructionCompleteSchedule.graph_freeClosed, ConstructionCompleteSchedule.places_freeClosed,
-    Project.Formula.extensionalEq]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionProbeLetters.representatives_semantics hM, ForcingWithTopCarrier.carrier_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M), ForcingSupportSize.mapsTo_semantics (M := M),
-    ConstructionCompleteSchedule.graph_semantics hM, ForcingSupportSize.injection_semantics (M := M),
-    ConstructionCompleteSchedule.places_semantics hM, ForcingDiagramOrder.product_semantics (M := M),
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+certify_project_model data {m} (Requests K A I top base Schedule Place) ↔ Data
+  using [source_encoding, source_edge, ConstructionProbeLetters.representatives,
+    project_source_rule ForcingWithTopCarrier.carrier, project_source_rule ForcingWithTopCarrier.empty,
+    project_source_rule ForcingSupportSize.mapsTo, ConstructionCompleteSchedule.graph,
+    project_source_rule ForcingSupportSize.injection, ConstructionCompleteSchedule.places,
+    project_source_rule ForcingDiagramOrder.product, extensional_eq]
 
 end PPAC.Migration.ConstructionCompleteScheduleSyntax

@@ -2,7 +2,7 @@
 Retain the SAME complete actual weighted pointed object, every profile and
 all canonical inclusions; construct its actual internal cocone leg family
 and prove the full universal property for every internal target cocone. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedCocone
 
 namespace PPAC.Migration.ConstructionDirectedColimit
@@ -27,36 +27,19 @@ def Colimit (J E Domains F Muls Units Heights Costs Marks L projection G unit ma
     ConstructionDirectedLift.Universal J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC
 
 
-def colimit {m : Nat} (J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC : Fin m) : Project.Formula 1 m :=
-  (.existsE (.conj (ConstructionDirectedCocone.cocone J.succ E.succ Domains.succ F.succ L.succ projection.succ
-  (0 : Fin (m+1))) (.conj (ConstructionDirectedLiftSyntax.legs J.succ Domains.succ Muls.succ Units.succ (0 :
-  Fin (m+1)) L.succ G.succ unit.succ) (.conj (ConstructionDirectedLiftSyntax.markLegs J.succ Marks.succ (0 :
-  Fin (m+1)) mark.succ) (.conj (ConstructionDirectedLiftSyntax.weightedLegs J.succ Domains.succ Muls.succ
-  Heights.succ Costs.succ (0 : Fin (m+1)) HL.succ LC.succ L.succ G.succ)
-  (ConstructionDirectedLiftSyntax.universalProperty J.succ E.succ Domains.succ F.succ Muls.succ Units.succ
-  Heights.succ Costs.succ Marks.succ L.succ projection.succ G.succ unit.succ mark.succ HL.succ LC.succ))))))
+project_model colimit {m} (J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC) ↔ Colimit
+  atom_rules [
+    Legs ↦ (model_args% ConstructionDirectedLiftSyntax.legs),
+    MarkLegs ↦ (model_args% ConstructionDirectedLiftSyntax.markLegs),
+    WeightedLegs ↦ (model_args% ConstructionDirectedLiftSyntax.weightedLegs),
+    Universal ↦ (model_args% ConstructionDirectedLiftSyntax.universalProperty)]
+  using [ConstructionDirectedCocone.cocone, ConstructionDirectedLiftSyntax.legs,
+    ConstructionDirectedLiftSyntax.markLegs, ConstructionDirectedLiftSyntax.weightedLegs,
+    ConstructionDirectedLiftSyntax.universalProperty]
 
-interpret_project_formula colimit {m} (J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC) ↔ Colimit
-  closed_with [ConstructionDirectedCocone.cocone_freeClosed, ConstructionDirectedLiftSyntax.legs_freeClosed,
-    ConstructionDirectedLiftSyntax.markLegs_freeClosed, ConstructionDirectedLiftSyntax.weightedLegs_freeClosed,
-    ConstructionDirectedLiftSyntax.universalProperty_freeClosed]
-  interpreted_with [ConstructionDirectedCocone.cocone_semantics hM, ConstructionDirectedLiftSyntax.legs_semantics hM,
-    ConstructionDirectedLiftSyntax.markLegs_semantics hM, ConstructionDirectedLiftSyntax.weightedLegs_semantics hM,
-    ConstructionDirectedLiftSyntax.universalProperty_semantics hM]
-
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     (J E Domains F Muls Units w Q R top Heights Costs Marks : M.Carrier .set)
-    (hne : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hFam : Family J Domains Muls Units) (hHom : HomLaws J E Domains F Muls Units)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R) (hTop : Cut hM w Q top)
-    (hWH : WeightFamily J Domains R Heights) (hWC : WeightFamily J Domains R Costs)
-    (hStableH : Stable J E Domains F Heights) (hStableC : Stable J E Domains F Costs)
-    (hHB : HeightBounds J Heights top) (hCB : CostBounds J Costs top)
-    (hUniform : UniformFamily hM w Q J Domains Muls Heights Costs)
-    (hSup : SupremumLaws J E Domains F Muls Costs)
+    ⟪directedLimitData⟫
     (hCon : ConicalFamily J Domains Muls Units) (hJoins : JoinsFamily J Domains Muls Units)
     (hMarks : ConstructionDirectedMarks.MarkFamily J Domains Units Marks)
     (hMarkStable : ConstructionDirectedMarks.Stable J E Domains F Marks) :

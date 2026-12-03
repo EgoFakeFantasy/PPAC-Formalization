@@ -1,7 +1,7 @@
 /- Pinned GermSelectors.pattern_covariance uses left multiplication on the
 whole germ quotient. Descend the existing permutation composition through
 Same; construct its actual bijection graph without choosing representatives. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermRowCovariance
 
 namespace PPAC.Migration.ConstructionGermLeftAction
@@ -49,18 +49,11 @@ def At (w D I chain H pi C E : M.Carrier .set) : Prop := ∃ g product,
   (Project.FirstOrderSemantics.reduct M).mem g H ∧ (Project.FirstOrderSemantics.reduct M).mem product H ∧
     Class w D chain H g C ∧ Class w D chain H product E ∧ CompositionGraph I pi g product
 
-def atFormula {m : Nat} (w D I chain H pi C E : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.conj (.mem (.bound 1) (.bound H.succ.succ))
-    (.conj (.mem (.bound 0) (.bound H.succ.succ))
-      (.conj (ConstructionGermCosets.eqClass w.succ.succ D.succ.succ chain.succ.succ H.succ.succ 1 C.succ.succ)
-        (.conj (ConstructionGermCosets.eqClass w.succ.succ D.succ.succ chain.succ.succ H.succ.succ 0 E.succ.succ)
-          (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph I.succ.succ pi.succ.succ 1 0)))))))
-
-interpret_project_formula atFormula {m} (w D I chain H pi C E) ↔ At
-  closed_with [ProjectSyntax.freeClosed, ConstructionGermCosets.eqClass_freeClosed]
-  interpreted_with [ConstructionGermCosets.eqClass_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.compositionGraph_semantics (M := M)]
+project_model atFormula {m} (w D I chain H pi C E) ↔ At
+  atom_rules [Class ↦ (model_args% ConstructionGermCosets.eqClass)]
+  using [interpretation_rule (ConstructionGermCosets.eqClass_semantics hM), source_encoding,
+    closure_rule (ConstructionGermCosets.eqClass_freeClosed),
+    project_source_rule ForcingConditionGraphs.compositionGraph]
 
 theorem at_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul q zero root vertices chain H pi C E F : M.Carrier .set}

@@ -1,3 +1,5 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.NaturalAdditionAssociative
 
 /-! 原后继单射与全部内部ω归纳证明右加数抵消，包含实际旧和见证。 -/
@@ -5,28 +7,12 @@ namespace PPAC.Migration.Internal.NaturalAdditionCancellation
 open Source SourceAlgebra SourceLogic GraphSyntax OmegaSyntax ReplacementPredicates NaturalAdditionSyntax NaturalAdditionTransport
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def property {m} (w a b n : Fin m) : Formula m := .all
-  ((sum w.castSucc a.castSucc n.castSucc (Fin.last m)).imp
-    ((sum w.castSucc b.castSucc n.castSucc (Fin.last m)).imp (.equal a.castSucc b.castSucc)))
+source_relation property {m k} (w a b n : Fin m) via r := ⟪∀ u, sum(w, a, n, u) → sum(w, b, n, u) → a = b⟫
 def matrix : Formula 4 := property 0 1 2 3
 
-derive_rename property {m k} (w a b n) with r using
-  [Formula.rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem matrix_pred {m} (ρ : Fin 3 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) (ρ 2) x := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 4) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 3).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 4) = ρ 1 := by
-    change Fin.lastCases x ρ (1 : Fin 3).castSucc = ρ 1
-    exact Fin.lastCases_castSucc _
-  have h2 : Fin.lastCases x ρ (2 : Fin 4) = ρ 2 := by
-    change Fin.lastCases x ρ (2 : Fin 3).castSucc = ρ 2
-    exact Fin.lastCases_castSucc _
-  have h3 : Fin.lastCases x ρ (3 : Fin 4) = x := by
-    change Fin.lastCases x ρ (Fin.last 3) = x
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred, matrix, property_rename, h0, h1, h2, h3]
+  simp (disch := decide) only [MinimalPredicates.pred, matrix, property_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem property_at {m} {Γ : Context m} (w a b n y : Fin m) (hi : Derives Γ (property w a b n))
     (ha : Derives Γ (sum w a n y)) (hb : Derives Γ (sum w b n y)) : Derives Γ (.equal a b) := by

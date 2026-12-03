@@ -2,7 +2,7 @@
 The literal optional start table and pair identifications are internal graphs;
 validity is required for the GIVEN relation, never its transitive closure.
 Consumer: actual quotient Copies and its right free action in MergerWords. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeLetters
 import PPAC.Migration.ConstructionProbeGateCap
 
@@ -68,54 +68,29 @@ def start {m : Nat} (P i j a b : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (PureKuratowskiProject.code (.bound 0) (.bound a.succ) (.bound b.succ))
   (ProjectSyntax.encode id (ForcingDiagramOrder.product P.succ i.succ j.succ 0))))
 
-interpret_project_formula start {m} (P i j a b) ↔ Start
-  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code]
-  interpreted_with [KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M)]
+certify_project_model start {m} (P i j a b) ↔ Start
+  using [interpretation_rule (KuratowskiZF.code_correct hM), source_encoding,
+    closure_rule (PureKuratowskiProject.code), project_source_rule ForcingDiagramOrder.product]
 
 def prescription {m : Nat} (n D P : Fin m) : Project.Formula 1 m :=
-  (.conj (.forallE (.forallE (.forallE (.forallE (.imp (start P.succ.succ.succ.succ 3 2 1 0) (.conj (.mem
-  (.bound 3) (.bound n.succ.succ.succ.succ)) (.conj (.mem (.bound 2) (.bound n.succ.succ.succ.succ)) (.conj
-  (.mem (.bound 1) (.bound D.succ.succ.succ.succ)) (.mem (.bound 0) (.bound D.succ.succ.succ.succ))))))))))
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (start P.succ.succ.succ.succ.succ.succ 5
-  4 3 2) (.imp (start P.succ.succ.succ.succ.succ.succ 5 4 1 0) (.conj (Project.Formula.extensionalEq (.bound
-  3) (.bound 1)) (Project.Formula.extensionalEq (.bound 2) (.bound 0))))))))))))
+  project_from Prescription {m} (n D P) atom_rules []
 
-interpret_project_formula prescription {m} (n D P) ↔ Prescription
-  closed_with [Project.Formula.extensionalEq, start_freeClosed]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    start_semantics hM]
+certify_project_model prescription {m} (n D P) ↔ Prescription
+  using [extensional_eq, start]
 
 def rel {m : Nat} (n D mul P i x j y : Fin m) : Project.Formula 1 m :=
-  (.conj (.mem (.bound i) (.bound n)) (.conj (.mem (.bound x) (.bound D)) (.conj (.mem (.bound j) (.bound
-  n)) (.conj (.mem (.bound y) (.bound D)) (.disj (.conj (Project.Formula.extensionalEq (.bound i) (.bound
-  j)) (Project.Formula.extensionalEq (.bound x) (.bound y))) (.conj (.neg (Project.Formula.extensionalEq
-  (.bound i) (.bound j))) (.existsE (.existsE (.existsE (.conj (start P.succ.succ.succ i.succ.succ.succ
-  j.succ.succ.succ 2 1) (.conj (.mem (.bound 0) (.bound D.succ.succ.succ)) (.conj (ProjectSyntax.encode id
-  (ForcingDiagramOrder.product mul.succ.succ.succ 2 0 x.succ.succ.succ)) (ProjectSyntax.encode id
-  (ForcingDiagramOrder.product mul.succ.succ.succ 1 0 y.succ.succ.succ))))))))))))))
+  project_from CopyRel {m} (n D mul P i x j y) atom_rules [
+    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
 
-interpret_project_formula rel {m} (n D mul P i x j y) ↔ CopyRel
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, start_freeClosed]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    start_semantics hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M)]
+certify_project_model rel {m} (n D mul P i x j y) ↔ CopyRel
+  using [closure_rule (ProjectSyntax.freeClosed), extensional_eq, start,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)),
+    project_source_rule ForcingDiagramOrder.product]
 
 def valid {m : Nat} (n D mul P : Fin m) : Project.Formula 1 m :=
-  (.conj (.forallE (.forallE (.imp (.mem (.bound 1) (.bound n.succ.succ)) (.imp (.mem (.bound 0) (.bound
-  D.succ.succ)) (rel n.succ.succ D.succ.succ mul.succ.succ P.succ.succ 1 0 1 0))))) (.conj (.forallE
-  (.forallE (.forallE (.forallE (.imp (rel n.succ.succ.succ.succ D.succ.succ.succ.succ
-  mul.succ.succ.succ.succ P.succ.succ.succ.succ 3 2 1 0) (rel n.succ.succ.succ.succ D.succ.succ.succ.succ
-  mul.succ.succ.succ.succ P.succ.succ.succ.succ 1 0 3 2)))))) (.forallE (.forallE (.forallE (.forallE
-  (.forallE (.forallE (.imp (rel n.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ P.succ.succ.succ.succ.succ.succ 5 4 3 2) (.imp (rel
-  n.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ
-  P.succ.succ.succ.succ.succ.succ 3 2 1 0) (rel n.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ P.succ.succ.succ.succ.succ.succ 5 4 1
-  0)))))))))))
+  project_from Valid {m} (n D mul P) atom_rules [CopyRel ↦ (model_args% rel)]
 
-interpret_project_formula valid {m} (n D mul P) ↔ Valid
-  closed_with [rel_freeClosed]
-  interpreted_with [rel_semantics hM]
+certify_project_model valid {m} (n D mul P) ↔ Valid
+  using [rel]
 
 end PPAC.Migration.ConstructionMergerRelations

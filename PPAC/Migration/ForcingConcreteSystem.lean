@@ -59,9 +59,7 @@ def Core (hM : FirstOrder.Theory.Models M nativeZF) (env : Fin 40 → M.Carrier 
   (ForcingCohenCoordinates.Cartesian (env (rho 1)) (env 3) (env (rho 2)))
 
 
-theorem construct_core (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construct_core ⟪orderedModelWithDirectedChoice⟫
     {w : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
     ∃ bound labels labelMap F G W Product Y X CS CC I outerF P base incoming C H mark one mul D history stageBound K mu continuum Power groundTop u seedC seedH values Q three B high zero seedMul, Core hM (frame w seedMul zero high B three Q values seedH seedC u groundTop Power continuum mu K stageBound history D mul one mark H C incoming base P outerF I CC CS X Y Product W G F labelMap labels bound) := by
   have hZF := ModelTransfer.project_models_iff.mp hM
@@ -147,9 +145,7 @@ def Outcome (env : Fin 40 → M.Carrier .set) : Prop :=
           (Source.SetLanguage.args3 graph (env 37) name) (env 33) r
           ((Source.SetLanguage.surjection 0 1 2).conj (Source.SetLanguage.injection 0 1 2))
 
-theorem consequences (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem consequences ⟪orderedModelWithDirectedChoice⟫
     (env : Fin 40 → M.Carrier .set) (hCore : Core hM env) : Outcome env := by
   obtain ⟨hK,hm,hJ,hp,hG,hF,hw,hMu,hI,hSmallD,hMergers,hRow,hLabelMap,hTop,hLabels,hLabelBound,hObjFields,hMark,hCard,hUncountable,hCoding,hLo,hBit,hBitSuccessor,hBits,hTwo,hKLeMu,hParameters,hAllIdeals,hBound,hctx,hrec,hindex,hf,hHigh,hCoords,hSpace⟩ := hCore
   intro E name initial

@@ -2,7 +2,7 @@
 Construct the actual initial weighted identity and the SINGLE-stage incoming
 family, using existing native identity/constant functions and cut supremum.
 The fixed tuple carries exact internal time zero. No tower/recursor backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerCanonicalLimit
 import PPAC.Migration.ConstructionRequestCarrier
 
@@ -136,31 +136,17 @@ theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨output,hValue,fun other hOther => value_unique hM hOther hValue⟩
 
 
-def value {m : Nat} (w Q R top D mul e mark H C zero one output : Fin m) : Project.Formula 1 m :=
-  (.conj (ConstructionRoundStepSyntax.objectFields w Q R top D mul e mark H C) (.existsE (.existsE (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (1 : Fin (m+2)) D.succ.succ D.succ.succ)) (.conj
-  (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph D.succ.succ (1 : Fin (m+2)))) (.conj
-  (ConstructionRoundStepSyntax.mapFields w.succ.succ Q.succ.succ D.succ.succ D.succ.succ mul.succ.succ
-  mul.succ.succ e.succ.succ e.succ.succ mark.succ.succ mark.succ.succ H.succ.succ C.succ.succ H.succ.succ
-  C.succ.succ (1 : Fin (m+2))) (.conj (ConstructionRoundStepSyntax.profiles w.succ.succ D.succ.succ
-  D.succ.succ mul.succ.succ mul.succ.succ (1 : Fin (m+2))) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.functionOn (0 : Fin (m+2)) one.succ.succ)) (.conj
-  (ConstructionRequestCarrier.constantNode one.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2))) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+2)) zero.succ.succ (1 : Fin (m+2)))) (.conj
-  (ConstructionTowerSuccessor.baseNatural one.succ.succ (0 : Fin (m+2)) (0 : Fin (m+2)) (1 : Fin (m+2)))
-  (ConstructionRoundSelection.pack D.succ.succ mul.succ.succ e.succ.succ mark.succ.succ H.succ.succ
-  C.succ.succ (0 : Fin (m+2)) (1 : Fin (m+2)) zero.succ.succ output.succ.succ))))))))))))
-
-interpret_project_formula value {m} (w Q R top D mul e mark H C zero one output) ↔ Value hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionRoundStepSyntax.objectFields_freeClosed,
-    ConstructionRoundStepSyntax.mapFields_freeClosed, ConstructionRoundStepSyntax.profiles_freeClosed,
-    ConstructionRequestCarrier.constantNode_freeClosed, ConstructionTowerSuccessor.baseNatural_freeClosed,
-    ConstructionRoundSelection.pack_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionRoundStepSyntax.objectFields_semantics hM, ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingConditionGraphs.identityGraph_semantics (M := M), ConstructionRoundStepSyntax.mapFields_semantics hM,
-    ConstructionRoundStepSyntax.profiles_semantics hM, ForcingConditionGraphs.functionOn_semantics (M := M),
-    ConstructionRequestCarrier.constantNode_semantics hM, ConstructionTowerSuccessor.baseNatural_semantics hM,
-    ConstructionRoundSelection.pack_semantics hM]
+project_model value {m} (w Q R top D mul e mark H C zero one output) ↔ Value hM
+  atom_rules [
+    ObjectFields ↦ (model_args% ConstructionRoundStepSyntax.objectFields),
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[2])),
+    MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields),
+    Profiles ↦ (model_args% ConstructionRoundStepSyntax.profiles),
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
+  using [source_encoding, source_edge, ConstructionRoundStepSyntax.objectFields,
+    project_source_rule ForcingSupportSize.mapsTo, project_source_rule ForcingConditionGraphs.identityGraph,
+    ConstructionRoundStepSyntax.mapFields, ConstructionRoundStepSyntax.profiles,
+    project_source_rule ForcingConditionGraphs.functionOn, ConstructionRequestCarrier.constantNode,
+    ConstructionTowerSuccessor.baseNatural, ConstructionRoundSelection.pack]
 
 end PPAC.Migration.ConstructionTowerInitial

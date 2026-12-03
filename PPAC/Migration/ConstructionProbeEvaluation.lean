@@ -1,7 +1,7 @@
 /- Pinned ProbeWords.Raw.eval, using the existing native bounded recursion.
    A reversed letter sequence f:n->S is evaluated in a Word-valued history
    of length n+1. No external List or well-foundedness assumption is used. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeLetterAction
 
 namespace PPAC.Migration.ConstructionProbeEvaluation
@@ -67,11 +67,9 @@ theorem step_unique (hM : FirstOrder.Theory.Models M nativeZF)
       subst v'
       exact letterAct_unique hM hw hz hm hAlpha hy hzv
 
-theorem step_word (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem step_word (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E f x input H y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : WordCarrier w D S mul A b W)
     (hi : (Project.FirstOrderSemantics.reduct M).mem input W)
     (hy : Step w D S zero mul A b W E f x input H y) :
@@ -81,12 +79,9 @@ theorem step_word (hM : FirstOrder.Theory.Models M nativeZF)
   · exact (hW y).mpr ((ConstructionProbeReduced.reduced_oldAct hM hw hz hzw hy).mpr ((hW input).mp hi))
   · exact letterAct_word hM hw hz hzw hW hy
 
-theorem step_total (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem step_total (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E f x input H n m e I : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x D)
@@ -126,21 +121,18 @@ def step {m : Nat} (w D S zero mul A b W E f x input H y : Fin m) : Project.Form
             (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge H.succ.succ.succ.succ 2 0))
               (ConstructionProbeLetterAction.letterAct w.succ.succ.succ.succ D.succ.succ.succ.succ S.succ.succ.succ.succ zero.succ.succ.succ.succ mul.succ.succ.succ.succ A.succ.succ.succ.succ b.succ.succ.succ.succ W.succ.succ.succ.succ E.succ.succ.succ.succ 1 0 y.succ.succ.succ.succ))))))))))
 
-interpret_project_formula step {m} (w D S zero mul A b W E f x input H y) ↔ Step
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.isEmpty, Project.Formula.isSuccessor,
-    Project.Formula.extensionalEq_freeClosed_iff, ConstructionProbeRawActionSyntax.oldAct_freeClosed,
-    ConstructionProbeLetterAction.letterAct_freeClosed]
-  interpreted_with [Project.Formula.satisfies_isEmpty_iff, Project.Formula.satisfies_isSuccessor_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), ForcingSupportSize.mapsTo_semantics (M := M),
-    KuratowskiZF.source_edge, ConstructionProbeRawActionSyntax.oldAct_semantics hM,
-    ConstructionProbeLetterAction.letterAct_semantics hM]
+certify_project_model step {m} (w D S zero mul A b W E f x input H y) ↔ Step
+  using [closure_rule (ProjectSyntax.freeClosed), project_shape_rule isEmpty, project_shape_rule isSuccessor,
+    closure_rule (Project.Formula.extensionalEq_freeClosed_iff),
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)),
+    project_source_rule ForcingSupportSize.mapsTo, source_edge, ConstructionProbeRawActionSyntax.oldAct,
+    ConstructionProbeLetterAction.letterAct]
 
 def stepSchema {m : Nat} (w D S zero mul A b W E f x input : Fin m) : Project.BinarySchema m where
   body := step w.succ.succ D.succ.succ S.succ.succ zero.succ.succ mul.succ.succ A.succ.succ b.succ.succ W.succ.succ E.succ.succ f.succ.succ x.succ.succ input.succ.succ 1 0
   freeClosed := step_freeClosed _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-theorem stepSchema_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
+model_theorem stepSchema_semantics ⟪modelFormulaEnvironment⟫
     (w D S zero mul A b W E f x input : Fin m) (H y : M.Carrier .set) :
     (stepSchema w D S zero mul A b W E f x input).denote env H y ↔
       Step (env.bound w) (env.bound D) (env.bound S) (env.bound zero) (env.bound mul) (env.bound A) (env.bound b) (env.bound W) (env.bound E) (env.bound f) (env.bound x) (env.bound input) H y :=
@@ -151,12 +143,9 @@ def History (hM : FirstOrder.Theory.Models M nativeZF)
   (Project.FirstOrderSemantics.reduct M).IsRecursiveSequenceIn (KuratowskiZF.interpretation hM)
     (Step w D S zero mul A b W E f x input) H m W
 
-theorem history_existsUnique (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem history_existsUnique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E f x input n m e I : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x D)
@@ -198,12 +187,9 @@ def Eval (hM : FirstOrder.Theory.Models M nativeZF)
     (Project.FirstOrderSemantics.reduct M).mem x D ∧ PureKuratowski.Code M q f x ∧
     History hM w D S zero mul A b W E f x input H m ∧ PureKuratowski.PairMember M n y H
 
-theorem eval_total (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem eval_total (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E q input e I : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hq : Raw w D S q) (hi : (Project.FirstOrderSemantics.reduct M).mem input W) :
@@ -222,12 +208,9 @@ theorem eval_word (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨_,n,m,f,x,H,_,_,_,_,_,_,hH,hy⟩ := hy
   exact ((ForcingSupportSize.native_mapsTo hM m W H).mpr hH.1.2).2 n y hy
 
-theorem eval_unique (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem eval_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E q input y z e I : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hy : Eval hM w D S zero mul A b W E q input y)
     (hzv : Eval hM w D S zero mul A b W E q input z) : y = z := by
@@ -274,12 +257,9 @@ theorem eval_old_forward (hM : FirstOrder.Theory.Models M nativeZF)
   · exact ha
   · exact (hz j hj.predecessor_mem).elim
 
-theorem eval_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem eval_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E q input y x e I : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hOld : Old zero D x q) (hi : (Project.FirstOrderSemantics.reduct M).mem input W) :
     Eval hM w D S zero mul A b W E q input y ↔ OldAct w D S zero mul A x input y := by
@@ -332,12 +312,9 @@ theorem eval_cons_forward (hM : FirstOrder.Theory.Models M nativeZF)
     subst a
     exact ⟨v,⟨hi,n,m,f,x,Q,hn,hmw,hmn,hf,hx,ht,hTail,hjv⟩,hletter⟩
 
-theorem eval_cons_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem eval_cons_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E q input y s t e I : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hCons : Cons w D S s t q) :
     Eval hM w D S zero mul A b W E q input y ↔

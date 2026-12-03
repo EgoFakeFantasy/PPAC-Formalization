@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SchemaDoubleShiftGraph
 
 /-! Three original schema embeddings; all parameter scopes and graph witnesses are objects. -/
@@ -9,9 +10,9 @@ def sourceScope (site : Fin 3) {α : Type} (scopes : Fin 4 → α) : α := if si
 
 def targetScope (site : Fin 3) {α : Type} (scopes : Fin 4 → α) : α := if site.val = 2 then scopes 3 else scopes 2
 
-def chain {m} (n : Fin m) (scopes : Fin 4 → Fin m) : Formula m :=
-  (successor (scopes 0) n).conj ((successor (scopes 1) (scopes 0)).conj
-    ((successor (scopes 2) (scopes 1)).conj (successor (scopes 3) (scopes 2))))
+source_relation chain {m l} (n : Fin m) (scopes : Fin 4 → Fin m) via ρ :=
+  ⟪successor(scopes @ 0, n) ∧ successor(scopes @ 1, scopes @ 0) ∧ successor(scopes @ 2, scopes @ 1)
+    ∧ successor(scopes @ 3, scopes @ 2)⟫
 
 def matrix {m} (site : Fin 3) (w n : Fin m) (scopes : Fin 4 → Fin m) (g : Fin m) (env : Fin 2 → Fin m) : Formula m :=
   match site.val with
@@ -48,9 +49,6 @@ theorem sourceScope_map {α β : Type} (site : Fin 3) (scopes : Fin 4 → α) (f
 
 theorem targetScope_map {α β : Type} (site : Fin 3) (scopes : Fin 4 → α) (f : α → β) :
     targetScope site (fun i => f (scopes i)) = f (targetScope site scopes) := by simp only [targetScope]; split <;> rfl
-
-theorem chain_rename {m l} (n : Fin m) (scopes : Fin 4 → Fin m) (ρ : Fin m → Fin l) :
-    (chain n scopes).rename ρ = chain (ρ n) (fun i => ρ (scopes i)) := by simp only [chain, Formula.rename, successor_rename]
 
 derive_rename matrix {m l} (site : Fin 3) (w n : Fin m) (scopes : Fin 4 → Fin m) (g : Fin m) (env : Fin 2 → Fin m) (ρ : Fin m → Fin l) by
   rcases site with ⟨k,hk⟩

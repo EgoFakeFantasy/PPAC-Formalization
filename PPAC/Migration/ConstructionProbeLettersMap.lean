@@ -1,7 +1,7 @@
 /- Pinned ProbePresentations.Path.lettersMap and injectivity.
 Use the existing common-stage equality of actual set-coded quotients; transitions
 are not assumed injective. The base-map factor equations are supplied by MappedPath. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeMappedPathSyntax
 
 namespace PPAC.Migration.ConstructionProbeLettersMap
@@ -65,16 +65,9 @@ def Graph (S projection projectionN f g : M.Carrier .set) : Prop := ∀ s t,
   PureKuratowski.PairMember M s t g ↔ (Project.FirstOrderSemantics.reduct M).mem s S ∧
     Value projection projectionN f s t
 
-def value {m : Nat} (projection projectionN f s t : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.conj
-    (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ.succ 2 1 s.succ.succ.succ))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ.succ 1 0))
-      (ProjectSyntax.encode id (ForcingDiagramOrder.product projectionN.succ.succ.succ 2 0 t.succ.succ.succ))))))
-
-interpret_project_formula value {m} (projection projectionN f s t) ↔ Value
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M)]
+project_model value {m} (projection projectionN f s t) ↔ Value
+  atom_rules []
+  using [source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product]
 
 theorem value_unique {w D N mul mulN e node F G projection projectionN f s t u : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hf : MapsTo D N f) (hF : FactorTable w D mul node F)

@@ -1,3 +1,5 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.HierarchyClosedInstances
 import PPAC.Migration.ObjectOrdinalLeast
 
@@ -5,40 +7,22 @@ import PPAC.Migration.ObjectOrdinalLeast
 namespace PPAC.Migration.LayerCoverSyntax
 open Source SourceAlgebra SourceLogic RestrictionSyntax OrdinalSyntax HierarchyLayerSyntax
 
-def contains {m} (x a : Fin m) : Formula m := .ex
-  ((layer a.castSucc (Fin.last m)).conj (subset x.castSucc (Fin.last m)))
+source_relation contains {m k} (x a : Fin m) via r := ⟪∃ x1, layer(a, x1) ∧ subset(x, x1)⟫
 
-def atIndex {m} (x a : Fin m) : Formula m := (ordinal a).conj (contains x a)
+source_relation atIndex {m k} (x a : Fin m) via r := ⟪ordinal(a) ∧ contains(x, a)⟫
 
-def cover {m} (x : Fin m) : Formula m := .ex (atIndex x.castSucc (Fin.last m))
+source_relation cover {m k} (x : Fin m) via r := ⟪∃ x1, atIndex(x, x1)⟫
 
-def membersCovered {m} (x : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) x.castSucc).imp (cover (Fin.last m)))
+source_relation membersCovered {m k} (x : Fin m) via r := ⟪∀ u, u ∈ x → cover(u)⟫
 
 def containsMatrix : Formula 2 := contains 0 1
 
 def coverMatrix : Formula 1 := cover 0
 
-derive_rename contains {m k} (x a) with r using
-  [Formula.rename, layer_rename, subset_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename atIndex {m k} (x a) with r using [Formula.rename, ordinal_rename, contains_rename]
-
-derive_rename cover {m k} (x) with r using
-  [Formula.rename, atIndex_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename membersCovered {m k} (x) with r using
-  [Formula.rename, cover_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem contains_pred {m} (x a : Fin m) :
     MinimalPredicates.pred containsMatrix (fun _ => x) a = contains x a := by
-  have h0 : Fin.lastCases a (fun _ : Fin 1 => x) (0 : Fin 2) = x := by
-    change Fin.lastCases a (fun _ : Fin 1 => x) (0 : Fin 1).castSucc = x
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases a (fun _ : Fin 1 => x) (1 : Fin 2) = a := by
-    change Fin.lastCases a (fun _ : Fin 1 => x) (Fin.last 1) = a
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred, containsMatrix, contains_rename, h0, h1]
+  simp (disch := decide) only [MinimalPredicates.pred, containsMatrix, contains_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem contains_property {m} (x a : Fin m) :
     OrdinalLeastSyntax.property containsMatrix (fun _ => x) a = atIndex x a := by
@@ -49,10 +33,8 @@ theorem contains_has {m} (x : Fin m) :
   simp only [OrdinalLeastSyntax.has, contains_property, cover]
 
 theorem cover_pred {m} (ρ : Fin 0 → Fin m) (x : Fin m) : MinimalPredicates.pred coverMatrix ρ x = cover x := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 1) = x := by
-    change Fin.lastCases x ρ (Fin.last 0) = x
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred, coverMatrix, cover_rename, h0]
+  simp (disch := decide) only [MinimalPredicates.pred, coverMatrix, cover_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem members_below {m} (ρ : Fin 0 → Fin m) (x : Fin m) :
     SetInductionSyntax.below coverMatrix ρ x = membersCovered x := by

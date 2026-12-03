@@ -70,8 +70,7 @@ theorem subset_mono {k : Nat} {R : Formula (k+2)} {H : Formula (k+1)}
     (h : SubsetF R H env P p sigma tau) : SubsetF R H env P q sigma tau :=
   fun nu hnu r hr hrq => h nu hnu r hr (hpre.2 r q p hr hq hp hrq hqp)
 
-theorem subset_dense (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set} {P p sigma tau : M.Carrier .set}
+model_theorem subset_dense ⟪applicationEnvironment⟫ {P p sigma tau : M.Carrier .set}
     (hpre : PreorderOn R env P) (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
     (h : ∀ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P → MapRel R env q p →
       ∃ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R env r q ∧ SubsetF R H env P r sigma tau) :
@@ -83,8 +82,7 @@ theorem subset_dense (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨s,hs,hsr,hsub nu hnu s hs (hpre.1 s hs)
     (ForcingAtomicBasic.mem_mono hM hpre hs (hpre.2 s r q hs hr hq hsr hrq) hmem)⟩
 
-theorem subset_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set} {P p sigma sigma' tau tau' : M.Carrier .set}
+model_theorem subset_congr ⟪applicationEnvironment⟫ {P p sigma sigma' tau tau' : M.Carrier .set}
     (hpre : PreorderOn R env P) (hs : Forces true R env P sigma sigma' p) (ht : Forces true R env P tau tau' p) :
     SubsetF R H env P p sigma tau ↔ SubsetF R H env P p sigma' tau' := by
   constructor
@@ -127,10 +125,9 @@ theorem map_subset (hM : FirstOrder.Theory.Models M nativeZF) {P a sigma tau out
     ⟨child,p,image,q,⟨code,hcode,hs code hc⟩,hm,hq,hzcode⟩
 
 /-- Keep the particular source stabilizer, needed by powerCandidate_permute. -/
-theorem exists_bound (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem exists_bound (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F sigma : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hs : HS actionFormula v G (v 6) F sigma) :
+    ⟪permutationPresentation⟫ (hs : HS actionFormula v G (v 6) F sigma) :
     ∃ S bound, ForcingStabilizer.Stabilizer actionFormula v G (v 6) sigma S ∧
       ForcingConjugationGraph.Subgroup I G S ∧ (Definitional.Project.FirstOrderSemantics.reduct M).mem S F ∧
       Bound (v 6) sigma bound ∧ ∀ g, (Definitional.Project.FirstOrderSemantics.reduct M).mem g S →
@@ -195,10 +192,9 @@ theorem exists_candidates (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 
   exact ⟨fun h => (hq nu).mp ((hC nu).mp h).2,
     fun h => (hC nu).mpr ⟨(hpower nu).mpr h.2,(hq nu).mpr h⟩⟩
 
-theorem hs_move (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem hs_move (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F g a sigma out : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (hg : ForcingConditionGraphs.Permutation I g) (ha : MapRel actionFormula v g a)
     (hs : HS actionFormula v G (v 6) F sigma) (hm : Action (v 6) a sigma out) : HS actionFormula v G (v 6) F out := by
   obtain ⟨inv,hinv,hgi⟩ := ForcingConditionGraphs.exists_inverse hM hg
@@ -207,8 +203,7 @@ theorem hs_move (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carr
   exact ForcingHSAction.hs_action hM
     (ForcingSeparation.normal_context hM v hp hG hF hg hinv hgi hcc hc ha ((mapRel_action _ _ _).mpr hb)) sigma hs out hm
 
-theorem subset_symmetry (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem subset_symmetry (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w g a sigma tau sigma' tau' p q : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
@@ -254,8 +249,7 @@ theorem normalized_bounded {k n : Nat}
   exact (hb z).mpr ⟨child,c,he,p,hp,hcode⟩
 
 /-- Literal source normalize = separate sigma [nu] (mem 1 0). -/
-theorem exists_normalize (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem exists_normalize (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w sigma nu bound : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
@@ -279,13 +273,11 @@ theorem exists_normalize (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- Literal powerCandidate_permute and collect, using all internal HS subsets
 of the source normalization bound. No choice of a family of witnesses. -/
-theorem exists_power (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul sigma : Fin k)
+model_theorem exists_power (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul sigma : Fin k)
     {I K B w : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪actionAndFilter⟫
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hs : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env sigma)) :
     ∃ bound name, Bound (env (rho 6)) (env sigma) bound ∧
@@ -351,8 +343,7 @@ theorem subset_relation_congr {k l : Nat} {R : Formula (k+2)} {H : Formula (k+1)
   simp only [SubsetF,← hH,← hR,← ForcingSeparation.atomic_congr hR false]
 
 /-- The source normalization equality, with no rank condition on nu. -/
-theorem normalize_eq (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem normalize_eq (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {sigma nu name p : M.Carrier .set}
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hn : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) nu)
@@ -370,8 +361,7 @@ theorem normalize_eq (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨fun h => ⟨hsub child ((domain_semantics env rho G F child).mpr hc) q hq hqp h,h⟩,And.right⟩
 
 /-- Exact source mem_power: quantification includes every internal HS name. -/
-theorem mem_power (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem mem_power (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w sigma bound name nu p : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))

@@ -2,7 +2,7 @@
 Concrete Kuratowski codes of the TWO existing Request constructors, then
 native Replacement/function construction for arbitrary varying stage domains.
 No omega-only stage restriction or Type-level choice of mapped requests. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRoundStepSyntax
 import PPAC.Migration.ConstructionDirectedMonoidData
 
@@ -76,55 +76,33 @@ def Requests (Schedule w D mul e zero one : M.Carrier .set) : Prop :=
   ∀ i q, PureKuratowski.PairMember M i q Schedule → Request w D mul e zero one q
 
 
-def probeCode {m : Nat} (zero a b node q : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound q.succ.succ) (.bound zero.succ.succ) (.bound
-  (1 : Fin (m+2)))) (.conj (PureKuratowskiProject.code (.bound (1 : Fin (m+2))) (.bound a.succ.succ) (.bound
-  (0 : Fin (m+2)))) (PureKuratowskiProject.code (.bound (0 : Fin (m+2))) (.bound b.succ.succ) (.bound
-  node.succ.succ))))))
-
-interpret_project_formula probeCode {m} (zero a b node q) ↔ ProbeCode
-  closed_with [PureKuratowskiProject.code]
-  interpreted_with [KuratowskiZF.code_correct hM]
+project_model probeCode {m} (zero a b node q) ↔ ProbeCode
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [kuratowski_code]
 
 
 def mergerCode {m : Nat} (one n P q : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (PureKuratowskiProject.code (.bound q.succ) (.bound one.succ) (.bound (0 : Fin (m+1))))
   (PureKuratowskiProject.code (.bound (0 : Fin (m+1))) (.bound n.succ) (.bound P.succ))))
 
-interpret_project_formula mergerCode {m} (one n P q) ↔ MergerCode
-  closed_with [PureKuratowskiProject.code]
-  interpreted_with [KuratowskiZF.code_correct hM]
+certify_project_model mergerCode {m} (one n P q) ↔ MergerCode
+  using [kuratowski_code]
 
 
 def request {m : Nat} (w D mul e zero one q : Fin m) : Project.Formula 1 m :=
-  (.disj (.existsE (.existsE (.existsE (.conj (probeCode zero.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3))
-  (0 : Fin (m+3)) q.succ.succ.succ) (.conj (.mem (.bound (1 : Fin (m+3))) (.bound D.succ.succ.succ)) (.conj
-  (.neg (Project.Formula.extensionalEq (.bound (1 : Fin (m+3))) (.bound e.succ.succ.succ)))
-  (ConstructionProbePath.path w.succ.succ.succ D.succ.succ.succ mul.succ.succ.succ e.succ.succ.succ
-  zero.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3))))))))) (.existsE (.existsE (.conj (mergerCode
-  one.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)) q.succ.succ) (.conj (.mem (.bound (1 : Fin (m+2))) (.bound
-  w.succ.succ)) (.conj (.existsE (.mem (.bound (0 : Fin (m+3))) (.bound (1 : Fin (m+2)).succ))) (.conj
-  (ConstructionMergerRelations.prescription (1 : Fin (m+2)) D.succ.succ (0 : Fin (m+2)))
-  (ConstructionMergerRelations.valid (1 : Fin (m+2)) D.succ.succ mul.succ.succ (0 : Fin (m+2))))))))))
+  project_from Request {m} (w D mul e zero one q) atom_rules [
+    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
 
-interpret_project_formula request {m} (w D mul e zero one q) ↔ Request
-  closed_with [probeCode_freeClosed, mergerCode_freeClosed, Project.Formula.extensionalEq,
-    ConstructionProbePath.path_freeClosed, ConstructionMergerRelations.prescription_freeClosed,
-    ConstructionMergerRelations.valid_freeClosed]
-  interpreted_with [probeCode_semantics hM, mergerCode_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ConstructionProbePath.path_semantics hM, ConstructionMergerRelations.prescription_semantics hM,
-    ConstructionMergerRelations.valid_semantics hM]
+certify_project_model request {m} (w D mul e zero one q) ↔ Request
+  using [probeCode, mergerCode, extensional_eq, ConstructionProbePath.path,
+    ConstructionMergerRelations.prescription, ConstructionMergerRelations.valid]
 
 
 def requests {m : Nat} (Schedule w D mul e zero one : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Schedule.succ.succ (1 : Fin
-  (m+2)) (0 : Fin (m+2)))) (request w.succ.succ D.succ.succ mul.succ.succ e.succ.succ zero.succ.succ
-  one.succ.succ (0 : Fin (m+2))))))
+  project_from Requests {m} (Schedule w D mul e zero one) atom_rules []
 
-interpret_project_formula requests {m} (Schedule w D mul e zero one) ↔ Requests
-  closed_with [ProjectSyntax.freeClosed, request_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    request_semantics hM]
+certify_project_model requests {m} (Schedule w D mul e zero one) ↔ Requests
+  using [source_encoding, source_edge, request]
 
 end PPAC.Migration.ConstructionRequestSchedule

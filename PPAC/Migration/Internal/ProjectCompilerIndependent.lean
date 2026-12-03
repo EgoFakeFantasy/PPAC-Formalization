@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProjectCompilerCodeProperties
 
 /-! A complete local step independent of the history is accepted by the actual recursive compiler. -/
@@ -6,12 +7,8 @@ open Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def allHistories {m} (w n b q : Fin m) : Formula m := .all
-  (ProjectCompilerLocalSyntax.localStep w.castSucc b.castSucc q.castSucc (Fin.last m) n.castSucc)
-
-derive_rename allHistories {m l} (w n b q) with ρ using
-  [Formula.rename, ProjectCompilerLocalSyntax.localStep_rename, Formula.liftRen, Fin.lastCases_last,
-   Fin.lastCases_castSucc]
+source_relation allHistories {m l} (w n b q : Fin m) via ρ :=
+  ⟪∀ u, ProjectCompilerLocalSyntax.localStep(w, b, q, u, n)⟫
 
 theorem at_history {m} {Γ : Context m} (w n b q h : Fin m) (hl : Derives Γ (allHistories w n b q)) :
     Derives Γ (ProjectCompilerLocalSyntax.localStep w b q h n) := by

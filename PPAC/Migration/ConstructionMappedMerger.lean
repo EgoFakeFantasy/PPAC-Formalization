@@ -22,12 +22,9 @@ set_option maxHeartbeats 4000000
 
 /-- Retain the monoid and conicality already proved by the existing word
 producer while packaging its SAME word, product, old map and roots. -/
-theorem exists_conical_presentation (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_conical_presentation (hM : FirstOrder.Theory.Models M nativeZF)
     {w n zero D mul e P : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : Conical D mul e)
+    ⟪omegaZeroAndMonoid⟫ (hc : Conical D mul e)
     (hP : ConstructionMergerRelations.Prescription n D P)
     (hValid : ConstructionMergerRelations.Valid n D mul P) :
     ∃ C L projection A W T B G unit O roots,
@@ -61,11 +58,9 @@ def Data (w n zero P W G unit O roots N mulN eN f V GV unitV g R
 
 /-- Source d.map e / simulationEquiv / s.symm.trans g.rangeEquiv, with all
 mapped data constructed and the actual source presentation held fixed. -/
-theorem range_attachment (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem range_attachment (hM : FirstOrder.Theory.Models M nativeZF)
     {w n zero D mul e P C L projection A W T B G unit O roots N mulN eN f V GV unitV g R : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hA : Presentation w n zero D mul e P C L projection A W T B G unit O roots)
     (hValid : ConstructionMergerRelations.Valid n D mul P)
     (hmW : LeftCancelMonoid W G unit) (hJ : ConditionalJoins D mul)
@@ -98,11 +93,9 @@ theorem range_attachment (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Discharge the target-range object and its conservative base change with
 ConstructionRangeObject. The original presentation and both literal ranges
 remain fixed throughout the entire source rangeAttachment construction. -/
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
     {w n zero D mul e P C L projection A W T B G unit O roots V GV unitV f g N R : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hA : Presentation w n zero D mul e P C L projection A W T B G unit O roots)
     (hValid : ConstructionMergerRelations.Valid n D mul P)
     (hmW : LeftCancelMonoid W G unit) (hJ : ConditionalJoins D mul)

@@ -2,7 +2,7 @@
 Read its last internal stage, derive all old-leg parents from full validity,
 and consume the accepted complete selected successor in the SAME internal L.
 No given old-leg family, its Hom/profile/naturality laws, or new object. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerHistoryInitial
 
 namespace PPAC.Migration.ConstructionTowerHistorySuccessor
@@ -114,14 +114,11 @@ def Value (hM : FirstOrder.Theory.Models M nativeZF)
     ConstructionTowerCanonicalSuccessor.Value hM w Q R top zero one D mul e mark H C
       N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins next output
 
-theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem exists_value ⟪constructibleOrderModel⟫
     (hV : Valid hM w Q R top D mul e mark H C J S)
     (hJ : (Project.FirstOrderSemantics.reduct M).IsOrdinal J)
     (hSucc : (Project.FirstOrderSemantics.reduct M).SuccessorOf J prev)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q)
     (hR : ConstructionRealCuts.CutCarrier hM w Q R)
     {u : M.Carrier .set} (hu : ConstructionFractionOrder.Coordinates w u one one)
@@ -143,8 +140,7 @@ theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨output,Domains,Muls,Units,Marks,Heights,Costs,Incoming,Origins,Times,E,P,F,
     N,mulN,eN,markN,HN,CN,K,f,next,hCharts,hE,hF,hRow,hNext,hValue⟩
 
-theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem value_unique ⟪constructibleOrderModel⟫
     (hV : Valid hM w Q R top D mul e mark H C J S)
     {x y : M.Carrier .set}
     (hx : Value hM w Q R top D mul e mark H C zero one request prev J S x)
@@ -184,55 +180,10 @@ theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
   exact ConstructionTowerCanonicalSuccessor.value_unique hM hOrder hx hy
 
 
-def value {m : Nat} (w Q R top D mul e mark H C zero one request prev J S output : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.conj (ConstructionTowerHistory.charts
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  S.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (20 : Fin (m+21)) (19 : Fin (m+21)) (18 : Fin (m+21)) (17 : Fin (m+21)) (16 : Fin (m+21)) (15 : Fin
-  (m+21)) (14 : Fin (m+21)) (13 : Fin (m+21)) (12 : Fin (m+21))) (.conj (ConstructionTowerTransitions.order
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (11 : Fin (m+21))) (.conj (ConstructionTowerTransitions.matrix
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  S.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (10 : Fin (m+21)) (9 : Fin (m+21))) (.conj (ConstructionTowerHistory.row
-  S.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  prev.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (8 : Fin (m+21)) (7 : Fin (m+21)) (6 : Fin (m+21)) (5 : Fin (m+21)) (4 : Fin (m+21)) (3 : Fin (m+21)) (2 :
-  Fin (m+21)) (1 : Fin (m+21))
-  prev.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)
-  (.conj (Project.Formula.isSuccessor (.bound (0 : Fin (m+21))) (.bound
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))
-  (ConstructionTowerCanonicalSuccessor.value
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (8 : Fin (m+21)) (7 : Fin (m+21)) (6 : Fin (m+21)) (5 : Fin (m+21)) (4 : Fin (m+21)) (3 : Fin (m+21)) (1 :
-  Fin (m+21))
-  request.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (11 : Fin (m+21)) (20 : Fin (m+21)) (9 : Fin (m+21)) (19 : Fin (m+21)) (18 : Fin (m+21)) (17 : Fin (m+21))
-  (16 : Fin (m+21)) (15 : Fin (m+21)) (2 : Fin (m+21)) (13 : Fin (m+21)) (0 : Fin (m+21))
-  output.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)))))))))))))
-  ))))))))))))))
-
-interpret_project_formula value {m} (w Q R top D mul e mark H C zero one request prev J S output) ↔ Value hM
-  closed_with [ConstructionTowerHistory.charts_freeClosed, ConstructionTowerTransitions.order_freeClosed,
-    ConstructionTowerTransitions.matrix_freeClosed, ConstructionTowerHistory.row_freeClosed,
-    Project.Formula.isSuccessor, ConstructionTowerCanonicalSuccessor.value_freeClosed]
-  interpreted_with [ConstructionTowerHistory.charts_semantics hM, ConstructionTowerTransitions.order_semantics hM,
-    ConstructionTowerTransitions.matrix_semantics hM, ConstructionTowerHistory.row_semantics hM,
-    Project.Formula.satisfies_isSuccessor_iff, ConstructionTowerCanonicalSuccessor.value_semantics hM]
+project_model value {m} (w Q R top D mul e mark H C zero one request prev J S output) ↔ Value hM
+  atom_rules []
+  using [ConstructionTowerHistory.charts, ConstructionTowerTransitions.order,
+    ConstructionTowerTransitions.matrix, ConstructionTowerHistory.row, project_shape_rule isSuccessor,
+    ConstructionTowerCanonicalSuccessor.value]
 
 end PPAC.Migration.ConstructionTowerHistorySuccessor

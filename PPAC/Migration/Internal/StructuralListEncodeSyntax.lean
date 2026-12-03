@@ -1,25 +1,15 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.StructuralListSuffixInduction
 
 /-! 任意内部完整序列的实际逆编码合同，保留原HasLength与完整Fields图。 -/
 namespace PPAC.Migration.Internal.StructuralListEncodeSyntax
 open Source SourceAlgebra SourceLogic GraphSyntax StructuralListLengthSyntax StructuralListFieldSyntax StructuralListFieldGraphSyntax
 
-def reading {m} (w f l n : Fin m) : Formula m := .all (.all
-  ((Formula.mem (Fin.last m).castSucc l.castSucc.castSucc).imp
-    ((field w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-      (edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))
+source_relation reading {m k} (w f l n : Fin m) via s := ⟪∀ u u1, u ∈ l → (field(w, n, u, u1) ↔ edge(f, u, u1))⟫
 
-def encoding {m} (w f l n : Fin m) : Formula m := ((Formula.mem n w).conj (hasLength w n l)).conj (fields w n l f)
+source_relation encoding {m k} (w f l n : Fin m) via s := ⟪(n ∈ w ∧ hasLength(w, n, l)) ∧ fields(w, n, l, f)⟫
 
-def existsEncoding {m} (w f l : Fin m) : Formula m := .ex (encoding w.castSucc f.castSucc l.castSucc (Fin.last m))
-
-theorem reading_rename {m k} (w f l n : Fin m) (s : Fin m → Fin k) : (reading w f l n).rename s = reading (s w) (s f) (s l) (s n) := by
-  simp only [reading, Formula.rename, Formula.iff, field_rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename encoding {m k} (w f l n) with s using [Formula.rename, hasLength_rename, fields_rename]
-
-theorem existsEncoding_rename {m k} (w f l : Fin m) (s : Fin m → Fin k) : (existsEncoding w f l).rename s = existsEncoding (s w) (s f) (s l) := by
-  simp only [existsEncoding, Formula.rename, encoding_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsEncoding {m k} (w f l : Fin m) via s := ⟪∃ x, encoding(w, f, l, x)⟫
 
 theorem reading_at {m} {Γ : Context m} (w f l n i y : Fin m) (hr : Derives Γ (reading w f l n))
     (hi : Derives Γ (.mem i l)) : Derives Γ ((field w n i y).iff (edge f i y)) := by

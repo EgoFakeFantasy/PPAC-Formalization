@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.AbstractTopVariable
 import PPAC.Migration.Internal.SmallModeArgumentFieldCompletion
 import PPAC.Migration.Internal.InstantiateVariableValueSyntax
@@ -17,12 +18,8 @@ def compatible {m} (bound : Bool) (w depth P a b R S : Fin m) : Formula m := .al
   (point bound w.castSucc.castSucc.castSucc depth.castSucc.castSucc.castSucc P.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc
     R.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)))))
 
-def closedParameter {m} (w e P : Fin m) : Formula m := .ex
-  ((OmegaSyntax.empty (Fin.last m)).conj (SyntaxTermSyntax.term w.castSucc (Fin.last m) e.castSucc P.castSucc))
-
-theorem closedParameter_rename {m l} (w e P : Fin m) (ρ : Fin m → Fin l) :
-    (closedParameter w e P).rename ρ = closedParameter (ρ w) (ρ e) (ρ P) := by
-  simp only [closedParameter, Formula.rename, OmegaSyntax.empty_rename, SyntaxTermSyntax.term_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation closedParameter {m l} (w e P : Fin m) via ρ :=
+  ⟪∃ x, OmegaSyntax.empty(x) ∧ SyntaxTermSyntax.term(w, x, e, P)⟫
 
 theorem intro_closedParameter {m} {Γ : Context m} (w e P z : Fin m)
     (hz : Derives Γ (OmegaSyntax.empty z)) (ht : Derives Γ (SyntaxTermSyntax.term w z e P)) :
@@ -37,10 +34,8 @@ theorem closedParameter_free {m} {Γ : Context m} (w e P : Fin m)
   have hf := EmptyBoundFreeInputs.term_free w.castSucc (Fin.last m) e.castSucc P.castSucc (.conjL hB) (.conjR hB)
   exact of_eq (SyntaxTermSyntax.branch_rename false w e P Fin.castSucc).symm hf
 
-def contextsAtDepth {m} (depth a b c e : Fin m) : Formula m :=
-  (OmegaSyntax.successor a depth).conj ((Formula.equal c depth).conj (.equal e b))
-
-derive_rename contextsAtDepth {m l} (depth a b c e) with ρ using [Formula.rename, OmegaSyntax.successor_rename]
+source_relation contextsAtDepth {m l} (depth a b c e : Fin m) via ρ :=
+  ⟪OmegaSyntax.successor(a, depth) ∧ c = depth ∧ e = b⟫
 
 def frame {m} (w mode depth P a b c e R S : Fin m) : Formula m :=
   (SyntaxNumeralSyntax.numeral 2 mode).conj ((OriginalTermTraceSyntax.metadata w depth P).conj

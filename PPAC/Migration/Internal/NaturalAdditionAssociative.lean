@@ -1,3 +1,5 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.NaturalAdditionCommutative
 
 /-! 结合律比较实际内部和见证；固定a+b=u后在第三个加数上作对象ω归纳。 -/
@@ -5,32 +7,13 @@ namespace PPAC.Migration.Internal.NaturalAdditionAssociative
 open Source SourceAlgebra SourceLogic GraphSyntax OmegaSyntax ReplacementPredicates NaturalAdditionSyntax NaturalAdditionTransport
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def property {m} (w a b u n : Fin m) : Formula m := .all (.all
-  ((sum w.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc).imp
-    ((sum w.castSucc.castSucc u.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))).imp
-      (sum w.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))
+source_relation property {m k} (w a b u n : Fin m) via r :=
+  ⟪∀ u1 u2, sum(w, b, n, u1) → sum(w, u, n, u2) → sum(w, a, u1, u2)⟫
 def matrix : Formula 5 := property 0 1 2 3 4
 
-derive_rename property {m k} (w a b u n) with r using
-  [Formula.rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem matrix_pred {m} (ρ : Fin 4 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) (ρ 2) (ρ 3) x := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 5) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 4).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 5) = ρ 1 := by
-    change Fin.lastCases x ρ (1 : Fin 4).castSucc = ρ 1
-    exact Fin.lastCases_castSucc _
-  have h2 : Fin.lastCases x ρ (2 : Fin 5) = ρ 2 := by
-    change Fin.lastCases x ρ (2 : Fin 4).castSucc = ρ 2
-    exact Fin.lastCases_castSucc _
-  have h3 : Fin.lastCases x ρ (3 : Fin 5) = ρ 3 := by
-    change Fin.lastCases x ρ (3 : Fin 4).castSucc = ρ 3
-    exact Fin.lastCases_castSucc _
-  have h4 : Fin.lastCases x ρ (4 : Fin 5) = x := by
-    change Fin.lastCases x ρ (Fin.last 4) = x
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred, matrix, property_rename, h0, h1, h2, h3, h4]
+  simp (disch := decide) only [MinimalPredicates.pred, matrix, property_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem property_at {m} {Γ : Context m} (w a b u n v y : Fin m) (hi : Derives Γ (property w a b u n))
     (hv : Derives Γ (sum w b n v)) (hy : Derives Γ (sum w u n y)) : Derives Γ (sum w a v y) := by

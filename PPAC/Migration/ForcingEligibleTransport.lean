@@ -24,8 +24,7 @@ open ForcingFormula (Force)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 3000000
 
-theorem name_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem name_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w pi a ac g gT r rT labels E ET sigma sigmaT : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hNormal : ForcingNormalFilter.Normal I (env G) (env F))
@@ -65,8 +64,7 @@ theorem name_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     obtain ⟨zT,hzT⟩ := ForcingSupportingRoot.exists_code hM dT rT
     exact ⟨dT,zT,(hImage dT).mpr ⟨d,hd,hdd⟩,hzT,(hAt d dT z zT hd hdd hz hzT).mp hforce⟩
 
-theorem class_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem class_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w e pi a ac g gT r rT labels E ET X Y pr ps f x y : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -109,8 +107,7 @@ theorem literal_labels_fixed (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Restrict the actual quotient transport to the existing eligible object
 sets. This includes the root cone; both roots may move. The application
 fixes q and E by their original support hypotheses. -/
-theorem object_bijection (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem object_bijection (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w e pi a ac g gT r rT q qT labels E ET X Y pr ps f Q T V U : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -178,8 +175,7 @@ theorem onto_semantics {k : Nat} (env : Fin k → M.Carrier .set) (f X Y : Fin k
 /-- Actual source root-group application: existing support of E and the
 literal labelSet discharge both fixed-name premises, and existing root_fixed
 discharges the root-cone transport premise. -/
-theorem root_object_bijection (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem root_object_bijection (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w e mu pi inv c a ai ac g gT r rT q A Hq labelMap top bit labels E X Y pr ps f Q T V U : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) I K B w (env G) (env F) mu pi inv c a ai)
@@ -222,8 +218,7 @@ def App (W a pr ps Q T V U : M.Carrier .set) : Prop :=
     ∀ y, (Project.FirstOrderSemantics.reduct M).mem y U →
       ∃ x, (Project.FirstOrderSemantics.reduct M).mem x V ∧ PureKuratowski.PairMember M x y b
 
-theorem assemble_app (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul a : Fin k)
+model_theorem assemble_app (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul a : Fin k)
     {I K B w e mu pi inv c ai ac g gT r rT q A Hq labelMap top bit labels E bound
       Ar Hr X Q pr V AT HT Y T ps U : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)

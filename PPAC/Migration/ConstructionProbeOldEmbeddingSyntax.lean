@@ -1,5 +1,5 @@
 /- Native pure-set certificate for source oldHom, factor/divisibility reflection and conical Word. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeOldEmbedding
 
 namespace PPAC.Migration.ConstructionProbeOldEmbeddingSyntax
@@ -24,12 +24,9 @@ def EmbeddingLaws (w D S zero mul A W G e unit H : M.Carrier .set) : Prop :=
   (∀ x ox q, PureKuratowski.PairMember M x ox H → (Project.FirstOrderSemantics.reduct M).mem q W →
     (Divides W G ox q ↔ ConstructionProbeRawAction.HeadDiv w D S zero mul A x q))
 
-theorem embedding_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem embedding_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit H : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hH : OldGraph zero D H) : EmbeddingLaws w D S zero mul A W G e unit H := by
@@ -46,9 +43,7 @@ theorem embedding_laws (hM : FirstOrder.Theory.Models M nativeZF)
 def oldGraph {m : Nat} (zero D H : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge H.succ.succ 1 0)) (old zero.succ.succ D.succ.succ 1 0))))
 
-interpret_project_formula oldGraph {m} (zero D H) ↔ OldGraph
-  closed_with [ProjectSyntax.freeClosed, old_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge, old_semantics hM]
+certify_project_model oldGraph {m} (zero D H) ↔ OldGraph
+  using [object_iff, source_encoding, source_edge, old]
 
 end PPAC.Migration.ConstructionProbeOldEmbeddingSyntax

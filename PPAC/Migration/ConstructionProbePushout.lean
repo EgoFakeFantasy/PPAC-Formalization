@@ -99,19 +99,15 @@ variable {w zero D mul e a b d node factor terminal target S C projection I act 
 variable (hA : Presentation hM w zero D mul e a b d node factor terminal target S C projection I act E W unit G K P O)
 include hA
 
-theorem presentation_relations
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w) :
+model_theorem presentation_relations
+    ⟪omegaWithZero⟫ :
     ProbeRelations zero D mul b d terminal factor P G :=
   ConstructionProbePresentedLift.probe_relations hM hw hz hzw hA.monoid hA.alphabet hA.word hA.b_mem
     hA.old_unit hA.multiplication hA.generators_map hA.generators hA.representatives hA.projection_map
     hA.equality hA.action hA.path hA.factors hA.probes hA.terminals_map hA.target_law hA.exit_law
 
-theorem presentation_ext
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem presentation_ext
+    ⟪omegaWithZero⟫
     {Q J mulQ R L : M.Carrier .set} (hMul : MapsTo J Q mulQ)
     (hR : MapsTo W Q R) (hL : MapsTo W Q L)
     (hRP : PreservesProducts G mulQ R) (hLP : PreservesProducts G mulQ L)
@@ -121,10 +117,8 @@ theorem presentation_ext
     hA.old_unit hA.multiplication hA.generators_map hA.generators hA.representatives hA.letters
     hA.projection_map hA.projection_law hA.action hA.probes_map hA.probes hMul hR hL hRP hLP hOld hNew
 
-theorem presentation_lift
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem presentation_lift
+    ⟪omegaWithZero⟫
     {Q J mulQ eQ t p : M.Carrier .set}
     (hJ : Representatives Q Q J) (hMul : MapsTo J Q mulQ) (ht : Hom D Q mul mulQ e eQ t)
     (hp : MapsTo w Q p) (hUnit : Unit Q mulQ eQ) (hAssoc : Associative Q mulQ)
@@ -163,10 +157,8 @@ theorem terminal_preimage (hf : MapsTo D N f) (hTerminal : TerminalMap terminal 
   have he := function_unique hB.terminals_map.1 (hTerminal i t ft ht hft) htN
   exact ⟨t,htD,ht,he ▸ hft⟩
 
-theorem mapped_relations
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem mapped_relations
+    ⟪omegaWithZero⟫
     (hf : MapsTo D N f) (hPres : PreservesProducts mul mulN f)
     (hb : PureKuratowski.PairMember M b bN f) (hd : PureKuratowski.PairMember M d dN f)
     (hFactor : FactorMap factor factorN f) (hTerminal : TerminalMap terminal terminalN f)
@@ -208,10 +200,8 @@ theorem simulation_commutes (hf : MapsTo D N f) (hH : MapsTo W WN H)
   · intro hy
     exact hEnd.1 x fx q y hfx hq hy
 
-theorem simulation_pushout
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem simulation_pushout
+    ⟪omegaWithZero⟫
     (hf : MapsTo D N f) (hPres : PreservesProducts mul mulN f)
     (hb : PureKuratowski.PairMember M b bN f) (hd : PureKuratowski.PairMember M d dN f)
     (hFactor : FactorMap factor factorN f) (hTerminal : TerminalMap terminal terminalN f)
@@ -264,10 +254,8 @@ theorem simulation_pushout
 
 /-- The same actual conservative simulation is constructed before proving its
 pushout property. There is no assumed lift or assumed universal property. -/
-theorem exists_pushout
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem exists_pushout
+    ⟪omegaWithZero⟫
     {g : M.Carrier .set}
     (hf : Conservative D N mul mulN f) (hPres : PreservesProducts mul mulN f)
     (hAlphabet : ConstructionProbeAlphabetMap.AlphabetSimulation S SN act actN E EN f g)

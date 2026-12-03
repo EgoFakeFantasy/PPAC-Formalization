@@ -3,7 +3,7 @@ Read the SAME actual recursive tower, SAME scheduled request and selected
 Extended successor. Its global transition graph is literally the SAME
 inclusion O, with full Step and BOTH original request witness alternatives.
 No supplied adjacent-step law, alternative object, or new algebra backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerIterationValidity
 
 namespace PPAC.Migration.ConstructionTowerMapSucc
@@ -112,56 +112,13 @@ theorem map_succ (hM : FirstOrder.Theory.Models M nativeZF)
 
 
 def successorAt {m : Nat} (w Q R top D mul e mark H C zero one Schedule history F i j : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Schedule.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (18 : Fin
-  (m+19)))) (.conj (ConstructionTowerHistory.row
-  history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (17 : Fin
-  (m+19)) (16 : Fin (m+19)) (15 : Fin (m+19)) (14 : Fin (m+19)) (13 : Fin (m+19)) (12 : Fin (m+19)) (11 :
-  Fin (m+19)) (10 : Fin (m+19))
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.conj
-  (ConstructionTowerHistory.row
-  history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin
-  (m+19)) (8 : Fin (m+19)) (7 : Fin (m+19)) (6 : Fin (m+19)) (5 : Fin (m+19)) (4 : Fin (m+19)) (3 : Fin
-  (m+19)) (2 : Fin (m+19))
-  j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.conj
-  (ConstructionRoundStepSyntax.step
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (17 : Fin
-  (m+19)) (16 : Fin (m+19)) (15 : Fin (m+19)) (14 : Fin (m+19)) (13 : Fin (m+19)) (12 : Fin (m+19)) (10 :
-  Fin (m+19)) (9 : Fin (m+19)) (8 : Fin (m+19)) (7 : Fin (m+19)) (6 : Fin (m+19)) (5 : Fin (m+19)) (4 : Fin
-  (m+19)) (1 : Fin (m+19)) (2 : Fin (m+19))) (.conj (ConstructionRoundSelection.done
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (18 :
-  Fin (m+19)) (9 : Fin (m+19)) (8 : Fin (m+19)) (6 : Fin (m+19)) (1 : Fin (m+19)) (2 : Fin (m+19)) (0 : Fin (m+19)))
-  (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin
-  (m+19)))) (ConstructionRoundSource.provenance w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (18 : Fin (m+19)) (17 : Fin (m+19)) (16 : Fin (m+19)) (15 : Fin (m+19)) (14 : Fin (m+19)) (10 : Fin (m+19)) (9 : Fin (m+19)) (8 : Fin (m+19)) (7 : Fin (m+19)) (1 : Fin (m+19)) (0 : Fin (m+19))))))))))))))))))))))))))))
+  project_from SuccessorAt {m} (w Q R top D mul e mark H C zero one Schedule history F i j) atom_rules [Step ↦ (model_args% ConstructionRoundStepSyntax.step)]
 
 theorem successorAt_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one Schedule history F i j : Fin m) :
     (successorAt w Q R top D mul e mark H C zero one Schedule history F i j).FreeClosed := by
   simp -implicitDefEqProofs [successorAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionRoundStepSyntax.step_freeClosed,ConstructionRoundSelection.done_freeClosed,ConstructionRoundSource.provenance_freeClosed]
 
-theorem exists_tower (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem exists_tower ⟪constructibleOrderModel⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u lengthBound Schedule) :
     ∃ history Domains Muls Units Marks Heights Costs Incoming Origins Times E P F,
       Recursive hM w Q R top D mul e mark H C zero one lengthBound Schedule lengthBound history ∧
@@ -265,85 +222,12 @@ def constructionSentence : Project.Sentence where
 
 
 def selectedAt {m : Nat} (w Q R top D mul e mark H C zero one Schedule history F i j raw : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Schedule.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (18 : Fin
-  (m+19)))) (.conj (ConstructionTowerHistory.row
-  history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (17 : Fin
-  (m+19)) (16 : Fin (m+19)) (15 : Fin (m+19)) (14 : Fin (m+19)) (13 : Fin (m+19)) (12 : Fin (m+19)) (11 :
-  Fin (m+19)) (10 : Fin (m+19))
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.conj
-  (ConstructionTowerHistory.row
-  history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin
-  (m+19)) (8 : Fin (m+19)) (7 : Fin (m+19)) (6 : Fin (m+19)) (5 : Fin (m+19)) (4 : Fin (m+19)) (3 : Fin
-  (m+19)) (2 : Fin (m+19))
-  j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.conj
-  (ConstructionRoundSelection.picked
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (17 : Fin
-  (m+19)) (16 : Fin (m+19)) (15 : Fin (m+19)) (14 : Fin (m+19)) (13 : Fin (m+19)) (12 : Fin (m+19)) (10 :
-  Fin (m+19)) (18 : Fin (m+19))
-  raw.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.conj
-  (ConstructionRoundSelection.pack (9 : Fin (m+19)) (8 : Fin (m+19)) (7 : Fin (m+19)) (6 : Fin (m+19)) (5 :
-  Fin (m+19)) (4 : Fin (m+19)) (1 : Fin (m+19)) (2 : Fin (m+19)) (0 : Fin (m+19))
-  raw.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.conj
-  (ConstructionRoundStepSyntax.step
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (17 : Fin
-  (m+19)) (16 : Fin (m+19)) (15 : Fin (m+19)) (14 : Fin (m+19)) (13 : Fin (m+19)) (12 : Fin (m+19)) (10 :
-  Fin (m+19)) (9 : Fin (m+19)) (8 : Fin (m+19)) (7 : Fin (m+19)) (6 : Fin (m+19)) (5 : Fin (m+19)) (4 : Fin
-  (m+19)) (1 : Fin (m+19)) (2 : Fin (m+19))) (.conj (ConstructionRoundSelection.done
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (18 :
-  Fin (m+19)) (9 : Fin (m+19)) (8 : Fin (m+19)) (6 : Fin (m+19)) (1 : Fin (m+19)) (2 : Fin (m+19)) (0 : Fin
-  (m+19))) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin
-  (m+19)))) (ConstructionRoundSource.provenance
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (18 :
-  Fin (m+19)) (17 : Fin (m+19)) (16 : Fin (m+19)) (15 : Fin (m+19)) (14 : Fin (m+19)) (10 : Fin (m+19)) (9 :
-  Fin (m+19)) (8 : Fin (m+19)) (7 : Fin (m+19)) (1 : Fin (m+19)) (0 : Fin
-  (m+19))))))))))))))))))))))))))))))
+  project_from SelectedAt {m} (w Q R top D mul e mark H C zero one Schedule history F i j raw) atom_rules [Step ↦ (model_args% ConstructionRoundStepSyntax.step)]
 
-interpret_project_formula selectedAt {m} (w Q R top D mul e mark H C zero one Schedule history F i j raw) ↔ SelectedAt hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionTowerHistory.row_freeClosed,
-    ConstructionRoundSelection.picked_freeClosed, ConstructionRoundSelection.pack_freeClosed,
-    ConstructionRoundStepSyntax.step_freeClosed, ConstructionRoundSelection.done_freeClosed,
-    ConstructionRoundSource.provenance_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionTowerHistory.row_semantics hM, ConstructionRoundSelection.picked_semantics hM,
-    ConstructionRoundSelection.pack_semantics hM, ConstructionRoundStepSyntax.step_semantics hM,
-    ConstructionRoundSelection.done_semantics hM, ConstructionRoundSource.provenance_semantics hM,
-    ForcingDiagramOrder.product_semantics (M := M)]
+certify_project_model selectedAt {m} (w Q R top D mul e mark H C zero one Schedule history F i j raw) ↔ SelectedAt hM
+  using [source_encoding, source_edge, ConstructionTowerHistory.row, ConstructionRoundSelection.picked,
+    ConstructionRoundSelection.pack, ConstructionRoundStepSyntax.step, ConstructionRoundSelection.done,
+    ConstructionRoundSource.provenance, project_source_rule ForcingDiagramOrder.product]
 
 
 end PPAC.Migration.ConstructionTowerMapSucc

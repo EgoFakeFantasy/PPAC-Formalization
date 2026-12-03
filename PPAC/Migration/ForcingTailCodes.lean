@@ -27,8 +27,7 @@ theorem entry_freeClosed {m : Nat} (rho : Fin 7 → Fin m) (G F bound vertex sig
     (entry rho G F bound vertex sigma).FreeClosed := by
   simp -implicitDefEqProofs [entry,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionComponentCarrier.code_freeClosed]
 
-theorem entry_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (rho : Fin 7 → Fin m) (G F bound vertex sigma : Fin m) :
+model_theorem entry_semantics ⟪modelFormulaEnvironment⟫ (rho : Fin 7 → Fin m) (G F bound vertex sigma : Fin m) :
     Project.Formula.satisfies env (entry rho G F bound vertex sigma) ↔
       Entry (fun j => env.bound (rho j)) (env.bound G) (env.bound F) (env.bound bound) (env.bound vertex) (env.bound sigma) := by
   simp only [entry,Entry,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
@@ -47,8 +46,7 @@ theorem chainCode_freeClosed {m : Nat} (rho : Fin 7 → Fin m) (G F bound w name
     (chainCode rho G F bound w names chain a).FreeClosed := by
   simp -implicitDefEqProofs [chainCode,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,entry_freeClosed]
 
-theorem chainCode_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (rho : Fin 7 → Fin m) (G F bound w names chain a : Fin m) :
+model_theorem chainCode_semantics ⟪modelFormulaEnvironment⟫ (rho : Fin 7 → Fin m) (G F bound w names chain a : Fin m) :
     Project.Formula.satisfies env (chainCode rho G F bound w names chain a) ↔
       ChainCode (fun j => env.bound (rho j)) (env.bound G) (env.bound F) (env.bound bound) (env.bound w) (env.bound names) (env.bound chain) (env.bound a) := by
   simp only [chainCode,ChainCode,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
@@ -67,16 +65,14 @@ theorem carrier_freeClosed {m : Nat} (rho : Fin 7 → Fin m) (G F bound w names 
     (carrier rho G F bound w names chain codes).FreeClosed := by
   simp -implicitDefEqProofs [carrier,Definitional.Formula.FreeClosed,chainCode_freeClosed]
 
-theorem carrier_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (rho : Fin 7 → Fin m) (G F bound w names chain codes : Fin m) :
+model_theorem carrier_semantics ⟪modelFormulaEnvironment⟫ (rho : Fin 7 → Fin m) (G F bound w names chain codes : Fin m) :
     Project.Formula.satisfies env (carrier rho G F bound w names chain codes) ↔
       Carrier (fun j => env.bound (rho j)) (env.bound G) (env.bound F) (env.bound bound) (env.bound w) (env.bound names) (env.bound chain) (env.bound codes) := by
   simp only [carrier,Carrier,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
     Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,chainCode_semantics hM]
   rfl
 
-theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F bound w names chain : Fin k) :
+model_theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F bound w names chain : Fin k) :
     ∃ codes, Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) codes := by
   obtain ⟨space,hSpace⟩ := ZF.exists_functionSpace (ModelTransfer.project_models_iff.mp hM)
     (KuratowskiZF.interpretation hM) (env w) (env names)
@@ -113,8 +109,7 @@ theorem at_entry {k : Nat}
   obtain ⟨r,index,U,A,H,X,Q,pr,O,V,x,p,_,hv,hD,_,_,_,hs,_,_⟩ := h
   exact ⟨r,index,U,A,H,hv,hD.1,hD.2.1,(hD.2.2.1 sigma).mp (ForcingConditionGraphs.function_input hD.2.2.2.1.1 hs)⟩
 
-theorem at_total (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
+model_theorem at_total ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
     {I G F mul g q bound labels E objects maps root gluePr vertex b objImage Q : M.Carrier .set}
     (hDiagrams : ForcingDiagramCarrier.Carrier (v 0) I (v 4)) (hObjMap : MapsTo (v 4) objImage objects)
     (hObj : ForcingEligibleFamily.Family R Hdom env v G F mul g q bound labels E (v 4) objects)
@@ -186,8 +181,7 @@ theorem represents_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : N
 
 /-- The existing representing-code construction with an arbitrary environment embedding.
 This lets its callers supply actual internally constructed families without changing R/Hdom. -/
-theorem exists_representing_code_over (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k m : Nat}
+model_theorem exists_representing_code_over ⟪modelWithDirectedChoice⟫ {k m : Nat}
     (R : Formula (k+2)) (Hdom : Formula (k+1)) (env : Fin m → M.Carrier .set) (base : Fin k → Fin m) (rho : Fin 7 → Fin m)
     (I G F mul g q bound labels E objects maps root gluePr w names chain b : Fin m)
     {vertices objImage Q : M.Carrier .set}

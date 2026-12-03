@@ -60,11 +60,9 @@ theorem point_bound (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Execute the original ProbeData request using only its parent weighted
 monoid, distinguished nonunit and actual Path. All letter/floor/interval data
 and the complete successor/inclusion/request package are CONSTRUCTED. -/
-theorem exists_probe_with_source (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_probe_with_source (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul b zero H C one u unit e node mark a : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
     (hu : Coordinates w u one one) (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (hunit : Principal hM w Q u unit)
@@ -147,11 +145,9 @@ theorem exists_probe_with_source (hM : FirstOrder.Theory.Models M nativeZF)
     hm hCon hAlpha hb hne hH hHB hC hCB hOff hV hB hF hFloor hCost hIntervals hUniform hJoins hCone hmark hmarkNe
     hPath hRep hProjectionMap hTerminal hTargetLaws hExit hLetters hProjection
 
-theorem exists_probe (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_probe (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul b zero H C one u unit e node mark a : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
     (hu : Coordinates w u one one) (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (hunit : Principal hM w Q u unit)

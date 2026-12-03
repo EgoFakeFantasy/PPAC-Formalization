@@ -43,12 +43,8 @@ theorem product_reflect (hM : FirstOrder.Theory.Models M nativeZF)
   exact hwz ▸ hw
 
 /-- Source of_factors: reflects the SPECIFIED arbitrary limit factor. -/
-theorem of_factors (hM : FirstOrder.Theory.Models M nativeZF)
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G) (hGraph : Graph J Domains Muls projection G)
+model_theorem of_factors (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪directedColimitProjection⟫ (hGraph : Graph J Domains Muls projection G)
     {i D mul x y a b c : M.Carrier .set}
     (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
     (hD : PureKuratowski.PairMember M i D Domains) (hm : PureKuratowski.PairMember M i mul Muls)
@@ -76,12 +72,8 @@ theorem of_factors (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Existing actual stage graph has injection, particular-factor reflection
 and exact divisibility reflection. These are NOT called full Conservative. -/
-theorem stage_core (hM : FirstOrder.Theory.Models M nativeZF)
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G) (hGraph : Graph J Domains Muls projection G)
+model_theorem stage_core (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪directedColimitProjection⟫ (hGraph : Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
     {i D mul e f : M.Carrier .set} (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
     (hD : PureKuratowski.PairMember M i D Domains) (hm : PureKuratowski.PairMember M i mul Muls)

@@ -44,11 +44,9 @@ theorem word_raw {w D S mul A b W q : M.Carrier .set}
 
 /-- Source Word.headDiv_iff: the Raw preimage is reduced because oldAct
 preserves and reflects reducedness. No choice function is extracted. -/
-theorem headDiv_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem headDiv_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W a q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : WordCarrier w D S mul A b W)
     (ha : (Project.FirstOrderSemantics.reduct M).mem a D)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q W) :
@@ -73,11 +71,9 @@ def WordLaws (w D S zero mul A b W : M.Carrier .set) : Prop :=
     (HeadDiv w D S zero mul A a q ↔ ∃ r,
       (Project.FirstOrderSemantics.reduct M).mem r W ∧ OldAct w D S zero mul A a r q))
 
-theorem word_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem word_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : WordCarrier w D S mul A b W) : WordLaws w D S zero mul A b W := by
   refine ⟨?_,?_,?_,?_⟩
   · intro x q hq

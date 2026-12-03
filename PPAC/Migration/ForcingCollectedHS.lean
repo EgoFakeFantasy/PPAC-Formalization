@@ -66,8 +66,7 @@ theorem indexed_permutes_iff (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat
     obtain ⟨_,j,hj,hjy,hRj⟩ := h g hg a hga child p image q ⟨hp,i,hi,hic,hR⟩ hm hpq
     exact ⟨j,image,q,hj,hjy,hRj,hm,hpq⟩
 
-theorem mapped_subset (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {J f P a name out : M.Carrier .set}
+model_theorem mapped_subset ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {J f P a name out : M.Carrier .set}
     (ha : ForcingConditionGraphs.Endomap P a) (hn : Collected R env J f P name)
     (hmove : MoveEntries R env J f P a) (hout : Action P a name out) :
     ∀ z, (Definitional.Project.FirstOrderSemantics.reduct M).mem z out →
@@ -80,11 +79,10 @@ theorem mapped_subset (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     ((ForcingConditionAction.relation_semantics (args2 P a) (0 : Fin 2) 1 p q).mp hq)
   exact (hn z).mpr ⟨image,q,hmove child p image q had hm hpq,hc⟩
 
-theorem fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
+model_theorem fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
     {I K B w G F H J f name g a : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hH : ForcingConjugationGraph.Subgroup I G H)
+    ⟪permutationPresentation⟫ (hH : ForcingConjugationGraph.Subgroup I G H)
     (hfamily : FamilyHS v G (v 6) F J f) (hperm : Permutes R env v H J f (v 6))
     (hn : Collected R env J f (v 6) name)
     (hg : (Definitional.Project.FirstOrderSemantics.reduct M).mem g H)
@@ -117,11 +115,10 @@ theorem fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
             (Or.inl ⟨ho,hop⟩),hc⟩
   exact heq ▸ hout
 
-theorem collect_HS (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
+model_theorem collect_HS (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
     {I K B w G F H J f name : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (hH : ForcingConjugationGraph.Subgroup I G H)
     (hHF : (Definitional.Project.FirstOrderSemantics.reduct M).mem H F)
     (hfamily : FamilyHS v G (v 6) F J f) (hperm : Permutes R env v H J f (v 6))

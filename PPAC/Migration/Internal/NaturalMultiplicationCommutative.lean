@@ -1,3 +1,5 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.NaturalMultiplicationShift
 
 /-! 以已证明左后继方程和实际旧积，作全内部ω上的乘法交换归纳。 -/
@@ -6,24 +8,12 @@ open Source SourceAlgebra SourceLogic OmegaSyntax ReplacementPredicates ZFArithm
 open NaturalMultiplicationSyntax (product product_rename existsProduct existsProduct_rename)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def property {m} (w a n : Fin m) : Formula m := .all
-  ((product w.castSucc a.castSucc n.castSucc (Fin.last m)).imp (product w.castSucc n.castSucc a.castSucc (Fin.last m)))
+source_relation property {m k} (w a n : Fin m) via r := ⟪∀ u, product(w, a, n, u) → product(w, n, a, u)⟫
 def matrix : Formula 3 := property 0 1 2
 
-derive_rename property {m k} (w a n) with r using
-  [Formula.rename, product_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem matrix_pred {m} (ρ : Fin 2 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) x := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 3) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 2).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 3) = ρ 1 := by
-    change Fin.lastCases x ρ (1 : Fin 2).castSucc = ρ 1
-    exact Fin.lastCases_castSucc _
-  have h2 : Fin.lastCases x ρ (2 : Fin 3) = x := by
-    change Fin.lastCases x ρ (Fin.last 2) = x
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred, matrix, property_rename, h0, h1, h2]
+  simp (disch := decide) only [MinimalPredicates.pred, matrix, property_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem property_at {m} {Γ : Context m} (w a n p : Fin m) (hi : Derives Γ (property w a n))
     (hp : Derives Γ (product w a n p)) : Derives Γ (product w n a p) := by

@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ReplacementPredicates
 
 /-! 成员关系极小见证的纯对象公式；没有外部良基性或秩假设。 -/
@@ -28,7 +29,7 @@ def separated {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a c : Fin m) : F
 def separationExists {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) : Formula m :=
   .ex (separated p (paramsUp ρ) a.castSucc (Fin.last m))
 
-def inhabited {m} (c : Fin m) : Formula m := .ex (.mem (Fin.last m) c.castSucc)
+source_relation inhabited {m k} (c : Fin m) via r := ⟪∃ x, x ∈ c⟫
 
 def setMinimal {m} (c x : Fin m) : Formula m :=
   (Formula.mem x c).conj (.all ((Formula.mem (Fin.last m) x.castSucc).imp
@@ -65,8 +66,6 @@ derive_rename separated {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a c 
 derive_rename separationExists {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
   simp only [separationExists, Formula.rename, separated_rename, paramsUp, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename inhabited {m k} (c) with r using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 derive_rename setMinimal {m k} (c x) with r using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 

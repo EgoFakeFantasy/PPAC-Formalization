@@ -44,11 +44,9 @@ theorem leading_snoc {w D L s t q x : M.Carrier .set} (hq : Cons w D L s t q) :
     have he := leading_unique hx ⟨hy,g,hq⟩
     exact he.symm ▸ (show Leading D t y from ⟨hy,f,ht⟩)
 
-theorem dvd_snoc_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem dvd_snoc_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W T H x pref d out : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hTable : ActionTable w D L zero mul A T)
     (hLaws : Laws w D L zero T H) (hCons : Cons w D L d pref out) :
     Divides W H x out ↔ Divides W H x pref ∨ ∃ z, Cons w D L z pref x ∧ Reaches D A z d := by
@@ -97,11 +95,9 @@ theorem oldDivAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
     GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionBaseMonoid.divides_semantics (M := M)]
   rfl
 
-theorem old_dvd_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem old_dvd_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W B H T q x ox a : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hB : Representatives W W B) (hH : MapsTo B W H)
     (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hq : Raw w D L q) (hOldX : Old zero D x ox) (hLead : Leading D q a) :
@@ -141,11 +137,9 @@ theorem old_dvd_iff (hM : FirstOrder.Theory.Models M nativeZF)
       exact Or.inl (hI.mpr h))
   exact (he q).mp (hAll q hq) x ox a hOldX hLead
 
-theorem preserve_old_cone_intersection (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem preserve_old_cone_intersection (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W B H T x y j ox oy oj : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hB : Representatives W W B) (hH : MapsTo B W H)
     (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hX : Old zero D x ox) (hY : Old zero D y oy) (hJ : Old zero D j oj)
@@ -159,11 +153,9 @@ theorem preserve_old_cone_intersection (hM : FirstOrder.Theory.Models M nativeZF
   rw [hx,hy,hj]
   exact hJoin a ha.1
 
-theorem old_common_multiple_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem old_common_multiple_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W B H T x y ox oy : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hB : Representatives W W B) (hH : MapsTo B W H)
     (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hX : Old zero D x ox) (hY : Old zero D y oy) :
@@ -181,11 +173,9 @@ theorem old_common_multiple_iff (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨oa,(hW oa).mpr hRaw,(old_dvd_iff hM hw hz hzw hW hB hH hTable hLaws hRaw hX (leading_old hA)).mpr hxa,
       (old_dvd_iff hM hw hz hzw hW hB hH hTable hLaws hRaw hY (leading_old hA)).mpr hya⟩
 
-theorem snoc_dvd_snoc_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem snoc_dvd_snoc_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W T H z pref x d pref' out : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hTable : ActionTable w D L zero mul A T)
     (hLaws : Laws w D L zero T H) (hX : Cons w D L z pref x) (hOut : Cons w D L d pref' out) :
     Divides W H x out ↔ Divides W H x pref' ∨ (pref = pref' ∧ Reaches D A z d) := by

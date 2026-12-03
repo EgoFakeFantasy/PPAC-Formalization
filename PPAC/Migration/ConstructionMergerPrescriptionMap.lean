@@ -1,7 +1,7 @@
 /- Pinned ConservativeExtensions.OverlapPrescription.map/rel_map_iff/
 valid_map_iff:121-255, consumed by MonoidRounds.MergerData.map:31.
 Actual one-step start graph, never a transitive closure. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerRelations
 import PPAC.Migration.ConstructionProbeSharedIntersections
 
@@ -30,21 +30,10 @@ def Mapped (P f PN : M.Carrier .set) : Prop := ∀ i j fa fb,
   Start PN i j fa fb ↔ ∃ a b, Start P i j a b ∧
     PureKuratowski.PairMember M a fa f ∧ PureKuratowski.PairMember M b fb f
 
-def entry {m : Nat} (P f q : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj
-  (PureKuratowskiProject.code (.bound (1 : Fin (m+8))) (.bound (7 : Fin (m+8))) (.bound (6 : Fin (m+8))))
-  (.conj (PureKuratowskiProject.code (.bound (0 : Fin (m+8))) (.bound (3 : Fin (m+8))) (.bound (2 : Fin
-  (m+8)))) (.conj (PureKuratowskiProject.code (.bound q.succ.succ.succ.succ.succ.succ.succ.succ) (.bound (1
-  : Fin (m+8))) (.bound (0 : Fin (m+8)))) (.conj (ConstructionMergerRelations.start
-  P.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (6 : Fin (m+8)) (5 : Fin (m+8)) (4 : Fin (m+8)))
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ.succ.succ.succ.succ.succ.succ (5 :
-  Fin (m+8)) (3 : Fin (m+8)))) (ProjectSyntax.encode id (Source.SetLanguage.edge
-  f.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin (m+8)) (2 : Fin (m+8)))))))))))))))))
-
-interpret_project_formula entry {m} (P f q) ↔ Entry
-  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code, ConstructionMergerRelations.start_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    KuratowskiZF.code_correct hM, ConstructionMergerRelations.start_semantics hM]
+project_model entry {m} (P f q) ↔ Entry
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [source_encoding, source_edge, kuratowski_code, ConstructionMergerRelations.start]
 
 
 theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)

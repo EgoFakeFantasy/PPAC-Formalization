@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingCodeUnique
 import PPAC.Migration.ForcingMixedBinary
 import PPAC.Migration.ForcingMixedUnary
@@ -41,11 +42,7 @@ def reified {m} (w z b n t : Fin m) : Formula m :=
 derive_rename reified {m l} (w z b n t) with r using
   [Formula.rename, formulaCode_rename, existsMany_rename, reifyBody, reifyData_rename, lift_old, lift_slot]
 
-def existsReified {m} (w z b n : Fin m) : Formula m := .ex
-  (reified w.castSucc z.castSucc b.castSucc n.castSucc (Fin.last m))
-derive_rename existsReified {m l} (w z b n) with r using
-  [Formula.rename, reified_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
+source_relation existsReified {m l} (w z b n : Fin m) via r := ⟪∃ x, reified(w, z, b, n, x)⟫
 private theorem intro_reified {m} {Γ : Context m} (w z b n t : Fin m) (v : Fin 4 → Fin m)
     (hc : Derives Γ (formulaCode w n z b)) (hd : Derives Γ (reifyData w z b n t v)) : Derives Γ (reified w z b n t) := by
   apply Derives.conjI hc

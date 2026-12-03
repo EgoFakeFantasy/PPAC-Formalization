@@ -1,7 +1,7 @@
 /- Pinned ConcreteQuotients.countable_quotient_of_cells:177-186 (halign).
 The SAME countable reordered base works for EVERY component stabilizer element.
 Consume existing actual chain indices, alignment laws, hull and finite descent. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCountableReordering
 import PPAC.Migration.ConstructionReorderedDescent
 import PPAC.Migration.ForcingGermAlignments
@@ -31,9 +31,8 @@ def point {m : Nat} (D I mul q root chain pi p : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0))
     (ForcingGermAlignments.alignment D.succ.succ I.succ.succ mul.succ.succ q.succ.succ root.succ.succ chain.succ.succ pi.succ.succ 1 0)))
 
-interpret_project_formula point {m} (D I mul q root chain pi p) ↔ Point
-  closed_with [PureKuratowskiProject.code, ForcingGermAlignments.alignment_freeClosed]
-  interpreted_with [KuratowskiZF.code_correct hM, ForcingGermAlignments.alignment_semantics hM]
+certify_project_model point {m} (D I mul q root chain pi p) ↔ Point
+  using [kuratowski_code, ForcingGermAlignments.alignment]
 
 theorem alignment_typed {w D I mul q zero root vertices chain pi i x : M.Carrier .set}
     (hC : Chain w D I mul q zero root vertices chain)
@@ -97,11 +96,9 @@ theorem inputs (hM : FirstOrder.Theory.Models M nativeZF)
       (alignment_typed hC hay).1,hij,hd,hni,(hGraph.2 j nj).mpr hj,hnij,hxy⟩,hNy⟩
 
 /-- The original halign conclusion on a supplied actual reordered tower. -/
-theorem alignment_in_base (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem alignment_in_base (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero V GV e I R bottom stages base graph labels q root vertices chain pi : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
     (hStages : ConstructionCellRestriction.Stages V GV e stages)
     (hT : ConstructionFirstAppearance.Timeline hM V I R bottom stages)
@@ -137,13 +134,10 @@ def Aligned (w V labels GV q root chain base : M.Carrier .set) : Prop :=
 
 /-- Exact source halign with all reordering and countability premises
 produced from the original cell tower. The base is chosen before pi. -/
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construction ⟪modelWithDirectedChoice⟫
     {w zero one V GV e I R bottom S index cells D kappa traces Indices A r history outerF
       labels q root vertices chain : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
     (hStages : ConstructionCellRestriction.Stages V GV e S)
     (hT : ConstructionFirstAppearance.Timeline hM V I R bottom S)
@@ -181,24 +175,14 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
     hReordered.2.2.2.2.2.1 hBottom hReordered.2.2.2.2.1 hX hC hq hIndices
     (fun i x hx => hSub x ((hs x).mpr ⟨i,hx⟩)) hpi
 
-def stabilizes {m : Nat} (D I mul q root pi : Fin m) : Project.Formula 1 m :=
-  .conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I pi))
-    (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph D pi q q))
-      (.existsE (.conj (ForcingComponentMove.move D.succ I.succ mul.succ q.succ pi.succ root.succ 0)
-        (ConstructionComponentCofinal.encodedCommon D.succ I.succ mul.succ q.succ root.succ 0))))
-
-interpret_project_formula stabilizes {m} (D I mul q root pi) ↔ Stabilizes
-  closed_with [ProjectSyntax.freeClosed, ForcingComponentMove.move_freeClosed,
-    ConstructionComponentCofinal.encodedCommon_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.permutation_semantics (M := M), ForcingConditionGraphs.compositionGraph_semantics (M := M),
-    ForcingComponentMove.move_semantics hM, ConstructionComponentCofinal.encodedCommon_semantics hM]
+project_model stabilizes {m} (D I mul q root pi) ↔ Stabilizes
+  atom_rules []
+  using [source_encoding, project_source_rule ForcingConditionGraphs.permutation,
+    project_source_rule ForcingConditionGraphs.compositionGraph, ForcingComponentMove.move,
+    ConstructionComponentCofinal.encodedCommon]
 
 def aligned {m : Nat} (w V labels GV q root chain base : Fin m) : Project.Formula 1 m :=
-  .forallE (.imp (stabilizes V.succ labels.succ GV.succ q.succ root.succ 0)
-    (.existsE (.existsE (.conj (.mem (.bound 1) (.bound w.succ.succ.succ))
-      (.conj (.mem (.bound 0) (.bound base.succ.succ.succ))
-        (ForcingGermAlignments.alignment V.succ.succ.succ labels.succ.succ.succ GV.succ.succ.succ q.succ.succ.succ root.succ.succ.succ chain.succ.succ.succ 2 1 0))))))
+  project_from Aligned {m} (w V labels GV q root chain base) atom_rules []
 
 
 end PPAC.Migration.ConstructionCountableAlignments

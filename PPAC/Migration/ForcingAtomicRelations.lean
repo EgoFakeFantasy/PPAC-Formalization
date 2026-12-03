@@ -34,8 +34,7 @@ theorem forces_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (equality : 
     ForcingAtomicStep.query_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
-theorem query_iff_forces (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P g x y p : M.Carrier .set}
+model_theorem query_iff_forces ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P g x y p : M.Carrier .set}
     (hg : Good R params P g) (hc : ∃ output, Lookup g x y output) (equality : Bool) :
     Query equality g x y p ↔ Forces equality R params P x y p := by
   constructor
@@ -48,8 +47,7 @@ theorem query_iff_forces (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     have ha := ForcingAtomicGraphs.lookup_agreement hc hcover (ForcingAtomicGraphs.compatible hM hg hh x y)
     exact (ForcingAtomicStep.query_congr equality (ForcingAtomicGraphs.row_congr ha)).mpr hquery
 
-theorem query_at_value (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P g x y output a b p : M.Carrier .set}
+model_theorem query_at_value ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P g x y output a b p : M.Carrier .set}
     (hg : Good R params P g) (hv : Lookup g x y output) (hc : PureKuratowski.Code M output a b) (equality : Bool) :
     Query equality g x y p ↔ (Definitional.Project.FirstOrderSemantics.reduct M).mem p (if equality then b else a) := by
   constructor
@@ -90,8 +88,7 @@ def EqHalf {n : Nat} (R : Formula (n+2)) (params : Fin n → M.Carrier .set) (P 
     ∀ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P → MapRel R params q p →
       MapRel R params q r → Forces false R params P nu y q
 
-theorem memBody_iff (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P g x y p : M.Carrier .set}
+model_theorem memBody_iff ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P g x y p : M.Carrier .set}
     (hg : Good R params P g)
     (hc : ∀ nu r, PureKuratowski.PairMember M nu r y → ∃ output, Lookup g x nu output) :
     ForcingAtomicStep.MemBody R params P g x y p ↔ MemClause R params P x y p := by
@@ -103,8 +100,7 @@ theorem memBody_iff (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     obtain ⟨s,nu,r,hs,hsq,hr,hy,hsr,hforce⟩ := h q hq hqp
     exact ⟨s,nu,r,hs,hsq,hr,hy,hsr,(query_iff_forces hM hg (hc nu r hy) true).mpr hforce⟩
 
-theorem eqHalf_iff (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P g x y p : M.Carrier .set}
+model_theorem eqHalf_iff ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P g x y p : M.Carrier .set}
     (hg : Good R params P g)
     (hc : ∀ nu r, PureKuratowski.PairMember M nu r x → ∃ output, Lookup g nu y output) :
     ForcingAtomicStep.EqHalf R params P g x y p ↔ EqHalf R params P x y p := by

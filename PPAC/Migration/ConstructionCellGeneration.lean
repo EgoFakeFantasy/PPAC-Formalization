@@ -2,7 +2,7 @@
 Restrict the actual multiplication with native ZF.exists_restriction, then
 reuse the actual presentedLift and presentedHom_ext, exactly as in the source.
 This is an ordinary submonoid: no factor/join closure is silently required. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerWordTransport
 import PPAC.Migration.ConstructionConservativeHull
 
@@ -100,12 +100,10 @@ generator images equals the actual whole extension. -/
 def Generated (D I W G unit O P : M.Carrier .set) : Prop := ∀ S,
   Submonoid W G unit S → MapsTo D S O → MapsTo I S P → S = W
 
-theorem merger_generated (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem merger_generated (hM : FirstOrder.Theory.Models M nativeZF)
     {w n zero D mul e P C L projection A W T B G unit O roots : M.Carrier .set}
     (hA : ConstructionMergerPushout.Presentation w n zero D mul e P C L projection A W T B G unit O roots)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w) : Generated D n W G unit O roots := by
+    ⟪omegaWithZero⟫ : Generated D n W G unit O roots := by
   intro S hS ho hn
   obtain ⟨BS,GS,hBS,hGS,hGraph⟩ := exists_product hM
     (fun _ _ hx hy => projected hM hA.product_representatives hA.product_map hx hy)
@@ -138,12 +136,10 @@ theorem merger_generated (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Source Probe.generated, using the actual adjacent/exit relations to lift
 into the arbitrary submonoid, then the already proved presentedHom_ext. -/
-theorem probe_generated (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem probe_generated (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O : M.Carrier .set}
     (hA : ConstructionProbePushout.Presentation hM w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w) : Generated D w W G unit O P := by
+    ⟪omegaWithZero⟫ : Generated D w W G unit O P := by
   intro S hS ho hn
   have hm := ConstructionProbeWordMonoid.monoid_laws hM hw hz hzw hA.monoid hA.alphabet hA.word hA.b_mem hA.old_unit hA.multiplication
   have hTotal x y hx hy := (hm.2.1 x hx).1 y hy
@@ -218,9 +214,7 @@ def ClosureMember (I W G unit O P coefficients x : M.Carrier .set) : Prop :=
       (Project.FirstOrderSemantics.reduct M).mem x S
 
 def imageIn {m : Nat} (coefficients O S : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.imp (.mem (.bound 1) (.bound coefficients.succ.succ))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ 1 0))
-      (.mem (.bound 0) (.bound S.succ.succ)))))
+  project_from ImageIn {m} (coefficients O S) atom_rules []
 
 model_formula_contract imageIn {m} (coefficients O S) ↔ ImageIn
   closed_by by
@@ -232,11 +226,8 @@ model_formula_contract imageIn {m} (coefficients O S) ↔ ImageIn
     rfl
 
 def closureMember {m : Nat} (I W G unit O P coefficients x : Fin m) : Project.Formula 1 m :=
-  .conj (.mem (.bound x) (.bound W))
-    (.forallE (.imp (submonoid W.succ G.succ unit.succ 0)
-      (.imp (imageIn coefficients.succ O.succ 0)
-        (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo P.succ I.succ 0))
-          (.mem (.bound x.succ) (.bound 0))))))
+  project_from ClosureMember {m} (I W G unit O P coefficients x) atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
 
 model_formula_contract closureMember {m} (I W G unit O P coefficients x) ↔ ClosureMember
   closed_by by

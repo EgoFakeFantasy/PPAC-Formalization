@@ -1,19 +1,13 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ObjectTransfiniteRecursion
 
 /-! 原PowerSet的纯成员/等词展开；没有新增函数符号。 -/
 namespace PPAC.Migration.PowerSetSyntax
 open Source SourceAlgebra SourceLogic RestrictionSyntax
 
-def powerOf {m} (w v : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) w.castSucc).iff (subset (Fin.last m) v.castSucc))
+source_relation powerOf {m k} (w v : Fin m) via r := ⟪∀ u, u ∈ w ↔ subset(u, v)⟫
 
-def powerExists {m} (v : Fin m) : Formula m := .ex (powerOf (Fin.last m) v.castSucc)
-
-derive_rename powerOf {m k} (w v) with r using
-  [Formula.rename, Formula.iff, subset_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename powerExists {m k} (v) with r using
-  [Formula.rename, powerOf_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation powerExists {m k} (v : Fin m) via r := ⟪∃ x, powerOf(x, v)⟫
 
 theorem power_core : Source.SetLanguage.powerSet = (powerExists (0 : Fin 1)).close := rfl
 

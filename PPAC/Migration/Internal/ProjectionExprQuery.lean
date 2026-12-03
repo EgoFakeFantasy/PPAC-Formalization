@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProjectionTraceSyntax
 
 /-! 原投影Expr查询的真实EX行见证；仅使用原七规则闭轨迹，无数值规格预言机。 -/
@@ -9,8 +10,8 @@ open YesMetaZFC.Automation.ObjectHorn (Expr)
 def query {m a} (e : Expr a) (w : Fin m) (env : Fin a → Fin m) : Formula m := .ex
   ((graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (ProjectionTraceSyntax.condition w.castSucc (Fin.last m)))
 
-def rowQuery {m} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) : Formula m := .ex
-  ((SyntaxNodeSyntax.constructor k tag w.castSucc (fun i => (xs i).castSucc) (Fin.last m)).conj (ProjectionTraceSyntax.condition w.castSucc (Fin.last m)))
+source_relation rowQuery {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) via ρ :=
+  ⟪∃ x, SyntaxNodeSyntax.constructor(k, tag, w, xs, x) ∧ ProjectionTraceSyntax.condition(w, x)⟫
 
 def premises {m a} : List (Expr a) → Fin m → (Fin a → Fin m) → Formula m
   | .nil, _, _ => HornRuleSyntax.truth
@@ -24,9 +25,6 @@ derive_rename premises {m a l} (es : List (Expr a)) (w : Fin m) (env : Fin a →
 
 derive_rename query {m a l} (e : Expr a) (w : Fin m) (env : Fin a → Fin m) (ρ : Fin m → Fin l) by
   simp only [query, Formula.rename, graph_rename, ProjectionTraceSyntax.condition_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename rowQuery {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (ρ : Fin m → Fin l) by
-  simp only [rowQuery, Formula.rename, SyntaxNodeSyntax.constructor_rename, ProjectionTraceSyntax.condition_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem constructor_query_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : Nat) (es : Fin k → Expr a)
     (w : Fin m) (env : Fin a → Fin m) (xs : Fin k → Fin m)

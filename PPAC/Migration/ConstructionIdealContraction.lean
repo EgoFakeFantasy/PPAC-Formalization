@@ -2,7 +2,7 @@
 contract_one/contract_contract:323-373. The contracted ideal is the literal
 right quotient of the given bounded ideal, constructed by native Separation.
 Reuse original left-multiplication divisibility and cone-join transport. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionIdealProbes
 import PPAC.Migration.ConstructionProbeConditionalJoins
 
@@ -22,18 +22,9 @@ def Contract (D mul n U V : M.Carrier .set) : Prop := ∀ x,
     (Project.FirstOrderSemantics.reduct M).mem x D ∧
       ∃ nx, Product mul n x nx ∧ (Project.FirstOrderSemantics.reduct M).mem nx U
 
-def contract {m : Nat} (D mul n U V : Fin m) : Project.Formula 1 m :=
-  .forallE (.iff (.mem (.bound 0) (.bound V.succ))
-    (.conj (.mem (.bound 0) (.bound D.succ))
-      (.existsE (.conj (ProjectSyntax.encode id
-        (ForcingDiagramOrder.product mul.succ.succ n.succ.succ 1 0))
-        (.mem (.bound 0) (.bound U.succ.succ))))))
-
-interpret_project_formula contract {m} (D mul n U V) ↔ Contract
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M)]
+project_model contract {m} (D mul n U V) ↔ Contract
+  atom_rules []
+  using [object_iff, source_encoding, project_source_rule ForcingDiagramOrder.product]
 
 theorem exists_contract (hM : FirstOrder.Theory.Models M nativeZF)
     (D mul n U : M.Carrier .set) : ∃ V, Contract D mul n U V := by

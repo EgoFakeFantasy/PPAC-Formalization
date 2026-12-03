@@ -1,3 +1,4 @@
+import PPAC.Migration.MatrixCoordinates
 import PPAC.Migration.Internal.StructuralListTraceInvert
 
 /-! 长度关系仍有实际完整轨迹见证；比较性质只量化两个对象候选长度。 -/
@@ -27,13 +28,8 @@ theorem property_rename {m k} (w n : Fin m) (r : Fin m → Fin k) : (property w 
 theorem existsLength_rename {m k} (w n : Fin m) (r : Fin m → Fin k) : (existsLength w n).rename r = existsLength (r w) (r n) := by
   simp only [existsLength, Formula.rename, hasLength_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) x := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 2) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 1).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 2) = x := by
-    change Fin.lastCases x ρ (Fin.last 1) = x
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred, matrix, property_rename, h0, h1]
+  simp (disch := decide) only [MinimalPredicates.pred, matrix, property_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem intro_length {m} {Γ : Context m} (w n l z e d f : Fin m) (ht : Derives Γ (trace w z e l d f n)) : Derives Γ (hasLength w n l) := by
   apply Derives.exI z

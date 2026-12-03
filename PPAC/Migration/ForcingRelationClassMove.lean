@@ -85,8 +85,7 @@ theorem separated_move (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
           (ForcingConditionAction.relation_semantics (args2 W a) (0 : Fin 2) 1 p q).mpr (Or.inl ⟨hpW,hpq⟩),hcode⟩
   exact heq ▸ hout
 
-theorem relationClass_move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem relationClass_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w pi a A A' E E' x x' name name' : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -103,8 +102,7 @@ theorem relationClass_move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (fun i => Fin.cases hEE (fun i => Fin.cases hxx (fun j => Fin.elim0 j) i) i) _ hc hc'
 
 /-- Exact class names are unique among genuine names, by their edge equation. -/
-theorem class_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem class_unique ⟪applicationEnvironment⟫
     {P A E x name name' : M.Carrier .set}
     (hn : ForcingNames.IsName P name) (hn' : ForcingNames.IsName P name')
     (hc : Class R H env P A E x name) (hc' : Class R H env P A E x name') : name = name' := by
@@ -156,8 +154,7 @@ theorem family_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7
   rw [value_semantics]
   simp only [Fin.lastCases_last,Fin.lastCases_castSucc]
 
-theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem value_unique ⟪applicationEnvironment⟫
     {v : Fin 7 → M.Carrier .set} {G F I K c t b labels E i name name' : M.Carrier .set}
     (hn : Value R H env v G F I K c t b labels E i name)
     (hn' : Value R H env v G F I K c t b labels E i name') : name = name' := by
@@ -167,14 +164,12 @@ theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   subst x'
   exact class_unique hM (ForcingHS.isName hHS) (ForcingHS.isName hHS') hclass hclass'
 
-theorem value_exists (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem value_exists (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w mu c t b labels E i : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty t)
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c t b labels)
     (hE : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) E)
@@ -190,14 +185,12 @@ theorem value_exists (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨name,hi,hn,x,hx,hclass⟩
 
 /-- Source labelClass_move, for the exact concrete family and moved E. -/
-theorem labelClass_move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem labelClass_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w mu c t b labels E E' pi a i j name name' : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty t)
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c t b labels)
     (hpi : ForcingConditionGraphs.Permutation I pi)
@@ -217,15 +210,13 @@ theorem labelClass_move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact relationClass_move hM env rho G F mul hp hG hNormal hpi ha (ForcingHS.isName hA)
     (ForcingHS.isName hHS') (hAf pi ((hG pi).mpr hpi) a ha) hEE hxx hclass hclass'
 
-theorem covariance (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul I K c t b labels E : Fin k)
+model_theorem covariance (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul I K c t b labels E : Fin k)
     {B w mu J fixing : M.Carrier .set}
     (hp : Presentation (env (rho 0)) (env I) (env K) B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier (env I) (env G))
     (hF : ForcingSupportFilter.Filter (env I) (env G) mu (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hc : ForcingConditionGraphs.FunctionOn (env K) (env c)) (ht : ForcingWithTopCarrier.Empty (env t))
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env c) (env t) (env b) (env labels))
     (hFix : ForcingLabelPermutations.Fixing (env G) J fixing)

@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.OriginalMemberExistingAtom
 
 /-! 原kind1项运行与既有受检独立项程序的全内部比较公式及守卫对齐。 -/
@@ -5,14 +6,10 @@ namespace PPAC.Migration.Internal.AtomicTermAgreementSyntax
 open Source SourceAlgebra SourceLogic
 open SyntaxRenameQuerySyntax (of_eq)
 
-def agreement {m} (w mode depth parameter R S a b c d : Fin m) : Formula m := .all (.all
-  ((SyntaxTermSyntax.term w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc).imp
-    ((OriginalTransformRowSyntax.run 1 w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc parameter.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-      (TermTransformProgramSyntax.checked w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))
-
-theorem agreement_rename {m j} (w mode depth parameter R S a b c d : Fin m) (ρ : Fin m → Fin j) :
-    (agreement w mode depth parameter R S a b c d).rename ρ = agreement (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) := by
-  simp only [agreement, Formula.rename, Formula.iff, SyntaxTermSyntax.term_rename, OriginalTransformRowSyntax.run_rename, TermTransformProgramSyntax.checked_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation agreement {m j} (w mode depth parameter R S a b c d : Fin m) via ρ :=
+  ⟪∀ u u1, SyntaxTermSyntax.term(w, a, b, u)
+    → (OriginalTransformRowSyntax.run(1, w, mode, depth, parameter, u, u1)
+    ↔ TermTransformProgramSyntax.checked(w, R, S, a, b, c, d, u, u1))⟫
 
 theorem agreement_at {m} {Γ : Context m} (w mode depth parameter R S a b c d x y : Fin m)
     (ha : Derives Γ (agreement w mode depth parameter R S a b c d))

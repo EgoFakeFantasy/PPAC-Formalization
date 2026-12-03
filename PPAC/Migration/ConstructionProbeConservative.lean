@@ -36,11 +36,9 @@ as they are by the MonoidHom argument in the source. -/
 def Conservative (D N mul mulN f : M.Carrier .set) : Prop :=
   Injection D N f ∧ FactorConservation N mulN f ∧ Intersections D N mul mulN f ∧ Common D N mul mulN f
 
-theorem headDiv_intersection (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem headDiv_intersection (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A e node F projection x y j q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hCone : ConeLaws w D mul e zero node F S projection A)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x D)
     (hy : (Project.FirstOrderSemantics.reduct M).mem y D)
@@ -53,11 +51,9 @@ theorem headDiv_intersection (hM : FirstOrder.Theory.Models M nativeZF)
   · simp only [headDiv_cons_iff hM hw hz hCons]
     exact hCone.2.2.2.1 x y j s hx hy hj hJoin
 
-theorem headDiv_common (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem headDiv_common (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A e node F projection x y q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hCone : ConeLaws w D mul e zero node F S projection A)
     (hq : Raw w D S q) (hx : HeadDiv w D S zero mul A x q) (hy : HeadDiv w D S zero mul A y q) :
     ∃ z, (Project.FirstOrderSemantics.reduct M).mem z D ∧ Divides D mul x z ∧ Divides D mul y z := by
@@ -66,11 +62,9 @@ theorem headDiv_common (hM : FirstOrder.Theory.Models M nativeZF)
   · exact hCone.2.2.2.2.1 x y s (cons_letter hCons)
       ((headDiv_cons_iff hM hw hz hCons).mp hx) ((headDiv_cons_iff hM hw hz hCons).mp hy)
 
-theorem old_conservative (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem old_conservative (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W e node F projection G unit H : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hCone : ConeLaws w D mul e zero node F S projection A) (hW : WordCarrier w D S mul A b W)
     (hH : OldGraph zero D H) (hInj : Injection D W H)
     (hEmb : EmbeddingLaws w D S zero mul A W G e unit H) : Conservative D W mul G H := by
@@ -88,12 +82,9 @@ theorem old_conservative (hM : FirstOrder.Theory.Models M nativeZF)
     exact headDiv_common hM hw hz hzw hCone (word_raw hW hq)
       ((hEmb.2.2.2.2 x ox q hx hq).mp hxq) ((hEmb.2.2.2.2 y oy q hy hq).mp hyq)
 
-theorem exists_conservative_old (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_conservative_old (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit node F projection : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
     (hCone : ConeLaws w D mul e zero node F S projection A) :

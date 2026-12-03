@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProofTreeEntrySyntax
 
 /-! 原递归前提的数值构造器查询；全部行见证在对象EX中取得和消去。 -/
@@ -9,14 +10,11 @@ open YesMetaZFC.Automation.ObjectHorn (Expr)
 def query {m a} (test : Formula 1) (e : Expr a) (w : Fin m) (env : Fin a → Fin m) : Formula m := .ex
   ((graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (ProofTreeTraceSyntax.condition test w.castSucc (Fin.last m)))
 
-def rowQuery {m} (test : Formula 1) (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) : Formula m := .ex
-  ((SyntaxNodeSyntax.constructor k tag w.castSucc (fun i => (xs i).castSucc) (Fin.last m)).conj (ProofTreeTraceSyntax.condition test w.castSucc (Fin.last m)))
+source_relation rowQuery {m l} (test : Formula 1) (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) via ρ :=
+  ⟪∃ x, SyntaxNodeSyntax.constructor(k, tag, w, xs, x) ∧ ProofTreeTraceSyntax.condition(test, w, x)⟫
 
 derive_rename query {m a l} (test : Formula 1) (e : Expr a) (w : Fin m) (env : Fin a → Fin m) (ρ : Fin m → Fin l) by
   simp only [query, Formula.rename, graph_rename, ProofTreeTraceSyntax.condition_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename rowQuery {m l} (test : Formula 1) (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (ρ : Fin m → Fin l) by
-  simp only [rowQuery, Formula.rename, SyntaxNodeSyntax.constructor_rename, ProofTreeTraceSyntax.condition_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem constructor_query_iff {m a} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.Evidence Γ) (k tag : Nat) (es : Fin k → Expr a)
     (w : Fin m) (env : Fin a → Fin m) (xs : Fin k → Fin m)

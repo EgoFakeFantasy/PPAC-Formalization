@@ -2,6 +2,7 @@
 Reuse the positive-denominator existence/uniqueness argument in the pinned
 YesMetaZFC Descriptive/Dyadic donor. Fractions here are pairs of internal
 naturals; no identification with a complete real field or margin is claimed. -/
+import PPAC.Migration.SymmetricModelHypotheses
 import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionBaseMonoid
 
@@ -89,8 +90,7 @@ theorem weight_freeClosed {m : Nat} (height : Bool) (w one two offset n q : Fin 
   cases height <;> simp -implicitDefEqProofs [weight,Definitional.Formula.FreeClosed,
     denominator_freeClosed,PureKuratowskiProject.code]
 
-theorem weight_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
+model_theorem weight_semantics ⟪modelFormulaEnvironment⟫
     (height : Bool) (w one two offset n q : Fin m) :
     Project.Formula.satisfies env (weight height w one two offset n q) ↔
       Weight hM height (env.bound w) (env.bound one) (env.bound two) (env.bound offset) (env.bound n) (env.bound q) := by

@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxMixedFormulaJudgment
 
 /-! 混合公式无历史参数递归AST；量词同时提升两个环境码，所有子判断来自实际状态求值。 -/
@@ -43,16 +44,14 @@ theorem intro_single {m} {Γ : Context m} (tag : Nat) (advance : Bool) (w r s a 
   simpa only [singleBody, Formula.instantiate, Formula.rename, singleData_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hd
 
-def binaryData {m} (kind : Fin 4) (w r s a b c d n q x y X Y : Fin m) : Formula m :=
-  (binaryCode kind w x y n).conj ((Formula.mem x n).conj ((Formula.mem y n).conj ((binaryCode kind w X Y q).conj ((substituted w r s a b c d x X).conj (substituted w r s a b c d y Y)))))
+source_relation binaryData {m k} (kind : Fin 4) (w r s a b c d n q x y X Y : Fin m) via ρ :=
+  ⟪binaryCode(kind, w, x, y, n) ∧ x ∈ n ∧ y ∈ n ∧ binaryCode(kind, w, X, Y, q)
+    ∧ substituted(w, r, s, a, b, c, d, x, X) ∧ substituted(w, r, s, a, b, c, d, y, Y)⟫
 
 def binaryBody {m} (kind : Fin 4) (w r s a b c d n q : Fin m) : Formula (m+4) :=
   binaryData kind w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))
 
 def binary {m} (kind : Fin 4) (w r s a b c d n q : Fin m) : Formula m := .ex (.ex (.ex (.ex (binaryBody kind w r s a b c d n q))))
-
-derive_rename binaryData {m k} (kind : Fin 4) (w r s a b c d n q x y X Y : Fin m) (ρ : Fin m → Fin k) by
-  simp only [binaryData, Formula.rename, binaryCode_rename, substituted_rename]
 
 derive_rename binary {m k} (kind : Fin 4) (w r s a b c d n q : Fin m) (ρ : Fin m → Fin k) by
   simp only [binary, binaryBody, Formula.rename, binaryData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
@@ -66,30 +65,23 @@ theorem intro_binary {m} {Γ : Context m} (kind : Fin 4) (w r s a b c d n q x y 
   simpa only [binaryBody, Formula.instantiate, Formula.rename, binaryData_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hd
 
-def cases {m} (w R S a b c d n q : Fin m) : Formula m :=
-  ((SyntaxMixedFormulaAtomSyntax.nullary false w a b c d n q).disj (SyntaxMixedFormulaAtomSyntax.nullary true w a b c d n q)).disj
-    ((SyntaxMixedFormulaAtomSyntax.membership w R S a b c d n q).disj
-      ((SyntaxMixedFormulaAtomSyntax.equality w R S a b c d n q).disj
-        ((SyntaxMixedFormulaRecursiveSyntax.single 4 false w R S a b c d n q).disj
-          ((SyntaxMixedFormulaRecursiveSyntax.binary 0 w R S a b c d n q).disj
-            ((SyntaxMixedFormulaRecursiveSyntax.binary 1 w R S a b c d n q).disj
-              ((SyntaxMixedFormulaRecursiveSyntax.binary 2 w R S a b c d n q).disj
-                ((SyntaxMixedFormulaRecursiveSyntax.binary 3 w R S a b c d n q).disj
-                  ((SyntaxMixedFormulaRecursiveSyntax.single 9 true w R S a b c d n q).disj
-                    (SyntaxMixedFormulaRecursiveSyntax.single 10 true w R S a b c d n q)))))))))
+source_relation cases {m k} (w R S a b c d n q : Fin m) via ρ :=
+  ⟪(SyntaxMixedFormulaAtomSyntax.nullary(false, w, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaAtomSyntax.nullary(true, w, a, b, c, d, n, q))
+    ∨ SyntaxMixedFormulaAtomSyntax.membership(w, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaAtomSyntax.equality(w, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaRecursiveSyntax.single(4, false, w, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaRecursiveSyntax.binary(0, w, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaRecursiveSyntax.binary(1, w, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaRecursiveSyntax.binary(2, w, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaRecursiveSyntax.binary(3, w, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaRecursiveSyntax.single(9, true, w, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaRecursiveSyntax.single(10, true, w, R, S, a, b, c, d, n, q)⟫
 
-theorem cases_rename {m k} (w R S a b c d n q : Fin m) (ρ : Fin m → Fin k) :
-    (cases w R S a b c d n q).rename ρ = cases (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
-  simp only [cases, Formula.rename, SyntaxMixedFormulaAtomSyntax.nullary_rename, SyntaxMixedFormulaAtomSyntax.membership_rename, SyntaxMixedFormulaAtomSyntax.equality_rename, SyntaxMixedFormulaRecursiveSyntax.single_rename, SyntaxMixedFormulaRecursiveSyntax.binary_rename]
+source_relation content {m k} (w R S a b c d n q : Fin m) via ρ :=
+  ⟪FormulaCodeSyntax.formulaCode(w, n, a, b) ∧ cases(w, R, S, a, b, c, d, n, q)⟫
 
-def content {m} (w R S a b c d n q : Fin m) : Formula m :=
-  (FormulaCodeSyntax.formulaCode w n a b).conj (cases w R S a b c d n q)
+source_relation criterion {m k} (w r s a b c d n q : Fin m) via ρ :=
+  ⟪n ∈ w ∧ SyntaxMixedFormulaStateSyntax.legal(w, r, s, a, b, c, d, q) ∧ content(w, r, s, a, b, c, d, n, q)⟫
 
-derive_rename content {m k} (w R S a b c d n q) with ρ using [Formula.rename, FormulaCodeSyntax.formulaCode_rename, cases_rename]
-
-def criterion {m} (w r s a b c d n q : Fin m) : Formula m :=
-  (Formula.mem n w).conj ((SyntaxMixedFormulaStateSyntax.legal w r s a b c d q).conj (content w r s a b c d n q))
-
-derive_rename criterion {m k} (w r s a b c d n q) with ρ using
-  [Formula.rename, SyntaxMixedFormulaStateSyntax.legal_rename, content_rename]
 end PPAC.Migration.Internal.SyntaxMixedFormulaRecursiveSyntax

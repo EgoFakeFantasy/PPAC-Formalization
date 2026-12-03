@@ -3,7 +3,7 @@ binary history operator, total/unique on ALL internal histories. Valid
 in-range histories execute the real source case; all other histories take
 one explicit zero default. Instantiate the existing native ordinal
 recursor with THIS operator, not a supplied arbitrary function/sequence. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerIterationCases
 
 namespace PPAC.Migration.ConstructionTowerIteration
@@ -40,8 +40,7 @@ theorem length_unique (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨v,hv,_⟩ := hK.2 i hi
     exact ForcingConditionGraphs.function_input hJ hv
 
-theorem total_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem total_unique ⟪constructibleOrderModel⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u lengthBound Schedule)
     (S : M.Carrier .set) :
     ∃ output, Operation hM w Q R top D mul e mark H C zero one lengthBound Schedule S output ∧
@@ -80,23 +79,15 @@ def good {m : Nat} (w Q R top D mul e mark H C lengthBound S J : Fin m) : Projec
   (.conj (Project.Formula.isOrdinal (.bound J)) (.conj (.mem (.bound J) (.bound lengthBound))
   (ConstructionTowerValidity.valid w Q R top D mul e mark H C J S)))
 
-interpret_project_formula good {m} (w Q R top D mul e mark H C lengthBound S J) ↔ Good hM
-  closed_with [Project.Formula.isOrdinal, ConstructionTowerValidity.valid_freeClosed]
-  interpreted_with [Project.Formula.satisfies_isOrdinal_iff, ConstructionTowerValidity.valid_semantics hM]
+certify_project_model good {m} (w Q R top D mul e mark H C lengthBound S J) ↔ Good hM
+  using [project_shape_rule isOrdinal, ConstructionTowerValidity.valid]
 
 
 def operation {m : Nat} (w Q R top D mul e mark H C zero one lengthBound Schedule S output : Fin m) : Project.Formula 1 m :=
-  (.disj (.existsE (.conj (good w.succ Q.succ R.succ top.succ D.succ mul.succ e.succ mark.succ H.succ C.succ
-  lengthBound.succ S.succ (0 : Fin (m+1))) (ConstructionTowerIterationCases.caseValue w.succ Q.succ R.succ
-  top.succ D.succ mul.succ e.succ mark.succ H.succ C.succ zero.succ one.succ Schedule.succ (0 : Fin (m+1))
-  S.succ output.succ))) (.conj (.neg (.existsE (good w.succ Q.succ R.succ top.succ D.succ mul.succ e.succ
-  mark.succ H.succ C.succ lengthBound.succ S.succ (0 : Fin (m+1))))) (Project.Formula.extensionalEq (.bound
-  output) (.bound zero))))
+  project_from Operation {m} (w Q R top D mul e mark H C zero one lengthBound Schedule S output) atom_rules [Case ↦ (model_args% ConstructionTowerIterationCases.caseValue)]
 
-interpret_project_formula operation {m} (w Q R top D mul e mark H C zero one lengthBound Schedule S output) ↔ Operation hM
-  closed_with [good_freeClosed, ConstructionTowerIterationCases.caseValue_freeClosed, Project.Formula.extensionalEq]
-  interpreted_with [good_semantics hM, ConstructionTowerIterationCases.caseValue_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+certify_project_model operation {m} (w Q R top D mul e mark H C zero one lengthBound Schedule S output) ↔ Operation hM
+  using [good, ConstructionTowerIterationCases.caseValue, extensional_eq]
 
 
 def operatorSchema : Project.BinarySchema 14 where
@@ -115,8 +106,7 @@ theorem schema_semantics (hM : FirstOrder.Theory.Models M nativeZF)
   operation_semantics hM (((operatorEnv w Q R top D mul e mark H C zero one lengthBound Schedule).push S).push output)
     2 3 4 5 6 7 8 9 10 11 12 13 14 15 1 0
 
-theorem class_function (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem class_function ⟪constructibleOrderModel⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u lengthBound Schedule) :
     (Project.FirstOrderSemantics.reduct M).IsClassFunctionOnTransfiniteSequences
       (KuratowskiZF.interpretation hM)
@@ -131,8 +121,7 @@ def Recursive (hM : FirstOrder.Theory.Models M nativeZF)
   (Project.FirstOrderSemantics.reduct M).IsRecursiveSequence (KuratowskiZF.interpretation hM)
     (Operation hM w Q R top D mul e mark H C zero one lengthBound Schedule) history length
 
-theorem recursive_exists (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem recursive_exists ⟪constructibleOrderModel⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u lengthBound Schedule)
     {length : M.Carrier .set} (hLength : (Project.FirstOrderSemantics.reduct M).IsOrdinal length) :
     ∃ history, Recursive hM w Q R top D mul e mark H C zero one lengthBound Schedule length history := by

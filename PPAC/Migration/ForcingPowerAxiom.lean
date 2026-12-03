@@ -24,8 +24,7 @@ variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Supply a parameter slot for an arbitrary internal sigma, preserving the
 same order relation, atomic recursion and HS domain. -/
-theorem exists_at_value (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem exists_at_value (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w sigma : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -79,8 +78,7 @@ theorem exists_at_value (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     rw [← ForcingPowerName.subset_relation_congr hR hH] at he'
     exact he'
 
-theorem forces_powerSet (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem forces_powerSet (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w p : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))

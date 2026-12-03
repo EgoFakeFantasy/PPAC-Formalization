@@ -43,11 +43,9 @@ theorem bound_below_height (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Source old-to-new margin on the SAME actual Word and mapped weights.
 No gap, maximum, margin or missed-cost bound is supplied as an oracle. -/
-theorem uniform_margin_old_new (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem uniform_margin_old_new (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul S A b zero W Emb H C Off V B F K E one u unit four e G unitW HL LC Cap x ox z s hx hy : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
     (hu : Coordinates w u one one) (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (hUnit : Principal hM w Q u unit)

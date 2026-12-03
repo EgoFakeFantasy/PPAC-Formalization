@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingExistChildTerms
 import PPAC.Migration.ForcingExistGuardsCode
 import PPAC.Migration.ForcingRebindTerms
@@ -19,24 +20,16 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 2500000
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def frame {m} (w z a f T A c R S K H j head E : Fin m) : Formula m :=
-  (omega w).conj ((empty z).conj ((termLists w a f z T R S).conj
-    ((SyntaxCodedMixedBinderSyntax.lifted w R S a f z T A c K H).conj
-      ((SyntaxMixedImageHead.head w c T z head).conj
-        ((ForcingReflexiveImages.replacement w f c T S j head E).conj
-          (termLists w a f c T R E))))))
+source_relation frame {m l} (w z a f T A c R S K H j head E : Fin m) via r :=
+  ⟪omega(w) ∧ empty(z) ∧ termLists(w, a, f, z, T, R, S)
+    ∧ SyntaxCodedMixedBinderSyntax.lifted(w, R, S, a, f, z, T, A, c, K, H)
+    ∧ SyntaxMixedImageHead.head(w, c, T, z, head)
+    ∧ ForcingReflexiveImages.replacement(w, f, c, T, S, j, head, E) ∧ termLists(w, a, f, c, T, R, E)⟫
 
-derive_rename frame {m l} (w z a f T A c R S K H j head E) with r using
-  [Formula.rename, omega_rename, empty_rename, termLists_rename, SyntaxCodedMixedBinderSyntax.lifted_rename,
-   SyntaxMixedImageHead.head_rename, ForcingReflexiveImages.replacement_rename]
-
-def path {m} (w a f A c T R E K H x u y o : Fin m) (v : Fin 6 → Fin m) : Formula m :=
-  (SyntaxCodedMixedTermSyntax.substituted w (v 3) (v 5) a f A f x u).conj
-    ((SyntaxCodedMixedTermSyntax.substituted w K H A f c T u y).conj
-      (SyntaxCodedMixedTermSyntax.substituted w R E a f c T x o))
-
-derive_rename path {m l} (w a f A c T R E K H x u y o : Fin m) (v : Fin 6 → Fin m) (r : Fin m → Fin l) by
-  simp only [path, Formula.rename, SyntaxCodedMixedTermSyntax.substituted_rename]
+source_relation path {m l} (w a f A c T R E K H x u y o : Fin m) (v : Fin 6 → Fin m) via r :=
+  ⟪SyntaxCodedMixedTermSyntax.substituted(w, v @ 3, v @ 5, a, f, A, f, x, u)
+    ∧ SyntaxCodedMixedTermSyntax.substituted(w, K, H, A, f, c, T, u, y)
+    ∧ SyntaxCodedMixedTermSyntax.substituted(w, R, E, a, f, c, T, x, o)⟫
 
 private structure Inputs {m} (Γ : Context m) (w z a f T A c R S K H j head E N Nraw x u y o : Fin m) (v : Fin 6 → Fin m) : Prop where
   zf : ZFContext.Evidence Γ

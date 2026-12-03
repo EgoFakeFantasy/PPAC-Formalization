@@ -16,29 +16,16 @@ open ForcingAssigned (Assigned assigned assigned_freeClosed assigned_semantics F
 open ForcingSupportSize (MapsTo)
 open ForcingComponentFibers (VertexFiber)
 
-theorem assigned_label (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices diagrams objImage objects arrows mapImage maps vertexLabels d vertex label tau Q pr a : Fin k) (families : Fin 16 → Fin k)
+model_theorem assigned_label (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices diagrams objImage objects arrows mapImage maps vertexLabels d vertex label tau Q pr a : Fin k) (families : Fin 16 → Fin k)
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
     (hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
     (hGerm : ConstructionGermCosets.Carrier (env (rho 0)) (env I) (env mul) (env q) (env root) (env germGroup))
-    (hDiagrams : ForcingDiagramCarrier.Carrier (env (rho 0)) (env I) (env diagrams))
-    (hObj : MapsTo (env diagrams) (env objImage) (env objects))
-    (hObjects : ForcingLabelSystem.Objects (env (rho 0)) (env diagrams) (env objects))
-    (hArrows : ForcingEligibleMapFamily.Arrows (env (rho 0)) (env mul) (env diagrams) (env arrows))
-    (hMaps : MapsTo (env arrows) (env mapImage) (env maps))
-    (hMapFamily : ForcingLabelSystem.Maps (env objects) (env arrows) (env maps))
-    (hSys : ForcingEligibleSystem.System (env (rho 0)) (env objects) (env maps))
-    (hFibers : ForcingConcreteLabels.CommonFibers (env (rho 0)) (env I) (env mul) (env objects) (env maps))
-    (hRootFiber : VertexFiber (env (rho 0)) (env mul) (env objects) (env maps) (env root) (env labelSet))
+    ⟪diagramFibers⟫
     (hVertexFiber : VertexFiber (env (rho 0)) (env mul) (env objects) (env maps) (env vertex) (env vertexLabels))
     (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
-    (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
-    (hQuotient : ForcingOrbitQuotient.Classes (env (rho 0)) (env I) (env mul) (env q) (env vertices) (env Q))
-    (hProjection : ForcingOrbitQuotient.Projection (env (rho 0)) (env I) (env mul) (env q) (env vertices) (env pr))
-    (hReps : ConstructionGermDetectors.Representatives (env vertices) (env Q) (env (families 0)))
-    (hChains : ForcingOrbitChains.Family (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env vertices) (env Q) (env (families 0)) (env (families 1)))
+    ⟪orbitRepresentatives⟫
     (hFunctions : Functions env families (env Q))
     (hGerms : Germs (env (rho 0)) (env I) (env mul) (env q) (env (families 0)) (env (families 10)))
     (hIndex : PureKuratowski.PairMember M (env vertex) (env a) (env pr))
@@ -49,10 +36,8 @@ theorem assigned_label (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ForcingOrbitAssignment.orbitAssignment_label hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices diagrams objImage objects arrows mapImage maps vertexLabels (env d) (env vertex) (env label) (env tau)
     hm hJ hw hChain hGerm hDiagrams hObj hObjects hArrows hMaps hMapFamily hSys hFibers hRootFiber hVertexFiber hOrbit
 
-theorem assigned_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices idx U projection reps detectorDomain detectorSites patternCarrier selectorDomain selector d e vertex label tau Q pr a : Fin k) (families : Fin 16 → Fin k)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+model_theorem assigned_mono (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices idx U projection reps detectorDomain detectorSites patternCarrier selectorDomain selector d e vertex label tau Q pr a : Fin k) (families : Fin 16 → Fin k)
+    ⟪monoidAndPresentation⟫
     (hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
     (hRoot : ConstructionComponentCarrier.Code (env root) (env r) (env idx) (env U))
     (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
@@ -62,11 +47,7 @@ theorem assigned_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
     (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
-    (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
-    (hQuotient : ForcingOrbitQuotient.Classes (env (rho 0)) (env I) (env mul) (env q) (env vertices) (env Q))
-    (hProjection : ForcingOrbitQuotient.Projection (env (rho 0)) (env I) (env mul) (env q) (env vertices) (env pr))
-    (hReps : ConstructionGermDetectors.Representatives (env vertices) (env Q) (env (families 0)))
-    (hChains : ForcingOrbitChains.Family (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env vertices) (env Q) (env (families 0)) (env (families 1)))
+    ⟪orbitRepresentatives⟫
     (hFunctions : Functions env families (env Q))
     (hGerms : Germs (env (rho 0)) (env I) (env mul) (env q) (env (families 0)) (env (families 10)))
     (hIndex : PureKuratowski.PairMember M (env vertex) (env a) (env pr))

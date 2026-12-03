@@ -1,14 +1,13 @@
 import PPAC.Migration.Internal.HornLookupTraceValueSyntax
+import PPAC.Migration.Internal.SeparatedState
 
 /-! 原Separation实际构造规范成功行集合，取得每个真实成功行的成员性。 -/
 namespace PPAC.Migration.Internal.HornLookupTraceValue
 open Source SourceAlgebra SourceLogic OmegaSyntax HornLookupRowSyntax HornLookupTraceValueSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-theorem exists_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) : Derives Γ (existsValue w) := by
-  have hh := MinimalInstances.separation_instance HornLookupTraceValueSyntax.matrix (one w) w (ZFContext.separation hZ HornLookupTraceValueSyntax.matrix)
-  have hm : ReplacementPredicates.paramsUp (one w) = one w.castSucc := rfl
-  exact of_eq (by simp only [MinimalPredicates.separationExists, existsValue, value, hm]) hh
+theorem exists_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) : Derives Γ (existsValue w) :=
+  SeparatedState.exists_for hZ HornLookupTraceValueSyntax.matrix (one w) w
 
 theorem subset {m} {Γ : Context m} (w R : Fin m) (hv : Derives Γ (value w R)) : Derives Γ (RestrictionSyntax.subset R w) := by
   assume_object [1] M : Formula.mem (Fin.last m) R.castSucc in_context Δ := (Context.image Formula.raise Γ)

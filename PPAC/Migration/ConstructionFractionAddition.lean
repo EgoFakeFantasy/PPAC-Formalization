@@ -1,7 +1,7 @@
 /- Internal rational addition for pinned Base.margin / HeightCost arithmetic.
 All natural arithmetic is reused from the native library. Equivalent rational
 representations remain codes; order/equivalence compatibility is proved below. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRealCuts
 
 namespace PPAC.Migration.ConstructionFractionAddition
@@ -174,28 +174,19 @@ theorem principal_sum_independent (hM : FirstOrder.Theory.Models M nativeZF) {w 
   exact (ConstructionRealCuts.principal_eq_iff hM hw hQ ((hQ s).mpr ⟨a,b,hsc⟩)
     ((hQ s').mpr ⟨d,e,hs'c⟩) hc hc').mpr he
 
-def dataF {m : Nat} (a b c d n den : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.conj
-    (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention (.bound 1) (.bound a.succ.succ) (.bound d.succ.succ))
-    (.conj (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention (.bound 0) (.bound c.succ.succ) (.bound b.succ.succ))
-      (.conj (Project.Formula.isOrdinalAddition PureKuratowskiProject.convention (.bound n.succ.succ) (.bound 1) (.bound 0))
-        (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention (.bound den.succ.succ) (.bound b.succ.succ) (.bound d.succ.succ))))))
-
-interpret_project_formula dataF {m} (a b c d n den) ↔ Data hM
-  closed_with []
-  interpreted_with [ConstructionFractionOrder.Mul, ConstructionFractionDensity.Add,
-    Project.Formula.satisfies_isOrdinalMultiplication_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isOrdinalAddition_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)]
+project_model dataF {m} (a b c d n den) ↔ Data hM
+  atom_rules [
+    Mul ↦ (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention (.bound coord[0]) (.bound coord[2]) (.bound coord[1])),
+    Add ↦ (Project.Formula.isOrdinalAddition PureKuratowskiProject.convention (.bound coord[0]) (.bound coord[2]) (.bound coord[1]))]
+  using [interpretation_rule (ConstructionFractionOrder.Mul),
+    interpretation_rule (ConstructionFractionDensity.Add),
+    interpretation_rule (Project.Formula.satisfies_isOrdinalMultiplication_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)),
+    interpretation_rule (Project.Formula.satisfies_isOrdinalAddition_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM))]
 
 def sum {m : Nat} (w q r s : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.conj (coordinates w.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ 5 4)
-      (.conj (coordinates w.succ.succ.succ.succ.succ.succ r.succ.succ.succ.succ.succ.succ 3 2)
-        (.conj (coordinates w.succ.succ.succ.succ.succ.succ s.succ.succ.succ.succ.succ.succ 1 0)
-          (dataF (5 : Fin (m+6)) 4 3 2 1 0)))))))))
+  project_from Sum {m} (w q r s) atom_rules [Data ↦ (model_args% dataF)]
 
-interpret_project_formula sum {m} (w q r s) ↔ Sum hM
-  closed_with [coordinates_freeClosed, dataF_freeClosed]
-  interpreted_with [coordinates_semantics hM, dataF_semantics hM]
+certify_project_model sum {m} (w q r s) ↔ Sum hM
+  using [coordinates, dataF]
 
 end PPAC.Migration.ConstructionFractionAddition

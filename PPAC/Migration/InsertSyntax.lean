@@ -1,36 +1,19 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.GraphLogic
 
 /-! 对象并集与单元素插入公式；Source.successor保持原编码。 -/
 namespace PPAC.Migration.InsertSyntax
 open Source SourceAlgebra PairSyntax
 
-def unionFiber {m} (a z : Fin m) : Formula m :=
-  .ex ((Formula.mem (Fin.last m) a.castSucc).conj (.mem z.castSucc (Fin.last m)))
+source_relation unionFiber {m k} (a z : Fin m) via r := ⟪∃ x, x ∈ a ∧ z ∈ x⟫
 
-def unionOf {m} (u a : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) u.castSucc).iff (unionFiber a.castSucc (Fin.last m)))
+source_relation unionOf {m k} (u a : Fin m) via r := ⟪∀ u1, u1 ∈ u ↔ unionFiber(a, u1)⟫
 
-def unionExists {m} (a : Fin m) : Formula m := .ex (unionOf (Fin.last m) a.castSucc)
+source_relation unionExists {m k} (a : Fin m) via r := ⟪∃ x, unionOf(x, a)⟫
 
-def insert {m} (b a x : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) b.castSucc).iff
-    ((Formula.mem (Fin.last m) a.castSucc).disj (.equal (Fin.last m) x.castSucc)))
+source_relation insert {m k} (b a x : Fin m) via r := ⟪∀ u, u ∈ b ↔ u ∈ a ∨ u = x⟫
 
-def insertExists {m} (a x : Fin m) : Formula m := .ex (insert (Fin.last m) a.castSucc x.castSucc)
-
-derive_rename unionFiber {m k} (a z) with r using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename unionOf {m k} (u a) with r using
-  [Formula.iff, Formula.rename, unionFiber_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename unionExists {m k} (a) with r using
-  [Formula.rename, unionOf_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename insert {m k} (b a x) with r using
-  [Formula.iff, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename insertExists {m k} (a x) with r using
-  [Formula.rename, insert_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation insertExists {m k} (a x : Fin m) via r := ⟪∃ x1, insert(x1, a, x)⟫
 
 theorem union_core : Source.SetLanguage.union = (unionExists (0 : Fin 1)).close := rfl
 

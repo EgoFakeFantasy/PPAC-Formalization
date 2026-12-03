@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.LookupTableRecursive
 
 /-! 按表码的对象成员归纳合同，内部全称量化全部索引和候选输出。 -/
@@ -5,20 +6,10 @@ namespace PPAC.Migration.Internal.LookupTableCorrectnessSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-def property {m} (w n : Fin m) : Formula m := .all (.all
-  ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).imp
-    ((LookupTableExecutionSyntax.executed w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-      (StrictLookupSyntax.returned w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))
+source_relation property {m k} (w n : Fin m) via ρ :=
+  ⟪∀ u u1, u ∈ w → (LookupTableExecutionSyntax.executed(w, n, u, u1) ↔ StrictLookupSyntax.returned(w, n, u, u1))⟫
 
-def earlier {m} (w n : Fin m) : Formula m := .all
-  (((Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)).imp (property w.castSucc (Fin.last m)))
-
-theorem property_rename {m k} (w n : Fin m) (ρ : Fin m → Fin k) :
-    (property w n).rename ρ = property (ρ w) (ρ n) := by
-  simp only [property, Formula.rename, Formula.iff, LookupTableExecutionSyntax.executed_rename, StrictLookupSyntax.returned_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename earlier {m k} (w n) with ρ using
-  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation earlier {m k} (w n : Fin m) via ρ := ⟪∀ u, u ∈ w ∧ u ∈ n → property(w, u)⟫
 
 theorem property_at {m} {Γ : Context m} (w n i y : Fin m) (hp : Derives Γ (property w n)) (hi : Derives Γ (.mem i w)) :
     Derives Γ ((LookupTableExecutionSyntax.executed w n i y).iff (StrictLookupSyntax.returned w n i y)) := by

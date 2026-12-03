@@ -1,6 +1,7 @@
 /- Pinned ProductNames.actionHom on fixed, internally constructed carriers.
 One formula describes the entire label-to-condition action through the exact
 Cohen, diagram, product and WithTop graphs. No host-selected action function. -/
+import PPAC.Migration.SymmetricModelHypotheses
 import PPAC.Migration.ForcingWithTopAction
 import PPAC.Migration.ForcingConjugationGraph
 
@@ -175,10 +176,9 @@ theorem mapRel_action (v : Fin 7 → M.Carrier .set) (pi a : M.Carrier .set) :
   rw [action_semantics]
   rfl
 
-theorem family (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem family (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) : ForcingStabilizerTransport.Family actionFormula v G (v 6) := by
+    ⟪permutationPresentation⟫ : ForcingStabilizerTransport.Family actionFormula v G (v 6) := by
   constructor
   · intro pi hpi
     obtain ⟨a, ha⟩ := exists_action hM hp ((hG pi).mp hpi)

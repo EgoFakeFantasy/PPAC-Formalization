@@ -1,7 +1,7 @@
 /- Positive natural scaling of the existing fraction codes. Consumer:
 ProbeMargins delta = (exitHeight - floor - K) / 4.
 Reuse native multiplication, existing fraction order and scaled_equiv. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCutArithmetic
 
 namespace PPAC.Migration.ConstructionFractionScaling
@@ -12,15 +12,11 @@ set_option maxRecDepth 8192
 def Times (hM : FirstOrder.Theory.Models M nativeZF) (w n q r : M.Carrier .set) : Prop :=
   ∃ a b an, Coordinates w q a b ∧ Mul hM a n an ∧ Coordinates w r an b
 
-def times {m : Nat} (w n q r : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.conj (coordinates w.succ.succ.succ q.succ.succ.succ 2 1)
-    (.conj (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention (.bound 0) (.bound 2) (.bound n.succ.succ.succ))
-      (coordinates w.succ.succ.succ r.succ.succ.succ 0 1)))))
-
-interpret_project_formula times {m} (w n q r) ↔ Times hM
-  closed_with [coordinates_freeClosed]
-  interpreted_with [ConstructionFractionOrder.Mul, coordinates_semantics hM,
-    Project.Formula.satisfies_isOrdinalMultiplication_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)]
+project_model times {m} (w n q r) ↔ Times hM
+  atom_rules [
+    Mul ↦ (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention (.bound coord[0]) (.bound coord[2]) (.bound coord[1]))]
+  using [interpretation_rule (ConstructionFractionOrder.Mul), coordinates,
+    interpretation_rule (Project.Formula.satisfies_isOrdinalMultiplication_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM))]
 
 theorem exists_times (hM : FirstOrder.Theory.Models M nativeZF) {w n q : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)

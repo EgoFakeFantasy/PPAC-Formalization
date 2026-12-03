@@ -2,7 +2,7 @@
 Internal finite sets are witnessed by an actual surjection from an internal
 natural ordinal. Union uses existing ZF ordinal addition and function graphs;
 the ZFC-only PureSequenceConcatenation wrapper is not assumed. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCellGeneration
 import PPAC.Migration.ExistingOrdinalImage
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Comparison
@@ -22,11 +22,8 @@ def Finite (w S : M.Carrier .set) : Prop := ∃ n f,
       ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n ∧ PureKuratowski.PairMember M i x f
 
 def finite {m : Nat} (w S : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.conj (.mem (.bound 1) (.bound w.succ.succ))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 0 1 S.succ.succ))
-      (.forallE (.imp (.mem (.bound 0) (.bound S.succ.succ.succ))
-        (.existsE (.conj (.mem (.bound 0) (.bound 3))
-          (ProjectSyntax.encode id (Source.SetLanguage.edge 2 0 1)))))))))
+  project_from Finite {m} (w S) atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
 
 model_formula_contract finite {m} (w S) ↔ Finite
   closed_by by
@@ -61,10 +58,8 @@ theorem finite_empty (hM : FirstOrder.Theory.Models M nativeZF) {w zero : M.Carr
     (by intro i y h; obtain ⟨p,_,hp⟩ := h; exact (hz p hp).elim)
   exact ⟨zero,zero,hzw,hf,fun x hx => (hz x hx).elim⟩
 
-theorem finite_singleton (hM : FirstOrder.Theory.Models M nativeZF) {w zero a S : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem finite_singleton (hM : FirstOrder.Theory.Models M nativeZF) {w zero a S : M.Carrier .set}
+    ⟪omegaWithZero⟫
     (hS : ∀ x, (Project.FirstOrderSemantics.reduct M).mem x S ↔ x = a) : Finite w S := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   obtain ⟨one,hOne,hOneW⟩ := hw.1.2 zero hzw
@@ -89,16 +84,11 @@ def ConcatValue (hM : FirstOrder.Theory.Models M nativeZF) (n m f g i x : M.Carr
       (Project.FirstOrderSemantics.reduct M).IsOrdinalAddition (KuratowskiZF.interpretation hM) i n j ∧
       PureKuratowski.PairMember M j x g
 
-def concatValue {k : Nat} (n m f g i x : Fin k) : Project.Formula 1 k :=
-  .disj (.conj (.mem (.bound i) (.bound n)) (ProjectSyntax.encode id (Source.SetLanguage.edge f i x)))
-    (.existsE (.conj (.mem (.bound 0) (.bound m.succ))
-      (.conj (Project.Formula.isOrdinalAddition PureKuratowskiProject.convention (.bound i.succ) (.bound n.succ) (.bound 0))
-        (ProjectSyntax.encode id (Source.SetLanguage.edge g.succ 0 x.succ)))))
-
-interpret_project_formula concatValue {k} (n m f g i x) ↔ ConcatValue hM
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_isOrdinalAddition_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+project_model concatValue {k} (n m f g i x) ↔ ConcatValue hM
+  atom_rules [
+    IsOrdinalAddition ↦ (Project.Formula.isOrdinalAddition PureKuratowskiProject.convention (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [interpretation_rule (Project.Formula.satisfies_isOrdinalAddition_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)),
+    source_encoding, source_edge]
 
 /-- Only the finite-union fact used by source closure_induction. -/
 theorem finite_union (hM : FirstOrder.Theory.Models M nativeZF) {w S T U : M.Carrier .set}
@@ -252,12 +242,10 @@ theorem coefficients_bound (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨n,hn,hSmall⟩ := finite_bound hM hw hS
   exact ⟨S,n,hSD,hn,hSmall,hS,hC⟩
 
-theorem merger_coefficients (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem merger_coefficients (hM : FirstOrder.Theory.Models M nativeZF)
     {w n zero D mul e P C L projection A W T B G unit O roots x : M.Carrier .set}
     (hA : ConstructionMergerPushout.Presentation w n zero D mul e P C L projection A W T B G unit O roots)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hx : (Project.FirstOrderSemantics.reduct M).mem x W) : Coefficients w D n W G unit O roots x := by
   have hWhole : Submonoid W G unit W := ⟨fun _ h => h,hA.unit_law.1,?_⟩
   · exact finite_coefficients hM hw hWhole hA.old_hom.1 hA.roots_map
@@ -266,12 +254,10 @@ theorem merger_coefficients (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨pair,hPair,hpc⟩ := hProd
     exact hA.product_map.2 pair c hpc
 
-theorem probe_coefficients (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem probe_coefficients (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O x : M.Carrier .set}
     (hA : ConstructionProbePushout.Presentation hM w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hx : (Project.FirstOrderSemantics.reduct M).mem x W) : Coefficients w D w W G unit O P x := by
   have hm := ConstructionProbeWordMonoid.monoid_laws hM hw hz hzw hA.monoid hA.alphabet hA.word hA.b_mem hA.old_unit hA.multiplication
   have hWhole : Submonoid W G unit W := ⟨fun _ h => h,hm.1.1,

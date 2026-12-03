@@ -3,7 +3,7 @@ The actual floor graph is constructed inside arbitrary nativeZF models by
 existing Separation, bounded cut union and definable function construction.
 Consumer: exists_letter_interval / heightIntervals, then extensionHeightCost.
 The old height graph's positivity and monotonicity remain source premises. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRealCuts
 import PPAC.Migration.ConstructionProbeCones
 
@@ -50,8 +50,7 @@ def heightValue {m : Nat} (D S A H s c : Fin m) : Project.Formula 1 m :=
 theorem heightValue_freeClosed {m : Nat} (D S A H s c : Fin m) : (heightValue D S A H s c).FreeClosed := by
   simp -implicitDefEqProofs [heightValue,Definitional.Formula.FreeClosed,inCone_freeClosed,ProjectSyntax.freeClosed]
 
-theorem heightValue_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D S A H s c : Fin m) :
+model_theorem heightValue_semantics ⟪modelFormulaEnvironment⟫ (D S A H s c : Fin m) :
     Project.Formula.satisfies env (heightValue D S A H s c) ↔ ∃ x,
       (Project.FirstOrderSemantics.reduct M).mem x (env.bound D) ∧ InCone (env.bound S) (env.bound A) x (env.bound s) ∧
       PureKuratowski.PairMember M x (env.bound c) (env.bound H) := by
@@ -63,16 +62,14 @@ theorem heightValue_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Na
 def heightFamily {m : Nat} (D S A H s family : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound family.succ)) (heightValue D.succ S.succ A.succ H.succ s.succ 0))
 
-interpret_project_formula heightFamily {m} (D S A H s family) ↔ HeightFamily
-  closed_with [heightValue_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, heightValue_semantics hM]
+certify_project_model heightFamily {m} (D S A H s family) ↔ HeightFamily
+  using [object_iff, heightValue]
 
 def floor {m : Nat} (D S A H s v : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (heightFamily D.succ S.succ A.succ H.succ s.succ 0) (supremum 0 v.succ))
 
-interpret_project_formula floor {m} (D S A H s v) ↔ Floor
-  closed_with [heightFamily_freeClosed, supremum_freeClosed]
-  interpreted_with [heightFamily_semantics hM, supremum_semantics]
+certify_project_model floor {m} (D S A H s v) ↔ Floor
+  using [heightFamily, closure_rule (supremum_freeClosed), interpretation_rule (supremum_semantics)]
 
 theorem exists_height_family (hM : FirstOrder.Theory.Models M nativeZF) {D S A H s R : M.Carrier .set}
     (hH : MapsTo D R H) : ∃ family, HeightFamily D S A H s family ∧ Subset family R := by

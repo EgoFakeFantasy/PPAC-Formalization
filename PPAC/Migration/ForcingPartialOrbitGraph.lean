@@ -109,8 +109,7 @@ def MemValue {k : Nat} (R : Formula (k+2)) (env : Fin k → M.Carrier .set)
         MapRel R env r activationCondition ∧ Forces true R env (v 6) nu child r
 
 /-- Exact source mem_orbitGraph: every witness retains its actual activation. -/
-theorem mem_graph (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
+model_theorem mem_graph ⟪modelRelationArity⟫ {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
     {G seed z graph nu p : M.Carrier .set} (hGraph : Graph v G seed z graph)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p (v 6)) :
     Forces false R env (v 6) nu graph p ↔ MemValue R env v G seed z nu p := by
@@ -152,8 +151,7 @@ private theorem pair_mapped (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 
     ((ForcingNameConjugacy.action_iff params (0 : Fin 2) 1 seed child).mpr hChild)
 
 /-- Exact source app_orbitGraph, with no replacement by an evaluated universe. -/
-theorem app_graph (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top : Fin k)
+model_theorem app_graph (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top : Fin k)
     {I K B w left sigma seed z graph x y p : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -195,8 +193,7 @@ theorem app_graph (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 
 /-- Source identity copy, retaining its actual activation condition. -/
-theorem app_self (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top : Fin k)
+model_theorem app_self (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top : Fin k)
     {I K B w left sigma seed z graph : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -245,8 +242,7 @@ theorem eq_of_common_center (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Pinned orbitGraph_unique. Input labels are separated at a common stronger
 condition; actual moved diagram centers then identify the moved arbitrary-rank
 names by the ALREADY ACCEPTED name_eq_of_same_diagram theorem. -/
-theorem unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top : Fin k)
+model_theorem unique (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top : Fin k)
     {I K B w one values c lo hi root J H sigma left seed d0 z graph j x y out p : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -341,11 +337,8 @@ def Built {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
 /-- Construct every piece of the source partial orbit map from the actual
 supporting diagram and name. In particular the activation is (top,root), not
 a supplied family or an assumed graph. The output uniqueness is proved. -/
-theorem construct_partial (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F mul top one values c lo hi root J H sigma labels : Fin k)
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+model_theorem construct_partial (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F mul top one values c lo hi root J H sigma labels : Fin k)
+    ⟪presentationActionAndFilter⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w)) (hK : ¬ ForcingSupportSize.Small (env K) (env w))
     (hc : ForcingSupportSize.Injection (env K) (env values) (env c)) (ht : ForcingWithTopCarrier.Empty (env top))

@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxMixedImageBinderFields
 import PPAC.Migration.Internal.StructuralListCodeGraph
 
@@ -10,42 +11,23 @@ open StructuralListFieldSyntax (field field_rename)
 open StructuralListLengthSyntax (hasLength hasLength_rename)
 open SyntaxTermSyntax (term term_rename contexts contexts_rename)
 
-def typedFields {m} (w a c d L : Fin m) : Formula m := .all (.all
-  (((Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj
-    (field w.castSucc.castSucc L.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))).imp
-      (term w.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)))))
+source_relation typedFields {m k} (w a c d L : Fin m) via ρ :=
+  ⟪∀ u u1, u ∈ a ∧ field(w, L, u, u1) → term(w, c, d, u1)⟫
 
-def termList {m} (w a c d L : Fin m) : Formula m := (Formula.mem a w).conj
-  ((contexts w c d).conj (((Formula.mem L w).conj (hasLength w L a)).conj (typedFields w a c d L)))
+source_relation termList {m k} (w a c d L : Fin m) via ρ :=
+  ⟪a ∈ w ∧ contexts(w, c, d) ∧ (L ∈ w ∧ hasLength(w, L, a)) ∧ typedFields(w, a, c, d, L)⟫
 
-def encoded {m} (w f a c d L : Fin m) : Formula m := (imageMap w f a c d).conj (encoding w f a L)
+source_relation encoded {m k} (w f a c d L : Fin m) via ρ := ⟪imageMap(w, f, a, c, d) ∧ encoding(w, f, a, L)⟫
 
-def existsCode {m} (w f a c d : Fin m) : Formula m := .ex
-  (encoded w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m))
+source_relation existsCode {m k} (w f a c d : Fin m) via ρ := ⟪∃ x, encoded(w, f, a, c, d, x)⟫
 
-def existsGraph {m} (w a c d L : Fin m) : Formula m := .ex
-  (encoded w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc L.castSucc)
+source_relation existsGraph {m k} (w a c d L : Fin m) via ρ := ⟪∃ x, encoded(w, x, a, c, d, L)⟫
 
-def termLists {m} (w a b c d R S : Fin m) : Formula m := (termList w a c d R).conj (termList w b c d S)
+source_relation termLists {m k} (w a b c d R S : Fin m) via ρ :=
+  ⟪termList(w, a, c, d, R) ∧ termList(w, b, c, d, S)⟫
 
-def encodings {m} (w r s a b c d R S : Fin m) : Formula m := (encoded w r a c d R).conj (encoded w s b c d S)
-
-derive_rename typedFields {m k} (w a c d L) with ρ using
-  [Formula.rename, field_rename, term_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename termList {m k} (w a c d L) with ρ using [Formula.rename, contexts_rename, hasLength_rename, typedFields_rename]
-
-derive_rename encoded {m k} (w f a c d L) with ρ using [Formula.rename, imageMap_rename, encoding_rename]
-
-derive_rename existsCode {m k} (w f a c d) with ρ using
-  [Formula.rename, encoded_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsGraph {m k} (w a c d L) with ρ using
-  [Formula.rename, encoded_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename termLists {m k} (w a b c d R S) with ρ using [Formula.rename, termList_rename]
-
-derive_rename encodings {m k} (w r s a b c d R S) with ρ using [Formula.rename, encoded_rename]
+source_relation encodings {m k} (w r s a b c d R S : Fin m) via ρ :=
+  ⟪encoded(w, r, a, c, d, R) ∧ encoded(w, s, b, c, d, S)⟫
 
 theorem intro_code {m} {Γ : Context m} (w f a c d L : Fin m) (he : Derives Γ (encoded w f a c d L)) : Derives Γ (existsCode w f a c d) := by
   apply Derives.exI L

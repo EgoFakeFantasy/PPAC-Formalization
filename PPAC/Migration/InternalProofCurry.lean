@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.InternalProofImplication
 import PPAC.Migration.InternalProofBackground
 import PPAC.Migration.ForcingRelationGuardProof
@@ -42,12 +43,8 @@ theorem at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formu
   have pAnd := InternalProofConjunction.conjunction_axiom hZ test w z b G A C (v 0) (v 4) hw hz hG hA hC c0 c4
   exact InternalProofImplication.compose hZ test w z b G (v 0) (v 1) (v 4) (v 3) (v 5) hw hz hG ht0 ht1 c4 c3 c5 pAnd pS
 
-def result {m} (test : Formula 1) (w z b G A D : Fin m) : Formula m := .ex
-  ((SyntaxLogicalSyntax.binaryCode 2 w.castSucc A.castSucc D.castSucc (Fin.last m)).conj
-    (implication test w.castSucc z.castSucc b.castSucc G.castSucc (Fin.last m)))
-
-derive_rename result {m l} (test : Formula 1) (w z b G A D : Fin m) (ρ : Fin m → Fin l) by
-  simp only [result, Formula.rename, SyntaxLogicalSyntax.binaryCode_rename, implication_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation result {m l} (test : Formula 1) (w z b G A D : Fin m) via ρ :=
+  ⟪∃ x, SyntaxLogicalSyntax.binaryCode(2, w, A, D, x) ∧ implication(test, w, z, b, G, x)⟫
 
 theorem produce {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
     (w z b G A C D I : Fin m)
@@ -151,12 +148,9 @@ theorem from_implication {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test
     (of_eq (SyntaxLogicalSyntax.binaryCode_rename 0 w G A C Fin.castSucc) (under hC E)) (.conjL hE) (.conjR hE)
   exact of_eq (by simp only [Formula.raise, result_rename]) hOut
 
-def doubleData {m} (test : Formula 1) (w z b G A B D J K : Fin m) : Formula m :=
-  (SyntaxLogicalSyntax.binaryCode 2 w B D J).conj
-    ((SyntaxLogicalSyntax.binaryCode 2 w A J K).conj (implication test w z b G K))
-
-derive_rename doubleData {m l} (test : Formula 1) (w z b G A B D J K : Fin m) (ρ : Fin m → Fin l) by
-  simp only [doubleData, Formula.rename, SyntaxLogicalSyntax.binaryCode_rename, implication_rename]
+source_relation doubleData {m l} (test : Formula 1) (w z b G A B D J K : Fin m) via ρ :=
+  ⟪SyntaxLogicalSyntax.binaryCode(2, w, B, D, J) ∧ SyntaxLogicalSyntax.binaryCode(2, w, A, J, K)
+    ∧ implication(test, w, z, b, G, K)⟫
 
 def doubleBody {m} (test : Formula 1) (w z b G A B D : Fin m) : Formula (m+2) :=
   doubleData test (old 2 w) (old 2 z) (old 2 b) (old 2 G) (old 2 A) (old 2 B) (old 2 D) (slot 2 0) (slot 2 1)

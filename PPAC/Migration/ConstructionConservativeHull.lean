@@ -2,7 +2,7 @@
 The actual subset is closed under products, specified ambient right factors,
 and ambient conditional joins. Restrict the existing multiplication graph and
 construct the literal inclusion; prove all four original conservation fields. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbePushoutSyntax
 import PPAC.Migration.ConstructionProbeGateCap
 import PPAC.Migration.ConstructionProbeSharedIntersections
@@ -225,61 +225,33 @@ theorem exists_submonoid (hM : FirstOrder.Theory.Models M nativeZF)
     conditional_joins hJ hClosed hG⟩
 
 
-def mulClosed {m : Nat} (S mul : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.forallE (.imp (.mem (.bound 2) (.bound S.succ.succ.succ))
-    (.imp (.mem (.bound 1) (.bound S.succ.succ.succ))
-      (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product mul.succ.succ.succ 2 1 0))
-        (.mem (.bound 0) (.bound S.succ.succ.succ)))))))
-
-interpret_project_formula mulClosed {m} (S mul) ↔ MulClosed
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M)]
+project_model mulClosed {m} (S mul) ↔ MulClosed
+  atom_rules []
+  using [source_encoding, project_source_rule ForcingDiagramOrder.product]
 
 def factorClosed {m : Nat} (S D mul : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.forallE (.imp (.mem (.bound 2) (.bound S.succ.succ.succ))
-    (.imp (.mem (.bound 1) (.bound S.succ.succ.succ))
-      (.imp (.mem (.bound 0) (.bound D.succ.succ.succ))
-        (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product mul.succ.succ.succ 2 0 1))
-          (.mem (.bound 0) (.bound S.succ.succ.succ))))))))
+  project_from FactorClosed {m} (S D mul) atom_rules []
 
-interpret_project_formula factorClosed {m} (S D mul) ↔ FactorClosed
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M)]
+certify_project_model factorClosed {m} (S D mul) ↔ FactorClosed
+  using [source_encoding, project_source_rule ForcingDiagramOrder.product]
 
 def joinClosed {m : Nat} (S D mul : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.forallE (.imp (.mem (.bound 2) (.bound S.succ.succ.succ))
-    (.imp (.mem (.bound 1) (.bound S.succ.succ.succ))
-      (.imp (.mem (.bound 0) (.bound D.succ.succ.succ))
-        (.imp (ConstructionProbeCones.joinProperty D.succ.succ.succ mul.succ.succ.succ 2 1 0)
-          (.mem (.bound 0) (.bound S.succ.succ.succ))))))))
+  project_from JoinClosed {m} (S D mul) atom_rules []
 
-interpret_project_formula joinClosed {m} (S D mul) ↔ JoinClosed
-  closed_with [ConstructionProbeCones.joinProperty_freeClosed]
-  interpreted_with [ConstructionProbeCones.joinProperty_semantics hM]
+certify_project_model joinClosed {m} (S D mul) ↔ JoinClosed
+  using [ConstructionProbeCones.joinProperty]
 
 def closure {m : Nat} (D mul e S : Fin m) : Project.Formula 1 m :=
-  .conj (Project.Formula.subset (.bound S) (.bound D))
-    (.conj (.mem (.bound e) (.bound S))
-      (.conj (mulClosed S mul) (.conj (factorClosed S D mul) (joinClosed S D mul))))
+  project_from Closure {m} (D mul e S) atom_rules [
+    Subset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0]))]
 
-interpret_project_formula closure {m} (D mul e S) ↔ Closure
-  closed_with [mulClosed_freeClosed, factorClosed_freeClosed, joinClosed_freeClosed]
-  interpreted_with [Project.Formula.satisfies_subset_iff, mulClosed_semantics hM, factorClosed_semantics hM,
-    joinClosed_semantics hM]
+certify_project_model closure {m} (D mul e S) ↔ Closure
+  using [interpretation_rule (Project.Formula.satisfies_subset_iff), mulClosed, factorClosed, joinClosed]
 
 def productGraph {m : Nat} (S mul G : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.forallE (.iff
-    (ProjectSyntax.encode id (ForcingDiagramOrder.product G.succ.succ.succ 2 1 0))
-    (.conj (.mem (.bound 2) (.bound S.succ.succ.succ))
-      (.conj (.mem (.bound 1) (.bound S.succ.succ.succ))
-        (ProjectSyntax.encode id (ForcingDiagramOrder.product mul.succ.succ.succ 2 1 0)))))))
+  project_from ProductGraph {m} (S mul G) atom_rules []
 
-interpret_project_formula productGraph {m} (S mul G) ↔ ProductGraph
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M)]
+certify_project_model productGraph {m} (S mul G) ↔ ProductGraph
+  using [object_iff, source_encoding, project_source_rule ForcingDiagramOrder.product]
 
 end PPAC.Migration.ConstructionConservativeHull

@@ -2,6 +2,7 @@
 Consume the actual reflected proper-stage request, the SAME selected complete
 round, and its actual global final leg. All final divisor profiles and exact
 pairwise intersections are transported by existing full conservative maps. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSaturationProbeStage
 
 namespace PPAC.Migration.ConstructionSaturationProbes
@@ -140,9 +141,7 @@ def ProbeTower (hM : FirstOrder.Theory.Models M nativeZF)
   ConstructionSaturationCover.CoveredTower hM w Q R top D mul e mark H C zero one u K mu kappa B ∧
     AllHistoriesProbes hM w Q R top D mul e mark H C zero one K mu kappa B
 
-theorem tower_probes (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem tower_probes ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u K mu kappa B : M.Carrier .set}
     (hTower : ConstructionSaturationCover.CoveredTower hM w Q R top D mul e mark H C zero one u K mu kappa B) :
     ProbeTower hM w Q R top D mul e mark H C zero one u K mu kappa B := by
@@ -156,22 +155,8 @@ theorem tower_probes (hM : FirstOrder.Theory.Models M nativeZF)
     (fun i j hi hj hs => ConstructionSaturationIterationValidity.map_succ_selected hM hOrder hChoice
       hCtx hRec hF hi hj hs) hRow hb hne hPath
 
-theorem exists_probe_tower (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
-    {w Q R top D mul e mark H C zero one u K mu : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hCoordinates : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hTop : ConstructionRealCuts.Principal hM w Q u top)
-    (hObj : ConstructionRoundFields.ObjectFields hM w Q R top D mul e mark H C)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hK : ∃ k, (Project.FirstOrderSemantics.reduct M).mem k K)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hpow : (Project.FirstOrderSemantics.reduct M).IsCardinalExponentiation (KuratowskiZF.interpretation hM) mu mu w)
+model_theorem exists_probe_tower ⟪orderedModelWithDirectedChoice⟫
+    ⟪saturationRoundParameters⟫
     (hD : ForcingSupportSize.Small D mu) (hKSmall : ForcingSupportSize.Small K mu) (hOmegaOne : ConstructionSaturationIndex.OmegaOneLe hM w mu) :
     ∃ kappa B, ProbeTower hM w Q R top D mul e mark H C zero one u K mu kappa B := by
   obtain ⟨kappa,B,hTower⟩ := ConstructionSaturationCover.exists_covered_tower hM hOrder hChoice
@@ -196,19 +181,9 @@ def probesF {m : Nat} (w K N mul mark a b node : Fin m) : Project.Formula 1 m :=
 
 
 def allProbes {m : Nat} (w K zero history kappa : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE
-  (.forallE (.imp (ConstructionTowerHistory.row
-  history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (10 : Fin (m+11)) (9 : Fin (m+11)) (8 : Fin
-  (m+11)) (7 : Fin (m+11)) (6 : Fin (m+11)) (5 : Fin (m+11)) (4 : Fin (m+11)) (3 : Fin (m+11))
-  kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.imp (.mem (.bound (1 : Fin (m+11)))
-  (.bound (10 : Fin (m+11)))) (.imp (.neg (Project.Formula.extensionalEq (.bound (1 : Fin (m+11))) (.bound
-  (8 : Fin (m+11))))) (.imp (ConstructionProbePath.path
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (10 : Fin (m+11)) (9 : Fin (m+11)) (8 : Fin
-  (m+11)) zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin (m+11)) (0 : Fin (m+11)))
-  (probesF w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  K.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (10 : Fin (m+11)) (9 : Fin (m+11)) (7 : Fin
-  (m+11)) (2 : Fin (m+11)) (1 : Fin (m+11)) (0 : Fin (m+11))))))))))))))))))
+  project_from AllProbes {m} (w K zero history kappa) atom_rules [
+    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0]))),
+    Probes ↦ (model_args% probesF)]
 
 
 

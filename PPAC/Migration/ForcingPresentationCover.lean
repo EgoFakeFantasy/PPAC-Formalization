@@ -22,13 +22,9 @@ set_option maxHeartbeats 1600000
 /-- Every member, at EVERY stronger condition, is reached by one of the
 actual family values. The supporting diagram is constructed below the witness
 condition, exactly as in source; no generic filter or rank bound is involved. -/
-theorem cover (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem cover ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (w mu I K B G F mul one mark top c hi X labels : Fin k) {indices f p : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
+    ⟪omegaAndHartogsCardinal⟫
     (hD : Small (env (rho 0)) (env mu))
     (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
@@ -129,8 +125,7 @@ theorem cover (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Reuse the existing INTERNAL ordinal enumeration and native composition.
 Every old value lifts and every new value is an actual old value. This is the
 precise role of the source ordinal equivalence in its existential conclusion. -/
-theorem reindex (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {indices f : M.Carrier .set}
+model_theorem reindex ⟪modelWithDirectedChoice⟫ {indices f : M.Carrier .set}
     (hf : ForcingConditionGraphs.FunctionOn indices f) :
     ∃ eta g, (Project.FirstOrderSemantics.reduct M).IsOrdinal eta ∧ ForcingConditionGraphs.FunctionOn eta g ∧
       (∀ j fi, PureKuratowski.PairMember M j fi g → ∃ i, (Project.FirstOrderSemantics.reduct M).mem i indices ∧ PureKuratowski.PairMember M i fi f) ∧
@@ -162,13 +157,9 @@ def Presented {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
 internal ordinal reindexing and the already accepted complete graph constructor.
 No index, family, coverage, ordinal enumeration, Cartesian domain or final
 surjection is supplied to the theorem. -/
-theorem ordinal_presentation (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem ordinal_presentation ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (w mu I K B G F mul one mark top values c lo hi X x0 labels : Fin k) {p : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
+    ⟪omegaAndHartogsCardinal⟫
     (hD : Small (env (rho 0)) (env mu))
     (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))

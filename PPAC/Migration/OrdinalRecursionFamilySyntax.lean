@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.OrdinalRecursionContext
 
 /-! 前驱递归图、实际唯一后继图的精确像、覆盖及族成员数据，均为纯对象公式。 -/
@@ -29,8 +30,8 @@ def family {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (c a : Fin m) : Form
 def familyExists {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) : Formula m := .ex
   (family p (paramsUp ρ) (Fin.last m) a.castSucc)
 
-def memberData {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a g b s : Fin m) : Formula m :=
-  (Formula.mem b a).conj ((OmegaSyntax.successor s b).conj (recursor p ρ g s))
+source_relation memberData {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a g b s : Fin m) via r :=
+  ⟪b ∈ a ∧ OmegaSyntax.successor(s, b) ∧ recursor(p, ρ, g, s)⟫
 
 derive_rename predecessors {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
   simp only [predecessors, recursorExists_rename, Formula.rename, paramsUp,
@@ -65,9 +66,6 @@ derive_rename familyExists {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a
   simp only [familyExists, family_rename, Formula.rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-
-derive_rename memberData {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a g b s : Fin m) (r : Fin m → Fin k) by
-  simp only [memberData, OmegaSyntax.successor_rename, recursor_rename, Formula.rename]
 
 theorem predecessors_at {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a b : Fin m)
     (hh : Derives Γ (predecessors p ρ a)) : Derives Γ ((Formula.mem b a).imp (recursorExists p ρ b)) := by

@@ -29,8 +29,7 @@ theorem lookup_union {family U : M.Carrier .set}
   · rintro ⟨part,hpart,key,hkey,he⟩
     exact ⟨key,hkey,(ForcingEvaluation.union_edge hU key output).mpr ⟨part,hpart,he⟩⟩
 
-theorem union_good (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P family U : M.Carrier .set}
+model_theorem union_good ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P family U : M.Carrier .set}
     (hf : ∀ part, (Definitional.Project.FirstOrderSemantics.reduct M).mem part family → Good R params P part)
     (hU : ∀ z, (Definitional.Project.FirstOrderSemantics.reduct M).mem z U ↔
       ∃ part, (Definitional.Project.FirstOrderSemantics.reduct M).mem part family ∧
@@ -211,8 +210,7 @@ theorem lookup_insert {g extended key x y output : M.Carrier .set} (hkey : PureK
       subst v
       exact ⟨key,hkey,(he key output).mpr (Or.inr ⟨rfl,rfl⟩)⟩
 
-theorem extend_good (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P g extended x y output : M.Carrier .set}
+model_theorem extend_good ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P g extended x y output : M.Carrier .set}
     (hg : Good R params P g) (hc : Covered g x y) (hs : Equation R params P g x y output)
     (he : ∀ a b v, Lookup extended a b v ↔ Lookup g a b v ∨ (a = x ∧ b = y ∧ v = output)) :
     Good R params P extended := by

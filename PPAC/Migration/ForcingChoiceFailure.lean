@@ -166,10 +166,9 @@ theorem edge_outside (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- The same outside collector is HS and fixed by the actual pointwise
 stabilizer of J. No support membership or fixedness oracle is supplied. -/
-theorem outside_HS_and_fixed (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem outside_HS_and_fixed (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w mu G F c top bit J fixing name : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hNormal : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hNormal : ForcingNormalFilter.Normal I G F)
     (hFilter : ForcingSupportFilter.Filter I G mu F)
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hSmall : ForcingSupportSize.Small w mu)
     (hc : ForcingConditionGraphs.FunctionOn K c) (ht : ForcingWithTopCarrier.Empty top)
@@ -245,8 +244,7 @@ private def FamilyMembership {k : Nat} (env : Fin k → M.Carrier .set) (rho : F
 
 /-- Actual Power Set followed by the actual nonempty Separation. Quantified
 candidate subsets have no external rank bound. -/
-private theorem exists_failure_family (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+private model_theorem exists_failure_family (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w A : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3))
       (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -296,8 +294,7 @@ theorem outside_subset (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨s,j,label,hs,hsr,hj,hl,he⟩
 
 /-- Every actual outside label belongs to the literal collector at all conditions. -/
-theorem label_mem_outside (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {env : Fin k → M.Carrier .set}
+model_theorem label_mem_outside ⟪modelRelationArity⟫ {env : Fin k → M.Carrier .set}
     {W I K c top bit J name j label p : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn R env W)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p W)
@@ -309,8 +306,7 @@ theorem label_mem_outside (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ((edge_outside hM hn).mpr ⟨rfl,j,hj,hjJ,hl⟩) (ForcingAtomicBasic.eq_refl hM hpre label p hp)
 
 /-- Fixed ChoiceFailure.not_choiceOn on the SAME concrete system. -/
-private theorem not_choiceOn_core (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+private model_theorem not_choiceOn_core ⟪modelWithDirectedChoice⟫
     (env : Fin 40 → M.Carrier .set) (hCore : ForcingConcreteSystem.Core hM env)
     {family f p : M.Carrier .set}
     (hFamily : FamilyMembership env ForcingConcreteSystem.forcingRho 34 35 18 (env 37) family)
@@ -467,8 +463,7 @@ private theorem not_choiceOn_core (hM : FirstOrder.Theory.Models M nativeZF)
   exact ForcingLabelSeparation.label_not_equal hM env rho 18 hpres hm hw hK hCoding hEmpty hLo hHi hBits hSeed hj hjP hjNe hLabel hLabelP hEqual
 
 /-- Source forces_not_AC for every condition of the SAME actual system. -/
-theorem on_core (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem on_core ⟪modelWithDirectedChoice⟫
     (env : Fin 40 → M.Carrier .set) (hCore : ForcingConcreteSystem.Core hM env) :
     ∀ p, (Project.FirstOrderSemantics.reduct M).mem p (env 33) →
       Force (orderFormula (ForcingConcreteSystem.forcingRho 0) 18) (domain ForcingConcreteSystem.forcingRho 34 35)

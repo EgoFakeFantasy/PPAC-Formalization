@@ -156,12 +156,10 @@ theorem endpoints_of_square
 /-- Both actual Probe presentations discharge generation and monoid laws.
 The simulation is the existing producer's graph, with its recorded endpoint
 and conservation evidence; the extension inverse is constructed here. -/
-theorem probe_equiv (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem probe_equiv (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O
       N mulN eN aN bN dN nodeN factorN terminalN targetN LN CN projectionN IN actN EN WN unitN GN KN PN ON f H : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hA : ConstructionProbePushout.Presentation hM w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)
     (hB : ConstructionProbePushout.Presentation hM w zero N mulN eN aN bN dN nodeN factorN terminalN targetN LN CN projectionN IN actN EN WN unitN GN KN PN ON)
     (hH : Hom W WN G GN unit unitN H) (hInj : Injection W WN H)
@@ -174,12 +172,10 @@ theorem probe_equiv (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Both actual Merger presentations discharge the generator contracts.
 The source/target monoid laws are retained from the actual weighted tower. -/
-theorem merger_equiv (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem merger_equiv (hM : FirstOrder.Theory.Models M nativeZF)
     {w n zero D mul e P C L projection A W T B G unit O roots
       N mulN eN PN CN LN projectionN AN WN TN BN GN unitN ON rootsN f H : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hA : ConstructionMergerPushout.Presentation w n zero D mul e P C L projection A W T B G unit O roots)
     (hB : ConstructionMergerPushout.Presentation w n zero N mulN eN PN CN LN projectionN AN WN TN BN GN unitN ON rootsN)
     (hm : LeftCancelMonoid W G unit) (hmN : LeftCancelMonoid WN GN unitN)

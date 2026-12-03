@@ -52,12 +52,9 @@ theorem bundle_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     ForcingComponentGluing.component_semantics hM,ForcingComponentGluing.classes_semantics hM,ForcingComponentGluing.projection_semantics hM]
   rfl
 
-theorem assemble_at_filter (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem assemble_at_filter (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w one G F mul q bound labels E root : Fin k) (g : M.Carrier .set)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+    ⟪monoidAndPresentation⟫
     (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g) :
     ∃ objImage objects S mapImage maps P Q gluePr,
       Bundle (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun j => env (rho j))
@@ -89,12 +86,9 @@ def constructionSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w one G F mul 
 
 /-- PersistentCodes.works_covariance uses this presentation at every stronger
 condition. Only the filter varies; R, Hdom and their ambient parameters stay fixed. -/
-theorem assemble_principal (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem assemble_principal (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w one G F mul q bound labels E root : Fin k) {d : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+    ⟪monoidAndPresentation⟫
     (hd : (Project.FirstOrderSemantics.reduct M).mem d (env (rho 3))) :
     ∃ g objImage objects S mapImage maps P Q gluePr,
       ForcingPrincipalFilter.Principal (env (rho 3)) d g ∧
@@ -192,8 +186,7 @@ theorem works_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
 
 -- Exact families and class graphs fix the represented quotient, independently
 -- of any chosen functional-image bound used during construction.
-theorem bundle_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
+model_theorem bundle_unique ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
     {I G F mul g q bound labels E root oi objects S mi maps P Q pr oi' objects' S' mi' maps' P' Q' pr' : M.Carrier .set}
     (h : Bundle R Hdom env v I G F mul g q bound labels E root oi objects S mi maps P Q pr)
     (h' : Bundle R Hdom env v I G F mul g q bound labels E root oi' objects' S' mi' maps' P' Q' pr') :
@@ -225,8 +218,7 @@ theorem bundle_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (fun x y => (hPr x y).trans (hPr' x y).symm)
   exact ⟨rfl,rfl,rfl,rfl,rfl,hePr⟩
 
-theorem represented_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
+model_theorem represented_iff ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
     {I G F mul g q bound labels E root w chain d a oi objects S mi maps P Q pr : M.Carrier .set}
     (hg : ForcingPrincipalFilter.Principal (v 3) d g)
     (hB : Bundle R Hdom env v I G F mul g q bound labels E root oi objects S mi maps P Q pr) :

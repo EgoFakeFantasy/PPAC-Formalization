@@ -1,7 +1,7 @@
 /- Pinned ProbeWords.Word.evalHom: interpret a Raw word in an arbitrary
 internal binary algebra. Native bounded recursion supplies the exact old/cons
 fold; no cancellation, external standard length or new recursion backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeRaw
 import PPAC.Migration.ConstructionProbeAction
 
@@ -139,10 +139,8 @@ def prepend {m : Nat} (Q mulN s v y : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Q.succ s.succ 0)) (ProjectSyntax.encode
     id (ForcingDiagramOrder.product mulN.succ 0 v.succ y.succ))))
 
-interpret_project_formula prepend {m} (Q mulN s v y) ↔ Prepend
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M)]
+certify_project_model prepend {m} (Q mulN s v y) ↔ Prepend
+  using [source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product]
 
 def step {m : Nat} (w N mulN F Q f x H y : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (.mem (.bound 0) (.bound w.succ)) (.conj (ProjectSyntax.encode id
@@ -153,19 +151,17 @@ def step {m : Nat} (w N mulN F Q f x H y : Fin m) : Project.Formula 1 m :=
     (Source.SetLanguage.edge H.succ.succ.succ.succ 2 0)) (prepend Q.succ.succ.succ.succ
     mulN.succ.succ.succ.succ 1 0 y.succ.succ.succ.succ)))))))))))
 
-interpret_project_formula step {m} (w N mulN F Q f x H y) ↔ Step
-  closed_with [ProjectSyntax.freeClosed, prepend_freeClosed, Project.Formula.isEmpty, Project.Formula.isSuccessor,
-    Project.Formula.extensionalEq_freeClosed_iff]
-  interpreted_with [Project.Formula.satisfies_isEmpty_iff, Project.Formula.satisfies_isSuccessor_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), ForcingSupportSize.mapsTo_semantics (M := M),
-    KuratowskiZF.source_edge, prepend_semantics hM]
+certify_project_model step {m} (w N mulN F Q f x H y) ↔ Step
+  using [interpretation_rule (Project.Formula.satisfies_isEmpty_iff),
+    interpretation_rule (Project.Formula.satisfies_isSuccessor_iff), source_encoding,
+    project_source_rule ForcingSupportSize.mapsTo, source_edge, prepend, closure_rule (Project.Formula.isEmpty),
+    closure_rule (Project.Formula.isSuccessor), closure_rule (Project.Formula.extensionalEq_freeClosed_iff)]
 
 def stepSchema {m : Nat} (w N mulN F Q f x : Fin m) : Project.BinarySchema m where
   body := step w.succ.succ N.succ.succ mulN.succ.succ F.succ.succ Q.succ.succ f.succ.succ x.succ.succ 1 0
   freeClosed := step_freeClosed _ _ _ _ _ _ _ _ _
 
-theorem stepSchema_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w N mulN F Q f x : Fin m) (H y : M.Carrier .set) :
+model_theorem stepSchema_semantics ⟪modelFormulaEnvironment⟫ (w N mulN F Q f x : Fin m) (H y : M.Carrier .set) :
     (stepSchema w N mulN F Q f x).denote env H y ↔
       Step (env.bound w) (env.bound N) (env.bound mulN) (env.bound F) (env.bound Q) (env.bound f) (env.bound x) H y :=
   step_semantics hM ((env.push H).push y) w.succ.succ N.succ.succ mulN.succ.succ F.succ.succ Q.succ.succ f.succ.succ x.succ.succ 1 0
@@ -277,11 +273,9 @@ theorem eval_old_forward (hM : FirstOrder.Theory.Models M nativeZF)
   · exact ha
   · exact (hz j hj.predecessor_mem).elim
 
-theorem eval_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem eval_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero N J mulN F Q q y x : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hJ : Representatives N N J) (hMul : MapsTo J N mulN) (hF : MapsTo D N F) (hQ : MapsTo S N Q)
     (hOld : Old zero D x q) : Eval hM w D S N mulN F Q q y ↔ PureKuratowski.PairMember M x y F := by
   refine ⟨eval_old_forward hM hw hz hOld,?_⟩

@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxVariableTableFields
 import PPAC.Migration.Internal.SyntaxMixedImageBinderAlign
 
@@ -7,23 +8,23 @@ open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax
 open SyntaxVariableTableSyntax (identity identity_rename shifted shifted_rename)
 open SyntaxTermImagePrefixSyntax (prefixed prefixed_rename)
 
-def instantiateInput {m} (w a b A t : Fin m) : Formula m :=
-  (SyntaxTermSyntax.term w a b t).conj (successor A a)
+source_relation instantiateInput {m k} (w a b A t : Fin m) via ρ :=
+  ⟪SyntaxTermSyntax.term(w, a, b, t) ∧ successor(A, a)⟫
 
-def abstractInput {m} (w a b A B : Fin m) : Formula m :=
-  (SyntaxTermSyntax.contexts w a b).conj ((successor A a).conj (successor B b))
+source_relation abstractInput {m k} (w a b A B : Fin m) via ρ :=
+  ⟪SyntaxTermSyntax.contexts(w, a, b) ∧ successor(A, a) ∧ successor(B, b)⟫
 
-def instantiateData {m} (w a b A t f g u : Fin m) : Formula m :=
-  (identity true w a b u).conj ((prefixed w u a a b t A f).conj (identity false w a b g))
+source_relation instantiateData {m k} (w a b A t f g u : Fin m) via ρ :=
+  ⟪identity(true, w, a, b, u) ∧ prefixed(w, u, a, a, b, t, A, f) ∧ identity(false, w, a, b, g)⟫
 
 def instantiateBody {m} (w a b A t f g : Fin m) : Formula (m+1) :=
   instantiateData w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc f.castSucc g.castSucc (Fin.last m)
 
 def instantiateEnv {m} (w a b A t f g : Fin m) : Formula m := .ex (instantiateBody w a b A t f g)
 
-def abstractData {m} (w a b A B f g u z n : Fin m) : Formula m :=
-  (shifted true w a A b f).conj ((identity false w A b u).conj
-    ((SyntaxMixedImageHead.head w A b z n).conj (prefixed w u b A b n B g)))
+source_relation abstractData {m k} (w a b A B f g u z n : Fin m) via ρ :=
+  ⟪shifted(true, w, a, A, b, f) ∧ identity(false, w, A, b, u) ∧ SyntaxMixedImageHead.head(w, A, b, z, n)
+    ∧ prefixed(w, u, b, A, b, n, B, g)⟫
 
 def abstractBody {m} (w a b A B f g : Fin m) : Formula (m+3) :=
   abstractData w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc
@@ -32,33 +33,17 @@ def abstractBody {m} (w a b A B f g : Fin m) : Formula (m+3) :=
 
 def abstractEnv {m} (w a b A B f g : Fin m) : Formula m := .ex (.ex (.ex (abstractBody w a b A B f g)))
 
-derive_rename instantiateInput {m k} (w a b A t) with ρ using [Formula.rename, SyntaxTermSyntax.term_rename, successor_rename]
-
-derive_rename abstractInput {m k} (w a b A B) with ρ using [Formula.rename, SyntaxTermSyntax.contexts_rename, successor_rename]
-
-derive_rename instantiateData {m k} (w a b A t f g u) with ρ using [Formula.rename, identity_rename, prefixed_rename]
-
 theorem instantiateEnv_rename {m k} (w a b A t f g : Fin m) (ρ : Fin m → Fin k) :
     (instantiateEnv w a b A t f g).rename ρ = instantiateEnv (ρ w) (ρ a) (ρ b) (ρ A) (ρ t) (ρ f) (ρ g) := by
   simp only [instantiateEnv, instantiateBody, Formula.rename, instantiateData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-derive_rename abstractData {m k} (w a b A B f g u z n) with ρ using
-  [Formula.rename, shifted_rename, identity_rename, SyntaxMixedImageHead.head_rename, prefixed_rename]
-
 derive_rename abstractEnv {m k} (w a b A B f g) with ρ using
   [abstractBody, Formula.rename, abstractData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def existsInstantiate {m} (w a b A t : Fin m) : Formula m := .ex (.ex
-  (instantiateEnv w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
+source_relation existsInstantiate {m k} (w a b A t : Fin m) via ρ :=
+  ⟪∃ x x1, instantiateEnv(w, a, b, A, t, x, x1)⟫
 
-derive_rename existsInstantiate {m k} (w a b A t) with ρ using
-  [Formula.rename, instantiateEnv_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-def existsAbstract {m} (w a b A B : Fin m) : Formula m := .ex (.ex
-  (abstractEnv w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
-
-derive_rename existsAbstract {m k} (w a b A B) with ρ using
-  [Formula.rename, abstractEnv_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsAbstract {m k} (w a b A B : Fin m) via ρ := ⟪∃ x x1, abstractEnv(w, a, b, A, B, x, x1)⟫
 
 theorem intro_instantiate {m} {Γ : Context m} (w a b A t f g u : Fin m)
     (hh : Derives Γ (instantiateData w a b A t f g u)) : Derives Γ (instantiateEnv w a b A t f g) := by

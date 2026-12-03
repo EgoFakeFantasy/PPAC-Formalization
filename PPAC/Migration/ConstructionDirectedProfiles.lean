@@ -65,12 +65,8 @@ theorem initial_profile
 
 /-- Actual comparison stage for source probeProfile: same original path,
 actual transition images, and canonical stage graph into the SAME limit. -/
-theorem comparison_profile (hM : FirstOrder.Theory.Models M nativeZF)
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G) (hGraph : Graph J Domains Muls projection G)
+model_theorem comparison_profile (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪directedColimitProjection⟫ (hGraph : Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
     {w i D mul f a b d p node mapped fa fb fd fp x : M.Carrier .set}
     (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
@@ -133,12 +129,8 @@ theorem comparison_profile (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Literal source profile proof over arbitrary limit elements. No old-gate
 hypothesis or independently selected limit path is used. -/
-theorem profile (hM : FirstOrder.Theory.Models M nativeZF)
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G) (hGraph : Graph J Domains Muls projection G)
+model_theorem profile (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪directedColimitProjection⟫ (hGraph : Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
     {w i D mul e f a b d p node mapped fa fb fd fp : M.Carrier .set}
     (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
@@ -199,12 +191,8 @@ def ProfileTransport (J E Domains F Muls i D L G f : M.Carrier .set) : Prop :=
       PureKuratowski.PairMember M d fd f ∧ PureKuratowski.PairMember M p fp f ∧
       ProbeProfile w L G fa fb fd fp mapped
 
-theorem profile_transport (hM : FirstOrder.Theory.Models M nativeZF)
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G) (hGraph : Graph J Domains Muls projection G)
+model_theorem profile_transport (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪directedColimitProjection⟫ (hGraph : Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
     {i D mul e f : M.Carrier .set} (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
     (hD : PureKuratowski.PairMember M i D Domains) (hm : PureKuratowski.PairMember M i mul Muls)

@@ -82,8 +82,7 @@ theorem eqF_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     ForcingSupportingRoot.code_semantics (M := M),ForcingAtomicRelations.forces_semantics (M := M)]
   rfl
 
-theorem eqG_principal (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem eqG_principal (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e d g r sigma tau : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -116,8 +115,7 @@ theorem principal_move {X ac d d' g g' : M.Carrier .set}
     exact (hg' q').mpr ⟨hac.1.2 q q' hqq,(ho d q d' q' hdd hqq).mpr ((hg q).mp hq).2⟩
 
 
-theorem eqF_refl (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem eqF_refl (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e d r : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -128,14 +126,12 @@ theorem eqF_refl (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact (eqG_principal hM env rho mul hm hp hd hr hg).mp
     (ForcingLocalAtomic.eqG_refl hM env rho mul hm hp (principal_filter hd hg) hr sigma)
 
-theorem eqF_symm (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {env : Fin k → M.Carrier .set} {W d r sigma tau : M.Carrier .set}
+model_theorem eqF_symm ⟪modelRelationArity⟫ {env : Fin k → M.Carrier .set} {W d r sigma tau : M.Carrier .set}
     (h : EqF R env W d r sigma tau) : EqF R env W d r tau sigma := by
   obtain ⟨z,hz,he⟩ := h
   exact ⟨z,hz,ForcingAtomicBasic.eq_symm hM he⟩
 
-theorem eqF_trans (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem eqF_trans (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e d r sigma tau upsilon : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -150,8 +146,7 @@ theorem eqF_trans (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       ((eqG_principal hM env rho mul hm hp hd hr hg).mpr ha)
       ((eqG_principal hM env rho mul hm hp hd hr hg).mpr hb))
 
-theorem eqF_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem eqF_mono (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w one d e r sigma tau : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))

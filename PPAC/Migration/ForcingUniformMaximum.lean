@@ -36,13 +36,9 @@ def Prepared {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
 
 /-- The EXISTING source support/condition preparation, independent of every
 family index, parameter vector, formula and selected witness. -/
-theorem prepare (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem prepare ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (w mu unit mark I K B G F mul : Fin k) {S start : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
+    ⟪omegaAndHartogsCardinal⟫
     (hD : Small (env (rho 0)) (env mu))
     (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env unit))
@@ -171,28 +167,13 @@ private theorem allParams_semantics {k n : Nat} (env : Fin k → M.Carrier .set)
     · intro h v x
       simpa only [extend,Fin.lastCases_last,Fin.lastCases_castSucc] using h (Fin.lastCases x v)
 
-private theorem pointwise (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k n : Nat}
+private model_theorem pointwise ⟪modelWithDirectedChoice⟫ {k n : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (w mu history kappa unit mark H C incoming base I K B G F mul index : Fin k)
     (phi : Formula (n+1)) (v : Fin n → M.Carrier .set)
     (S start d p q Jp Hp Jq Hq zp zq : M.Carrier .set)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hD : Small (env (rho 0)) (env mu))
-    (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul)
-      (env unit) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env unit))
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hFilter : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
-    (hMark : (Project.FirstOrderSemantics.reduct M).mem (env mark) (env (rho 0)))
-    (hProbes : ForcingRootProbes.RootProbes (env index) (env (rho 0)) (env mul) (env unit) (env mark))
-    (hIndex : ¬ Small (env index) (env w))
+    ⟪omegaAndHartogsCardinal⟫
+    ⟪markedOrdinalChoiceDiagram⟫
     (hPrepared : Prepared env rho I G F mul w mark S start d p q Jp Hp Jq Hq zp zq)
     (hv : ∀ j, Supported (fun i => env (rho i)) Hp (v j))
     (hf : Force (orderFormula (rho 0) mul) (domain rho G F) env v (env (rho 6)) zp (.ex phi)) :
@@ -334,8 +315,7 @@ theorem selected_semantics {k m n : Nat} (env : Fin m → M.Carrier .set) (base 
 
 /-- Collection bounds the exact selected-name predicate; the ALREADY REUSED
 bounded uniformization constructs one INTERNAL function graph on all of X. -/
-theorem choose_family (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k n : Nat}
+model_theorem choose_family ⟪modelWithDirectedChoice⟫ {k n : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
     (Hq zq X : M.Carrier .set) (Q : Formula (k+1+n)) (phi : Formula (n+1))
     (hEach : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i X → ∃ nu,
@@ -389,27 +369,12 @@ def Result {k n : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (Project.FirstOrderSemantics.reduct M).mem Hq (env F) ∧ FunctionOn X f ∧
     ∀ i nu, PureKuratowski.PairMember M i nu f → Selected env rho G F mul Hq out Q phi i nu
 
-theorem uniform_maximum_dense (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k n : Nat}
+model_theorem uniform_maximum_dense ⟪modelWithDirectedChoice⟫ {k n : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (w mu history kappa unit mark H C incoming base I K B G F mul index : Fin k)
     (Q : Formula (k+1+n)) (phi : Formula (n+1)) (S start X : M.Carrier .set)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hD : Small (env (rho 0)) (env mu))
-    (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul)
-      (env unit) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env unit))
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hFilter : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
-    (hMark : (Project.FirstOrderSemantics.reduct M).mem (env mark) (env (rho 0)))
-    (hProbes : ForcingRootProbes.RootProbes (env index) (env (rho 0)) (env mul) (env unit) (env mark))
-    (hIndex : ¬ Small (env index) (env w))
+    ⟪omegaAndHartogsCardinal⟫
+    ⟪markedOrdinalChoiceDiagram⟫
     (hSF : (Project.FirstOrderSemantics.reduct M).mem S (env F))
     (hStart : (Project.FirstOrderSemantics.reduct M).mem start (env (rho 6)))
     (hInputs : Inputs env rho G F mul S start X Q phi) : Result env rho I G F mul start X Q phi := by

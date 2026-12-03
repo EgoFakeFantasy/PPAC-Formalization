@@ -2,7 +2,7 @@
 place_not_isMax. Choose an INTERNAL order on the ACTUAL request product,
 then extend that SAME carrier by its already constructed WithTop codes.
 Reuse donor ordinal enumeration and native least-preimage/order-type kernels. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCompleteScheduleSyntax
 import PPAC.Migration.ExistingOrdinalEnumeration
 import PPAC.Migration.ConstructionDirectedCardinality
@@ -91,17 +91,10 @@ theorem exists_product_order (hM : FirstOrder.Theory.Models M nativeZF)
 def Lt (r x y : M.Carrier .set) : Prop :=
   (¬ Empty x ∧ Empty y) ∨ ∃ p q, Single x p ∧ Single y q ∧ PureKuratowski.PairMember M p q r
 
-def lt {m : Nat} (r x y : Fin m) : Project.Formula 1 m :=
-  .disj (.conj (.neg (ProjectSyntax.encode id (ForcingWithTopCarrier.empty x)))
-    (ProjectSyntax.encode id (ForcingWithTopCarrier.empty y)))
-    (.existsE (.existsE (.conj (ProjectSyntax.encode id (ForcingWithTopCarrier.single x.succ.succ 1))
-      (.conj (ProjectSyntax.encode id (ForcingWithTopCarrier.single y.succ.succ 0))
-        (ProjectSyntax.encode id (Source.SetLanguage.edge r.succ.succ 1 0))))))
-
-interpret_project_formula lt {m} (r x y) ↔ Lt
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingWithTopCarrier.empty_semantics, ForcingWithTopCarrier.single_semantics, KuratowskiZF.source_edge]
+project_model lt {m} (r x y) ↔ Lt
+  atom_rules []
+  using [source_encoding, interpretation_rule (ForcingWithTopCarrier.empty_semantics),
+    interpretation_rule (ForcingWithTopCarrier.single_semantics), source_edge]
 
 /-- Extend the actual chosen product order to the SAME accepted WithTop carrier. -/
 theorem exists_index_order (hM : FirstOrder.Theory.Models M nativeZF)

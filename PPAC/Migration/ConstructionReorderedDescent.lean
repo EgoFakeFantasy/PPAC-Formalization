@@ -20,11 +20,9 @@ open ForcingConditionGraphs (function_unique)
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
 
-theorem cell_gate (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem cell_gate (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero D mul e W G unit O : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hJ : ConditionalJoins D mul) (hCell : Cell hM w zero D mul e W G unit O)
     (hCons : Conservative D W mul G O) : GateRule D W mul G O := by
   rcases hCell with h | h
@@ -37,11 +35,9 @@ theorem cell_gate (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Lift the existing gateStep through the actual attachment isomorphism
 and the already proved conservative inclusion into the same terminal monoid. -/
-theorem attachment_gate (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem attachment_gate (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero V GV e D T PD PT GD GT idD it : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hv : LeftCancelMonoid V GV e)
     (hD : Base V GV e D PD GD idD) (hT : Base V GV e T PT GT it)
     (hAttach : Attachment hM w zero D GD e T GT) : OldGateStep V GV D T := by
@@ -76,11 +72,9 @@ theorem attachment_gate (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Reuse the finite path constructors and gate descent on the actual
 internal set-coded well order. Bad stages are a separated internal set. -/
-theorem finite_descent (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem finite_descent (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero V GV e I R bottom stages base n A a : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
     (hStages : Stages V GV e stages) (hT : Timeline hM V I R bottom stages)
     (hSteps : ConstructionReordered.Steps hM w zero V GV e I R stages)

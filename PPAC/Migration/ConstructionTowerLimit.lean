@@ -2,7 +2,7 @@
 DirectedColimit.profile. Consume the ALREADY COMPLETE weighted colimit;
 construct its actual fromBase map and ALL commuting triangles. No new
 colimit/choice/recursion backend or restricted rank/model is introduced. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedColimit
 import PPAC.Migration.ConstructionTowerSuccessor
 
@@ -254,19 +254,9 @@ def Result (hM : FirstOrder.Theory.Models M nativeZF)
     ConstructionDirectedColimit.Colimit J E Domains F Muls Units Heights Costs Marks L projection G unit markL HL LC ∧
     ConstructionDirectedCardinality.Bound hM J Domains L ∧
     ∀ other, MapsTo D L other → BaseNatural J Origins K other → other = base
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C : M.Carrier .set)
-    (hne : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hFam : Family J Domains Muls Units) (hHom : HomLaws J E Domains F Muls Units)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R) (hTop : Cut hM w Q top)
-    (hWH : WeightFamily J Domains R Heights) (hWC : WeightFamily J Domains R Costs)
-    (hStableH : Stable J E Domains F Heights) (hStableC : Stable J E Domains F Costs)
-    (hHB : HeightBounds J Heights top) (hCB : CostBounds J Costs top)
-    (hUniform : UniformFamily hM w Q J Domains Muls Heights Costs)
-    (hSup : SupremumLaws J E Domains F Muls Costs)
+    ⟪directedLimitData⟫
     (hCon : ConicalFamily J Domains Muls Units) (hJoins : JoinsFamily J Domains Muls Units)
     (hMarks : ConstructionDirectedMarks.MarkFamily J Domains Units Marks)
     (hMarkStable : ConstructionDirectedMarks.Stable J E Domains F Marks)
@@ -295,25 +285,9 @@ theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
 
 
 def originLegs {m : Nat} (w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn Origins J)) (.forallE (.forallE (.forallE
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (7 : Fin (m+8))) (.bound
-  J.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Domains.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (6 : Fin (m+8)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Muls.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin
-  (m+8)) (5 : Fin (m+8)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Units.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (4 : Fin (m+8)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Marks.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin
-  (m+8)) (3 : Fin (m+8)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Heights.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (2 : Fin (m+8)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Costs.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin
-  (m+8)) (1 : Fin (m+8)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Origins.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (0 : Fin (m+8))))
-  (ConstructionRoundStepSyntax.mapFields w.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+8))
-  mul.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin (m+8)) e.succ.succ.succ.succ.succ.succ.succ.succ (4 :
-  Fin (m+8)) mark.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin (m+8))
-  H.succ.succ.succ.succ.succ.succ.succ.succ C.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin (m+8)) (1 :
-  Fin (m+8)) (0 : Fin (m+8))))))))))))))))))))
+  project_from OriginLegs {m} (w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C) atom_rules [
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
+    MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields)]
 
 theorem originLegs_freeClosed {m : Nat} (w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C : Fin m) :
     (originLegs w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C).FreeClosed := by
@@ -321,13 +295,7 @@ theorem originLegs_freeClosed {m : Nat} (w Q J Domains Muls Units Marks Heights 
 
 
 def originProfiles {m : Nat} (w J Domains Muls Origins D mul : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (3 : Fin (m+4))) (.bound J.succ.succ.succ.succ))
-  (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ.succ.succ (3 : Fin (m+4)) (2 :
-  Fin (m+4)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Muls.succ.succ.succ.succ (3 : Fin
-  (m+4)) (1 : Fin (m+4)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Origins.succ.succ.succ.succ (3 : Fin (m+4)) (0 : Fin (m+4)))) (ConstructionRoundStepSyntax.profiles
-  w.succ.succ.succ.succ D.succ.succ.succ.succ (2 : Fin (m+4)) mul.succ.succ.succ.succ (1 : Fin (m+4)) (0 :
-  Fin (m+4)))))))))))
+  project_from OriginProfiles {m} (w J Domains Muls Origins D mul) atom_rules [Profiles ↦ (model_args% ConstructionRoundStepSyntax.profiles)]
 
 theorem originProfiles_freeClosed {m : Nat} (w J Domains Muls Origins D mul : Fin m) :
     (originProfiles w J Domains Muls Origins D mul).FreeClosed := by
@@ -335,14 +303,8 @@ theorem originProfiles_freeClosed {m : Nat} (w J Domains Muls Origins D mul : Fi
 
 
 def originNatural {m : Nat} (J E F Origins : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (4 : Fin (m+5))) (.bound
-  J.succ.succ.succ.succ.succ)) (.imp (.mem (.bound (3 : Fin (m+5))) (.bound J.succ.succ.succ.succ.succ))
-  (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge E.succ.succ.succ.succ.succ (4 : Fin (m+5)) (3 :
-  Fin (m+5)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Origins.succ.succ.succ.succ.succ (4 :
-  Fin (m+5)) (2 : Fin (m+5)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Origins.succ.succ.succ.succ.succ (3 : Fin (m+5)) (1 : Fin (m+5)))) (.imp (ProjectSyntax.encode id
-  (ForcingDiagramOrder.product F.succ.succ.succ.succ.succ (4 : Fin (m+5)) (3 : Fin (m+5)) (0 : Fin (m+5))))
-  (ConstructionProbeMappedPathSyntax.nodeMap (2 : Fin (m+5)) (0 : Fin (m+5)) (1 : Fin (m+5))))))))))))))
+  project_from OriginNatural {m} (J E F Origins) atom_rules [
+    NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap)]
 
 theorem originNatural_freeClosed {m : Nat} (J E F Origins : Fin m) :
     (originNatural J E F Origins).FreeClosed := by
@@ -350,19 +312,7 @@ theorem originNatural_freeClosed {m : Nat} (J E F Origins : Fin m) :
 
 
 def profileTransitions {m : Nat} (w J E Domains F Muls : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (6 : Fin (m+7)))
-  (.bound J.succ.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound (5 : Fin (m+7))) (.bound
-  J.succ.succ.succ.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  E.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+7)) (5 : Fin (m+7)))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge Domains.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+7)) (4 : Fin (m+7))))
-  (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ.succ.succ.succ.succ.succ (5 :
-  Fin (m+7)) (3 : Fin (m+7)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Muls.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+7)) (2 : Fin (m+7)))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge Muls.succ.succ.succ.succ.succ.succ.succ (5 : Fin (m+7)) (1 : Fin (m+7)))) (.imp
-  (ProjectSyntax.encode id (ForcingDiagramOrder.product F.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+7))
-  (5 : Fin (m+7)) (0 : Fin (m+7)))) (ConstructionRoundStepSyntax.profiles
-  w.succ.succ.succ.succ.succ.succ.succ (4 : Fin (m+7)) (3 : Fin (m+7)) (2 : Fin (m+7)) (1 : Fin (m+7)) (0 :
-  Fin (m+7))))))))))))))))))
+  project_from ProfileTransitions {m} (w J E Domains F Muls) atom_rules [Profiles ↦ (model_args% ConstructionRoundStepSyntax.profiles)]
 
 theorem profileTransitions_freeClosed {m : Nat} (w J E Domains F Muls : Fin m) :
     (profileTransitions w J E Domains F Muls).FreeClosed := by
@@ -370,70 +320,24 @@ theorem profileTransitions_freeClosed {m : Nat} (w J E Domains F Muls : Fin m) :
 
 
 def result {m : Nat} (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C L G unit markL HL LC K base : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.conj (ConstructionDirectedLimitCarrier.representatives J.succ.succ.succ
-  Domains.succ.succ.succ (2 : Fin (m+3))) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (1 :
-  Fin (m+3)) (2 : Fin (m+3)) L.succ.succ.succ)) (.conj (ConstructionDirectedLimitCarrier.carrier
-  J.succ.succ.succ E.succ.succ.succ Domains.succ.succ.succ F.succ.succ.succ (2 : Fin (m+3))
-  L.succ.succ.succ) (.conj (ConstructionDirectedLimitCarrier.projectionGraph J.succ.succ.succ
-  E.succ.succ.succ Domains.succ.succ.succ F.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3))) (.conj
-  (ConstructionProbeLetters.representatives L.succ.succ.succ L.succ.succ.succ (0 : Fin (m+3))) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.mapsTo G.succ.succ.succ (0 : Fin (m+3)) L.succ.succ.succ))
-  (.conj (ConstructionDirectedProduct.graph J.succ.succ.succ Domains.succ.succ.succ Muls.succ.succ.succ (1 :
-  Fin (m+3)) G.succ.succ.succ) (.conj (ConstructionDirectedMonoid.unitImage J.succ.succ.succ
-  Domains.succ.succ.succ Units.succ.succ.succ (1 : Fin (m+3)) unit.succ.succ.succ) (.conj
-  (ConstructionDirectedMarks.markImage J.succ.succ.succ Marks.succ.succ.succ (1 : Fin (m+3))
-  markL.succ.succ.succ) (.conj (ConstructionDirectedHeightCost.laws w.succ.succ.succ Q.succ.succ.succ
-  R.succ.succ.succ top.succ.succ.succ J.succ.succ.succ Domains.succ.succ.succ Muls.succ.succ.succ
-  Heights.succ.succ.succ Costs.succ.succ.succ L.succ.succ.succ (1 : Fin (m+3)) G.succ.succ.succ
-  HL.succ.succ.succ LC.succ.succ.succ) (.conj (ConstructionRoundStepSyntax.objectFields w.succ.succ.succ
-  Q.succ.succ.succ R.succ.succ.succ top.succ.succ.succ L.succ.succ.succ G.succ.succ.succ unit.succ.succ.succ
-  markL.succ.succ.succ HL.succ.succ.succ LC.succ.succ.succ) (.conj (ConstructionDirectedCocone.cocone
-  J.succ.succ.succ E.succ.succ.succ Domains.succ.succ.succ F.succ.succ.succ L.succ.succ.succ (1 : Fin (m+3))
-  K.succ.succ.succ) (.conj (ConstructionTowerSuccessor.fullLegs w.succ.succ.succ Q.succ.succ.succ
-  J.succ.succ.succ Domains.succ.succ.succ Muls.succ.succ.succ Units.succ.succ.succ Marks.succ.succ.succ
-  Heights.succ.succ.succ Costs.succ.succ.succ K.succ.succ.succ L.succ.succ.succ G.succ.succ.succ
-  unit.succ.succ.succ markL.succ.succ.succ HL.succ.succ.succ LC.succ.succ.succ) (.conj
-  (ConstructionTowerSuccessor.profileLegs w.succ.succ.succ J.succ.succ.succ Domains.succ.succ.succ
-  Muls.succ.succ.succ K.succ.succ.succ L.succ.succ.succ G.succ.succ.succ) (.conj
-  (ConstructionRoundStepSyntax.mapFields w.succ.succ.succ Q.succ.succ.succ D.succ.succ.succ L.succ.succ.succ
-  mul.succ.succ.succ G.succ.succ.succ e.succ.succ.succ unit.succ.succ.succ mark.succ.succ.succ
-  markL.succ.succ.succ H.succ.succ.succ C.succ.succ.succ HL.succ.succ.succ LC.succ.succ.succ
-  base.succ.succ.succ) (.conj (ConstructionTowerSuccessor.baseNatural J.succ.succ.succ
-  Origins.succ.succ.succ K.succ.succ.succ base.succ.succ.succ) (.conj (ConstructionRoundStepSyntax.profiles
-  w.succ.succ.succ D.succ.succ.succ L.succ.succ.succ mul.succ.succ.succ G.succ.succ.succ
-  base.succ.succ.succ) (.conj (ConstructionDirectedColimit.colimit J.succ.succ.succ E.succ.succ.succ
-  Domains.succ.succ.succ F.succ.succ.succ Muls.succ.succ.succ Units.succ.succ.succ Heights.succ.succ.succ
-  Costs.succ.succ.succ Marks.succ.succ.succ L.succ.succ.succ (1 : Fin (m+3)) G.succ.succ.succ
-  unit.succ.succ.succ markL.succ.succ.succ HL.succ.succ.succ LC.succ.succ.succ) (.conj
-  (ConstructionDirectedCardinality.boundProperty J.succ.succ.succ Domains.succ.succ.succ L.succ.succ.succ)
-  (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (0 : Fin (m+4)) D.succ.succ.succ.succ
-  L.succ.succ.succ.succ)) (.imp (ConstructionTowerSuccessor.baseNatural J.succ.succ.succ.succ
-  Origins.succ.succ.succ.succ K.succ.succ.succ.succ (0 : Fin (m+4))) (Project.Formula.extensionalEq (.bound
-  (0 : Fin (m+4))) (.bound base.succ.succ.succ.succ)))))))))))))))))))))))))))
+  project_from Result {m} (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C L G unit markL HL LC K base) atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
+    Projection ↦ (model_args% ConstructionDirectedLimitCarrier.projectionGraph),
+    ObjectFields ↦ (model_args% ConstructionRoundStepSyntax.objectFields),
+    MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields),
+    Profiles ↦ (model_args% ConstructionRoundStepSyntax.profiles),
+    Bound ↦ (model_args% ConstructionDirectedCardinality.boundProperty)]
 
-interpret_project_formula result {m} (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C L G unit markL HL LC K base) ↔ Result hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedLimitCarrier.representatives_freeClosed,
-    ConstructionDirectedLimitCarrier.carrier_freeClosed, ConstructionDirectedLimitCarrier.projectionGraph_freeClosed,
-    ConstructionProbeLetters.representatives_freeClosed, ConstructionDirectedProduct.graph_freeClosed,
-    ConstructionDirectedMonoid.unitImage_freeClosed, ConstructionDirectedMarks.markImage_freeClosed,
-    ConstructionDirectedHeightCost.laws_freeClosed, ConstructionRoundStepSyntax.objectFields_freeClosed,
-    ConstructionDirectedCocone.cocone_freeClosed, ConstructionTowerSuccessor.fullLegs_freeClosed,
-    ConstructionTowerSuccessor.profileLegs_freeClosed, ConstructionRoundStepSyntax.mapFields_freeClosed,
-    ConstructionTowerSuccessor.baseNatural_freeClosed, ConstructionRoundStepSyntax.profiles_freeClosed,
-    ConstructionDirectedColimit.colimit_freeClosed, ConstructionDirectedCardinality.boundProperty_freeClosed,
-    Project.Formula.extensionalEq]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionDirectedLimitCarrier.representatives_semantics hM,
-    ConstructionDirectedLimitCarrier.carrier_semantics hM,
-    ConstructionDirectedLimitCarrier.projectionGraph_semantics hM,
-    ConstructionProbeLetters.representatives_semantics hM, ConstructionDirectedProduct.graph_semantics hM,
-    ConstructionDirectedMonoid.unitImage_semantics hM, ConstructionDirectedMarks.markImage_semantics hM,
-    ConstructionDirectedHeightCost.laws_semantics hM, ConstructionRoundStepSyntax.objectFields_semantics hM,
-    ConstructionDirectedCocone.cocone_semantics hM, ConstructionTowerSuccessor.fullLegs_semantics hM,
-    ConstructionTowerSuccessor.profileLegs_semantics hM, ConstructionRoundStepSyntax.mapFields_semantics hM,
-    ConstructionTowerSuccessor.baseNatural_semantics hM, ConstructionRoundStepSyntax.profiles_semantics hM,
-    ConstructionDirectedColimit.colimit_semantics hM, ConstructionDirectedCardinality.boundProperty_semantics hM,
-    ForcingSupportSize.mapsTo_semantics (M := M),
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+certify_project_model result {m} (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C L G unit markL HL LC K base) ↔ Result hM
+  using [source_encoding, ConstructionDirectedLimitCarrier.representatives,
+    ConstructionDirectedLimitCarrier.carrier, ConstructionDirectedLimitCarrier.projectionGraph,
+    ConstructionProbeLetters.representatives, ConstructionDirectedProduct.graph,
+    ConstructionDirectedMonoid.unitImage, ConstructionDirectedMarks.markImage,
+    ConstructionDirectedHeightCost.laws, ConstructionRoundStepSyntax.objectFields,
+    ConstructionDirectedCocone.cocone, ConstructionTowerSuccessor.fullLegs,
+    ConstructionTowerSuccessor.profileLegs, ConstructionRoundStepSyntax.mapFields,
+    ConstructionTowerSuccessor.baseNatural, ConstructionRoundStepSyntax.profiles,
+    ConstructionDirectedColimit.colimit, ConstructionDirectedCardinality.boundProperty,
+    project_source_rule ForcingSupportSize.mapsTo, extensional_eq]
 
 end PPAC.Migration.ConstructionTowerLimit

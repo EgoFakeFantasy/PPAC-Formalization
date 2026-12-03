@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.OrdinalRecursionExtension
 
 /-! 实际后继递归图及保留旧前段的扩展结果；没有预设存在的字段。 -/
@@ -5,8 +6,8 @@ namespace PPAC.Migration.OrdinalRecursionSuccessorSyntax
 open Source SourceAlgebra SourceLogic GraphSyntax RestrictionSyntax OrdinalSyntax OrdinalRecursionSyntax
 open ReplacementPredicates (paramsUp)
 
-def extension {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (g s f d : Fin m) : Formula m :=
-  (OmegaSyntax.successor s d).conj ((ordinal s).conj ((recursor p ρ g s).conj (restrict f g d)))
+source_relation extension {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (g s f d : Fin m) via r :=
+  ⟪OmegaSyntax.successor(s, d) ∧ ordinal(s) ∧ recursor(p, ρ, g, s) ∧ restrict(f, g, d)⟫
 
 def extensionExists {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f d : Fin m) : Formula m := .ex (.ex
   (extension p (paramsUp (paramsUp ρ)) (Fin.last (m+1)) (Fin.last m).castSucc f.castSucc.castSucc d.castSucc.castSucc))
@@ -16,9 +17,6 @@ def successorGraph {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d g : Fin m
 
 def successorExists {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d : Fin m) : Formula m := .ex
   (successorGraph p (paramsUp ρ) d.castSucc (Fin.last m))
-
-derive_rename extension {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (g s f d : Fin m) (r : Fin m → Fin k) by
-  simp only [extension, Formula.rename, OmegaSyntax.successor_rename, ordinal_rename, recursor_rename, restrict_rename]
 
 derive_rename extensionExists {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f d : Fin m) (r : Fin m → Fin k) by
   simp only [extensionExists, Formula.rename, extension_rename, paramsUp,

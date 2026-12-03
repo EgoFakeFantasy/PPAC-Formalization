@@ -1,7 +1,7 @@
 /- Pinned CohenForcing.Condition.insert:229, fresh_level:245,
 separate_labels:256. Reuse singleton fill and the existing ordinal-image bound;
 no new insertion, choice, or cardinal backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCohenFusion
 import PPAC.Migration.ForcingLabelNames
 
@@ -23,14 +23,10 @@ theorem level_unique {z k l : M.Carrier .set} (hk : Level z k) (hl : Level z l) 
   obtain ⟨rfl,_⟩ := PureKuratowski.code_injective hz hz'
   exact (PureKuratowski.code_injective ha ha').2
 
-def level {m : Nat} (z k : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.conj
-    (PureKuratowskiProject.code (.bound z.succ.succ.succ) (.bound 2) (.bound 0))
-    (PureKuratowskiProject.code (.bound 2) (.bound 1) (.bound k.succ.succ.succ)))))
-
-interpret_project_formula level {m} (z k) ↔ Level
-  closed_with [PureKuratowskiProject.code]
-  interpreted_with [KuratowskiZF.code_correct hM]
+project_model level {m} (z k) ↔ Level
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [kuratowski_code]
 
 theorem exists_levels (hM : FirstOrder.Theory.Models M nativeZF)
     {w I K C B S p : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)

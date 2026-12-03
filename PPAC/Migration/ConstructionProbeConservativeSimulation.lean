@@ -21,19 +21,9 @@ open ForcingSupportSize (MapsTo Injection)
 open ForcingConditionGraphs (function_input)
 set_option maxRecDepth 8192
 
-theorem transport_conservative (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem transport_conservative (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
-    (hAlpha : Alphabet D mul e S I A E) (hAlphaN : Alphabet N mulN eN SN IN AN EN)
-    (hf : Conservative D N mul mulN f) (hPres : PreservesProducts mul mulN f)
-    (hAlphabet : AlphabetSimulation S SN A AN E EN f g) (hb : PureKuratowski.PairMember M b fb f)
-    (hW : WordCarrier w D S mul A b W) (hWN : WordCarrier w N SN mulN AN fb WN)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
-    (hGN : MultiplicationGraph hM w N SN zero mulN AN fb WN EN GN)
-    (hUnit : Old zero D e unit) (hUnitN : Old zero N eN unitN)
+    ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : Injection W WN H) (hGraph : WordGraph w D S SN f g W H) (hMul : PreservesProducts G GN H)
     (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
     (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :
@@ -62,12 +52,9 @@ theorem transport_conservative (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨j,J,hj,_,hxj,hyj,_⟩ := hBelow x (word_raw hW (function_input hH.1.1 hX)) y X Y q hX hY hq hxq hyq
     exact ⟨j,hj,hxj,hyj⟩
 
-theorem exists_transport_conservative (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_transport_conservative (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
+    ⟪omegaZeroAndMonoid⟫ (hmN : LeftCancelMonoid N mulN eN)
     (hAlpha : Alphabet D mul e S I A E) (hAlphaN : Alphabet N mulN eN SN IN AN EN)
     (hf : Conservative D N mul mulN f) (hPres : PreservesProducts mul mulN f)
     (hAlphabet : AlphabetSimulation S SN A AN E EN f g) (hb : PureKuratowski.PairMember M b fb f) (hOne : PureKuratowski.PairMember M e eN f)

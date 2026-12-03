@@ -41,13 +41,10 @@ theorem available_iff_at_sub (hM : FirstOrder.Theory.Models M nativeZF)
   · rintro ⟨y,hy,hyx⟩
     exact ⟨s,Os,z,f,y,hSub,hs,hz,hf,hy,hyx⟩
 
-theorem available_sub_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem available_sub_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e diagrams objImage objects S mapImage maps r s Or Os n m nm z f y x : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams)
-    (hObj : MapsTo diagrams objImage objects)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S)
-    (hMaps : MapsTo S mapImage maps) (hSys : ForcingEligibleSystem.System D objects maps)
+    ⟪diagramSystemMap⟫
     (hr : PureKuratowski.PairMember M r Or objects) (hs : PureKuratowski.PairMember M s Os objects)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n D)
     (hmD : (Project.FirstOrderSemantics.reduct M).mem m D) (hnm : Product mul n m nm)
@@ -72,13 +69,10 @@ theorem available_sub_iff (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨_,w,hvw,hwx⟩ := (hcomp v x).mp hvx
     exact ⟨v,hv,(hinj w y x hwx hyx) ▸ hvw⟩
 
-theorem availability_sub (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem availability_sub (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e diagrams objImage objects S mapImage maps r s Or Os a n c z f y x U V : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams)
-    (hObj : MapsTo diagrams objImage objects)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S)
-    (hMaps : MapsTo S mapImage maps) (hSys : ForcingEligibleSystem.System D objects maps)
+    ⟪diagramSystemMap⟫
     (hr : PureKuratowski.PairMember M r Or objects) (hs : PureKuratowski.PairMember M s Os objects)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n D)
     (hc : (Project.FirstOrderSemantics.reduct M).mem c D) (hnc : Product mul n c a)
@@ -131,13 +125,10 @@ theorem exists_fiber (hM : FirstOrder.Theory.Models M nativeZF)
     GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
     ForcingSystemAvailability.carrier_semantics (M := M)] using! hX x
 
-theorem fiber_bijection (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem fiber_bijection (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e diagrams objImage objects S mapImage maps r s Or Os a n c z f U V X Y : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hJ : ConditionalJoins D mul)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams)
-    (hObj : MapsTo diagrams objImage objects)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S)
-    (hMaps : MapsTo S mapImage maps) (hSys : ForcingEligibleSystem.System D objects maps)
+    ⟪diagramSystemMap⟫
     (hr : PureKuratowski.PairMember M r Or objects) (hs : PureKuratowski.PairMember M s Os objects)
     (hc : (Project.FirstOrderSemantics.reduct M).mem c D) (hnc : Product mul n c a)
     (hSub : Sub D mul r n s) (hz : PureKuratowski.Code M z s r)

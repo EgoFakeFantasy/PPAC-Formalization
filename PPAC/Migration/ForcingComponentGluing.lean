@@ -3,7 +3,7 @@ The quotient uses the actual Matches relation on the entire chosen component.
 Only existing native Separation/functional image/set-function constructors are
 used. Consumers: ConcreteSystem.gluedLabel_cardinal, QuotientTransport and
 CodeLinks; no host Quotient replaces the internal construction. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingComponentMatches
 
 namespace PPAC.Migration.ForcingComponentGluing
@@ -75,50 +75,40 @@ def ToGlued (w X Q pr b : M.Carrier .set) : Prop := MapsTo X Q b ∧ ∀ x C,
 def componentPoint {m : Nat} (D I mul q objects maps root p : Fin m) : Project.Formula 1 m :=
   (.conj (ForcingComponentMatches.point D I mul q objects maps p) (.existsE (.existsE (.conj (ProjectSyntax.encode id (PairSyntax.ordered p.succ.succ 1 0)) (ConstructionComponentCofinal.encodedCommon D.succ.succ I.succ.succ mul.succ.succ q.succ.succ root.succ.succ 1)))))
 
-interpret_project_formula componentPoint {m} (D I mul q objects maps root p) ↔ ComponentPoint
-  closed_with [ProjectSyntax.freeClosed, ForcingComponentMatches.point_freeClosed,
-    ConstructionComponentCofinal.encodedCommon_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code,
-    ForcingComponentMatches.point_semantics hM, ConstructionComponentCofinal.encodedCommon_semantics hM]
+certify_project_model componentPoint {m} (D I mul q objects maps root p) ↔ ComponentPoint
+  using [source_encoding, interpretation_rule (KuratowskiZF.source_code), ForcingComponentMatches.point,
+    ConstructionComponentCofinal.encodedCommon]
 
 def component {m : Nat} (D I mul q objects maps root P : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound P.succ)) (componentPoint D.succ I.succ mul.succ q.succ objects.succ maps.succ root.succ 0)))
 
-interpret_project_formula component {m} (D I mul q objects maps root P) ↔ Component
-  closed_with [componentPoint_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, componentPoint_semantics hM]
+certify_project_model component {m} (D I mul q objects maps root P) ↔ Component
+  using [object_iff, componentPoint]
 
 def eqClass {m : Nat} (D I mul q objects maps P p C : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound C.succ)) (.conj (.mem (.bound 0) (.bound P.succ)) (ForcingComponentMatches.matching D.succ I.succ mul.succ q.succ objects.succ maps.succ p.succ 0))))
 
-interpret_project_formula eqClass {m} (D I mul q objects maps P p C) ↔ Class
-  closed_with [ForcingComponentMatches.matching_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, ForcingComponentMatches.matching_semantics hM]
+certify_project_model eqClass {m} (D I mul q objects maps P p C) ↔ Class
+  using [object_iff, ForcingComponentMatches.matching]
 
 def classes {m : Nat} (D I mul q objects maps P Q : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound Q.succ)) (.existsE (.conj (.mem (.bound 0) (.bound P.succ.succ)) (eqClass D.succ.succ I.succ.succ mul.succ.succ q.succ.succ objects.succ.succ maps.succ.succ P.succ.succ 0 1)))))
 
-interpret_project_formula classes {m} (D I mul q objects maps P Q) ↔ Classes
-  closed_with [eqClass_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, eqClass_semantics hM]
+certify_project_model classes {m} (D I mul q objects maps P Q) ↔ Classes
+  using [object_iff, eqClass]
 
 def projection {m : Nat} (D I mul q objects maps P pr : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ 1 0)) (.conj (.mem (.bound 1) (.bound P.succ.succ)) (eqClass D.succ.succ I.succ.succ mul.succ.succ q.succ.succ objects.succ.succ maps.succ.succ P.succ.succ 1 0)))))
 
-interpret_project_formula projection {m} (D I mul q objects maps P pr) ↔ Projection
-  closed_with [ProjectSyntax.freeClosed, eqClass_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    eqClass_semantics hM]
+certify_project_model projection {m} (D I mul q objects maps P pr) ↔ Projection
+  using [object_iff, source_encoding, source_edge, eqClass]
 
 def toGlued {m : Nat} (w X Q pr b : Fin m) : Project.Formula 1 m :=
   (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo b X Q)) (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge b.succ.succ 1 0)) (.conj (.mem (.bound 1) (.bound X.succ.succ)) (.existsE (.conj (ProjectSyntax.encode id (PairSyntax.ordered 0 w.succ.succ.succ 2)) (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ.succ 0 1)))))))))
 
-interpret_project_formula toGlued {m} (w X Q pr b) ↔ ToGlued
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code,
-    KuratowskiZF.source_edge, ForcingSupportSize.mapsTo_semantics (M := M)]
+certify_project_model toGlued {m} (w X Q pr b) ↔ ToGlued
+  using [object_iff, source_encoding, interpretation_rule (KuratowskiZF.source_code), source_edge,
+    project_source_rule ForcingSupportSize.mapsTo]
 
 theorem exists_component (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul q objects maps root A : M.Carrier .set}
@@ -206,13 +196,11 @@ theorem exists_toGlued (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨b,(ForcingSupportSize.native_mapsTo hM X Q b).mpr hb,
     fun x C => (hEdge x C).trans (and_congr Iff.rfl (he x C))⟩
 
-theorem toGlued_bijective (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem toGlued_bijective (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e q diagrams objImage objects S mapImage maps root P Q pr w X b : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams) (hObj : MapsTo diagrams objImage objects)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S) (hMaps : MapsTo S mapImage maps)
-    (hSys : ForcingEligibleSystem.System D objects maps)
+    ⟪diagramSystemMap⟫
     (hP : Component D I mul q objects maps root P) (hpr : MapsTo P Q pr)
     (hQ : Classes D I mul q objects maps P Q) (hProjection : Projection D I mul q objects maps P pr)
     (hw : EncodedCommon D I mul q root w) (hX : VertexFiber D mul objects maps w X)
@@ -245,13 +233,11 @@ theorem toGlued_bijective (hM : FirstOrder.Theory.Models M nativeZF)
     subst E
     exact ⟨x,hx,(hb.2 x C).mpr ⟨hx,r,hr,hrE⟩⟩
 
-theorem toGlued_arrow (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem toGlued_arrow (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e q diagrams objImage objects S mapImage maps root P Q pr v w X Y n b f g x y C E : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams) (hObj : MapsTo diagrams objImage objects)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S) (hMaps : MapsTo S mapImage maps)
-    (hSys : ForcingEligibleSystem.System D objects maps)
+    ⟪diagramSystemMap⟫
     (hP : Component D I mul q objects maps root P) (hProjection : Projection D I mul q objects maps P pr)
     (hX : VertexFiber D mul objects maps v X) (hY : VertexFiber D mul objects maps w Y)
     (hArrow : EncodedArrow D I mul q v w n) (hb : ArrowMap maps v w X Y b)
@@ -285,13 +271,11 @@ def Commuting (D I mul q objects maps Q pr : M.Carrier .set) : Prop :=
     PureKuratowski.PairMember M y x b → PureKuratowski.PairMember M x C f →
     PureKuratowski.PairMember M y E g → C = E
 
-theorem gluing_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem gluing_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e q diagrams objImage objects S mapImage maps root P Q pr : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams) (hObj : MapsTo diagrams objImage objects)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S) (hMaps : MapsTo S mapImage maps)
-    (hSys : ForcingEligibleSystem.System D objects maps)
+    ⟪diagramSystemMap⟫
     (hP : Component D I mul q objects maps root P) (hpr : MapsTo P Q pr)
     (hQ : Classes D I mul q objects maps P Q) (hProjection : Projection D I mul q objects maps P pr) :
     AllFiberMaps D I mul q objects maps root Q pr ∧ Commuting D I mul q objects maps Q pr := by
@@ -305,23 +289,20 @@ theorem gluing_laws (hM : FirstOrder.Theory.Models M nativeZF)
 def allFiberMaps {m : Nat} (D I mul q objects maps root Q pr : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (ConstructionComponentCofinal.encodedCommon D.succ.succ I.succ.succ mul.succ.succ q.succ.succ root.succ.succ 1) (.imp (ForcingComponentFibers.vertexFiber D.succ.succ mul.succ.succ objects.succ.succ maps.succ.succ 1 0) (.existsE (.conj (toGlued 2 1 Q.succ.succ.succ pr.succ.succ.succ 0) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection 0 1 Q.succ.succ.succ)) (.forallE (.imp (.mem (.bound 0) (.bound Q.succ.succ.succ.succ)) (.existsE (.conj (.mem (.bound 0) (.bound 3)) (ProjectSyntax.encode id (Source.SetLanguage.edge 2 0 1)))))))))))))
 
-interpret_project_formula allFiberMaps {m} (D I mul q objects maps root Q pr) ↔ AllFiberMaps
-  closed_with [ProjectSyntax.freeClosed, ConstructionComponentCofinal.encodedCommon_freeClosed,
-    ForcingComponentFibers.vertexFiber_freeClosed, toGlued_freeClosed]
-  interpreted_with [ConstructionComponentCofinal.encodedCommon_semantics hM,
-    ForcingComponentFibers.vertexFiber_semantics hM, toGlued_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.injection_semantics (M := M), KuratowskiZF.source_edge]
+certify_project_model allFiberMaps {m} (D I mul q objects maps root Q pr) ↔ AllFiberMaps
+  using [closure_rule (ProjectSyntax.freeClosed), ConstructionComponentCofinal.encodedCommon,
+    ForcingComponentFibers.vertexFiber, toGlued,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)),
+    project_source_rule ForcingSupportSize.injection, source_edge]
 
 def commuting {m : Nat} (D I mul q objects maps Q pr : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ForcingComponentFibers.vertexFiber D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 11 9) (.imp (ForcingComponentFibers.vertexFiber D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 10 8) (.imp (ConstructionComponentCofinal.encodedArrow D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 11 10 7) (.imp (ForcingComponentFibers.arrowMap maps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 11 10 9 8 6) (.imp (toGlued 11 9 Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ pr.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 5) (.imp (toGlued 10 8 Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ pr.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 4) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 6 2 3)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 5 3 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 4 2 0)) (Project.Formula.extensionalEq (.bound 1) (.bound 0)))))))))))))))))))))))
 
-interpret_project_formula commuting {m} (D I mul q objects maps Q pr) ↔ Commuting
-  closed_with [ProjectSyntax.freeClosed, ConstructionComponentCofinal.encodedArrow_freeClosed,
-    ForcingComponentFibers.vertexFiber_freeClosed, ForcingComponentFibers.arrowMap_freeClosed, toGlued_freeClosed]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ConstructionComponentCofinal.encodedArrow_semantics hM, ForcingComponentFibers.vertexFiber_semantics hM,
-    ForcingComponentFibers.arrowMap_semantics hM, toGlued_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+certify_project_model commuting {m} (D I mul q objects maps Q pr) ↔ Commuting
+  using [closure_rule (ProjectSyntax.freeClosed),
+    interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)),
+    ConstructionComponentCofinal.encodedArrow, ForcingComponentFibers.vertexFiber,
+    ForcingComponentFibers.arrowMap, toGlued,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)), source_edge]
 
 end PPAC.Migration.ForcingComponentGluing

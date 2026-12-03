@@ -137,9 +137,7 @@ theorem cover_step (hM : FirstOrder.Theory.Models M nativeZF)
   · obtain ⟨i,J,j,_,_,_,q,_,hSingle⟩ := ConstructionBlockCuts.source_cut hM hd hCover.2.2.1
     exact (ForcingWithTopCarrier.single_nonempty hSingle he).elim
 
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construction ⟪orderedModelWithDirectedChoice⟫
     {w Q values top D mul e mark H C zero one u K mu B history P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV : M.Carrier .set}
     (hctx : ConstructionSaturationIterationCases.Context hM w Q values top D mul e mark H C zero one u K mu B)

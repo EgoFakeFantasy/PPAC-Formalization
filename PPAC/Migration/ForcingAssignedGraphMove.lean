@@ -17,8 +17,7 @@ open ForcingMapConditions (MapRel)
 set_option maxRecDepth 32768
 set_option maxHeartbeats 500000
 
-private theorem assigned_move_values (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+private model_theorem assigned_move_values (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I G F mul q bound labels E w top K B zero Q s sAct : Fin k) (families : Fin 16 → Fin k)
     {ac d e vertex movedVertex label movedLabel tau movedTau : M.Carrier .set}
     (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -56,8 +55,7 @@ private theorem entry_move (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨R,index0,U0,JT,HT,hMoved,ForcingLocalNameTransport.range_image hRange hComp hImage,hHT,
     ForcingLocalNameTransport.local_name_move hM hData hBound (ForcingTailGroup.range_subset hVertex.1 hRange) hImage hFixing hHT hLocal hTau⟩
 
-theorem witness_move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem witness_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I G F mul q bound labels E w top K B zero Q labelMap bit mu pi inv c a ai : Fin k) (families : Fin 16 → Fin k)
     {p p' x x' y y' : M.Carrier .set}
     (hData : SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env a) (env ai))
@@ -109,8 +107,7 @@ theorem witness_move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       ((ForcingNameConjugacy.action_iff env (rho 6) a y y').mpr hyy)
       ((ForcingNameConjugacy.action_iff env (rho 6) a tau tau').mpr hTau) hpW hppRel).2.mp hy
 
-theorem holds_move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem holds_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I G F mul q bound labels E w top K B zero Q labelMap bit mu pi inv c a ai : Fin k) (families : Fin 16 → Fin k)
     {p p' x x' y y' : M.Carrier .set}
     (hData : SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env a) (env ai))

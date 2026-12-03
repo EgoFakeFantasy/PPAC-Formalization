@@ -23,12 +23,9 @@ def Result (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Original countable_reordering, with actual dependency graph and retained
 carrier constructed here. The original bottom is included before taking hull. -/
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construction ⟪modelWithDirectedChoice⟫
     {w zero one V GV e I R bottom S index cells D s kappa traces Indices A r history outerF : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
     (hStages : Stages V GV e S) (hT : Timeline hM V I R bottom S)
     (hIndex : Index V I R bottom S index)

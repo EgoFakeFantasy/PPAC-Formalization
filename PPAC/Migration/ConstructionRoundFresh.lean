@@ -3,7 +3,7 @@ Keep the actual parent CURRENT-inclusion freshness, not just the weaker
 round-base image consequence. The existing ninth tuple field stores the
 ACTUAL probe generator (or actual Merger root graph), never a zero placeholder.
 Consumer: SAME Candidate/Picked/Extended and global map_succ. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRequestSchedule
 
 namespace PPAC.Migration.ConstructionRoundFresh
@@ -25,40 +25,20 @@ def Completed (w D mul zero one request W G mark O base roots : M.Carrier .set) 
     ∀ i r x, PureKuratowski.PairMember M i r roots → ¬ PureKuratowski.PairMember M x r O
 
 
-def probeWitness {m : Nat} (w W G mark base a b node gen : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge base.succ.succ.succ
-  a.succ.succ.succ (2 : Fin (m+3)))) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge
-  base.succ.succ.succ b.succ.succ.succ (1 : Fin (m+3)))) (.conj (ConstructionProbeMappedPathSyntax.nodeMap
-  node.succ.succ.succ base.succ.succ.succ (0 : Fin (m+3))) (ConstructionPersistentProfiles.probeProfile
-  w.succ.succ.succ W.succ.succ.succ G.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3)) mark.succ.succ.succ
-  gen.succ.succ.succ (0 : Fin (m+3)))))))))
-
-interpret_project_formula probeWitness {m} (w W G mark base a b node gen) ↔ ProbeWitness
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,
-    ConstructionPersistentProfiles.probeProfile_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM, ConstructionPersistentProfiles.probeProfile_semantics hM]
+project_model probeWitness {m} (w W G mark base a b node gen) ↔ ProbeWitness
+  atom_rules [
+    NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap)]
+  using [source_encoding, source_edge, ConstructionProbeMappedPathSyntax.nodeMap,
+    ConstructionPersistentProfiles.probeProfile]
 
 
 def completed {m : Nat} (w D mul zero one request W G mark O base roots : Fin m) : Project.Formula 1 m :=
-  (.disj (.existsE (.existsE (.existsE (.conj (ConstructionRequestSchedule.probeCode zero.succ.succ.succ (2 :
-  Fin (m+3)) (1 : Fin (m+3)) (0 : Fin (m+3)) request.succ.succ.succ) (.conj (probeWitness w.succ.succ.succ
-  W.succ.succ.succ G.succ.succ.succ mark.succ.succ.succ base.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3))
-  (0 : Fin (m+3)) roots.succ.succ.succ) (.forallE (.neg (ProjectSyntax.encode id (Source.SetLanguage.edge
-  O.succ.succ.succ.succ (0 : Fin (m+4)) roots.succ.succ.succ.succ))))))))) (.existsE (.existsE (.conj
-  (ConstructionRequestSchedule.mergerCode one.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)) request.succ.succ)
-  (.conj (ConstructionRoundStepSyntax.mergerDone (1 : Fin (m+2)) D.succ.succ W.succ.succ mul.succ.succ
-  G.succ.succ (0 : Fin (m+2)) base.succ.succ roots.succ.succ) (.forallE (.forallE (.forallE (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge roots.succ.succ.succ.succ.succ (2 : Fin (m+5)) (1 : Fin
-  (m+5)))) (.neg (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ.succ.succ (0 : Fin
-  (m+5)) (1 : Fin (m+5))))))))))))))
+  project_from Completed {m} (w D mul zero one request W G mark O base roots) atom_rules [
+    MergerDone ↦ (model_args% ConstructionRoundStepSyntax.mergerDone)]
 
-interpret_project_formula completed {m} (w D mul zero one request W G mark O base roots) ↔ Completed
-  closed_with [ProjectSyntax.freeClosed, ConstructionRequestSchedule.probeCode_freeClosed, probeWitness_freeClosed,
-    ConstructionRequestSchedule.mergerCode_freeClosed, ConstructionRoundStepSyntax.mergerDone_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionRequestSchedule.probeCode_semantics hM, probeWitness_semantics hM,
-    ConstructionRequestSchedule.mergerCode_semantics hM, ConstructionRoundStepSyntax.mergerDone_semantics hM]
+certify_project_model completed {m} (w D mul zero one request W G mark O base roots) ↔ Completed
+  using [source_encoding, source_edge, ConstructionRequestSchedule.probeCode, probeWitness,
+    ConstructionRequestSchedule.mergerCode, ConstructionRoundStepSyntax.mergerDone]
 
 
 theorem probe_of_completed {w D mul zero one request W G mark O base roots a b node : M.Carrier .set}
@@ -82,11 +62,9 @@ theorem merger_of_completed {w D mul zero one request W G mark O base roots n P 
     subst n'; subst P'
     exact ⟨hp,hFresh⟩
 
-theorem probe (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem probe (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top zero one u D mul e mark H C N mulN eN markN HN CN f a b node : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : ConstructionRealCuts.CutCarrier hM w Q R)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
@@ -109,11 +87,9 @@ theorem probe (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨oa,ob,mappedW,(hComp a oa).mpr ⟨fa,hfa,ha⟩,(hComp b ob).mpr ⟨fb,hfb,hb'⟩,
     node_comp hComp hMapN hMapW,hProfile⟩
 
-theorem merger (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem merger (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top zero one u D mul e mark H C N mulN eN markN HN CN f n P : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : ConstructionRealCuts.CutCarrier hM w Q R)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)

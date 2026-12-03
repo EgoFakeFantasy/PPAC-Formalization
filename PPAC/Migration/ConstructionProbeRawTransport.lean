@@ -177,11 +177,9 @@ theorem reduced_transport (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨fun hgood k hk hd => hgood k hk ((prefixHead_transport hg hh hmap hDiv hCone hb hfx k).mpr hd),
     fun hgood k hk hd => hgood k hk ((prefixHead_transport hg hh hmap hDiv hCone hb hfx k).mp hd)⟩
 
-theorem headDiv_transport (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem headDiv_transport (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g q r : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hf : MapsTo D N f) (hg : MapsTo S SN g)
     (hDiv : DivisionReflection D N mul mulN f) (hCone : ConeMap S SN A AN f g)
     (hb : PureKuratowski.PairMember M b fb f) (htr : Value w D S SN f g q r) :

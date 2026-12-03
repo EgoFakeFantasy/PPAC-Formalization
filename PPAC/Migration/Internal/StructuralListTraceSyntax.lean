@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.StructuralConsUnique
 import PPAC.Migration.Internal.CheckedSequence
 
@@ -5,8 +6,7 @@ import PPAC.Migration.Internal.CheckedSequence
 namespace PPAC.Migration.Internal.StructuralListTraceSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax SequenceSyntax StructuralListSyntax
 
-def step {m} (w a b : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) w.castSucc).conj (consCode w.castSucc (Fin.last m) a.castSucc b.castSucc))
+source_relation step {m k} (w a b : Fin m) via r := ⟪∃ x, x ∈ w ∧ consCode(w, x, a, b)⟫
 def rowWitness {m} (w f i : Fin m) : Formula (m+3) :=
   (successor (Fin.last m).castSucc.castSucc i.castSucc.castSucc.castSucc).conj
     ((edge f.castSucc.castSucc.castSucc i.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc).conj
@@ -26,8 +26,6 @@ def validBody {m} (w n : Fin m) : Formula (m+5) := trace w.castSucc.castSucc.cas
   (Fin.last (m+2)).castSucc.castSucc (Fin.last (m+3)).castSucc (Fin.last (m+4)) n.castSucc.castSucc.castSucc.castSucc.castSucc
 def valid {m} (w n : Fin m) : Formula m := .ex (.ex (.ex (.ex (.ex (validBody w n)))))
 
-theorem step_rename {m k} (w a b : Fin m) (r : Fin m → Fin k) : (step w a b).rename r = step (r w) (r a) (r b) := by
-  simp only [step, Formula.rename, consCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 theorem row_rename {m k} (w f i : Fin m) (r : Fin m → Fin k) : (row w f i).rename r = row (r w) (r f) (r i) := by
   simp only [row, rowWitness, Formula.rename, successor_rename, edge_rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 theorem links_rename {m k} (w l f : Fin m) (r : Fin m → Fin k) : (links w l f).rename r = links (r w) (r l) (r f) := by

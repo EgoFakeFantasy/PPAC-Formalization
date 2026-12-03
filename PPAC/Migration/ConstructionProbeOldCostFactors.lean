@@ -26,11 +26,9 @@ theorem minimum_of_image {D W mul G Emb x q : M.Carrier .set}
   ⟨ForcingConditionGraphs.function_input hEmb.1 hxq,fun y oy hy => hDiv x y q oy hxq hy⟩
 
 /-- The source cap equation and min bound, for every least old right multiple. -/
-theorem cost_le_minimum (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem cost_le_minimum (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Emb C V Cap LC e G unit q g c cg : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : WordCarrier w D S mul A b W) (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (hCon : ForcingDiagramPoset.Conical D mul e) (hEmb : MapsTo D W Emb)
     (hOld : ConstructionProbeOldEmbedding.OldGraph zero D Emb) (hC : MapsTo D R C) (hCap : MapsTo W R Cap)
@@ -52,11 +50,9 @@ theorem cost_le_minimum (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Exact source old-factor conclusion, using the already completed old/gate
 alternatives and actual old-image profile. All witnesses are internal. -/
-theorem cost_old_factor (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem cost_old_factor (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Emb C V Cap LC e G unit q y oy c : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : WordCarrier w D S mul A b W) (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (hCon : ForcingDiagramPoset.Conical D mul e) (hEmb : MapsTo D W Emb)
     (hOld : ConstructionProbeOldEmbedding.OldGraph zero D Emb) (hC : MapsTo D R C) (hCap : MapsTo W R Cap)

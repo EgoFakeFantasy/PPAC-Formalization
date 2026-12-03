@@ -28,11 +28,9 @@ theorem minimum_of_gate {w D S zero mul A W G Emb q s g : M.Carrier .set}
   exact ConstructionProbeGates.gate_dvd_old_iff hz hGate ((hOld y oy).mp hy) (hEmb.2 y oy hy)
 
 /-- Source cost_le_gate, with the literal native Gate rather than an oracle. -/
-theorem cost_le_gate (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem cost_le_gate (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Emb C V Cap LC e G unit q s g c cg : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : WordCarrier w D S mul A b W) (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (hCon : ForcingDiagramPoset.Conical D mul e) (hEmb : MapsTo D W Emb)
     (hOld : ConstructionProbeOldEmbedding.OldGraph zero D Emb) (hC : MapsTo D R C) (hCap : MapsTo W R Cap)
@@ -47,11 +45,9 @@ theorem cost_le_gate (hM : FirstOrder.Theory.Models M nativeZF)
     (minimum_of_gate hz hEmb hOld hg hGate) hcg hqc
 
 /-- Source outside-block factor, reusing the existing exit-gate producer. -/
-theorem cost_other_block_factor (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem cost_other_block_factor (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Emb C V Cap LC e G unit unitW q z s c : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : WordCarrier w D S mul A b W) (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (hCon : ForcingDiagramPoset.Conical D mul e) (hEmb : MapsTo D W Emb)
     (hOld : ConstructionProbeOldEmbedding.OldGraph zero D Emb) (hC : MapsTo D R C) (hCap : MapsTo W R Cap)
@@ -88,11 +84,9 @@ theorem cost_other_block_factor (hM : FirstOrder.Theory.Models M nativeZF)
       cost_le_gate hM hw hz hzw hW hm hCon hEmb hOld hC hCap hCapG hL hDiv hq hg hGate hcg hqc⟩
 
 /-- Source old-old strict margin on the same actual height/cost graphs. -/
-theorem uniform_margin_old (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem uniform_margin_old (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Emb H C Off V Cap HL LC e G unit unitW x y ox oy hx hy : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : WordCarrier w D S mul A b W) (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (hmW : ForcingDiagramPoset.LeftCancelMonoid W G unitW)
     (hCon : ForcingDiagramPoset.Conical D mul e) (hEmb : MapsTo D W Emb)

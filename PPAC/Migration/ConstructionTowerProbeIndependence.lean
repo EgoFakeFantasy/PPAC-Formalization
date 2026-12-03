@@ -1,7 +1,7 @@
 /- Pinned CompleteRounds.probes_ne_of_lt / probes_independent_of_lt.
 Use the canonical family, prior-cut profile, actual transition, and the later
 probe's full old-stage freshness/independence. All positions/cuts are internal. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerProbeFamily
 
 namespace PPAC.Migration.ConstructionTowerProbeIndependence
@@ -182,23 +182,11 @@ theorem exists_independent_family (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨Inputs,Family,hPositions,hMap,hGraph,hProfiles,
     independent hM hCtx hRec hF hSteps hEvents hRoots hCode hk hCut hPositions hMap hGraph⟩
 
-def independentFamily {m : Nat} (Inputs V GV Family baseV a markV : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection Family Inputs V)) (.forallE (.forallE
-  (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Family.succ.succ.succ.succ (3
-  : Fin (m+4)) (1 : Fin (m+4)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Family.succ.succ.succ.succ (2 : Fin (m+4)) (0 : Fin (m+4)))) (.imp (.neg (Project.Formula.extensionalEq
-  (.bound (3 : Fin (m+4))) (.bound (2 : Fin (m+4))))) (.existsE (.existsE (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge baseV.succ.succ.succ.succ.succ.succ a.succ.succ.succ.succ.succ.succ (1 : Fin
-  (m+6)))) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product GV.succ.succ.succ.succ.succ.succ (1
-  : Fin (m+6)) markV.succ.succ.succ.succ.succ.succ (0 : Fin (m+6)))) (ConstructionProbeCones.joinProperty
-  V.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ (1 : Fin (m+4)).succ.succ (0 : Fin
-  (m+4)).succ.succ (0 : Fin (m+6)))))))))))))))
-
-interpret_project_formula independentFamily {m} (Inputs V GV Family baseV a markV) ↔ Independent
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, ConstructionProbeCones.joinProperty_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ForcingSupportSize.injection_semantics (M := M), ForcingDiagramOrder.product_semantics (M := M),
-    ConstructionProbeCones.joinProperty_semantics hM]
+project_model independentFamily {m} (Inputs V GV Family baseV a markV) ↔ Independent
+  atom_rules [
+    Injection ↦ (ProjectSyntax.encode id (Source.SetLanguage.injection coord[0] coord[2] coord[1])),
+    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
+  using [source_encoding, source_edge, extensional_eq, project_source_rule ForcingSupportSize.injection,
+    project_source_rule ForcingDiagramOrder.product, ConstructionProbeCones.joinProperty]
 
 end PPAC.Migration.ConstructionTowerProbeIndependence

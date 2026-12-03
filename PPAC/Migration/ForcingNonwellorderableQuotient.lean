@@ -16,10 +16,7 @@ open ForcingSupportSize (Injection Small)
 set_option maxRecDepth 65536
 set_option maxHeartbeats 2400000
 
-private theorem data_reindex (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (other : Fin n → M.Carrier .set)
-    (base : Fin k → Fin n) (he : ∀ i, other (base i) = env i)
-    (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain names r labelSet : Fin k) (codes order group support fixing ranks selection rankBound tab : M.Carrier .set) :
+private model_theorem data_reindex (hM : FirstOrder.Theory.Models M nativeZF) ⟪assignmentReindexing⟫ (I G F mul q bound labels E root w chain names r labelSet : Fin k) (codes order group support fixing ranks selection rankBound tab : M.Carrier .set) :
     ForcingOrbitCodeParameters.Data hM other (fun j => base (rho j)) (base I) (base G) (base F) (base mul) (base q) (base bound) (base labels) (base E) (base root) (base w) (base chain) (base names) (base r) (base labelSet) codes order group support fixing ranks selection rankBound tab ↔
       ForcingOrbitCodeParameters.Data hM env rho I G F mul q bound labels E root w chain names r labelSet codes order group support fixing ranks selection rankBound tab := by
   let up : Fin k → Fin (k+2) := fun j => j.succ.succ
@@ -42,10 +39,7 @@ private theorem data_reindex (hM : FirstOrder.Theory.Models M nativeZF) {k n : N
     id_eq,hSelected,Fin.cases_succ,he]
 
 
-private theorem record_reindex (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (other : Fin n → M.Carrier .set)
-    (base : Fin k → Fin n) (he : ∀ i, other (base i) = env i)
-    (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero root chain names high objects maps : Fin k) (output : M.Carrier .set) :
+private model_theorem record_reindex (hM : FirstOrder.Theory.Models M nativeZF) ⟪assignmentReindexing⟫ (I K B w G F mul q bound labels E zero root chain names high objects maps : Fin k) (output : M.Carrier .set) :
     ForcingOrbitParameterRecord.Record hM other (fun j => base (rho j)) (base I) (base K) (base B) (base w) (base G) (base F) (base mul) (base q) (base bound) (base labels) (base E) (base zero) (base root) (base chain) (base names) (base high) (base objects) (base maps) output ↔
       ForcingOrbitParameterRecord.Record hM env rho I K B w G F mul q bound labels E zero root chain names high objects maps output := by
   have hData (r index U labelSet codes order group support fixing ranks selection rankBound tab : M.Carrier .set) :
@@ -64,10 +58,7 @@ private theorem record_reindex (hM : FirstOrder.Theory.Models M nativeZF) {k n :
       codes order group support fixing ranks selection rankBound tab
   simp only [ForcingOrbitParameterRecord.Record,he,hData]
 
-private theorem family_reindex (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (other : Fin n → M.Carrier .set)
-    (base : Fin k → Fin n) (he : ∀ i, other (base i) = env i)
-    (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient : Fin k) (records : M.Carrier .set) :
+private model_theorem family_reindex (hM : FirstOrder.Theory.Models M nativeZF) ⟪assignmentReindexing⟫ (I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient : Fin k) (records : M.Carrier .set) :
     ForcingOrbitParameterFamily.Family hM other (fun j => base (rho j)) (base I) (base K) (base B) (base w) (base G) (base F) (base mul) (base q) (base bound) (base labels) (base E) (base zero) (base names) (base high) (base objects) (base maps) (base reps) (base chains) (base orbitQuotient) records ↔
       ForcingOrbitParameterFamily.Family hM env rho I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient records := by
   have hRecord (root chain : M.Carrier .set) (output : M.Carrier .set) :
@@ -94,10 +85,7 @@ private theorem value_congr {k n : Nat} {R : Source.Formula (k+2)} {S : Source.F
   simp only [ForcingRelationClassMove.Value,ForcingRelationClass.Class,ForcingSeparation.Separated,
     ForcingSeparation.atomic_congr hR,ForcingSeparation.force_congr hR hH]
 
-private theorem quotient_reindex {k n : Nat}
-    (env : Fin k → M.Carrier .set) (other : Fin n → M.Carrier .set)
-    (base : Fin k → Fin n) (he : ∀ i, other (base i) = env i)
-    (rho : Fin 7 → Fin k) (G F mul I K c t b labels E : Fin k) (name : M.Carrier .set) :
+private model_theorem quotient_reindex ⟪assignmentReindexing⟫ (G F mul I K c t b labels E : Fin k) (name : M.Carrier .set) :
     ForcingQuotientName.Quotient other (fun j => base (rho j)) (base G) (base F) (base mul) (base I)
       (base K) (base c) (base t) (base b) (base labels) (base E) name ↔
       ForcingQuotientName.Quotient env rho G F mul I K c t b labels E name := by
@@ -113,31 +101,17 @@ private theorem quotient_reindex {k n : Nat}
     ForcingRelationClassMove.family_semantics,value_congr hR hH,he]
   rfl
 
-private theorem above (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+private model_theorem above ⟪orderedModelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I K B w G F mul one mu history mark H C incoming base q A Hq labelMap top bit labels E bound zero high Q values groundTop seedMul seedUnit seedMark seedH seedC ordinalOne u seedK stageBound P outerF d0 name z0 groundValues lo p b Ap Hp XP ordinal enum list Power continuum s j sigma d z : Fin k)
     (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
+    ⟪diagramActionAndFilter⟫
+    ⟪omegaAndHartogsCardinal⟫
     (hSmallD : ForcingSupportSize.Small (env (rho 0)) (env mu))
     (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env K))
     (hRow : ConstructionTowerHistory.Row (env history) (env K) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env K))
-    (hLabelMap : ForcingConditionGraphs.FunctionOn (env K) (env labelMap))
-    (hTop : ForcingWithTopCarrier.Empty (env top))
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env labels))
-    (hLabelBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env bound))
+    ⟪boundedLabels⟫
     (hq : Injection (env (rho 0)) (env I) (env q))
-    (hRange : ForcingSupportedNames.Range (env (rho 0)) (env q) (env A))
-    (hHq : ForcingLabelPermutations.Fixing (env G) (env A) (env Hq))
-    (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
+    ⟪supportedRange⟫
     (hObjFields : ConstructionRoundFields.ObjectFields hM (env w) (env Q) (env values) (env groundTop) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C))
     (hMark : (Project.FirstOrderSemantics.reduct M).mem (env mark) (env (rho 0)))
     (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
@@ -226,27 +200,15 @@ private theorem above (hM : FirstOrder.Theory.Models M nativeZF)
     hK hm hJ hp hG hF hw hMu hI hSmallD hMergers hRow hLabelMap hTop hLabels hLabelBound hq hRange hHq hE hctx.2.2.2.2.2.2.2.1 hNames hDiagrams hObj hObjects hCommon hVertices hQuotient hProjection hReps hChains hArrows hMaps hMapFamily hRecordFull hProjections hQ hR hTopCut hObjFields hMark hCard hd0 hz0 hEHS hNameFull hUncountable hCoding hLo hBit hBits hpI hSubq hAp hHp hXP hb hEnum hList hTwo hKLeMu hParameters hAllIdeals hbNe hEf hs hSub hd hSupp hRestr hz hj hSigmaFull hOutsideFull
   exact ⟨graph,hHS,hSupp,(ForcingSeparation.force_congr hOrderRel hDomain _ _ _ _).mp hForce⟩
 
-theorem nonwellorderable (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem nonwellorderable ⟪orderedModelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I K B w G F mul one mu history mark H C incoming base labelMap top bit labels E bound zero high Q values groundTop seedMul seedUnit seedMark seedH seedC ordinalOne u seedK stageBound P outerF name groundValues lo Power continuum initial : Fin k)
     (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
+    ⟪diagramActionAndFilter⟫
+    ⟪omegaAndHartogsCardinal⟫
     (hSmallD : ForcingSupportSize.Small (env (rho 0)) (env mu))
     (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env K))
     (hRow : ConstructionTowerHistory.Row (env history) (env K) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env K))
-    (hLabelMap : ForcingConditionGraphs.FunctionOn (env K) (env labelMap))
-    (hTop : ForcingWithTopCarrier.Empty (env top))
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env labels))
-    (hLabelBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env bound))
+    ⟪boundedLabels⟫
     (hObjFields : ConstructionRoundFields.ObjectFields hM (env w) (env Q) (env values) (env groundTop) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C))
     (hMark : (Project.FirstOrderSemantics.reduct M).mem (env mark) (env (rho 0)))
     (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
@@ -447,10 +409,7 @@ theorem result_freeClosed {k : Nat} (rho : Fin 7 → Fin k) (G F mul labels name
 
 
 /-- Reuse the existing quotient-name transport on identical family and collector witnesses. -/
-theorem quotient_transport {k n : Nat}
-    (env : Fin k → M.Carrier .set) (other : Fin n → M.Carrier .set)
-    (base : Fin k → Fin n) (he : ∀ i, other (base i) = env i)
-    (rho : Fin 7 → Fin k) (G F mul I K c t b labels E : Fin k) (name : M.Carrier .set) :
+model_theorem quotient_transport ⟪assignmentReindexing⟫ (G F mul I K c t b labels E : Fin k) (name : M.Carrier .set) :
     ForcingQuotientName.Quotient other (fun j => base (rho j)) (base G) (base F) (base mul) (base I)
       (base K) (base c) (base t) (base b) (base labels) (base E) name ↔
       ForcingQuotientName.Quotient env rho G F mul I K c t b labels E name :=

@@ -2,7 +2,7 @@
 The optional table is the ORIGINAL partial graph of (i,j) -> (a,b).
 Reuse existing uniformize_formula_l, native products/Separation and literal
 CopyRel/WellFormed. All indices are internal sets; no standard-n restriction. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDiagramPlacements
 
 namespace PPAC.Migration.ConstructionDiagramPrescription
@@ -53,39 +53,21 @@ def DisjointNone (D F P : M.Carrier .set) : Prop :=
 def Result (n D mul F P : M.Carrier .set) : Prop :=
   WellFormed n D P ∧ Prescription n D P ∧ Valid n D mul P ∧ Matches n D mul F P ∧ NoDiagonal P ∧ DisjointNone D F P
 
-def commonRoot {m : Nat} (D I mul r s a b : Fin m) : Project.Formula 1 m :=
-  (.conj (.mem (.bound a) (.bound D)) (.conj (.mem (.bound b) (.bound D)) (.existsE (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.injection (0 : Fin (m+1)) D.succ I.succ)) (.conj
-  (ProjectSyntax.encode id (ForcingDiagramOrder.sub D.succ mul.succ r.succ a.succ (0 : Fin (m+1)))) (.conj
-  (ProjectSyntax.encode id (ForcingDiagramOrder.sub D.succ mul.succ s.succ b.succ (0 : Fin (m+1))))
-  (ConstructionDiagramPlacements.rangeIntersection D.succ r.succ s.succ (0 : Fin (m+1)))))))))
-interpret_project_formula commonRoot {m} (D I mul r s a b) ↔ CommonRoot
-  closed_with [ProjectSyntax.freeClosed, ConstructionDiagramPlacements.rangeIntersection_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.injection_semantics (M := M), ForcingDiagramOrder.sub_semantics (M := M),
-    ConstructionDiagramPlacements.rangeIntersection_semantics hM]
+project_model commonRoot {m} (D I mul r s a b) ↔ CommonRoot
+  atom_rules [
+    Injection ↦ (ProjectSyntax.encode id (Source.SetLanguage.injection coord[0] coord[2] coord[1]))]
+  using [source_encoding, project_source_rule ForcingSupportSize.injection,
+    project_source_rule ForcingDiagramOrder.sub, ConstructionDiagramPlacements.rangeIntersection]
 
 def candidate {m : Nat} (n D I mul F key ab : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound
-  key.succ.succ.succ.succ.succ.succ) (.bound (5 : Fin (m+6))) (.bound (4 : Fin (m+6)))) (.conj
-  (PureKuratowskiProject.code (.bound ab.succ.succ.succ.succ.succ.succ) (.bound (3 : Fin (m+6))) (.bound (2
-  : Fin (m+6)))) (.conj (.mem (.bound (5 : Fin (m+6))) (.bound n.succ.succ.succ.succ.succ.succ)) (.conj
-  (.mem (.bound (4 : Fin (m+6))) (.bound n.succ.succ.succ.succ.succ.succ)) (.conj (.neg
-  (Project.Formula.extensionalEq (.bound (5 : Fin (m+6))) (.bound (4 : Fin (m+6))))) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (1 : Fin
-  (m+6)))) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ.succ.succ.succ (4 : Fin
-  (m+6)) (0 : Fin (m+6)))) (commonRoot D.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ (1 : Fin (m+6)) (0 : Fin (m+6)) (3 : Fin (m+6)) (2 : Fin
-  (m+6))))))))))))))))
-interpret_project_formula candidate {m} (n D I mul F key ab) ↔ Candidate
-  closed_with [PureKuratowskiProject.code, Project.Formula.extensionalEq, ProjectSyntax.freeClosed,
-    commonRoot_freeClosed]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge, commonRoot_semantics hM]
+  project_from Candidate {m} (n D I mul F key ab) atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0])),
+    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
+certify_project_model candidate {m} (n D I mul F key ab) ↔ Candidate
+  using [closure_rule (PureKuratowskiProject.code), extensional_eq,
+    interpretation_rule (KuratowskiZF.code_correct hM), source_encoding, source_edge, commonRoot]
 
-theorem exists_selected_table (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) (n D I mul F : M.Carrier .set) :
+model_theorem exists_selected_table ⟪modelWithDirectedChoice⟫ (n D I mul F : M.Carrier .set) :
     ∃ U DD P, KeyDomain n D I mul F U ∧
       (Project.FirstOrderSemantics.reduct M).IsCartesianProduct (KuratowskiZF.interpretation hM) DD D D ∧
       (Project.FirstOrderSemantics.reduct M).IsSetFunctionFromTo (KuratowskiZF.interpretation hM) P U DD ∧
@@ -271,8 +253,7 @@ theorem no_start_of_disjoint {n D I mul F P i j r s : M.Carrier .set}
   obtain ⟨_,y,hy,_,hyz⟩ := (hSubS a z).mp haz
   exact hDisjoint z ⟨⟨x,hx,hxz⟩,⟨y,hy,hyz⟩⟩
 
-theorem exists_prescription (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_prescription ⟪modelWithDirectedChoice⟫
     {n D I mul F : M.Carrier .set} (hF : Family n D I F) (hExact : ExactFamily n D I mul F) :
     ∃ P, Result n D mul F P := by
   obtain ⟨U,DD,P,hDomain,hDD,hP,hSelect⟩ := exists_selected_table hM hChoice n D I mul F
@@ -283,8 +264,7 @@ theorem exists_prescription (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Actual consumer of the ALREADY PROVED all-internal finite Merger
 property on the SAME final row; returns actual roots and exact realization
 inside Complete, with the SAME newly constructed literal prescription. -/
-theorem realize_family (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem realize_family ⟪modelWithDirectedChoice⟫
     {w history kappa D mul e mark H C incoming base n I F : M.Carrier .set}
     (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
     (hRow : ConstructionTowerHistory.Row history kappa D mul e mark H C incoming base kappa)

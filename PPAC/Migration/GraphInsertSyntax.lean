@@ -1,30 +1,17 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.GraphInsertFunction
 
 /-! 图扩展的完整对象结果，同时记录精确边刻画和完整functionOn。 -/
 namespace PPAC.Migration.GraphInsertSyntax
 open Source SourceAlgebra PairSyntax GraphSyntax InsertSyntax
 
-def edgeLaw {m} (g f x y : Fin m) : Formula m :=
-  .all (.all ((edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-    ((edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).disj
-      ((Formula.equal (Fin.last m).castSucc x.castSucc.castSucc).conj (.equal (Fin.last (m+1)) y.castSucc.castSucc)))))
+source_relation edgeLaw {m k} (g f x y : Fin m) via r :=
+  ⟪∀ u u1, edge(g, u, u1) ↔ edge(f, u, u1) ∨ u = x ∧ u1 = y⟫
 
-def witness {m} (g e p f d x y : Fin m) : Formula m :=
-  (ordered p x y).conj ((insert e d x).conj ((insert g f p).conj
-    ((functionOn g e).conj (edgeLaw g f x y))))
+source_relation witness {m k} (g e p f d x y : Fin m) via r :=
+  ⟪ordered(p, x, y) ∧ insert(e, d, x) ∧ insert(g, f, p) ∧ functionOn(g, e) ∧ edgeLaw(g, f, x, y)⟫
 
-def existsExtension {m} (f d x y : Fin m) : Formula m :=
-  .ex (.ex (.ex (witness (Fin.last (m+2)) (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc
-    f.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc)))
-
-derive_rename edgeLaw {m k} (g f x y) with r using
-  [Formula.iff, Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename witness {m k} (g e p f d x y) with r using
-  [Formula.rename, ordered_rename, insert_rename, functionOn_rename, edgeLaw_rename]
-
-derive_rename existsExtension {m k} (f d x y) with r using
-  [Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsExtension {m k} (f d x y : Fin m) via r := ⟪∃ x1 x2 x3, witness(x3, x2, x1, f, d, x, y)⟫
 
 theorem all_edges {m} {Γ : Context m} (g f p x y : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))

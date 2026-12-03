@@ -2,6 +2,7 @@
 Use actual dependent-index data and its already proved Cover facts. Native
 ordinal classification supplies limit cases; actual range continuity supplies
 strictly earlier cuts. No new order, recursion, limit object or proof kernel. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionBlockCuts
 import PPAC.Migration.ConstructionBlockContinuity
 
@@ -138,10 +139,7 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨bottom,hb,hall,fun _ hl => classify hM hk hd hall hb hl⟩
 
 def cases {m : Nat} (kappa Indices zero c : Fin m) : Project.Formula 1 m :=
-  (.disj (ProjectSyntax.encode id (ForcingWithTopCarrier.empty c)) (.existsE (.existsE (.existsE (.conj (.mem
-  (.bound 2) (.bound kappa.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Indices.succ.succ.succ 2 1)) (.conj (.mem (.bound 0) (.bound 1)) (.conj (ConstructionBlockCuts.cut 2 0
-  c.succ.succ.succ) (.disj (Project.Formula.isLimitOrdinal (.bound 0)) (.conj (Project.Formula.extensionalEq
-  (.bound 0) (.bound zero.succ.succ.succ)) (Project.Formula.isLimitOrdinal (.bound 2))))))))))))
+  project_from Cases {m} (kappa Indices zero c) atom_rules [
+    IsLimitOrdinal ↦ (Project.Formula.isLimitOrdinal (.bound coord[0]))]
 
 end PPAC.Migration.ConstructionCutLimits

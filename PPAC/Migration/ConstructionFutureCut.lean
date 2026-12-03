@@ -82,12 +82,10 @@ theorem paste (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Source future_cut's selected successor: the earlier future apex R is
 placed inside the old original stage D, then the actual intermediate cell
 is pasted. Exact generation is recovered from the resulting full pushout. -/
-theorem selected (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem selected (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero V GV e A B C D E T R PA PB PC PD PE PT PR GA GB GC GD GE GT GR
       ia ib ic idD ie it ir : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
     (hA : Base V GV e A PA GA ia) (hB : Base V GV e B PB GB ib)
     (hC : Base V GV e C PC GC ic) (hD : Base V GV e D PD GD idD)

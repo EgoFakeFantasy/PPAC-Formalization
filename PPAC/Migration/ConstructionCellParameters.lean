@@ -2,7 +2,7 @@
 Merger.parameters/countable:321-334. Consumer: actual Attachment dependency
 graph construction/countability, then selected successor and global tower.
 Use native graphs and existing donor countable-image/product/union bounds. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionAttachmentDependencies
 import PPAC.Migration.ConstructionCellPreimage
 
@@ -53,11 +53,7 @@ def ProbeParameters (a b d node parameters : M.Carrier .set) : Prop := ∀ z,
     z = a ∨ z = b ∨ z = d ∨ ∃ i, PureKuratowski.PairMember M i z node
 
 def probeParameters {m : Nat} (a b d node parameters : Fin m) : Project.Formula 1 m :=
-  .forallE (.iff (.mem (.bound 0) (.bound parameters.succ))
-    (.disj (Project.Formula.extensionalEq (.bound 0) (.bound a.succ))
-      (.disj (Project.Formula.extensionalEq (.bound 0) (.bound b.succ))
-        (.disj (Project.Formula.extensionalEq (.bound 0) (.bound d.succ))
-          (.existsE (ProjectSyntax.encode id (Source.SetLanguage.edge node.succ.succ 0 1)))))))
+  project_from ProbeParameters {m} (a b d node parameters) atom_rules []
 
 model_formula_contract probeParameters {m} (a b d node parameters) ↔ ProbeParameters
   closed_by by
@@ -128,8 +124,7 @@ def side {m : Nat} (left : Bool) (P e i j z : Fin m) : Project.Formula 1 m :=
 theorem side_freeClosed {m : Nat} (left : Bool) (P e i j z : Fin m) : (side left P e i j z).FreeClosed := by
   simp [side,Definitional.Formula.FreeClosed,ConstructionMergerRelations.start_freeClosed,Project.Formula.extensionalEq]
 
-theorem side_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (left : Bool) (P e i j z : Fin m) :
+model_theorem side_semantics ⟪modelFormulaEnvironment⟫ (left : Bool) (P e i j z : Fin m) :
     Project.Formula.satisfies env (side left P e i j z) ↔
       Side left (env.bound P) (env.bound e) (env.bound i) (env.bound j) (env.bound z) := by
   cases left <;> simp only [side,Side,Bool.false_eq_true,if_false,if_true,
@@ -147,8 +142,7 @@ def coordinate {m : Nat} (left : Bool) (P e q z : Fin m) : Project.Formula 1 m :
 theorem coordinate_freeClosed {m : Nat} (left : Bool) (P e q z : Fin m) : (coordinate left P e q z).FreeClosed := by
   simp -implicitDefEqProofs [coordinate,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,side_freeClosed]
 
-theorem coordinate_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (left : Bool) (P e q z : Fin m) :
+model_theorem coordinate_semantics ⟪modelFormulaEnvironment⟫ (left : Bool) (P e q z : Fin m) :
     Project.Formula.satisfies env (coordinate left P e q z) ↔
       Coordinate left (env.bound P) (env.bound e) (env.bound q) (env.bound z) := by
   simp only [coordinate,Coordinate,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
@@ -207,10 +201,7 @@ def MergerMember (P z : M.Carrier .set) : Prop := ∃ i j a b,
   Start P i j a b ∧ (z = a ∨ z = b)
 
 def mergerMember {m : Nat} (P z : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.existsE
-    (.conj (ConstructionMergerRelations.start P.succ.succ.succ.succ 3 2 1 0)
-      (.disj (Project.Formula.extensionalEq (.bound z.succ.succ.succ.succ) (.bound 1))
-        (Project.Formula.extensionalEq (.bound z.succ.succ.succ.succ) (.bound 0)))))))
+  project_from MergerMember {m} (P z) atom_rules []
 
 model_formula_contract mergerMember {m} (P z) ↔ MergerMember
   closed_by by
@@ -293,8 +284,7 @@ def Result (w D I W V H e O P F R parameters old generators C deps : M.Carrier .
     ConstructionAttachmentDependencies.Graph D I generators parameters R C deps ∧
     ConstructionCountableConservativeHull.Dependencies w R deps
 
-theorem exists_result (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem exists_result ⟪constructibleOrderModel⟫
     {w D I W V H e O P F R parameters old generators : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hA : ConstructionAttachmentCoefficients.ImageResult w D I W V H e O P F R old generators)
@@ -318,12 +308,9 @@ theorem exists_result (hM : FirstOrder.Theory.Models M nativeZF)
   · exact hGenR.2 i z hiz
   · exact hDR z (((hC.2 x S).mp hxS).2.1.1 z hz)
 
-theorem actual_probe (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem actual_probe ⟪constructibleOrderModel⟫
     {w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hA : ConstructionProbePushout.Presentation hM w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)
     (hF : ConstructionProbePushout.Hom W V G H unit eV F)
     (hFixed : ConstructionAttachmentCoefficients.OldFixed O F) (hRange : Range W F R) :
@@ -335,8 +322,7 @@ theorem actual_probe (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨supports,deps,hData⟩ := exists_result hM hOrder hw hSame hA.probes_map hPD hPS (omega_small hM w)
   exact ⟨parameters,old,generators,supports,deps,hParam,hData⟩
 
-theorem actual_merger (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem actual_merger ⟪constructibleOrderModel⟫
     {w n zero D mul e P C L projection A W T B G unit O roots V H eV F R : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w)
@@ -354,13 +340,8 @@ theorem actual_merger (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨parameters,old,generators,supports,deps,hParam,hData⟩
 
 def result {m : Nat} (w D I W V H e O P F R parameters old generators C deps : Fin m) : Project.Formula 1 m :=
-  (.conj (ConstructionAttachmentCoefficients.imageResult w D I W V H e O P F R old generators)
-      (.conj (Project.Formula.subset (.bound parameters) (.bound D))
-      (.conj (ProjectSyntax.encode id (ForcingSupportSize.small parameters w))
-      (.conj (ProjectSyntax.encode id (ForcingSupportSize.small I w))
-      (.conj (ConstructionAttachmentDependencies.supports w D I V H e old generators R C)
-      (.conj (ConstructionAttachmentDependencies.graph D I generators parameters R C deps)
-      (ConstructionCountableConservativeHull.dependencies w R deps)))))))
+  project_from Result {m} (w D I W V H e O P F R parameters old generators C deps) atom_rules [
+    Subset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0]))]
 
 model_formula_contract result {m} (w D I W V H e O P F R parameters old generators C deps) ↔ Result
   closed_by by

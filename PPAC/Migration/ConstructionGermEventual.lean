@@ -2,7 +2,7 @@
 Actual internal sequence space, equivalence classes and quotient projection.
 The bound and all later indices range over internal omega, not host Nat.
 Consumer: rawPattern:413 and StableSelectors.good_dense:207-219. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionFractionOrder
 
 namespace PPAC.Migration.ConstructionGermEventual
@@ -16,17 +16,11 @@ def Same (w f g : M.Carrier .set) : Prop := ∃ N,
     (Project.FirstOrderSemantics.reduct M).mem n w → NatLe N n → ∀ v,
       (PureKuratowski.PairMember M n v f ↔ PureKuratowski.PairMember M n v g)
 
-def same {m : Nat} (w f g : Fin m) : Project.Formula 1 m := .existsE (.conj
-  (.mem (.bound 0) (.bound w.succ)) (.forallE (.imp (.mem (.bound 0) (.bound w.succ.succ))
-    (.imp (.disj (Project.Formula.extensionalEq (.bound 1) (.bound 0)) (.mem (.bound 1) (.bound 0)))
-      (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ.succ 1 0))
-        (ProjectSyntax.encode id (Source.SetLanguage.edge g.succ.succ.succ 1 0))))))))
-
-interpret_project_formula same {m} (w f g) ↔ Same
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq]
-  interpreted_with [NatLe, Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+project_model same {m} (w f g) ↔ Same
+  atom_rules [
+    NatLe ↦ (.disj (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])) (.mem (.bound coord[1]) (.bound coord[0])))]
+  using [closure_rule (ProjectSyntax.freeClosed), interpretation_rule (NatLe), object_iff, extensional_eq,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)), source_edge]
 
 theorem same_refl {w f : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) : Same w f f := by
   obtain ⟨z,_,hz⟩ := hw.1.1
@@ -73,10 +67,8 @@ def Space (w A S : M.Carrier .set) : Prop := ∀ f,
 def space {m : Nat} (w A S : Fin m) : Project.Formula 1 m := .forallE (.iff
   (.mem (.bound 0) (.bound S.succ)) (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 0 w.succ A.succ)))
 
-interpret_project_formula space {m} (w A S) ↔ Space
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), ForcingSupportSize.mapsTo_semantics (M := M)]
+certify_project_model space {m} (w A S) ↔ Space
+  using [object_iff, source_encoding, project_source_rule ForcingSupportSize.mapsTo]
 
 def Class (w S f C : M.Carrier .set) : Prop := ∀ g,
   (Project.FirstOrderSemantics.reduct M).mem g C ↔ (Project.FirstOrderSemantics.reduct M).mem g S ∧ Same w f g
@@ -84,32 +76,23 @@ def Class (w S f C : M.Carrier .set) : Prop := ∀ g,
 def eqClass {m : Nat} (w S f C : Fin m) : Project.Formula 1 m := .forallE (.iff
   (.mem (.bound 0) (.bound C.succ)) (.conj (.mem (.bound 0) (.bound S.succ)) (same w.succ f.succ 0)))
 
-interpret_project_formula eqClass {m} (w S f C) ↔ Class
-  closed_with [same_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, same_semantics hM]
+certify_project_model eqClass {m} (w S f C) ↔ Class
+  using [object_iff, same]
 
 def Classes (w S Q : M.Carrier .set) : Prop := ∀ C,
   (Project.FirstOrderSemantics.reduct M).mem C Q ↔ ∃ f, (Project.FirstOrderSemantics.reduct M).mem f S ∧ Class w S f C
 
-def classes {m : Nat} (w S Q : Fin m) : Project.Formula 1 m := .forallE (.iff
-  (.mem (.bound 0) (.bound Q.succ)) (.existsE (.conj (.mem (.bound 0) (.bound S.succ.succ))
-    (eqClass w.succ.succ S.succ.succ 0 1))))
-
-interpret_project_formula classes {m} (w S Q) ↔ Classes
-  closed_with [eqClass_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, eqClass_semantics hM]
+project_model classes {m} (w S Q) ↔ Classes
+  atom_rules [Class ↦ (model_args% eqClass)]
+  using [object_iff, eqClass]
 
 def Projection (w S pr : M.Carrier .set) : Prop := ∀ f C,
   PureKuratowski.PairMember M f C pr ↔ (Project.FirstOrderSemantics.reduct M).mem f S ∧ Class w S f C
 
-def projection {m : Nat} (w S pr : Fin m) : Project.Formula 1 m := .forallE (.forallE (.iff
-  (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ 1 0))
-  (.conj (.mem (.bound 1) (.bound S.succ.succ)) (eqClass w.succ.succ S.succ.succ 1 0))))
-
-interpret_project_formula projection {m} (w S pr) ↔ Projection
-  closed_with [ProjectSyntax.freeClosed, eqClass_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, eqClass_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+project_model projection {m} (w S pr) ↔ Projection
+  atom_rules [Class ↦ (model_args% eqClass)]
+  using [object_iff, interpretation_rule (eqClass_semantics hM), source_encoding,
+    closure_rule (eqClass_freeClosed), source_edge]
 
 theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) (w S f : M.Carrier .set) : ∃ C, Class w S f C := by
   let schema : Project.UnarySchema 2 := { body := same 1 2 0, freeClosed := same_freeClosed .. }
@@ -161,16 +144,10 @@ theorem exists_quotient (hM : FirstOrder.Theory.Models M nativeZF) (w S : M.Carr
 def Exact (w pr : M.Carrier .set) : Prop := ∀ f g C E,
   PureKuratowski.PairMember M f C pr → PureKuratowski.PairMember M g E pr → (C = E ↔ Same w f g)
 
-def exactProjection {m : Nat} (w pr : Fin m) : Project.Formula 1 m := .forallE (.forallE (.forallE (.forallE
-  (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ.succ.succ 3 1))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ.succ.succ 2 0))
-      (.iff (Project.Formula.extensionalEq (.bound 1) (.bound 0)) (same w.succ.succ.succ.succ 3 2)))))))
-
-interpret_project_formula exactProjection {m} (w pr) ↔ Exact
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, same_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM), same_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+project_model exactProjection {m} (w pr) ↔ Exact
+  atom_rules []
+  using [closure_rule (ProjectSyntax.freeClosed), object_iff, extensional_eq, same,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)), source_edge]
 
 theorem construction (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .set} (A : M.Carrier .set)
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :

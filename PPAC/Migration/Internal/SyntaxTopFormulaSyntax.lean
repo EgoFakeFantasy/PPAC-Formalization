@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxTopFormulaAtCodes
 
 /-! 首槽公式判断：两份实际唯一数值环境见证均为对象量词，不要求调用方提供环境码。 -/
@@ -7,9 +8,9 @@ open Source SourceAlgebra SourceLogic SyntaxRenameQuerySyntax
 def instantiateInput {m} (w a b A t n : Fin m) : Formula m :=
   (SyntaxTopEnvironmentSyntax.instantiateInput w a b A t).conj (FormulaCodeSyntax.formulaCode w n A b)
 
-def instantiateState {m} (w a b A t n q R S : Fin m) : Formula m :=
-  (SyntaxTopCodedEnvironmentSyntax.instantiateCoded w a b A t R S).conj
-    (SyntaxMixedFormulaJudgmentSyntax.substituted w R S A b a b n q)
+source_relation instantiateState {m k} (w a b A t n q R S : Fin m) via ρ :=
+  ⟪SyntaxTopCodedEnvironmentSyntax.instantiateCoded(w, a, b, A, t, R, S)
+    ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, R, S, A, b, a, b, n, q)⟫
 
 def instantiateBody {m} (w a b A t n q : Fin m) : Formula (m+2) :=
   instantiateState w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
@@ -18,10 +19,6 @@ def instantiated {m} (w a b A t n q : Fin m) : Formula m := .ex (.ex (instantiat
 
 def instantiateExists {m} (w a b A t n : Fin m) : Formula m := .ex
   (instantiated w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc n.castSucc (Fin.last m))
-
-theorem instantiateState_rename {m k} (w a b A t n q R S : Fin m) (ρ : Fin m → Fin k) :
-    (instantiateState w a b A t n q R S).rename ρ = instantiateState (ρ w) (ρ a) (ρ b) (ρ A) (ρ t) (ρ n) (ρ q) (ρ R) (ρ S) := by
-  simp only [instantiateState, Formula.rename, SyntaxTopCodedEnvironmentSyntax.instantiateCoded_rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
 
 theorem instantiated_rename {m k} (w a b A t n q : Fin m) (ρ : Fin m → Fin k) :
     (instantiated w a b A t n q).rename ρ = instantiated (ρ w) (ρ a) (ρ b) (ρ A) (ρ t) (ρ n) (ρ q) := by
@@ -44,12 +41,12 @@ theorem intro_instantiate_exists {m} {Γ : Context m} (w a b A t n q : Fin m)
   apply Derives.exI q
   exact of_eq (by simp only [Formula.instantiate, instantiated_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hq
 
-def abstractInput {m} (w a b A B n : Fin m) : Formula m :=
-  (SyntaxTopEnvironmentSyntax.abstractInput w a b A B).conj (FormulaCodeSyntax.formulaCode w n a B)
+source_relation abstractInput {m k} (w a b A B n : Fin m) via ρ :=
+  ⟪SyntaxTopEnvironmentSyntax.abstractInput(w, a, b, A, B) ∧ FormulaCodeSyntax.formulaCode(w, n, a, B)⟫
 
-def abstractState {m} (w a b A B n q R S : Fin m) : Formula m :=
-  (SyntaxTopCodedEnvironmentSyntax.abstractCoded w a b A B R S).conj
-    (SyntaxMixedFormulaJudgmentSyntax.substituted w R S a B A b n q)
+source_relation abstractState {m k} (w a b A B n q R S : Fin m) via ρ :=
+  ⟪SyntaxTopCodedEnvironmentSyntax.abstractCoded(w, a, b, A, B, R, S)
+    ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, R, S, a, B, A, b, n, q)⟫
 
 def abstractBody {m} (w a b A B n q : Fin m) : Formula (m+2) :=
   abstractState w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
@@ -58,13 +55,6 @@ def abstracted {m} (w a b A B n q : Fin m) : Formula m := .ex (.ex (abstractBody
 
 def abstractExists {m} (w a b A B n : Fin m) : Formula m := .ex
   (abstracted w.castSucc a.castSucc b.castSucc A.castSucc B.castSucc n.castSucc (Fin.last m))
-
-derive_rename abstractInput {m k} (w a b A B n) with ρ using
-  [Formula.rename, SyntaxTopEnvironmentSyntax.abstractInput_rename, FormulaCodeSyntax.formulaCode_rename]
-
-theorem abstractState_rename {m k} (w a b A B n q R S : Fin m) (ρ : Fin m → Fin k) :
-    (abstractState w a b A B n q R S).rename ρ = abstractState (ρ w) (ρ a) (ρ b) (ρ A) (ρ B) (ρ n) (ρ q) (ρ R) (ρ S) := by
-  simp only [abstractState, Formula.rename, SyntaxTopCodedEnvironmentSyntax.abstractCoded_rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
 
 theorem abstracted_rename {m k} (w a b A B n q : Fin m) (ρ : Fin m → Fin k) :
     (abstracted w a b A B n q).rename ρ = abstracted (ρ w) (ρ a) (ρ b) (ρ A) (ρ B) (ρ n) (ρ q) := by

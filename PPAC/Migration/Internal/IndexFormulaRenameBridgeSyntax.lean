@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.IndexTermCodedBinderTransport
 
 /-! 所有内部元数据上的公式重命名传输归纳命题；递归指标为内部源码。 -/
@@ -5,25 +6,15 @@ namespace PPAC.Migration.Internal.IndexFormulaRenameBridgeSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-def statement {m} (w I J R S a b c d n q : Fin m) : Formula m :=
-  (IndexTermImageCodeSyntax.environment w I J R S a b c d).imp
-    ((SyntaxRenameJudgmentSyntax.renamed w I J a b c d n q).imp (SyntaxMixedFormulaJudgmentSyntax.substituted w R S a b c d n q))
+source_relation statement {m k} (w I J R S a b c d n q : Fin m) via ρ :=
+  ⟪IndexTermImageCodeSyntax.environment(w, I, J, R, S, a, b, c, d)
+    → SyntaxRenameJudgmentSyntax.renamed(w, I, J, a, b, c, d, n, q)
+    → SyntaxMixedFormulaJudgmentSyntax.substituted(w, R, S, a, b, c, d, n, q)⟫
 
-def property {m} (w n : Fin m) : Formula m :=
-  .all (.all (.all (.all (.all (.all (.all (.all (.all (statement w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+4)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+5)).castSucc.castSucc.castSucc (Fin.last (m+6)).castSucc.castSucc (Fin.last (m+7)).castSucc n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+8)))))))))))
+source_relation property {m k} (w n : Fin m) via ρ :=
+  ⟪∀ u u1 u2 u3 u4 u5 u6 u7 u8, statement(w, u, u1, u2, u3, u4, u5, u6, u7, n, u8)⟫
 
-def earlier {m} (w n : Fin m) : Formula m := .all
-  (((Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)).imp (property w.castSucc (Fin.last m)))
-
-theorem statement_rename {m k} (w I J R S a b c d n q : Fin m) (ρ : Fin m → Fin k) :
-    (statement w I J R S a b c d n q).rename ρ = statement (ρ w) (ρ I) (ρ J) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
-  simp only [statement, Formula.rename, IndexTermImageCodeSyntax.environment_rename, SyntaxRenameJudgmentSyntax.renamed_rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
-
-derive_rename property {m k} (w n) with ρ using
-  [Formula.rename, statement_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename earlier {m k} (w n) with ρ using
-  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation earlier {m k} (w n : Fin m) via ρ := ⟪∀ u, u ∈ w ∧ u ∈ n → property(w, u)⟫
 
 theorem property_at {m} {Γ : Context m} (w I J R S a b c d n q : Fin m)
     (hp : Derives Γ (property w n)) : Derives Γ (statement w I J R S a b c d n q) :=

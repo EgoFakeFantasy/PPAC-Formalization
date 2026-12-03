@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProjectSubsetLaws
 import PPAC.Migration.Internal.ProjectSubsetAssembly
 
@@ -7,14 +8,10 @@ open Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def prepared {m} (w b z x y : Fin m) (env : Fin 5 → Fin m) : Formula m :=
-  (successor (env 0) b).conj ((ProjectBoundShiftSyntax.shifted w x (env 1)).conj
-    ((ProjectBoundShiftSyntax.shifted w y (env 2)).conj
-      ((SyntaxVariableSyntax.code true w z (env 3)).conj (SyntaxAtomSyntax.zeroScalar w (env 4)))))
-
-derive_rename prepared {m l} (w b z x y : Fin m) (env : Fin 5 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [prepared, Formula.rename, successor_rename, ProjectBoundShiftSyntax.shifted_rename,
-    SyntaxVariableSyntax.code_rename, SyntaxAtomSyntax.zeroScalar_rename]
+source_relation prepared {m l} (w b z x y : Fin m) (env : Fin 5 → Fin m) via ρ :=
+  ⟪successor(env @ 0, b) ∧ ProjectBoundShiftSyntax.shifted(w, x, env @ 1)
+    ∧ ProjectBoundShiftSyntax.shifted(w, y, env @ 2) ∧ SyntaxVariableSyntax.code(true, w, z, env @ 3)
+    ∧ SyntaxAtomSyntax.zeroScalar(w, env @ 4)⟫
 
 theorem finish {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b z x y : Fin m) (env : Fin 5 → Fin m)
     (hw : Derives Γ (omega w)) (hp : Derives Γ (prepared w b z x y env)) : Derives Γ (ProjectSubsetSyntax.existsOutput w b z x y) := by

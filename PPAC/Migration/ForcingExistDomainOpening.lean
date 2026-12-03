@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingExistDomainSource
 import PPAC.Migration.ForcingExistDomainImages
 import PPAC.Migration.ForcingExistChildTerms
@@ -22,14 +23,11 @@ def rows {k m} (Dom : Source.Formula (k+1)) (w z B f j x Nraw : Fin m) (v : Fin 
 derive_rename rows {k m l} (Dom : Source.Formula (k+1)) (w z B f j x Nraw : Fin m) (v : Fin 4 → Fin m) (s : Fin 3 → Fin m) (ρ : Fin m → Fin l) by
   simp only [rows, Formula.rename, ForcingGuardCode.matrix_rename, ForcingExistDomainSource.data_rename]
 
-def path {m} (w z B f j d T L M D n q r y o : Fin m) (v : Fin 4 → Fin m) (s : Fin 3 → Fin m) : Formula m :=
-  (SyntaxCodedMixedTermSyntax.substituted w (s 1) (s 2) z j (v 0) f n q).conj
-    ((SyntaxCodedMixedTermSyntax.substituted w (v 2) (v 3) (v 0) f B f q r).conj
-      ((SyntaxCodedMixedTermSyntax.substituted w L M B f d T r y).conj
-        (SyntaxCodedMixedTermSyntax.substituted w (s 1) D z j d T n o)))
-derive_rename path {m l} (w z B f j d T L M D n q r y o : Fin m) (v : Fin 4 → Fin m) (s : Fin 3 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [path, Formula.rename, SyntaxCodedMixedTermSyntax.substituted_rename]
-
+source_relation path {m l} (w z B f j d T L M D n q r y o : Fin m) (v : Fin 4 → Fin m) (s : Fin 3 → Fin m) via ρ :=
+  ⟪SyntaxCodedMixedTermSyntax.substituted(w, s @ 1, s @ 2, z, j, v @ 0, f, n, q)
+    ∧ SyntaxCodedMixedTermSyntax.substituted(w, v @ 2, v @ 3, v @ 0, f, B, f, q, r)
+    ∧ SyntaxCodedMixedTermSyntax.substituted(w, L, M, B, f, d, T, r, y)
+    ∧ SyntaxCodedMixedTermSyntax.substituted(w, s @ 1, D, z, j, d, T, n, o)⟫
 -- Terminal lookups are shared by the original lifted opening and the
 -- query obtained by putting an actual name into the bound table.
 private def parameterPoint {m} (w f j Base M i o : Fin m) : Formula m :=

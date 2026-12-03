@@ -2,7 +2,7 @@
 Construct theta=1/4+letterHeight/4, sigma=1-theta and factor=min(1/8,letterCost/4).
 All graphs use native definable-function construction and existing cut arithmetic.
 No new scalar oracle, real field, recursion, finite fold or object Choice. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerHeightCost
 import PPAC.Migration.ConstructionProbeHeightIntervalGraphs
 
@@ -57,28 +57,11 @@ def Recipe (hM : FirstOrder.Theory.Models M nativeZF)
     SumCut hM w Q quarter qh theta ∧ ConstructionCutDifference.Value hM w Q theta unit sigma ∧
     SumCut hM w Q theta sigma unit ∧ ConstructionCutMinimum.Value eighth qc factor
 
-def recipe {m : Nat} (w Q four unit quarter eighth H C s theta sigma factor : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge
-  H.succ.succ.succ.succ s.succ.succ.succ.succ 3)) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge C.succ.succ.succ.succ s.succ.succ.succ.succ 2)) (.conj
-  (ConstructionCutDivision.value w.succ.succ.succ.succ Q.succ.succ.succ.succ
-  four.succ.succ.succ.succ 3 1) (.conj (ConstructionCutDivision.value w.succ.succ.succ.succ
-  Q.succ.succ.succ.succ four.succ.succ.succ.succ 2 0) (.conj (ConstructionCutAddition.sumCut
-  w.succ.succ.succ.succ Q.succ.succ.succ.succ quarter.succ.succ.succ.succ 1
-  theta.succ.succ.succ.succ) (.conj (ConstructionCutDifference.value w.succ.succ.succ.succ
-  Q.succ.succ.succ.succ theta.succ.succ.succ.succ unit.succ.succ.succ.succ
-  sigma.succ.succ.succ.succ) (.conj (ConstructionCutAddition.sumCut w.succ.succ.succ.succ
-  Q.succ.succ.succ.succ theta.succ.succ.succ.succ sigma.succ.succ.succ.succ
-  unit.succ.succ.succ.succ) (ConstructionCutMinimum.value eighth.succ.succ.succ.succ 0
-  factor.succ.succ.succ.succ))))))))))))
-
-interpret_project_formula recipe {m} (w Q four unit quarter eighth H C s theta sigma factor) ↔ Recipe hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionCutDivision.value_freeClosed,
-    ConstructionCutDifference.value_freeClosed, ConstructionCutAddition.sumCut_freeClosed,
-    ConstructionCutMinimum.value_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionCutDivision.value_semantics hM, ConstructionCutDifference.value_semantics hM,
-    ConstructionCutAddition.sumCut_semantics hM, ConstructionCutMinimum.value_semantics]
+project_model recipe {m} (w Q four unit quarter eighth H C s theta sigma factor) ↔ Recipe hM
+  atom_rules []
+  using [source_encoding, source_edge, ConstructionCutDivision.value, ConstructionCutDifference.value,
+    ConstructionCutAddition.sumCut, closure_rule (ConstructionCutMinimum.value_freeClosed),
+    interpretation_rule (ConstructionCutMinimum.value_semantics)]
 
 theorem recipe_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q four unit quarter eighth S R H C s theta sigma factor theta' sigma' factor' : M.Carrier .set}
@@ -95,10 +78,9 @@ theorem recipe_unique (hM : FirstOrder.Theory.Models M nativeZF)
   have he := ConstructionCutAddition.sum_unique hM ht ht';subst theta'
   exact ⟨rfl,ConstructionCutDifference.value_unique hM hs hs',ConstructionCutMinimum.value_unique hM hb hb'⟩
 
-theorem recipe_bounds (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem recipe_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R S one two three four unit quarter eighth H C s theta sigma factor : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hd : ConstructionBaseWeights.Digits w one two three)
+    ⟪rationalCutCarrier⟫ (hd : ConstructionBaseWeights.Digits w one two three)
     (hf : (Project.FirstOrderSemantics.reduct M).SuccessorOf four three)
     (hfw : (Project.FirstOrderSemantics.reduct M).mem four w)
     (hUnit : Cut hM w Q unit) (hUnitN : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p unit)
@@ -130,10 +112,9 @@ theorem recipe_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     ConstructionCutMinimum.value_nonempty hM hw hQ hEighth hQCCut hb hEighthN hQCNonempty,
     (ConstructionCutMinimum.value_bounds hb).1⟩
 
-theorem exists_recipe (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_recipe (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R S one two three four unit quarter eighth H C s : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hd : ConstructionBaseWeights.Digits w one two three)
+    ⟪rationalCutCarrier⟫ (hd : ConstructionBaseWeights.Digits w one two three)
     (hf : (Project.FirstOrderSemantics.reduct M).SuccessorOf four three)
     (hfw : (Project.FirstOrderSemantics.reduct M).mem four w)
     (hUnit : Cut hM w Q unit) (hUnitN : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p unit)
@@ -175,8 +156,7 @@ theorem selected_freeClosed {m : Nat} (i : Fin 3) (w Q four unit quarter eighth 
     (selected i w Q four unit quarter eighth H C s value).FreeClosed := by
   simp -implicitDefEqProofs [selected,Definitional.Formula.FreeClosed,recipe_freeClosed]
 
-theorem selected_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (i : Fin 3)
+model_theorem selected_semantics ⟪modelFormulaEnvironment⟫ (i : Fin 3)
     (w Q four unit quarter eighth H C s value : Fin m) :
     Project.Formula.satisfies env (selected i w Q four unit quarter eighth H C s value) ↔
       Selected i hM (env.bound w) (env.bound Q) (env.bound four) (env.bound unit) (env.bound quarter)
@@ -239,10 +219,9 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     fun s v => (hGraph s v).trans (and_congr_right (fun _ => he s v))⟩
 
 /-- All constants and all three actual parameter graphs, from source bounds. -/
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R S H C one unit : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (ho : (Project.FirstOrderSemantics.reduct M).mem one w)
+    ⟪rationalCutCarrier⟫ (ho : (Project.FirstOrderSemantics.reduct M).mem one w)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (hUnit : Cut hM w Q unit) (hUnitN : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p unit)
     (hH : MapsTo S R H) (hC : MapsTo S R C)

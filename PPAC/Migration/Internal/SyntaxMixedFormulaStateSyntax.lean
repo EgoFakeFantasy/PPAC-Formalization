@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxCodedMixedBinderFields
 
 
@@ -10,7 +11,8 @@ def seven {m} (r s a b c d q : Fin m) : Fin 7 → Fin m := Fin.cases r (Fin.case
 
 def cell {m} (w r s a b c d q h : Fin m) : Formula m := forest 7 w (seven r s a b c d q) h
 
-def legal {m} (w r s a b c d q : Fin m) : Formula m := (termLists w a b c d r s).conj (formulaCode w q c d)
+source_relation legal {m n} (w r s a b c d q : Fin m) via ρ :=
+  ⟪termLists(w, a, b, c, d, r, s) ∧ formulaCode(w, q, c, d)⟫
 
 def state {m} (w r s a b c d q h : Fin m) : Formula m := (cell w r s a b c d q h).conj (legal w r s a b c d q)
 
@@ -32,8 +34,6 @@ theorem seven_map {m n} (r s a b c d q : Fin m) (ρ : Fin m → Fin n) :
   exact Fin.cases rfl (fun j => Fin.elim0 j) j
 
 derive_rename cell {m n} (w r s a b c d q h) with ρ using [forest_rename, seven_map]
-
-derive_rename legal {m n} (w r s a b c d q) with ρ using [Formula.rename, termLists_rename, formulaCode_rename]
 
 derive_rename state {m n} (w r s a b c d q h) with ρ using [Formula.rename, cell_rename, legal_rename]
 

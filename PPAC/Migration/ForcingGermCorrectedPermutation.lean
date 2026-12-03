@@ -11,8 +11,7 @@ open ForcingConditionGraphs (Permutation InverseGraph CompositionGraph function_
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
 
-theorem corrected_permute (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices projection reps detectorDomain detectorSites patternCarrier selectorDomain selector s sAct sAc d e vertex movedVertex label movedLabel tau movedTau : Fin k)
+model_theorem corrected_permute (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices projection reps detectorDomain detectorSites patternCarrier selectorDomain selector s sAct sAc d e vertex movedVertex label movedLabel tau movedTau : Fin k)
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))

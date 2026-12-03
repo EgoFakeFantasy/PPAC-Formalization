@@ -39,8 +39,7 @@ def stableAt {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
         (ForcingForcedAvailability.carrier R (fun j => (up (base j)).succ) (fun j => (up (rho j)).succ)
           (up G).succ (up F).succ (up mul).succ (up bound).succ 0 6 5 (up tau).succ 4)))))))))))))))
 
-theorem permute (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul act : Fin k)
+model_theorem permute (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul act : Fin k)
     {I K B w mu pi inv c ai one bound labels E q ac d movedD vertex movedVertex tau movedTau : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) I K B w (env G) (env F) mu pi inv c (env act) ai)

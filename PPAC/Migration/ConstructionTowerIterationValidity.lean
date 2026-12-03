@@ -182,8 +182,7 @@ theorem recursive_valid (hM : FirstOrder.Theory.Models M nativeZF)
       exact ⟨next,segment,hSucc,hValid,hPrefixRestriction⟩
   exact hAll history hRec hSub
 
-theorem exists_valid (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem exists_valid ⟪constructibleOrderModel⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u lengthBound Schedule) :
     ∃ history, Recursive hM w Q R top D mul e mark H C zero one lengthBound Schedule lengthBound history ∧
       Valid hM w Q R top D mul e mark H C lengthBound history := by
@@ -193,8 +192,7 @@ theorem exists_valid (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Actual recursive tower WITH the original full weighted diagram, all
 fromBase maps/naturality, and exact internal time table. -/
-theorem exists_tower (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem exists_tower ⟪constructibleOrderModel⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u lengthBound Schedule) :
     ∃ history Domains Muls Units Marks Heights Costs Incoming Origins Times E P F,
       Recursive hM w Q R top D mul e mark H C zero one lengthBound Schedule lengthBound history ∧

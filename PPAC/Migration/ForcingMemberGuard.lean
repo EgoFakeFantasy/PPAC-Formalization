@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingGuardCode
 import PPAC.Migration.ForcingFormulaAtoms
 import PPAC.Migration.Internal.SyntaxForestFieldValues
@@ -48,11 +49,7 @@ theorem identity_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a f 
     (.conjL hB) (.conjR hB) (under hi B) hY1
   exact of_eq (SyntaxVariableSyntax.code_rename false w i Y Fin.castSucc).symm hout
 
-def data {m} (w x q i sym Y : Fin m) : Formula m :=
-  (SyntaxAtomSyntax.zeroScalar w sym).conj ((SyntaxVariableSyntax.code false w i Y).conj
-    (SyntaxAtomSyntax.memberCode w sym x Y q))
-theorem data_rename {m l} (w x q i sym Y : Fin m) (ρ : Fin m → Fin l) :
-    (data w x q i sym Y).rename ρ = data (ρ w) (ρ x) (ρ q) (ρ i) (ρ sym) (ρ Y) := by
-  simp only [data, Formula.rename, SyntaxAtomSyntax.zeroScalar_rename, SyntaxVariableSyntax.code_rename, SyntaxAtomSyntax.memberCode_rename]
-
+source_relation data {m l} (w x q i sym Y : Fin m) via ρ :=
+  ⟪SyntaxAtomSyntax.zeroScalar(w, sym) ∧ SyntaxVariableSyntax.code(false, w, i, Y)
+    ∧ SyntaxAtomSyntax.memberCode(w, sym, x, Y, q)⟫
 end PPAC.Migration.ForcingMemberGuard

@@ -116,8 +116,7 @@ theorem exists_row (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨O,A,fixing,X,Q,pr,hRange,hFix,hX,hpr,hQ,hPr,
     fun x => (hO x).trans (and_congr Iff.rfl (ht x))⟩
 
-theorem data_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem data_unique ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
     {v : Fin 7 → M.Carrier .set} {G F mul g q nameBound labels E r A H X Q pr O A' H' X' Q' pr' P : M.Carrier .set}
     (hO : Data R Hdom env v G F mul g q nameBound labels E r A H X Q pr O)
     (hP : Data R Hdom env v G F mul g q nameBound labels E r A' H' X' Q' pr' P) :
@@ -143,8 +142,7 @@ theorem data_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨rfl,rfl,rfl,rfl,rfl,(ModelTransfer.extensionality hM).eq_of_same_members O P
     (fun x => (hO x).trans (hP x).symm)⟩
 
-theorem row_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem row_unique ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
     {v : Fin 7 → M.Carrier .set} {G F mul g q nameBound labels E r O P : M.Carrier .set}
     (hO : Row R Hdom env v G F mul g q nameBound labels E r O)
     (hP : Row R Hdom env v G F mul g q nameBound labels E r P) : O = P := by

@@ -1,6 +1,7 @@
 /- Pinned ForcingNames.lean:283-348: the union name includes every common
 strengthening. Native Cartesian product and Separation give the exact range;
 no choice of a strengthening and no new recursion principle is used. -/
+import PPAC.Migration.SymmetricModelHypotheses
 import PPAC.Migration.ForcingPairName
 
 namespace PPAC.Migration.ForcingUnionName
@@ -91,13 +92,11 @@ theorem exists_unionName (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
       exact ⟨code, hCode, (hU code).mpr ⟨chi, (hb chi p hp).1, hMem⟩⟩
     exact (hProduct z).mpr ⟨child, (hc child r he).1, q, hq, hCode⟩
 
-theorem unique (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P sigma x y : M.Carrier .set}
+model_theorem unique ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P sigma x y : M.Carrier .set}
     (hx : UnionName R params P sigma x) (hy : UnionName R params P sigma y) : x = y :=
   (ModelTransfer.extensionality hM).eq_of_same_members x y (fun z => (hx z).trans (hy z).symm)
 
-theorem edge_unionName (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P sigma output : M.Carrier .set}
+model_theorem edge_unionName ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P sigma output : M.Carrier .set}
     (h : UnionName R params P sigma output) (child q : M.Carrier .set) :
     PureKuratowski.PairMember M child q output ↔ EdgeEntry R params P sigma child q := by
   constructor
@@ -109,8 +108,7 @@ theorem edge_unionName (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     obtain ⟨z, hCode⟩ := KuratowskiZF.exists_code hM child q
     exact ⟨z, hCode, (h z).mpr ⟨child, q, hCode, he⟩⟩
 
-theorem isName (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P sigma output : M.Carrier .set}
+model_theorem isName ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P sigma output : M.Carrier .set}
     (h : UnionName R params P sigma output) (hs : ForcingNames.IsName P sigma) : ForcingNames.IsName P output := by
   apply ForcingNames.intro_name hM P output
   intro z hz

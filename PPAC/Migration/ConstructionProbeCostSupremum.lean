@@ -1,7 +1,7 @@
 /- The exact old missed-cost supremum used by source HeightCost.uniform_margin.
 Reuse native Separation and the accepted bounded union of internal cuts.
 This canonicalizes the old bound for heightIntervals without object Choice. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeIntervalsSyntax
 
 namespace PPAC.Migration.ConstructionProbeCostSupremum
@@ -21,23 +21,15 @@ def Family (D mul C x y family : M.Carrier .set) : Prop := ∀ cd,
 def Cap (D mul C x y cap : M.Carrier .set) : Prop := ∃ family,
   Family D mul C x y family ∧ UpperBound family cap ∧ ∀ t, UpperBound family t → Subset cap t
 
-def costMember {m : Nat} (D mul C x y cd : Fin m) : Project.Formula 1 m :=
-  .existsE (.conj (.mem (.bound 0) (.bound D.succ))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge C.succ 0 cd.succ))
-      (.conj (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ mul.succ 0 y.succ))
-        (.neg (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ mul.succ 0 x.succ))))))
-
-interpret_project_formula costMember {m} (D mul C x y cd) ↔ CostMember
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionBaseMonoid.divides_semantics (M := M)]
+project_model costMember {m} (D mul C x y cd) ↔ CostMember
+  atom_rules []
+  using [source_encoding, source_edge, project_source_rule ConstructionBaseMonoid.divides]
 
 def family {m : Nat} (D mul C x y f : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound f.succ)) (costMember D.succ mul.succ C.succ x.succ y.succ 0))
 
-interpret_project_formula family {m} (D mul C x y f) ↔ Family
-  closed_with [costMember_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, costMember_semantics hM]
+certify_project_model family {m} (D mul C x y f) ↔ Family
+  using [object_iff, costMember]
 
 def cap {m : Nat} (D mul C x y c : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (family D.succ mul.succ C.succ x.succ y.succ 0) (ConstructionRealCuts.supremum 0 c.succ))
@@ -81,10 +73,9 @@ theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF) {D mul C R x y 
 
 /-- The old arbitrary uniform bound can be replaced by its actual missed-cost
 supremum, retaining the strict gap and every missed-cost estimate. -/
-theorem canonical_uniform (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem canonical_uniform (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul C x y hx hy : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hC : MapsTo D R C) (hHX : Cut hM w Q hx)
+    ⟪rationalCutCarrier⟫ (hC : MapsTo D R C) (hHX : Cut hM w Q hx)
     (hUniform : UniformAt hM w Q D mul C x y hx hy) :
     ∃ c tc, Cut hM w Q c ∧ Cap D mul C x y c ∧ ConstructionCutAddition.SumCut hM w Q hx c tc ∧
       Strict tc hy ∧ MissedBound D mul C x y c := by

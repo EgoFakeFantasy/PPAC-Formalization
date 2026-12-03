@@ -1,17 +1,13 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.RawCodeGetZero
 
 /-! 原field为实际原始节点payload之后的get；中间载荷保持对象EX见证。 -/
 namespace PPAC.Migration.Internal.RawCodeFieldSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax
 
-def body {m} (w x i y p : Fin m) : Formula m :=
-  (PairingProjectionSyntax.step true false w x p).conj (RawCodeGetSyntax.get w p i y)
-def field {m} (w x i y : Fin m) : Formula m := .ex (body w.castSucc x.castSucc i.castSucc y.castSucc (Fin.last m))
-
-derive_rename body {m l} (w x i y p) with ρ using [Formula.rename, PairingProjectionSyntax.step_rename, RawCodeGetSyntax.get_rename]
-
-derive_rename field {m l} (w x i y) with ρ using
-  [Formula.rename, body_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation body {m l} (w x i y p : Fin m) via ρ :=
+  ⟪PairingProjectionSyntax.step(true, false, w, x, p) ∧ RawCodeGetSyntax.get(w, p, i, y)⟫
+source_relation field {m l} (w x i y : Fin m) via ρ := ⟪∃ x1, body(w, x, i, y, x1)⟫
 
 theorem intro_field {m} {Γ : Context m} (w x i y p : Fin m)
     (hp : Derives Γ (PairingProjectionSyntax.step true false w x p)) (hy : Derives Γ (RawCodeGetSyntax.get w p i y)) : Derives Γ (field w x i y) := by

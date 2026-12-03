@@ -45,8 +45,7 @@ theorem graph_semantics {k : Nat} (env : Fin k → M.Carrier .set) (W a pr ps f 
 
 /-- Reuse the native function constructor and existing exact projections.
 The relation quantifies over all representatives and never selects one. -/
-theorem exists_transport (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {env : Fin k → M.Carrier .set} {W a g gT r s X Y Q T pr ps nf : M.Carrier .set}
+model_theorem exists_transport ⟪modelRelationArity⟫ {env : Fin k → M.Carrier .set} {W a g gT r s X Y Q T pr ps nf : M.Carrier .set}
     (hnf : MapsTo X Y nf) (hnGraph : ForcingLocalNameTransport.Graph W a X nf)
     (hnOnto : ∀ y, (Project.FirstOrderSemantics.reduct M).mem y Y →
       ∃ x, (Project.FirstOrderSemantics.reduct M).mem x X ∧ PureKuratowski.PairMember M x y nf)

@@ -2,7 +2,7 @@
 Construct ACTUAL full Request x K + top index carrier, actual schedule and
 all designated positions. This file asserts carrier/graph/placement facts;
 source well-order/ordinal indexing and size bounds are separate obligations. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRequestCarrier
 
 namespace PPAC.Migration.ConstructionCompleteSchedule
@@ -58,41 +58,26 @@ theorem exists_places (hM : FirstOrder.Theory.Models M nativeZF) {A I : M.Carrie
   exact ⟨Place,⟨hMaps,fun p q i hp hq => ForcingWithTopCarrier.single_injective ((hP p i).mp hp).2 ((hP q i).mp hq).2⟩,hP⟩
 
 
-def value {m : Nat} (A base i q : Fin m) : Project.Formula 1 m :=
-  (.disj (.conj (ProjectSyntax.encode id (ForcingWithTopCarrier.empty i)) (Project.Formula.extensionalEq
-  (.bound q) (.bound base))) (.existsE (.existsE (.conj (ProjectSyntax.encode id
-  (ForcingWithTopCarrier.single i.succ.succ (1 : Fin (m+2)))) (.conj (PureKuratowskiProject.code (.bound (1
-  : Fin (m+2))) (.bound q.succ.succ) (.bound (0 : Fin (m+2)))) (.mem (.bound (1 : Fin (m+2))) (.bound
-  A.succ.succ)))))))
-
-interpret_project_formula value {m} (A base i q) ↔ Value
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, PureKuratowskiProject.code]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingWithTopCarrier.empty_semantics (M := M), ForcingWithTopCarrier.single_semantics (M := M),
-    KuratowskiZF.code_correct hM, Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+project_model value {m} (A base i q) ↔ Value
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [source_encoding, project_source_rule ForcingWithTopCarrier.empty,
+    project_source_rule ForcingWithTopCarrier.single, interpretation_rule (KuratowskiZF.code_correct hM),
+    extensional_eq, closure_rule (PureKuratowskiProject.code)]
 
 
 def graph {m : Nat} (I A base Schedule : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge Schedule.succ.succ (1 : Fin
-  (m+2)) (0 : Fin (m+2)))) (.conj (.mem (.bound (1 : Fin (m+2))) (.bound I.succ.succ)) (value A.succ.succ
-  base.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)))))))
+  project_from Graph {m} (I A base Schedule) atom_rules []
 
-interpret_project_formula graph {m} (I A base Schedule) ↔ Graph
-  closed_with [ProjectSyntax.freeClosed, value_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge, value_semantics hM]
+certify_project_model graph {m} (I A base Schedule) ↔ Graph
+  using [object_iff, source_encoding, source_edge, value]
 
 
 def places {m : Nat} (A Place : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge Place.succ.succ (1 : Fin (m+2))
-  (0 : Fin (m+2)))) (.conj (.mem (.bound (1 : Fin (m+2))) (.bound A.succ.succ)) (ProjectSyntax.encode id
-  (ForcingWithTopCarrier.single (0 : Fin (m+2)) (1 : Fin (m+2))))))))
+  project_from Places {m} (A Place) atom_rules []
 
-interpret_project_formula places {m} (A Place) ↔ Places
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingWithTopCarrier.single_semantics (M := M)]
+certify_project_model places {m} (A Place) ↔ Places
+  using [object_iff, source_encoding, source_edge, project_source_rule ForcingWithTopCarrier.single]
 
 
 /-- All underlying CompleteRound schedule/index/placement data. The chosen

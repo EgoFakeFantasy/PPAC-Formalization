@@ -34,11 +34,9 @@ theorem head_unique (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨z,hz⟩ := ht
   exact (cons_injective hM hw hv hz).1
 
-theorem head_some_cons_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem head_some_cons_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S mul A b W zero q s : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : WordCarrier w D S mul A b W) (hq : (Project.FirstOrderSemantics.reduct M).mem q W) :
     HeadSome w D S q s ↔ ∃ t, (Project.FirstOrderSemantics.reduct M).mem t W ∧
       ¬ HeadDiv w D S zero mul A b t ∧ Cons w D S s t q := by
@@ -65,11 +63,9 @@ theorem headDiv_of_same_head (hM : FirstOrder.Theory.Models M nativeZF)
     HeadDiv w D S zero mul A x q ↔ HeadDiv w D S zero mul A x r :=
   (headDiv_of_head_eq_some hM hw hz hq).trans (headDiv_of_head_eq_some hM hw hz hr).symm
 
-theorem head_oldAct_exit_ne (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem head_oldAct_exit_ne (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A E e I s z v q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hAlpha : Alphabet D mul e S I A E)
     (hs : (Project.FirstOrderSemantics.reduct M).mem s S)
     (hzE : PureKuratowski.PairMember M s z E)
@@ -77,11 +73,9 @@ theorem head_oldAct_exit_ne (hM : FirstOrder.Theory.Models M nativeZF)
   rintro ⟨t,ht⟩
   exact ConstructionProbeLetterAction.oldAct_exit_ne_cons hM hw hz hzw hAlpha hs hzE hact ht
 
-theorem head_letterAct_ne_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem head_letterAct_ne_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I s q r : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hAlpha : Alphabet D mul e S I A E)
     (hact : LetterAct w D S zero mul A b W E s q r) :
     ¬ HeadSome w D S r s ↔ HeadDiv w D S zero mul A b q := by
@@ -139,12 +133,9 @@ theorem divides_trans {W G unit x y z : M.Carrier .set}
 
 /-- Source gate_of_suffix_intersection: compute the gate as exit(s)*u,
 from the actual suffix/old-b intersection b*u, rather than assume a gate. -/
-theorem gate_of_suffix_intersection (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem gate_of_suffix_intersection (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s Y q u j ex g : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
     (hCons : Cons w D S s Y q) (hY : (Project.FirstOrderSemantics.reduct M).mem Y W)

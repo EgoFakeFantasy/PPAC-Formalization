@@ -3,7 +3,7 @@ Consume arbitrary internal finite optional start data at its actual proper
 stage, reflect Valid with the existing conservative map, execute the SAME
 selected complete round and reuse existing exact RootSystem transport.
 The internal empty-index case is constructed explicitly. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSaturationPrescriptionStage
 
 namespace PPAC.Migration.ConstructionSaturationMergers
@@ -213,9 +213,7 @@ def MergerTower (hM : FirstOrder.Theory.Models M nativeZF)
   ConstructionSaturationProbes.ProbeTower hM w Q R top D mul e mark H C zero one u K mu kappa B ∧
     AllHistoriesMergers hM w Q R top D mul e mark H C zero one K mu kappa B
 
-theorem tower_mergers (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem tower_mergers ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u K mu kappa B : M.Carrier .set}
     (hTower : ConstructionSaturationProbes.ProbeTower hM w Q R top D mul e mark H C zero one u K mu kappa B) :
     MergerTower hM w Q R top D mul e mark H C zero one u K mu kappa B := by
@@ -232,22 +230,8 @@ theorem tower_mergers (hM : FirstOrder.Theory.Models M nativeZF)
   exact complete_realization (hV.2.1 kappa hData.2.2.2.1.predecessor_mem
     N m v a W V incoming base hRow).1.1 hP hReal
 
-theorem exists_merger_tower (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
-    {w Q R top D mul e mark H C zero one u K mu : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hCoordinates : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hTop : ConstructionRealCuts.Principal hM w Q u top)
-    (hObj : ConstructionRoundFields.ObjectFields hM w Q R top D mul e mark H C)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hK : ∃ k, (Project.FirstOrderSemantics.reduct M).mem k K)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hpow : (Project.FirstOrderSemantics.reduct M).IsCardinalExponentiation (KuratowskiZF.interpretation hM) mu mu w)
+model_theorem exists_merger_tower ⟪orderedModelWithDirectedChoice⟫
+    ⟪saturationRoundParameters⟫
     (hD : ForcingSupportSize.Small D mu) (hKSmall : ForcingSupportSize.Small K mu) (hOmegaOne : ConstructionSaturationIndex.OmegaOneLe hM w mu) :
     ∃ kappa B, MergerTower hM w Q R top D mul e mark H C zero one u K mu kappa B := by
   obtain ⟨kappa,B,hTower⟩ := ConstructionSaturationProbes.exists_probe_tower hM hOrder hChoice
@@ -255,30 +239,10 @@ theorem exists_merger_tower (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨kappa,B,tower_mergers hM hOrder hChoice hTower⟩
 
 
-def realization {m : Nat} (n N mul prescription roots : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (7 : Fin
-  (m+8))) (.bound n.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound (6 : Fin (m+8))) (.bound
-  n.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound (5 : Fin (m+8))) (.bound
-  N.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound (4 : Fin (m+8))) (.bound
-  N.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  roots.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (3 : Fin (m+8)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge roots.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin
-  (m+8)) (2 : Fin (m+8)))) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  mul.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin (m+8)) (5 : Fin (m+8)) (1 : Fin (m+8)))) (.imp
-  (ProjectSyntax.encode id (ForcingDiagramOrder.product mul.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin
-  (m+8)) (4 : Fin (m+8)) (0 : Fin (m+8)))) (.iff (Project.Formula.extensionalEq (.bound (1 : Fin (m+8)))
-  (.bound (0 : Fin (m+8)))) (ConstructionMergerRelations.rel n.succ.succ.succ.succ.succ.succ.succ.succ
-  N.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ
-  prescription.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (5 : Fin (m+8)) (6 : Fin (m+8)) (4 :
-  Fin (m+8))))))))))))))))))))
-
-interpret_project_formula realization {m} (n N mul prescription roots) ↔ Realization
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, ConstructionMergerRelations.rel_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M),
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ConstructionMergerRelations.rel_semantics hM]
+project_model realization {m} (n N mul prescription roots) ↔ Realization
+  atom_rules [CopyRel ↦ (model_args% ConstructionMergerRelations.rel)]
+  using [object_iff, source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product,
+    extensional_eq, ConstructionMergerRelations.rel]
 
 
 def complete {m : Nat} (n prescription N mul : Fin m) : Project.Formula 1 m :=
@@ -289,32 +253,18 @@ def complete {m : Nat} (n prescription N mul : Fin m) : Project.Formula 1 m :=
   N.succ.succ mul.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2))) (realization n.succ.succ N.succ.succ
   mul.succ.succ prescription.succ.succ (0 : Fin (m+2)))))))))
 
-interpret_project_formula complete {m} (n prescription N mul) ↔ Complete
-  closed_with [ProjectSyntax.freeClosed, ConstructionMergerRootSystem.rootSystem_freeClosed, realization_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.mapsTo_semantics (M := M), ForcingConditionGraphs.identityGraph_semantics (M := M),
-    ConstructionMergerRootSystem.rootSystem_semantics hM, realization_semantics hM]
+certify_project_model complete {m} (n prescription N mul) ↔ Complete
+  using [source_encoding, project_source_rule ForcingSupportSize.mapsTo,
+    project_source_rule ForcingConditionGraphs.identityGraph, ConstructionMergerRootSystem.rootSystem,
+    realization]
 
 
 def allMergers {m : Nat} (w history kappa : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp
-  (ConstructionTowerHistory.row history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin (m+10)) (8 : Fin (m+10)) (7 : Fin (m+10))
-  (6 : Fin (m+10)) (5 : Fin (m+10)) (4 : Fin (m+10)) (3 : Fin (m+10)) (2 : Fin (m+10))
-  kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.imp (.mem (.bound (1 : Fin (m+10))) (.bound
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp (ConstructionRequestCarrier.wellFormed (1 :
-  Fin (m+10)) (9 : Fin (m+10)) (0 : Fin (m+10))) (.imp (ConstructionMergerRelations.prescription (1 : Fin
-  (m+10)) (9 : Fin (m+10)) (0 : Fin (m+10))) (.imp (ConstructionMergerRelations.valid (1 : Fin (m+10)) (9 :
-  Fin (m+10)) (8 : Fin (m+10)) (0 : Fin (m+10))) (complete (1 : Fin (m+10)) (0 : Fin (m+10)) (9 : Fin
-  (m+10)) (8 : Fin (m+10))))))))))))))))))
+  project_from AllMergers {m} (w history kappa) atom_rules []
 
-interpret_project_formula allMergers {m} (w history kappa) ↔ AllMergers
-  closed_with [ConstructionTowerHistory.row_freeClosed, ConstructionRequestCarrier.wellFormed_freeClosed,
-    ConstructionMergerRelations.prescription_freeClosed, ConstructionMergerRelations.valid_freeClosed,
-    complete_freeClosed]
-  interpreted_with [ConstructionTowerHistory.row_semantics hM, ConstructionRequestCarrier.wellFormed_semantics hM,
-    ConstructionMergerRelations.prescription_semantics hM, ConstructionMergerRelations.valid_semantics hM,
-    complete_semantics hM]
+certify_project_model allMergers {m} (w history kappa) ↔ AllMergers
+  using [ConstructionTowerHistory.row, ConstructionRequestCarrier.wellFormed,
+    ConstructionMergerRelations.prescription, ConstructionMergerRelations.valid, complete]
 
 
 

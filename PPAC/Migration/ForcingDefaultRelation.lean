@@ -155,8 +155,7 @@ end Laws
 def relation {k : Nat} (rho : Fin 7 → Fin k) (G F mul f X x0 : Fin k) : Formula (k+3) :=
   ForcingMapCalculus.relationOf rho G F mul (args3 f X x0) defaultFormula
 
-theorem relation_semantics {k : Nat} (env : Fin k → M.Carrier .set)
-    (rho : Fin 7 → Fin k) (G F mul f X x0 : Fin k) (p a y : M.Carrier .set) :
+model_theorem relation_semantics ⟪diagramAssignment⟫ (G F mul f X x0 : Fin k) (p a y : M.Carrier .set) :
     ForcingRelationGraphForcing.Holds (relation rho G F mul f X x0) env p a y ↔
       Default (ForcingProductSymmetry.orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env
         (env (rho 6)) (env f) (env X) (env x0) a y p := by
@@ -170,8 +169,7 @@ theorem relation_semantics {k : Nat} (env : Fin k → M.Carrier .set)
 
 /-- Exact defaultRelation_symmetry, consuming the existing actual Product
 formula symmetry theorem and literal actions fixing the three parameters. -/
-theorem symmetry (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem symmetry (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w pi act f X x0 a a' y y' p q : M.Carrier .set}
     (hPres : ForcingProductFamily.Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))

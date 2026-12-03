@@ -1,7 +1,7 @@
 /- Pinned CellCuts.restrict_selected: the retained old-stage subobject and
 its simulation range. Reuse existing conservative-hull and generated/comap
 proofs. Full cell simulation and pushout assembly remain separate consumers. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSelectedCellWords
 
 namespace PPAC.Migration.ConstructionSelectedCellRestriction
@@ -134,17 +134,11 @@ theorem exact_range (hM : FirstOrder.Theory.Models M nativeZF)
 def baseFormula {m : Nat} (D mul e cut pairs cutMul inc : Fin m) : Project.Formula 1 m :=
   (.conj (ConstructionConservativeHull.closure D mul e cut) (.conj (ConstructionProbeLetters.representatives cut cut pairs) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo cutMul pairs cut)) (.conj (ConstructionConservativeHull.productGraph cut mul cutMul) (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid cut cutMul e)) (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.conical cut cutMul e)) (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph cut inc)) (.conj (ConstructionProbePushoutSyntax.hom cut D cutMul mul e e inc) (.conj (ConstructionProbeConservativeSyntax.conservative cut D cutMul mul inc) (ConstructionProbeSharedIntersections.conditionalJoins cut cutMul))))))))))
 
-interpret_project_formula baseFormula {m} (D mul e cut pairs cutMul inc) ↔ Base
-  closed_with [ProjectSyntax.freeClosed, ConstructionConservativeHull.closure_freeClosed,
-    ConstructionProbeLetters.representatives_freeClosed, ConstructionConservativeHull.productGraph_freeClosed,
-    ConstructionProbePushoutSyntax.hom_freeClosed, ConstructionProbeConservativeSyntax.conservative_freeClosed,
-    ConstructionProbeSharedIntersections.conditionalJoins_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionConservativeHull.closure_semantics hM, ConstructionProbeLetters.representatives_semantics hM,
-    ConstructionConservativeHull.productGraph_semantics hM, ConstructionProbePushoutSyntax.hom_semantics hM,
-    ConstructionProbeConservativeSyntax.conservative_semantics hM,
-    ConstructionProbeSharedIntersections.conditionalJoins_semantics hM, ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M), ForcingDiagramPoset.conical_semantics (M := M),
-    ForcingConditionGraphs.identityGraph_semantics (M := M)]
+certify_project_model baseFormula {m} (D mul e cut pairs cutMul inc) ↔ Base
+  using [source_encoding, ConstructionConservativeHull.closure, ConstructionProbeLetters.representatives,
+    ConstructionConservativeHull.productGraph, ConstructionProbePushoutSyntax.hom,
+    ConstructionProbeConservativeSyntax.conservative, ConstructionProbeSharedIntersections.conditionalJoins,
+    project_source_rule ForcingSupportSize.mapsTo, project_source_rule ForcingDiagramPoset.leftCancelMonoid,
+    project_source_rule ForcingDiagramPoset.conical, project_source_rule ForcingConditionGraphs.identityGraph]
 
 end PPAC.Migration.ConstructionSelectedCellRestriction

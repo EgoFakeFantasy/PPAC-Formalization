@@ -28,10 +28,8 @@ set_option maxHeartbeats 200000
 universe u v
 variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
-private theorem app_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P p f g x x' y y' : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+private model_theorem app_congr ⟪applicationEnvironment⟫
+    {P p f g x x' y y' : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Forces true R env P f g p) (hx : Forces true R env P x x' p) (hy : Forces true R env P y y' p)
     (hh : Force R H env (args3 f x y) P p (Source.SetLanguage.edge 0 1 2)) :
     Force R H env (args3 g x' y') P p (Source.SetLanguage.edge 0 1 2) := by
@@ -51,10 +49,8 @@ private def values (J Y ci nu y z : M.Carrier .set) : Fin 6 → M.Carrier .set :
 private def partAtom : Formula 6 :=
   (Formula.mem 4 1).conj ((Source.SetLanguage.edge 0 4 2).conj (Formula.equal 5 3))
 
-private theorem part_force_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P J Y ci nu p y z : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P) :
+private model_theorem part_force_iff ⟪applicationEnvironment⟫
+    {P J Y ci nu p y z : M.Carrier .set} ⟪preorderPresentation⟫ :
     Force R H env (values J Y ci nu y z) P p partAtom ↔ Part R H env P J Y ci nu p y z := by
   change (Forces false R env P y Y p ∧ Force R H env (values J Y ci nu y z) P p
     (Source.SetLanguage.edge 0 4 2) ∧ Forces true R env P z nu p) ↔ _
@@ -123,9 +119,8 @@ theorem relation_semantics {k : Nat} (env : Fin k → M.Carrier .set) (R : Formu
     Holds (relation R H P A choices top J Y) env p y z ↔ Union R H env (env P) (env A) (env choices) (env top) (env J) (env Y) p y z := by
   simp only [relation,Holds,unionFormula_semantics,Fin.lastCases_last,Fin.lastCases_castSucc]
 
-theorem mono {k : Nat} {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P A choices top J Y p q y z : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P) (hq : (Project.FirstOrderSemantics.reduct M).mem q P)
+model_theorem mono {k : Nat} {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+    {P A choices top J Y p q y z : M.Carrier .set} ⟪preorderPresentation⟫ (hq : (Project.FirstOrderSemantics.reduct M).mem q P)
     (hqp : MapRel R env q p) (h : Union R H env P A choices top J Y p y z) : Union R H env P A choices top J Y q y z := by
   intro r hr hrq
   exact h r hr (hpre.2 r q p hr hq hp hrq hqp)
@@ -140,10 +135,8 @@ theorem regular {k : Nat} {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k �
   obtain ⟨s,hs,hsr,i,hi,nu,hNu,ci,hCi,hPart⟩ := hRel r hr (hpre.1 r hr)
   exact ⟨s,hs,hpre.2 s r q hs hr hq hsr hrq,i,hi,nu,hNu,ci,hCi,hPart⟩
 
-theorem congruent (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P A choices top J Y p y z y' z' : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+model_theorem congruent ⟪applicationEnvironment⟫
+    {P A choices top J Y p y z y' z' : M.Carrier .set} ⟪preorderPresentation⟫
     (hyy : Forces true R env P y y' p) (hzz : Forces true R env P z z' p) :
     Union R H env P A choices top J Y p y z ↔ Union R H env P A choices top J Y p y' z' := by
   have step {y z y' z'} (hyy : Forces true R env P y y' p) (hzz : Forces true R env P z z' p)
@@ -170,10 +163,8 @@ def Sections {k : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (env : Fin k → 
   ∀ i, (Project.FirstOrderSemantics.reduct M).mem i A → ∀ nu, PureKuratowski.PairMember M i nu choices →
     ∀ ci, Checked top i ci → Force R H env (Fin.lastCases nu (ForcingMapCalculus.five f X Y J ci)) P p ForcingOrderedSections.indexedSection
 
-theorem sections_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P A choices top f X Y J p : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P) :
+model_theorem sections_iff ⟪applicationEnvironment⟫
+    {P A choices top f X Y J p : M.Carrier .set} ⟪preorderPresentation⟫ :
     Sections R H env P A choices top f X Y J p ↔
       ∀ i, (Project.FirstOrderSemantics.reduct M).mem i A → ∀ nu, PureKuratowski.PairMember M i nu choices →
         ∀ ci, Checked top i ci → ∀ y, Predicate H env y → ∀ q,
@@ -192,8 +183,7 @@ theorem sections_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- Source one-to-one-ness of J is NOT assumed here: its mapsTo uniqueness
 already identifies the actual check indices, then FunctionOn identifies choices. -/
-theorem one (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem one ⟪applicationEnvironment⟫
     {P A choices top J Y checkedA p q y z w : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn R env P)
     (hChoices : ForcingConditionGraphs.FunctionOn A choices)
@@ -223,11 +213,9 @@ theorem one (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨t,htP,hpre.2 t s r htP hs hr hts hsr,ForcingAtomicLaws.eq_trans hM hpre
     (ForcingAtomicBasic.eq_mono hM hpre htP hts hPart.2.2) (ForcingAtomicBasic.eq_symm hM hPart'.2.2)⟩
 
-theorem injective (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem injective ⟪applicationEnvironment⟫
     {P A choices top f X Y J p q y z x : M.Carrier .set}
-    (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+    ⟪preorderPresentation⟫
     (hf : Force R H env (args3 f X Y) P p (Source.SetLanguage.mapsTo 0 1 2))
     (hSections : Sections R H env P A choices top f X Y J p)
     (hy : Predicate H env y) (hz : Predicate H env z) (hx : Predicate H env x)
@@ -256,8 +244,7 @@ theorem injective (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       (fun a => Fin.cases hPart'.2.2 (Fin.cases (ForcingAtomicBasic.eq_refl hM hpre X t ht) (fun b => Fin.elim0 b)) a)).mpr hzs.1
   exact ⟨t,ht,hpre.2 t s r ht hs hr hts hsr,ForcingKernelImage.mapsTo_unique_reuse hM hpre hp ht htp hf hx hy hz hxX hxy hxz⟩
 
-theorem total (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem total ⟪applicationEnvironment⟫
     {P A choices top f X Y J checkedA p q y r : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn R env P)
     (hChoices : ForcingConditionGraphs.FunctionOn A choices)
@@ -288,8 +275,7 @@ theorem total (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ForcingFormula.mono hM hpre _ _ htP hb hbt htyi,ForcingAtomicBasic.eq_refl hM hpre nu b hb⟩
 
 /-- Source sectionPart_move, via actual existing formula symmetry. -/
-theorem part_move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul J Y : Fin k)
+model_theorem part_move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul J Y : Fin k)
     {I K B w pi act p q y z y' z' ci nu : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
@@ -310,8 +296,7 @@ theorem part_move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       (Fin.cases hzz (fun a => Fin.elim0 a)))))) j) hp hpq).mp
   exact (part_force_iff hM hpre hp).mpr h
 
-theorem move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top A choices J Y : Fin k)
+model_theorem move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top A choices J Y : Fin k)
     {I K B w pi act p q y z y' z' : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
@@ -342,10 +327,9 @@ theorem move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨r',hr',hr't,i,hi,nu,hNu,ci,hCi,
     part_move hM env rho G F mul J Y hPres hG hF hpre hpi hAct hFixJ hFixY hCiFix (hFix i nu hi hNu) hr hrr' hyy hzz hPart⟩
 
-theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F t x checked : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (ht : ForcingWithTopCarrier.Empty t) (hc : Checked t x checked) : HS actionFormula v G (v 6) F checked := by
   have htW := (hp.2.2.2.2.2 t).mpr (Or.inl ht)
   apply ForcingHSCheck.check_hs hM actionFormula v G (v 6) F t hF.1 htW ?_ x checked hc
@@ -357,12 +341,9 @@ theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.C
 
 /-- Source section_injection_of_uniform. The exact original family input
 is an INTERNAL FunctionOn graph, with source hs equivalent to Sections. -/
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F S mul top f X Y J A checkedA choices p : Fin k)
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
     (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
     (ht : ForcingWithTopCarrier.Empty (env top))

@@ -2,7 +2,7 @@
 CodeCardinals.ordinalType_lower_count.hits consumer:201-212.
 All indices, copy graphs, supports and conditions are internal sets. Reuse
 existing fresh rows, countable supports, restriction and Cohen union. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCohenCompatibility
 import PPAC.Migration.ConstructionCompatiblePlacement
 import PPAC.Migration.ConstructibleSource
@@ -23,9 +23,8 @@ def offSupport {n : Nat} (p J i : Fin n) : Project.Formula 1 n :=
   .conj (.existsE (.existsE (ConstructionCohenCompatibility.entry p.succ.succ i.succ.succ 1 0)))
     (.neg (.mem (.bound i) (.bound J)))
 
-interpret_project_formula offSupport {n} (p J i) ↔ OffSupport
-  closed_with [ConstructionCohenCompatibility.entry_freeClosed]
-  interpreted_with [ConstructionCohenCompatibility.entry_semantics hM]
+certify_project_model offSupport {n} (p J i) ↔ OffSupport
+  using [ConstructionCohenCompatibility.entry]
 
 def Copies (A F S w J root : M.Carrier .set) : Prop :=
   FunctionOn A F ∧ ∀ a p, PureKuratowski.PairMember M a p F → Condition S w p ∧ Restricted J p root
@@ -66,8 +65,7 @@ theorem exists_offRows (hM : FirstOrder.Theory.Models M nativeZF)
   exact (hR a i).mpr ⟨(hW a).mpr (Or.inl ha),(hW i).mpr (Or.inr hi),(hs a i).mpr input⟩
 
 /-- The fresh copy is chosen from the same internal index set, not a host family. -/
-theorem compatible_copy (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem compatible_copy ⟪modelWithDirectedChoice⟫
     {A F I K C B S w J root c : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hC : Cartesian I K C) (hS : Cartesian C B S) (hF : Copies A F S w J root)
@@ -95,8 +93,7 @@ theorem compatible_copy (hM : FirstOrder.Theory.Models M nativeZF)
   subst x'
   exact hRoot x b v hb hr
 
-theorem probeDenseSet_dense (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem probeDenseSet_dense ⟪modelWithDirectedChoice⟫
     {A F I K C B S w J root c : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hC : Cartesian I K C) (hS : Cartesian C B S) (hF : Copies A F S w J root)
@@ -113,8 +110,7 @@ theorem probeDenseSet_dense (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Source CodeCardinals.hits: a condition extending the common root can
 actually be strengthened to one of the independent copies. -/
-theorem hits (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem hits ⟪modelWithDirectedChoice⟫
     {A F I K C B S w J root c : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hC : Cartesian I K C) (hS : Cartesian C B S) (hF : Copies A F S w J root)
@@ -133,10 +129,8 @@ theorem hits (hM : FirstOrder.Theory.Models M nativeZF)
 
 
 def copies {n : Nat} (A F S w J root : Fin n) : Project.Formula 1 n :=
-  .conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn F A))
-    (.forallE (.forallE (.imp (Project.Formula.orderedPairMem PureKuratowskiProject.convention
-      (.bound 1) (.bound 0) (.bound F.succ.succ))
-      (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition S.succ.succ w.succ.succ 0))
-        (ConstructionCohenCompatibility.restricted J.succ.succ 0 root.succ.succ)))))
+  project_from Copies {n} (A F S w J root) atom_rules [
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
+    PairMember ↦ (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
 
 end PPAC.Migration.ForcingProbeDensity

@@ -15,12 +15,9 @@ set_option maxRecDepth 8192
 
 /-- Instantiate the source suffix gate at the actual zero-index generator.
 The same letter also gives the complete old profile, not just freshness. -/
-theorem zero_gate (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem zero_gate (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e zero mark a b node W G unit gen S A E projection KG P ex : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : Conical D mul e)
+    ⟪omegaZeroAndMonoid⟫ (hc : Conical D mul e)
     (hmark : (Project.FirstOrderSemantics.reduct M).mem mark D)
     (hPath : ConstructionProbePath.Path w D mul e zero a node)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hbne : b ≠ e)
@@ -58,12 +55,9 @@ theorem zero_gate (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Literal ProbeData.independent on the original chosen W/G/O/gen.
 No restriction of z to old elements or externally finite words is made. -/
-theorem independent (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem independent (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e zero mark a b node W G unit O gen x ex ox oex z : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : Conical D mul e)
+    ⟪omegaZeroAndMonoid⟫ (hc : Conical D mul e)
     (hmark : (Project.FirstOrderSemantics.reduct M).mem mark D)
     (hSource : ConstructionOperationSource.Probe hM w D mul e zero mark a b node W G unit O gen)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x D) (hEx : Product mul a mark ex)

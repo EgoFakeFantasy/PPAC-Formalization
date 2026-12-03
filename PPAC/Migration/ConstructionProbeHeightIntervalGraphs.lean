@@ -47,9 +47,8 @@ def InsideBounds (hM : FirstOrder.Theory.Models M nativeZF) (w Q D mul S A H C F
     PureKuratowski.PairMember M d cd C → ∃ gap, Cut hM w Q gap ∧
       ConstructionCutDifference.Value hM w Q hx floor gap ∧ ConstructionCutAddition.SumCut hM w Q hx gap floor ∧ Subset cd gap
 
-theorem inside_bounds (hM : FirstOrder.Theory.Models M nativeZF) {w Q R D mul S A K H C F : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hH : MapsTo D R H) (hC : MapsTo D R C) (hF : MapsTo S R F)
+model_theorem inside_bounds (hM : FirstOrder.Theory.Models M nativeZF) {w Q R D mul S A K H C F : M.Carrier .set}
+    ⟪rationalCutCarrier⟫ (hH : MapsTo D R H) (hC : MapsTo D R C) (hF : MapsTo S R F)
     (hCost : CostBounds hM w Q D mul S A K H C F) : InsideBounds hM w Q D mul S A H C F := by
   intro s floor x d hx cd hfs hxD hdD hxs hds hdx hxh hdc
   have hBound := ((hCost s floor hfs).1 x d hx cd hxD hdD hxs hds hdx hxh hdc).2
@@ -74,8 +73,7 @@ theorem selected_freeClosed {m : Nat} (i : Fin 3) (w Q four D mul K E H C F s va
     (selected i w Q four D mul K E H C F s value).FreeClosed := by
   simp -implicitDefEqProofs [selected,Definitional.Formula.FreeClosed,ConstructionProbeIntervalChoices.choice_freeClosed]
 
-theorem selected_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (i : Fin 3)
+model_theorem selected_semantics ⟪modelFormulaEnvironment⟫ (i : Fin 3)
     (w Q four D mul K E H C F s value : Fin m) :
     Project.Formula.satisfies env (selected i w Q four D mul K E H C F s value) ↔
       Selected i hM (env.bound w) (env.bound Q) (env.bound four) (env.bound D) (env.bound mul)
@@ -140,10 +138,9 @@ theorem exists_coordinate_graph (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨G,(ForcingSupportSize.native_mapsTo hM S R G).mpr hG,
     fun s value => (hGraph s value).trans (and_congr_right (fun _ => he s value))⟩
 
-theorem exists_heightIntervals (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_heightIntervals (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul e d S A K E H C F one two three four : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hm : LeftCancelMonoid D mul e) (hConical : Conical D mul e)
+    ⟪rationalCutCarrier⟫ (hm : LeftCancelMonoid D mul e) (hConical : Conical D mul e)
     (hd : (Project.FirstOrderSemantics.reduct M).mem d D) (hne : d ≠ e)
     (hK : MapsTo S D K) (hE : MapsTo S D E) (hExit : ConstructionProbeAlphabet.ExitGraph mul K d E)
     (hH : MapsTo D R H) (hC : MapsTo D R C) (hF : MapsTo S R F)

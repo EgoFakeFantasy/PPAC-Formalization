@@ -1,7 +1,7 @@
 /- Pinned ProbePresentations.Word.exists_simulated_gate_of_exit (284-348).
 The source Raw induction uses the existing pure-formula raw_induction, with
 all varying heads and target words quantified inside its schema. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeHeadTransport
 import PPAC.Migration.ConstructionProbeSharedIntersections
 import PPAC.Migration.ConstructionProbeTransportHom
@@ -32,34 +32,16 @@ def SharedGateAt (w D N S SN zero mul mulN A AN W WN G GN f g H x : M.Carrier .s
       ∃ j fj, (Project.FirstOrderSemantics.reduct M).mem j D ∧ PureKuratowski.PairMember M j fj f ∧
         Gate w D S zero mul A W G x s j ∧ Gate w N SN zero mulN AN WN GN X gs fj
 
-def sharedGateAt {m : Nat} (w D N S SN zero mul mulN A AN W WN G GN f g H x : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  H.succ.succ.succ.succ x.succ.succ.succ.succ 3)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  g.succ.succ.succ.succ 2 1)) (.imp (headSome w.succ.succ.succ.succ D.succ.succ.succ.succ
-  S.succ.succ.succ.succ x.succ.succ.succ.succ 2) (.imp (.mem (.bound 0) (.bound WN.succ.succ.succ.succ)) (.imp
-  (ProjectSyntax.encode id (ConstructionBaseMonoid.divides WN.succ.succ.succ.succ GN.succ.succ.succ.succ 3 0))
-  (.imp (.neg (headSome w.succ.succ.succ.succ N.succ.succ.succ.succ SN.succ.succ.succ.succ 0 1)) (.existsE
-  (.existsE (.conj (.mem (.bound 1) (.bound D.succ.succ.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge f.succ.succ.succ.succ.succ.succ 1 0)) (.conj (gate w.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ S.succ.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ A.succ.succ.succ.succ.succ.succ W.succ.succ.succ.succ.succ.succ
-  G.succ.succ.succ.succ.succ.succ x.succ.succ.succ.succ.succ.succ 4 1) (gate w.succ.succ.succ.succ.succ.succ
-  N.succ.succ.succ.succ.succ.succ SN.succ.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ.succ
-  mulN.succ.succ.succ.succ.succ.succ AN.succ.succ.succ.succ.succ.succ WN.succ.succ.succ.succ.succ.succ
-  GN.succ.succ.succ.succ.succ.succ 5 3 0))))))))))))))))
-
-interpret_project_formula sharedGateAt {m} (w D N S SN zero mul mulN A AN W WN G GN f g H x) ↔ SharedGateAt
-  closed_with [ProjectSyntax.freeClosed, headSome_freeClosed, gate_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionBaseMonoid.divides_semantics (M := M), headSome_semantics hM, gate_semantics hM]
+project_model sharedGateAt {m} (w D N S SN zero mul mulN A AN W WN G GN f g H x) ↔ SharedGateAt
+  atom_rules [
+    HeadSome ↦ (model_args% headSome),
+    Gate ↦ (model_args% gate)]
+  using [source_encoding, source_edge, project_source_rule ConstructionBaseMonoid.divides, headSome, gate]
 
 /-- One base witness supplies both old intersections, now in the source HeadDiv form. -/
-theorem shared_headDiv_intersection (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem shared_headDiv_intersection (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb W WN E EN e eN I IN G GN f O ON x y fx fy z : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
+    ⟪omegaZeroAndMonoid⟫ (hmN : LeftCancelMonoid N mulN eN)
     (hAlpha : Alphabet D mul e S I A E) (hAlphaN : Alphabet N mulN eN SN IN AN EN)
     (hW : WordCarrier w D S mul A b W) (hWN : WordCarrier w N SN mulN AN fb WN)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hfb : (Project.FirstOrderSemantics.reduct M).mem fb N)
@@ -98,19 +80,9 @@ theorem shared_headDiv_intersection (hM : FirstOrder.Theory.Models M nativeZF)
       (hjoinN v hv)).trans (targetDiv fj Oj v hOj hv)
 
 /-- Literal shared-gate recursion; no gate-existence premise or external Raw induction. -/
-theorem exists_simulated_gate_of_exit (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_simulated_gate_of_exit (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
-    (hAlpha : Alphabet D mul e S I A E) (hAlphaN : Alphabet N mulN eN SN IN AN EN)
-    (hf : Conservative D N mul mulN f) (hPres : PreservesProducts mul mulN f)
-    (hAlphabet : AlphabetSimulation S SN A AN E EN f g) (hb : PureKuratowski.PairMember M b fb f)
-    (hW : WordCarrier w D S mul A b W) (hWN : WordCarrier w N SN mulN AN fb WN)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
-    (hGN : MultiplicationGraph hM w N SN zero mulN AN fb WN EN GN)
-    (hUnit : Old zero D e unit) (hUnitN : Old zero N eN unitN)
+    ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : MapsTo W WN H) (hGraph : WordGraph w D S SN f g W H)
     (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
     (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :

@@ -2,6 +2,7 @@
 The index family is an internal set graph f over J; R tests index/condition.
 The exact range is separated from an existing coordinate bound times P.
 No external Small/choice function or new collection principle is assumed. -/
+import PPAC.Migration.SymmetricModelHypotheses
 import PPAC.Migration.ForcingCohenCoordinates
 import PPAC.Migration.ForcingNameConjugacy
 
@@ -94,13 +95,11 @@ theorem exists_collected (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     exact (hn z).mpr ⟨(hproduct z).mpr ⟨child,(hbound i child hf).2,p,hp,hc⟩,
       (hq z).mpr ⟨child,p,⟨hp,i,hi,hf,hR⟩,hc⟩⟩
 
-theorem unique (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {J f P a b : M.Carrier .set}
+model_theorem unique ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {J f P a b : M.Carrier .set}
     (ha : Collected R env J f P a) (hb : Collected R env J f P b) : a = b :=
   (ModelTransfer.extensionality hM).eq_of_same_members a b (fun z => (ha z).trans (hb z).symm)
 
-theorem edge_collected (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {J f P name : M.Carrier .set}
+model_theorem edge_collected ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {J f P name : M.Carrier .set}
     (hn : Collected R env J f P name) (child p : M.Carrier .set) :
     PureKuratowski.PairMember M child p name ↔ Admissible R env J f P child p := by
   constructor
@@ -112,8 +111,7 @@ theorem edge_collected (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     obtain ⟨z,hc⟩ := KuratowskiZF.exists_code hM child p
     exact ⟨z,hc,(hn z).mpr ⟨child,p,ha,hc⟩⟩
 
-theorem isName (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {J f P name : M.Carrier .set}
+model_theorem isName ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {J f P name : M.Carrier .set}
     (hn : Collected R env J f P name)
     (hf : ∀ i child, (Definitional.Project.FirstOrderSemantics.reduct M).mem i J →
       PureKuratowski.PairMember M i child f → ForcingNames.IsName P child) : ForcingNames.IsName P name := by

@@ -2,7 +2,7 @@
 MonoidRounds.Round.fromBase_naturality: extract the ACTUAL nine field tables
 from a set-coded history of the accepted stage packets. No new codec,
 recursor, external sequence indexing, or choice of stage components. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerCanonicalSuccessor
 
 namespace PPAC.Migration.ConstructionTowerHistory
@@ -69,28 +69,17 @@ theorem time_field {J S i value : M.Carrier .set}
   have hf : Field 8 S i i := ⟨D,mul,e,mark,H,C,incoming,base,i,hR,rfl⟩
   exact ⟨fun hv => field_unique 8 hS.1 hv hf,fun he => he ▸ hf⟩
 
-def row {m : Nat} (S i D mul e mark H C incoming base time : Fin m) : Project.Formula 1 m :=
-  (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge S.succ i.succ (0 : Fin (m+1))))
-  (ConstructionRoundSelection.pack D.succ mul.succ e.succ mark.succ H.succ C.succ incoming.succ base.succ
-  time.succ (0 : Fin (m+1)))))
-
-interpret_project_formula row {m} (S i D mul e mark H C incoming base time) ↔ Row
-  closed_with [ProjectSyntax.freeClosed, ConstructionRoundSelection.pack_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionRoundSelection.pack_semantics hM]
+project_model row {m} (S i D mul e mark H C incoming base time) ↔ Row
+  atom_rules []
+  using [source_encoding, source_edge, ConstructionRoundSelection.pack]
 
 
 def records {m : Nat} (J S : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn S J)) (.forallE (.imp (.mem (.bound (0 : Fin
-  (m+1))) (.bound J.succ)) (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (row S.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin (m+9)) (7 : Fin (m+9)) (6 : Fin (m+9)) (5 :
-  Fin (m+9)) (4 : Fin (m+9)) (3 : Fin (m+9)) (2 : Fin (m+9)) (1 : Fin (m+9)) (0 : Fin (m+9)) (8 : Fin
-  (m+9))))))))))))))
+  project_from Records {m} (J S) atom_rules [
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
 
-interpret_project_formula records {m} (J S) ↔ Records
-  closed_with [ProjectSyntax.freeClosed, row_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.functionOn_semantics (M := M), row_semantics hM]
+certify_project_model records {m} (J S) ↔ Records
+  using [source_encoding, project_source_rule ForcingConditionGraphs.functionOn, row]
 
 
 def field (k : Fin 9) {m : Nat} (S i value : Fin m) : Project.Formula 1 m :=
@@ -150,14 +139,9 @@ theorem chart_semantics (hM : FirstOrder.Theory.Models M nativeZF) (k : Fin 9) {
   rfl
 
 
-def charts {m : Nat} (J S Domains Muls Units Marks Heights Costs Incoming Origins Times : Fin m) : Project.Formula 1 m :=
-  (.conj (chart 0 J S Domains) (.conj (chart 1 J S Muls) (.conj (chart 2 J S Units) (.conj (chart 3 J S Marks)
-  (.conj (chart 4 J S Heights) (.conj (chart 5 J S Costs) (.conj (chart 6 J S Incoming) (.conj (chart 7 J S
-  Origins) (chart 8 J S Times)))))))))
-
-interpret_project_formula charts {m} (J S Domains Muls Units Marks Heights Costs Incoming Origins Times) ↔ Charts
-  closed_with [chart_freeClosed]
-  interpreted_with [chart_semantics hM]
+project_model charts {m} (J S Domains Muls Units Marks Heights Costs Incoming Origins Times) ↔ Charts
+  atom_rules []
+  using [chart]
 
 
 theorem exists_chart (hM : FirstOrder.Theory.Models M nativeZF) (k : Fin 9)

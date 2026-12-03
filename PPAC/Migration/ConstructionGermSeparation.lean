@@ -1,7 +1,7 @@
 /- Pinned GermSelectors.TailData.detector_separates:459-478.
 Consume the actual component stabilizer and existing detector graphs.
 All indices and graph values range over the internal set universe. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermDetectors
 
 namespace PPAC.Migration.ConstructionGermSeparation
@@ -126,11 +126,10 @@ theorem detector_separates (hM : FirstOrder.Theory.Models M nativeZF)
 def separates {m : Nat} (w N det g h : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.conj (.mem (.bound 1) (.bound N.succ.succ)) (.conj (.mem (.bound 0) (.bound w.succ.succ)) (.forallE (.imp (.mem (.bound 0) (.bound w.succ.succ.succ)) (.imp (.disj (Project.Formula.extensionalEq (.bound 1) (.bound 0)) (.mem (.bound 1) (.bound 0))) (.existsE (.existsE (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound 3) (.bound 6) (.bound 4)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge det.succ.succ.succ.succ.succ.succ.succ 3 2)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge g.succ.succ.succ.succ.succ.succ.succ 2 1)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge h.succ.succ.succ.succ.succ.succ.succ 2 0)) (.neg (Project.Formula.extensionalEq (.bound 1) (.bound 0))))))))))))))))))
 
-interpret_project_formula separates {m} (w N det g h) ↔ Separates
-  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code, Project.Formula.extensionalEq]
-  interpreted_with [NatLe, Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge]
+certify_project_model separates {m} (w N det g h) ↔ Separates
+  using [closure_rule (ProjectSyntax.freeClosed), closure_rule (PureKuratowskiProject.code),
+    interpretation_rule (NatLe), extensional_eq, interpretation_rule (KuratowskiZF.code_correct hM),
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)), source_edge]
 
 def Separation (w D chain H N det : M.Carrier .set) : Prop := ∀ g h C E,
   (Project.FirstOrderSemantics.reduct M).mem g H → (Project.FirstOrderSemantics.reduct M).mem h H →
@@ -139,9 +138,8 @@ def Separation (w D chain H N det : M.Carrier .set) : Prop := ∀ g h C E,
 def separation {m : Nat} (w D chain H N det : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 3) (.bound H.succ.succ.succ.succ)) (.imp (.mem (.bound 2) (.bound H.succ.succ.succ.succ)) (.imp (ConstructionGermCosets.eqClass w.succ.succ.succ.succ D.succ.succ.succ.succ chain.succ.succ.succ.succ H.succ.succ.succ.succ 3 1) (.imp (ConstructionGermCosets.eqClass w.succ.succ.succ.succ D.succ.succ.succ.succ chain.succ.succ.succ.succ H.succ.succ.succ.succ 2 0) (.imp (.neg (Project.Formula.extensionalEq (.bound 1) (.bound 0))) (separates w.succ.succ.succ.succ N.succ.succ.succ.succ det.succ.succ.succ.succ 3 2))))))))))
 
-interpret_project_formula separation {m} (w D chain H N det) ↔ Separation
-  closed_with [ConstructionGermCosets.eqClass_freeClosed, Project.Formula.extensionalEq, separates_freeClosed]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ConstructionGermCosets.eqClass_semantics hM, separates_semantics hM]
+certify_project_model separation {m} (w D chain H N det) ↔ Separation
+  using [closure_rule (ConstructionGermCosets.eqClass_freeClosed), extensional_eq,
+    interpretation_rule (ConstructionGermCosets.eqClass_semantics hM), separates]
 
 end PPAC.Migration.ConstructionGermSeparation

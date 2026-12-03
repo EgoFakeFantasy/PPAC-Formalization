@@ -19,8 +19,7 @@ open ForcingProductBits (Bit)
 set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
 
-theorem mem_label_of_bit (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem mem_label_of_bit (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w one c top j bit name alpha x nx p : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
@@ -34,8 +33,7 @@ theorem mem_label_of_bit (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ((ForcingLabelNames.edge_label hM hn nx p).mpr ⟨alpha,ha,⟨x,hcx,hx⟩,hb⟩)
     (ForcingAtomicBasic.eq_refl hM hpre nx p hb.1)
 
-theorem mem_label (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem mem_label (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w one c top j bit name nu p : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
@@ -61,8 +59,7 @@ theorem mem_label (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     obtain ⟨r,alpha,x,nx,hr,hrq,ha,hcx,hx,hb,heq⟩ := h q hq hqp
     exact ⟨r,nx,r,hr,hrq,hr,(ForcingLabelNames.edge_label hM hn nx r).mpr ⟨alpha,ha,⟨x,hcx,hx⟩,hb⟩,hpre.1 r hr,heq⟩
 
-theorem not_mem_label_of_bit (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem not_mem_label_of_bit (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w one values c top j lo hi name alpha x nx p : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
@@ -83,8 +80,7 @@ theorem not_mem_label_of_bit (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat
   exact hne (ForcingProductBits.bit_functional hM hp
     (ForcingProductBits.bit_mono hp hr ((orderFormula_semantics env (rho 0) mul r p).mp hrp) hb) hbit)
 
-theorem label_not_equal (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem label_not_equal (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w one values c top lo hi root j l left right p : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)

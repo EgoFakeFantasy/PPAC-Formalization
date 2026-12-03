@@ -1,3 +1,4 @@
+import PPAC.Migration.MatrixCoordinates
 import PPAC.Migration.Internal.SyntaxIdentityCode
 
 /-! 原 free 头槽弱化的实际位移图/自然码合同；全部索引和范围为对象变量。 -/
@@ -27,13 +28,8 @@ def existsCode {m} (w b B : Fin m) : Formula m := .ex
 
 theorem matrix_rel {m} (ρ : Fin 0 → Fin m) (i j : Fin m) :
     ReplacementPredicates.rel matrix ρ i j = successor j i := by
-  have h0 : Fin.lastCases j (Fin.lastCases i ρ) (0 : Fin 2) = i := by
-    change Fin.lastCases j (Fin.lastCases i ρ) (Fin.last 0).castSucc = i
-    simp only [Fin.lastCases_castSucc, Fin.lastCases_last]
-  have h1 : Fin.lastCases j (Fin.lastCases i ρ) (1 : Fin 2) = j := by
-    change Fin.lastCases j (Fin.lastCases i ρ) (Fin.last 1) = j
-    exact Fin.lastCases_last
-  simp only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, successor_rename, h0, h1]
+  simp (disch := decide) only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, successor_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 derive_rename law {m k} (b r) with ρ using [RelationGraphSyntax.edgeLaw_rename, SyntaxAtomSyntax.zero_map]
 

@@ -14,10 +14,9 @@ open ConstructionProbeIntervals (Strict)
 set_option maxRecDepth 8192
 
 /-- Rounded input cuts contain the exact product of any two members. -/
-theorem point_mem (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem point_mem (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q a b c q r s : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : Value hM w Q a b c)
+    ⟪twoRationalCuts⟫ (hc : Value hM w Q a b c)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q a)
     (hr : (Project.FirstOrderSemantics.reduct M).mem r b)
     (hs : ConstructionFractionProduct.Product hM w q r s) :
@@ -39,10 +38,9 @@ theorem point_mem (hM : FirstOrder.Theory.Models M nativeZF)
     le_lt_trans hM hw hLe hStrict⟩
 
 /-- Exact left distribution on arbitrary internal nonnegative cuts, including zero. -/
-theorem distrib (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem distrib (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q a b c bc ab ac abc : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : Cut hM w Q c)
+    ⟪twoRationalCuts⟫ (hc : Cut hM w Q c)
     (hBC : SumCut hM w Q b c bc) (hAB : Value hM w Q a b ab)
     (hAC : Value hM w Q a c ac) (hABC : Value hM w Q a bc abc) : SumCut hM w Q ab ac abc := by
   intro p
@@ -106,10 +104,9 @@ theorem distrib (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Strict positive scaling follows from the EXISTING difference and positive
 product laws once distribution is proved; no separate Archimedean proof. -/
-theorem positive_strict (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem positive_strict (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q a b c ab ac : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : Cut hM w Q c)
+    ⟪twoRationalCuts⟫ (hc : Cut hM w Q c)
     (haN : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p a)
     (hBC : Strict b c) (hAB : Value hM w Q a b ab) (hAC : Value hM w Q a c ac) : Strict ab ac := by
   obtain ⟨gap,hGap,_,hGapSum,_,hGapPositive⟩ := ConstructionCutDifference.exists_difference hM hw hQ hb hc hBC.1

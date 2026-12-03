@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.NativeTopQuotationValue
 
 /-! 纯签名项变换的独立有限程序及组合执行公式；核心不调用CodedMixedTerm或宿主语法输入。 -/
@@ -41,8 +42,8 @@ def run {m} : Program → Fin m → Fin m → Fin m → Fin m → Fin m → Form
   | .dispatchVariable b action otherwise, w, R, S, n, q => (arm b action w R S n q).disj
       ((SyntaxVariableDecodeSyntax.recognized b w n).neg.conj (run otherwise w R S n q))
 
-def inputGuard {m} (w R S a b c d n : Fin m) : Formula m :=
-  (SyntaxMixedImageCodeSyntax.termLists w a b c d R S).conj (SyntaxTermSyntax.term w a b n)
+source_relation inputGuard {m k} (w R S a b c d n : Fin m) via ρ :=
+  ⟪SyntaxMixedImageCodeSyntax.termLists(w, a, b, c, d, R, S) ∧ SyntaxTermSyntax.term(w, a, b, n)⟫
 
 def checked {m} (w R S a b c d n q : Fin m) : Formula m :=
   (inputGuard w R S a b c d n).conj (run termProgram w R S n q)
@@ -61,9 +62,6 @@ derive_rename run {m k} (program : Program) (w R S n q : Fin m) (ρ : Fin m → 
   | copySource | reject => rfl
   | dispatchVariable b action otherwise ih =>
     simp only [run, Formula.rename, arm_rename, SyntaxVariableDecodeSyntax.recognized_rename, ih]
-
-derive_rename inputGuard {m k} (w R S a b c d n) with ρ using
-  [Formula.rename, SyntaxMixedImageCodeSyntax.termLists_rename, SyntaxTermSyntax.term_rename]
 
 derive_rename checked {m k} (w R S a b c d n q) with ρ using [Formula.rename, inputGuard_rename, run_rename]
 

@@ -2,7 +2,7 @@
 ConstructionIteration: full invariants stated DIRECTLY on the SAME record
 history. The recursive preservation proof is separate; validity is not
 inferred merely from record/function typing or assumed output diagrams. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerTransitions
 
 namespace PPAC.Migration.ConstructionTowerValidity
@@ -96,72 +96,26 @@ theorem row_field (k : Fin 9) {S i D m e a H C K f : M.Carrier .set}
   ⟨D,m,e,a,H,C,K,f,i,hRow,rfl⟩
 
 
-def stage {m : Nat} (w Q R top D mul e mark H C S i : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp
-  (ConstructionTowerHistory.row S.succ.succ.succ.succ.succ.succ.succ.succ
-  i.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (6 : Fin (m+8)) (5 : Fin (m+8)) (4 : Fin (m+8))
-  (3 : Fin (m+8)) (2 : Fin (m+8)) (1 : Fin (m+8)) (0 : Fin (m+8)) i.succ.succ.succ.succ.succ.succ.succ.succ)
-  (.conj (ConstructionRoundStepSyntax.objectFields w.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ R.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (6 : Fin (m+8)) (5 : Fin (m+8)) (4 : Fin
-  (m+8)) (3 : Fin (m+8)) (2 : Fin (m+8))) (.conj (ConstructionRoundStepSyntax.mapFields
-  w.succ.succ.succ.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) mul.succ.succ.succ.succ.succ.succ.succ.succ (6 :
-  Fin (m+8)) e.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin (m+8))
-  mark.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin (m+8)) H.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin (m+8)) (2 : Fin (m+8)) (0 : Fin (m+8))) (.conj
-  (ConstructionRoundStepSyntax.profiles w.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) mul.succ.succ.succ.succ.succ.succ.succ.succ (6 :
-  Fin (m+8)) (0 : Fin (m+8))) (.existsE (.existsE (.conj (Project.Formula.isSuccessor (.bound (1 : Fin
-  (m+10))) (.bound i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.functionOn (3 : Fin (m+10)) (1 : Fin (m+10)))) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge (3 : Fin (m+10)) i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (0 : Fin
-  (m+10)))) (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph (9 : Fin (m+10)) (0 : Fin
-  (m+10)))))))))))))))))))))
-
-interpret_project_formula stage {m} (w Q R top D mul e mark H C S i) ↔ Stage hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionTowerHistory.row_freeClosed,
-    ConstructionRoundStepSyntax.objectFields_freeClosed, ConstructionRoundStepSyntax.mapFields_freeClosed,
-    ConstructionRoundStepSyntax.profiles_freeClosed, Project.Formula.isSuccessor]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionTowerHistory.row_semantics hM, ConstructionRoundStepSyntax.objectFields_semantics hM,
-    ConstructionRoundStepSyntax.mapFields_semantics hM, ConstructionRoundStepSyntax.profiles_semantics hM,
-    Project.Formula.satisfies_isSuccessor_iff, ForcingConditionGraphs.functionOn_semantics (M := M),
-    ForcingConditionGraphs.identityGraph_semantics (M := M)]
+project_model stage {m} (w Q R top D mul e mark H C S i) ↔ Stage hM
+  atom_rules [
+    ObjectFields ↦ (model_args% ConstructionRoundStepSyntax.objectFields),
+    MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields),
+    Profiles ↦ (model_args% ConstructionRoundStepSyntax.profiles),
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
+  using [source_encoding, source_edge, ConstructionTowerHistory.row, ConstructionRoundStepSyntax.objectFields,
+    ConstructionRoundStepSyntax.mapFields, ConstructionRoundStepSyntax.profiles, project_shape_rule isSuccessor,
+    project_source_rule ForcingConditionGraphs.functionOn,
+    project_source_rule ForcingConditionGraphs.identityGraph]
 
 
 def homs {m : Nat} (w Q J S : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem
-  (.bound (18 : Fin (m+19))) (.bound
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp
-  (.mem (.bound (17 : Fin (m+19))) (.bound
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp
-  (ConstructionTowerTransitions.before (18 : Fin (m+19)) (17 : Fin (m+19))) (.imp
-  (ConstructionTowerHistory.row
-  S.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (18 : Fin
-  (m+19)) (16 : Fin (m+19)) (15 : Fin (m+19)) (14 : Fin (m+19)) (13 : Fin (m+19)) (12 : Fin (m+19)) (11 :
-  Fin (m+19)) (10 : Fin (m+19)) (9 : Fin (m+19)) (18 : Fin (m+19))) (.imp (ConstructionTowerHistory.row
-  S.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (17 : Fin
-  (m+19)) (8 : Fin (m+19)) (7 : Fin (m+19)) (6 : Fin (m+19)) (5 : Fin (m+19)) (4 : Fin (m+19)) (3 : Fin
-  (m+19)) (2 : Fin (m+19)) (1 : Fin (m+19)) (17 : Fin (m+19))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge (2 : Fin (m+19)) (18 : Fin (m+19)) (0 : Fin (m+19)))) (.conj
-  (ConstructionRoundStepSyntax.mapFields
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (16 : Fin
-  (m+19)) (8 : Fin (m+19)) (15 : Fin (m+19)) (7 : Fin (m+19)) (14 : Fin (m+19)) (6 : Fin (m+19)) (13 : Fin
-  (m+19)) (5 : Fin (m+19)) (12 : Fin (m+19)) (11 : Fin (m+19)) (4 : Fin (m+19)) (3 : Fin (m+19)) (0 : Fin
-  (m+19))) (ConstructionRoundStepSyntax.profiles
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (16 : Fin
-  (m+19)) (8 : Fin (m+19)) (15 : Fin (m+19)) (7 : Fin (m+19)) (0 : Fin (m+19)))))))))))))))))))))))))))))
+  project_from Homs {m} (w Q J S) atom_rules [
+    MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields),
+    Profiles ↦ (model_args% ConstructionRoundStepSyntax.profiles)]
 
-interpret_project_formula homs {m} (w Q J S) ↔ Homs hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionTowerTransitions.before_freeClosed,
-    ConstructionTowerHistory.row_freeClosed, ConstructionRoundStepSyntax.mapFields_freeClosed,
-    ConstructionRoundStepSyntax.profiles_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionTowerTransitions.before_semantics hM, ConstructionTowerHistory.row_semantics hM,
-    ConstructionRoundStepSyntax.mapFields_semantics hM, ConstructionRoundStepSyntax.profiles_semantics hM]
+certify_project_model homs {m} (w Q J S) ↔ Homs hM
+  using [source_encoding, source_edge, ConstructionTowerTransitions.before, ConstructionTowerHistory.row,
+    ConstructionRoundStepSyntax.mapFields, ConstructionRoundStepSyntax.profiles]
 
 
 def composition {m : Nat} (J S : Fin m) : Project.Formula 1 m :=
@@ -178,43 +132,25 @@ def composition {m : Nat} (J S : Fin m) : Project.Formula 1 m :=
   (0 : Fin (m+8)))) (ConstructionProbeMappedPathSyntax.nodeMap (2 : Fin (m+8)) (1 : Fin (m+8)) (0 : Fin
   (m+8)))))))))))))))))))))
 
-interpret_project_formula composition {m} (J S) ↔ Composition
-  closed_with [ProjectSyntax.freeClosed, ConstructionTowerTransitions.before_freeClosed,
-    ConstructionTowerHistory.field_freeClosed, ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionTowerTransitions.before_semantics hM, ConstructionTowerHistory.field_semantics hM,
-    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
+certify_project_model composition {m} (J S) ↔ Composition
+  using [source_encoding, source_edge, ConstructionTowerTransitions.before, ConstructionTowerHistory.field,
+    ConstructionProbeMappedPathSyntax.nodeMap]
 
 
 def natural {m : Nat} (J S : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (5 : Fin (m+6))) (.bound
-  J.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound (4 : Fin (m+6))) (.bound
-  J.succ.succ.succ.succ.succ.succ)) (.imp (ConstructionTowerTransitions.before (5 : Fin (m+6)) (4 : Fin
-  (m+6))) (.imp (ConstructionTowerHistory.field 7 S.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (3 : Fin
-  (m+6))) (.imp (ConstructionTowerHistory.field 7 S.succ.succ.succ.succ.succ.succ (4 : Fin (m+6)) (2 : Fin
-  (m+6))) (.imp (ConstructionTowerHistory.field 6 S.succ.succ.succ.succ.succ.succ (4 : Fin (m+6)) (1 : Fin
-  (m+6))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (1 : Fin (m+6)) (5 : Fin (m+6)) (0 : Fin
-  (m+6)))) (ConstructionProbeMappedPathSyntax.nodeMap (3 : Fin (m+6)) (0 : Fin (m+6)) (2 : Fin
-  (m+6))))))))))))))))
+  project_from Natural {m} (J S) atom_rules [
+    NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap)]
 
-interpret_project_formula natural {m} (J S) ↔ Natural
-  closed_with [ProjectSyntax.freeClosed, ConstructionTowerTransitions.before_freeClosed,
-    ConstructionTowerHistory.field_freeClosed, ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionTowerTransitions.before_semantics hM, ConstructionTowerHistory.field_semantics hM,
-    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
+certify_project_model natural {m} (J S) ↔ Natural
+  using [source_encoding, source_edge, ConstructionTowerTransitions.before, ConstructionTowerHistory.field,
+    ConstructionProbeMappedPathSyntax.nodeMap]
 
 
 def valid {m : Nat} (w Q R top D mul e mark H C J S : Fin m) : Project.Formula 1 m :=
-  (.conj (ConstructionTowerHistory.records J S) (.conj (.forallE (.imp (.mem (.bound (0 : Fin (m+1))) (.bound
-  J.succ)) (stage w.succ Q.succ R.succ top.succ D.succ mul.succ e.succ mark.succ H.succ C.succ S.succ (0 :
-  Fin (m+1))))) (.conj (homs w Q J S) (.conj (composition J S) (natural J S)))))
+  project_from Valid {m} (w Q R top D mul e mark H C J S) atom_rules []
 
-interpret_project_formula valid {m} (w Q R top D mul e mark H C J S) ↔ Valid hM
-  closed_with [ConstructionTowerHistory.records_freeClosed, stage_freeClosed, homs_freeClosed, composition_freeClosed,
-    natural_freeClosed]
-  interpreted_with [ConstructionTowerHistory.records_semantics hM, stage_semantics hM, homs_semantics hM,
-    composition_semantics hM, natural_semantics hM]
+certify_project_model valid {m} (w Q R top D mul e mark H C J S) ↔ Valid hM
+  using [ConstructionTowerHistory.records, stage, homs, composition, natural]
 
 
 end PPAC.Migration.ConstructionTowerValidity

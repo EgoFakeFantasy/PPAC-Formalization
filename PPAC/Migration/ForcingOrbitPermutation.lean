@@ -11,8 +11,7 @@ open ForcingOrbitAssignment (OrbitAssignment orbitAssignment)
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
 
-theorem orbitAssignment_permute (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem orbitAssignment_permute (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder s sAct sAc d e vertex movedVertex label movedLabel tau movedTau : Fin k)
     (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))

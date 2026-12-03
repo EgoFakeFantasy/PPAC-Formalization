@@ -2,7 +2,7 @@
 Actual consumer: GermSelectors.ordinalTable:33 and Preliminary:38-45.
 The table is selected once as an INTERNAL set graph. No condition parameter.
 Reuse existing internal function spaces and the retained donor uniformizer. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingCodeLinkCovariance
 import YesMetaZFC.SetTheory.FunctionSpaceConstruction
 
@@ -21,11 +21,10 @@ def eligible {k : Nat} (labels bound theta : Fin k) : Project.Formula 1 k :=
     (.conj (.disj (Project.Formula.extensionalEq (.bound theta) (.bound bound)) (.mem (.bound theta) (.bound bound)))
       (Project.Formula.equinumerous PureKuratowskiProject.convention (.bound labels) (.bound theta)))
 
-interpret_project_formula eligible {k} (labels bound theta) ↔ Eligible hM
-  closed_with []
-  interpreted_with [Project.Formula.satisfies_isOrdinal_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_equinumerous_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)]
+certify_project_model eligible {k} (labels bound theta) ↔ Eligible hM
+  using [interpretation_rule (Project.Formula.satisfies_isOrdinal_iff),
+    interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)),
+    interpretation_rule (Project.Formula.satisfies_equinumerous_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM))]
 
 def Table (hM : FirstOrder.Theory.Models M nativeZF) (labels bound tab : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).IsSetFunction (KuratowskiZF.interpretation hM) tab ∧
@@ -33,23 +32,16 @@ def Table (hM : FirstOrder.Theory.Models M nativeZF) (labels bound tab : M.Carri
     ∀ theta f, PureKuratowski.PairMember M theta f tab →
       (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo (KuratowskiZF.interpretation hM) f labels theta
 
-def table {k : Nat} (labels bound tab : Fin k) : Project.Formula 1 k :=
-  .conj (Project.Formula.isFunction PureKuratowskiProject.convention (.bound tab))
-    (.conj (.forallE (.iff (.existsE (ProjectSyntax.encode id (Source.SetLanguage.edge tab.succ.succ 1 0)))
-      (eligible labels.succ bound.succ 0)))
-    (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge tab.succ.succ 1 0))
-      (Project.Formula.isBijectionFromTo PureKuratowskiProject.convention (.bound 0) (.bound labels.succ.succ) (.bound 1))))))
+project_model table {k} (labels bound tab) ↔ Table hM
+  atom_rules [
+    IsSetFunction ↦ (Project.Formula.isFunction PureKuratowskiProject.convention (.bound coord[0])),
+    IsSetBijectionFromTo ↦ (Project.Formula.isBijectionFromTo PureKuratowskiProject.convention (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [object_iff,
+    interpretation_rule (Project.Formula.satisfies_isFunction_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)),
+    interpretation_rule (Project.Formula.satisfies_isBijectionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)),
+    source_encoding, source_edge, eligible]
 
-interpret_project_formula table {k} (labels bound tab) ↔ Table hM
-  closed_with [ProjectSyntax.freeClosed, eligible_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_isFunction_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isBijectionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    eligible_semantics hM]
-
-theorem chooseTable (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) (labels bound : M.Carrier .set)
+model_theorem chooseTable ⟪modelWithDirectedChoice⟫ (labels bound : M.Carrier .set)
     (hBound : (Project.FirstOrderSemantics.reduct M).IsOrdinal bound) :
     ∃ tab, Table hM labels bound tab := by
   have hZF := ModelTransfer.project_models_iff.mp hM

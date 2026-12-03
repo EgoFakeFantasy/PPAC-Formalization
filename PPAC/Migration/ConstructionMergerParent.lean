@@ -22,12 +22,9 @@ open ConstructionBaseMonoid (Divides)
 open ConstructionProbeRaw (Old Cons)
 set_option maxRecDepth 8192
 
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e P zero Q R Height Cost top one u mark : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : ForcingDiagramPoset.Conical D mul e)
+    ⟪omegaZeroAndMonoid⟫ (hc : ForcingDiagramPoset.Conical D mul e)
     (hJoins : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
     (hP : ConstructionMergerRelations.Prescription n D P) (hValid : ConstructionMergerRelations.Valid n D mul P)
     (hQ : ConstructionFractionOrder.Carrier w Q)

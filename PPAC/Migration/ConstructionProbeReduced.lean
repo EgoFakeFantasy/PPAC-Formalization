@@ -1,5 +1,6 @@
 /- Pinned ProbeWords.Raw.reduced: every proper tail has a head not divisible
 by b. Internal lengths range over all of omega; no host List or Nat recursion. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeRawAction
 
 namespace PPAC.Migration.ConstructionProbeReduced
@@ -51,11 +52,9 @@ theorem reduced_iff_at (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨n,f,x,hn,hf,hx,hq,hGood⟩
 
 /-- The coordinate test is exactly the source Raw.headDiv on an actual prefix. -/
-theorem prefixHead_iff_headDiv (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem prefixHead_iff_headDiv (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b q n f x : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hf : MapsTo n S f)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x D) (hq : PureKuratowski.Code M q f x) :
     PrefixHead D S mul A b n f x ↔ HeadDiv w D S zero mul A b q := by
@@ -154,11 +153,9 @@ theorem reduced_old (hM : FirstOrder.Theory.Models M nativeZF)
     (by intro i y h; obtain ⟨p,_,hp⟩ := h; exact (hz p hp).elim)
   exact ⟨zero,zero,x,hzw,hf,hq.1,hq.2,fun k hk => (hz k hk).elim⟩
 
-theorem reduced_cons (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem reduced_cons (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b s t q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w) (hq : Cons w D S s t q) :
+    ⟪omegaWithZero⟫ (hq : Cons w D S s t q) :
     Reduced w D S mul A b q ↔
       Reduced w D S mul A b t ∧ ¬ HeadDiv w D S zero mul A b t := by
   obtain ⟨n,m,f,g,x,hn,hm,hSucc,hf,hg,hx,_,ht,hq,happend⟩ := hq
@@ -166,11 +163,9 @@ theorem reduced_cons (hM : FirstOrder.Theory.Models M nativeZF)
   exact (good_append_iff hM (hw.members_areOrdinals (ModelTransfer.project_models_iff.mp hM) n hn)
     hSucc happend).trans (and_congr Iff.rfl (not_congr (prefixHead_iff_headDiv hM hw hz hzw hn hf hx ht)))
 
-theorem reduced_oldAct (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem reduced_oldAct (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b a q r : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (h : OldAct w D S zero mul A a q r) :
     Reduced w D S mul A b r ↔ Reduced w D S mul A b q := by
   rcases h.2 with ⟨x,y,hq,_,hr⟩ | ⟨s,t,v,hq,_,hr⟩
@@ -179,21 +174,16 @@ theorem reduced_oldAct (hM : FirstOrder.Theory.Models M nativeZF)
 
 
 def prefixHead {m : Nat} (D S mul A b n f x : Fin m) : Project.Formula 1 m :=
-  (.disj (.conj (.forallE (.neg (.mem (.bound 0) (.bound n.succ)))) (ProjectSyntax.encode id
-    (ConstructionBaseMonoid.divides D mul b x))) (.existsE (.existsE (.conj (Project.Formula.isSuccessor
-    (.bound n.succ.succ) (.bound 1)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ 1
-    0)) (ConstructionProbeAlphabet.inCone S.succ.succ A.succ.succ b.succ.succ 0))))))
+  project_from PrefixHead {m} (D S mul A b n f x) atom_rules []
 
 def good {m : Nat} (D S mul A b n f x : Fin m) : Project.Formula 1 m :=
   (.forallE (.imp (.mem (.bound 0) (.bound n.succ)) (.neg (prefixHead D.succ S.succ mul.succ A.succ b.succ 0
     f.succ x.succ))))
 
 def reduced {m : Nat} (w D S mul A b q : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound w.succ.succ.succ)) (.conj
-    (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 1 2 S.succ.succ.succ)) (.conj (.mem (.bound 0)
-    (.bound D.succ.succ.succ)) (.conj (ProjectSyntax.encode id (PairSyntax.ordered q.succ.succ.succ 1 0))
-    (good D.succ.succ.succ S.succ.succ.succ mul.succ.succ.succ A.succ.succ.succ b.succ.succ.succ 2 1
-    0))))))))
+  project_from Reduced {m} (w D S mul A b q) atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
+    Code ↦ (ProjectSyntax.encode id (model_args% PairSyntax.ordered))]
 
 theorem prefixHead_freeClosed {m : Nat} (D S mul A b n f x : Fin m) :
     (prefixHead D S mul A b n f x).FreeClosed := by
@@ -209,8 +199,7 @@ theorem reduced_freeClosed {m : Nat} (w D S mul A b q : Fin m) :
     (reduced w D S mul A b q).FreeClosed := by
   simp -implicitDefEqProofs [reduced,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,good_freeClosed]
 
-theorem prefixHead_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D S mul A b n f x : Fin m) :
+model_theorem prefixHead_semantics ⟪modelFormulaEnvironment⟫ (D S mul A b n f x : Fin m) :
     Project.Formula.satisfies env (prefixHead D S mul A b n f x) ↔
       PrefixHead (env.bound D) (env.bound S) (env.bound mul) (env.bound A)
         (env.bound b) (env.bound n) (env.bound f) (env.bound x) := by
@@ -222,8 +211,7 @@ theorem prefixHead_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat
     ConstructionProbeAlphabet.inCone_semantics hM]
   rfl
 
-theorem good_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D S mul A b n f x : Fin m) :
+model_theorem good_semantics ⟪modelFormulaEnvironment⟫ (D S mul A b n f x : Fin m) :
     Project.Formula.satisfies env (good D S mul A b n f x) ↔
       Good (env.bound D) (env.bound S) (env.bound mul) (env.bound A)
         (env.bound b) (env.bound n) (env.bound f) (env.bound x) := by
@@ -232,8 +220,7 @@ theorem good_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
     prefixHead_semantics hM]
   rfl
 
-theorem reduced_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D S mul A b q : Fin m) :
+model_theorem reduced_semantics ⟪modelFormulaEnvironment⟫ (w D S mul A b q : Fin m) :
     Project.Formula.satisfies env (reduced w D S mul A b q) ↔
       Reduced (env.bound w) (env.bound D) (env.bound S) (env.bound mul)
         (env.bound A) (env.bound b) (env.bound q) := by

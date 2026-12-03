@@ -1,5 +1,5 @@
 /- Pure-set native certificate for the actual simulated probe pushout. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbePushout
 
 namespace PPAC.Migration.ConstructionProbePushoutSyntax
@@ -78,10 +78,9 @@ def hom {m : Nat} (D N mul mulN e eN F : Fin m) : Project.Formula 1 m :=
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge F e eN))
       (ConstructionProbeLiftHomSyntax.preservesProducts mul mulN F))
 
-interpret_project_formula hom {m} (D N mul mulN e eN F) ↔ Hom
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeLiftHomSyntax.preservesProducts_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M), ConstructionProbeLiftHomSyntax.preservesProducts_semantics hM]
+certify_project_model hom {m} (D N mul mulN e eN F) ↔ Hom
+  using [source_encoding, source_edge, project_source_rule ForcingSupportSize.mapsTo,
+    ConstructionProbeLiftHomSyntax.preservesProducts]
 
 def squareComm {m : Nat} (O f s t : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
@@ -90,10 +89,8 @@ def squareComm {m : Nat} (O f s t : Fin m) : Project.Formula 1 m :=
     s.succ.succ.succ.succ 2 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge t.succ.succ.succ.succ 1
     0)))))))))
 
-interpret_project_formula squareComm {m} (O f s t) ↔ SquareComm
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+certify_project_model squareComm {m} (O f s t) ↔ SquareComm
+  using [object_iff, source_encoding, source_edge]
 
 def isPushout {m : Nat} (N W WN mulN G GN eN unit unitN O f H ON : Fin m) : Project.Formula 1 m :=
   (.conj (squareComm O f H ON) (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp
@@ -113,14 +110,12 @@ def isPushout {m : Nat} (N W WN mulN G GN eN unit unitN O f H ON : Fin m) : Proj
     ON.succ.succ.succ.succ.succ.succ.succ.succ 0 2) (Project.Formula.extensionalEq (.bound 0) (.bound
     1))))))))))))))))))))))))
 
-interpret_project_formula isPushout {m} (N W WN mulN G GN eN unit unitN O f H ON) ↔ IsPushout
-  closed_with [ProjectSyntax.freeClosed, squareComm_freeClosed, hom_freeClosed,
-    ConstructionProbeLetters.representatives_freeClosed, ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,
-    Project.Formula.extensionalEq]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionProbeLetters.representatives_semantics hM, ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingDiagramPoset.unit_semantics (M := M), ForcingDiagramPoset.associative_semantics (M := M), hom_semantics hM,
-    squareComm_semantics hM, ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
+certify_project_model isPushout {m} (N W WN mulN G GN eN unit unitN O f H ON) ↔ IsPushout
+  using [interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)),
+    source_encoding, closure_rule (squareComm_freeClosed), closure_rule (hom_freeClosed),
+    ConstructionProbeLetters.representatives, project_source_rule ForcingSupportSize.mapsTo,
+    project_source_rule ForcingDiagramPoset.unit, project_source_rule ForcingDiagramPoset.associative,
+    interpretation_rule (hom_semantics hM), interpretation_rule (squareComm_semantics hM),
+    ConstructionProbeMappedPathSyntax.nodeMap, closure_rule (Project.Formula.extensionalEq)]
 
 end PPAC.Migration.ConstructionProbePushoutSyntax

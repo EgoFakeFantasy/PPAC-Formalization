@@ -795,9 +795,8 @@ private theorem open_at_element (all_ : Bool) {w z F H P T X E R K B b n q x val
   obtain ⟨after,checked,atName,rest⟩ := finish_opening hM all_ d (HenkinCongruence.refl hM d member) walk hl su hu nt rb ins
   exact ⟨stage,out,after,rs,checked,atName,rest⟩
 
-private theorem open_binder (all_ : Bool) {w z F H P T X E R K B b n q x wanted}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (rs : Reached hM H b)
+private model_theorem open_binder (all_ : Bool) {w z F H P T X E R K B b n q x wanted}
+    ⟪quotientWithQuotedFalsum⟫ (rs : Reached hM H b)
     (head : HenkinExistential.Quantified (M := M) all_ w x n) (ops : List (Operation (V).Domain))
     (path : CheckerPointOpening.run hM w ops n q) (typed : HenkinRebase.Typed (M := M) w z b q)
     (hit : (V).PairMember I b q T) (provided : all_ = true → (V).mem wanted K) :
@@ -829,9 +828,8 @@ private theorem open_binder (all_ : Bool) {w z F H P T X E R K B b n q x wanted}
 
 /-- Evaluate either physical binder over the coded Henkin ground. The child
 is tested at the actual rebased name and its actual lifted substitution. -/
-theorem physical_binder_value (all_ : Bool) {w z F H P T X E R K B b n q x}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (rs : Reached hM H b)
+model_theorem physical_binder_value (all_ : Bool) {w z F H P T X E R K B b n q x}
+    ⟪quotientWithQuotedFalsum⟫ (rs : Reached hM H b)
     (head : HenkinExistential.Quantified (M := M) all_ w x n) (ops : List (Operation (V).Domain))
     (path : CheckerPointOpening.run hM w ops n q) (typed : HenkinRebase.Typed (M := M) w z b q)
     (test : (V).Domain → Prop)
@@ -871,10 +869,9 @@ theorem physical_binder_value (all_ : Bool) {w z F H P T X E R K B b n q x}
 
 /-- Evaluate the actual internal transformation NEG, including its occurrences
 inside the compiled disjunction, implication and universal. -/
-private theorem negative_shell {w z F H P T X E R K B ne width f j state poset order A forced raw nodes arrows}
+private model_theorem negative_shell {w z F H P T X E R K B ne width f j state poset order A forced raw nodes arrows}
     {g : GroundData (V).Domain}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F)
+    ⟪quotientWithQuotedFalsum⟫
     (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
     (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ i, (V).mem (g.params i) g.carrier)
     (orderData : Poset hM g poset order) (aw : (V).mem width w)
@@ -949,10 +946,9 @@ private theorem negative_shell {w z F H P T X E R K B ne width f j state poset o
 /-- The original negative compiler and its strictly smaller child use the same
 assignment. The new condition is substituted at slot 41, for every stronger
 condition of the original order. -/
-theorem physical_negation {w z F H P T X E R K B ne width f j n x state poset order}
+model_theorem physical_negation {w z F H P T X E R K B ne width f j n x state poset order}
     {g : GroundData (V).Domain}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F)
+    ⟪quotientWithQuotedFalsum⟫
     (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
     (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ i, (V).mem (g.params i) g.carrier)
     (orderData : Poset hM g poset order) (aw : (V).mem width w) (nw : (V).mem n w)
@@ -1450,9 +1446,8 @@ private theorem named_actions {w z F H P T X E R b B rep value before after tags
   exact CheckerPointMembership.match_append _ (CheckerPointMembership.match_lift hM d.omega tags source hl)
     ⟨⟨rfl,rfl,n₁⟩,⟨rfl,rfl,d.zero,nw,mode,t,name,frame⟩,True.intro⟩
 
-private theorem named_membership {w z F H P T X E R K B s x y a c p}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (rs : Reached hM H s)
+private model_theorem named_membership {w z F H P T X E R K B s x y a c p}
+    ⟪quotientWithQuotedFalsum⟫ (rs : Reached hM H s)
     (ak : (V).mem a K) (ck : (V).mem c K) (xa : (V).PairMember I x a E) (yc : (V).PairMember I y c E)
     (head : CheckerPointMembership.Membership (M := M) w z s (.inr x) (.inr y) p) :
     (V).PairMember I s p T ↔ (V).PairMember I a c B := by
@@ -1980,9 +1975,8 @@ def AssignedFilters (w z E H T K B L product : (V).Domain) :=
           FilterAt hM w z E H T K B b product [.mixed D nil n z z b]
             (e ∘ ForcingSchemaSeparation.ParentInputs (HornBinderSyntax.slot 6 2) (HornBinderSyntax.slot 6 3))
 
-private theorem assign_filters {w z F H P T X E R K B base seed L product}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (initial : (V).PairMember I z base H)
+private model_theorem assign_filters {w z F H P T X E R K B base seed L product}
+    ⟪quotientWithQuotedFalsum⟫ (initial : (V).PairMember I z base H)
     (label : HenkinTrajectory.Label (M := M) base z z seed) {rel ne}
     (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
     (pres : CodedConstructibleGround.Presentation hM K B L rel) (prodL : (V).mem product L)
@@ -2146,10 +2140,9 @@ def OpenedFilter (w z E H T K B product base ar matrix scope guard body : (V).Do
       reading ⟨a,child,condition,rep,aName,cName,aStage,guardAt,forceAt⟩ ∧
       (V).PairMember I aStage guardAt T ∧ (V).PairMember I aStage forceAt T)
 
-private theorem open_filter {w z F H P T X E R K B product base ar scope guard body first xs} {entries : (V).Domain → Prop}
+private model_theorem open_filter {w z F H P T X E R K B product base ar scope guard body first xs} {entries : (V).Domain → Prop}
     {reading : OpenedPoint (V).Domain → Prop}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F)
+    ⟪quotientWithQuotedFalsum⟫
     (points : FilterAt hM w z E H T K B base product first xs)
     (checked : ∀ C, (∀ a, (V).mem a K → (V).PairMember I a C B → (V).PairMember I a product B) → entries C)
     (shape : ∃ n D nil s, first = [.mixed D nil n z z base] ∧ (V).SuccessorOf s n ∧ (V).SuccessorOf ar s)
@@ -2469,7 +2462,7 @@ def TargetFilters (w z E H T K B : (V).Domain) (g : GroundData (V).Domain) (P R 
           SelectedPairs hM w T K B g parent product sourceCount matrix P compactY original reading (fun C =>
             AtomicFilter hM g w matrix original C ∧ GroundFilterAt hM g w P compactY original sourceCount parent C)
 
-private theorem target_filters {conditions order w z E H T K B ne c nameSpace classSpace parent product} {g : GroundData (V).Domain} (ow : ConstructibleParameters.omegaValue (V).mem w)
+private model_theorem target_filters {conditions order w z E H T K B ne c nameSpace classSpace parent product} {g : GroundData (V).Domain} (ow : ConstructibleParameters.omegaValue (V).mem w)
     (ez : ∀ a, ¬ (V).mem a z) (params : ∀ i, (V).mem (g.params i) g.carrier) (hp : (V).mem parent g.carrier)
     (parentZF : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
     (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (poset : Poset hM g conditions order)
@@ -2480,8 +2473,7 @@ private theorem target_filters {conditions order w z E H T K B ne c nameSpace cl
     (prodL : (V).mem product g.carrier) (productCover : CheckerFilterEntries.Covers hM g ⟨parent,hp⟩ ⟨product,prodL⟩)
     (checked : ∀ C, (∀ a, (V).mem a K → (V).PairMember I a C B → (V).PairMember I a product B) →
       CheckerFilterEntries.Entries hM K B g parent C)
-    {F P X R} (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) {base seed} (initial : (V).PairMember I z base H)
+    {F P X R} ⟪quotientWithQuotedFalsum⟫ {base seed} (initial : (V).PairMember I z base H)
     (label : HenkinTrajectory.Label (M := M) base z z seed)
     (rows : ∀ width n, HenkinRebase.Typed (M := M) w width z n →
       ∃ Y, CheckerQuotient.MatrixHistory hM g w z width n nameSpace conditions order Y ∧ rowAgrees hM g w z width n c nameSpace classSpace Y)
@@ -2639,10 +2631,9 @@ def CollectionBounds (w z E H T K B L : (V).Domain) :=
 
 attribute [local irreducible] CheckerGroundInstance.collectionFields CollectionAt WitnessesOn HenkinRebase.Typed HenkinAtoms.NameTerm in
 set_option maxHeartbeats 8000000 in
-private theorem ground_bounds {w z F H P T X E R K B L J ne base seed}
+private model_theorem ground_bounds {w z F H P T X E R K B L J ne base seed}
     (parentZF : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B L J) (d : Data hM w z F H P T X E R)
-    (quot : HenkinQuotient.Presentation hM X E R K B) (qf : HenkinTrajectory.QuotedFalse (M := M) w F)
+    (pres : CodedConstructibleGround.Presentation hM K B L J) ⟪quotientWithQuotedFalsum⟫
     (initial : (V).PairMember I z base H) (label : HenkinTrajectory.Label (M := M) base z z seed) :
     CollectionBounds hM w z E H T K B L := by
   intro m v a term domain hw hz dk name chain typed table nil dom
@@ -2707,10 +2698,9 @@ def PredicateProjections (w z E H T K B L J : (V).Domain) :=
 attribute [local irreducible] HenkinRebase.Typed HenkinAtoms.NameTerm CheckerGroundInstance.fields
   CheckerGroundInstance.collectionFields in
 set_option maxHeartbeats 6000000 in
-private theorem project_predicates {w z F H P T X E R K B L J base seed ne}
+private model_theorem project_predicates {w z F H P T X E R K B L J base seed ne}
     (parentZF : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B L J) (d : Data hM w z F H P T X E R)
-    (quot : HenkinQuotient.Presentation hM X E R K B) (qf : HenkinTrajectory.QuotedFalse (M := M) w F)
+    (pres : CodedConstructibleGround.Presentation hM K B L J) ⟪quotientWithQuotedFalsum⟫
     (initial : (V).PairMember I z base H) (label : HenkinTrajectory.Label (M := M) base z z seed)
     (bounds : CollectionBounds hM w z E H T K B L) : PredicateProjections hM w z E H T K B L J := by
   intro n one two pred f nw s₁ s₂ typed fn A test names bounded
@@ -2794,9 +2784,8 @@ private theorem num_step {i j} (k : Nat) (num : HenkinAssignment.Num (M := M) k 
   exact (HenkinAssignment.num_at v (k+1) 0).mp (SourceInterpretation.read v (SyntaxNumeralSyntax.intro_succ k 0 1
     (.hyp ((HenkinAssignment.num_at v k 1).mpr num)) (.hyp ((HenkinRebase.succ_at hM v 0 1).mpr su))))
 
-private theorem binary_guard {w z F H P T X E R K B ne one two}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (s₁ : (V).SuccessorOf one z) (s₂ : (V).SuccessorOf two one)
+private model_theorem binary_guard {w z F H P T X E R K B ne one two}
+    ⟪quotientWithQuotedFalsum⟫ (s₁ : (V).SuccessorOf one z) (s₂ : (V).SuccessorOf two one)
     (body : Source.Formula 2) :
     ∃ raw, HenkinRebase.Typed (M := M) w two z raw ∧ ∀ {y x yr ar stage q}
       (yk : (V).mem y K) (xk : (V).mem x K), (V).PairMember I yr y E → (V).PairMember I ar x E → Reached hM H stage →
@@ -2849,9 +2838,8 @@ private theorem binary_guard {w z F H P T X E R K B ne one two}
 
 /-- Form an actual code for the projection of a unary predicate along a
 fixed binary formula. The subject of the child remains the new witness. -/
-private theorem projection_codes {w z F H P T X E R K B ne one two χ}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (s₁ : (V).SuccessorOf one z) (s₂ : (V).SuccessorOf two one)
+private model_theorem projection_codes {w z F H P T X E R K B ne one two χ}
+    ⟪quotientWithQuotedFalsum⟫ (s₁ : (V).SuccessorOf one z) (s₂ : (V).SuccessorOf two one)
     (body : Source.Formula 2) (link : (V).Domain → (V).Domain → Prop) (child : (V).Domain → Prop)
     (law : ∀ (x y : {s // (V).mem s K}), Source.Formula.Realize
       (Project.FirstOrderSemantics.reduct (CodedConstructibleGround.onCode hM K B ne)).mem (y ::: x ::: Fin.elim0) body ↔ link x.val y.val)
@@ -2942,10 +2930,9 @@ private theorem ground_link {K B L J} (seed : {s // (V).mem s L}) {ne}
 /-- A represented unary class with a cut on each ground set is closed under
 projection along any fixed ground relation. The new unary checker code also
 works as the child of another projection. -/
-theorem represented_projection {w z F H P T X E R K B L J ne one two χ}
+model_theorem represented_projection {w z F H P T X E R K B L J ne one two χ}
     (parentZF : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B L J) (d : Data hM w z F H P T X E R)
-    (quot : HenkinQuotient.Presentation hM X E R K B) (qf : HenkinTrajectory.QuotedFalse (M := M) w F)
+    (pres : CodedConstructibleGround.Presentation hM K B L J) ⟪quotientWithQuotedFalsum⟫
     (projections : PredicateProjections hM w z E H T K B L J)
     (s₁ : (V).SuccessorOf one z) (s₂ : (V).SuccessorOf two one) (seed : {s // (V).mem s L}) (rel : Project.BinarySchema 0)
     (tc : HenkinRebase.Typed (M := M) w one z χ) (child : (V).Domain → Prop) (reads : UnaryReading hM w z E H T K one χ child) :
@@ -3079,10 +3066,9 @@ theorem Traced.inter {w z F H P T X E R K L J ne one} {a b : (V).Domain → Prop
   refine ⟨C,fun y => (atC y).trans ((and_congr (atA y) (atB y)).trans ?_)⟩
   exact ⟨fun ⟨⟨hu,yes⟩,_,yes'⟩ => ⟨hu,yes,yes'⟩,fun ⟨hu,yes,yes'⟩ => ⟨⟨hu,yes⟩,hu,yes'⟩⟩
 
-theorem Traced.project {w z F H P T X E R K B L J ne one two} {child : (V).Domain → Prop}
+model_theorem Traced.project {w z F H P T X E R K B L J ne one two} {child : (V).Domain → Prop}
     (parentZF : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
-    (pres : CodedConstructibleGround.Presentation hM K B L J) (d : Data hM w z F H P T X E R)
-    (quot : HenkinQuotient.Presentation hM X E R K B) (qf : HenkinTrajectory.QuotedFalse (M := M) w F)
+    (pres : CodedConstructibleGround.Presentation hM K B L J) ⟪quotientWithQuotedFalsum⟫
     (projections : PredicateProjections hM w z E H T K B L J) (s₁ : (V).SuccessorOf one z) (s₂ : (V).SuccessorOf two one)
     (seed : {s // (V).mem s L}) (rel : Project.BinarySchema 0) (h : Traced hM w z E H T K L J one ⟨seed.val,seed.property⟩ child) :
     let N := CodedConstructibleGround.onCode hM L J ⟨seed.val,seed.property⟩

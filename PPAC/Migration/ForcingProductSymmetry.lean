@@ -68,8 +68,7 @@ theorem reverse_context (hM : FirstOrder.Theory.Models M nativeZF) {v : Fin 7 �
   obtain ⟨d, hd, hdg⟩ := ForcingConjugationGraph.exists_graph hM hG hinv hpi hir
   exact ⟨d, ForcingProductCovariance.context hM v hp hG hinv hpi hir hd hdg hB hA hF⟩
 
-theorem domain_transport (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F r i : Fin k)
+model_theorem domain_transport (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F r i : Fin k)
     {I K B w mu pi inv c : M.Carrier .set}
     (h : SystemData (fun j => env (rho j)) I K B w (env G) (env F) mu pi inv c (env r) (env i)) :
     ForcingFormulaSymmetry.DomainTransport (ForcingConditionAction.actFormula (rho 6) r)
@@ -79,8 +78,7 @@ theorem domain_transport (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ForcingHSAction.domain_transport_graphs hM (actionFormula rho) env G (rho 6) F r i c d
     hf (context_reindex env rho hb)
 
-theorem order_on (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul r : Fin k)
+model_theorem order_on (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul r : Fin k)
     {I K B w G F mu pi inv c i : M.Carrier .set}
     (h : SystemData (fun j => env (rho j)) I K B w G F mu pi inv c (env r) i) :
     ForcingAtomicSymmetry.OrderOn (orderFormula (rho 0) mul) env (env (rho 6)) (env r) := by

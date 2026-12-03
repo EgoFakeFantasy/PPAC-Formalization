@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxMixedImageCodePairs
 
 /-! 以原数值列表环境参数化的纯混合项替换；实际解码图在对象量词内，不抽取宿主数据。 -/
@@ -10,17 +11,14 @@ def body {m} (w R S a b c d n q : Fin m) : Formula (m+2) :=
 
 def substituted {m} (w R S a b c d n q : Fin m) : Formula m := .ex (.ex (body w R S a b c d n q))
 
-def input {m} (w R S a b c d n : Fin m) : Formula m :=
-  (SyntaxMixedImageCodeSyntax.termLists w a b c d R S).conj (SyntaxTermSyntax.term w a b n)
+source_relation input {m k} (w R S a b c d n : Fin m) via ρ :=
+  ⟪SyntaxMixedImageCodeSyntax.termLists(w, a, b, c, d, R, S) ∧ SyntaxTermSyntax.term(w, a, b, n)⟫
 
 def existsOutput {m} (w R S a b c d n : Fin m) : Formula m := .ex (substituted w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m))
 
 theorem substituted_rename {m k} (w R S a b c d n q : Fin m) (ρ : Fin m → Fin k) :
     (substituted w R S a b c d n q).rename ρ = substituted (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
   simp only [substituted, body, Formula.rename, SyntaxMixedImageCodeSyntax.encodings_rename, SyntaxMixedTermSyntax.substituted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename input {m k} (w R S a b c d n) with ρ using
-  [Formula.rename, SyntaxMixedImageCodeSyntax.termLists_rename, SyntaxTermSyntax.term_rename]
 
 derive_rename existsOutput {m k} (w R S a b c d n) with ρ using
   [Formula.rename, substituted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]

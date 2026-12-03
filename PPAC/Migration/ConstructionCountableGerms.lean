@@ -12,9 +12,7 @@ open ForcingConditionGraphs (function_input function_unique)
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
 
-theorem initial_row (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem initial_row ⟪orderedModelWithDirectedChoice⟫
     {w Q values top D mul unit mark H C zero one u K mu B history : M.Carrier .set}
     (hctx : ConstructionSaturationIterationCases.Context hM w Q values top D mul unit mark H C zero one u K mu B)
     (hrec : ConstructionSaturationIteration.Recursive hM w Q values top D mul unit mark H C zero one K mu B B history)
@@ -37,9 +35,7 @@ theorem initial_row (hM : FirstOrder.Theory.Models M nativeZF)
   · exact (hne rfl).elim
 
 /-- The SAME least flattened stage is the image of the actual omega base. -/
-theorem bottom_countable (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem bottom_countable ⟪orderedModelWithDirectedChoice⟫
     {w Q values top mul unit mark H C zero one u K mu B history outerF kappa V
       terminalLegs traces Indices A r I R S ODomains OE OImages bottom : M.Carrier .set}
     (hctx : ConstructionSaturationIterationCases.Context hM w Q values top w mul unit mark H C zero one u K mu B)
@@ -99,9 +95,7 @@ theorem bottom_countable (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Source countable_germs for the actual saturated terminal row. All cells,
 closures, indices, gates and the countable bottom are produced here. -/
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construction ⟪orderedModelWithDirectedChoice⟫
     {w Q values top mul unit mark H C zero one u K mu B history P outerF kappa V GV e markV HV CV terminalLegs baseV labels q root vertices chain : M.Carrier .set}
     (hctx : ConstructionSaturationIterationCases.Context hM w Q values top w mul unit mark H C zero one u K mu B)
     (hrec : ConstructionSaturationIteration.Recursive hM w Q values top w mul unit mark H C zero one K mu B B history)

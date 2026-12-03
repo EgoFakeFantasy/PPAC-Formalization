@@ -2,7 +2,7 @@
 the SAME existing initial and canonical limit, with the accepted actual
 complete-round successor. All cases preserve full Valid AND AllSmall.
 No new ordinal, limit, selection, tuple, or recursion implementation. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSaturationSuccessor
 
 namespace PPAC.Migration.ConstructionSaturationIterationCases
@@ -37,9 +37,7 @@ def Case (hM : FirstOrder.Theory.Models M nativeZF)
   (J ≠ zero ∧ ¬ (∃ prev, (Project.FirstOrderSemantics.reduct M).SuccessorOf J prev) ∧
     ConstructionTowerHistoryLimit.Value hM w Q R top D mul e mark H C J S zero output)
 
-theorem case_exists (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem case_exists ⟪orderedModelWithDirectedChoice⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u K mu lengthBound)
     (hJ : (Project.FirstOrderSemantics.reduct M).IsOrdinal J)
     (hV : Valid hM w Q R top D mul e mark H C J S) (hSmall : AllSmall J S mu) :
@@ -60,8 +58,7 @@ theorem case_exists (hM : FirstOrder.Theory.Models M nativeZF)
         (ConstructionTowerIterationCases.nonzero_nonempty hM hz he) hw hQ hR hTop zero
       exact ⟨out,Or.inr (Or.inr ⟨he,hs,hValue⟩)⟩
 
-theorem case_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem case_unique ⟪constructibleOrderModel⟫
     (hJ : (Project.FirstOrderSemantics.reduct M).IsOrdinal J)
     (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
     (hV : Valid hM w Q R top D mul e mark H C J S)
@@ -86,9 +83,7 @@ theorem case_unique (hM : FirstOrder.Theory.Models M nativeZF)
     · exact ConstructionTowerHistoryLimit.value_unique hM hV hJ
         (ConstructionTowerIterationCases.nonzero_nonempty hM hz hne) hx hy
 
-theorem case_continues (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem case_continues ⟪orderedModelWithDirectedChoice⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u K mu lengthBound)
     (hJ : (Project.FirstOrderSemantics.reduct M).IsOrdinal J)
     (hBound : (Project.FirstOrderSemantics.reduct M).mem J lengthBound)
@@ -136,38 +131,24 @@ def context {m : Nat} (w Q R top D mul e mark H C zero one u K mu lengthBound : 
   (ProjectSyntax.encode id (ForcingSupportSize.small K mu)) (.conj (Project.Formula.isOrdinal (.bound
   lengthBound)) (ProjectSyntax.encode id (ForcingSupportSize.small lengthBound mu)))))))))))))))))
 
-interpret_project_formula context {m} (w Q R top D mul e mark H C zero one u K mu lengthBound) ↔ Context hM
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.isOmega, ConstructionFractionOrder.carrier_freeClosed,
-    ConstructionRealCuts.cutCarrier_freeClosed, ConstructionFractionOrder.coordinates_freeClosed,
-    Project.Formula.isOrdinalOne, ConstructionRealCuts.principal_freeClosed,
-    ConstructionRoundStepSyntax.objectFields_freeClosed, Project.Formula.isEmpty, Project.Formula.isInfiniteCardinal,
-    Project.Formula.isCardinalExponentiation, Project.Formula.isFunctionSpace, Project.Formula.isOrdinal]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isOmega_iff, ConstructionFractionOrder.carrier_semantics hM,
-    ConstructionRealCuts.cutCarrier_semantics hM, ConstructionFractionOrder.coordinates_semantics hM,
-    Project.Formula.satisfies_isOrdinalOne_iff, ConstructionRealCuts.principal_semantics hM,
-    ConstructionRoundStepSyntax.objectFields_semantics hM, Project.Formula.satisfies_isEmpty_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isCardinalExponentiation_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M), Project.Formula.satisfies_isOrdinal_iff]
+certify_project_model context {m} (w Q R top D mul e mark H C zero one u K mu lengthBound) ↔ Context hM
+  using [source_encoding, project_shape_rule isOmega, ConstructionFractionOrder.carrier,
+    ConstructionRealCuts.cutCarrier, ConstructionFractionOrder.coordinates, project_shape_rule isOrdinalOne,
+    ConstructionRealCuts.principal, ConstructionRoundStepSyntax.objectFields, project_shape_rule isEmpty,
+    closure_rule (Project.Formula.isInfiniteCardinal), closure_rule (Project.Formula.isCardinalExponentiation),
+    closure_rule (Project.Formula.isFunctionSpace),
+    interpretation_rule (Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)),
+    interpretation_rule (Project.Formula.satisfies_isCardinalExponentiation_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)),
+    project_source_rule ForcingSupportSize.small, project_shape_rule isOrdinal]
 
 
 def caseValue {m : Nat} (w Q R top D mul e mark H C zero one K mu J S output : Fin m) : Project.Formula 1 m :=
-  (.disj (.conj (Project.Formula.extensionalEq (.bound J) (.bound zero)) (ConstructionTowerInitial.value w Q R
-  top D mul e mark H C zero one output)) (.disj (.conj (.neg (Project.Formula.extensionalEq (.bound J)
-  (.bound zero))) (.existsE (.conj (Project.Formula.isSuccessor (.bound J.succ) (.bound (0 : Fin (m+1))))
-  (ConstructionSaturationSuccessor.value w.succ Q.succ R.succ top.succ D.succ mul.succ e.succ mark.succ
-  H.succ C.succ zero.succ one.succ K.succ mu.succ J.succ S.succ (0 : Fin (m+1)) output.succ)))) (.conj (.neg
-  (Project.Formula.extensionalEq (.bound J) (.bound zero))) (.conj (.neg (.existsE
-  (Project.Formula.isSuccessor (.bound J.succ) (.bound (0 : Fin (m+1))))))
-  (ConstructionTowerHistoryLimit.value w Q R top D mul e mark H C J S zero output)))))
+  project_from Case {m} (w Q R top D mul e mark H C zero one K mu J S output) atom_rules [
+    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
 
-interpret_project_formula caseValue {m} (w Q R top D mul e mark H C zero one K mu J S output) ↔ Case hM
-  closed_with [Project.Formula.extensionalEq, ConstructionTowerInitial.value_freeClosed, Project.Formula.isSuccessor,
-    ConstructionSaturationSuccessor.value_freeClosed, ConstructionTowerHistoryLimit.value_freeClosed]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ConstructionTowerInitial.value_semantics hM, Project.Formula.satisfies_isSuccessor_iff,
-    ConstructionSaturationSuccessor.value_semantics hM, ConstructionTowerHistoryLimit.value_semantics hM]
+certify_project_model caseValue {m} (w Q R top D mul e mark H C zero one K mu J S output) ↔ Case hM
+  using [extensional_eq, ConstructionTowerInitial.value, project_shape_rule isSuccessor,
+    ConstructionSaturationSuccessor.value, ConstructionTowerHistoryLimit.value]
 
 
 end PPAC.Migration.ConstructionSaturationIterationCases

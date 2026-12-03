@@ -1,7 +1,7 @@
 /- Pinned PersistentProfiles.OldGate/HasOldGates, ProbeProfile.map and
 Path.hasOldGates/preserve_profile. Consumers: MonoidBase probe profile and
 successor/limit profile persistence. All carriers and path indices are internal. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeProfiles
 import PPAC.Migration.ConstructionProbeConservativeSyntax
 import PPAC.Migration.ConstructionProbeMappedPathSyntax
@@ -51,12 +51,9 @@ def ProbeProfile (w D mul a b d p node : M.Carrier .set) : Prop :=
       ¬ Divides D mul x p → JoinProperty D mul x p ad)
 
 /-- Source Path.hasOldGates. Existing exit gates supply all three OldGate fields. -/
-theorem probe_has_old_gates (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem probe_has_old_gates (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit O : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
     (hO : OldGraph zero D O) (hJ : ConditionalJoins D mul) (hCon : Conservative D W mul G O) :
@@ -149,12 +146,9 @@ theorem exists_mapped_profile (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Connect the accepted initial profile to the uniform source ProbeProfile.
 The image node graph and old d are constructed with existing interfaces. -/
-theorem initial_profile (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem initial_profile (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G O node gen a d ad oa ob oad : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hO : OldGraph zero D O) (hOmap : MapsTo D W O) (hn : MapsTo w D node)
@@ -177,62 +171,23 @@ theorem initial_profile (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨n,hin,hon⟩ := (hMap i on).mp hin
     exact ⟨i,n,on,hi,hin,(hO n on).mp hon,hxon⟩
 
-def oldGate {m : Nat} (D N mul mulN f q g fg : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge f g fg)) (.conj (ProjectSyntax.encode id
-    (ConstructionBaseMonoid.divides N mulN q fg)) (.conj (.forallE (.forallE (.imp (ProjectSyntax.encode id
-    (Source.SetLanguage.edge f.succ.succ 1 0)) (.iff (ProjectSyntax.encode id
-    (ConstructionBaseMonoid.divides N.succ.succ mulN.succ.succ q.succ.succ 0)) (ProjectSyntax.encode id
-    (ConstructionBaseMonoid.divides D.succ.succ mul.succ.succ g.succ.succ 1)))))) (.forallE (.forallE (.imp
-    (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ 1 0)) (.imp (.neg (ProjectSyntax.encode id
-    (ConstructionBaseMonoid.divides N.succ.succ mulN.succ.succ 0 q.succ.succ))) (.forallE (.imp (.mem
-    (.bound 0) (.bound N.succ.succ.succ)) (.iff (.conj (ProjectSyntax.encode id
-    (ConstructionBaseMonoid.divides N.succ.succ.succ mulN.succ.succ.succ q.succ.succ.succ 0))
-    (ProjectSyntax.encode id (ConstructionBaseMonoid.divides N.succ.succ.succ mulN.succ.succ.succ 1 0)))
-    (.conj (ProjectSyntax.encode id (ConstructionBaseMonoid.divides N.succ.succ.succ mulN.succ.succ.succ
-    fg.succ.succ.succ 0)) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides N.succ.succ.succ
-    mulN.succ.succ.succ 1 0)))))))))))))
-
-interpret_project_formula oldGate {m} (D N mul mulN f q g fg) ↔ OldGate
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionBaseMonoid.divides_semantics (M := M)]
+project_model oldGate {m} (D N mul mulN f q g fg) ↔ OldGate
+  atom_rules []
+  using [object_iff, source_encoding, source_edge, project_source_rule ConstructionBaseMonoid.divides]
 
 def hasOldGates {m : Nat} (D N mul mulN f : Fin m) : Project.Formula 1 m :=
-  (.forallE (.imp (.mem (.bound 0) (.bound N.succ)) (.imp (.existsE (.existsE (.conj (ProjectSyntax.encode
-    id (Source.SetLanguage.edge f.succ.succ.succ 1 0)) (ProjectSyntax.encode id
-    (ConstructionBaseMonoid.divides N.succ.succ.succ mulN.succ.succ.succ 2 0))))) (.disj (.existsE
-    (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ 0 1))) (.existsE (.existsE (oldGate
-    D.succ.succ.succ N.succ.succ.succ mul.succ.succ.succ mulN.succ.succ.succ f.succ.succ.succ 2 1 0)))))))
+  project_from HasOldGates {m} (D N mul mulN f) atom_rules []
 
-interpret_project_formula hasOldGates {m} (D N mul mulN f) ↔ HasOldGates
-  closed_with [ProjectSyntax.freeClosed, oldGate_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionBaseMonoid.divides_semantics (M := M), oldGate_semantics hM]
+certify_project_model hasOldGates {m} (D N mul mulN f) ↔ HasOldGates
+  using [source_encoding, source_edge, project_source_rule ConstructionBaseMonoid.divides, oldGate]
 
 def probeProfile {m : Nat} (w D mul a b d p node : Fin m) : Project.Formula 1 m :=
-  (.conj (.mem (.bound a) (.bound D)) (.conj (.mem (.bound b) (.bound D)) (.conj (.mem (.bound d) (.bound
-    D)) (.conj (.mem (.bound p) (.bound D)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo node
-    w D)) (.existsE (.conj (.mem (.bound 0) (.bound D.succ)) (.conj (ProjectSyntax.encode id
-    (ForcingDiagramOrder.product mul.succ a.succ d.succ 0)) (.conj (ProjectSyntax.encode id
-    (ForcingDiagramOrder.product mul.succ p.succ b.succ 0)) (.conj (.neg (ProjectSyntax.encode id
-    (ConstructionBaseMonoid.divides D.succ mul.succ p.succ a.succ))) (.conj (.forallE (.imp (.mem (.bound 0)
-    (.bound D.succ.succ)) (.iff (.conj (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ.succ
-    mul.succ.succ 0 a.succ.succ)) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ.succ
-    mul.succ.succ 0 p.succ.succ))) (ConstructionProbeCones.initialProfile w.succ.succ D.succ.succ
-    mul.succ.succ node.succ.succ 0)))) (.forallE (.imp (.mem (.bound 0) (.bound D.succ.succ)) (.imp
-    (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ.succ mul.succ.succ 0 a.succ.succ)) (.imp
-    (.neg (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ.succ mul.succ.succ 0
-    p.succ.succ))) (ConstructionProbeCones.joinProperty D.succ.succ mul.succ.succ 0 p.succ.succ
-    1))))))))))))))))
+  project_from ProbeProfile {m} (w D mul a b d p node) atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
 
-interpret_project_formula probeProfile {m} (w D mul a b d p node) ↔ ProbeProfile
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeCones.initialProfile_freeClosed,
-    ConstructionProbeCones.joinProperty_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionBaseMonoid.divides_semantics (M := M), ForcingDiagramOrder.product_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M), ConstructionProbeCones.initialProfile_semantics hM,
-    ConstructionProbeCones.joinProperty_semantics hM]
+certify_project_model probeProfile {m} (w D mul a b d p node) ↔ ProbeProfile
+  using [object_iff, source_encoding, project_source_rule ConstructionBaseMonoid.divides,
+    project_source_rule ForcingDiagramOrder.product, project_source_rule ForcingSupportSize.mapsTo,
+    ConstructionProbeCones.initialProfile, ConstructionProbeCones.joinProperty]
 
 end PPAC.Migration.ConstructionPersistentProfiles

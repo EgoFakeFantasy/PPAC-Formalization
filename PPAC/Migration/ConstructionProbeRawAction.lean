@@ -67,12 +67,9 @@ theorem oldAct_cons_iff (hM : FirstOrder.Theory.Models M nativeZF)
   · rintro ⟨hb,v,hsv,hr⟩
     exact ⟨hb,Or.inr ⟨s,t,v,hq,hsv,hr⟩⟩
 
-theorem oldAct_total (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem oldAct_total (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A e I b q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hI : Representatives D S I) (hA : MapsTo I S A)
+    ⟪omegaZeroAndMonoid⟫ (hI : Representatives D S I) (hA : MapsTo I S A)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hq : Raw w D S q) :
     ∃ r, OldAct w D S zero mul A b q r := by
   rcases cases_raw hM hw hz hzw hq with ⟨x,hx⟩ | ⟨s,t,hst⟩
@@ -103,12 +100,9 @@ theorem oldAct_unique (hM : FirstOrder.Theory.Models M nativeZF)
     subst v'
     exact cons_unique hM hw hvr hvr'
 
-theorem oldAct_one (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem oldAct_one (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A e q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (ha : ActionLaws mul e S A) (hq : Raw w D S q) :
+    ⟪omegaZeroAndMonoid⟫ (ha : ActionLaws mul e S A) (hq : Raw w D S q) :
     OldAct w D S zero mul A e q q := by
   refine ⟨hm.1.1,?_⟩
   rcases cases_raw hM hw hz hzw hq with ⟨x,hx⟩ | ⟨s,t,hs⟩
@@ -153,11 +147,9 @@ theorem oldAct_injective (hM : FirstOrder.Theory.Models M nativeZF)
       subst s'
       exact cons_unique hM hw hs hs'
 
-theorem headDiv_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem headDiv_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D) :
     HeadDiv w D S zero mul A b q ↔ ∃ r, Raw w D S r ∧ OldAct w D S zero mul A b r q := by
   constructor

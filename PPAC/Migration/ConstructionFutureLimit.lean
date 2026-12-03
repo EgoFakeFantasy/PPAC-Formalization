@@ -40,8 +40,7 @@ def intervalMember {m : Nat} (R a b i : Fin m) : Project.Formula 1 m :=
 theorem intervalMember_freeClosed {m : Nat} (R a b i : Fin m) : (intervalMember R a b i).FreeClosed := by
   simp -implicitDefEqProofs [intervalMember,Definitional.Formula.FreeClosed,Project.Formula.extensionalEq,ProjectSyntax.freeClosed]
 
-theorem intervalMember_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (R a b i : Fin m) :
+model_theorem intervalMember_semantics ⟪modelFormulaEnvironment⟫ (R a b i : Fin m) :
     Project.Formula.satisfies env (intervalMember R a b i) ↔
       (env.bound a = env.bound i ∨ PureKuratowski.PairMember M (env.bound a) (env.bound i) (env.bound R)) ∧
         PureKuratowski.PairMember M (env.bound i) (env.bound b) (env.bound R) := by
@@ -57,8 +56,7 @@ def closedLe {m : Nat} (R i j : Fin m) : Project.Formula 1 m :=
 theorem closedLe_freeClosed {m : Nat} (R i j : Fin m) : (closedLe R i j).FreeClosed := by
   simp -implicitDefEqProofs [closedLe,Definitional.Formula.FreeClosed,Project.Formula.extensionalEq,ProjectSyntax.freeClosed]
 
-theorem closedLe_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (R i j : Fin m) :
+model_theorem closedLe_semantics ⟪modelFormulaEnvironment⟫ (R i j : Fin m) :
     Project.Formula.satisfies env (closedLe R i j) ↔
       env.bound i = env.bound j ∨ PureKuratowski.PairMember M (env.bound i) (env.bound j) (env.bound R) := by
   simp only [closedLe,Project.Formula.satisfies_disj_iff,

@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.StructuralListLengthRules
 
 /-! 严格较小尾码上的长度唯一性给出当前码长度唯一性，全部比较都在对象层。 -/
@@ -5,10 +6,7 @@ namespace PPAC.Migration.Internal.StructuralListLengthStep
 open Source SourceAlgebra SourceLogic OmegaSyntax StructuralListSyntax StructuralListTraceSyntax StructuralListLengthSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def earlier {m} (w n : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp (property w.castSucc (Fin.last m))))
-theorem earlier_rename {m k} (w n : Fin m) (r : Fin m → Fin k) : (earlier w n).rename r = earlier (r w) (r n) := by
-  simp only [earlier, Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation earlier {m k} (w n : Fin m) via r := ⟪∀ u, u ∈ w → u ∈ n → property(w, u)⟫
 theorem earlier_at {m} {Γ : Context m} (w n t : Fin m) (hi : Derives Γ (earlier w n))
     (ht : Derives Γ (.mem t w)) (hn : Derives Γ (.mem t n)) : Derives Γ (property w t) := by
   have h : Derives Γ ((Formula.mem t w).imp ((Formula.mem t n).imp (property w t))) := by

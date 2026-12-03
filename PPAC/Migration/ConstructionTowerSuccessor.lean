@@ -3,7 +3,7 @@ successor case of ConstructionIteration. Keep EVERY old stage, its varying
 carrier and full weighted conservative map. Consume the SAME chosen round
 successor; collect the entire family of composites as an internal function.
 This is the actual successor-map update, not the completed ordinal tower. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRoundSelection
 import PPAC.Migration.ConstructionDirectedCocone
 
@@ -54,110 +54,59 @@ def SuccessorEquation (J K N O Out : M.Carrier .set) : Prop := ∀ i ki out,
   (Project.FirstOrderSemantics.reduct M).mem i J → PureKuratowski.PairMember M i ki K →
     ForcingConditionGraphs.IdentityGraph N ki → PureKuratowski.PairMember M i out Out → out = O
 
-def value {m : Nat} (Domains K O W i out : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ i.succ.succ
-  (1 : Fin (m+2)))) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ.succ i.succ.succ (0 :
-  Fin (m+2)))) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo out.succ.succ (1 : Fin (m+2))
-  W.succ.succ)) (ConstructionProbeMappedPathSyntax.nodeMap (0 : Fin (m+2)) O.succ.succ out.succ.succ))))))
-
-interpret_project_formula value {m} (Domains K O W i out) ↔ Value
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M), ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
+project_model value {m} (Domains K O W i out) ↔ Value
+  atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
+    NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap)]
+  using [source_encoding, source_edge, project_source_rule ForcingSupportSize.mapsTo,
+    ConstructionProbeMappedPathSyntax.nodeMap]
 
 
 def graph {m : Nat} (J Domains K O W Out : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge Out.succ.succ (1 : Fin (m+2)) (0
-  : Fin (m+2)))) (.conj (.mem (.bound (1 : Fin (m+2))) (.bound J.succ.succ)) (value Domains.succ.succ
-  K.succ.succ O.succ.succ W.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)))))))
+  project_from Graph {m} (J Domains K O W Out) atom_rules []
 
-interpret_project_formula graph {m} (J Domains K O W Out) ↔ Graph
-  closed_with [ProjectSyntax.freeClosed, value_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge, value_semantics hM]
+certify_project_model graph {m} (J Domains K O W Out) ↔ Graph
+  using [object_iff, source_encoding, source_edge, value]
 
 
 def compositeFamily {m : Nat} (J K O Out : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.imp (.mem (.bound (2 : Fin (m+3))) (.bound J.succ.succ.succ)) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Out.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3))))
-  (ConstructionProbeMappedPathSyntax.nodeMap (1 : Fin (m+3)) O.succ.succ.succ (0 : Fin (m+3)))))))))
+  project_from CompositeFamily {m} (J K O Out) atom_rules [
+    NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap)]
 
-interpret_project_formula compositeFamily {m} (J K O Out) ↔ CompositeFamily
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
+certify_project_model compositeFamily {m} (J K O Out) ↔ CompositeFamily
+  using [source_encoding, source_edge, ConstructionProbeMappedPathSyntax.nodeMap]
 
 
 def fullLegs {m : Nat} (w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn Domains J)) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.functionOn Muls J)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn
-  Units J)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn Marks J)) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.functionOn Heights J)) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.functionOn Costs J)) (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE
-  (.forallE (.forallE (.imp (.mem (.bound (7 : Fin (m+8))) (.bound
-  J.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Domains.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (6 : Fin (m+8)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Muls.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin
-  (m+8)) (5 : Fin (m+8)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Units.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (4 : Fin (m+8)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Marks.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin
-  (m+8)) (3 : Fin (m+8)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Heights.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (2 : Fin (m+8)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Costs.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin
-  (m+8)) (1 : Fin (m+8)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  K.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (0 : Fin (m+8))))
-  (ConstructionRoundStepSyntax.mapFields w.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+8)) N.succ.succ.succ.succ.succ.succ.succ.succ (5 :
-  Fin (m+8)) mulN.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin (m+8))
-  eN.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin (m+8)) markN.succ.succ.succ.succ.succ.succ.succ.succ
-  (2 : Fin (m+8)) (1 : Fin (m+8)) HN.succ.succ.succ.succ.succ.succ.succ.succ
-  CN.succ.succ.succ.succ.succ.succ.succ.succ (0 : Fin (m+8)))))))))))))))))))))))))
+  project_from FullLegs {m} (w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN) atom_rules [
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
+    MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields)]
 
-interpret_project_formula fullLegs {m} (w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN) ↔ FullLegs hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionRoundStepSyntax.mapFields_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingConditionGraphs.functionOn_semantics (M := M), ConstructionRoundStepSyntax.mapFields_semantics hM]
+certify_project_model fullLegs {m} (w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN) ↔ FullLegs hM
+  using [source_encoding, source_edge, project_source_rule ForcingConditionGraphs.functionOn,
+    ConstructionRoundStepSyntax.mapFields]
 
 
 def profileLegs {m : Nat} (w J Domains Muls K N mulN : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (3 : Fin (m+4))) (.bound J.succ.succ.succ.succ))
-  (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ.succ.succ (3 : Fin (m+4)) (2 :
-  Fin (m+4)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Muls.succ.succ.succ.succ (3 : Fin
-  (m+4)) (1 : Fin (m+4)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ.succ.succ.succ (3
-  : Fin (m+4)) (0 : Fin (m+4)))) (ConstructionRoundStepSyntax.profiles w.succ.succ.succ.succ (2 : Fin (m+4))
-  N.succ.succ.succ.succ (1 : Fin (m+4)) mulN.succ.succ.succ.succ (0 : Fin (m+4)))))))))))
+  project_from ProfileLegs {m} (w J Domains Muls K N mulN) atom_rules [Profiles ↦ (model_args% ConstructionRoundStepSyntax.profiles)]
 
-interpret_project_formula profileLegs {m} (w J Domains Muls K N mulN) ↔ ProfileLegs
-  closed_with [ProjectSyntax.freeClosed, ConstructionRoundStepSyntax.profiles_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionRoundStepSyntax.profiles_semantics hM]
+certify_project_model profileLegs {m} (w J Domains Muls K N mulN) ↔ ProfileLegs
+  using [source_encoding, source_edge, ConstructionRoundStepSyntax.profiles]
 
 
 def baseNatural {m : Nat} (J Origins K f : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.imp (.mem (.bound (2 : Fin (m+3))) (.bound J.succ.succ.succ)) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Origins.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3))))
-  (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3))))
-  (ConstructionProbeMappedPathSyntax.nodeMap (1 : Fin (m+3)) (0 : Fin (m+3)) f.succ.succ.succ)))))))
+  project_from BaseNatural {m} (J Origins K f) atom_rules [
+    NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap)]
 
-interpret_project_formula baseNatural {m} (J Origins K f) ↔ BaseNatural
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
+certify_project_model baseNatural {m} (J Origins K f) ↔ BaseNatural
+  using [source_encoding, source_edge, ConstructionProbeMappedPathSyntax.nodeMap]
 
 
 def successorEquation {m : Nat} (J K N O Out : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.imp (.mem (.bound (2 : Fin (m+3))) (.bound J.succ.succ.succ)) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3)))) (.imp
-  (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph N.succ.succ.succ (1 : Fin (m+3)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Out.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3))))
-  (Project.Formula.extensionalEq (.bound (0 : Fin (m+3))) (.bound O.succ.succ.succ)))))))))
+  project_from SuccessorEquation {m} (J K N O Out) atom_rules []
 
-interpret_project_formula successorEquation {m} (J K N O Out) ↔ SuccessorEquation
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingConditionGraphs.identityGraph_semantics (M := M),
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+certify_project_model successorEquation {m} (J K N O Out) ↔ SuccessorEquation
+  using [source_encoding, source_edge, project_source_rule ForcingConditionGraphs.identityGraph, extensional_eq]
 
 
 theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
@@ -299,21 +248,17 @@ def Extended (hM : FirstOrder.Theory.Models M nativeZF)
       (∀ other, FunctionOn J other → Graph J Domains K O W other → other = Out) ∧
       ConstructionRoundSource.Provenance hM w zero one request N mulN eN markN f W G unitW O roots
 
-theorem extended_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem extended_unique ⟪constructibleOrderModel⟫
     {w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request
       J E Domains F Muls Units Marks Heights Costs K Origins x y : M.Carrier .set}
     (hx : Extended hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins x)
     (hy : Extended hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins y) : x = y :=
   ConstructionRoundSelection.picked_unique hM hOrder hx.1 hy.1
 
-theorem exists_extended (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem exists_extended ⟪constructibleOrderModel⟫
     {w Q R top zero one u D mul e mark H C N mulN eN markN HN CN f request
       J E Domains F Muls Units Marks Heights Costs K Origins : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : ConstructionRealCuts.CutCarrier hM w Q R)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
@@ -349,81 +294,15 @@ theorem exists_extended (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨output,hExtended,fun other hOther => extended_unique hM hOrder hOther hExtended⟩
 
 
-def extended {m : Nat} (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins output : Fin m) : Project.Formula 1 m :=
-  (.conj (ConstructionRoundSelection.picked w Q R top zero one D mul e mark H C N mulN eN markN HN CN f
-  request output) (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.conj (ConstructionRoundSelection.pack (9 : Fin (m+10)) (8 : Fin (m+10)) (7 : Fin (m+10)) (6 :
-  Fin (m+10)) (5 : Fin (m+10)) (4 : Fin (m+10)) (3 : Fin (m+10)) (2 : Fin (m+10)) (1 : Fin (m+10))
-  output.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.conj (ConstructionRoundStepSyntax.step
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ N.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mulN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  eN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  markN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  HN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ CN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  f.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin (m+10)) (8 : Fin (m+10)) (7 : Fin (m+10)) (6
-  : Fin (m+10)) (5 : Fin (m+10)) (4 : Fin (m+10)) (3 : Fin (m+10)) (2 : Fin (m+10))) (.conj
-  (ConstructionRoundSelection.done w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  request.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin (m+10)) (8 : Fin (m+10)) (6 : Fin
-  (m+10)) (3 : Fin (m+10)) (2 : Fin (m+10)) (1 : Fin (m+10))) (.conj (graph
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Domains.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  K.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin (m+10)) (9 : Fin (m+10)) (0 : Fin (m+10)))
-  (.conj (ConstructionDirectedWeightData.weightFamily J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Domains.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin (m+10)) (0 : Fin (m+10))) (.conj
-  (compositeFamily J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  K.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin (m+10)) (0 : Fin (m+10))) (.conj
-  (ConstructionDirectedWeightData.stable J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  E.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Domains.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (0 : Fin (m+10))) (.conj (fullLegs
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Domains.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Muls.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Units.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Marks.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Heights.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Costs.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (0 : Fin (m+10)) (9 : Fin (m+10)) (8 : Fin (m+10))
-  (7 : Fin (m+10)) (6 : Fin (m+10)) (5 : Fin (m+10)) (4 : Fin (m+10))) (.conj (profileLegs
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Domains.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Muls.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (0 : Fin (m+10)) (9 : Fin (m+10)) (8 : Fin (m+10)))
-  (.conj (baseNatural J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Origins.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (0 : Fin (m+10)) (2 : Fin (m+10))) (.conj
-  (successorEquation J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  K.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ N.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3
-  : Fin (m+10)) (0 : Fin (m+10))) (.conj (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn (0
-  : Fin (m+11)) J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp (graph
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Domains.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  K.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin (m+10)).succ (9 : Fin (m+10)).succ (0 :
-  Fin (m+11))) (Project.Formula.extensionalEq (.bound (0 : Fin (m+11))) (.bound (0 : Fin
-  (m+10)).succ))))) (ConstructionRoundSource.provenance w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ request.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ N.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mulN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ eN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ markN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ f.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin (m+10)) (8 : Fin (m+10)) (7 : Fin (m+10)) (3 : Fin (m+10)) (1 : Fin (m+10))))))))))))))))))))))))))
-
-interpret_project_formula extended {m} (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins output) ↔ Extended hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionRoundSelection.picked_freeClosed,
-    ConstructionRoundSelection.pack_freeClosed, ConstructionRoundStepSyntax.step_freeClosed,
-    ConstructionRoundSelection.done_freeClosed, graph_freeClosed,
-    ConstructionDirectedWeightData.weightFamily_freeClosed, compositeFamily_freeClosed,
-    ConstructionDirectedWeightData.stable_freeClosed, fullLegs_freeClosed, profileLegs_freeClosed,
-    baseNatural_freeClosed, successorEquation_freeClosed, Project.Formula.extensionalEq,
-    ConstructionRoundSource.provenance_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionRoundSelection.picked_semantics hM, ConstructionRoundSelection.pack_semantics hM,
-    ConstructionRoundStepSyntax.step_semantics hM, ConstructionRoundSelection.done_semantics hM, graph_semantics hM,
-    ConstructionDirectedWeightData.weightFamily_semantics hM, compositeFamily_semantics hM,
-    ConstructionDirectedWeightData.stable_semantics hM, fullLegs_semantics hM, profileLegs_semantics hM,
-    baseNatural_semantics hM, successorEquation_semantics hM, ForcingConditionGraphs.functionOn_semantics (M := M),
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ConstructionRoundSource.provenance_semantics hM]
+project_model extended {m} (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins output) ↔ Extended hM
+  atom_rules [
+    Step ↦ (model_args% ConstructionRoundStepSyntax.step),
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
+  using [source_encoding, ConstructionRoundSelection.picked, ConstructionRoundSelection.pack,
+    ConstructionRoundStepSyntax.step, ConstructionRoundSelection.done, graph,
+    ConstructionDirectedWeightData.weightFamily, compositeFamily, ConstructionDirectedWeightData.stable,
+    fullLegs, profileLegs, baseNatural, successorEquation,
+    project_source_rule ForcingConditionGraphs.functionOn, extensional_eq, ConstructionRoundSource.provenance]
 
 
 def successorSentence : Project.Sentence where
@@ -535,28 +414,12 @@ theorem exists_self_extension (hM : FirstOrder.Theory.Models M nativeZF)
     · exact hId.1
 
 
-def selfExtension {m : Nat} (J next Domains Out W identity NewDomains NewOut : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn NewDomains next)) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.functionOn NewOut next)) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.mapsTo identity W W)) (.conj (ProjectSyntax.encode id
-  (ForcingConditionGraphs.identityGraph W identity)) (.conj (.forallE (.forallE (.iff (ProjectSyntax.encode
-  id (Source.SetLanguage.edge NewDomains.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)))) (.disj
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2))))
-  (.conj (Project.Formula.extensionalEq (.bound (1 : Fin (m+2))) (.bound J.succ.succ))
-  (Project.Formula.extensionalEq (.bound (0 : Fin (m+2))) (.bound W.succ.succ))))))) (.conj (.forallE
-  (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge NewOut.succ.succ (1 : Fin (m+2)) (0 :
-  Fin (m+2)))) (.disj (ProjectSyntax.encode id (Source.SetLanguage.edge Out.succ.succ (1 : Fin (m+2)) (0 :
-  Fin (m+2)))) (.conj (Project.Formula.extensionalEq (.bound (1 : Fin (m+2))) (.bound J.succ.succ))
-  (Project.Formula.extensionalEq (.bound (0 : Fin (m+2))) (.bound identity.succ.succ)))))))
-  (ConstructionDirectedWeightData.weightFamily next NewDomains W NewOut)))))))
-
-interpret_project_formula selfExtension {m} (J next Domains Out W identity NewDomains NewOut) ↔ SelfExtension
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq,
-    ConstructionDirectedWeightData.weightFamily_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.functionOn_semantics (M := M), ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingConditionGraphs.identityGraph_semantics (M := M), ConstructionDirectedWeightData.weightFamily_semantics hM]
+project_model selfExtension {m} (J next Domains Out W identity NewDomains NewOut) ↔ SelfExtension
+  atom_rules [
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1])),
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[2]))]
+  using [object_iff, source_encoding, source_edge, extensional_eq,
+    project_source_rule ForcingConditionGraphs.functionOn, project_source_rule ForcingSupportSize.mapsTo,
+    project_source_rule ForcingConditionGraphs.identityGraph, ConstructionDirectedWeightData.weightFamily]
 
 end PPAC.Migration.ConstructionTowerSuccessor

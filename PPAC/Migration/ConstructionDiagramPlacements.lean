@@ -3,7 +3,7 @@ DiagramPlacements.permutation_over_root / range_inter_sub;
 Diagrams.equal_iff_of_common_sub -> exists_overlap_prescription -> amalgamate.
 Reuse full internal injection/sub/composition graphs and previous extensions.
 No diagram, label value or permutation is a Type-level chosen function. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionPlacementTriple
 
 namespace PPAC.Migration.ConstructionDiagramPlacements
@@ -125,11 +125,9 @@ theorem between_diagrams (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Source permutation_over_root at the infinite budget used by concrete T.
 The SAME position b in BOTH subdiagrams is retained explicitly. -/
-theorem permutation_over_root (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem permutation_over_root ⟪modelWithDirectedChoice⟫
     {w mu D I mul s t p b : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hLarge : ¬ Small I mu) (hSmall : Small D mu)
     (hs : Injection D I s) (ht : Injection D I t)
     (hLeft : LeftInjection D mul b) (hSubS : Sub D mul s b p) (hSubT : Sub D mul t b p) :
@@ -187,17 +185,15 @@ def rangeIntersection {m : Nat} (D r s p : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.conj (ConstructionPlacementTriple.imageAt r.succ D.succ 0)
     (ConstructionPlacementTriple.imageAt s.succ D.succ 0)) (ConstructionPlacementTriple.imageAt p.succ D.succ 0))
 
-interpret_project_formula rangeIntersection {m} (D r s p) ↔ RangeIntersection
-  closed_with [ConstructionPlacementTriple.imageAt_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, ConstructionPlacementTriple.imageAt_semantics hM]
+certify_project_model rangeIntersection {m} (D r s p) ↔ RangeIntersection
+  using [object_iff, ConstructionPlacementTriple.imageAt]
 
 def fixesRange {m : Nat} (D p pi : Fin m) : Project.Formula 1 m :=
   .forallE (.imp (ConstructionPlacementTriple.imageAt p.succ D.succ 0)
     (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 0) (.bound 0) (.bound pi.succ)))
 
-interpret_project_formula fixesRange {m} (D p pi) ↔ FixesRange
-  closed_with [ConstructionPlacementTriple.imageAt_freeClosed, Project.Formula.orderedPairMem_freeClosed]
-  interpreted_with [ConstructionPlacementTriple.imageAt_semantics hM,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM)]
+certify_project_model fixesRange {m} (D p pi) ↔ FixesRange
+  using [ConstructionPlacementTriple.imageAt, closure_rule (Project.Formula.orderedPairMem_freeClosed),
+    interpretation_rule (Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM))]
 
 end PPAC.Migration.ConstructionDiagramPlacements

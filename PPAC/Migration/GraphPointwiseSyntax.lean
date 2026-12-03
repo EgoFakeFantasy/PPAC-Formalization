@@ -1,17 +1,13 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.GraphFamilySyntax
 
 /-! 原图边关系的包含/等价；使用既有跨图输出相容关系。 -/
 namespace PPAC.Migration.GraphPointwiseSyntax
 open Source SourceAlgebra SourceLogic GraphSyntax GraphFamilySyntax
 
-def edgeIncluded {m} (f g : Fin m) : Formula m := .all (.all
-  ((edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).imp
-    (edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))))
+source_relation edgeIncluded {m k} (f g : Fin m) via r := ⟪∀ u u1, edge(f, u, u1) → edge(g, u, u1)⟫
 
 def sameEdges {m} (f g : Fin m) : Formula m := (edgeIncluded f g).conj (edgeIncluded g f)
-
-derive_rename edgeIncluded {m k} (f g) with r using
-  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem edgeIncluded_at {m} {Γ : Context m} (f g x y : Fin m) (h : Derives Γ (edgeIncluded f g)) :
     Derives Γ ((edge f x y).imp (edge g x y)) := by

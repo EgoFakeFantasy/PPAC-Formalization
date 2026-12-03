@@ -1,6 +1,6 @@
 /- Pure native-ZF certificates for the source probe interval recipe and
 its pointwise use on the actual floor/target/exit/cost graphs. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeLetterIntervals
 import PPAC.Migration.ConstructionCutArithmeticSyntax
 import PPAC.Migration.ConstructionProbeCostBoundsSyntax
@@ -23,11 +23,10 @@ def recipe {m : Nat} (w Q four floor target exit c offset delta bound : Fin m) :
   delta.succ.succ.succ.succ (0 : Fin (m+4))) (ConstructionCutAddition.sumCut w.succ.succ.succ.succ
   Q.succ.succ.succ.succ floor.succ.succ.succ.succ (0 : Fin (m+4)) offset.succ.succ.succ.succ)))))))))))
 
-interpret_project_formula recipe {m} (w Q four floor target exit c offset delta bound) ↔ Recipe hM
-  closed_with [ConstructionCutDifference.value_freeClosed, ConstructionCutArithmeticSyntax.maxCut_freeClosed,
-    ConstructionCutDivision.value_freeClosed, ConstructionCutAddition.sumCut_freeClosed]
-  interpreted_with [ConstructionCutDifference.value_semantics hM, ConstructionCutArithmeticSyntax.maxCut_semantics,
-    ConstructionCutDivision.value_semantics hM, ConstructionCutAddition.sumCut_semantics hM]
+certify_project_model recipe {m} (w Q four floor target exit c offset delta bound) ↔ Recipe hM
+  using [ConstructionCutDifference.value, closure_rule (ConstructionCutArithmeticSyntax.maxCut_freeClosed),
+    interpretation_rule (ConstructionCutArithmeticSyntax.maxCut_semantics), ConstructionCutDivision.value,
+    ConstructionCutAddition.sumCut]
 
 def interval {m : Nat} (w Q floor target exit c offset delta bound : Fin m) : Project.Formula 1 m :=
   (.conj (ConstructionRealCuts.cut w Q offset) (.conj (ConstructionRealCuts.cut w Q delta) (.conj
@@ -72,10 +71,9 @@ def uniformAt {m : Nat} (w Q D mul cost x y hx hy : Fin m) : Project.Formula 1 m
   (Project.Formula.subset (.bound hy.succ.succ) (.bound (0 : Fin (m+2)))))) (missedBound D.succ.succ
   mul.succ.succ cost.succ.succ x.succ.succ y.succ.succ (1 : Fin (m+2))))))))
 
-interpret_project_formula uniformAt {m} (w Q D mul cost x y hx hy) ↔ UniformAt hM
-  closed_with [ConstructionRealCuts.cut_freeClosed, ConstructionCutAddition.sumCut_freeClosed, missedBound_freeClosed]
-  interpreted_with [ConstructionRealCuts.cut_semantics hM, ConstructionCutAddition.sumCut_semantics hM,
-    Project.Formula.satisfies_subset_iff, missedBound_semantics hM]
+certify_project_model uniformAt {m} (w Q D mul cost x y hx hy) ↔ UniformAt hM
+  using [ConstructionRealCuts.cut, ConstructionCutAddition.sumCut,
+    interpretation_rule (Project.Formula.satisfies_subset_iff), missedBound]
 
 def uniformMargins {m : Nat} (w Q D mul H C : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge

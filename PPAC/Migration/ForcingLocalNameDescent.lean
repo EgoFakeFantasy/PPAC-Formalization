@@ -15,32 +15,10 @@ open ForcingSupportingRoot (Code code_mem exists_code code_le restricted_conditi
 open ConstructionCohenCompatibility (Restricted)
 set_option maxRecDepth 8192
 
-theorem localName_descent (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem localName_descent ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
     {w mu history kappa e mark H C incoming base I K B p s0 s1 v
       A0 A1 Ap fixing0 fixing1 fixingP d d0 d1 z z0 z1 sigma0 sigma1 c t b labels nameBound : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
-    (hD : Small (env (rho 0)) mu) (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
-    (hRow : ConstructionTowerHistory.Row history kappa (env (rho 0)) (env mul) e mark H C incoming base kappa)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hFilter : ForcingSupportFilter.Filter I (env G) mu (env F))
-    (hp : Injection (env (rho 0)) I p) (hs0 : Injection (env (rho 0)) I s0)
-    (hs1 : Injection (env (rho 0)) I s1) (hv : Injection (env (rho 0)) I v)
-    (hs0p : ForcingDiagramOrder.Le (env (rho 0)) (env mul) s0 p)
-    (hs1p : ForcingDiagramOrder.Le (env (rho 0)) (env mul) s1 p)
-    (hInter : ConstructionDiagramPlacements.RangeIntersection (env (rho 0)) s0 s1 p)
-    (hv0 : ForcingDiagramOrder.Le (env (rho 0)) (env mul) v s0)
-    (hv1 : ForcingDiagramOrder.Le (env (rho 0)) (env mul) v s1)
-    (hRange0 : Range (env (rho 0)) s0 A0) (hRange1 : Range (env (rho 0)) s1 A1)
-    (hRangeP : Range (env (rho 0)) p Ap)
-    (hFix0 : ForcingLabelPermutations.Fixing (env G) A0 fixing0)
-    (hFix1 : ForcingLabelPermutations.Fixing (env G) A1 fixing1)
-    (hFixP : ForcingLabelPermutations.Fixing (env G) Ap fixingP)
+    ⟪activeDiagramSystem⟫ ⟪intersectionPlacement⟫
     (hn0 : ForcingLocalNames.LocalName (fun i => env (rho i)) (env G) (env F) nameBound fixing0 sigma0)
     (hn1 : ForcingLocalNames.LocalName (fun i => env (rho i)) (env G) (env F) nameBound fixing1 sigma1)
     (hd : ForcingCohenConditions.Condition (env (rho 2)) w d)

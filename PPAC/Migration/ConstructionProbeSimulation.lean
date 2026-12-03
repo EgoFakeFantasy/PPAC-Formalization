@@ -70,12 +70,9 @@ def EndpointLaws (f H O ON P PN : M.Carrier .set) : Prop :=
   (∀ i q Q, PureKuratowski.PairMember M i q P → PureKuratowski.PairMember M i Q PN →
     PureKuratowski.PairMember M q Q H)
 
-theorem exists_simulation (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_simulation (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g W WN E EN e eN I IN G GN unit unitN O ON projection projectionN K KN P PN : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
+    ⟪omegaZeroAndMonoid⟫ (hmN : LeftCancelMonoid N mulN eN)
     (hAlpha : Alphabet D mul e S I A E) (hAlphaN : Alphabet N mulN eN SN IN AN EN)
     (hf : Conservative D N mul mulN f) (hPres : PreservesProducts mul mulN f)
     (hAlphabet : AlphabetSimulation S SN A AN E EN f g) (hb : PureKuratowski.PairMember M b fb f) (hOne : PureKuratowski.PairMember M e eN f)

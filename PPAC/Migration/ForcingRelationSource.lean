@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingPreorderCode
 import PPAC.Migration.ForcingExistGuardsCode
 import PPAC.Migration.ProjectNativeRenaming
@@ -207,11 +208,8 @@ theorem from_matrix {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R : Sou
   exact produce hZ R i w z (g 0) A3 f (v (rawSlot i)) (g 1) hw hz (Derives.conjL hg) h3 hf
     (raw_quotation R i w z A1 A2 A3 f v hr) (Derives.conjL (Derives.conjL (Derives.conjR hg)))
 
-def guardData {n m} (R : Source.Formula (n+2)) (i : Fin 3) (w z A f a head q N : Fin m) (g : Fin 4 → Fin m) : Formula m :=
-  (ForcingGuardCode.matrix true R w a f head q g).conj (produced R i w z (g 0) A f N (g 1))
-
-derive_rename guardData {n m l} (R : Source.Formula (n+2)) (i : Fin 3) (w z A f a head q N : Fin m) (g : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [guardData, Formula.rename, ForcingGuardCode.matrix_rename, produced_rename]
+source_relation guardData {n m l} (R : Source.Formula (n+2)) (i : Fin 3) (w z A f a head q N : Fin m) (g : Fin 4 → Fin m) via ρ :=
+  ⟪ForcingGuardCode.matrix(true, R, w, a, f, head, q, g) ∧ produced(R, i, w, z, g @ 0, A, f, N, g @ 1)⟫
 
 def guardBody {n m} (R : Source.Formula (n+2)) (i : Fin 3) (w z A f a head q N : Fin m) : Formula (m+4) :=
   guardData R i (old 4 w) (old 4 z) (old 4 A) (old 4 f) (old 4 a) (old 4 head) (old 4 q) (old 4 N) (slot 4)

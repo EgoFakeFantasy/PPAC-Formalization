@@ -73,11 +73,10 @@ def Invariant {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set)
     MapRel R env i p → MapRel R env i q
 
 /-- Exact use of FixedName.collect: same index, same child, moved condition. -/
-theorem collected_fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
+model_theorem collected_fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
     {I K B w G F H J history name : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (hH : ForcingConjugationGraph.Subgroup I G H)
     (hHF : (Project.FirstOrderSemantics.reduct M).mem H F)
     (hFamily : FixedFamily v G F H J history) (hInvariant : Invariant R env v H J)
@@ -94,8 +93,7 @@ theorem collected_fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     fun g hg a hga => ForcingCollectedHS.fixed hM R env v hp hG hH hHS hPerm hn hg hga⟩
 
 /-- The accepted rank equation IS the existing collect on the internal predecessor set. -/
-theorem rank_collected (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set}
+model_theorem rank_collected ⟪modelRelation⟫ {env : Fin n → M.Carrier .set}
     {X order P history a value J : M.Carrier .set}
     (hRanks : ForcingOrdinalRanks.Ranks R env X order P history)
     (ha : (Project.FirstOrderSemantics.reduct M).mem a X)
@@ -110,11 +108,10 @@ theorem rank_collected (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   · rintro ⟨child,p,⟨hp,b,hb,hbc,hR⟩,hc⟩
     exact ⟨child,p,⟨hp,b,((hJ b).mp hb).1,((hJ b).mp hb).2,hbc,hR⟩,hc⟩
 
-theorem ranks_fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
+model_theorem ranks_fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
     {I K B w G F H X order history : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (hH : ForcingConjugationGraph.Subgroup I G H)
     (hHF : (Project.FirstOrderSemantics.reduct M).mem H F)
     (hInvariant : Invariant R env v H X)
@@ -143,11 +140,10 @@ theorem ranks_fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (rank_collected hM hRanks ha hav hJ)
 
 /-- Joint source construction: all ranks and the total type share H literally. -/
-theorem exists_fixed_ranks (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
+model_theorem exists_fixed_ranks (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
     {I K B w G F H X order : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (hH : ForcingConjugationGraph.Subgroup I G H)
     (hHF : (Project.FirstOrderSemantics.reduct M).mem H F)
     (hInvariant : Invariant R env v H X)

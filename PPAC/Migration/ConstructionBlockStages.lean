@@ -3,7 +3,7 @@ Hom.range_comp_of_surjective. Reuse ConstructionTowerSuccessor.exists_family
 and stable_comp for ALL actual composites; construct their exact range graph
 inside the SAME terminal carrier. No replacement terminal object or new
 recursor. Consumers: literal block stages and the flattened Timeline. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerSuccessor
 import PPAC.Migration.ConstructionFirstAppearance
 
@@ -73,70 +73,40 @@ theorem stageRange_unique (hM : FirstOrder.Theory.Models M nativeZF)
   subst D'; subst f'
   exact range_unique hM hR hS
 
-def stageRange {m : Nat} (Domains Legs i R : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ i.succ.succ
-  1)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Legs.succ.succ i.succ.succ 0))
-  (ProjectSyntax.encode id (ForcingSupportedNames.range 1 0 R.succ.succ))))))
-
-interpret_project_formula stageRange {m} (Domains Legs i R) ↔ StageRange
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSupportedNames.range_semantics (M := M)]
+project_model stageRange {m} (Domains Legs i R) ↔ StageRange
+  atom_rules []
+  using [source_encoding, source_edge, project_source_rule ForcingSupportedNames.range]
 
 def ranges {m : Nat} (J Domains Legs Images : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn Images J)) (.forallE (.forallE (.iff
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Images.succ.succ 1 0)) (.conj (.mem (.bound 1) (.bound
-  J.succ.succ)) (stageRange Domains.succ.succ Legs.succ.succ 1 0))))))
+  project_from Ranges {m} (J Domains Legs Images) atom_rules [
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
 
-interpret_project_formula ranges {m} (J Domains Legs Images) ↔ Ranges
-  closed_with [ProjectSyntax.freeClosed, stageRange_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    stageRange_semantics hM, ForcingConditionGraphs.functionOn_semantics (M := M)]
+certify_project_model ranges {m} (J Domains Legs Images) ↔ Ranges
+  using [object_iff, source_encoding, source_edge, stageRange,
+    project_source_rule ForcingConditionGraphs.functionOn]
 
 def monotoneImages {m : Nat} (J E Images : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 3) (.bound J.succ.succ.succ.succ)) (.imp (.mem
-  (.bound 2) (.bound J.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  E.succ.succ.succ.succ 3 2)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Images.succ.succ.succ.succ 3 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Images.succ.succ.succ.succ 2 0)) (Project.Formula.subset (.bound 1) (.bound 0)))))))))))
+  project_from MonotoneImages {m} (J E Images) atom_rules [
+    Subset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0]))]
 
-interpret_project_formula monotoneImages {m} (J E Images) ↔ MonotoneImages
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_subset_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+certify_project_model monotoneImages {m} (J E Images) ↔ MonotoneImages
+  using [interpretation_rule (Project.Formula.satisfies_subset_iff), source_encoding, source_edge]
 
 def bounded {m : Nat} (V Images : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Images.succ.succ 1 0))
   (Project.Formula.subset (.bound 0) (.bound V.succ.succ)))))
 
-interpret_project_formula bounded {m} (V Images) ↔ Bounded
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_subset_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+certify_project_model bounded {m} (V Images) ↔ Bounded
+  using [interpretation_rule (Project.Formula.satisfies_subset_iff), source_encoding, source_edge]
 
 def prior {m : Nat} (J r Domains F j : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ j.succ.succ
-  1)) (.imp (.mem (.bound 0) (.bound 1)) (.existsE (.existsE (.conj (.mem (.bound 1) (.bound
-  J.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge r.succ.succ.succ.succ 1
-  j.succ.succ.succ.succ)) (ConstructionDirectedSystem.transition J.succ.succ.succ.succ
-  Domains.succ.succ.succ.succ F.succ.succ.succ.succ 1 j.succ.succ.succ.succ 0 2)))))))))
+  project_from Prior {m} (J r Domains F j) atom_rules []
 
-def result {m : Nat} (J E Domains F K O V Out Images : Fin m) : Project.Formula 1 m :=
-  (.conj (ConstructionTowerSuccessor.graph J Domains K O V Out) (.conj
-  (ConstructionDirectedWeightData.weightFamily J Domains V Out) (.conj
-  (ConstructionTowerSuccessor.compositeFamily J K O Out) (.conj (ConstructionDirectedWeightData.stable J E
-  Domains F Out) (.conj (ranges J Domains Out Images) (.conj (bounded V Images) (monotoneImages J E
-  Images)))))))
-
-interpret_project_formula result {m} (J E Domains F K O V Out Images) ↔ Result
-  closed_with [ConstructionTowerSuccessor.graph_freeClosed, ConstructionDirectedWeightData.weightFamily_freeClosed,
-    ConstructionTowerSuccessor.compositeFamily_freeClosed, ConstructionDirectedWeightData.stable_freeClosed,
-    ranges_freeClosed, bounded_freeClosed, monotoneImages_freeClosed]
-  interpreted_with [ConstructionTowerSuccessor.graph_semantics hM,
-    ConstructionDirectedWeightData.weightFamily_semantics hM, ConstructionTowerSuccessor.compositeFamily_semantics hM,
-    ConstructionDirectedWeightData.stable_semantics hM, ranges_semantics hM, bounded_semantics hM,
-    monotoneImages_semantics hM]
+project_model result {m} (J E Domains F K O V Out Images) ↔ Result
+  atom_rules []
+  using [ConstructionTowerSuccessor.graph, ConstructionDirectedWeightData.weightFamily,
+    ConstructionTowerSuccessor.compositeFamily, ConstructionDirectedWeightData.stable, ranges, bounded,
+    monotoneImages]
 
 theorem exists_ranges (hM : FirstOrder.Theory.Models M nativeZF)
     {J Domains V Legs : M.Carrier .set} (hD : FunctionOn J Domains) (hL : WeightFamily J Domains V Legs) :

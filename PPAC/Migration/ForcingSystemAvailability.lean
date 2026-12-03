@@ -62,13 +62,10 @@ theorem available_one (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨r,Or,z,f,x,ForcingDiagramPoset.sub_one hm hrI,hr,hz,hf,hx,
     (hSys.2.1 r Or z f hr hz hf x x).mpr ⟨hx,rfl⟩⟩
 
-theorem available_lower (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem available_lower (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e diagrams objImage objects S mapImage maps r Or x n m : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams)
-    (hObj : MapsTo diagrams objImage objects)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S)
-    (hMaps : MapsTo S mapImage maps) (hSys : ForcingEligibleSystem.System D objects maps)
+    ⟪diagramSystemMap⟫
     (hr : PureKuratowski.PairMember M r Or objects)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n D)
     (hnm : Divides D mul n m) (hAvailable : Available D mul objects maps r x m) :
@@ -85,13 +82,10 @@ theorem available_lower (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨_,yn,heMN,heNR⟩ := (hcomp ym x).mp heym
   exact ⟨sn,On,zn,fn,yn,hSubn,hOn,hzn,hfn,hMN.2 ym yn heMN,heNR⟩
 
-theorem available_join (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem available_join (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e diagrams objImage objects S mapImage maps r Or x n m k : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams)
-    (hObj : MapsTo diagrams objImage objects)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S)
-    (hMaps : MapsTo S mapImage maps) (hSys : ForcingEligibleSystem.System D objects maps)
+    ⟪diagramSystemMap⟫
     (hr : PureKuratowski.PairMember M r Or objects)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n D)
     (hmD : (Project.FirstOrderSemantics.reduct M).mem m D)
@@ -122,13 +116,10 @@ def Carrier (D mul objects maps r x a U : M.Carrier .set) : Prop :=
   ∀ n, (Project.FirstOrderSemantics.reduct M).mem n U ↔
     (Project.FirstOrderSemantics.reduct M).mem n D ∧ Divides D mul n a ∧ Available D mul objects maps r x n
 
-theorem carrier_ideal (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem carrier_ideal (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e diagrams objImage objects S mapImage maps r Or x a U : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams)
-    (hObj : MapsTo diagrams objImage objects)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S)
-    (hMaps : MapsTo S mapImage maps) (hSys : ForcingEligibleSystem.System D objects maps)
+    ⟪diagramSystemMap⟫
     (hr : PureKuratowski.PairMember M r Or objects)
     (hx : (Project.FirstOrderSemantics.reduct M).mem x Or)
     (ha : (Project.FirstOrderSemantics.reduct M).mem a D)
@@ -197,13 +188,10 @@ def AllIdeals (D mul objects maps : M.Carrier .set) : Prop :=
     (Project.FirstOrderSemantics.reduct M).mem a D →
     ∃ U, Carrier D mul objects maps r x a U ∧ ConeIdeal D mul a U
 
-theorem all_ideals (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem all_ideals (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul e diagrams objImage objects S mapImage maps : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e)
-    (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams)
-    (hObj : MapsTo diagrams objImage objects)
-    (hS : ForcingEligibleMapFamily.Arrows D mul diagrams S)
-    (hMaps : MapsTo S mapImage maps) (hSys : ForcingEligibleSystem.System D objects maps) :
+    ⟪diagramSystemMap⟫ :
     AllIdeals D mul objects maps := by
   intro r Or a x hr hx ha
   obtain ⟨U,hU⟩ := exists_carrier hM D mul objects maps r x a

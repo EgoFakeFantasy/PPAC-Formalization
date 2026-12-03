@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.RestrictionSyntax
 import PPAC.Migration.InsertLogic
 
@@ -7,12 +8,11 @@ open Source SourceAlgebra RestrictionSyntax InsertSyntax
 
 def empty {m} (z : Fin m) : Formula m := .all ((Formula.mem (Fin.last m) z.castSucc).neg)
 
-def successor {m} (s x : Fin m) : Formula m := insert s x x
+source_relation successor {m k} (s x : Fin m) via r := ⟪insert(s, x, x)⟫
 
 def zeroIn {m} (i : Fin m) : Formula m := .ex ((Formula.mem (Fin.last m) i.castSucc).conj (empty (Fin.last m)))
 
-def stepIn {m} (i x : Fin m) : Formula m :=
-  .ex ((Formula.mem (Fin.last m) i.castSucc).conj (successor (Fin.last m) x.castSucc))
+source_relation stepIn {m k} (i x : Fin m) via r := ⟪∃ x1, x1 ∈ i ∧ successor(x1, x)⟫
 
 def isInductive {m} (i : Fin m) : Formula m :=
   (zeroIn i).conj (.all ((Formula.mem (Fin.last m) i.castSucc).imp (stepIn i.castSucc (Fin.last m))))
@@ -36,12 +36,7 @@ theorem infinity_original : Source.SetLanguage.infinity = .ex (isInductive (0 : 
 
 derive_rename empty {m k} (z) with r using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-derive_rename successor {m k} (s x) with r using [insert_rename]
-
 derive_rename zeroIn {m k} (i) with r using [Formula.rename, empty_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename stepIn {m k} (i x) with r using
-  [Formula.rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 derive_rename isInductive {m k} (i) with r using
   [Formula.rename, zeroIn_rename, stepIn_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]

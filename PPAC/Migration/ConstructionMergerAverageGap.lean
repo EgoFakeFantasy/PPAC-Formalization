@@ -139,8 +139,7 @@ theorem sumGapAt_freeClosed {m : Nat} (w Q R zero add Id q : Fin m) :
     PureKuratowskiProject.code,ConstructionRealCuts.cut_freeClosed,ConstructionCutAddition.sumCut_freeClosed,
     ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
 
-theorem sumGapAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R zero add Id q : Fin m) :
+model_theorem sumGapAt_semantics ⟪modelFormulaEnvironment⟫ (w Q R zero add Id q : Fin m) :
     Project.Formula.satisfies env (sumGapAt w Q R zero add Id q) ↔
       ∀ n f g r y v i c d gap out, (Project.FirstOrderSemantics.reduct M).mem n (env.bound w) →
         MapsTo n (env.bound R) f → MapsTo n (env.bound R) g →
@@ -159,11 +158,9 @@ theorem sumGapAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
     ConstructionCutAddition.sumCut_semantics hM]
   rfl
 
-theorem sum_eval_gap (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem sum_eval_gap (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero add Id n f g q r y v i c d gap out : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
     (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hf : MapsTo n R f) (hg : MapsTo n R g)
@@ -244,11 +241,9 @@ theorem sum_eval_gap (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Construct the actual coordinate difference, its /n value and the actual
 average difference. The required inequality is between those SAME values. -/
-theorem coordinate_average_gap (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem coordinate_average_gap (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero add Id n CH z t a b i c d : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
     (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ j, (Project.FirstOrderSemantics.reduct M).mem j n)
@@ -289,11 +284,9 @@ theorem coordinate_average_gap (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Source copiesHeight_gap, under the existing old weighted-parent and
 literal coordinate/copy contracts; no new monotonicity or gap oracle. -/
-theorem copiesHeight_gap (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem copiesHeight_gap (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero add Id n CH D mul e P C L projection A Height Cost top z t a b i c d : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
     (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ j, (Project.FirstOrderSemantics.reduct M).mem j n)

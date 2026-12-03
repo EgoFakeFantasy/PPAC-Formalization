@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.OrdinalRecursionUnion
 
 /-! 全部内部原序数上的递归存在与唯一存在模式，不以外部序数递归替代。 -/
@@ -5,8 +6,8 @@ namespace PPAC.Migration.OrdinalRecursionExistenceSyntax
 open Source SourceAlgebra SourceLogic OrdinalSyntax OrdinalRecursionSyntax
 open ReplacementPredicates (paramsUp)
 
-def existsAt {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) : Formula m :=
-  (ordinal a).imp (recursorExists p ρ a)
+source_relation existsAt {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) via r :=
+  ⟪ordinal(a) → recursorExists(p, ρ, a)⟫
 
 def existenceMatrix {n} (p : Formula (n+3)) : Formula (n+1) := existsAt p Fin.castSucc (Fin.last n)
 
@@ -21,9 +22,6 @@ def fiber {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) : Formula
 
 def allUnique {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) : Formula m := .all
   ((ordinal (Fin.last m)).imp (fiber p (paramsUp ρ) (Fin.last m)))
-
-derive_rename existsAt {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
-  simp only [existsAt, Formula.rename, ordinal_rename, recursorExists_rename]
 
 
 derive_rename holds {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by

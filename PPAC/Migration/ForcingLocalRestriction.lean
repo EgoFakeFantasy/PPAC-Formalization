@@ -44,8 +44,7 @@ theorem restriction_semantics {k : Nat} (env : Fin k → M.Carrier .set) (pr ps 
     imageClass_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
   exact ⟨fun h c d => ⟨(h c d).1,(h c d).2⟩,fun h c d => ⟨(h c d).mp,(h c d).mpr⟩⟩
 
-theorem exists_restriction (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {env : Fin k → M.Carrier .set} {W g r s X Y Q T pr ps : M.Carrier .set}
+model_theorem exists_restriction ⟪modelRelationArity⟫ {env : Fin k → M.Carrier .set} {W g r s X Y Q T pr ps : M.Carrier .set}
     (hXY : Subset X Y) (hpr : MapsTo X Q pr) (hps : MapsTo Y T ps)
     (hQ : Classes R env W g r X Q) (hPr : Projection R env W g r X pr)
     (hEr : EqualityLaw R env W g r pr) (hEs : EqualityLaw R env W g s ps)
@@ -126,8 +125,7 @@ theorem restrict_restrict {X Y Z Q T U pr ps pt f g h : M.Carrier .set}
 
 /-- Actual source roots: range monotonicity gives LocalName inclusion, and
 local atomic monotonicity gives well-definedness on the constructed classes. -/
-theorem actual_restriction (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem actual_restriction (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e g r s G F nameBound J L HJ HL X Y Q T pr ps : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))

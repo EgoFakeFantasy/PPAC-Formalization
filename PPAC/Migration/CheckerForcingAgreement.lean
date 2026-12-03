@@ -160,9 +160,8 @@ theorem name_guard {K B ne} {g : GroundData (V).Domain}
 
 /-- Each actual domain query in the bound table is true at this Henkin
 stage whenever the corresponding assignment consists of HS names. -/
-theorem admitted_query {w z F H P T X E R K B ne width f j k b D S state names i q} {g : GroundData (V).Domain}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (reach : Reached hM H b)
+model_theorem admitted_query {w z F H P T X E R K B ne width f j k b D S state names i q} {g : GroundData (V).Domain}
+    ⟪quotientWithQuotedFalsum⟫ (reach : Reached hM H b)
     (parent : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
     (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ l, (V).mem (g.params l) g.carrier)
     (cond : {u // (V).mem u g.carrier}) (ground : FirstOrder.Theory.Models (codedGround hM g ⟨cond.val,cond.property⟩) nativeZF)

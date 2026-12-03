@@ -255,11 +255,8 @@ private theorem true_laws {k : Nat} (R A : Formula (k+2)) (env : Fin k → M.Car
 
 /-- The source Cartesian name is the already accepted product-entry collector
 with the always-true relation. Construct it at the actual common support. -/
-theorem cartesian_construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F S mul top A C : Fin k)
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+model_theorem cartesian_construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F S mul top A C : Fin k)
+    ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
     (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F)) (ht : ForcingWithTopCarrier.Empty (env top))
     (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
@@ -274,8 +271,7 @@ theorem cartesian_construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   intro pi hpi act hAct p q x y x' y' hp hpq hx hy hxx hyy h
   rfl
 
-theorem cartesian_mem (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top A C : Fin k)
+model_theorem cartesian_mem (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top A C : Fin k)
     {I K B w D nu p : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -295,8 +291,7 @@ theorem cartesian_mem (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ((ForcingRelationGraphApplication.hs_actionAt env rho _ _ _ _).mpr hA)
     ((ForcingRelationGraphApplication.hs_actionAt env rho _ _ _ _).mpr hC) hl.1 hl.2.1 hGraph hp
 
-theorem cartesian_pair_mem (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top A C : Fin k)
+model_theorem cartesian_pair_mem (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top A C : Fin k)
     {I K B w D a b pair p : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -322,8 +317,7 @@ theorem cartesian_pair_mem (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ((ForcingRelationGraphApplication.hs_actionAt env rho _ _ _ _).mpr hb) hPair hp
   simpa only [trueRelation,ForcingRelationGraphForcing.Holds,Formula.Realize,true_and,and_true] using h
 
-theorem symmetry (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top : Fin k)
+model_theorem symmetry (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top : Fin k)
     {I K B w O f X x0 pi act p q x x' y y' : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -395,10 +389,9 @@ theorem partialUnique_congr {k l : Nat} {R : Formula (k+2)} {S : Formula (l+2)}
       PartialUnique (R := S) (H := J) (env := other) (P := P) f := by
   simp only [PartialUnique,hH,ForcingSeparation.atomic_congr hR,ForcingSeparation.force_congr hR hH]
 
-private theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+private model_theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F t x checked : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (ht : ForcingWithTopCarrier.Empty t) (hc : Checked t x checked) :
     HS actionFormula v G (v 6) F checked := by
   have htW := (hp.2.2.2.2.2 t).mpr (Or.inl ht)
@@ -411,12 +404,9 @@ private theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7
 /-- Source completionGraph_surjection at a constructed Cartesian domain. The
 three graph laws are proved from the original partial maps and dense cover;
 no completed graph, total function, or surjectivity premise is supplied. -/
-theorem construct_graph (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F S mul top O f D X x0 : Fin k)
+model_theorem construct_graph (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F S mul top O f D X x0 : Fin k)
     {p checkedO A : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
     (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F)) (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
@@ -520,12 +510,9 @@ def Built {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
 /-- Construct the support, check(O), the literal Cartesian domain and the
 completed graph. The family, partial uniqueness, default member and dense
 coverage are exactly the explicit source inputs. -/
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F mul top O f A X x0 : Fin k)
+model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F mul top O f A X x0 : Fin k)
     {p : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hf : FunctionOn (env O) (env f))

@@ -15,10 +15,9 @@ set_option maxRecDepth 8192
 universe u
 variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
-theorem subgroup (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem subgroup (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G sigma S : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hn : ForcingNames.IsName (v 6) sigma)
+    ⟪permutationPresentation⟫ (hn : ForcingNames.IsName (v 6) sigma)
     (hS : Stabilizer actionFormula v G (v 6) sigma S) : ForcingConjugationGraph.Subgroup I G S := by
   refine ⟨fun g hg => ((hS g).mp hg).1, ?_, ?_, ?_⟩
   · obtain ⟨e, he, heId⟩ := ForcingLabelPermutations.identity_mem hM hG

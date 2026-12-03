@@ -2,7 +2,7 @@
 The SAME complete partial start graph is padded on ALL internal omega pairs.
 Option tags distinguish missing rows from actual starts, INCLUDING diagonals.
 Consumer: ConstructionRequestCardinality, not a byte/reader backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRequestCarrier
 import PPAC.Migration.ExistingCardinalBounds
 import YesMetaZFC.SetTheory.Card.Arithmetic.Basic
@@ -59,22 +59,15 @@ def padValue {m : Nat} (zero one P key value : Fin m) : Project.Formula 1 m :=
   (.existsE (ProjectSyntax.encode id (Source.SetLanguage.edge P.succ key.succ (0 : Fin (m+1))))))
   (PureKuratowskiProject.code (.bound value) (.bound zero) (.bound zero))))
 
-interpret_project_formula padValue {m} (zero one P key value) ↔ Value
-  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    KuratowskiZF.code_correct hM]
+certify_project_model padValue {m} (zero one P key value) ↔ Value
+  using [source_encoding, source_edge, kuratowski_code]
 
 
 def padding {m : Nat} (WW zero one P f : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ (1 : Fin (m+2)) (0 :
-  Fin (m+2)))) (.conj (.mem (.bound (1 : Fin (m+2))) (.bound WW.succ.succ)) (padValue zero.succ.succ
-  one.succ.succ P.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)))))))
+  project_from Padding {m} (WW zero one P f) atom_rules [Value ↦ (model_args% padValue)]
 
-interpret_project_formula padding {m} (WW zero one P f) ↔ Padding
-  closed_with [ProjectSyntax.freeClosed, padValue_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    padValue_semantics hM]
+certify_project_model padding {m} (WW zero one P f) ↔ Padding
+  using [object_iff, source_encoding, source_edge, padValue]
 
 
 theorem exists_padding (hM : FirstOrder.Theory.Models M nativeZF)

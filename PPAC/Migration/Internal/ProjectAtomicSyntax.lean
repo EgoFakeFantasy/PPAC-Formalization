@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProjectSubsetExistence
 
 /-! Three original Project atomic source shapes and their actual pure-code outputs. -/
@@ -12,9 +13,8 @@ def sourceAt {m} (kind : Fin 3) (w b x y n : Fin m) : Formula m :=
     ((SyntaxTermSyntax.branch true w b y).conj
       (SyntaxNodeSyntax.constructor 2 (sourceTag kind) w (SyntaxAtomSyntax.two x y) n)))
 
-def memberResult {m} (w x y q : Fin m) : Formula m := .ex
-  ((SyntaxAtomSyntax.zeroScalar w.castSucc (Fin.last m)).conj
-    (SyntaxAtomSyntax.memberCode w.castSucc (Fin.last m) x.castSucc y.castSucc q.castSucc))
+source_relation memberResult {m l} (w x y q : Fin m) via ρ :=
+  ⟪∃ x1, SyntaxAtomSyntax.zeroScalar(w, x1) ∧ SyntaxAtomSyntax.memberCode(w, x1, x, y, q)⟫
 
 def result {m} (kind : Fin 3) (w b z x y q : Fin m) : Formula m :=
   match kind.val with
@@ -39,10 +39,6 @@ def fiber {m} (kind : Fin 3) (w b z x y n : Fin m) : Formula m := .ex
 
 derive_rename sourceAt {m l} (kind : Fin 3) (w b x y n : Fin m) (ρ : Fin m → Fin l) by
   simp only [sourceAt, Formula.rename, SyntaxTermSyntax.branch_rename, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map]
-
-derive_rename memberResult {m l} (w x y q) with ρ using
-  [Formula.rename, SyntaxAtomSyntax.zeroScalar_rename, SyntaxAtomSyntax.memberCode_rename, Formula.liftRen,
-   Fin.lastCases_last, Fin.lastCases_castSucc]
 
 derive_rename result {m l} (kind : Fin 3) (w b z x y q : Fin m) (ρ : Fin m → Fin l) by
   rcases kind with ⟨k,hk⟩

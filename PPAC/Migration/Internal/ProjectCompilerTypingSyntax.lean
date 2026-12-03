@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProjectCompilerRecursive
 
 /-! Explicit object predicates for actual compiler type preservation and member induction. -/
@@ -49,11 +50,7 @@ theorem at_correct {m} {Γ : Context m} (w n b q z : Fin m) (hc : Derives Γ (co
       formulaCode_rename, assign_old, assign_slot]; rfl) ha
   exact .impE (.impE hr hz) hi
 
-def allIH {m} (w n : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) n.castSucc).imp (correct w.castSucc (Fin.last m)))
-
-derive_rename allIH {m j} (w n) with σ using
-  [Formula.rename, correct_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation allIH {m j} (w n : Fin m) via σ := ⟪∀ u, u ∈ n → correct(w, u)⟫
 
 theorem below_correct {m} {Γ : Context m} (w n x : Fin m)
     (hI : Derives Γ (allIH w n)) (hx : Derives Γ (.mem x n)) : Derives Γ (correct w x) := by

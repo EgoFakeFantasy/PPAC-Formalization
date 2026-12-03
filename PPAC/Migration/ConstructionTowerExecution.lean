@@ -1,7 +1,7 @@
 /- Pinned CompleteRounds.Round.probe/probe_transition and CompleteRound.probe.
 Collect the SAME Picked raw execution and its existing ninth-field projection.
 No new codec, choice mechanism, recurrence, or externally finite index set. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerRequestCones
 
 namespace PPAC.Migration.ConstructionTowerExecution
@@ -34,9 +34,7 @@ def Graph (hM : FirstOrder.Theory.Models M nativeZF)
       Value hM w Q R top D mul e mark H C zero one Schedule history F J i raw
 
 def stepSet {m : Nat} (J Steps : Fin m) : Project.Formula 1 m :=
-  (.forallE (.iff (.mem (.bound (0 : Fin (m+1))) (.bound Steps.succ)) (.conj (.mem (.bound (0 : Fin (m+1)))
-  (.bound J.succ)) (.existsE (.conj (.mem (.bound (0 : Fin (m+2))) (.bound J.succ.succ))
-  (Project.Formula.isSuccessor (.bound (0 : Fin (m+2))) (.bound (0 : Fin (m+1)).succ)))))))
+  project_from StepSet {m} (J Steps) atom_rules []
 
 theorem stepSet_freeClosed {m : Nat} (J Steps : Fin m) :
     (stepSet J Steps).FreeClosed := by
@@ -52,34 +50,21 @@ theorem stepSet_semantics {m : Nat}
   rfl
 
 
-def value {m : Nat} (w Q R top D mul e mark H C zero one Schedule history F J i raw : Fin m) : Project.Formula 1 m :=
-  (.existsE (.conj (.mem (.bound (0 : Fin (m+1))) (.bound J.succ)) (.conj (Project.Formula.isSuccessor (.bound
-  (0 : Fin (m+1))) (.bound i.succ)) (ConstructionTowerMapSucc.selectedAt w.succ Q.succ R.succ top.succ
-  D.succ mul.succ e.succ mark.succ H.succ C.succ zero.succ one.succ Schedule.succ history.succ F.succ i.succ
-  (0 : Fin (m+1)) raw.succ))))
-
-interpret_project_formula value {m} (w Q R top D mul e mark H C zero one Schedule history F J i raw) ↔ Value hM
-  closed_with [Project.Formula.isSuccessor, ConstructionTowerMapSucc.selectedAt_freeClosed]
-  interpreted_with [Project.Formula.satisfies_isSuccessor_iff, ConstructionTowerMapSucc.selectedAt_semantics hM]
+project_model value {m} (w Q R top D mul e mark H C zero one Schedule history F J i raw) ↔ Value hM
+  atom_rules []
+  using [project_shape_rule isSuccessor, ConstructionTowerMapSucc.selectedAt]
 
 
 def graph {m : Nat} (w Q R top D mul e mark H C zero one Schedule history F J Steps Events : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge Events.succ.succ (1 : Fin (m+2))
-  (0 : Fin (m+2)))) (.conj (.mem (.bound (1 : Fin (m+2))) (.bound Steps.succ.succ)) (value w.succ.succ
-  Q.succ.succ R.succ.succ top.succ.succ D.succ.succ mul.succ.succ e.succ.succ mark.succ.succ H.succ.succ
-  C.succ.succ zero.succ.succ one.succ.succ Schedule.succ.succ history.succ.succ F.succ.succ J.succ.succ (1 :
-  Fin (m+2)) (0 : Fin (m+2)))))))
+  project_from Graph {m} (w Q R top D mul e mark H C zero one Schedule history F J Steps Events) atom_rules []
 
-interpret_project_formula graph {m} (w Q R top D mul e mark H C zero one Schedule history F J Steps Events) ↔ Graph hM
-  closed_with [ProjectSyntax.freeClosed, value_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge, value_semantics hM]
+certify_project_model graph {m} (w Q R top D mul e mark H C zero one Schedule history F J Steps Events) ↔ Graph hM
+  using [object_iff, source_encoding, source_edge, value]
 
 
 /-- Uniqueness of the actual event tuple comes from existing source Picked,
 the same Schedule entry and the same current history row. -/
-theorem selected_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem selected_unique ⟪constructibleOrderModel⟫
     {w Q R top D mul e mark H C zero one Schedule history F J i j j' raw raw' : M.Carrier .set}
     (hSchedule : FunctionOn J Schedule) (hHistory : FunctionOn J history)
     (h1 : SelectedAt hM w Q R top D mul e mark H C zero one Schedule history F i j raw)
@@ -112,8 +97,7 @@ theorem exists_steps (hM : FirstOrder.Theory.Models M nativeZF) (J : M.Carrier .
 
 /-- Native Replacement/function construction collects every INTERNAL valid
 execution and its actual ninth field. The original selector supplies uniqueness. -/
-theorem exists_execution (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem exists_execution ⟪constructibleOrderModel⟫
     {w Q R top D mul e mark H C zero one u J Schedule history P F : M.Carrier .set}
     (hCtx : Context hM w Q R top D mul e mark H C zero one u J Schedule)
     (hRec : Recursive hM w Q R top D mul e mark H C zero one J Schedule J history)

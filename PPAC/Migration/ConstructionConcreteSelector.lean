@@ -2,7 +2,7 @@
 component_selected_covariant:259. Consume the SAME actual saturated row,
 countable germ quotient, detectors, regular Hartogs bound and Selected graph.
 No abstract countability, separation, shared-order or nonempty-quotient oracle. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermConditionSelector
 import PPAC.Migration.ConstructionCountableGerms
 
@@ -44,17 +44,11 @@ def Dense (w S f : M.Carrier .set) : Prop := ∀ p, Condition S w p →
   ∃ r c, Condition S w r ∧ (Project.FirstOrderSemantics.reduct M).MemberSubset p r ∧
     PureKuratowski.PairMember M r c f
 
-def dense {m : Nat} (w S f : Fin m) : Project.Formula 1 m :=
-  .forallE (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition S.succ w.succ 0))
-    (.existsE (.existsE (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition S.succ.succ.succ w.succ.succ.succ 1))
-      (.conj (Project.Formula.subset (.bound 2) (.bound 1))
-        (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ.succ 1 0)))))))
-
-interpret_project_formula dense {m} (w S f) ↔ Dense
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.subset]
-  interpreted_with [Project.Formula.satisfies_subset_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenConditions.condition_semantics (M := M), KuratowskiZF.source_edge]
+project_model dense {m} (w S f) ↔ Dense
+  atom_rules [
+    MemberSubset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0]))]
+  using [interpretation_rule (Project.Formula.satisfies_subset_iff), source_encoding,
+    closure_rule (Project.Formula.subset), project_source_rule ForcingCohenConditions.condition, source_edge]
 
 /-- All witnesses are internal sets and belong to this SAME concrete component. -/
 def Result (hM : FirstOrder.Theory.Models M nativeZF) (w D I mul q root chain kappa zero group quotient projection reps N X det J hi bits coords S O order Psel f : M.Carrier .set) : Prop :=
@@ -70,9 +64,7 @@ def Result (hM : FirstOrder.Theory.Models M nativeZF) (w D I mul q root chain ka
   (Project.FirstOrderSemantics.reduct M).IsSetCodedWellOrder (KuratowskiZF.interpretation hM) order O ∧
   ConstructionGermConditionSelector.Selector w D chain group quotient N kappa coords bits zero hi det order S Psel f ∧ Dense w S f
 
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construction ⟪orderedModelWithDirectedChoice⟫
     {w Q values top mul unit mark H C zero one u K mu B history P outerF kappa V GV e markV HV CV terminalLegs baseV labels q root vertices chain : M.Carrier .set}
     (hctx : ConstructionSaturationIterationCases.Context hM w Q values top w mul unit mark H C zero one u K mu B)
     (hrec : ConstructionSaturationIteration.Recursive hM w Q values top w mul unit mark H C zero one K mu B B history)
@@ -114,23 +106,15 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
 def resultFormula {m : Nat} (w D I mul q root chain kappa zero group quotient projection reps N X det J hi bits coords S O order Psel f : Fin m) : Project.Formula 1 m :=
   (.conj (ConstructionGermCosets.resultFormula w D I mul q root chain group quotient projection) (.conj (ConstructionGermDetectors.representatives group quotient reps) (.conj (ConstructionGermDetectors.nonidentity w D chain quotient reps N) (.conj (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian N w X)) (.conj (ConstructionGermDetectors.detectors D I chain X reps det) (.conj (ConstructionGermDetectorSites.coversFormula w group det J) (.conj (ProjectSyntax.encode id (ForcingSupportSize.small J w)) (.conj (Project.Formula.subset (.bound J) (.bound I)) (.conj (ConstructionGermSeparation.separation w D chain group N det) (.conj (Project.Formula.isEmpty (.bound zero)) (.conj (Project.Formula.isSuccessor (.bound hi) (.bound zero)) (.conj (Project.Formula.isSuccessor (.bound bits) (.bound hi)) (.conj (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian I kappa coords)) (.conj (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian coords bits S)) (.conj (ConstructionGermPatternOrder.covers w N bits kappa O) (.conj (Project.Formula.isSetCodedWellOrder PureKuratowskiProject.convention (.bound order) (.bound O)) (.conj (ConstructionGermConditionSelector.selector w D chain group quotient N kappa coords bits zero hi det order S Psel f) (dense w S f))))))))))))))))))
 
-interpret_project_formula resultFormula {m} (w D I mul q root chain kappa zero group quotient projection reps N X det J hi bits coords S O order Psel f) ↔ Result hM
-  closed_with [ConstructionGermCosets.resultFormula_freeClosed, ConstructionGermDetectors.representatives_freeClosed,
-    ConstructionGermDetectors.nonidentity_freeClosed, ProjectSyntax.freeClosed,
-    ConstructionGermDetectors.detectors_freeClosed, ConstructionGermDetectorSites.coversFormula_freeClosed,
-    Project.Formula.subset, ConstructionGermSeparation.separation_freeClosed, Project.Formula.isEmpty,
-    Project.Formula.isSuccessor, ConstructionGermPatternOrder.covers_freeClosed,
-    ConstructionGermConditionSelector.selector_freeClosed, dense_freeClosed]
-  interpreted_with [ConstructionGermCosets.resultFormula_semantics hM,
-    ConstructionGermDetectors.representatives_semantics hM, ConstructionGermDetectors.nonidentity_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M), ConstructionGermDetectors.detectors_semantics hM,
-    ConstructionGermDetectorSites.coversFormula_semantics hM, ForcingSupportSize.small_semantics (M := M),
-    Project.Formula.satisfies_subset_iff, ConstructionGermSeparation.separation_semantics hM,
-    Project.Formula.satisfies_isEmpty_iff, Project.Formula.satisfies_isSuccessor_iff,
-    ConstructionGermPatternOrder.covers_semantics hM,
-    Project.Formula.satisfies_isSetCodedWellOrder_iff (KuratowskiZF.interpretation hM),
-    ConstructionGermConditionSelector.selector_semantics hM, dense_semantics hM]
+certify_project_model resultFormula {m} (w D I mul q root chain kappa zero group quotient projection reps N X det J hi bits coords S O order Psel f) ↔ Result hM
+  using [ConstructionGermCosets.resultFormula, ConstructionGermDetectors.representatives,
+    ConstructionGermDetectors.nonidentity, source_encoding,
+    project_source_rule ForcingCohenCoordinates.cartesian, ConstructionGermDetectors.detectors,
+    ConstructionGermDetectorSites.coversFormula, project_source_rule ForcingSupportSize.small,
+    project_shape_rule subset, ConstructionGermSeparation.separation, project_shape_rule isEmpty,
+    project_shape_rule isSuccessor, ConstructionGermPatternOrder.covers,
+    interpretation_rule (Project.Formula.satisfies_isSetCodedWellOrder_iff (KuratowskiZF.interpretation hM)),
+    ConstructionGermConditionSelector.selector, dense]
 
 /-- Source OrbitAssignments.selected_exists, using actual membership in the full
 quotient. This is existential elimination, not a representative choice function. -/

@@ -1,7 +1,7 @@
 /- Pinned ProbeWords.Raw: actual finite words, represented by a finite internal
 sequence of letters (tail-to-head) and the compulsory terminal old element.
 Raw.cons uses the existing native sequence append, not an external Lean List. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeLetters
 import YesMetaZFC.SetTheory.Ord.FiniteSequenceParsing
 
@@ -18,10 +18,8 @@ def finiteSequence {m : Nat} (w S f : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (.mem (.bound 0) (.bound w.succ))
     (ProjectSyntax.encode id (Source.SetLanguage.mapsTo f.succ 0 S.succ)))
 
-interpret_project_formula finiteSequence {m} (w S f) ↔ FiniteSequence
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.mapsTo_semantics (M := M)]
+certify_project_model finiteSequence {m} (w S f) ↔ FiniteSequence
+  using [source_encoding, project_source_rule ForcingSupportSize.mapsTo]
 
 def Raw (w D S q : M.Carrier .set) : Prop := ∃ f x,
   FiniteSequence w S f ∧ (Project.FirstOrderSemantics.reduct M).mem x D ∧ PureKuratowski.Code M q f x
@@ -162,10 +160,8 @@ theorem decomposition_append (hM : FirstOrder.Theory.Models M nativeZF)
     · exact hd.last_value
 
 /-- Every internal Raw value has precisely the source old/cons cases. -/
-theorem cases_raw (hM : FirstOrder.Theory.Models M nativeZF) {w D S zero q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem cases_raw (hM : FirstOrder.Theory.Models M nativeZF) {w D S zero q : M.Carrier .set}
+    ⟪omegaWithZero⟫
     (hq : Raw w D S q) : (∃ x, Old zero D x q) ∨ ∃ s t, Cons w D S s t q := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   obtain ⟨f,x,⟨n,hn,hf⟩,hx,hcode⟩ := hq
@@ -226,24 +222,20 @@ def raw {m : Nat} (w D S q : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.conj (finiteSequence w.succ.succ S.succ.succ 1) (.conj (.mem (.bound 0) (.bound
     D.succ.succ)) (ProjectSyntax.encode id (PairSyntax.ordered q.succ.succ 1 0))))))
 
-interpret_project_formula raw {m} (w D S q) ↔ Raw
-  closed_with [ProjectSyntax.freeClosed, finiteSequence_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code,
-    finiteSequence_semantics hM]
+certify_project_model raw {m} (w D S q) ↔ Raw
+  using [source_encoding, interpretation_rule (KuratowskiZF.source_code), finiteSequence]
 
 def carrier {m : Nat} (w D S R : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound R.succ)) (raw w.succ D.succ S.succ 0)))
 
-interpret_project_formula carrier {m} (w D S R) ↔ Carrier
-  closed_with [raw_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, raw_semantics hM]
+certify_project_model carrier {m} (w D S R) ↔ Carrier
+  using [object_iff, raw]
 
 def old {m : Nat} (zero D x q : Fin m) : Project.Formula 1 m :=
   (.conj (.mem (.bound x) (.bound D)) (ProjectSyntax.encode id (PairSyntax.ordered q zero x)))
 
-interpret_project_formula old {m} (zero D x q) ↔ Old
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code]
+certify_project_model old {m} (zero D x q) ↔ Old
+  using [source_encoding, interpretation_rule (KuratowskiZF.source_code)]
 
 def cons {m : Nat} (w D S a t q : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound 4) (.bound
@@ -278,32 +270,10 @@ def ConstructorLaws (w D S zero : M.Carrier .set) : Prop :=
   (∀ x a t q, Old zero D x q → ¬ Cons w D S a t q) ∧
   (∀ q, Raw w D S q → (∃ x, Old zero D x q) ∨ ∃ a t, Cons w D S a t q)
 
-def constructorLaws {m : Nat} (w D S zero : Fin m) : Project.Formula 1 m :=
-  (.conj (.forallE (.imp (.mem (.bound 0) (.bound D.succ)) (.existsE (old zero.succ.succ D.succ.succ 1 0))))
-    (.conj (.forallE (.forallE (.forallE (.imp (old zero.succ.succ.succ D.succ.succ.succ 2 1) (.imp (old
-    zero.succ.succ.succ D.succ.succ.succ 2 0) (Project.Formula.extensionalEq (.bound 1) (.bound 0)))))))
-    (.conj (.forallE (.forallE (.forallE (.imp (old zero.succ.succ.succ D.succ.succ.succ 2 0) (.imp (old
-    zero.succ.succ.succ D.succ.succ.succ 1 0) (Project.Formula.extensionalEq (.bound 2) (.bound 1)))))))
-    (.conj (.forallE (.forallE (.imp (old zero.succ.succ D.succ.succ 1 0) (raw w.succ.succ D.succ.succ
-    S.succ.succ 0)))) (.conj (.forallE (.forallE (.imp (.mem (.bound 1) (.bound S.succ.succ)) (.imp (raw
-    w.succ.succ D.succ.succ S.succ.succ 0) (.existsE (cons w.succ.succ.succ D.succ.succ.succ S.succ.succ.succ
-    2 1 0)))))) (.conj (.forallE (.forallE (.forallE (.forallE (.imp (cons w.succ.succ.succ.succ
-    D.succ.succ.succ.succ S.succ.succ.succ.succ 3 2 1) (.imp (cons w.succ.succ.succ.succ D.succ.succ.succ.succ
-    S.succ.succ.succ.succ 3 2 0) (Project.Formula.extensionalEq (.bound 1) (.bound 0)))))))) (.conj (.forallE
-    (.forallE (.forallE (.forallE (.forallE (.imp (cons w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ
-    S.succ.succ.succ.succ.succ 4 3 0) (.imp (cons w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ
-    S.succ.succ.succ.succ.succ 2 1 0) (.conj (Project.Formula.extensionalEq (.bound 4) (.bound 2))
-    (Project.Formula.extensionalEq (.bound 3) (.bound 1)))))))))) (.conj (.forallE (.forallE (.forallE (.imp
-    (cons w.succ.succ.succ D.succ.succ.succ S.succ.succ.succ 2 1 0) (.conj (raw w.succ.succ.succ
-    D.succ.succ.succ S.succ.succ.succ 1) (raw w.succ.succ.succ D.succ.succ.succ S.succ.succ.succ 0))))))
-    (.conj (.forallE (.forallE (.forallE (.forallE (.imp (old zero.succ.succ.succ.succ D.succ.succ.succ.succ 3
-    0) (.neg (cons w.succ.succ.succ.succ D.succ.succ.succ.succ S.succ.succ.succ.succ 2 1 0))))))) (.forallE
-    (.imp (raw w.succ D.succ S.succ 0) (.disj (.existsE (old zero.succ.succ D.succ.succ 0 1)) (.existsE
-    (.existsE (cons w.succ.succ.succ D.succ.succ.succ S.succ.succ.succ 1 0 2)))))))))))))))
-
-interpret_project_formula constructorLaws {m} (w D S zero) ↔ ConstructorLaws
-  closed_with [Project.Formula.extensionalEq_freeClosed_iff, old_freeClosed, cons_freeClosed, raw_freeClosed]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.project_models_iff.mp hM).1,
-    old_semantics hM, cons_semantics hM, raw_semantics hM]
+project_model constructorLaws {m} (w D S zero) ↔ ConstructorLaws
+  atom_rules []
+  using [closure_rule (Project.Formula.extensionalEq_freeClosed_iff),
+    interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.project_models_iff.mp hM).1),
+    old, cons, raw]
 
 end PPAC.Migration.ConstructionProbeRaw

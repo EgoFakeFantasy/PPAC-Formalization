@@ -3,7 +3,7 @@ coordHeight_copy/coordCost_copy:106/112 and hasRep_of_reaches:152.
 Actual coordinate graphs on n x SAME prescribed copies. Retain exact default
 zero/one branches. Native definable functions and copy injectivity suffice;
 no internal choice family or new recursion backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerRoots
 import PPAC.Migration.ConstructionProbeParent
 
@@ -81,20 +81,16 @@ theorem value_copy_iff {n D mul P C L projection G default i x z c : M.Carrier .
 def hasRep {m0 : Nat} (projection i z : Fin m0) : Project.Formula 1 m0 :=
   .existsE (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ i.succ 0 z.succ))
 
-interpret_project_formula hasRep {m0} (projection i z) ↔ HasRep
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M)]
+certify_project_model hasRep {m0} (projection i z) ↔ HasRep
+  using [source_encoding, project_source_rule product]
 
 def value {m0 : Nat} (projection G default i z c : Fin m0) : Project.Formula 1 m0 :=
-  .disj (.existsE (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ i.succ 0 z.succ))
-    (ProjectSyntax.encode id (Source.SetLanguage.edge G.succ 0 c.succ))))
-    (.conj (.neg (hasRep projection i z)) (Project.Formula.extensionalEq (.bound c) (.bound default)))
+  project_from Value {m0} (projection G default i z c) atom_rules []
 
-interpret_project_formula value {m0} (projection G default i z c) ↔ Value
-  closed_with [ProjectSyntax.freeClosed, hasRep_freeClosed, Project.Formula.extensionalEq]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M),
-    KuratowskiZF.source_edge, hasRep_semantics hM]
+certify_project_model value {m0} (projection G default i z c) ↔ Value
+  using [interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)),
+    source_encoding, project_source_rule product, source_edge, hasRep,
+    closure_rule (Project.Formula.extensionalEq)]
 
 theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {n D mul P C L R projection G default J : M.Carrier .set}

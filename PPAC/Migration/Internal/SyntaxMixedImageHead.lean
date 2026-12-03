@@ -1,26 +1,16 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxTermImagePrefixGraph
 
 /-! 混合binder新头部的实际原bvar0码和合法目标项；空集与项码均在对象量词内取得。 -/
 namespace PPAC.Migration.Internal.SyntaxMixedImageHead
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax
 
-def head {m} (w C d z n : Fin m) : Formula m := (empty z).conj
-  ((SyntaxVariableSyntax.code true w z n).conj (SyntaxTermSyntax.term w C d n))
+source_relation head {m k} (w C d z n : Fin m) via ρ :=
+  ⟪empty(z) ∧ SyntaxVariableSyntax.code(true, w, z, n) ∧ SyntaxTermSyntax.term(w, C, d, n)⟫
 
-def codeExists {m} (w C d z : Fin m) : Formula m := .ex
-  (head w.castSucc C.castSucc d.castSucc z.castSucc (Fin.last m))
+source_relation codeExists {m k} (w C d z : Fin m) via ρ := ⟪∃ x, head(w, C, d, z, x)⟫
 
-def existsHead {m} (w C d : Fin m) : Formula m := .ex
-  (codeExists w.castSucc C.castSucc d.castSucc (Fin.last m))
-
-derive_rename head {m k} (w C d z n) with ρ using
-  [Formula.rename, empty_rename, SyntaxVariableSyntax.code_rename, SyntaxTermSyntax.term_rename]
-
-derive_rename codeExists {m k} (w C d z) with ρ using
-  [Formula.rename, head_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsHead {m k} (w C d) with ρ using
-  [Formula.rename, codeExists_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsHead {m k} (w C d : Fin m) via ρ := ⟪∃ x, codeExists(w, C, d, x)⟫
 
 theorem term_at_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c C d z n : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (.mem c w)) (hd : Derives Γ (.mem d w))

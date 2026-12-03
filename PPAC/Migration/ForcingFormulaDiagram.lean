@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingTermDiagram
 import PPAC.Migration.ForcingMixedUnary
 
@@ -206,12 +207,10 @@ theorem quantified {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal 
     (of_eq (ForcingTermDiagram.lifts_rename w a b A R S K H (old 4)) (HornBinderRules.under_body 4 hl B))
     (.hyp (Or.inl rfl))
 
-def binaryData {m} (kind : Fin 4) (w R S a b c d x y q X Y : Fin m) : Formula m :=
-  (SyntaxLogicalSyntax.binaryCode kind w X Y q).conj
-    ((SyntaxMixedFormulaJudgmentSyntax.substituted w R S a b c d x X).conj
-      (SyntaxMixedFormulaJudgmentSyntax.substituted w R S a b c d y Y))
-derive_rename binaryData {m l} (kind : Fin 4) (w R S a b c d x y q X Y : Fin m) (r : Fin m → Fin l) by
-  simp only [binaryData, Formula.rename, SyntaxLogicalSyntax.binaryCode_rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
+source_relation binaryData {m l} (kind : Fin 4) (w R S a b c d x y q X Y : Fin m) via r :=
+  ⟪SyntaxLogicalSyntax.binaryCode(kind, w, X, Y, q)
+    ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, R, S, a, b, c, d, x, X)
+    ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, R, S, a, b, c, d, y, Y)⟫
 def binaryBody {m} (kind : Fin 4) (w R S a b c d x y q : Fin m) : Formula (m+2) :=
   binaryData kind (old 2 w) (old 2 R) (old 2 S) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 x) (old 2 y) (old 2 q) (slot 2 0) (slot 2 1)
 def binaryOutput {m} (kind : Fin 4) (w R S a b c d x y q : Fin m) : Formula m := existsMany 2 (binaryBody kind w R S a b c d x y q)

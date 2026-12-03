@@ -1,7 +1,7 @@
 /- The fraction multiplication consumed by the pinned rawHeight/rawCost
 formulas. Reuse native internal-natural multiplication and its laws;
 fraction codes are not quotiented or assumed to be antisymmetric. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionFractionDifference
 
 namespace PPAC.Migration.ConstructionFractionProduct
@@ -150,17 +150,10 @@ theorem zero_lt (hM : FirstOrder.Theory.Models M nativeZF)
   exact (lt_iff_products hM hw hz hq (mul_comm hM hw hq.2.1 hz.1 h0)
     (mul_one hM hw hq.1 hz.2.1 hone).1).mpr hza
 
-def product {m : Nat} (w q r s : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.conj (coordinates w.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ 5 4)
-      (.conj (coordinates w.succ.succ.succ.succ.succ.succ r.succ.succ.succ.succ.succ.succ 3 2)
-        (.conj (coordinates w.succ.succ.succ.succ.succ.succ s.succ.succ.succ.succ.succ.succ 1 0)
-          (.conj (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention (.bound 1) (.bound 5) (.bound 3))
-            (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention (.bound 0) (.bound 4) (.bound 2)))))))))))
-
-interpret_project_formula product {m} (w q r s) ↔ Product hM
-  closed_with [coordinates_freeClosed]
-  interpreted_with [ConstructionFractionOrder.Mul, coordinates_semantics hM,
-    Project.Formula.satisfies_isOrdinalMultiplication_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)]
+project_model product {m} (w q r s) ↔ Product hM
+  atom_rules [
+    Mul ↦ (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention (.bound coord[0]) (.bound coord[2]) (.bound coord[1]))]
+  using [interpretation_rule (ConstructionFractionOrder.Mul), coordinates,
+    interpretation_rule (Project.Formula.satisfies_isOrdinalMultiplication_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM))]
 
 end PPAC.Migration.ConstructionFractionProduct

@@ -1,3 +1,4 @@
+import PPAC.Migration.MatrixCoordinates
 import PPAC.Migration.Internal.StructuralListLengthConstruct
 
 /-! 固定源序列的内部后缀编码不变量；长度r及全部偏移k都保留对象量词。 -/
@@ -33,19 +34,8 @@ derive_rename property {m k} (w f l r) with s using
   [Formula.rename, sum_rename, existsCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {m} (ρ : Fin 3 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) (ρ 2) x := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 4) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 3).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 4) = ρ 1 := by
-    change Fin.lastCases x ρ (1 : Fin 3).castSucc = ρ 1
-    exact Fin.lastCases_castSucc _
-  have h2 : Fin.lastCases x ρ (2 : Fin 4) = ρ 2 := by
-    change Fin.lastCases x ρ (2 : Fin 3).castSucc = ρ 2
-    exact Fin.lastCases_castSucc _
-  have h3 : Fin.lastCases x ρ (3 : Fin 4) = x := by
-    change Fin.lastCases x ρ (Fin.last 3) = x
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred, matrix, property_rename, h0, h1, h2, h3]
+  simp (disch := decide) only [MinimalPredicates.pred, matrix, property_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem aligned_at {m} {Γ : Context m} (w f k r n i j y : Fin m) (hm : Derives Γ (aligned w f k r n))
     (hi : Derives Γ (.mem i r)) (hs : Derives Γ (sum w k i j)) : Derives Γ ((field w n i y).iff (edge f j y)) := by

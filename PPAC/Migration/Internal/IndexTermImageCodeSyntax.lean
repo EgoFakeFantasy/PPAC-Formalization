@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.FormulaTransformRecursionCorrectness
 
 /-! 原索引列表码到原变量项码列表的实际对象转换；所有图、码和元数据均内部绑定。 -/
@@ -17,9 +18,9 @@ def converted {m} (isBound : Bool) (w I T a c d : Fin m) : Formula m := .ex (.ex
 def input {m} (isBound : Bool) (w I a c d : Fin m) : Formula m :=
   (SyntaxTermSyntax.contexts w c d).conj (SyntaxMapCodeSyntax.mapCode w a (SyntaxTermSyntax.limit isBound c d) I)
 
-def atGraph {m} (isBound : Bool) (w r T a c d : Fin m) : Formula m := .ex
-  ((SyntaxVariableImageSyntax.mapped isBound w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m)).conj
-    (SyntaxMixedImageCodeSyntax.encoded w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc T.castSucc))
+source_relation atGraph {m k} (isBound : Bool) (w r T a c d : Fin m) via ρ :=
+  ⟪∃ x, SyntaxVariableImageSyntax.mapped(isBound, w, r, a, c, d, x)
+    ∧ SyntaxMixedImageCodeSyntax.encoded(w, x, a, c, d, T)⟫
 
 def existsCode {m} (isBound : Bool) (w I a c d : Fin m) : Formula m := .ex
   (converted isBound w.castSucc I.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc)
@@ -38,9 +39,6 @@ derive_rename converted {m k} (isBound : Bool) (w I T a c d : Fin m) (ρ : Fin m
 
 derive_rename input {m k} (isBound : Bool) (w I a c d : Fin m) (ρ : Fin m → Fin k) by
   simp only [input, Formula.rename, SyntaxTermSyntax.contexts_rename, SyntaxMapCodeSyntax.mapCode_rename, SyntaxTermSyntax.limit_map]
-
-derive_rename atGraph {m k} (isBound : Bool) (w r T a c d : Fin m) (ρ : Fin m → Fin k) by
-  simp only [atGraph, Formula.rename, SyntaxVariableImageSyntax.mapped_rename, SyntaxMixedImageCodeSyntax.encoded_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 derive_rename existsCode {m k} (isBound : Bool) (w I a c d : Fin m) (ρ : Fin m → Fin k) by
   simp only [existsCode, Formula.rename, converted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]

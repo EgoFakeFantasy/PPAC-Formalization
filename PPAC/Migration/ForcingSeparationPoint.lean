@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingSeparationConstructible
 import PPAC.Migration.ForcingCollectionGround
 
@@ -166,13 +167,9 @@ private def JensenClosureTests.rename {m l : Nat} (tests : JensenClosureTests m)
     JensenClosureTests l :=
   ⟨tests.step.rename (HornBinderSyntax.lift 10 r)⟩
 
-def nodes {m} (w predicate : Fin m) (v : Fin 4 → Fin m) : Formula m :=
-  (singleCode 10 w (v 0) predicate).conj
-    ((singleCode 10 w (v 1) (v 0)).conj (binaryCode 0 w (v 2) (v 3) (v 1)))
-
-theorem nodes_rename {m l} (w predicate : Fin m) (v : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (nodes w predicate v).rename r = nodes (r w) (r predicate) (r ∘ v) := by
-  simp only [nodes, Formula.rename, singleCode_rename, binaryCode_rename, Function.comp_apply]
+source_relation nodes {m l} (w predicate : Fin m) (v : Fin 4 → Fin m) via r :=
+  ⟪singleCode(10, w, v @ 0, predicate) ∧ singleCode(10, w, v @ 1, v @ 0) ∧ binaryCode(0, w, v @ 2, v @ 3, v @ 1)⟫
+  using [singleCode_rename, binaryCode_rename, Function.comp_apply]
 
 private def prefixBody {m} (z g one two : Fin m) : Formula m :=
   (successor one z).conj ((successor two one).conj

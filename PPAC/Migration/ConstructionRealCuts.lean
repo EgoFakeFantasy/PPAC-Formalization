@@ -2,7 +2,7 @@
 Representation adapter for pinned DiagramOrder.HeightCost and MonoidBase.missedSup.
 Only the nonnegative order/completeness interface is claimed here; field arithmetic
 and the source margin are separate obligations. Reuses native Separation/PowerSet/Union. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionFractionDensity
 
 namespace PPAC.Migration.ConstructionRealCuts
@@ -22,17 +22,12 @@ def Cut (hM : FirstOrder.Theory.Models M nativeZF) (w Q c : M.Carrier .set) : Pr
     (Project.FirstOrderSemantics.reduct M).mem q c ∧ Lt hM w p q) ∧
   (∃ q, (Project.FirstOrderSemantics.reduct M).mem q Q ∧ ¬ (Project.FirstOrderSemantics.reduct M).mem q c)
 
-def cut {m : Nat} (w Q c : Fin m) : Project.Formula 1 m :=
-  .conj (Project.Formula.subset (.bound c) (.bound Q))
-    (.conj (.forallE (.forallE (.imp (.mem (.bound 0) (.bound c.succ.succ))
-      (.imp (le w.succ.succ 1 0) (.mem (.bound 1) (.bound c.succ.succ))))))
-      (.conj (.forallE (.imp (.mem (.bound 0) (.bound c.succ)) (.existsE
-        (.conj (.mem (.bound 0) (.bound c.succ.succ)) (lt w.succ.succ 1 0)))))
-        (.existsE (.conj (.mem (.bound 0) (.bound Q.succ)) (.neg (.mem (.bound 0) (.bound c.succ)))))))
-
-interpret_project_formula cut {m} (w Q c) ↔ Cut hM
-  closed_with [le_freeClosed, lt_freeClosed]
-  interpreted_with [Subset, Project.Formula.satisfies_subset_iff, le_semantics hM, lt_semantics hM]
+project_model cut {m} (w Q c) ↔ Cut hM
+  atom_rules [
+    Subset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0])),
+    Le ↦ (model_args% le),
+    Lt ↦ (model_args% lt)]
+  using [interpretation_rule (Subset), interpretation_rule (Project.Formula.satisfies_subset_iff), le, lt]
 
 def Principal (hM : FirstOrder.Theory.Models M nativeZF) (w Q q c : M.Carrier .set) : Prop :=
   ∀ p, (Project.FirstOrderSemantics.reduct M).mem p c ↔
@@ -42,9 +37,8 @@ def principal {m : Nat} (w Q q c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound Q.succ)) (lt w.succ 0 q.succ)))
 
-interpret_project_formula principal {m} (w Q q c) ↔ Principal hM
-  closed_with [lt_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, lt_semantics hM]
+certify_project_model principal {m} (w Q q c) ↔ Principal hM
+  using [object_iff, lt]
 
 theorem exists_principal (hM : FirstOrder.Theory.Models M nativeZF) (w Q q : M.Carrier .set) :
     ∃ c, Principal hM w Q q c := by
@@ -108,9 +102,8 @@ def CutCarrier (hM : FirstOrder.Theory.Models M nativeZF) (w Q R : M.Carrier .se
 def cutCarrier {m : Nat} (w Q R : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound R.succ)) (cut w.succ Q.succ 0))
 
-interpret_project_formula cutCarrier {m} (w Q R) ↔ CutCarrier hM
-  closed_with [cut_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, cut_semantics hM]
+certify_project_model cutCarrier {m} (w Q R) ↔ CutCarrier hM
+  using [object_iff, cut]
 
 theorem exists_cutCarrier (hM : FirstOrder.Theory.Models M nativeZF) (w Q : M.Carrier .set) :
     ∃ R, CutCarrier hM w Q R := by

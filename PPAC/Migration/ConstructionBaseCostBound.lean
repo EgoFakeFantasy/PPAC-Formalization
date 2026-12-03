@@ -116,8 +116,7 @@ def missedValue {m : Nat} (cost x y c : Fin m) : Project.Formula 1 m :=
 theorem missedValue_freeClosed {m : Nat} (cost x y c : Fin m) : (missedValue cost x y c).FreeClosed := by
   simp -implicitDefEqProofs [missedValue,Definitional.Formula.FreeClosed,natLeF_freeClosed,ProjectSyntax.freeClosed]
 
-theorem missedValue_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (cost x y c : Fin m) :
+model_theorem missedValue_semantics ⟪modelFormulaEnvironment⟫ (cost x y c : Fin m) :
     Project.Formula.satisfies env (missedValue cost x y c) ↔ ∃ d,
       PureKuratowski.PairMember M d (env.bound c) (env.bound cost) ∧ NatLe d (env.bound y) ∧ ¬ NatLe d (env.bound x) := by
   simp only [missedValue,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,

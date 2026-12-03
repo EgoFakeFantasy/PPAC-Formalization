@@ -87,8 +87,7 @@ theorem preliminary_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : 
       Preliminary hM (fun i => env.bound (base i)) rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r (env.bound d) (env.bound vertex) (env.bound label) (env.bound tau) :=
   preliminaryAt_semantics hM env rho I G F mul q bound labels E root w chain codes order ranks selection top labelSet r base (base rankBound) (base tab) d vertex label tau
 
-theorem preliminary_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r : Fin k)
+model_theorem preliminary_mono (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r : Fin k)
     {K B one d e vertex label tau : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) K B (env w) (env (rho 1)) (env (rho 2))
@@ -103,8 +102,7 @@ theorem preliminary_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ForcingPrincipalFilter.eqF_mono hM env rho mul hm hp he hr hde hEqR,
     ForcingCodeLinks.links_mono hM env rho mul hm hp he hde hLink⟩
 
-theorem preliminary_common (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r : Fin k)
+model_theorem preliminary_common (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r : Fin k)
     {zero vertices d vertex label tau : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
     (hChain : ConstructionComponentCofinal.Chain (env w) (env (rho 0)) (env I) (env mul) (env q) zero (env root) vertices (env chain))
@@ -113,8 +111,7 @@ theorem preliminary_common (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   obtain ⟨hj,hTau,theta,a,na,ntheta,beta,nbeta,hElig,ha,hRank,hIndex,hTheta,hBeta,hSel,hEqT,hEqR,hLink⟩ := h
   exact ForcingCodeLinks.links_common hM env rho mul hw hChain hLink
 
-theorem preliminary_restrict (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r : Fin k)
+model_theorem preliminary_restrict (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r : Fin k)
     {K B one d vertex vertexT n label tau : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) K B (env w) (env (rho 1)) (env (rho 2))

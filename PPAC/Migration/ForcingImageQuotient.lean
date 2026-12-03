@@ -26,20 +26,16 @@ universe u v v2
 variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Eliminate the complete original surjection formula, retaining mapsTo. -/
-private theorem surjection_mapsTo (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P p h A B : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+private model_theorem surjection_mapsTo ⟪applicationEnvironment⟫
+    {P p h A B : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 h A B) P p (Source.SetLanguage.surjection 0 1 2)) :
     Force R H env (args3 h A B) P p (Source.SetLanguage.mapsTo 0 1 2) := by
   rw [Source.SetLanguage.surjection,ForcingSound.rename hM hpre _ _ _ _ hp,
     ForcingFormula.force_conj] at hf
   exact hf.1
 
-private theorem surjection_onto (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P p h A B y q r : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+private model_theorem surjection_onto ⟪applicationEnvironment⟫
+    {P p h A B y q r : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 h A B) P p (Source.SetLanguage.surjection 0 1 2))
     (hy : ForcingClassEvaluation.Predicate H env y)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R env q p)
@@ -56,10 +52,8 @@ private theorem surjection_onto (hM : FirstOrder.Theory.Models M nativeZF) {k : 
   exact ⟨s,hs,hsr,a,ha,haA,
     (ForcingRelationClass.edge_formula hM hpre hs _ (0 : Fin 5) 4 3).mp hay⟩
 
-private theorem mapsTo_total (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P p h A B a q r : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+private model_theorem mapsTo_total ⟪applicationEnvironment⟫
+    {P p h A B a q r : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 h A B) P p (Source.SetLanguage.mapsTo 0 1 2))
     (ha : ForcingClassEvaluation.Predicate H env a)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R env q p)
@@ -472,20 +466,16 @@ theorem models {k : Nat} (rho : Fin 7 → Fin k)
 
 
 /-- Reuse the complete source function-formula eliminator without changing its existing proof. -/
-theorem surjection_mapsTo_reuse (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P p h A B : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+model_theorem surjection_mapsTo_reuse ⟪applicationEnvironment⟫
+    {P p h A B : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 h A B) P p (Source.SetLanguage.surjection 0 1 2)) :
     Force R H env (args3 h A B) P p (Source.SetLanguage.mapsTo 0 1 2) :=
   surjection_mapsTo hM hpre hp hf
 
 
 /-- Reuse the complete source function-formula eliminator without changing its existing proof. -/
-theorem surjection_onto_reuse (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P p h A B y q r : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+model_theorem surjection_onto_reuse ⟪applicationEnvironment⟫
+    {P p h A B y q r : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 h A B) P p (Source.SetLanguage.surjection 0 1 2))
     (hy : ForcingClassEvaluation.Predicate H env y)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R env q p)
@@ -498,10 +488,8 @@ theorem surjection_onto_reuse (hM : FirstOrder.Theory.Models M nativeZF) {k : Na
 
 
 /-- Reuse the complete source function-formula eliminator without changing its existing proof. -/
-theorem mapsTo_total_reuse (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P p h A B a q r : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+model_theorem mapsTo_total_reuse ⟪applicationEnvironment⟫
+    {P p h A B a q r : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 h A B) P p (Source.SetLanguage.mapsTo 0 1 2))
     (ha : ForcingClassEvaluation.Predicate H env a)
     (hq : (Project.FirstOrderSemantics.reduct M).mem q P) (hqp : MapRel R env q p)

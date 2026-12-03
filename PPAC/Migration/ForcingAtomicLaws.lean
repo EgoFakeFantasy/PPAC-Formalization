@@ -95,20 +95,17 @@ theorem atomic_laws (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   intro a b c
   exact (hm a b c).mp (all a b c)
 
-theorem eq_trans (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P a b c p : M.Carrier .set}
+model_theorem eq_trans ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P a b c p : M.Carrier .set}
     (hpre : PreorderOn R params P) (hab : Forces true R params P a b p) (hbc : Forces true R params P b c p) :
     Forces true R params P a c p := (atomic_laws hM R params P hpre a b c p).1 hab hbc
 
-theorem mem_congr_left (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P a b c p : M.Carrier .set}
+model_theorem mem_congr_left ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P a b c p : M.Carrier .set}
     (hpre : PreorderOn R params P) (hab : Forces true R params P a b p) :
     Forces false R params P a c p ↔ Forces false R params P b c p :=
   ⟨(atomic_laws hM R params P hpre a b c p).2.1 hab,
     (atomic_laws hM R params P hpre b a c p).2.1 (ForcingAtomicBasic.eq_symm hM hab)⟩
 
-theorem mem_congr_right (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P a b c p : M.Carrier .set}
+model_theorem mem_congr_right ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P a b c p : M.Carrier .set}
     (hpre : PreorderOn R params P) (hbc : Forces true R params P b c p) :
     Forces false R params P a b p ↔ Forces false R params P a c p :=
   ⟨(atomic_laws hM R params P hpre a b c p).2.2 hbc,

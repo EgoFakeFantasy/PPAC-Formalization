@@ -103,15 +103,13 @@ theorem sum_fraction {hM : FirstOrder.Theory.Models M nativeZF} {w q r s : M.Car
   obtain ⟨_,_,_,_,n,den,_,_,h,_⟩ := hs
   exact ⟨n,den,h⟩
 
-theorem sum_is_cut (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : SumCut hM w Q a b c) : Cut hM w Q c := by
+model_theorem sum_is_cut (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hc : SumCut hM w Q a b c) : Cut hM w Q c := by
   obtain ⟨d,hd,hs⟩ := ConstructionCutArithmetic.exists_sum hM hw hQ ha hb
   exact (ConstructionCutAddition.sum_unique hM hs hc) ▸ hd
 
-theorem member_reassociate (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c ab bc p : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : Cut hM w Q c)
+model_theorem member_reassociate (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c ab bc p : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hc : Cut hM w Q c)
     (hab : SumCut hM w Q a b ab) (hbc : SumCut hM w Q b c bc)
     (hp : SumMember hM w ab c p) : SumMember hM w a bc p := by
   have hbcCut := sum_is_cut hM hw hQ hb hc hbc
@@ -140,9 +138,8 @@ theorem member_reassociate (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c
 
 /-- Equality of the actual two bracketings on arbitrary cuts, with no
 retained associativity or rational-representability assumption. -/
-theorem cut_assoc (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c ab bc left right : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : Cut hM w Q c)
+model_theorem cut_assoc (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c ab bc left right : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hc : Cut hM w Q c)
     (hab : SumCut hM w Q a b ab) (hbc : SumCut hM w Q b c bc)
     (hl : SumCut hM w Q ab c left) (hr : SumCut hM w Q a bc right) : left = right := by
   apply (ModelTransfer.extensionality hM).eq_of_same_members left right

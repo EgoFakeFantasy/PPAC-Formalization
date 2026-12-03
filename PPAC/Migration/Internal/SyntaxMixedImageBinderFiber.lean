@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxMixedImageBinderOutput
 
 /-! 全内部混合binder的准确输入、实际唯一输出纤维；合法空域与非标准内部码不另排除。 -/
@@ -5,10 +6,8 @@ namespace PPAC.Migration.Internal.SyntaxMixedImageBinderFiber
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax SyntaxMixedImageBinderSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def input {m} (w r s a b c d A C : Fin m) : Formula m :=
-  (SyntaxTermImageSyntax.maps w r s a b c d).conj ((successor A a).conj (successor C c))
-
-derive_rename input {m j} (w r s a b c d A C) with ρ using [Formula.rename, SyntaxTermImageSyntax.maps_rename, successor_rename]
+source_relation input {m j} (w r s a b c d A C : Fin m) via ρ :=
+  ⟪SyntaxTermImageSyntax.maps(w, r, s, a, b, c, d) ∧ successor(A, a) ∧ successor(C, c)⟫
 
 theorem input_of_lifted {m} {Γ : Context m} (w r s a b c d A C k h : Fin m)
     (hl : Derives Γ (lifted w r s a b c d A C k h)) : Derives Γ (input w r s a b c d A C) := by

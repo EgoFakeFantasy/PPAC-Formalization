@@ -23,11 +23,9 @@ theorem not_headDiv_unit {w D S zero mul A b e unit : M.Carrier .set}
   obtain ⟨z,hzD,hprod⟩ := (headDiv_old_iff hz hUnit).mp h
   exact hne (hc b z hb hzD hprod).1
 
-theorem generator_word (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem generator_word (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W e unit s q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hc : Conical D mul e) (hW : WordCarrier w D S mul A b W)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hne : b ≠ e)
     (hUnit : Old zero D e unit) (hq : Cons w D S s unit q) :
@@ -38,11 +36,9 @@ theorem generator_word (hM : FirstOrder.Theory.Models M nativeZF)
 def GeneratorGraph (w D S unit K : M.Carrier .set) : Prop := ∀ s q,
   PureKuratowski.PairMember M s q K ↔ Cons w D S s unit q
 
-theorem exists_generator_graph (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_generator_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W e unit : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hc : Conical D mul e) (hW : WordCarrier w D S mul A b W)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hne : b ≠ e)
     (hUnit : Old zero D e unit) : ∃ K, MapsTo S W K ∧ GeneratorGraph w D S unit K := by
@@ -65,12 +61,9 @@ theorem exists_generator_graph (hM : FirstOrder.Theory.Models M nativeZF)
   refine ⟨K,(ForcingSupportSize.native_mapsTo hM S W K).mpr hK,fun s q => ?_⟩
   exact (hgraph s q).trans ⟨fun h => (he s q).mp h.2,fun h => ⟨cons_letter h,(he s q).mpr h⟩⟩
 
-theorem generator_mul_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem generator_mul_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s gen input y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hgen : Cons w D S s unit gen) (hgW : (Project.FirstOrderSemantics.reduct M).mem gen W)
@@ -88,12 +81,9 @@ theorem generator_mul_iff (hM : FirstOrder.Theory.Models M nativeZF)
       ⟨input,(eval_old_iff hM hw hz hzw hm hAlpha hW hb hUnit hi).mpr
         (oldAct_one hM hw hz hzw hm hAlpha.2.2.1 (word_raw hW hi)),hletter⟩⟩
 
-theorem generator_mul_b (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem generator_mul_b (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s gen z ob oz : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hgen : Cons w D S s unit gen) (hgW : (Project.FirstOrderSemantics.reduct M).mem gen W)
@@ -108,12 +98,9 @@ theorem generator_mul_b (hM : FirstOrder.Theory.Models M nativeZF)
       ((letterAct_oldAct_b hM hw hz hzw hm hAlpha hW (cons_letter hgen)
         (old_word hM hz hzw hW hUnit) hbAct hzE).mpr hzAct)
 
-theorem generator_mul_of_not_headDiv (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem generator_mul_of_not_headDiv (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s gen input y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hgen : Cons w D S s unit gen) (hgW : (Project.FirstOrderSemantics.reduct M).mem gen W)
@@ -124,12 +111,9 @@ theorem generator_mul_of_not_headDiv (hM : FirstOrder.Theory.Models M nativeZF)
     ⟨cons_letter hgen,hi,Or.inr ⟨hnot,hy⟩⟩
 
 /-- The source calculation used by Path.probe_transition. -/
-theorem old_mul_generator (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem old_mul_generator (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit x ox s t gs gt : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hx : Old zero D x ox) (hgs : Cons w D S s unit gs) (hgt : Cons w D S t unit gt)
@@ -149,12 +133,9 @@ theorem exit_dvd_of_letterAct_eq_old {w D S zero mul A b W E e I s z input y oy 
     exact ⟨t,ht.1,hprod⟩
   · exact (old_ne_cons hz hy hcons).elim
 
-theorem generator_dvd_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem generator_dvd_old_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s gen z y oy : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hgen : Cons w D S s unit gen) (hgW : (Project.FirstOrderSemantics.reduct M).mem gen W)

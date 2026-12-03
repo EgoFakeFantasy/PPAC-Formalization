@@ -2,7 +2,7 @@
 Reuse the stronger shared-gate theorem at native identity graphs. The actual
 source old/different-head/equal-head cases then construct every Word join.
 Consumer: ConservativeCells.Probe.extension, MonoidBase.ProbeData.monoid. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeSharedGates
 import PPAC.Migration.ConstructionProbeGeneratorSyntax
 
@@ -67,12 +67,9 @@ theorem identity_word_graph (hM : FirstOrder.Theory.Models M nativeZF)
     subst r
     exact (hId q q).mpr ⟨hq,rfl⟩
 
-theorem gate_existence (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem gate_existence (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit O : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
     (hO : OldGraph zero D O) (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) :
@@ -127,12 +124,9 @@ def OldIntersections (w D S zero mul A W : M.Carrier .set) : Prop := ∀ x y z,
   ∃ j, (Project.FirstOrderSemantics.reduct M).mem j D ∧ ∀ q, (Project.FirstOrderSemantics.reduct M).mem q W →
     ((HeadDiv w D S zero mul A x q ∧ HeadDiv w D S zero mul A y q) ↔ HeadDiv w D S zero mul A j q)
 
-theorem old_intersections (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem old_intersections (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G O : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hO : OldGraph zero D O) (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) :
@@ -161,12 +155,9 @@ theorem dvd_of_different_head (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨j,_,hj⟩ := hGate y t z hy hyt hzW hyz hzt
   exact ((hj x hx).mpr ((headDiv_of_same_head hM hw hz hxs hzs).mpr ((hj z hzW).mp ⟨hyz,hzt⟩))).1
 
-theorem old_word_cone_join (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem old_word_cone_join (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit x ox y z : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
     (hOld : OldIntersections w D S zero mul A W) (hGate : ExitGates w D S zero mul A W G)
@@ -194,12 +185,9 @@ theorem old_word_cone_join (hM : FirstOrder.Theory.Models M nativeZF)
     exact ((and_congr (divOld hox hq) Iff.rfl).trans (gate_old_intersection hM hw hz hgate hHead hn hq)).trans
       ((hjoin q hq).trans (divOld hj hq).symm)
 
-theorem different_head_cone_join (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem different_head_cone_join (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit x y z s t : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
     (hOld : OldIntersections w D S zero mul A W) (hGate : ExitGates w D S zero mul A W G)
@@ -263,26 +251,14 @@ def ConeJoinAt (W G x : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem y W → (Project.FirstOrderSemantics.reduct M).mem z W →
   Divides W G x z → Divides W G y z → ∃ j, (Project.FirstOrderSemantics.reduct M).mem j W ∧ JoinProperty W G x y j
 
-def coneJoinAt {m : Nat} (W G x : Fin m) : Project.Formula 1 m :=
-  .imp (.mem (.bound x) (.bound W)) (.forallE (.forallE
-    (.imp (.mem (.bound 1) (.bound W.succ.succ)) (.imp (.mem (.bound 0) (.bound W.succ.succ))
-      (.imp (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W.succ.succ G.succ.succ x.succ.succ 0))
-        (.imp (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W.succ.succ G.succ.succ 1 0))
-          (.existsE (.conj (.mem (.bound 0) (.bound W.succ.succ.succ))
-            (joinProperty W.succ.succ.succ G.succ.succ.succ x.succ.succ.succ 2 0)))))))))
-
-interpret_project_formula coneJoinAt {m} (W G x) ↔ ConeJoinAt
-  closed_with [ProjectSyntax.freeClosed, joinProperty_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionBaseMonoid.divides_semantics (M := M), joinProperty_semantics hM]
+project_model coneJoinAt {m} (W G x) ↔ ConeJoinAt
+  atom_rules []
+  using [source_encoding, project_source_rule ConstructionBaseMonoid.divides, joinProperty]
 
 /-- The source Raw induction. y and the common multiple vary inside its pure schema. -/
-theorem cone_join (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem cone_join (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : Conical D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hc : Conical D mul e) (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hne : b ≠ e)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
     (hOld : OldIntersections w D S zero mul A W) (hGate : ExitGates w D S zero mul A W G) :
@@ -328,12 +304,9 @@ theorem cone_join (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Path.extension_hasConditionalJoins: discharge both old intersections and gates.
 The base ConditionalJoins remains the original source hypothesis; the conclusion
 is ConditionalJoins on the actual extended Word carrier and multiplication. -/
-theorem conditional_joins (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem conditional_joins (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit O : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : Conical D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hc : Conical D mul e) (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hne : b ≠ e)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
     (hO : OldGraph zero D O) (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) : ConditionalJoins W G := by
@@ -345,12 +318,9 @@ theorem conditional_joins (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Assemble the three fields of the source extension Object on the same W/G/unit.
 The old conservative embedding is constructed by the existing theorem, not a
 premise of this endpoint. Source alphabet/cone interfaces remain explicit. -/
-theorem extension_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem extension_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit node F projection : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : Conical D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hc : Conical D mul e) (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hne : b ≠ e)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
     (hCone : ConstructionProbeCones.ConeLaws w D mul e zero node F S projection A)
@@ -361,12 +331,9 @@ theorem extension_laws (hM : FirstOrder.Theory.Models M nativeZF)
     conditional_joins hM hw hz hzw hm hc hAlpha hW hb hne hG hUnit hO hJ hA⟩
 
 /-- Execute the source extension using only existing carrier and function constructors. -/
-theorem exists_extension (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_extension (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b E e I node F projection : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : Conical D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hc : Conical D mul e) (hAlpha : Alphabet D mul e S I A E)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hne : b ≠ e)
     (hCone : ConstructionProbeCones.ConeLaws w D mul e zero node F S projection A)
     (hJ : ConditionalJoins D mul) :

@@ -56,8 +56,7 @@ theorem union_codeOrder {n : Nat} (R : Formula (n+2)) (params : Fin n → M.Carr
   unfold ForcingUnionName.UnionName
   exact forall_congr' (fun z => iff_congr Iff.rfl (he z))
 
-theorem mem_pair (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set}
+model_theorem mem_pair ⟪modelRelation⟫ {params : Fin n → M.Carrier .set}
     {P t sigma tau name nu p : M.Carrier .set}
     (hn : ForcingPairName.PairName t sigma tau name)
     (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
@@ -128,13 +127,12 @@ theorem domain_semantics {n : Nat} (env : Fin n → M.Carrier .set) (rho : Fin 7
     ForcingHS.hs_semantics (M := M) (Fin.lastCases sigma env) ForcingProductFamily.actionFormula
       (fun j => (rho j).castSucc) G.castSucc (rho 6).castSucc F.castSucc (Fin.last n)
 
-theorem forces_pairing (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
+model_theorem forces_pairing (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (G F mul : Fin n)
     {I K B w p : M.Carrier .set}
     (hpresentation : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪actionAndFilter⟫
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) :
     Force (orderFormula (rho 0) mul) (domain rho G F) env Fin.elim0 (env (rho 6)) p Source.SetLanguage.pairing := by
@@ -171,13 +169,12 @@ theorem forces_pairing (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     intro r hr _ hdisj
     exact (mem_pair hM hn htW htop hr).mpr ((ForcingFormula.force_disj R H env _ W r _ _).mp hdisj)
 
-theorem forces_union (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
+model_theorem forces_union (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (G F mul : Fin n)
     {I K B w p : M.Carrier .set}
     (hpresentation : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪actionAndFilter⟫
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) :
     Force (orderFormula (rho 0) mul) (domain rho G F) env Fin.elim0 (env (rho 6)) p Source.SetLanguage.union := by

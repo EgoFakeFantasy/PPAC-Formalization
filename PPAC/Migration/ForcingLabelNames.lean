@@ -226,10 +226,9 @@ theorem singleton_small (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨f,((ForcingSupportSize.native_mapsTo hM S mu f).mpr hf),fun a b v ha hb =>
     ((hS a).mp (hf.input_mem_of_pairMember ha)).trans ((hS b).mp (hf.input_mem_of_pairMember hb)).symm⟩
 
-theorem label_HS (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem label_HS (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w mu G F c t j b name : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hNormal : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hNormal : ForcingNormalFilter.Normal I G F)
     (hFilter : ForcingSupportFilter.Filter I G mu F)
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hSmall : ForcingSupportSize.Small w mu)
     (hc : FunctionOn K c) (ht : ForcingWithTopCarrier.Empty t)

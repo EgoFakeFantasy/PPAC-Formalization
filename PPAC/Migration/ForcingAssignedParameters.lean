@@ -67,8 +67,7 @@ theorem fields_of_record {high Q records Roots Chains Codes Orders Ranks Selecti
   have ha := function_input hRecords hOutput
   exact ⟨(h0.2 a _).mpr ⟨ha,output,hOutput,hv 0⟩,(h1.2 a _).mpr ⟨ha,output,hOutput,hv 1⟩,(h2.2 a _).mpr ⟨ha,output,hOutput,hv 2⟩,(h3.2 a _).mpr ⟨ha,output,hOutput,hv 3⟩,(h4.2 a _).mpr ⟨ha,output,hOutput,hv 4⟩,(h5.2 a _).mpr ⟨ha,output,hOutput,hv 5⟩,(h6.2 a _).mpr ⟨ha,output,hOutput,hv 6⟩,(h7.2 a _).mpr ⟨ha,output,hOutput,hv 7⟩,(h8.2 a _).mpr ⟨ha,output,hOutput,hv 8⟩,(h9.2 a _).mpr ⟨ha,output,hOutput,hv 9⟩,(h10.2 a _).mpr ⟨ha,output,hOutput,hv 10⟩,(h11.2 a _).mpr ⟨ha,output,hOutput,hv 11⟩,(h12.2 a _).mpr ⟨ha,output,hOutput,hv 12⟩,(h13.2 a _).mpr ⟨ha,output,hOutput,hv 13⟩,(h14.2 a _).mpr ⟨ha,output,hOutput,hv 14⟩,(h15.2 a _).mpr ⟨ha,output,hOutput,hv 15⟩⟩
 
-theorem germs (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient : Fin k)
+model_theorem germs (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient : Fin k)
     {records Codes Orders Ranks Selections Bounds Labels Tables Diagrams Germs Quotients Nonidentities Highs Detectors PatternOrders : M.Carrier .set}
     (hFamily : ForcingOrbitParameterFamily.Family hM env rho I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient records)
     (h : Projections (env high) (env orbitQuotient) records (env reps) (env chains) Codes Orders Ranks Selections Bounds Labels Tables Diagrams Germs Quotients Nonidentities Highs Detectors PatternOrders) :
@@ -86,8 +85,7 @@ theorem germs (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   have hCarrier : ConstructionGermCosets.Carrier (env (rho 0)) (env I) (env mul) (env q) root germGroup := hSelector.1.1
   simpa only [eRoot,eGerm] using hCarrier
 
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient : Fin k)
+model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient : Fin k)
     {records : M.Carrier .set}
     (hFamily : ForcingOrbitParameterFamily.Family hM env rho I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient records)
     (hReps : FunctionOn (env orbitQuotient) (env reps)) (hChains : FunctionOn (env orbitQuotient) (env chains)) :

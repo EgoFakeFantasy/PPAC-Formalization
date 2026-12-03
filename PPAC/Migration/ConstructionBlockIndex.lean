@@ -2,7 +2,7 @@
 of the fixed actual inner ordinals, ordered outer-first, with a final top.
 Use native sets, relation construction and internal least elements, never
 host WellFoundedLT. The existing WithTop order constructor is reused. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionBlockTraces
 
 namespace PPAC.Migration.ConstructionBlockIndex
@@ -47,34 +47,24 @@ theorem lex_pair {p q i j k l : M.Carrier .set}
     exact h
   · exact fun h => ⟨i,j,k,l,hp,hq,h⟩
 
-def point {m : Nat} (kappa Indices p : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound kappa.succ.succ.succ)) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Indices.succ.succ.succ 2 1)) (.conj (.mem (.bound 0)
-  (.bound 1)) (PureKuratowskiProject.code (.bound p.succ.succ.succ) (.bound 2) (.bound 0))))))))
-
-interpret_project_formula point {m} (kappa Indices p) ↔ Point
-  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    KuratowskiZF.code_correct hM]
+project_model point {m} (kappa Indices p) ↔ Point
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [source_encoding, source_edge, kuratowski_code]
 
 def lex {m : Nat} (p q : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ.succ.succ)
-  (.bound 3) (.bound 2)) (.conj (PureKuratowskiProject.code (.bound q.succ.succ.succ.succ) (.bound 1) (.bound
-  0)) (.disj (.mem (.bound 3) (.bound 1)) (.conj (Project.Formula.extensionalEq (.bound 3) (.bound 1)) (.mem
-  (.bound 2) (.bound 0))))))))))
+  project_from Lex {m} (p q) atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
 
-interpret_project_formula lex {m} (p q) ↔ Lex
-  closed_with [PureKuratowskiProject.code, Project.Formula.extensionalEq]
-  interpreted_with [KuratowskiZF.code_correct hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+certify_project_model lex {m} (p q) ↔ Lex
+  using [kuratowski_code, extensional_eq]
 
 def hit {m : Nat} (X i j : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (.mem (.bound 0) (.bound X.succ)) (PureKuratowskiProject.code (.bound 0) (.bound i.succ)
   (.bound j.succ))))
 
-interpret_project_formula hit {m} (X i j) ↔ Hit
-  closed_with [PureKuratowskiProject.code]
-  interpreted_with [KuratowskiZF.code_correct hM]
+certify_project_model hit {m} (X i j) ↔ Hit
+  using [kuratowski_code]
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF)
     {kappa Indices : M.Carrier .set} (hI : FunctionOn kappa Indices) :
@@ -276,9 +266,7 @@ theorem exists_index (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨Indices,A,r,I,order,hChart,hFibers,hA,hr,hGraph,hI,hOrder,hOrderGraph⟩
 
 /-- Connect the same actual outer recursion all the way to the dependent index. -/
-theorem recursive_index (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem recursive_index ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u K mu B history P F kappa : M.Carrier .set}
     (hCtx : ConstructionSaturationIterationCases.Context hM w Q R top D mul e mark H C zero one u K mu B)
     (hRec : ConstructionSaturationIteration.Recursive hM w Q R top D mul e mark H C zero one K mu B B history)

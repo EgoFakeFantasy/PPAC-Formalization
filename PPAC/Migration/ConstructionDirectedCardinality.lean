@@ -1,7 +1,7 @@
 /- Pinned DirectLimits.cardinal_le:335. Reuse donor internal small-family
 union bound, existing infinite-product bound and arbitrary quotient bound.
 Source object Choice is explicit ONLY in the conditional cardinal conclusion. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ExistingSmallUnion
 import PPAC.Migration.ConstructionDirectedLimitCarrier
 
@@ -25,8 +25,7 @@ def choice {m : Nat} : Project.Formula 1 m := Axioms.choice.formula.rename Fin.e
 theorem choice_freeClosed {m : Nat} : (choice (m := m)).FreeClosed := by
   exact (Definitional.Formula.freeClosed_rename Fin.elim0 Axioms.choice.formula).mpr Axioms.choice.freeClosed
 
-theorem choice_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) :
+model_theorem choice_semantics ⟪modelFormulaEnvironment⟫ :
     Project.Formula.satisfies env (choice (m := m)) ↔ Choice (M := M) := by
   simp only [choice,Project.Formula.satisfies_rename,Axioms.choice,Project.Sentence.ofFormula,
     Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
@@ -108,28 +107,20 @@ theorem bound (hM : FirstOrder.Theory.Models M nativeZF)
     (fun _ hc => ConstructionDirectedLimitCarrier.projection_onto hL hProjection hc)
 
 
-def stageSmall {m : Nat} (J Domains mu : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.imp (.mem (.bound (1 : Fin (m+2))) (.bound J.succ.succ)) (.imp (ProjectSyntax.encode
-  id (Source.SetLanguage.edge Domains.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)))) (ProjectSyntax.encode id
-  (ForcingSupportSize.small (0 : Fin (m+2)) mu.succ.succ))))))
-
-interpret_project_formula stageSmall {m} (J Domains mu) ↔ StageSmall
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSupportSize.small_semantics (M := M)]
+project_model stageSmall {m} (J Domains mu) ↔ StageSmall
+  atom_rules []
+  using [source_encoding, source_edge, project_source_rule ForcingSupportSize.small]
 
 
 def boundProperty {m : Nat} (J Domains L : Fin m) : Project.Formula 1 m :=
-  (.imp (choice ) (.forallE (.forallE (.imp (Project.Formula.isOmega (.bound (1 : Fin (m+2)))) (.imp
-  (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound (1 : Fin (m+2))) (.bound (0 :
-  Fin (m+2)))) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small J.succ.succ (0 : Fin (m+2)))) (.imp
-  (stageSmall J.succ.succ Domains.succ.succ (0 : Fin (m+2))) (ProjectSyntax.encode id
-  (ForcingSupportSize.small L.succ.succ (0 : Fin (m+2)))))))))))
+  project_from Bound {m} (J Domains L) atom_rules [
+    Choice ↦ choice,
+    IsOmega ↦ (Project.Formula.isOmega (.bound coord[0])),
+    IsInfiniteCardinal ↦ (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound coord[1]) (.bound coord[0]))]
 
-interpret_project_formula boundProperty {m} (J Domains L) ↔ Bound hM
-  closed_with [ProjectSyntax.freeClosed, choice_freeClosed, stageSmall_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), choice_semantics hM,
-    stageSmall_semantics hM, ForcingSupportSize.small_semantics (M := M), Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)]
+certify_project_model boundProperty {m} (J Domains L) ↔ Bound hM
+  using [source_encoding, choice, stageSmall, project_source_rule ForcingSupportSize.small,
+    interpretation_rule (Project.Formula.satisfies_isOmega_iff),
+    interpretation_rule (Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM))]
 
 end PPAC.Migration.ConstructionDirectedCardinality

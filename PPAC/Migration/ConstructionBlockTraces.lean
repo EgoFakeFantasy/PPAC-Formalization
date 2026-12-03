@@ -2,7 +2,7 @@
 actual inner execution per outer stage, independently of the queried word.
 Consume CompleteRound.Built and map_succ_selected; do not rerun the round.
 The existing nine-field Pack and L least-denote/function constructors suffice. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSaturationIterationValidity
 
 namespace PPAC.Migration.ConstructionBlockTraces
@@ -35,83 +35,14 @@ def Trace (hM : FirstOrder.Theory.Models M nativeZF)
     ConstructionTowerCardinality.AllSmall J history mu
 
 
-def trace {m : Nat} (w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.conj (ConstructionRoundSelection.pack 12 9 7 6 4 3 2 1 0
-  code.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)
-  (.conj (ConstructionTowerIterationCases.context
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  21 12 9) (.conj (ConstructionOrdinalScheduleSyntax.data
-  Requests.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  K.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  20 19 18 17 16 15 14 13 12 11 10 9 8 7) (.conj (ProjectSyntax.encode id (ForcingSupportSize.small 12
-  mu.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))
-  (.conj (ConstructionTowerIteration.recursive
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  12 9 12 6) (.conj (ConstructionTowerTransitions.matrix 12 6
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  5 4) (.conj (ConstructionTowerExecution.stepSet 12 3) (.conj (ConstructionTowerExecution.graph
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  9 6 4 12 3 2) (.conj (ConstructionTowerHistory.chart 8 3 2 1) (.conj (ConstructionTowerHistory.row 6 7
-  W.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  G.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  unitW.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  markW.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  HW.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  CW.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  0
-  O.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  7) (ConstructionTowerCardinality.allSmall 12 6
-  mu.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)))))))))))))))))))))))))))))))))
-
-interpret_project_formula trace {m} (w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code) ↔ Trace hM
-  closed_with [ConstructionRoundSelection.pack_freeClosed, ProjectSyntax.freeClosed,
-    ConstructionTowerIterationCases.context_freeClosed, ConstructionOrdinalScheduleSyntax.data_freeClosed,
-    ConstructionTowerIteration.recursive_freeClosed, ConstructionTowerTransitions.matrix_freeClosed,
-    ConstructionTowerExecution.stepSet_freeClosed, ConstructionTowerExecution.graph_freeClosed,
-    ConstructionTowerHistory.chart_freeClosed, ConstructionTowerHistory.row_freeClosed,
-    ConstructionTowerCardinality.allSmall_freeClosed]
-  interpreted_with [ConstructionRoundSelection.pack_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionTowerIterationCases.context_semantics hM, ConstructionOrdinalScheduleSyntax.data_semantics hM,
-    ForcingSupportSize.small_semantics (M := M), ConstructionTowerIteration.recursive_semantics hM,
-    ConstructionTowerTransitions.matrix_semantics hM, ConstructionTowerExecution.stepSet_semantics,
-    ConstructionTowerExecution.graph_semantics hM, ConstructionTowerHistory.chart_semantics hM 8,
-    ConstructionTowerHistory.row_semantics hM, ConstructionTowerCardinality.allSmall_semantics hM]
+project_model trace {m} (w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code) ↔ Trace hM
+  atom_rules [Data ↦ (model_args% ConstructionOrdinalScheduleSyntax.data)]
+  using [ConstructionRoundSelection.pack, source_encoding, ConstructionTowerIterationCases.context,
+    ConstructionOrdinalScheduleSyntax.data, project_source_rule ForcingSupportSize.small,
+    ConstructionTowerIteration.recursive, ConstructionTowerTransitions.matrix,
+    closure_rule (ConstructionTowerExecution.stepSet_freeClosed),
+    interpretation_rule (ConstructionTowerExecution.stepSet_semantics), ConstructionTowerExecution.graph,
+    ConstructionTowerHistory.chart 8, ConstructionTowerHistory.row, ConstructionTowerCardinality.allSmall]
 
 theorem trace_exists (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O : M.Carrier .set} (h : ConstructionCompleteRound.Built hM w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O) :
@@ -187,8 +118,7 @@ theorem at_freeClosed {m : Nat} (w Q R top zero one K mu history F i code : Fin 
     (traceAt w Q R top zero one K mu history F i code).FreeClosed := by
   simp -implicitDefEqProofs [traceAt,Definitional.Formula.FreeClosed,Project.Formula.isSuccessor,ConstructionTowerHistory.row_freeClosed,ConstructionSaturationStep.picked_freeClosed,ConstructionSaturationStep.candidate_freeClosed,ConstructionRoundSelection.pack_freeClosed,ProjectSyntax.freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,trace_freeClosed]
 
-theorem at_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top zero one K mu history F i code : Fin m) :
+model_theorem at_semantics ⟪modelFormulaEnvironment⟫ (w Q R top zero one K mu history F i code : Fin m) :
     Project.Formula.satisfies env (traceAt w Q R top zero one K mu history F i code) ↔ At hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound zero) (env.bound one) (env.bound K) (env.bound mu) (env.bound history) (env.bound F) (env.bound i) (env.bound code) := by
   simp only [traceAt,At,Project.Formula.satisfies_exists_iff,
     Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_isSuccessor_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionTowerHistory.row_semantics hM,ConstructionSaturationStep.picked_semantics hM,ConstructionSaturationStep.candidate_semantics hM,ConstructionRoundSelection.pack_semantics hM,ForcingDiagramOrder.product_semantics (M := M),ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,trace_semantics hM]
@@ -219,13 +149,11 @@ def pickedAt {m : Nat} (w Q R top zero one K mu history F i code : Fin m) : Proj
   zero.succ one.succ K.succ mu.succ history.succ F.succ i.succ 0) (.neg (InnerModel.js_less_m (.bound 0) (.bound
   code.succ))))))
 
-interpret_project_formula pickedAt {m} (w Q R top zero one K mu history F i code) ↔ PickedAt hM
-  closed_with [at_freeClosed, InnerModel.js_less_m_freeClosed]
-  interpreted_with [at_semantics hM,
-    InnerModel.js_less_formula_l (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM))]
+certify_project_model pickedAt {m} (w Q R top zero one K mu history F i code) ↔ PickedAt hM
+  using [closure_rule at_freeClosed, interpretation_rule (at_semantics hM), closure_rule (InnerModel.js_less_m_freeClosed),
+    interpretation_rule (InnerModel.js_less_formula_l (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)))]
 
-theorem pickedAt_exists (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem pickedAt_exists ⟪constructibleOrderModel⟫
     {w Q R top zero one K mu history F i : M.Carrier .set} (h : ∃ code, At hM w Q R top zero one K mu history F i code) :
     ∃ code, PickedAt hM w Q R top zero one K mu history F i code := by
   let schema : Project.UnarySchema 11 := {
@@ -239,8 +167,7 @@ theorem pickedAt_exists (hM : FirstOrder.Theory.Models M nativeZF)
     (h.elim fun code hc => ⟨code,(he code).mpr hc⟩)
   exact ⟨code,(he code).mp hcode,fun other ho => hmin other ((he other).mpr ho)⟩
 
-theorem pickedAt_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem pickedAt_unique ⟪constructibleOrderModel⟫
     {w Q R top zero one K mu history F i x y : M.Carrier .set}
     (hx : PickedAt hM w Q R top zero one K mu history F i x) (hy : PickedAt hM w Q R top zero one K mu history F i y) : x = y := by
   rcases hOrder.2.2.1 x y with he | hxy | hyx
@@ -255,8 +182,7 @@ def Family (hM : FirstOrder.Theory.Models M nativeZF)
     (Project.FirstOrderSemantics.reduct M).mem i kappa ∧ PickedAt hM w Q R top zero one K mu history F i code
 
 /-- Construct the whole family from the already-selected outer successors. -/
-theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem exists_family ⟪constructibleOrderModel⟫
     {w Q R top zero one K mu history F kappa : M.Carrier .set}
     (hSelected : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i kappa →
       ∃ j raw, (Project.FirstOrderSemantics.reduct M).SuccessorOf j i ∧
@@ -288,9 +214,7 @@ theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Consume the actual fixed outer recursion and its global matrix. No
 complete-round witnesses or per-stage selection are assumed by the caller. -/
-theorem recursive_family (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem recursive_family ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u K mu B history P F kappa : M.Carrier .set}
     (hCtx : ConstructionSaturationIterationCases.Context hM w Q R top D mul e mark H C zero one u K mu B)
     (hRec : ConstructionSaturationIteration.Recursive hM w Q R top D mul e mark H C zero one K mu B B history)

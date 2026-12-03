@@ -1,16 +1,16 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ObjectOmega
 
 /-! 对象ω的后继分解与传递性质；所有变量仍是内部集合。 -/
 namespace PPAC.Migration.OmegaStructureSyntax
 open Source SourceAlgebra OmegaSyntax RestrictionSyntax MinimalPredicates
 
-def predecessor {m} (w x : Fin m) : Formula m :=
-  .ex ((Formula.mem (Fin.last m) w.castSucc).conj (successor x.castSucc (Fin.last m)))
+source_relation predecessor {m k} (w x : Fin m) via r := ⟪∃ x1, x1 ∈ w ∧ successor(x, x1)⟫
 
-def split {m} (w x : Fin m) : Formula m := (empty x).disj (predecessor w x)
+source_relation split {m k} (w x : Fin m) via r := ⟪empty(x) ∨ predecessor(w, x)⟫
 
-def transitive {m} (x : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) x.castSucc).imp (subset (Fin.last m) x.castSucc))
+source_relation transitive {m k} (x : Fin m) via r := ⟪∀ u, u ∈ x → subset(u, x)⟫
 
 def splitMatrix : Formula 2 := split 0 1
 
@@ -18,37 +18,17 @@ def subsetMatrix : Formula 2 := subset 1 0
 
 def transitiveMatrix : Formula 1 := transitive 0
 
-derive_rename predecessor {m k} (w x) with r using
-  [Formula.rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename split {m k} (w x) with r using [Formula.rename, empty_rename, predecessor_rename]
-
-derive_rename transitive {m k} (x) with r using
-  [Formula.rename, subset_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem split_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : pred splitMatrix ρ x = split (ρ 0) x := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 2) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 1).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 2) = x := by
-    change Fin.lastCases x ρ (Fin.last 1) = x
-    exact Fin.lastCases_last
-  simp only [pred, splitMatrix, split_rename, h0, h1]
+  simp (disch := decide) only [pred, splitMatrix, split_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem subset_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : pred subsetMatrix ρ x = subset x (ρ 0) := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 2) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 1).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 2) = x := by
-    change Fin.lastCases x ρ (Fin.last 1) = x
-    exact Fin.lastCases_last
-  simp only [pred, subsetMatrix, subset_rename, h0, h1]
+  simp (disch := decide) only [pred, subsetMatrix, subset_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem transitive_pred {m} (ρ : Fin 0 → Fin m) (x : Fin m) : pred transitiveMatrix ρ x = transitive x := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 1) = x := by
-    change Fin.lastCases x ρ (Fin.last 0) = x
-    exact Fin.lastCases_last
-  simp only [pred, transitiveMatrix, transitive_rename, h0]
+  simp (disch := decide) only [pred, transitiveMatrix, transitive_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem transitive_at {m} {Γ : Context m} (x y : Fin m) (h : Derives Γ (transitive x)) :
     Derives Γ ((Formula.mem y x).imp (subset y x)) := by

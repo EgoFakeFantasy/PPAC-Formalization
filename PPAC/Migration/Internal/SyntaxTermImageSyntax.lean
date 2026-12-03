@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxFreeSubstCodeUnique
 
 
@@ -5,22 +6,12 @@ import PPAC.Migration.Internal.SyntaxFreeSubstCodeUnique
 namespace PPAC.Migration.Internal.SyntaxTermImageSyntax
 open Source SourceAlgebra SourceLogic GraphSyntax SyntaxTermSyntax SequenceSyntax
 
-def values {m} (w f c d : Fin m) : Formula m := .all (.all
-  ((edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).imp
-    (term w.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)))))
+source_relation values {m k} (w f c d : Fin m) via ρ := ⟪∀ u u1, edge(f, u, u1) → term(w, c, d, u1)⟫
 
-def imageMap {m} (w f a c d : Fin m) : Formula m := (Formula.mem a w).conj
-  ((contexts w c d).conj ((sequence f a w).conj (values w f c d)))
+source_relation imageMap {m k} (w f a c d : Fin m) via ρ :=
+  ⟪a ∈ w ∧ contexts(w, c, d) ∧ sequence(f, a, w) ∧ values(w, f, c, d)⟫
 
-def maps {m} (w r s a b c d : Fin m) : Formula m :=
-  (imageMap w r a c d).conj (imageMap w s b c d)
-
-derive_rename values {m k} (w f c d) with ρ using
-  [Formula.rename, edge_rename, term_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename imageMap {m k} (w f a c d) with ρ using [Formula.rename, contexts_rename, sequence_rename, values_rename]
-
-derive_rename maps {m k} (w r s a b c d) with ρ using [Formula.rename, imageMap_rename]
+source_relation maps {m k} (w r s a b c d : Fin m) via ρ := ⟪imageMap(w, r, a, c, d) ∧ imageMap(w, s, b, c, d)⟫
 
 theorem values_at {m} {Γ : Context m} (w f c d i q : Fin m) (hv : Derives Γ (values w f c d)) :
     Derives Γ ((edge f i q).imp (term w c d q)) :=

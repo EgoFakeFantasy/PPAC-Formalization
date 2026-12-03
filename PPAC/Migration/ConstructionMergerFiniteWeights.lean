@@ -3,7 +3,7 @@ coordinate row on the SAME copies; use existing Raw evaluation on all
 internal lengths, then literal /n and min(cap,product)/n. Consumer:
 copiesHeightCost and Merger Word weights. Complete margin laws are separate.
 No host List, choice of representatives or new recursion backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerCoordinateLaws
 import PPAC.Migration.ConstructionProbeHomEvaluationSyntax
 import PPAC.Migration.ConstructionCutDivision
@@ -23,16 +23,9 @@ set_option maxRecDepth 8192
 def Row (n Coord z f : M.Carrier .set) : Prop := ∀ i c,
   PureKuratowski.PairMember M i c f ↔ (Project.FirstOrderSemantics.reduct M).mem i n ∧ Product Coord i z c
 
-def row {m : Nat} (n Coord z f : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ 1 0))
-    (.conj (.mem (.bound 1) (.bound n.succ.succ))
-      (ProjectSyntax.encode id (ForcingDiagramOrder.product Coord.succ.succ 1 z.succ.succ 0)))))
-
-interpret_project_formula row {m} (n Coord z f) ↔ Row
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M)]
+project_model row {m} (n Coord z f) ↔ Row
+  atom_rules []
+  using [object_iff, source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product]
 
 theorem exists_row (hM : FirstOrder.Theory.Models M nativeZF)
     {n L J R Coord z : M.Carrier .set} (hJ : Representatives n L J) (hCoord : MapsTo J R Coord)
@@ -72,19 +65,13 @@ def CoordinateEval (hM : FirstOrder.Theory.Models M nativeZF)
     (w n R op Id seed Coord z y : M.Carrier .set) : Prop := ∃ f q,
   MapsTo n R f ∧ Row n Coord z f ∧ PureKuratowski.Code M q f seed ∧ Eval hM w R R R op Id Id q y
 
-def coordinateEval {m : Nat} (w n R op Id seed Coord z y : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 1 n.succ.succ R.succ.succ))
-    (.conj (row n.succ.succ Coord.succ.succ z.succ.succ 1)
-      (.conj (PureKuratowskiProject.code (.bound 0) (.bound 1) (.bound seed.succ.succ))
-        (ConstructionProbeHomEvaluationSyntax.eval w.succ.succ R.succ.succ R.succ.succ R.succ.succ
-          op.succ.succ Id.succ.succ Id.succ.succ 0 y.succ.succ)))))
-
-interpret_project_formula coordinateEval {m} (w n R op Id seed Coord z y) ↔ CoordinateEval hM
-  closed_with [ProjectSyntax.freeClosed, row_freeClosed, PureKuratowskiProject.code,
-    ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.mapsTo_semantics (M := M), row_semantics hM, KuratowskiZF.code_correct hM,
-    ConstructionProbeHomEvaluationSyntax.eval_semantics hM]
+project_model coordinateEval {m} (w n R op Id seed Coord z y) ↔ CoordinateEval hM
+  atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0])),
+    Eval ↦ (model_args% ConstructionProbeHomEvaluationSyntax.eval)]
+  using [source_encoding, project_source_rule ForcingSupportSize.mapsTo, row, kuratowski_code,
+    ConstructionProbeHomEvaluationSyntax.eval]
 
 theorem coordinateEval_total (hM : FirstOrder.Theory.Models M nativeZF)
     {w n L R J K op Id seed Coord z : M.Carrier .set}
@@ -130,9 +117,7 @@ def heightValue {m : Nat} (w Q n R add Id zero CH z a : Fin m) : Project.Formula
     (ConstructionCutDivision.value w.succ Q.succ n.succ 0 a.succ))
 
 def costValue {m : Nat} (w Q n R mul Id top cap CC z a : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.conj (coordinateEval w.succ.succ n.succ.succ R.succ.succ mul.succ.succ Id.succ.succ
-    top.succ.succ CC.succ.succ z.succ.succ 1) (.conj (ConstructionCutMinimum.value cap.succ.succ 1 0)
-      (ConstructionCutDivision.value w.succ.succ Q.succ.succ n.succ.succ 0 a.succ.succ))))
+  project_from CostValue {m} (w Q n R mul Id top cap CC z a) atom_rules []
 
 theorem heightValue_freeClosed {m : Nat} (w Q n R add Id zero CH z a : Fin m) :
     (heightValue w Q n R add Id zero CH z a).FreeClosed := by
@@ -143,8 +128,7 @@ theorem costValue_freeClosed {m : Nat} (w Q n R mul Id top cap CC z a : Fin m) :
   simp -implicitDefEqProofs [costValue,Definitional.Formula.FreeClosed,coordinateEval_freeClosed,
     ConstructionCutMinimum.value_freeClosed,ConstructionCutDivision.value_freeClosed]
 
-theorem heightValue_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q n R add Id zero CH z a : Fin m) :
+model_theorem heightValue_semantics ⟪modelFormulaEnvironment⟫ (w Q n R add Id zero CH z a : Fin m) :
     Project.Formula.satisfies env (heightValue w Q n R add Id zero CH z a) ↔
       HeightValue hM (env.bound w) (env.bound Q) (env.bound n) (env.bound R) (env.bound add) (env.bound Id)
         (env.bound zero) (env.bound CH) (env.bound z) (env.bound a) := by
@@ -152,8 +136,7 @@ theorem heightValue_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Na
     coordinateEval_semantics hM,ConstructionCutDivision.value_semantics hM]
   rfl
 
-theorem costValue_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q n R mul Id top cap CC z a : Fin m) :
+model_theorem costValue_semantics ⟪modelFormulaEnvironment⟫ (w Q n R mul Id top cap CC z a : Fin m) :
     Project.Formula.satisfies env (costValue w Q n R mul Id top cap CC z a) ↔
       CostValue hM (env.bound w) (env.bound Q) (env.bound n) (env.bound R) (env.bound mul) (env.bound Id)
         (env.bound top) (env.bound cap) (env.bound CC) (env.bound z) (env.bound a) := by

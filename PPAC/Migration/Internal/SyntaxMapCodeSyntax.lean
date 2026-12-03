@@ -1,24 +1,15 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxIndexLiftEdges
 
 /-! 完整有限索引图的原自然列表码；保留实际图、原长度与目标范围。 -/
 namespace PPAC.Migration.Internal.SyntaxMapCodeSyntax
 open Source SourceAlgebra SourceLogic StructuralListEncodeSyntax SyntaxIndexMapSyntax
 
-def encoded {m} (w r a c k : Fin m) : Formula m := (encoding w r a k).conj (indexMap w r a c)
+source_relation encoded {m n} (w r a c k : Fin m) via ρ := ⟪encoding(w, r, a, k) ∧ indexMap(w, r, a, c)⟫
 
-def mapCode {m} (w a c k : Fin m) : Formula m := .ex
-  (encoded w.castSucc (Fin.last m) a.castSucc c.castSucc k.castSucc)
+source_relation mapCode {m n} (w a c k : Fin m) via ρ := ⟪∃ x, encoded(w, x, a, c, k)⟫
 
-def existsCode {m} (w r a c : Fin m) : Formula m := .ex
-  (encoded w.castSucc r.castSucc a.castSucc c.castSucc (Fin.last m))
-
-derive_rename encoded {m n} (w r a c k) with ρ using [Formula.rename, encoding_rename, indexMap_rename]
-
-derive_rename mapCode {m n} (w a c k) with ρ using
-  [Formula.rename, encoded_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsCode {m n} (w r a c) with ρ using
-  [Formula.rename, encoded_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsCode {m n} (w r a c : Fin m) via ρ := ⟪∃ x, encoded(w, r, a, c, x)⟫
 
 theorem intro_code {m} {Γ : Context m} (w r a c k : Fin m) (he : Derives Γ (encoded w r a c k)) :
     Derives Γ (mapCode w a c k) := by

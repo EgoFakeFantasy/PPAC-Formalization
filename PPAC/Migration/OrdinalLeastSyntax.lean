@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.GlobalMinimal
 import PPAC.Migration.ObjectOrdinalComparison
 
@@ -7,8 +8,8 @@ open Source SourceAlgebra SourceLogic OrdinalSyntax RestrictionSyntax
 open MinimalPredicates (pred pred_rename)
 open ReplacementPredicates (paramsUp)
 
-def property {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) : Formula m :=
-  (ordinal a).conj (pred p ρ a)
+source_relation property {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) via r :=
+  ⟪ordinal(a) ∧ pred(p, ρ, a)⟫
 
 def matrix {n} (p : Formula (n+1)) : Formula (n+1) := property p Fin.castSucc (Fin.last n)
 
@@ -27,9 +28,6 @@ def uniqueLeast {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) : F
 
 def fiber {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) : Formula m := .ex
   ((least p (paramsUp ρ) (Fin.last m)).conj (uniqueLeast p (paramsUp ρ) (Fin.last m)))
-
-derive_rename property {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
-  simp only [property, Formula.rename, ordinal_rename, pred_rename]
 
 derive_rename has {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
   simp only [has, Formula.rename, property_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]

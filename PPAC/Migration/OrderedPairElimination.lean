@@ -1,13 +1,11 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.OrderedPairExistence
 
 /-! Kuratowski两个存在见证的同时消去，目标仍由原exE规则组成。 -/
 namespace PPAC.Migration.OrderedPairElimination
 open Source PairSyntax
 
-def bundle {m} (p x y s t : Fin m) : Formula m :=
-  (pair s x x).conj ((pair t x y).conj (pair p s t))
-
-derive_rename bundle {m k} (p x y s t) with r using [Formula.rename, pair_rename]
+source_relation bundle {m k} (p x y s t : Fin m) via r := ⟪pair(s, x, x) ∧ pair(t, x, y) ∧ pair(p, s, t)⟫
 
 abbrev witnesses {m} (p x y : Fin m) : Formula (m+2) :=
   bundle p.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc

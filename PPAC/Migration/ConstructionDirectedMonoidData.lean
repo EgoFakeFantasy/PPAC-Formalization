@@ -2,7 +2,7 @@
 Actual input tables, with the SAME arbitrary directed-system Domains/F.
 Reuse original native LeftCancelMonoid/Conical and native function uniqueness.
 These are SOURCE stage assumptions, never assumed laws of the limit. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedLimitCarrier
 import PPAC.Migration.ConstructionProbeTransitions
 
@@ -162,19 +162,16 @@ def productAt {m : Nat} (J Domains Muls i x y z : Fin m) : Project.Formula 1 m :
   (ProjectSyntax.encode id (Source.SetLanguage.edge (Muls).succ (i).succ (0 : Fin (m+1))))
   (ProjectSyntax.encode id (ForcingDiagramOrder.product (0 : Fin (m+1)) (x).succ (y).succ (z).succ)))))))
 
-interpret_project_formula productAt {m} (J Domains Muls i x y z) ↔ ProductAt
-  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedSystem.atStage_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M), ConstructionDirectedSystem.atStage_semantics hM]
+certify_project_model productAt {m} (J Domains Muls i x y z) ↔ ProductAt
+  using [source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product,
+    ConstructionDirectedSystem.atStage]
 
 def unitAt {m : Nat} (J Domains Units i e : Fin m) : Project.Formula 1 m :=
   (.conj (ConstructionDirectedSystem.atStage J Domains i e) (ProjectSyntax.encode id
   (Source.SetLanguage.edge Units i e)))
 
-interpret_project_formula unitAt {m} (J Domains Units i e) ↔ UnitAt
-  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedSystem.atStage_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionDirectedSystem.atStage_semantics hM]
+certify_project_model unitAt {m} (J Domains Units i e) ↔ UnitAt
+  using [source_encoding, source_edge, ConstructionDirectedSystem.atStage]
 
 def homLaws {m : Nat} (J E Domains F Muls Units : Fin m) : Project.Formula 1 m :=
   (.conj (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp

@@ -1,3 +1,4 @@
+import PPAC.Migration.MatrixCoordinates
 import PPAC.Migration.IterationExtensionExistence
 
 /-! 全部内部ω长度的实际有限轨迹存在；不是仅外部标准有限长度的实例。 -/
@@ -8,16 +9,8 @@ def existenceMatrix : Formula 3 := existsTrack 2 0 1
 
 theorem existence_pred {m} (ρ : Fin 2 → Fin m) (x : Fin m) :
     MinimalPredicates.pred existenceMatrix ρ x = existsTrack x (ρ 0) (ρ 1) := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 3) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 2).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 3) = ρ 1 := by
-    change Fin.lastCases x ρ (1 : Fin 2).castSucc = ρ 1
-    exact Fin.lastCases_castSucc _
-  have h2 : Fin.lastCases x ρ (2 : Fin 3) = x := by
-    change Fin.lastCases x ρ (Fin.last 2) = x
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred, existenceMatrix, existsTrack_rename, h0, h1, h2]
+  simp (disch := decide) only [MinimalPredicates.pred, existenceMatrix, existsTrack_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem subst_length {m} {Γ : Context m} (n x z a : Fin m)
     (he : Derives Γ (.equal n x)) (hn : Derives Γ (existsTrack n z a)) : Derives Γ (existsTrack x z a) := by

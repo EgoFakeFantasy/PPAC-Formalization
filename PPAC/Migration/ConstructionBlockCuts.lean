@@ -1,7 +1,7 @@
 /- Pinned BlockTowers.BlockIndex.cut/succ_inner/succ_boundary.
 Use the SAME actual block index and original internal Cover predicate.
 Actual last/zero endpoints are read from the retained complete-round trace. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionBlockIndex
 import PPAC.Migration.ConstructionFirstAppearance
 
@@ -300,15 +300,10 @@ def cut {m : Nat} (i j c : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (PureKuratowskiProject.code (.bound 0) (.bound i.succ) (.bound j.succ)) (ProjectSyntax.encode
   id (ForcingWithTopCarrier.single c.succ 0))))
 
-interpret_project_formula cut {m} (i j c) ↔ Cut
-  closed_with [PureKuratowskiProject.code, ProjectSyntax.freeClosed]
-  interpreted_with [KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingWithTopCarrier.single_semantics (M := M)]
+certify_project_model cut {m} (i j c) ↔ Cut
+  using [kuratowski_code, source_encoding, project_source_rule ForcingWithTopCarrier.single]
 
 def inner {m : Nat} (J last I R i : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.imp (.mem (.bound 1) (.bound last.succ.succ)) (.imp (cut i.succ.succ 1 0) (.existsE
-  (.existsE (.conj (Project.Formula.isSuccessor (.bound 1) (.bound 3)) (.conj (.mem (.bound 1) (.bound
-  J.succ.succ.succ.succ)) (.conj (cut i.succ.succ.succ.succ 1 0) (ConstructionFirstAppearance.cover
-  I.succ.succ.succ.succ R.succ.succ.succ.succ 2 0))))))))))
+  project_from Inner {m} (J last I R i) atom_rules []
 
 end PPAC.Migration.ConstructionBlockCuts

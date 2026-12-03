@@ -2,7 +2,7 @@
 Actual internal Cohen graphs, labels/support, restriction and moved-copy union.
 Reuse native Separation/functions, the existing ordinal image bound and
 the existing TWO coordinate lifts; no Choice or new graph backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingCohenOrderAction
 import PPAC.Migration.ConstructionPlacementTriple
 import PPAC.Migration.ExistingOrdinalImage
@@ -99,14 +99,10 @@ theorem entries_ext (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨forward hp (fun i k b => (he i k b).mp),
     forward hq (fun i k b => (he i k b).mpr)⟩
 
-def label {m : Nat} (z i : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.conj
-    (PureKuratowskiProject.code (.bound z.succ.succ.succ) (.bound 2) (.bound 0))
-    (PureKuratowskiProject.code (.bound 2) (.bound i.succ.succ.succ) (.bound 1)))))
-
-interpret_project_formula label {m} (z i) ↔ Label
-  closed_with [PureKuratowskiProject.code]
-  interpreted_with [KuratowskiZF.code_correct hM]
+project_model label {m} (z i) ↔ Label
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [kuratowski_code]
 
 theorem exists_support (hM : FirstOrder.Theory.Models M nativeZF)
     {I K C B S w p : M.Carrier .set}
@@ -361,10 +357,9 @@ def entry {m : Nat} (p i k b : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (PureKuratowskiProject.code (.bound 0) (.bound i.succ) (.bound k.succ))
     (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 0) (.bound b.succ) (.bound p.succ)))
 
-interpret_project_formula entry {m} (p i k b) ↔ Entry
-  closed_with [PureKuratowskiProject.code, Project.Formula.orderedPairMem_freeClosed]
-  interpreted_with [KuratowskiZF.code_correct hM,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM)]
+certify_project_model entry {m} (p i k b) ↔ Entry
+  using [kuratowski_code, closure_rule (Project.Formula.orderedPairMem_freeClosed),
+    interpretation_rule (Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM))]
 
 def support {m : Nat} (p H : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound H.succ))
@@ -374,25 +369,17 @@ def within {m : Nat} (p V : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.forallE (.imp (entry p.succ.succ.succ 2 1 0)
     (.mem (.bound 2) (.bound V.succ.succ.succ)))))
 
-def restricted {m : Nat} (A p q : Fin m) : Project.Formula 1 m :=
-  .forallE (.iff (.mem (.bound 0) (.bound q.succ))
-    (.conj (.mem (.bound 0) (.bound p.succ))
-      (.existsE (.conj (label 1 0) (.mem (.bound 0) (.bound A.succ.succ))))))
-
-interpret_project_formula restricted {m} (A p q) ↔ Restricted
-  closed_with [label_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, label_semantics hM]
+project_model restricted {m} (A p q) ↔ Restricted
+  atom_rules []
+  using [object_iff, label]
 
 def moved {m : Nat} (pi p q : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.forallE (.iff (entry q.succ.succ.succ 2 1 0)
-    (.existsE (.conj
-      (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 0) (.bound 3) (.bound pi.succ.succ.succ.succ))
-      (entry p.succ.succ.succ.succ 0 2 1))))))
+  project_from Moved {m} (pi p q) atom_rules [
+    PairMember ↦ (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
 
-interpret_project_formula moved {m} (pi p q) ↔ Moved
-  closed_with [entry_freeClosed, Project.Formula.orderedPairMem_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, entry_semantics hM,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM)]
+certify_project_model moved {m} (pi p q) ↔ Moved
+  using [object_iff, entry, closure_rule (Project.Formula.orderedPairMem_freeClosed),
+    interpretation_rule (Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM))]
 
 def movementResult {m : Nat} (C S w pi p f g q : Fin m) : Project.Formula 1 m :=
   (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation C f)) (.conj (ProjectSyntax.encode id
@@ -404,8 +391,7 @@ def movementResult {m : Nat} (C S w pi p f g q : Fin m) : Project.Formula 1 m :=
 theorem movementResult_freeClosed {m : Nat} (C S w pi p f g q : Fin m) : (movementResult C S w pi p f g q).FreeClosed := by
   simp -implicitDefEqProofs [movementResult,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,moved_freeClosed]
 
-theorem movementResult_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (C S w pi p f g q : Fin m) :
+model_theorem movementResult_semantics ⟪modelFormulaEnvironment⟫ (C S w pi p f g q : Fin m) :
     Project.Formula.satisfies env (movementResult C S w pi p f g q) ↔
       Permutation (env.bound C) (env.bound f) ∧ Graph (env.bound C) (env.bound pi) (env.bound f) ∧
       Permutation (env.bound S) (env.bound g) ∧ Graph (env.bound S) (env.bound f) (env.bound g) ∧

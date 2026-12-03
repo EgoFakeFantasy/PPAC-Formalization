@@ -23,8 +23,7 @@ theorem associative_freeClosed {m : Nat} (w D S zero mul A b W E q : Fin m) :
     (associative w D S zero mul A b W E q).FreeClosed := by
   simp -implicitDefEqProofs [associative,Definitional.Formula.FreeClosed,ConstructionProbeEvaluationSyntax.eval_freeClosed]
 
-theorem associative_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D S zero mul A b W E q : Fin m) :
+model_theorem associative_semantics ⟪modelFormulaEnvironment⟫ (w D S zero mul A b W E q : Fin m) :
     Project.Formula.satisfies env (associative w D S zero mul A b W E q) ↔
       ∀ v input a c y, Eval hM (env.bound w) (env.bound D) (env.bound S) (env.bound zero) (env.bound mul) (env.bound A) (env.bound b) (env.bound W) (env.bound E) (env.bound q) v a →
         Eval hM (env.bound w) (env.bound D) (env.bound S) (env.bound zero) (env.bound mul) (env.bound A) (env.bound b) (env.bound W) (env.bound E) v input c → Eval hM (env.bound w) (env.bound D) (env.bound S) (env.bound zero) (env.bound mul) (env.bound A) (env.bound b) (env.bound W) (env.bound E) a input y →
@@ -34,12 +33,9 @@ theorem associative_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Na
   rfl
 
 /-- Same old/cons induction as the pinned Word.mul_assoc proof. -/
-theorem eval_assoc (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem eval_assoc (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I q v input a c y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hqa : Eval hM w D S zero mul A b W E q v a)
     (hvc : Eval hM w D S zero mul A b W E v input c)
@@ -89,8 +85,7 @@ theorem rightUnit_freeClosed {m : Nat} (w D S zero mul A b W E unit q : Fin m) :
     (rightUnit w D S zero mul A b W E unit q).FreeClosed := by
   simp -implicitDefEqProofs [rightUnit,Definitional.Formula.FreeClosed,ConstructionProbeEvaluationSyntax.eval_freeClosed]
 
-theorem rightUnit_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D S zero mul A b W E unit q : Fin m) :
+model_theorem rightUnit_semantics ⟪modelFormulaEnvironment⟫ (w D S zero mul A b W E unit q : Fin m) :
     Project.Formula.satisfies env (rightUnit w D S zero mul A b W E unit q) ↔
       ((Project.FirstOrderSemantics.reduct M).mem (env.bound q) (env.bound W) →
         Eval hM (env.bound w) (env.bound D) (env.bound S) (env.bound zero) (env.bound mul) (env.bound A) (env.bound b) (env.bound W) (env.bound E) (env.bound q) (env.bound unit) (env.bound q)) := by
@@ -98,12 +93,9 @@ theorem rightUnit_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
     Project.Term.eval_bound,ConstructionProbeEvaluationSyntax.eval_semantics hM]
 
 /-- Same reduced-cons step as the pinned Word.mul_one proof. -/
-theorem eval_one (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem eval_one (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I unit q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hUnit : Old zero D e unit) (hq : (Project.FirstOrderSemantics.reduct M).mem q W) :
     Eval hM w D S zero mul A b W E q unit q := by
@@ -144,8 +136,7 @@ theorem multiplicationPair_freeClosed {m : Nat} (w D S zero mul A b W E pair y :
   simp -implicitDefEqProofs [multiplicationPair,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
     ConstructionProbeEvaluationSyntax.eval_freeClosed]
 
-theorem multiplicationPair_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D S zero mul A b W E pair y : Fin m) :
+model_theorem multiplicationPair_semantics ⟪modelFormulaEnvironment⟫ (w D S zero mul A b W E pair y : Fin m) :
     Project.Formula.satisfies env (multiplicationPair w D S zero mul A b W E pair y) ↔
       ∃ q input, PureKuratowski.Code M (env.bound pair) q input ∧
         (Project.FirstOrderSemantics.reduct M).mem q (env.bound W) ∧
@@ -161,12 +152,9 @@ def MultiplicationGraph (hM : FirstOrder.Theory.Models M nativeZF)
   Product G q input y ↔ (Project.FirstOrderSemantics.reduct M).mem q W ∧
     Eval hM w D S zero mul A b W E q input y
 
-theorem exists_multiplication (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_multiplication (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D) :
     ∃ J G, Representatives W W J ∧ MapsTo J W G ∧ MultiplicationGraph hM w D S zero mul A b W E G := by
   obtain ⟨J,hJ⟩ := exists_representatives hM W W
@@ -208,12 +196,9 @@ theorem exists_multiplication (hM : FirstOrder.Theory.Models M nativeZF)
       ⟨(hJ pair).mpr ⟨q,input,hq,hy.1,hcode⟩,(he pair y).mpr ⟨q,input,hcode,hq,hy⟩⟩⟩
 
 /-- Actual multiplication graph satisfies the source LeftCancelMonoid contract. -/
-theorem monoid_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem monoid_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I unit G : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G) :
     LeftCancelMonoid W G unit := by

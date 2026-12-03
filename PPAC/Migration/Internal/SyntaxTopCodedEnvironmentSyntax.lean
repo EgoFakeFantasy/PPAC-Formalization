@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxTopEnvironmentFields
 import PPAC.Migration.Internal.SyntaxMixedImageCodePairs
 
@@ -5,9 +6,9 @@ import PPAC.Migration.Internal.SyntaxMixedImageCodePairs
 namespace PPAC.Migration.Internal.SyntaxTopCodedEnvironmentSyntax
 open Source SourceAlgebra SourceLogic SyntaxRenameQuerySyntax
 
-def instantiateState {m} (w a b A t R S f g : Fin m) : Formula m :=
-  (SyntaxTopEnvironmentSyntax.instantiateEnv w a b A t f g).conj
-    (SyntaxMixedImageCodeSyntax.encodings w f g A b a b R S)
+source_relation instantiateState {m k} (w a b A t R S f g : Fin m) via ρ :=
+  ⟪SyntaxTopEnvironmentSyntax.instantiateEnv(w, a, b, A, t, f, g)
+    ∧ SyntaxMixedImageCodeSyntax.encodings(w, f, g, A, b, a, b, R, S)⟫
 
 def instantiateBody {m} (w a b A t R S : Fin m) : Formula (m+2) :=
   instantiateState w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
@@ -16,9 +17,6 @@ def instantiateCoded {m} (w a b A t R S : Fin m) : Formula m := .ex (.ex (instan
 
 def existsInstantiate {m} (w a b A t : Fin m) : Formula m := .ex (.ex
   (instantiateCoded w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
-
-derive_rename instantiateState {m k} (w a b A t R S f g) with ρ using
-  [Formula.rename, SyntaxTopEnvironmentSyntax.instantiateEnv_rename, SyntaxMixedImageCodeSyntax.encodings_rename]
 
 theorem instantiateCoded_rename {m k} (w a b A t R S : Fin m) (ρ : Fin m → Fin k) :
     (instantiateCoded w a b A t R S).rename ρ = instantiateCoded (ρ w) (ρ a) (ρ b) (ρ A) (ρ t) (ρ R) (ρ S) := by
@@ -41,9 +39,9 @@ theorem intro_instantiate_pair {m} {Γ : Context m} (w a b A t R S : Fin m)
   exact of_eq (by simp only [Formula.instantiate, instantiateCoded_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hh
 
-def abstractState {m} (w a b A B R S f g : Fin m) : Formula m :=
-  (SyntaxTopEnvironmentSyntax.abstractEnv w a b A B f g).conj
-    (SyntaxMixedImageCodeSyntax.encodings w f g a B A b R S)
+source_relation abstractState {m k} (w a b A B R S f g : Fin m) via ρ :=
+  ⟪SyntaxTopEnvironmentSyntax.abstractEnv(w, a, b, A, B, f, g)
+    ∧ SyntaxMixedImageCodeSyntax.encodings(w, f, g, a, B, A, b, R, S)⟫
 
 def abstractBody {m} (w a b A B R S : Fin m) : Formula (m+2) :=
   abstractState w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
@@ -52,9 +50,6 @@ def abstractCoded {m} (w a b A B R S : Fin m) : Formula m := .ex (.ex (abstractB
 
 def existsAbstract {m} (w a b A B : Fin m) : Formula m := .ex (.ex
   (abstractCoded w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
-
-derive_rename abstractState {m k} (w a b A B R S f g) with ρ using
-  [Formula.rename, SyntaxTopEnvironmentSyntax.abstractEnv_rename, SyntaxMixedImageCodeSyntax.encodings_rename]
 
 theorem abstractCoded_rename {m k} (w a b A B R S : Fin m) (ρ : Fin m → Fin k) :
     (abstractCoded w a b A B R S).rename ρ = abstractCoded (ρ w) (ρ a) (ρ b) (ρ A) (ρ B) (ρ R) (ρ S) := by

@@ -1,7 +1,7 @@
 /- Canonical source interval choices: all source graph edges and the exact
 missed-cost supremum are retained. This is the relation consumed by native
 function construction, not a host choice of one witness per letter. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeCostSupremum
 
 namespace PPAC.Migration.ConstructionProbeIntervalChoices
@@ -71,10 +71,9 @@ theorem choice_unique (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- All data in the source recipe, including the old uniform cap, exist
 canonically for each internal letter. No set of choice functions is assumed. -/
-theorem exists_valid (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_valid (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul e d S A K E H C F one two three four s : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hm : LeftCancelMonoid D mul e) (hConical : Conical D mul e)
+    ⟪rationalCutCarrier⟫ (hm : LeftCancelMonoid D mul e) (hConical : Conical D mul e)
     (hd : (Project.FirstOrderSemantics.reduct M).mem d D) (hne : d ≠ e)
     (hK : MapsTo S D K) (hE : MapsTo S D E) (hExit : ConstructionProbeAlphabet.ExitGraph mul K d E)
     (hH : MapsTo D R H) (hC : MapsTo D R C) (hF : MapsTo S R F)
@@ -110,29 +109,14 @@ theorem exists_valid (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨_,_,_,_,_,_,_,_,_,_,_,hCbound,_,_,_,_,_⟩ := hCopy
     exact fun p hp => hCbound p (hMissed x cx hx hcx hxe hxt p hp)
 
-def context {m : Nat} (D mul K E H C F s floor t exit ht he c : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge F s floor)) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge K s t)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge E s exit))
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge H t ht)) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge H exit he)) (ConstructionProbeCostSupremum.cap D mul C t exit c))))))
-
-interpret_project_formula context {m} (D mul K E H C F s floor t exit ht he c) ↔ Context
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeCostSupremum.cap_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionProbeCostSupremum.cap_semantics hM]
+project_model context {m} (D mul K E H C F s floor t exit ht he c) ↔ Context
+  atom_rules []
+  using [source_encoding, source_edge, ConstructionProbeCostSupremum.cap]
 
 def choice {m : Nat} (w Q four D mul K E H C F s offset delta bound : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (context
-  D.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ K.succ.succ.succ.succ.succ.succ
-  E.succ.succ.succ.succ.succ.succ H.succ.succ.succ.succ.succ.succ C.succ.succ.succ.succ.succ.succ
-  F.succ.succ.succ.succ.succ.succ s.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (4 : Fin (m+6)) (3 : Fin
-  (m+6)) (2 : Fin (m+6)) (1 : Fin (m+6)) (0 : Fin (m+6))) (ConstructionProbeIntervalsSyntax.recipe
-  w.succ.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ.succ four.succ.succ.succ.succ.succ.succ (5 :
-  Fin (m+6)) (2 : Fin (m+6)) (1 : Fin (m+6)) (0 : Fin (m+6)) offset.succ.succ.succ.succ.succ.succ
-  delta.succ.succ.succ.succ.succ.succ bound.succ.succ.succ.succ.succ.succ))))))))
+  project_from Choice {m} (w Q four D mul K E H C F s offset delta bound) atom_rules [Recipe ↦ (model_args% ConstructionProbeIntervalsSyntax.recipe)]
 
-interpret_project_formula choice {m} (w Q four D mul K E H C F s offset delta bound) ↔ Choice hM
-  closed_with [context_freeClosed, ConstructionProbeIntervalsSyntax.recipe_freeClosed]
-  interpreted_with [context_semantics hM, ConstructionProbeIntervalsSyntax.recipe_semantics hM]
+certify_project_model choice {m} (w Q four D mul K E H C F s offset delta bound) ↔ Choice hM
+  using [context, ConstructionProbeIntervalsSyntax.recipe]
 
 end PPAC.Migration.ConstructionProbeIntervalChoices

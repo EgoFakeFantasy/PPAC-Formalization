@@ -1,4 +1,4 @@
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeRawTransport
 import PPAC.Migration.ConstructionProbeRawActionSyntax
 
@@ -24,10 +24,9 @@ def value {m : Nat} (w D S SN f g q r : Fin m) : Project.Formula 1 m :=
   g.succ.succ.succ.succ.succ 1)))))))))))))
 
 
-interpret_project_formula value {m} (w D S SN f g q r) ↔ Value
-  closed_with [ProjectSyntax.freeClosed, nodeMap_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code,
-    KuratowskiZF.source_edge, ForcingSupportSize.mapsTo_semantics (M := M), nodeMap_semantics hM]
+certify_project_model value {m} (w D S SN f g q r) ↔ Value
+  using [source_encoding, interpretation_rule (KuratowskiZF.source_code), source_edge,
+    project_source_rule ForcingSupportSize.mapsTo, nodeMap]
 
 theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN f g R RN : M.Carrier .set} (hf : MapsTo D N f) (hg : MapsTo S SN g)
@@ -68,10 +67,8 @@ def constructorLaws {m : Nat} (w D N S SN zero f g H : Fin m) : Project.Formula 
   SN.succ.succ.succ.succ.succ.succ 4 2 0))))))))))))
 
 
-interpret_project_formula constructorLaws {m} (w D N S SN zero f g H) ↔ ConstructorLaws
-  closed_with [ProjectSyntax.freeClosed, old_freeClosed, cons_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    old_semantics hM, cons_semantics hM]
+certify_project_model constructorLaws {m} (w D N S SN zero f g H) ↔ ConstructorLaws
+  using [source_encoding, source_edge, old, cons]
 
 
 def simulationLaws {m : Nat} (w D N S SN zero mul mulN A AN f H : Fin m) : Project.Formula 1 m :=
@@ -96,10 +93,7 @@ def simulationLaws {m : Nat} (w D N S SN zero mul mulN A AN f H : Fin m) : Proje
   AN.succ.succ.succ.succ.succ.succ 4 2 0))))))))))))
 
 
-interpret_project_formula simulationLaws {m} (w D N S SN zero mul mulN A AN f H) ↔ SimulationLaws
-  closed_with [ProjectSyntax.freeClosed, headDiv_freeClosed, reduced_freeClosed, oldAct_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    headDiv_semantics hM, reduced_semantics hM, oldAct_semantics hM]
+certify_project_model simulationLaws {m} (w D N S SN zero mul mulN A AN f H) ↔ SimulationLaws
+  using [object_iff, source_encoding, source_edge, headDiv, reduced, oldAct]
 
 end PPAC.Migration.ConstructionProbeRawTransportSyntax

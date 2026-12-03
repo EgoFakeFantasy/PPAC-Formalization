@@ -2,7 +2,7 @@
 Collect the SAME actual block ranges with the existing native function graph
 constructor. The empty cut maps to the SAME final V, not a replacement model.
 Consumers: flattened Timeline, block boundary/continuity and stepCell. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionBlockBoundary
 import PPAC.Migration.ConstructionCutLimits
 
@@ -141,39 +141,17 @@ theorem flatValue_total (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨image,himage⟩ := value_total hM hv hB hf hr ht hi hJ hj
     exact ⟨image,Or.inr ⟨i,j,⟨p,hcode,hs⟩,himage⟩⟩
 
-def value {m : Nat} (history outerF kappa V zero traces i j A : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge
-  traces.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 12)) (.conj
-  (ConstructionBlockBoundary.realized
-  history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  outerF.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 12 11 10 9 8 7 6 5 4 3 2 1 0)
-  (ProjectSyntax.encode id (Source.SetLanguage.edge 0
-  j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  A.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)))))))))))))))))
-
-interpret_project_formula value {m} (history outerF kappa V zero traces i j A) ↔ Value
-  closed_with [ProjectSyntax.freeClosed, ConstructionBlockBoundary.realized_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionBlockBoundary.realized_semantics hM]
+project_model value {m} (history outerF kappa V zero traces i j A) ↔ Value
+  atom_rules []
+  using [source_encoding, source_edge, ConstructionBlockBoundary.realized]
 
 def flatValue {m : Nat} (history outerF kappa V zero traces c A : Fin m) : Project.Formula 1 m :=
-  (.disj (.conj (ProjectSyntax.encode id (ForcingWithTopCarrier.empty c)) (Project.Formula.extensionalEq
-  (.bound A) (.bound V))) (.existsE (.existsE (.conj (ConstructionBlockCuts.cut 1 0 c.succ.succ) (value
-  history.succ.succ outerF.succ.succ kappa.succ.succ V.succ.succ zero.succ.succ traces.succ.succ 1 0
-  A.succ.succ)))))
+  project_from FlatValue {m} (history outerF kappa V zero traces c A) atom_rules []
 
-interpret_project_formula flatValue {m} (history outerF kappa V zero traces c A) ↔ FlatValue
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, ConstructionBlockCuts.cut_freeClosed,
-    value_freeClosed]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingWithTopCarrier.empty_semantics (M := M), ConstructionBlockCuts.cut_semantics hM, value_semantics hM]
+certify_project_model flatValue {m} (history outerF kappa V zero traces c A) ↔ FlatValue
+  using [closure_rule (ProjectSyntax.freeClosed), extensional_eq,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)),
+    project_source_rule ForcingWithTopCarrier.empty, ConstructionBlockCuts.cut, value]
 
 /-- Reuse the native internal functional-image and function constructors. -/
 theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)

@@ -43,9 +43,8 @@ private theorem layout {k} (eq : Bool) (order : Source.Formula (k+2)) :
 
 /-- The original two-term forest is in right/left order. Read its quoted
 forcing formula in the very same Henkin ground, at the supplied condition. -/
-theorem at_tables {k w z F H P T X E R K B ne a f b D S raw out}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (reach : Reached hM H b)
+model_theorem at_tables {k w z F H P T X E R K B ne a f b D S raw out}
+    ⟪quotientWithQuotedFalsum⟫ (reach : Reached hM H b)
     (eq : Bool) (order : Source.Formula (k+2)) (ps : Fin k → {x // (V).mem x K}) (conds p x y : {x // (V).mem x K})
     (na : Num (M := M) 2 a) (nf : Num (M := M) (k+2) f)
     (left : NamedTable hM w E b D (fun i : Fin 2 => ((y ::: x ::: Fin.elim0) i).val))
@@ -239,9 +238,8 @@ private theorem query_output {w z f j a b n forced E D S out tx ty x y} (eq : Bo
 
 /-- Read an actual output of the recursive forcing compiler for either
 binary atom. Both operand indices and the source scope are internal. -/
-theorem compiled {w z F H P T X E R K B ne a f j b n forced D S out tx ty} {g : GroundData (V).Domain}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (reach : Reached hM H b)
+model_theorem compiled {w z F H P T X E R K B ne a f j b n forced D S out tx ty} {g : GroundData (V).Domain}
+    ⟪quotientWithQuotedFalsum⟫ (reach : Reached hM H b)
     (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM K B ne) nativeZF)
     (pres : CodedConstructibleGround.Presentation hM K B g.carrier g.relation) (ok : ∀ i, (V).mem (g.params i) g.carrier)
     (eq : Bool) (x y p : {u // (V).mem u g.carrier}) (cond : (V).PairMember I p.val (g.params 33) g.relation)

@@ -20,10 +20,8 @@ open ForcingClassEvaluation (Predicate)
 set_option maxRecDepth 65536
 set_option maxHeartbeats 1800000
 
-private theorem injection_mapsTo (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P p f X Y : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+private model_theorem injection_mapsTo ⟪applicationEnvironment⟫
+    {P p f X Y : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 f X Y) P p (Source.SetLanguage.injection 0 1 2)) :
     Force R H env (args3 f X Y) P p (Source.SetLanguage.mapsTo 0 1 2) := by
   rw [Source.SetLanguage.injection,ForcingSound.rename hM hpre _ _ _ _ hp,ForcingFormula.force_conj] at hf
@@ -68,8 +66,7 @@ theorem parameter_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact Fin.cases (h0.trans h0'.symm) (Fin.cases (h1.trans h1'.symm) (Fin.cases (h2.trans h2'.symm)
     (Fin.cases (h3.trans h3'.symm) (Fin.cases (ForcingCheckName.unique hM hCi hCi') (fun a => Fin.elim0 a))))) j
 
-theorem parameter_fixed (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (top f X Y J : Fin k)
+model_theorem parameter_fixed (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (top f X Y J : Fin k)
     {I K B w S i : M.Carrier .set} {v : Fin 5 → M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (ht : ForcingWithTopCarrier.Empty (env top))
@@ -85,11 +82,9 @@ theorem parameter_fixed (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact Fin.cases (h0.symm ▸ hf) (Fin.cases (h1.symm ▸ hX) (Fin.cases (h2.symm ▸ hY)
     (Fin.cases (h3.symm ▸ hJ) (Fin.cases hCiFixed (fun a => Fin.elim0 a))))) j
 
-theorem parameter_forces_exists (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F mul top f X Y J : Fin k)
+model_theorem parameter_forces_exists (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F mul top f X Y J : Fin k)
     {i checkedA p : M.Carrier .set} {v : Fin 5 → M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hY : HS actionFormula (fun a => env (rho a)) (env G) (env (rho 6)) (env F) (env Y))
@@ -107,11 +102,9 @@ theorem parameter_forces_exists (hM : FirstOrder.Theory.Models M nativeZF) {k : 
     ((domain_semantics env rho G F _).mpr (ForcingSectionInjection.checked_hs hM (fun a => env (rho a)) hPres hG hF ht hCi))
     ((domain_semantics env rho G F _).mpr hY) hf hJ
 
-theorem section_inputs (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F mul top f X Y J : Fin k)
+model_theorem section_inputs (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F mul top f X Y J : Fin k)
     (S p A checkedA : M.Carrier .set)
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hY : HS actionFormula (fun a => env (rho a)) (env G) (env (rho 6)) (env F) (env Y))
@@ -140,27 +133,11 @@ def Result {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G
       Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 graph Y X)
         (env (rho 6)) out (Source.SetLanguage.injection 0 1 2)
 
-theorem wellorderable_target_injection (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem wellorderable_target_injection ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (w mu history kappa unit mark H C incoming base I K B G F mul index : Fin k)
     (top f X Y p : Fin k)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hD : Small (env (rho 0)) (env mu))
-    (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) (env mark) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul)
-      (env unit) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env unit))
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hFilter : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
-    (hMark : (Project.FirstOrderSemantics.reduct M).mem (env mark) (env (rho 0)))
-    (hProbes : ForcingRootProbes.RootProbes (env index) (env (rho 0)) (env mul) (env unit) (env mark))
-    (hIndex : ¬ Small (env index) (env w))
+    ⟪omegaAndHartogsCardinal⟫
+    ⟪markedOrdinalChoiceDiagram⟫
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hfHS : HS actionFormula (fun a => env (rho a)) (env G) (env (rho 6)) (env F) (env f))
     (hXHS : HS actionFormula (fun a => env (rho a)) (env G) (env (rho 6)) (env F) (env X))

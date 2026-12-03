@@ -2,7 +2,7 @@
 root_mul_eq_iff:580 / root_not_old:587. Construct the actual root graph;
 its multiplication realizes exactly the original prescribed relation.
 Consumer: original MergerData.root/realization and ConservativeCells.Merger. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerOldEmbedding
 
 namespace PPAC.Migration.ConstructionMergerRoots
@@ -30,26 +30,19 @@ def root {m0 : Nat} (w D L e projection unit i r : Fin m0) : Project.Formula 1 m
   .existsE (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ i.succ e.succ 0))
     (ConstructionProbeRaw.cons w.succ D.succ L.succ 0 unit.succ r.succ))
 
-interpret_project_formula root {m0} (w D L e projection unit i r) ↔ Root
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeRaw.cons_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M),
-    ConstructionProbeRaw.cons_semantics hM]
+certify_project_model root {m0} (w D L e projection unit i r) ↔ Root
+  using [source_encoding, project_source_rule product, ConstructionProbeRaw.cons]
 
 def rootGraph {m0 : Nat} (w D L e projection unit F : Fin m0) : Project.Formula 1 m0 :=
   .forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ 1 0))
     (root w.succ.succ D.succ.succ L.succ.succ e.succ.succ projection.succ.succ unit.succ.succ 1 0)))
 
-interpret_project_formula rootGraph {m0} (w D L e projection unit F) ↔ RootGraph
-  closed_with [ProjectSyntax.freeClosed, root_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge, root_semantics hM]
+certify_project_model rootGraph {m0} (w D L e projection unit F) ↔ RootGraph
+  using [object_iff, source_encoding, source_edge, root]
 
-theorem exists_root_graph (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_root_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D L zero mul e C W projection unit : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hW : Carrier w D L W)
+    ⟪omegaZeroAndMonoid⟫ (hW : Carrier w D L W)
     (hC : Representatives n D C) (hp : MapsTo C L projection) (hUnit : Old zero D e unit) :
     ∃ F, MapsTo n W F ∧ RootGraph w D L e projection unit F := by
   let schema : Project.BinarySchema 6 := { body := root 2 3 4 5 6 7 1 0,freeClosed := root_freeClosed _ _ _ _ _ _ _ _ }
@@ -138,20 +131,15 @@ theorem root_laws (hM : FirstOrder.Theory.Models M nativeZF)
 def rootLaws {m0 : Nat} (w D L n mul P projection unit H O F : Fin m0) : Project.Formula 1 m0 :=
   (.conj (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ.succ.succ 4 3)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ.succ.succ 2 1)) (.iff (ProjectSyntax.encode id (ForcingDiagramOrder.product H.succ.succ.succ.succ.succ 3 1 0)) (.existsE (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ.succ.succ.succ.succ 5 3 0)) (ConstructionProbeRaw.cons w.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ L.succ.succ.succ.succ.succ.succ 0 unit.succ.succ.succ.succ.succ.succ 1))))))))))) (.conj (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9 5)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 4)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 7 3)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 6 2)) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 5 3 1)) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 4 2 0)) (.iff (Project.Formula.extensionalEq (.bound 1) (.bound 0)) (ConstructionMergerRelations.rel n.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ P.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9 7 8 6)))))))))))))))))) (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ 2 1)) (.neg (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ 0 1)))))))))
 
-interpret_project_formula rootLaws {m0} (w D L n mul P projection unit H O F) ↔ RootLaws
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, ConstructionMergerRelations.rel_freeClosed,
-    ConstructionProbeRaw.cons_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    product_semantics (M := M), ConstructionProbeRaw.cons_semantics hM, ConstructionMergerRelations.rel_semantics hM]
+certify_project_model rootLaws {m0} (w D L n mul P projection unit H O F) ↔ RootLaws
+  using [closure_rule (ProjectSyntax.freeClosed), object_iff, extensional_eq,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)), source_edge,
+    project_source_rule product, interpretation_rule (ConstructionProbeRaw.cons_semantics hM),
+    ConstructionMergerRelations.rel, closure_rule (ConstructionProbeRaw.cons_freeClosed)]
 
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e P zero : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : ForcingDiagramPoset.Conical D mul e)
+    ⟪omegaZeroAndMonoid⟫ (hc : ForcingDiagramPoset.Conical D mul e)
     (hJoins : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
     (hP : ConstructionMergerRelations.Prescription n D P) (hValid : ConstructionMergerRelations.Valid n D mul P) :
     ∃ C L projection K A W I T B H unit, (Representatives n D C ∧ MapsTo C L projection ∧

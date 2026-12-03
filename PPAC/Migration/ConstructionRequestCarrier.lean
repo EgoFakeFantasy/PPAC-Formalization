@@ -2,7 +2,7 @@
 MonoidRounds.Request.defaultProbe: full MODEL-INTERNAL request set.
 Native function space bounds all omega paths; native powerset bounds all
 canonical finite partial start graphs. No external Nat/List enumeration. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRequestSchedule
 import PPAC.Migration.ForcingWithTopCarrier
 import YesMetaZFC.SetTheory.FunctionSpaceConstruction
@@ -88,64 +88,35 @@ theorem constant_node (hM : FirstOrder.Theory.Models M nativeZF) {w D mul e zero
     exact ⟨e,e,(hConst i e).mpr ⟨hi,rfl⟩,hm.1.1,hp⟩
 
 
-def wellFormed {m : Nat} (n D P : Fin m) : Project.Formula 1 m :=
-  (.forallE (.imp (.mem (.bound (0 : Fin (m+1))) (.bound P.succ)) (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound (0 : Fin
-  (m+1)).succ.succ.succ.succ.succ.succ) (.bound (1 : Fin (m+7))) (.bound (0 : Fin (m+7)))) (.conj
-  (PureKuratowskiProject.code (.bound (1 : Fin (m+7))) (.bound (5 : Fin (m+7))) (.bound (4 : Fin (m+7))))
-  (.conj (PureKuratowskiProject.code (.bound (0 : Fin (m+7))) (.bound (3 : Fin (m+7))) (.bound (2 : Fin
-  (m+7)))) (.conj (.mem (.bound (5 : Fin (m+7))) (.bound n.succ.succ.succ.succ.succ.succ.succ)) (.conj (.mem
-  (.bound (4 : Fin (m+7))) (.bound n.succ.succ.succ.succ.succ.succ.succ)) (.conj (.mem (.bound (3 : Fin
-  (m+7))) (.bound D.succ.succ.succ.succ.succ.succ.succ)) (.mem (.bound (2 : Fin (m+7))) (.bound
-  D.succ.succ.succ.succ.succ.succ.succ))))))))))))))))
-
-interpret_project_formula wellFormed {m} (n D P) ↔ WellFormed
-  closed_with [PureKuratowskiProject.code]
-  interpreted_with [KuratowskiZF.code_correct hM]
+project_model wellFormed {m} (n D P) ↔ WellFormed
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [kuratowski_code]
 
 
 def element {m : Nat} (w D mul e zero one q : Fin m) : Project.Formula 1 m :=
-  (.disj (.existsE (.existsE (.existsE (.conj (ConstructionRequestSchedule.probeCode zero.succ.succ.succ (2 :
-  Fin (m+3)) (1 : Fin (m+3)) (0 : Fin (m+3)) q.succ.succ.succ) (.conj (.mem (.bound (1 : Fin (m+3))) (.bound
-  D.succ.succ.succ)) (.conj (.neg (Project.Formula.extensionalEq (.bound (1 : Fin (m+3))) (.bound
-  e.succ.succ.succ))) (ConstructionProbePath.path w.succ.succ.succ D.succ.succ.succ mul.succ.succ.succ
-  e.succ.succ.succ zero.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3))))))))) (.existsE (.existsE (.conj
-  (ConstructionRequestSchedule.mergerCode one.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)) q.succ.succ) (.conj
-  (.mem (.bound (1 : Fin (m+2))) (.bound w.succ.succ)) (.conj (.existsE (.mem (.bound (0 : Fin (m+3)))
-  (.bound (1 : Fin (m+2)).succ))) (.conj (wellFormed (1 : Fin (m+2)) D.succ.succ (0 : Fin (m+2))) (.conj
-  (ConstructionMergerRelations.prescription (1 : Fin (m+2)) D.succ.succ (0 : Fin (m+2)))
-  (ConstructionMergerRelations.valid (1 : Fin (m+2)) D.succ.succ mul.succ.succ (0 : Fin (m+2)))))))))))
+  project_from Element {m} (w D mul e zero one q) atom_rules [
+    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
 
-interpret_project_formula element {m} (w D mul e zero one q) ↔ Element
-  closed_with [ConstructionRequestSchedule.probeCode_freeClosed, ConstructionRequestSchedule.mergerCode_freeClosed,
-    Project.Formula.extensionalEq, ConstructionProbePath.path_freeClosed, wellFormed_freeClosed,
-    ConstructionMergerRelations.prescription_freeClosed, ConstructionMergerRelations.valid_freeClosed]
-  interpreted_with [ConstructionRequestSchedule.probeCode_semantics hM,
-    ConstructionRequestSchedule.mergerCode_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ConstructionProbePath.path_semantics hM, wellFormed_semantics hM,
-    ConstructionMergerRelations.prescription_semantics hM, ConstructionMergerRelations.valid_semantics hM]
+certify_project_model element {m} (w D mul e zero one q) ↔ Element
+  using [ConstructionRequestSchedule.probeCode, ConstructionRequestSchedule.mergerCode, extensional_eq,
+    ConstructionProbePath.path, wellFormed, ConstructionMergerRelations.prescription,
+    ConstructionMergerRelations.valid]
 
 
 def carrier {m : Nat} (w D mul e zero one Requests : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound (0 : Fin (m+1))) (.bound Requests.succ)) (element w.succ D.succ mul.succ
   e.succ zero.succ one.succ (0 : Fin (m+1)))))
 
-interpret_project_formula carrier {m} (w D mul e zero one Requests) ↔ Carrier
-  closed_with [element_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, element_semantics hM]
+certify_project_model carrier {m} (w D mul e zero one Requests) ↔ Carrier
+  using [object_iff, element]
 
 
 def constantNode {m : Nat} (w e node : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge node.succ.succ (1 : Fin (m+2))
-  (0 : Fin (m+2)))) (.conj (.mem (.bound (1 : Fin (m+2))) (.bound w.succ.succ))
-  (Project.Formula.extensionalEq (.bound (0 : Fin (m+2))) (.bound e.succ.succ))))))
+  project_from ConstantNode {m} (w e node) atom_rules []
 
-interpret_project_formula constantNode {m} (w e node) ↔ ConstantNode
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+certify_project_model constantNode {m} (w e node) ↔ ConstantNode
+  using [object_iff, source_encoding, source_edge, extensional_eq]
 
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .set}
@@ -195,11 +166,9 @@ theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier
   exact ⟨Requests,fun q => ⟨fun hq => (he q).mp ((hRequests q).mp hq).2,
     fun hq => (hRequests q).mpr ⟨hBound q hq,(he q).mpr hq⟩⟩⟩
 
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e mark zero one : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
     (hmark : (Project.FirstOrderSemantics.reduct M).mem mark D) (hne : mark ≠ e) :

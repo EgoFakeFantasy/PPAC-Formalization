@@ -57,8 +57,7 @@ theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   obtain ⟨cls,hcls⟩ := sep params X
   exact ⟨cls,fun tau => (hcls tau).trans (and_congr Iff.rfl (hq tau))⟩
 
-theorem class_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {env : Fin k → M.Carrier .set} {W g r X sigma c d : M.Carrier .set}
+model_theorem class_unique ⟪modelRelationArity⟫ {env : Fin k → M.Carrier .set} {W g r X sigma c d : M.Carrier .set}
     (hc : Class R env W g r X sigma c) (hd : Class R env W g r X sigma d) : c = d :=
   (ModelTransfer.extensionality hM).eq_of_same_members c d (fun tau => (hc tau).trans (hd tau).symm)
 
@@ -153,8 +152,7 @@ theorem projection_onto {k : Nat} {R : Formula (k+2)} {env : Fin k → M.Carrier
   obtain ⟨sigma,hs,hcls⟩ := (hQ cls).mp hc
   exact ⟨sigma,hs,(hf sigma cls).mpr ⟨hs,hcls⟩⟩
 
-theorem class_eq_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem class_eq_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e g r X sigma tau c d : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
@@ -193,8 +191,7 @@ def equalityLaw {k m : Nat} (R : Formula (k+2)) (rho : Fin k → Fin m)
     ((Source.SetLanguage.edge (up f) tau d).imp
       ((Formula.equal c d).iff (eqG R (fun j => up (rho j)) (up W) (up g) (up r) sigma tau)))))))
 
-theorem equality_law (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+model_theorem equality_law (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w e g r X f : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))

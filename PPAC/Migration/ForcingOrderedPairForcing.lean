@@ -19,8 +19,7 @@ set_option maxRecDepth 8192
 universe u
 variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
-theorem mem_pair_left (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
+model_theorem mem_pair_left ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn R env P)
     (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
     (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
@@ -30,8 +29,7 @@ theorem mem_pair_left (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     ((ForcingPairName.edge_pairName hM hn x t).mpr ⟨Or.inl rfl,rfl⟩)
     (ForcingAtomicBasic.eq_refl hM hpre x p hp)
 
-theorem mem_pair_right (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
+model_theorem mem_pair_right ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn R env P)
     (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
     (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
@@ -41,8 +39,7 @@ theorem mem_pair_right (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     ((ForcingPairName.edge_pairName hM hn y t).mpr ⟨Or.inr rfl,rfl⟩)
     (ForcingAtomicBasic.eq_refl hM hpre y p hp)
 
-theorem eq_pair_congr (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
+model_theorem eq_pair_congr ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn R env P)
     (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
     (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
@@ -66,8 +63,7 @@ theorem eq_pair_congr (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   exact (ForcingAtomicRelations.eq_iff hM R env P a b p).mpr
     ⟨hp,step ha hb hx hy,step hb ha (ForcingAtomicBasic.eq_symm hM hx) (ForcingAtomicBasic.eq_symm hM hy)⟩
 
-theorem mem_singleton (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
+model_theorem mem_singleton ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn R env P)
     (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
     (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
@@ -84,8 +80,7 @@ theorem mem_singleton (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   · intro h q hq hqp
     exact ⟨q,hq,hpre.1 q hq,Or.inl (ForcingAtomicBasic.eq_mono hM hpre hq hqp h)⟩
 
-theorem eq_pair_singleton (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
+model_theorem eq_pair_singleton ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn R env P)
     (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
     (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
@@ -97,8 +92,7 @@ theorem eq_pair_singleton (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (mem_singleton hM hpre ht htop hb hp).mp
       ((ForcingAtomicLaws.mem_congr_right hM hpre he).mp (mem_pair_right hM hpre ht htop ha hp))⟩
 
-theorem eq_pair_cancel_left (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
+model_theorem eq_pair_cancel_left ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn R env P)
     (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
     (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
@@ -117,8 +111,7 @@ theorem eq_pair_cancel_left (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
       (ForcingAtomicBasic.eq_symm hM (eq_pair_singleton hM hpre ht htop hb hc h').2)⟩
   · exact ⟨r,hr,hrq,h⟩
 
-theorem eq_opair_congr (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
+model_theorem eq_opair_congr ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn R env P)
     (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
     (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
@@ -131,8 +124,7 @@ theorem eq_opair_congr (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (eq_pair_congr hM hpre ht htop h1 k1 hx hx)
     (eq_pair_congr hM hpre ht htop h2 k2 hx hy)
 
-theorem eq_opair_iff (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
+model_theorem eq_opair_iff ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn R env P)
     (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
     (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)

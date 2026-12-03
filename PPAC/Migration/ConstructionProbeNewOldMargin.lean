@@ -71,11 +71,9 @@ theorem bound_below_old_height (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Source new-to-old strict margin; all structural prerequisites come from
 accepted actual source constructors, including the old exit divisibility. -/
-theorem uniform_margin_new_old (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem uniform_margin_new_old (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D mul S A b zero W Emb H C Off V B F K E one u unit four e G unitW I HL LC Cap z s y oy hx hy : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : Carrier w Q) (hR : CutCarrier hM w Q R)
     (hu : Coordinates w u one one) (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (hunit : Principal hM w Q u unit)

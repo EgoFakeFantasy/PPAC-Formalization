@@ -3,7 +3,7 @@ Prove the actual native recursive outer history fully Valid AND AllSmall.
 Reuse the existing native internal ordinal induction, explicit pure bad-set
 Separation, restriction/locality and full weighted diagram extraction.
 No given valid recursive tower, external standard indices or host WF. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSaturationIteration
 
 namespace PPAC.Migration.ConstructionSaturationIterationValidity
@@ -30,16 +30,12 @@ def correct {m : Nat} (w Q R top D mul e mark H C zero one K mu lengthBound leng
   top.succ D.succ mul.succ e.succ mark.succ H.succ C.succ length.succ (0 : Fin (m+1)))
   (ConstructionTowerCardinality.allSmall length.succ (0 : Fin (m+1)) mu.succ)))))
 
-interpret_project_formula correct {m} (w Q R top D mul e mark H C zero one K mu lengthBound length) ↔ Correct hM
-  closed_with [ConstructionSaturationIteration.recursive_freeClosed, ConstructionTowerValidity.valid_freeClosed,
-    ConstructionTowerCardinality.allSmall_freeClosed]
-  interpreted_with [ConstructionSaturationIteration.recursive_semantics hM,
-    ConstructionTowerValidity.valid_semantics hM, ConstructionTowerCardinality.allSmall_semantics hM]
+certify_project_model correct {m} (w Q R top D mul e mark H C zero one K mu lengthBound length) ↔ Correct hM
+  using [ConstructionSaturationIteration.recursive, ConstructionTowerValidity.valid,
+    ConstructionTowerCardinality.allSmall]
 
 
-theorem recursive_valid_small (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem recursive_valid_small ⟪orderedModelWithDirectedChoice⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u K mu lengthBound)
     (hRec : Recursive hM w Q R top D mul e mark H C zero one K mu lengthBound length history)
     (hSub : (Project.FirstOrderSemantics.reduct M).MemberSubset length lengthBound) :
@@ -110,9 +106,7 @@ theorem recursive_valid_small (hM : FirstOrder.Theory.Models M nativeZF)
         exact hSmall i hs.predecessor_mem N ⟨A,m,v,a,U,V,L,f,time,hSegmentRow,he⟩
   exact hAll history hRec hSub
 
-theorem exists_valid (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_valid ⟪orderedModelWithDirectedChoice⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u K mu lengthBound) :
     ∃ history, Recursive hM w Q R top D mul e mark H C zero one K mu lengthBound lengthBound history ∧
       Valid hM w Q R top D mul e mark H C lengthBound history ∧ AllSmall lengthBound history mu := by
@@ -134,9 +128,7 @@ def SelectedAt (hM : FirstOrder.Theory.Models M nativeZF)
     ConstructionRoundSelection.Pack W G unitW markW HW CW O Requests zero raw ∧
     ForcingDiagramOrder.Product F i j O ∧ ConstructionProbeMappedPath.NodeMap f O baseW
 
-theorem map_succ_selected (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem map_succ_selected ⟪orderedModelWithDirectedChoice⟫
     {P F i j : M.Carrier .set}
     (hCtx : Context hM w Q R top D mul e mark H C zero one u K mu lengthBound)
     (hRec : Recursive hM w Q R top D mul e mark H C zero one K mu lengthBound lengthBound history)
@@ -184,9 +176,7 @@ theorem map_succ_selected (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Actual multi-round recursive tower with the SAME original full weighted
 diagram, all base maps/naturality, identity time and all internal stage bounds. -/
-theorem exists_tower (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_tower ⟪orderedModelWithDirectedChoice⟫
     (hCtx : Context hM w Q R top D mul e mark H C zero one u K mu lengthBound) :
     ∃ history Domains Muls Units Marks Heights Costs Incoming Origins Times E P F,
       Recursive hM w Q R top D mul e mark H C zero one K mu lengthBound lengthBound history ∧

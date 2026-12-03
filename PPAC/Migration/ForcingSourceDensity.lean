@@ -3845,12 +3845,10 @@ attribute [local irreducible] ForcingTargetTheory.constructibleOrder
   ForcingTargetTheory.constructibleNameDomain ForcingUniversalTransfer.NegativeChildTransfer
   ForcingConjunctionMono.guardedComparison SyntaxNumeralSyntax.numeral
 
-private theorem separation_names_after_opening {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_names_after_opening {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (G t B E W H : Fin m) (v : Fin 10 → Fin m)
     (hz : Derives Γ (empty p.z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (nil : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.z p.z p.b p.R))
     (names : Derives Γ (admissibleNameTable ForcingTargetTheory.constructibleNameDomain p G))
     (tables : Derives Γ (ForcingWeakenedImages.data p.w p.a p.f p.z p.b B p.T p.S v))
@@ -3870,12 +3868,10 @@ private theorem separation_names_after_opening {m} {Γ : Context m} (hZ : ZFCont
   exact admissible_names_under_support hZ Dom {p with b := B, T := v 8, S := E} W H
     (.conjL (.conjL tables)) hz (SyntaxWeakenFreeOutput.target_type _ _ _ _ _ _ weak) typeH pW onSelected
 
-private theorem separation_negative_child {m} {Γ : Context m} {p : DensityFrame m}
+private model_theorem separation_negative_child {m} {Γ : Context m} {p : DensityFrame m}
     (G condition N N' : Fin m)
     (hz : Derives Γ (empty p.z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (nil : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.z p.z p.b p.R))
     (alignment : Derives Γ (ForcingPPLeaf.carrierAlignment p.w p.f p.j p.K p.S))
     (names : Derives Γ (admissibleNameTable ForcingTargetTheory.constructibleNameDomain p G))
@@ -3899,13 +3895,11 @@ private theorem separation_negative_child {m} {Γ : Context m} {p : DensityFrame
 
 /-- Return the proof at the other actual negative parent query, under the
 same admissible assignment, by comparing its strict child at the fresh term. -/
-private theorem separation_negative_query {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_negative_query {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (G X Y P P' Q Q' : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
     (hA : Derives Γ (successor p.A p.a))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (nil : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.z p.z p.b p.R))
     (alignment : Derives Γ (ForcingPPLeaf.carrierAlignment p.w p.f p.j p.K p.S))
     (names : Derives Γ (admissibleNameTable ForcingTargetTheory.constructibleNameDomain p G))
@@ -3937,13 +3931,11 @@ private theorem separation_negative_query {m} {Γ : Context m} (hZ : ZFContext.E
     ForcingSeparationConstructible.carrierGuard_rename, separationNamesGuard,
     admissibleNameTable_rename, q, DensityFrame.map, Function.comp_def, lift_old, lift_slot]
 
-private theorem separation_negative_between {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_negative_between {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (G X Y P P' : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
     (hA : Derives Γ (successor p.A p.a))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (nil : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.z p.z p.b p.R))
     (alignment : Derives Γ (ForcingPPLeaf.carrierAlignment p.w p.f p.j p.K p.S))
     (names : Derives Γ (admissibleNameTable ForcingTargetTheory.constructibleNameDomain p G))
@@ -3983,13 +3975,11 @@ private theorem separationNamesGuard_change_tables {k m} (Dom : Formula (k+1)) (
     (b T S R : Fin m) :
     separationNamesGuard Dom p = separationNamesGuard Dom {p with b := b, T := T, S := S, R := R} := rfl
 
-private theorem separation_guarded_negative {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_guarded_negative {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (X Y P Q : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
     (hA : Derives Γ (successor p.A p.a))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (left : Derives Γ (ForcingNegCode.compiled ForcingTargetTheory.constructibleOrder p.w p.a p.A p.f p.j X P))
     (right : Derives Γ (ForcingNegCode.compiled ForcingTargetTheory.constructibleOrder p.w p.a p.A p.f p.j Y Q))
     (child : Derives Γ (ForcingConjunctionMono.guardedComparison test p.w p.z p.a p.f X Y
@@ -4055,10 +4045,9 @@ private theorem separationGuard_map {m l} (p : DensityFrame m) (r : Fin m → Fi
     ForcingSeparationConstructible.carrierGuard_rename, separationNamesGuard, admissibleNameTable_rename,
     DensityFrame.map, Function.comp_def, lift_old, lift_slot]
 
-private theorem separation_comparison_rules {m} {Γ : Context m} (p : DensityFrame m)
+private model_theorem separation_comparison_rules {m} {Γ : Context m} (p : DensityFrame m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
-    (hA : Derives Γ (successor p.A p.a)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j)) (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K)) :
+    (hA : Derives Γ (successor p.A p.a)) ⟪sourceConditionMatrices⟫ :
     ForcingConjunctionMono.ComparisonRules Γ
       (ForcingConjunctionMono.guardedMatrix test p.w p.z p.a p.f (separationGuard p))
       ForcingTargetTheory.constructibleOrder p.w p.a p.A p.f p.j := by
@@ -4101,12 +4090,10 @@ private theorem separation_matrix_at {m l} (p : DensityFrame m) (r : Fin m → F
 
 /-- Recover the name-domain proof of an actual atomic operand from the
 bound-variable lookup and the guarded assignment, at any internal scope. -/
-private theorem with_separation_operand_name {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem with_separation_operand_name {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (t X G : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (nil : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.z p.z p.b p.R))
     (names : Derives Γ (admissibleNameTable ForcingTargetTheory.constructibleNameDomain p G))
     (ht : Derives Γ (SyntaxTermSyntax.term p.w p.a p.z t))
@@ -4156,12 +4143,10 @@ private theorem with_separation_operand_name {m} {Γ : Context m} (hZ : ZFContex
 
 /-- At the original direct atomic row, produce the two name guards that
 the L comparison needs, including the checked proof for each actual term. -/
-private theorem with_separation_atomic_names {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem with_separation_atomic_names {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (equality : Bool) (x y Q G : Fin m) (row : Fin 5 → Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (nil : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.z p.z p.b p.R))
     (names : Derives Γ (admissibleNameTable ForcingTargetTheory.constructibleNameDomain p G))
     (hx : Derives Γ (SyntaxTermSyntax.term p.w p.a p.z x)) (hy : Derives Γ (SyntaxTermSyntax.term p.w p.a p.z y))
@@ -4207,12 +4192,11 @@ private theorem with_separation_atomic_names {m} {Γ : Context m} (hZ : ZFContex
       of_eq (implication_rename _ _ _ _ _ _ s) (carry proof₁)⟩
   · exact ⟨data₂, quote₂, query₂, proof₂⟩
 
-private theorem separation_atomic_at_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_atomic_at_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (equality reverse : Bool) (x y P P' Q Q' G : Fin m) (row : Fin 5 → Fin m)
     (condition i carrier raw member : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j)) (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (hG : Derives Γ (formulaCode p.w G p.z p.b))
     (nil : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.z p.z p.b p.R))
     (names : Derives Γ (admissibleNameTable ForcingTargetTheory.constructibleNameDomain p G))
@@ -4268,11 +4252,10 @@ private theorem separation_atomic_at_row {m} {Γ : Context m} (hZ : ZFContext.Ev
         (transfer.mpr (witness_proof_output _ _ _ _ (ρ Q') V (eq_symm same)
           (of_eq (implication_rename _ _ _ _ _ _ ρ) (pass proof))))
 
-private theorem separation_atomic_query {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_atomic_query {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (equality reverse : Bool) (x y P P' Q Q' G : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j)) (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (hG : Derives Γ (formulaCode p.w G p.z p.b))
     (guard : Derives Γ (ForcingSeparationConstructible.carrierGuard p.w p.z p.f p.j p.K p.b p.S G))
     (names : Derives Γ (admissibleNameTable ForcingTargetTheory.constructibleNameDomain p G))
@@ -4325,11 +4308,10 @@ private theorem separation_atomic_query {m} {Γ : Context m} (hZ : ZFContext.Evi
 
 /-- Both real compiler histories on one parsed membership or equality atom
 give the guarded bidirectional induction conclusion. -/
-private theorem separation_atomic_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_atomic_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (equality : Bool) (n forest x y P P' : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j)) (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (hA : Derives Γ (successor p.A p.a)) (hB : Derives Γ (successor p.B p.A)) (hC : Derives Γ (successor p.C p.B))
     (hn : Derives Γ (.mem n p.w))
     (atom : Derives Γ (if equality then SyntaxAtomSyntax.equalAt p.w p.a p.z x y n
@@ -4510,11 +4492,10 @@ private theorem separation_nullary_step {m} {Γ : Context m} (hZ : ZFContext.Evi
 
 /-- Both executions are read at the original binary constructor; invoke the
 object induction hypothesis only on the two strictly smaller source codes. -/
-private theorem separation_binary_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_binary_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (kind : Fin 4) (n x y P Q : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j)) (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (hA : Derives Γ (successor p.A p.a)) (hB : Derives Γ (successor p.B p.A))
     (hC : Derives Γ (successor p.C p.B)) (hn : Derives Γ (OrdinalSyntax.ordinal n))
     (head : Derives Γ (binaryCode kind p.w x y n))
@@ -4536,11 +4517,10 @@ private theorem separation_binary_step {m} {Γ : Context m} (hZ : ZFContext.Evid
   intro l Δ r v X Y zf carry below left right
   exact of_eq (separation_matrix_at p r X Y).symm (child r v X Y zf carry below (.conjI left right))
 
-private theorem separation_negative_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_negative_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (n x P Q : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j)) (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (hA : Derives Γ (successor p.A p.a)) (hB : Derives Γ (successor p.B p.A))
     (hC : Derives Γ (successor p.C p.B)) (hn : Derives Γ (OrdinalSyntax.ordinal n))
     (head : Derives Γ (SyntaxLogicalSyntax.singleCode 4 p.w x n))
@@ -4999,11 +4979,10 @@ private theorem opened_child_query_at_update {m} {Γ : Context m} (hZ : ZFContex
 
 /-- Identify the guard's raw output with the canonical domain query at the
 selected table, even when the raw execution uses the prior condition. -/
-private theorem with_separation_open_domain {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem with_separation_open_domain {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (condition prior head rawBound rawFree var guard D : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (hPrior : Derives Γ (SyntaxTermSyntax.term p.w p.z p.b prior))
     (hName : Derives Γ (SyntaxTermSyntax.term p.w p.z p.b head))
     (nil : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.z p.z p.b p.R))
@@ -5043,12 +5022,11 @@ private theorem with_separation_open_domain {m} {Γ : Context m} (hZ : ZFContext
     (SyntaxMixedFormulaJudgmentSubst.subst_q _ _ _ _ _ _ _ _ _ _ (eq_symm eq) query)
 
 /-- Replay the domain guard and both rebound records at the same opened name. -/
-private theorem separation_existential_at_open_name {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_existential_at_open_name {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (G condition tail skipped prior head one direct rawBound rawTail rawFree : Fin m)
     (zero var guard D X Xraw Y Yraw U V L R : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z)) (hA : Derives Γ (successor p.A p.a))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (hG : Derives Γ (formulaCode p.w G p.z p.b)) (hL : Derives Γ (formulaCode p.w L p.z p.b))
     (base : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.a p.z p.b p.T))
     (update : Derives Γ (ForcingReflexiveImages.replacement p.w p.f p.z p.b p.S p.j condition p.SOld))
@@ -5112,12 +5090,11 @@ private theorem separation_existential_at_open_name {m} {Γ : Context m} (hZ : Z
 /-- Parse both substituted witness bodies. Their domain conjunct is the
 same query by internal substitution functionality. Allocate the direct
 name list from the actual head and tail in this frame. -/
-private theorem separation_existential_name_queries {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_existential_name_queries {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (G condition tail skipped prior head one rawBound rawTail rawFree : Fin m)
     (zero var guard X Xraw Y Yraw leftBody rightBody L R : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z)) (hA : Derives Γ (successor p.A p.a))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K)) (hG : Derives Γ (formulaCode p.w G p.z p.b))
+    ⟪sourceConditionMatrices⟫ (hG : Derives Γ (formulaCode p.w G p.z p.b))
     (base : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.a p.z p.b p.T))
     (update : Derives Γ (ForcingReflexiveImages.replacement p.w p.f p.z p.b p.S p.j condition p.SOld))
     (hCond : Derives Γ (SyntaxTermSyntax.term p.w p.z p.b condition))
@@ -5188,7 +5165,7 @@ private theorem separation_existential_name_queries {m} {Γ : Context m} (hZ : Z
 /-- Transfer the actual inner existential in the forcing compiler shell.
 The condition opening supplies the reindexed name and condition tables;
 the two fresh openings share the witness, the guard and the free column. -/
-private theorem separation_existential_name_binder {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_existential_name_binder {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (G one d head outerBound outerFree : Fin m)
     (condition tail skipped prior freeBase zero var guard X Xraw Y Yraw bodyL bodyR exL exR P Q : Fin m)
     (images v : Fin 10 → Fin m) (u s : Fin 9 → Fin m)
@@ -5197,8 +5174,7 @@ private theorem separation_existential_name_binder {m} {Γ : Context m} (hZ : ZF
     (openedR : Derives Γ (ForcingFreshParentOpening.quantifiedData false p.w p.z p.B p.f p.C p.b one d head
       outerBound outerFree exR bodyR Q v s))
     (hA : Derives Γ (successor p.A p.a))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (hG : Derives Γ (formulaCode p.w G p.z p.b))
     (selected : Derives Γ (ForcingWeakenedImages.data p.w p.a p.f p.z p.b d p.T p.S images))
     (tables : Derives Γ (forallNameTables {p with b := d, T := images 8, S := freeBase}
@@ -5661,7 +5637,7 @@ private theorem with_separation_name_binder_tables {m} {Γ : Context m} (hZ : ZF
 
 /-- Discharge the witness-name quantifier directly from the two original
 parent queries in the opened condition context. -/
-private theorem separation_under_name_quantifier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_under_name_quantifier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (G raw tail free condition prior : Fin m)
     (zero var guard X Xraw Y Yraw bodyL bodyR exL exR P Q : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z)) (hCscope : Derives Γ (successor p.C p.B))
@@ -5670,8 +5646,7 @@ private theorem separation_under_name_quantifier {m} {Γ : Context m} (hZ : ZFCo
     (atL : Derives Γ (substituted p.w raw free p.B p.f p.z p.b exL P))
     (atR : Derives Γ (substituted p.w raw free p.B p.f p.z p.b exR Q))
     (hA : Derives Γ (successor p.A p.a)) (hB : Derives Γ (successor p.B p.A))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K)) (hG : Derives Γ (formulaCode p.w G p.z p.b))
+    ⟪sourceConditionMatrices⟫ (hG : Derives Γ (formulaCode p.w G p.z p.b))
     (bound : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.a p.z p.b p.T))
     (hC : Derives Γ (SyntaxTermSyntax.term p.w p.z p.b condition)) (hP : Derives Γ (SyntaxTermSyntax.term p.w p.z p.b prior))
     (first : Derives Γ (StructuralListSyntax.consCode p.w condition tail raw))
@@ -5785,13 +5760,12 @@ set_option maxHeartbeats 1200000 in
 /-- Compare the whole condition body of the two actual compiler shells.
 Its first conjunct proves that this very condition belongs to the ground
 carrier; the inherited names and this membership license the name step. -/
-private theorem separation_at_strengthening_condition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_at_strengthening_condition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (G W Local one d cond prior tail raw selected X Y Xraw P Q L R : Fin m)
     (images : Fin 10 → Fin m) (ec : Fin 8 → Fin m) (u s : Fin 7 → Fin m)
     (hz : Derives Γ (empty p.z)) (hA : Derives Γ (successor p.A p.a))
     (hB : Derives Γ (successor p.B p.A)) (hC : Derives Γ (successor p.C p.B))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K)) (hOne : Derives Γ (successor one p.z))
+    ⟪sourceConditionMatrices⟫ (hOne : Derives Γ (successor one p.z))
     (weak : Derives Γ (SyntaxWeakenFreeSyntax.weakened p.w p.z p.b d G W))
     (typed : Derives Γ (formulaCode p.w Local p.z d)) (support : Derives Γ (implication test p.w p.z d Local W))
     (alignment : Derives Γ (ForcingPPLeaf.carrierAlignment p.w p.f p.j p.K p.S))
@@ -5874,13 +5848,12 @@ private theorem separation_at_strengthening_condition {m} {Γ : Context m} (hZ :
 /-- Close the strengthening-condition existential at the source and target
 queries under the outer condition. Both the fresh condition and its selected
 column are constructed in the current proof scope. -/
-private theorem separation_strengthening_quantifier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_strengthening_quantifier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (G prior conditionPrefix X Y Xraw P Q L R : Fin m)
     (ec : Fin 8 → Fin m) (u s : Fin 7 → Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z)) (hA : Derives Γ (successor p.A p.a))
     (hB : Derives Γ (successor p.B p.A)) (hC : Derives Γ (successor p.C p.B))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K)) (hG : Derives Γ (formulaCode p.w G p.z p.b))
+    ⟪sourceConditionMatrices⟫ (hG : Derives Γ (formulaCode p.w G p.z p.b))
     (alignment : Derives Γ (ForcingPPLeaf.carrierAlignment p.w p.f p.j p.K p.S))
     (names : Derives Γ (admissibleNameTable ForcingTargetTheory.constructibleNameDomain p G))
     (nil : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.z p.z p.b p.R))
@@ -6015,12 +5988,11 @@ private theorem separation_under_outer_guards {m} {Γ : Context m} (hZ : ZFConte
 set_option maxHeartbeats 1200000 in
 /-- Transport a pair of actual existential-compiler parent queries through
 their full outer universal, two implications and both existential binders. -/
-private theorem separation_existential_shell_query {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_existential_shell_query {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (G X Y Xraw P Q L R : Fin m) (ec : Fin 8 → Fin m) (u s : Fin 7 → Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
     (hA : Derives Γ (successor p.A p.a)) (hB : Derives Γ (successor p.B p.A)) (hC : Derives Γ (successor p.C p.B))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K)) (hG : Derives Γ (formulaCode p.w G p.z p.b))
+    ⟪sourceConditionMatrices⟫ (hG : Derives Γ (formulaCode p.w G p.z p.b))
     (alignment : Derives Γ (ForcingPPLeaf.carrierAlignment p.w p.f p.j p.K p.S))
     (names : Derives Γ (admissibleNameTable ForcingTargetTheory.constructibleNameDomain p G))
     (nil : Derives Γ (SyntaxMixedImageCodeSyntax.termList p.w p.z p.z p.b p.R))
@@ -6113,12 +6085,11 @@ private theorem separation_existential_shell_query {m} {Γ : Context m} (hZ : ZF
         (separationCompared_at_tables (({p with a := p.A} : DensityFrame m).map τ) (η d) (η one)
           (η (v 8)) (η (v 9)) (τ X) (τ Y))) (keep compared)) pU
 
-private theorem separation_guarded_existential {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_guarded_existential {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (X Y P Q : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
     (hA : Derives Γ (successor p.A p.a)) (hB : Derives Γ (successor p.B p.A)) (hC : Derives Γ (successor p.C p.B))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (left : Derives Γ (ForcingExistCode.compiled ForcingTargetTheory.constructibleOrder
       ForcingTargetTheory.constructibleNameDomain p.w p.a p.A p.B p.C p.f p.j X P))
     (right : Derives Γ (ForcingExistCode.compiled ForcingTargetTheory.constructibleOrder
@@ -6177,12 +6148,11 @@ private theorem separation_guarded_existential {m} {Γ : Context m} (hZ : ZFCont
 
 /-- Native universal compilation is the pinned negation of an existential
 whose body is the negated child, at the successor scope. -/
-private theorem separation_guarded_universal {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_guarded_universal {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (X Y P Q : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
     (hA : Derives Γ (successor p.A p.a)) (hB : Derives Γ (successor p.B p.A)) (hC : Derives Γ (successor p.C p.B))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K))
+    ⟪sourceConditionMatrices⟫
     (left : Derives Γ (ForcingLogicalCode.universal ForcingTargetTheory.constructibleOrder
       ForcingTargetTheory.constructibleNameDomain p.w p.a p.A p.B p.C p.f p.j X P))
     (right : Derives Γ (ForcingLogicalCode.universal ForcingTargetTheory.constructibleOrder
@@ -6213,12 +6183,11 @@ private theorem separation_guarded_universal {m} {Γ : Context m} (hZ : ZFContex
     hw₁ hz₁ hA₁ hf₁ hj₁ hK₁ (of_eq (ForcingNegCode.compiled_rename _ _ _ _ _ _ _ _ s) (move (.conjR (.conjR lhs))))
     (.conjR (.conjR rhs)) ex)
 
-private theorem separation_quantified_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+private model_theorem separation_quantified_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (p : DensityFrame m) (universal : Bool) (n x P Q : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
     (hA : Derives Γ (successor p.A p.a)) (hB : Derives Γ (successor p.B p.A)) (hC : Derives Γ (successor p.C p.B))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K)) (hn : Derives Γ (OrdinalSyntax.ordinal n))
+    ⟪sourceConditionMatrices⟫ (hn : Derives Γ (OrdinalSyntax.ordinal n))
     (head : Derives Γ (SyntaxLogicalSyntax.singleCode (SyntaxLogicalSyntax.quantifierTag universal) p.w x n))
     (runs : Derives Γ (separationCompilations p n P Q))
     (child : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (X Y : Fin l), ZFContext.Evidence Δ →
@@ -6447,10 +6416,9 @@ private theorem separationEarlier_at_scopes {m} (p : DensityFrame m) (a A B C n 
 private theorem separationCompared_at_scopes {m} (p : DensityFrame m) (A B C X Y : Fin m) :
     separationCompared p X Y = separationCompared {p with A := A, B := B, C := C} X Y := rfl
 
-private theorem separation_body_progress {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (p : DensityFrame m) (n : Fin m)
+private model_theorem separation_body_progress {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (p : DensityFrame m) (n : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K)) (hn : Derives Γ (.mem n p.w))
+    ⟪sourceConditionMatrices⟫ (hn : Derives Γ (.mem n p.w))
     (below : Derives Γ (separationEarlier p n)) : Derives Γ (separationBodyProperty p n) := by
   apply OriginalUniversalBlock.intro_many 3
   apply Derives.impI
@@ -6507,10 +6475,9 @@ private theorem separationBodyMatrix_pred {m l} (p : DensityFrame m) (r : Fin m 
 
 /-- Bounded membership induction in the target object theory, on the common
 internal omega. The caller supplies only the actual compiler histories. -/
-private theorem separation_comparison_at_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (p : DensityFrame m) (n X Y : Fin m)
+private model_theorem separation_comparison_at_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (p : DensityFrame m) (n X Y : Fin m)
     (hw : Derives Γ (omega p.w)) (hz : Derives Γ (empty p.z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 p.f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 p.j))
-    (hK : Derives Γ (SyntaxNumeralSyntax.numeral 40 p.K)) (hn : Derives Γ (.mem n p.w)) (ha : Derives Γ (.mem p.a p.w))
+    ⟪sourceConditionMatrices⟫ (hn : Derives Γ (.mem n p.w)) (ha : Derives Γ (.mem p.a p.w))
     (runs : Derives Γ (separationCompilations p n X Y)) : Derives Γ (separationCompared p X Y) := by
   let matrix := separationBodyMatrix p
   have prog : Derives Γ (BoundedInduction.progressive matrix id p.w) := by

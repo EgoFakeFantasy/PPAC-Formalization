@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingMemberGuard
 
 
@@ -9,11 +10,6 @@ open Internal Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax
 set_option maxRecDepth 32768
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def result {m} (w P V Z : Fin m) : Formula m := .ex
-  ((SyntaxAtomSyntax.zeroScalar w.castSucc (Fin.last m)).conj
-    (SyntaxAtomSyntax.memberCode w.castSucc (Fin.last m) P.castSucc V.castSucc Z.castSucc))
-derive_rename result {m l} (w P V Z) with ρ using
-  [Formula.rename, SyntaxAtomSyntax.zeroScalar_rename, SyntaxAtomSyntax.memberCode_rename, Formula.liftRen,
-   Fin.lastCases_last, Fin.lastCases_castSucc]
-
+source_relation result {m l} (w P V Z : Fin m) via ρ :=
+  ⟪∃ x, SyntaxAtomSyntax.zeroScalar(w, x) ∧ SyntaxAtomSyntax.memberCode(w, x, P, V, Z)⟫
 end PPAC.Migration.ForcingMemberGuardOpening

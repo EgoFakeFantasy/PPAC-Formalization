@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingRawGuardOpening
 import PPAC.Migration.ForcingRawNegTail
 import PPAC.Migration.ForcingOldParentInstance
@@ -22,12 +23,8 @@ def nestedData {m} (kind : Fin 4) (w D S a f z T M O L I Y : Fin m) (v : Fin 4 �
 derive_rename nestedData {m l} (kind : Fin 4) (w D S a f z T M O L I Y : Fin m) (v : Fin 4 → Fin m) (rho : Fin m → Fin l) by
   simp only [nestedData, Formula.rename, ForcingFormulaDiagram.binaryData_rename]
 
-def nestedOutputs {m} (kind : Fin 4) (w D S a f z T M O L I Y : Fin m) : Formula m :=
-  existsMany 4 (nestedData kind (old 4 w) (old 4 D) (old 4 S) (old 4 a) (old 4 f) (old 4 z) (old 4 T)
-    (old 4 M) (old 4 O) (old 4 L) (old 4 I) (old 4 Y) (slot 4))
-
-derive_rename nestedOutputs {m l} (kind : Fin 4) (w D S a f z T M O L I Y : Fin m) (rho : Fin m → Fin l) by
-  simp only [nestedOutputs, existsMany_rename, nestedData_rename, lift_old, lift_slot]
+source_relation nestedOutputs {m l} (kind : Fin 4) (w D S a f z T M O L I Y : Fin m) via rho :=
+  ⟪∃ᵥ witnesses : 4, nestedData(kind, w, D, S, a, f, z, T, M, O, L, I, Y, witnesses)⟫
 
 private def four {m} (a b c d : Fin m) : Fin 4 → Fin m :=
   Fin.cases a (Fin.cases b (SyntaxAtomSyntax.two c d))
@@ -109,12 +106,8 @@ def guardData {k m} (Reln : Source.Formula (k+2)) (w D S a f z T P head M O L I 
 derive_rename guardData {k m l} (Reln : Source.Formula (k+2)) (w D S a f z T P head M O L I Y : Fin m) (v : Fin 4 → Fin m) (rho : Fin m → Fin l) by
   simp only [guardData, Formula.rename, data_rename, ForcingGuardOpening.result_rename]
 
-def guarded {k m} (Reln : Source.Formula (k+2)) (w D S a f z T P head M O L I Y : Fin m) : Formula m :=
-  existsMany 4 (guardData Reln (old 4 w) (old 4 D) (old 4 S) (old 4 a) (old 4 f) (old 4 z) (old 4 T)
-    (old 4 P) (old 4 head) (old 4 M) (old 4 O) (old 4 L) (old 4 I) (old 4 Y) (slot 4))
-
-derive_rename guarded {k m l} (Reln : Source.Formula (k+2)) (w D S a f z T P head M O L I Y : Fin m) (rho : Fin m → Fin l) by
-  simp only [guarded, existsMany_rename, guardData_rename, lift_old, lift_slot]
+source_relation guarded {k m l} (Reln : Source.Formula (k+2)) (w D S a f z T P head M O L I Y : Fin m) via rho :=
+  ⟪∃ᵥ witnesses : 4, guardData(Reln, w, D, S, a, f, z, T, P, head, M, O, L, I, Y, witnesses)⟫
 
 theorem from_shell {k m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma) (Reln : Source.Formula (k+2))
     (w z a f alpha b A B t R S n x Parent own head M O L I X : Fin m)

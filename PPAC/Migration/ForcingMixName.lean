@@ -176,8 +176,7 @@ theorem exists_mix (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   obtain ⟨name,hn⟩ := ForcingCollectedName.exists_collected hM (test R) (inputs env P J f a) C idC P
   exact ⟨name,(collected_iff hC hid).mp hn⟩
 
-theorem edge_mix (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P J f a name : M.Carrier .set}
+model_theorem edge_mix ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P J f a name : M.Carrier .set}
     (hn : Mix R env P J f a name) (child p : M.Carrier .set) :
     PureKuratowski.PairMember M child p name ↔ EdgeEntry R env P J f a child p := by
   constructor

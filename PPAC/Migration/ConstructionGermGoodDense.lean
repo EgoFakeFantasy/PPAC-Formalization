@@ -3,7 +3,7 @@ regular Hartogs(omega) bit index used by ConcreteSystem.kappa.
 Assemble the existing pair-separating Complete extension, actual rows and
 full germ pattern. Both Complete and actual pattern injectivity hold for
 the SAME extending condition. Consumer: conditionSelector/component_selector_dense. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermPatternInjectivity
 import PPAC.Migration.ConstructionGermBoundedRows
 
@@ -25,20 +25,15 @@ def Good (w D chain H G N K C B lo hi det p : M.Carrier .set) : Prop := ∃ alph
 
 def good {m : Nat} (w D chain H G N K C B lo hi det p : Fin m) : Project.Formula 1 m := (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound 7) (.bound K.succ.succ.succ.succ.succ.succ.succ.succ)) (.conj (ConstructionCohenRows.rows C.succ.succ.succ.succ.succ.succ.succ.succ B.succ.succ.succ.succ.succ.succ.succ.succ lo.succ.succ.succ.succ.succ.succ.succ.succ hi.succ.succ.succ.succ.succ.succ.succ.succ p.succ.succ.succ.succ.succ.succ.succ.succ 6) (.conj (ConstructionGermEventual.space 7 B.succ.succ.succ.succ.succ.succ.succ.succ 5) (.conj (ConstructionGermEventual.space w.succ.succ.succ.succ.succ.succ.succ.succ 5 4) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 2 4 3)) (.conj (ConstructionGermEventual.classes w.succ.succ.succ.succ.succ.succ.succ.succ 4 3) (.conj (ConstructionGermEventual.projection w.succ.succ.succ.succ.succ.succ.succ.succ 4 2) (.conj (ConstructionGermEventual.exactProjection w.succ.succ.succ.succ.succ.succ.succ.succ 2) (.conj (ConstructionGermEventual.space N.succ.succ.succ.succ.succ.succ.succ.succ 3 1) (.conj (ConstructionGermPattern.pattern w.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ chain.succ.succ.succ.succ.succ.succ.succ.succ H.succ.succ.succ.succ.succ.succ.succ.succ G.succ.succ.succ.succ.succ.succ.succ.succ N.succ.succ.succ.succ.succ.succ.succ.succ 7 B.succ.succ.succ.succ.succ.succ.succ.succ 5 3 1 det.succ.succ.succ.succ.succ.succ.succ.succ 6 2 0) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection 0 G.succ.succ.succ.succ.succ.succ.succ.succ 1)) (ConstructionGermComplete.complete w.succ.succ.succ.succ.succ.succ.succ.succ H.succ.succ.succ.succ.succ.succ.succ.succ N.succ.succ.succ.succ.succ.succ.succ.succ det.succ.succ.succ.succ.succ.succ.succ.succ 7 p.succ.succ.succ.succ.succ.succ.succ.succ))))))))))))))))))))
 
-interpret_project_formula good {m} (w D chain H G N K C B lo hi det p) ↔ Good
-  closed_with [ProjectSyntax.freeClosed, ConstructionCohenRows.rows_freeClosed,
-    ConstructionGermEventual.space_freeClosed, ConstructionGermEventual.classes_freeClosed,
-    ConstructionGermEventual.projection_freeClosed, ConstructionGermEventual.exactProjection_freeClosed,
-    ConstructionGermPattern.pattern_freeClosed, ConstructionGermComplete.complete_freeClosed]
-  interpreted_with [ConstructionCohenRows.rows_semantics hM, ConstructionGermEventual.space_semantics hM,
-    ConstructionGermEventual.classes_semantics hM, ConstructionGermEventual.projection_semantics hM,
-    ConstructionGermEventual.exactProjection_semantics hM, ConstructionGermPattern.pattern_semantics hM,
-    ConstructionGermComplete.complete_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M)]
+certify_project_model good {m} (w D chain H G N K C B lo hi det p) ↔ Good
+  using [closure_rule (ProjectSyntax.freeClosed), ConstructionCohenRows.rows, ConstructionGermEventual.space,
+    ConstructionGermEventual.classes, ConstructionGermEventual.projection,
+    ConstructionGermEventual.exactProjection, ConstructionGermPattern.pattern,
+    ConstructionGermComplete.complete,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)),
+    project_source_rule ForcingSupportSize.mapsTo, project_source_rule ForcingSupportSize.injection]
 
-theorem good_dense (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem good_dense ⟪modelWithDirectedChoice⟫
     {w D I mul q zero root vertices chain H G N X reps det J K C B S lo hi p : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hHartogs : ConstructionSaturationIndex.Hartogs hM w K)

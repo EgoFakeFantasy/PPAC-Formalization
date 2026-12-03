@@ -76,15 +76,13 @@ private theorem collect_family_graph (hM : FirstOrder.Theory.Models M nativeZF) 
   exact ⟨fun h => (hRel i name).mp ((he i name).mp h).2,
     fun h => (he i name).mpr ⟨hd i name h,(hRel i name).mpr h⟩⟩
 
-theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul I K c t b labels E : Fin k)
+model_theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul I K c t b labels E : Fin k)
     {B w mu : M.Carrier .set}
     (hp : Presentation (env (rho 0)) (env I) (env K) B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier (env I) (env G))
     (hF : ForcingSupportFilter.Filter (env I) (env G) mu (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hc : ForcingConditionGraphs.FunctionOn (env K) (env c)) (ht : ForcingWithTopCarrier.Empty (env t))
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env c) (env t) (env b) (env labels))
     (hE : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env E)) :
@@ -124,15 +122,13 @@ theorem quotient_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
     ForcingCollectedName.collected_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
-theorem exists_quotient (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul I K c t b labels E : Fin k)
+model_theorem exists_quotient (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul I K c t b labels E : Fin k)
     {B w mu : M.Carrier .set}
     (hp : Presentation (env (rho 0)) (env I) (env K) B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier (env I) (env G))
     (hF : ForcingSupportFilter.Filter (env I) (env G) mu (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hc : ForcingConditionGraphs.FunctionOn (env K) (env c)) (ht : ForcingWithTopCarrier.Empty (env t))
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env c) (env t) (env b) (env labels))
     (hE : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env E)) :
@@ -141,8 +137,7 @@ theorem exists_quotient (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   obtain ⟨name,hn⟩ := ForcingCollectedName.exists_collected hM allConditions env (env I) f (env (rho 6))
   exact ⟨name,f,hf,hn⟩
 
-theorem mem_quotient (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul I K c t b labels E : Fin k)
+model_theorem mem_quotient (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul I K c t b labels E : Fin k)
     {name y p : M.Carrier .set}
     (hn : Quotient env rho G F mul I K c t b labels E name)
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
@@ -169,15 +164,13 @@ theorem mem_quotient (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       ⟨hr,i,((family_semantics env rho G F mul I K c t b labels E i cls).mp hic).1,
         (hf.2 i cls).mpr hic,fun h => h⟩,hpre.1 r hr,heq⟩
 
-theorem hs_and_fixed (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul I K c t b labels E : Fin k)
+model_theorem hs_and_fixed (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul I K c t b labels E : Fin k)
     {B w mu name : M.Carrier .set}
     (hp : Presentation (env (rho 0)) (env I) (env K) B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier (env I) (env G))
     (hF : ForcingSupportFilter.Filter (env I) (env G) mu (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hc : ForcingConditionGraphs.FunctionOn (env K) (env c)) (ht : ForcingWithTopCarrier.Empty (env t))
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env c) (env t) (env b) (env labels))
     (hE : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env E))
@@ -217,15 +210,13 @@ theorem hs_and_fixed (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ((hFix g).mpr ⟨hg,fun _ => ⟨a,hga,hEE⟩⟩) hga
 
 /-- Exact source isClass predicate, for every internal HS name and condition. -/
-theorem mem_quotient_iff_isClass (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul I K c t b labels E : Fin k)
+model_theorem mem_quotient_iff_isClass (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul I K c t b labels E : Fin k)
     {B w mu name y p : M.Carrier .set}
     (hp : Presentation (env (rho 0)) (env I) (env K) B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier (env I) (env G))
     (hF : ForcingSupportFilter.Filter (env I) (env G) mu (env F))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hc : ForcingConditionGraphs.FunctionOn (env K) (env c)) (ht : ForcingWithTopCarrier.Empty (env t))
     (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env c) (env t) (env b) (env labels))
     (hE : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env E))

@@ -2,7 +2,7 @@
 Reuse the actual internal ideal cofinal sequence, unique contraction vertices,
 and native definable function graphs. The final cofinality quantifies the
 ENTIRE original component, including vertices not reached from the root. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionComponentCarrier
 import PPAC.Migration.ConstructionProbeMappedPath
 import PPAC.Migration.ConstructionRoundStepSyntax
@@ -43,57 +43,24 @@ theorem step_unique (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨rfl,rfl,rfl⟩ := ConstructionComponentVertices.contraction_unique hM hm hv hS hT hA hB
   exact ConstructionComponentCarrier.code_unique hM hCode hCode'
 
-def step {m : Nat} (D I mul q r U n v : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.conj (ConstructionComponentCarrier.code v.succ.succ.succ (2 : Fin
-  (m+3)) (1 : Fin (m+3)) (0 : Fin (m+3))) (.conj (ConstructionComponentVertices.vertex
-  D.succ.succ.succ I.succ.succ.succ mul.succ.succ.succ q.succ.succ.succ (2 : Fin (m+3)) (1 : Fin
-  (m+3)) (0 : Fin (m+3))) (ConstructionComponentVertices.arrow D.succ.succ.succ mul.succ.succ.succ
-  r.succ.succ.succ U.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3)) n.succ.succ.succ))))))
-
-interpret_project_formula step {m} (D I mul q r U n v) ↔ Step
-  closed_with [ConstructionComponentCarrier.code_freeClosed, ConstructionComponentVertices.vertex_freeClosed,
-    ConstructionComponentVertices.arrow_freeClosed]
-  interpreted_with [ConstructionComponentCarrier.code_semantics hM, ConstructionComponentVertices.vertex_semantics hM,
-    ConstructionComponentVertices.arrow_semantics hM]
+project_model step {m} (D I mul q r U n v) ↔ Step
+  atom_rules []
+  using [ConstructionComponentCarrier.code, ConstructionComponentVertices.vertex,
+    ConstructionComponentVertices.arrow]
 
 def encodedArrow {m : Nat} (D I mul q v w n : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj
-  (ConstructionComponentCarrier.code v.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (4 : Fin (m+6))
-  (3 : Fin (m+6))) (.conj (ConstructionComponentCarrier.code w.succ.succ.succ.succ.succ.succ (2 : Fin
-  (m+6)) (1 : Fin (m+6)) (0 : Fin (m+6))) (.conj (ConstructionComponentVertices.vertex
-  D.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ
-  q.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (4 : Fin (m+6)) (3 : Fin (m+6))) (.conj
-  (ConstructionComponentVertices.vertex D.succ.succ.succ.succ.succ.succ
-  I.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ (2
-  : Fin (m+6)) (1 : Fin (m+6)) (0 : Fin (m+6))) (ConstructionComponentVertices.arrow
-  D.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (3 : Fin (m+6)) (2
-  : Fin (m+6)) (0 : Fin (m+6)) n.succ.succ.succ.succ.succ.succ)))))))))))
+  project_from EncodedArrow {m} (D I mul q v w n) atom_rules []
 
-interpret_project_formula encodedArrow {m} (D I mul q v w n) ↔ EncodedArrow
-  closed_with [ConstructionComponentCarrier.code_freeClosed, ConstructionComponentVertices.vertex_freeClosed,
-    ConstructionComponentVertices.arrow_freeClosed]
-  interpreted_with [ConstructionComponentCarrier.code_semantics hM, ConstructionComponentVertices.vertex_semantics hM,
-    ConstructionComponentVertices.arrow_semantics hM]
+certify_project_model encodedArrow {m} (D I mul q v w n) ↔ EncodedArrow
+  using [ConstructionComponentCarrier.code, ConstructionComponentVertices.vertex,
+    ConstructionComponentVertices.arrow]
 
 def encodedCommon {m : Nat} (D I mul q v w : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj
-  (ConstructionComponentCarrier.code v.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (4 : Fin (m+6))
-  (3 : Fin (m+6))) (.conj (ConstructionComponentCarrier.code w.succ.succ.succ.succ.succ.succ (2 : Fin
-  (m+6)) (1 : Fin (m+6)) (0 : Fin (m+6))) (.conj (ConstructionComponentVertices.vertex
-  D.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ
-  q.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (4 : Fin (m+6)) (3 : Fin (m+6))) (.conj
-  (ConstructionComponentVertices.vertex D.succ.succ.succ.succ.succ.succ
-  I.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ (2
-  : Fin (m+6)) (1 : Fin (m+6)) (0 : Fin (m+6))) (ConstructionComponentVertices.common
-  D.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ
-  q.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (3 : Fin (m+6)) (2 : Fin (m+6)) (0 : Fin
-  (m+6)))))))))))))
+  project_from EncodedCommon {m} (D I mul q v w) atom_rules []
 
-interpret_project_formula encodedCommon {m} (D I mul q v w) ↔ EncodedCommon
-  closed_with [ConstructionComponentCarrier.code_freeClosed, ConstructionComponentVertices.vertex_freeClosed,
-    ConstructionComponentVertices.common_freeClosed]
-  interpreted_with [ConstructionComponentCarrier.code_semantics hM, ConstructionComponentVertices.vertex_semantics hM,
-    ConstructionComponentVertices.common_semantics hM]
+certify_project_model encodedCommon {m} (D I mul q v w) ↔ EncodedCommon
+  using [ConstructionComponentCarrier.code, ConstructionComponentVertices.vertex,
+    ConstructionComponentVertices.common]
 
 
 /-- Replacement constructs the unique contraction map on the full ideal. -/
@@ -139,8 +106,7 @@ def Chain (w D I mul q zero v X f : M.Carrier .set) : Prop :=
 /-- Pinned source component_cofinal_chain. The sequence of ideal indices
 comes from the existing internal cofinal-sequence proof. Its unique contraction
 map is composed with it as an actual native set function. -/
-theorem component_cofinal_chain (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem component_cofinal_chain ⟪modelWithDirectedChoice⟫
     {w Q R top D I mul e mark H C q r a U zero v X : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hQ : ConstructionFractionOrder.Carrier w Q)
@@ -188,28 +154,11 @@ theorem component_cofinal_chain (hM : FirstOrder.Theory.Models M nativeZF)
       s,b,V,p,d,P,hzCode,hx,hzVertex,hP,
       ConstructionComponentVertices.compose hm hzVertex hT hZ hTail hProduct⟩
 
-def chain {m : Nat} (w D I mul q zero v X f : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo f w X)) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge f zero v)) (.conj (.forallE (.forallE (.forallE (.forallE (.imp
-  (ConstructionBaseCostBound.natLeF (3 : Fin (m+4)) (2 : Fin (m+4))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge f.succ.succ.succ.succ (3 : Fin (m+4)) (1 : Fin (m+4)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ.succ.succ (2 : Fin (m+4)) (0 : Fin (m+4))))
-  (.existsE (encodedArrow D.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ
-  q.succ.succ.succ.succ.succ (2 : Fin (m+5)) (1 : Fin (m+5)) (0 : Fin (m+5))))))))))) (.conj (.forallE
-  (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ (1 : Fin (m+2)) (0 : Fin
-  (m+2)))) (encodedCommon D.succ.succ I.succ.succ mul.succ.succ q.succ.succ v.succ.succ (0 : Fin (m+2))))))
-  (.forallE (.imp (.mem (.bound (0 : Fin (m+1))) (.bound X.succ)) (.imp (encodedCommon D.succ I.succ
-  mul.succ q.succ v.succ (0 : Fin (m+1))) (.existsE (.existsE (.existsE (.conj (.mem (.bound (2 : Fin
-  (m+4))) (.bound w.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge
-  f.succ.succ.succ.succ (2 : Fin (m+4)) (1 : Fin (m+4)))) (encodedArrow D.succ.succ.succ.succ
-  I.succ.succ.succ.succ mul.succ.succ.succ.succ q.succ.succ.succ.succ (3 : Fin (m+4)) (1 : Fin (m+4)) (0 :
-  Fin (m+4)))))))))))))))
-
-interpret_project_formula chain {m} (w D I mul q zero v X f) ↔ Chain
-  closed_with [ProjectSyntax.freeClosed, ConstructionBaseCostBound.natLeF_freeClosed, encodedArrow_freeClosed,
-    encodedCommon_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M), ConstructionBaseCostBound.natLeF_semantics hM,
-    encodedArrow_semantics hM, encodedCommon_semantics hM]
+project_model chain {m} (w D I mul q zero v X f) ↔ Chain
+  atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
+    NatLe ↦ (model_args% ConstructionBaseCostBound.natLeF)]
+  using [source_encoding, source_edge, project_source_rule ForcingSupportSize.mapsTo,
+    ConstructionBaseCostBound.natLeF, encodedArrow, encodedCommon]
 
 end PPAC.Migration.ConstructionComponentCofinal

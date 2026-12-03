@@ -2,7 +2,7 @@
 interpretedCopy_act/presentedLift/existsUnique_presentedHom.
 Consumer: mergerSimulation_pushout and ConservativeCells.Merger.
 Use the actual existing Copies quotient, root graph and internal word fold. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerEvaluation
 import PPAC.Migration.ConstructionMergerRoots
 
@@ -92,18 +92,14 @@ def CopyEvaluation (projection f p mulN g : M.Carrier .set) : Prop :=
 def value {m : Nat} (f p mulN i x v : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge p.succ.succ i.succ.succ 1)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ x.succ.succ 0)) (ProjectSyntax.encode id (ForcingDiagramOrder.product mulN.succ.succ 1 0 v.succ.succ)))))
 
-interpret_project_formula value {m} (f p mulN i x v) ↔ Value
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M), KuratowskiZF.source_edge]
+certify_project_model value {m} (f p mulN i x v) ↔ Value
+  using [source_encoding, project_source_rule ForcingDiagramOrder.product, source_edge]
 
 def copyValue {m : Nat} (projection f p mulN c v : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ 1 0 c.succ.succ)) (value f.succ.succ p.succ.succ mulN.succ.succ 1 0 v.succ.succ)))
 
-interpret_project_formula copyValue {m} (projection f p mulN c v) ↔ CopyValue
-  closed_with [ProjectSyntax.freeClosed, value_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M), value_semantics hM]
+certify_project_model copyValue {m} (projection f p mulN c v) ↔ CopyValue
+  using [source_encoding, project_source_rule ForcingDiagramOrder.product, value]
 
 /-- Construct the interpretation of the actual quotient; no representatives
 are chosen and no external quotient or choice function is introduced. -/
@@ -237,11 +233,9 @@ theorem word_boundary (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Fixed-source existsUnique_presentedHom, now for the literal internal
 Merger carrier and its actual old/root maps. Target need not be cancellative. -/
-theorem existsUnique_presentedHom (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem existsUnique_presentedHom (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D L zero mul A e C P W T H projection unit roots N J mulN eN f p : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hm : LeftCancelMonoid D mul e)
     (hC : Representatives n D C) (hL : Copies n D mul P C L)
     (hProjection : Projection n D mul P C projection) (hProj : MapsTo C L projection)

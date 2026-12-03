@@ -31,11 +31,9 @@ def Probe (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Source exists_preimage -> c.simulation f -> c.pushout f, Probe branch.
 Reuse the fixed target's terminal table and old conservativity. -/
-theorem probe (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem probe (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero cut cutMul e D mul a b d node factor terminal target L C projection I act E W unit G K P O inc : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hmCut : LeftCancelMonoid cut cutMul e) (hcCut : Conical cut cutMul e)
     (hJCut : ConditionalJoins cut cutMul)
     (hA : ConstructionProbePushout.Presentation hM w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)
@@ -79,11 +77,9 @@ def Merger (w n zero cut cutMul e D mul P W G unit O roots inc
     Hom W0 W G0 G unit0 unit H ∧ Conservative W0 W G0 G H ∧
     SquareComm O0 inc H O ∧ NodeMap roots0 H roots ∧ IsPushout D W0 W mul G0 G e unit0 unit O0 inc H O
 
-theorem merger (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem merger (hM : FirstOrder.Theory.Models M nativeZF)
     {w n zero cut cutMul e D mul P C L projection A W T B G unit O roots inc : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hmCut : LeftCancelMonoid cut cutMul e) (hcCut : Conical cut cutMul e)
     (hJCut : ConditionalJoins cut cutMul)
     (hA : ConstructionMergerPushout.Presentation w n zero D mul e P C L projection A W T B G unit O roots)

@@ -1,5 +1,6 @@
 import PPAC.Migration.ForcingCodeStep
 import PPAC.Migration.ObjectTransfiniteRecursion
+import PPAC.Migration.Internal.SeparatedState
 
 /-! The actual fixed-source forcing-code table, built using the original ZF
 Separation and original internal ordinal recursion. Its rows contain actual
@@ -66,23 +67,14 @@ theorem value_atFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (R
 
 theorem exists_valueFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
     (w z f j n h : Fin m) : Derives Γ (existsValueFor φ R H w z f j n h) := by
-  have he := MinimalInstances.separation_instance (selection φ R H) (rowParams w z f j n h) w (ZFContext.separation hZ (selection φ R H))
+  have he := SeparatedState.exists_for hZ (selection φ R H) (rowParams w z f j n h) w
   have hmap : paramsUp (rowParams w z f j n h) = rowParams w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc h.castSucc := rowParams_map w z f j n h Fin.castSucc
   simpa only [MinimalPredicates.separationExists, existsValueFor, valueFor, hmap] using he
 
 theorem unique_valueFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
-    (w z f j n h v u : Fin m) (hv : Derives Γ (valueFor φ R H w z f j n h v)) (hu : Derives Γ (valueFor φ R H w z f j n h u)) : Derives Γ (.equal v u) := by
-  apply Derives.impE (extensionality_instance v u (ZFContext.arithmetic hZ).base.extensionality)
-  apply Derives.allI
-  have hv1 := of_eq (value_renameFor φ R H w z f j n h v Fin.castSucc) (Derives.rename Fin.castSucc hv)
-  have hu1 := of_eq (value_renameFor φ R H w z f j n h u Fin.castSucc) (Derives.rename Fin.castSucc hu)
-  have hvl := value_atFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc h.castSucc v.castSucc (Fin.last m) hv1
-  have hul := value_atFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc h.castSucc u.castSucc (Fin.last m) hu1
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (add (.conjR hul) _) (.impE (add (.conjL hvl) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (add (.conjR hvl) _) (.impE (add (.conjL hul) _) (.hyp (Or.inl rfl)))
+    (w z f j n h v u : Fin m) (hv : Derives Γ (valueFor φ R H w z f j n h v)) (hu : Derives Γ (valueFor φ R H w z f j n h u)) : Derives Γ (.equal v u) :=
+  SeparatedState.unique (selection φ R H) (rowParams w z f j n h) w v u
+    (ZFContext.arithmetic hZ).base.extensionality hv hu
 
 theorem intro_rowFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
     (w z f j n h t a A B C Q : Fin m) (hs : Derives Γ (ForcingCodeStep.state w a f Q t))

@@ -93,9 +93,8 @@ private theorem route {m} (v : Fin m → (V).Domain) (src dst : Nat) (w D L : Fi
 
 /-- Compare the actual two-table run on the quoted template with its value
 at the named elements. Both numerical tables may contain nonstandard terms. -/
-theorem routed_at {n k g w z F H P T X E R K B ne b a f D S raw out}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (reach : Reached hM H b)
+model_theorem routed_at {n k g w z F H P T X E R K B ne b a f D S raw out}
+    ⟪quotientWithQuotedFalsum⟫ (reach : Reached hM H b)
     (bd : Fin n → Fin g) (fr : Fin k → Fin g) (p : Fm (fo_bound_context n) (fo_bound_context k))
     (v : Fin g → {x // (V).mem x K}) (cs ts : Fin g → (V).Domain)
     (names : ∀ i, (V).mem (cs i) w ∧ NameTerm (M := M) w (cs i) b (ts i) ∧ (V).PairMember I (cs i) (v i).val E)
@@ -171,9 +170,8 @@ def Query (w z E H a raw b out : (V).Domain) (values : Fin 45 → (V).Domain) :=
 /-- Evaluate a two-table instance of a fixed source formula in the coded
 ground. The source arities are standard, while the entries and scope are
 arbitrary elements of the model's omega. -/
-theorem source_tables {n k w z F H P T X E R K B ne a f b D S raw out}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (reach : Reached hM H b)
+model_theorem source_tables {n k w z F H P T X E R K B ne a f b D S raw out}
+    ⟪quotientWithQuotedFalsum⟫ (reach : Reached hM H b)
     (p : Fm (fo_bound_context n) (fo_bound_context k)) (body : Source.Formula (k+n))
     (layout : ForcingAtomicMonoImages.routedQuote (Fin.natAdd k) (Fin.castAdd n) p =
       Syntax.formula (fun i => .fvar (fo_bound_variable i)) body)
@@ -198,9 +196,8 @@ theorem source_tables {n k w z F H P T X E R K B ne a f b D S raw out}
   rw [layout] at result
   exact result.trans (source_at (N := CodedMembership.onCode hM K B ne) v body)
 
-private theorem guard_truth {w z F H P T X E R K B ne a raw b out}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (order : Source.Formula 42)
+private model_theorem guard_truth {w z F H P T X E R K B ne a raw b out}
+    ⟪quotientWithQuotedFalsum⟫ (order : Source.Formula 42)
     (v : Fin 45 → {x // (V).mem x K}) (three : Num (M := M) 3 a)
     (source : HenkinAxioms.Quoted (M := M) (ForcingSchemaSeparation.guardQuote order) w raw)
     (query : Query hM w z E H a raw b out (fun i => (v i).val)) :
@@ -225,9 +222,8 @@ private theorem finite_scope {w z} (ow : (V).IsOmega w) (zw : (V).mem z w)
     · exact ⟨a,aw,Fin.cases ca (fun i => (ow.members_areOrdinals zf a aw).transitive b lt _ (below i))⟩
     · exact ⟨b,bw,Fin.cases ((ow.members_areOrdinals zf b bw).transitive a gt _ ca) below⟩
 
-private theorem guard_query {w z F H P T X E R K B a raw base seed}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (initial : (V).PairMember I z base H)
+private model_theorem guard_query {w z F H P T X E R K B a raw base seed}
+    ⟪quotientWithQuotedFalsum⟫ (initial : (V).PairMember I z base H)
     (label : HenkinTrajectory.Label (M := M) base z z seed) (order : Source.Formula 42)
     (v : Fin 45 → {x // (V).mem x K}) (three : Num (M := M) 3 a)
     (quoted : HenkinAxioms.Quoted (M := M) (ForcingSchemaSeparation.guardQuote order) w raw) :
@@ -286,9 +282,8 @@ def GuardQueries (w z E H T K B : (V).Domain) (g : GroundData (V).Domain) (paren
       ∀ b out, Query hM w z E H width raw b out values → ((V).PairMember I b out T ↔
         x = child ∧ q = p ∧ inGround hM g (appendValue p (appendValue parent (appendValue child g.params))) (atomicBody false))
 
-theorem at_pair {w z F H P T X E R K B base seed cert n src sw mat count width pred nodes}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (initial : (V).PairMember I z base H)
+model_theorem at_pair {w z F H P T X E R K B base seed cert n src sw mat count width pred nodes}
+    ⟪quotientWithQuotedFalsum⟫ (initial : (V).PairMember I z base H)
     (label : HenkinTrajectory.Label (M := M) base z z seed) (g : GroundData (V).Domain) (parent : (V).Domain)
     (origin : CheckerSeparationCompiler.Generated (M := M) ForcingTargetTheory.constructibleOrder
       ForcingTargetTheory.constructibleNameDomain w z cert n src sw mat count width pred nodes) :

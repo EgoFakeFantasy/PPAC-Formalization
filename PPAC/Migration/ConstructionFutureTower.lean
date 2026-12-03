@@ -33,19 +33,11 @@ theorem sup_at {I V GV e retained S futures i D F : M.Carrier .set}
 
 /-- Exact source future_square, specializing full future_cut at the top.
 The supplied ordinary supremum gains its conservative Base and Square. -/
-theorem future_square (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem future_square (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one V GV e I R bottom top S index cells deps retained i
       A D F PA PD PR GA GD GR ia idD ir : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
-    (hStages : Stages V GV e S) (hRet : Closure V GV e retained)
-    (hT : Timeline hM V I R bottom S) (hIndex : Index V I R bottom S index)
-    (hCells : ConstructionStepCellSelection.Graph hM w zero one V GV e I R S cells)
-    (hNew : ConstructionStepCellSelection.AtNew hM w zero one V GV e I R S cells)
-    (hGlobal : ConstructionGlobalDependencies.Graph zero V I R bottom S index cells deps)
-    (hClosed : ConstructionCountableConservativeHull.DependenciesClosed deps retained)
+    ⟪omegaWithZero⟫
+    ⟪closedCellConstruction⟫
     (htop : (Project.FirstOrderSemantics.reduct M).mem top I)
     (hTop : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i I → i = top ∨ PureKuratowski.PairMember M i top R)
     (hTerminal : PureKuratowski.PairMember M top V S)
@@ -151,18 +143,10 @@ theorem timeline (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Build the one actual future carrier/multiplication family and its entire
 Timeline. No caller supplies conservative futures or future continuity. -/
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one V GV e I R bottom top S index cells deps retained : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
-    (hStages : Stages V GV e S) (hRet : Closure V GV e retained)
-    (hT : Timeline hM V I R bottom S) (hIndex : Index V I R bottom S index)
-    (hCells : ConstructionStepCellSelection.Graph hM w zero one V GV e I R S cells)
-    (hNew : ConstructionStepCellSelection.AtNew hM w zero one V GV e I R S cells)
-    (hGlobal : ConstructionGlobalDependencies.Graph zero V I R bottom S index cells deps)
-    (hClosed : ConstructionCountableConservativeHull.DependenciesClosed deps retained)
+    ⟪omegaWithZero⟫
+    ⟪closedCellConstruction⟫
     (htop : (Project.FirstOrderSemantics.reduct M).mem top I)
     (hTop : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i I → i = top ∨ PureKuratowski.PairMember M i top R)
     (hTerminal : PureKuratowski.PairMember M top V S)

@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxMixedFormulaGraphValues
 
 /-! 真实集合值求值的历史本身是完整前段递归图；当前输出是该历史的实际分离状态。 -/
@@ -10,12 +11,7 @@ open SyntaxMixedFormulaOperatorSyntax
 open ReplacementPredicates (paramsUp)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def stepHistory {m} (w n y : Fin m) : Formula m := .ex
-  ((graph w.castSucc (Fin.last m) n.castSucc).conj
-    (value w.castSucc n.castSucc (Fin.last m) y.castSucc))
-
-theorem stepHistory_rename {m k} (w n y : Fin m) (s : Fin m → Fin k) : (stepHistory w n y).rename s = stepHistory (s w) (s n) (s y) := by
-  simp only [stepHistory, Formula.rename, graph_rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation stepHistory {m k} (w n y : Fin m) via s := ⟪∃ x, graph(w, x, n) ∧ value(w, n, x, y)⟫
 
 theorem from_data {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w s f n y : Fin m)
     (hn : Derives Γ (ordinal n)) (hy : Derives Γ (data w s f n y)) : Derives Γ (stepHistory w n y) := by

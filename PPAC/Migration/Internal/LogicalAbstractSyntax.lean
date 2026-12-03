@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.LogicalAbstractQueries
 
 /-! 原21／24准确查询、实际类型／AbstractFreeTop规格及两层对象后继EX。 -/
@@ -17,26 +18,19 @@ def rightTransform21 : Expr 5 := (ObjectLogicalAxiom.rule21.queries[3]).2
 def bundle21 {m} (w : Fin m) (env : Fin 5 → Fin m) : Formula m :=
   (PureSyntaxExprQuery.query leftFormula21 w env).conj ((PureSyntaxExprQuery.query rightFormula21 w env).conj ((OriginalTransformExprQuery.query leftTransform21 w env).conj ((OriginalTransformExprQuery.query rightTransform21 w env))))
 
-def atSuccessor21 {m} (w z A B : Fin m) (env : Fin 5 → Fin m) : Formula m :=
-  (FormulaCodeSyntax.formulaCode w (env 1) z B).conj ((FormulaCodeSyntax.formulaCode w (env 2) z B).conj ((SyntaxTopFormulaSyntax.abstracted w z (env 0) A B (env 1) (env 3)).conj ((SyntaxTopFormulaSyntax.abstracted w z (env 0) A B (env 2) (env 4)))))
+source_relation atSuccessor21 {m l} (w z A B : Fin m) (env : Fin 5 → Fin m) via ρ :=
+  ⟪FormulaCodeSyntax.formulaCode(w, env @ 1, z, B) ∧ FormulaCodeSyntax.formulaCode(w, env @ 2, z, B)
+    ∧ SyntaxTopFormulaSyntax.abstracted(w, z, env @ 0, A, B, env @ 1, env @ 3)
+    ∧ SyntaxTopFormulaSyntax.abstracted(w, z, env @ 0, A, B, env @ 2, env @ 4)⟫
 
-def atOneSpecification21 {m} (w z A : Fin m) (env : Fin 5 → Fin m) : Formula m := .ex
-  ((successor (Fin.last m) (env 0).castSucc).conj (atSuccessor21 w.castSucc z.castSucc A.castSucc (Fin.last m) (fun i => (env i).castSucc)))
+source_relation atOneSpecification21 {m l} (w z A : Fin m) (env : Fin 5 → Fin m) via ρ :=
+  ⟪∃ x, successor(x, env @ 0) ∧ atSuccessor21(w, z, A, x, env)⟫
 
-def specification21 {m} (w z : Fin m) (env : Fin 5 → Fin m) : Formula m := .ex
-  ((successor (Fin.last m) z.castSucc).conj (atOneSpecification21 w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc)))
+source_relation specification21 {m l} (w z : Fin m) (env : Fin 5 → Fin m) via ρ :=
+  ⟪∃ x, successor(x, z) ∧ atOneSpecification21(w, z, x, env)⟫
 
 derive_rename bundle21 {m l} (w : Fin m) (env : Fin 5 → Fin m) (ρ : Fin m → Fin l) by
   simp only [bundle21, Formula.rename, PureSyntaxExprQuery.query_rename, OriginalTransformExprQuery.query_rename]
-
-derive_rename atSuccessor21 {m l} (w z A B : Fin m) (env : Fin 5 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [atSuccessor21, Formula.rename, FormulaCodeSyntax.formulaCode_rename, SyntaxTopFormulaSyntax.abstracted_rename]
-
-derive_rename atOneSpecification21 {m l} (w z A : Fin m) (env : Fin 5 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [atOneSpecification21, Formula.rename, successor_rename, atSuccessor21_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename specification21 {m l} (w z : Fin m) (env : Fin 5 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [specification21, Formula.rename, successor_rename, atOneSpecification21_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_atOneSpecification21 {m} {Γ : Context m} (w z A B : Fin m) (env : Fin 5 → Fin m)
     (hs : Derives Γ (successor B (env 0))) (ha : Derives Γ (atSuccessor21 w z A B env)) : Derives Γ (atOneSpecification21 w z A env) := by
@@ -57,26 +51,18 @@ def leftTransform24 : Expr 4 := (ObjectLogicalAxiom.rule24.queries[2]).2
 def bundle24 {m} (w : Fin m) (env : Fin 4 → Fin m) : Formula m :=
   (PureSyntaxExprQuery.query leftFormula24 w env).conj ((PureSyntaxExprQuery.query rightFormula24 w env).conj ((OriginalTransformExprQuery.query leftTransform24 w env)))
 
-def atSuccessor24 {m} (w z A B : Fin m) (env : Fin 4 → Fin m) : Formula m :=
-  (FormulaCodeSyntax.formulaCode w (env 1) z B).conj ((FormulaCodeSyntax.formulaCode w (env 2) z (env 0)).conj ((SyntaxTopFormulaSyntax.abstracted w z (env 0) A B (env 1) (env 3))))
+source_relation atSuccessor24 {m l} (w z A B : Fin m) (env : Fin 4 → Fin m) via ρ :=
+  ⟪FormulaCodeSyntax.formulaCode(w, env @ 1, z, B) ∧ FormulaCodeSyntax.formulaCode(w, env @ 2, z, env @ 0)
+    ∧ SyntaxTopFormulaSyntax.abstracted(w, z, env @ 0, A, B, env @ 1, env @ 3)⟫
 
-def atOneSpecification24 {m} (w z A : Fin m) (env : Fin 4 → Fin m) : Formula m := .ex
-  ((successor (Fin.last m) (env 0).castSucc).conj (atSuccessor24 w.castSucc z.castSucc A.castSucc (Fin.last m) (fun i => (env i).castSucc)))
+source_relation atOneSpecification24 {m l} (w z A : Fin m) (env : Fin 4 → Fin m) via ρ :=
+  ⟪∃ x, successor(x, env @ 0) ∧ atSuccessor24(w, z, A, x, env)⟫
 
-def specification24 {m} (w z : Fin m) (env : Fin 4 → Fin m) : Formula m := .ex
-  ((successor (Fin.last m) z.castSucc).conj (atOneSpecification24 w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc)))
+source_relation specification24 {m l} (w z : Fin m) (env : Fin 4 → Fin m) via ρ :=
+  ⟪∃ x, successor(x, z) ∧ atOneSpecification24(w, z, x, env)⟫
 
 derive_rename bundle24 {m l} (w : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
   simp only [bundle24, Formula.rename, PureSyntaxExprQuery.query_rename, OriginalTransformExprQuery.query_rename]
-
-derive_rename atSuccessor24 {m l} (w z A B : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [atSuccessor24, Formula.rename, FormulaCodeSyntax.formulaCode_rename, SyntaxTopFormulaSyntax.abstracted_rename]
-
-derive_rename atOneSpecification24 {m l} (w z A : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [atOneSpecification24, Formula.rename, successor_rename, atSuccessor24_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename specification24 {m l} (w z : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [specification24, Formula.rename, successor_rename, atOneSpecification24_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_atOneSpecification24 {m} {Γ : Context m} (w z A B : Fin m) (env : Fin 4 → Fin m)
     (hs : Derives Γ (successor B (env 0))) (ha : Derives Γ (atSuccessor24 w z A B env)) : Derives Γ (atOneSpecification24 w z A env) := by

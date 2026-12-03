@@ -1,26 +1,18 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.GodelPairInjective
 
 /-! 全内部自然码的解码关系及实际唯一纤维；所有分量均为对象变量。 -/
 namespace PPAC.Migration.Internal.GodelUnpairSyntax
 open Source SourceAlgebra SourceLogic GodelPairSyntax
 
-def witness {m} (w p a b : Fin m) : Formula m :=
-  ((Formula.mem a w).conj (.mem b w)).conj (code w a b p)
-def preimage {m} (w p : Fin m) : Formula m := .ex (.ex
-  (witness w.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
+source_relation witness {m k} (w p a b : Fin m) via r := ⟪(a ∈ w ∧ b ∈ w) ∧ code(w, a, b, p)⟫
+source_relation preimage {m k} (w p : Fin m) via r := ⟪∃ x x1, witness(w, p, x, x1)⟫
 def matrix : Formula 2 := preimage 0 1
 
-derive_rename witness {m k} (w p a b) with r using [Formula.rename, code_rename]
-derive_rename preimage {m k} (w p) with r using
-  [Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = preimage (ρ 0) x := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 2) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 1).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 2) = x := by
-    change Fin.lastCases x ρ (Fin.last 1) = x
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred, matrix, preimage_rename, h0, h1]
+  simp (disch := decide) only [MinimalPredicates.pred, matrix, preimage_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem intro_preimage {m} {Γ : Context m} (w p a b : Fin m) (ha : Derives Γ (.mem a w))
     (hb : Derives Γ (.mem b w)) (hp : Derives Γ (code w a b p)) : Derives Γ (preimage w p) := by

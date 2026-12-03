@@ -25,9 +25,7 @@ set_option maxRecDepth 65536
 set_option maxHeartbeats 400000
 
 /-- Exact source targetTheory membership split, retaining every ZF schema. -/
-theorem forces_target (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem forces_target ⟪orderedModelWithDirectedChoice⟫
     (env : Fin 40 → M.Carrier .set) (hCore : ForcingConcreteSystem.Core hM env)
     {p : M.Carrier .set} (hp : (Project.FirstOrderSemantics.reduct M).mem p (env 33))
     (phi : Source.Sentence) (hphi : Source.SetLanguage.targetTheory phi) :

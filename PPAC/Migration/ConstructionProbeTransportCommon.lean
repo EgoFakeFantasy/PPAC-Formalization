@@ -2,7 +2,7 @@
 transport_dvd_of_different_head and transport_common_below.
 Equal heads use the already proved generator/letterAct multiplication law in
 its relational eval_letterAct form; no new generator or induction backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeTransportFactors
 
 namespace PPAC.Migration.ConstructionProbeTransportCommon
@@ -23,12 +23,9 @@ open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (function_input)
 set_option maxRecDepth 8192
 
-theorem transport_old_pair_below (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem transport_old_pair_below (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN O ON : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
+    ⟪omegaZeroAndMonoid⟫ (hmN : LeftCancelMonoid N mulN eN)
     (hAlpha : Alphabet D mul e S I A E) (hAlphaN : Alphabet N mulN eN SN IN AN EN)
     (hf : Conservative D N mul mulN f)
     (hb : PureKuratowski.PairMember M b fb f)
@@ -57,19 +54,9 @@ theorem transport_old_pair_below (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨j,J,hjW,hJmap,hboth.1,hboth.2,
     (old_dvd_iff_headDiv hM hw hz hzw hmN hAlphaN hWN hfbN hGN hOldN hq).mpr ((hjoinN q hq).mp ⟨haq,hcq⟩)⟩
 
-theorem transport_old_common_below (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem transport_old_common_below (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
-    (hAlpha : Alphabet D mul e S I A E) (hAlphaN : Alphabet N mulN eN SN IN AN EN)
-    (hf : Conservative D N mul mulN f) (hPres : PreservesProducts mul mulN f)
-    (hAlphabet : AlphabetSimulation S SN A AN E EN f g) (hb : PureKuratowski.PairMember M b fb f)
-    (hW : WordCarrier w D S mul A b W) (hWN : WordCarrier w N SN mulN AN fb WN)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
-    (hGN : MultiplicationGraph hM w N SN zero mulN AN fb WN EN GN)
-    (hUnit : Old zero D e unit) (hUnitN : Old zero N eN unitN)
+    ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : MapsTo W WN H) (hGraph : WordGraph w D S SN f g W H)
     (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
     (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :
@@ -106,19 +93,9 @@ theorem transport_old_common_below (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨j,J,hj,hJmap,haj,hkj,hJq⟩ := hPair a k fa fk q hfa hfk hq haq ((hgateN q hq).mp ⟨hyq,hExit⟩)
     exact ⟨j,J,hj,hJmap,haj,((hgate j hj).mpr hkj).1,hJq⟩
 
-theorem transport_dvd_of_different_head (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem transport_dvd_of_different_head (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
-    (hAlpha : Alphabet D mul e S I A E) (hAlphaN : Alphabet N mulN eN SN IN AN EN)
-    (hf : Conservative D N mul mulN f) (hPres : PreservesProducts mul mulN f)
-    (hAlphabet : AlphabetSimulation S SN A AN E EN f g) (hb : PureKuratowski.PairMember M b fb f)
-    (hW : WordCarrier w D S mul A b W) (hWN : WordCarrier w N SN mulN AN fb WN)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
-    (hGN : MultiplicationGraph hM w N SN zero mulN AN fb WN EN GN)
-    (hUnit : Old zero D e unit) (hUnitN : Old zero N eN unitN)
+    ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : MapsTo W WN H) (hGraph : WordGraph w D S SN f g W H)
     (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
     (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :
@@ -151,38 +128,13 @@ def CommonAt (W WN G GN H x : M.Carrier .set) : Prop := ∀ y X Y q,
     ∃ j J, (Project.FirstOrderSemantics.reduct M).mem j W ∧ PureKuratowski.PairMember M j J H ∧
       Divides W G x j ∧ Divides W G y j ∧ Divides WN GN J q
 
-def commonAt {m : Nat} (W WN G GN H x : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  H.succ.succ.succ.succ x.succ.succ.succ.succ 2)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  H.succ.succ.succ.succ 3 1)) (.imp (.mem (.bound 0) (.bound WN.succ.succ.succ.succ)) (.imp
-  (ProjectSyntax.encode id (ConstructionBaseMonoid.divides WN.succ.succ.succ.succ GN.succ.succ.succ.succ 2 0))
-  (.imp (ProjectSyntax.encode id (ConstructionBaseMonoid.divides WN.succ.succ.succ.succ GN.succ.succ.succ.succ
-  1 0)) (.existsE (.existsE (.conj (.mem (.bound 1) (.bound W.succ.succ.succ.succ.succ.succ)) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.edge H.succ.succ.succ.succ.succ.succ 1 0)) (.conj
-  (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W.succ.succ.succ.succ.succ.succ
-  G.succ.succ.succ.succ.succ.succ x.succ.succ.succ.succ.succ.succ 1)) (.conj (ProjectSyntax.encode id
-  (ConstructionBaseMonoid.divides W.succ.succ.succ.succ.succ.succ G.succ.succ.succ.succ.succ.succ 5 1))
-  (ProjectSyntax.encode id (ConstructionBaseMonoid.divides WN.succ.succ.succ.succ.succ.succ
-  GN.succ.succ.succ.succ.succ.succ 0 2)))))))))))))))))
+project_model commonAt {m} (W WN G GN H x) ↔ CommonAt
+  atom_rules []
+  using [source_encoding, source_edge, project_source_rule ConstructionBaseMonoid.divides]
 
-interpret_project_formula commonAt {m} (W WN G GN H x) ↔ CommonAt
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionBaseMonoid.divides_semantics (M := M)]
-
-theorem transport_common_below (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem transport_common_below (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
-    (hAlpha : Alphabet D mul e S I A E) (hAlphaN : Alphabet N mulN eN SN IN AN EN)
-    (hf : Conservative D N mul mulN f) (hPres : PreservesProducts mul mulN f)
-    (hAlphabet : AlphabetSimulation S SN A AN E EN f g) (hb : PureKuratowski.PairMember M b fb f)
-    (hW : WordCarrier w D S mul A b W) (hWN : WordCarrier w N SN mulN AN fb WN)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
-    (hGN : MultiplicationGraph hM w N SN zero mulN AN fb WN EN GN)
-    (hUnit : Old zero D e unit) (hUnitN : Old zero N eN unitN)
+    ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : MapsTo W WN H) (hGraph : WordGraph w D S SN f g W H)
     (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
     (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :

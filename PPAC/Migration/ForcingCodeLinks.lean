@@ -54,8 +54,7 @@ private theorem join (hM : FirstOrder.Theory.Models M nativeZF) {w n l : M.Carri
   · exact ⟨l,hl,Or.inr hnl,Or.inl rfl⟩
   · exact ⟨n,hn,Or.inl rfl,Or.inr hln⟩
 
-private theorem eq_restrict (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+private model_theorem eq_restrict (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w one d r s sigma tau : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))

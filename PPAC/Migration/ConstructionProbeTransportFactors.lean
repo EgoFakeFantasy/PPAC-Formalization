@@ -1,7 +1,7 @@
 /- Pinned ProbePresentations.Word.transport_factor_of_dvd/transport_factors/transport_dvd_iff.
 The existing shared gate supplies the exit branch; equal heads cancel the
 existing letter action. The induction ranges over every internal Raw length. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeSharedGates
 
 namespace PPAC.Migration.ConstructionProbeTransportFactors
@@ -40,32 +40,13 @@ def FactorsAt (W WN GN H x : M.Carrier .set) : Prop := ∀ y X Y q,
   (Project.FirstOrderSemantics.reduct M).mem q WN → Product GN X q Y →
     ∃ r, (Project.FirstOrderSemantics.reduct M).mem r W ∧ PureKuratowski.PairMember M r q H
 
-def factorsAt {m : Nat} (W WN GN H x : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  H.succ.succ.succ.succ x.succ.succ.succ.succ 2)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  H.succ.succ.succ.succ 3 1)) (.imp (.mem (.bound 0) (.bound WN.succ.succ.succ.succ)) (.imp
-  (ProjectSyntax.encode id (ForcingDiagramOrder.product GN.succ.succ.succ.succ 2 0 1)) (.existsE (.conj (.mem
-  (.bound 0) (.bound W.succ.succ.succ.succ.succ)) (ProjectSyntax.encode id (Source.SetLanguage.edge
-  H.succ.succ.succ.succ.succ 0 1))))))))))))
+project_model factorsAt {m} (W WN GN H x) ↔ FactorsAt
+  atom_rules []
+  using [source_encoding, source_edge, project_source_rule ForcingDiagramOrder.product]
 
-interpret_project_formula factorsAt {m} (W WN GN H x) ↔ FactorsAt
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M)]
-
-theorem transport_factors (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem transport_factors (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
-    (hAlpha : Alphabet D mul e S I A E) (hAlphaN : Alphabet N mulN eN SN IN AN EN)
-    (hf : Conservative D N mul mulN f) (hPres : PreservesProducts mul mulN f)
-    (hAlphabet : AlphabetSimulation S SN A AN E EN f g) (hb : PureKuratowski.PairMember M b fb f)
-    (hW : WordCarrier w D S mul A b W) (hWN : WordCarrier w N SN mulN AN fb WN)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
-    (hGN : MultiplicationGraph hM w N SN zero mulN AN fb WN EN GN)
-    (hUnit : Old zero D e unit) (hUnitN : Old zero N eN unitN)
+    ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : Injection W WN H) (hGraph : WordGraph w D S SN f g W H) (hMul : PreservesProducts G GN H)
     (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
     (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :
@@ -132,19 +113,9 @@ theorem transport_factors (hM : FirstOrder.Theory.Models M nativeZF)
         exact transport_factor_of_dvd hmWordN hH.1 hMul hX hY hq hprod (((hgate y hyW).mpr hHead).1)
   exact fun x hx => (he x).mp (hAll x hx)
 
-theorem factor_conservation (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem factor_conservation (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
-    (hAlpha : Alphabet D mul e S I A E) (hAlphaN : Alphabet N mulN eN SN IN AN EN)
-    (hf : Conservative D N mul mulN f) (hPres : PreservesProducts mul mulN f)
-    (hAlphabet : AlphabetSimulation S SN A AN E EN f g) (hb : PureKuratowski.PairMember M b fb f)
-    (hW : WordCarrier w D S mul A b W) (hWN : WordCarrier w N SN mulN AN fb WN)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
-    (hGN : MultiplicationGraph hM w N SN zero mulN AN fb WN EN GN)
-    (hUnit : Old zero D e unit) (hUnitN : Old zero N eN unitN)
+    ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : Injection W WN H) (hGraph : WordGraph w D S SN f g W H) (hMul : PreservesProducts G GN H)
     (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
     (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :
@@ -154,19 +125,9 @@ theorem factor_conservation (hM : FirstOrder.Theory.Models M nativeZF)
     hG hGN hUnit hUnitN hH hGraph hMul hO hON hJ hA hC x (word_raw hW (function_input hH.1.1 hX)) y X Y q hX hY hq hprod
   exact ⟨r,hr⟩
 
-theorem transport_dvd_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem transport_dvd_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
-    (hAlpha : Alphabet D mul e S I A E) (hAlphaN : Alphabet N mulN eN SN IN AN EN)
-    (hf : Conservative D N mul mulN f) (hPres : PreservesProducts mul mulN f)
-    (hAlphabet : AlphabetSimulation S SN A AN E EN f g) (hb : PureKuratowski.PairMember M b fb f)
-    (hW : WordCarrier w D S mul A b W) (hWN : WordCarrier w N SN mulN AN fb WN)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G)
-    (hGN : MultiplicationGraph hM w N SN zero mulN AN fb WN EN GN)
-    (hUnit : Old zero D e unit) (hUnitN : Old zero N eN unitN)
+    ⟪omegaZeroAndMonoid⟫ ⟪conservativeAlphabetTransport⟫
     (hH : Injection W WN H) (hGraph : WordGraph w D S SN f g W H) (hMul : PreservesProducts G GN H)
     (hO : OldGraph zero D O) (hON : OldGraph zero N ON)
     (hJ : ConditionalJoins D mul) (hA : Conservative D W mul G O) (hC : Conservative N WN mulN GN ON) :

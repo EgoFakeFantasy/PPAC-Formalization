@@ -1,7 +1,7 @@
 /- Actual nonnegative cut products for the scale*height and scale*cost
 operations in the pinned ProbeMargins.rawHeight/rawCost. Only native
 Separation and existing function constructors are used for the sets/graphs. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionFractionProduct
 import PPAC.Migration.ConstructionCutArithmetic
 
@@ -22,22 +22,16 @@ def Value (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b c : M.Carrier .set
   (Project.FirstOrderSemantics.reduct M).mem p c ↔
     (Project.FirstOrderSemantics.reduct M).mem p Q ∧ Member hM w a b p
 
-def member {m : Nat} (w a b p : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound a.succ.succ.succ))
-    (.conj (.mem (.bound 1) (.bound b.succ.succ.succ))
-      (.conj (product w.succ.succ.succ 2 1 0) (lt w.succ.succ.succ p.succ.succ.succ 0))))))
-
-interpret_project_formula member {m} (w a b p) ↔ Member hM
-  closed_with [product_freeClosed, lt_freeClosed]
-  interpreted_with [product_semantics hM, lt_semantics hM]
+project_model member {m} (w a b p) ↔ Member hM
+  atom_rules [Lt ↦ (model_args% lt)]
+  using [product, lt]
 
 def value {m : Nat} (w Q a b c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound Q.succ)) (member w.succ a.succ b.succ 0)))
 
-interpret_project_formula value {m} (w Q a b c) ↔ Value hM
-  closed_with [member_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, member_semantics hM]
+certify_project_model value {m} (w Q a b c) ↔ Value hM
+  using [object_iff, member]
 
 theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b : M.Carrier .set) :
     ∃ c, Value hM w Q a b c := by
@@ -51,9 +45,8 @@ theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c d : M
     (hc : Value hM w Q a b c) (hd : Value hM w Q a b d) : c = d :=
   (ModelTransfer.extensionality hM).eq_of_same_members c d (fun p => (hc p).trans (hd p).symm)
 
-theorem value_cut (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : Value hM w Q a b c) : Cut hM w Q c := by
+model_theorem value_cut (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hc : Value hM w Q a b c) : Cut hM w Q c := by
   refine ⟨fun p hp => ((hc p).mp hp).1,?_,?_,?_⟩
   · intro p t ht hpt
     obtain ⟨_,q,r,s,hq,hr,hs,hts⟩ := (hc t).mp ht
@@ -74,9 +67,8 @@ theorem value_cut (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carr
     have htr := ConstructionCutArithmetic.below_omitted hM hw hQ hb hr hrb htb
     exact hsu.2 (ConstructionFractionProduct.product_mono hM hw hu hs hpq.1 htr.1)
 
-theorem exists_product (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) : ∃ c, Cut hM w Q c ∧ Value hM w Q a b c := by
+model_theorem exists_product (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b : M.Carrier .set}
+    ⟪twoRationalCuts⟫ : ∃ c, Cut hM w Q c ∧ Value hM w Q a b c := by
   obtain ⟨c,hc⟩ := exists_value hM w Q a b
   exact ⟨c,value_cut hM hw hQ ha hb hc,hc⟩
 
@@ -95,9 +87,8 @@ theorem value_mono {hM : FirstOrder.Theory.Models M nativeZF} {w Q a b a' b' c c
 
 /-- The product of two positive cuts is positive. The witness is obtained
 inside the model using roundedness and the actual zero fraction. -/
-theorem value_nonempty (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : Value hM w Q a b c)
+model_theorem value_nonempty (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hc : Value hM w Q a b c)
     (han : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p a)
     (hbn : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p b) :
     ∃ p, (Project.FirstOrderSemantics.reduct M).mem p c := by
@@ -130,8 +121,7 @@ def pairValue {m : Nat} (w Q p c : Fin m) : Project.Formula 1 m :=
 theorem pairValue_freeClosed {m : Nat} (w Q p c : Fin m) : (pairValue w Q p c).FreeClosed := by
   simp -implicitDefEqProofs [pairValue,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,value_freeClosed]
 
-theorem pairValue_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q p c : Fin m) :
+model_theorem pairValue_semantics ⟪modelFormulaEnvironment⟫ (w Q p c : Fin m) :
     Project.Formula.satisfies env (pairValue w Q p c) ↔ ∃ a b, PureKuratowski.Code M (env.bound p) a b ∧
       Value hM (env.bound w) (env.bound Q) a b (env.bound c) := by
   simp only [pairValue,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,

@@ -33,10 +33,8 @@ private theorem five_map {a : Type v} {b : Type u} (g : a → b) (f s A X Y : a)
   funext j
   exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun t => Fin.elim0 t))))) j
 
-private theorem app_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P p f g x x' y y' : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+private model_theorem app_congr ⟪applicationEnvironment⟫
+    {P p f g x x' y y' : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Forces true R env P f g p) (hx : Forces true R env P x x' p) (hy : Forces true R env P y y' p)
     (hh : Force R H env (args3 f x y) P p (Source.SetLanguage.edge 0 1 2)) :
     Force R H env (args3 g x' y') P p (Source.SetLanguage.edge 0 1 2) := by
@@ -46,13 +44,9 @@ private theorem app_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- The source regular occurrence cover, directly from BOTH full source
 surjections. Every pair/check witness is actually constructed at a refinement. -/
-theorem occurrence_cover (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem occurrence_cover (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F mul top s f A X Y O checkedO Cart p : Fin k)
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (ht : ForcingWithTopCarrier.Empty (env top))
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))

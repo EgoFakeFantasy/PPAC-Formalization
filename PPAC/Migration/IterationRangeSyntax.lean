@@ -1,20 +1,13 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.IterationValueStep
 
 /-! 精确末值集合的种子与取并封闭条件；仍是有限纯成员公式。 -/
 namespace PPAC.Migration.IterationRangeSyntax
 open Source SourceAlgebra SourceLogic InsertSyntax IterationValueSyntax
 
-def closedFiber {m} (c r : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) c.castSucc).conj (unionOf (Fin.last m) r.castSucc))
+source_relation closedFiber {m k} (c r : Fin m) via ρ := ⟪∃ x, x ∈ c ∧ unionOf(x, r)⟫
 
-def closedUnion {m} (c : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) c.castSucc).imp (closedFiber c.castSucc (Fin.last m)))
-
-derive_rename closedFiber {m k} (c r) with ρ using
-  [Formula.rename, unionOf_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename closedUnion {m k} (c) with ρ using
-  [Formula.rename, closedFiber_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation closedUnion {m k} (c : Fin m) via ρ := ⟪∀ u, u ∈ c → closedFiber(c, u)⟫
 
 theorem range_at {m} {Γ : Context m} (c w z a r : Fin m) (hc : Derives Γ (IterationValueSyntax.range c w z a)) :
     Derives Γ ((Formula.mem r c).iff (imageValue w z a r)) := by

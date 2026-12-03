@@ -59,8 +59,7 @@ private theorem ordinal_raw (hM : FirstOrder.Theory.Models M nativeZF) {a : M.Ca
 
 /-- The ALREADY completed ordinal_presentation, with every source parent
 read from the SAME Core. No ordinal/presentation/support is supplied. -/
-private theorem present_on_core (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
+private model_theorem present_on_core ⟪modelWithDirectedChoice⟫ {k : Nat}
     (env : Fin k → M.Carrier .set) (root : Fin 40 → Fin k) (X x0 : Fin k)
     (hCore : ForcingConcreteSystem.Core hM (fun j => env (root j)))
     (hX : HS actionFormula (fun j => env (coreRho root j)) (env (root 34)) (env (coreRho root 6)) (env (root 35)) (env X))
@@ -90,9 +89,7 @@ private theorem present_on_core (hM : FirstOrder.Theory.Models M nativeZF)
 /-- The nonempty branch of the pinned Main proof. Every ordinal, check,
 Cartesian domain, presentation map and parent support is ACTUALLY produced
 by the existing constructors before invoking presentation_reverse_injection. -/
-private theorem nonempty_on_core (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
+private model_theorem nonempty_on_core ⟪orderedModelWithDirectedChoice⟫ {k : Nat}
     (env : Fin k → M.Carrier .set) (root : Fin 40 → Fin k) (f X Y x0 : Fin k)
     (hCore : ForcingConcreteSystem.Core hM (fun j => env (root j)))
     (hfHS : HS actionFormula (fun j => env (coreRho root j)) (env (root 34)) (env (coreRho root 6)) (env (root 35)) (env f))
@@ -203,9 +200,7 @@ private theorem nonempty_on_core (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Full pinned Main.reverse_injection_dense, including the empty branch.
 All original internal sets/HS names/conditions are retained. -/
-theorem reverse_injection_dense (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
+model_theorem reverse_injection_dense ⟪orderedModelWithDirectedChoice⟫ {k : Nat}
     (env : Fin k → M.Carrier .set) (root : Fin 40 → Fin k) (f X Y : Fin k)
     (hCore : ForcingConcreteSystem.Core hM (fun j => env (root j)))
     (hfHS : HS actionFormula (fun j => env (coreRho root j)) (env (root 34)) (env (coreRho root 6)) (env (root 35)) (env f))
@@ -259,10 +254,8 @@ theorem reverse_injection_dense (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Pinned Main.forces_PP_of_dense. Pure source forcing logic, with all
 existential witnesses and the full original function formulas retained. -/
-private theorem force_PP_of_dense (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set} {P p : M.Carrier .set}
-    (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+private model_theorem force_PP_of_dense ⟪applicationEnvironment⟫ {P p : M.Carrier .set}
+    ⟪preorderPresentation⟫
     (hDense : ∀ q f X Y, (Project.FirstOrderSemantics.reduct M).mem q P → Predicate H env f → Predicate H env X → Predicate H env Y →
       Force R H env (args3 f X Y) P q (Source.SetLanguage.surjection 0 1 2) → ∃ r,
         (Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R env r q ∧ ∃ J, Predicate H env J ∧
@@ -299,9 +292,7 @@ private theorem force_PP_of_dense (hM : FirstOrder.Theory.Models M nativeZF) {k 
 
 /-- Actual Main.forces_PP on the SAME Core. The dense reverse-injection
 input is discharged by the complete all-set theorem above; no oracle remains. -/
-theorem forces_PP (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
+model_theorem forces_PP ⟪orderedModelWithDirectedChoice⟫ {k : Nat}
     (env : Fin k → M.Carrier .set) (root : Fin 40 → Fin k)
     (hCore : ForcingConcreteSystem.Core hM (fun j => env (root j)))
     {p : M.Carrier .set} (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (coreRho root 6))) :

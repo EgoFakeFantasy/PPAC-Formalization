@@ -2,7 +2,7 @@
 LeftCancelMonoid:32 and IsConical:44, on SAME actual quotient/multiplication.
 Source common-stage induction and later equality witnesses are used; NO
 injectivity of transition maps is assumed. Source Conical is conditional. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedProduct
 import PPAC.Migration.ConstructionProbeLiftHom
 
@@ -204,14 +204,9 @@ theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨hProd,hOne⟩ := stage_hom hFam hGraph hImage hi hD hm he hGraphF
   exact ⟨f,hf,hGraphF,hProd,hOne,hInj⟩
 
-def unitImage {m : Nat} (J Domains Units projection unit : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.imp
-    (ConstructionDirectedMonoidData.unitAt J.succ.succ Domains.succ.succ Units.succ.succ 1 0)
-    (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ 1 0 unit.succ.succ))))
-
-interpret_project_formula unitImage {m} (J Domains Units projection unit) ↔ UnitImage
-  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedMonoidData.unitAt_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M), ConstructionDirectedMonoidData.unitAt_semantics hM]
+project_model unitImage {m} (J Domains Units projection unit) ↔ UnitImage
+  atom_rules []
+  using [source_encoding, project_source_rule ForcingDiagramOrder.product,
+    ConstructionDirectedMonoidData.unitAt]
 
 end PPAC.Migration.ConstructionDirectedMonoid

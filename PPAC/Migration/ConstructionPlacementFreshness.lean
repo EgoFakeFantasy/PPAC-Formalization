@@ -39,8 +39,7 @@ theorem exists_obstructions (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- A disjoint row family has at most as many obstructed rows as coordinates
 in C. The chosen witnesses form an actual internal injection into C. -/
-theorem obstructions_small (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem obstructions_small ⟪modelWithDirectedChoice⟫
     {K R C A bound : M.Carrier .set} (hRows : DisjointRows K R)
     (hA : Obstructions K R C A) (hC : Small C bound) : Small A bound := by
   have hZF := ModelTransfer.project_models_iff.mp hM
@@ -56,8 +55,7 @@ theorem obstructions_small (hM : FirstOrder.Theory.Models M nativeZF)
   exact (ForcingSupportSize.native_small hM A bound).mpr
     (ZF.exists_compositionInjection hZF I hInjective hG)
 
-theorem exists_fresh (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_fresh ⟪modelWithDirectedChoice⟫
     {K R C bound : M.Carrier .set} (hRows : DisjointRows K R)
     (hC : Small C bound) (hK : ¬ Small K bound) : ∃ i, Fresh K R C i := by
   obtain ⟨A,hA⟩ := exists_obstructions hM K R C

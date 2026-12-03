@@ -132,11 +132,9 @@ theorem actual_moved_condition {CC S w pi d q : M.Carrier .set} (h : ActualMoved
   obtain ⟨_,_,_,_,_,_,hq,_,hMoved⟩ := h
   exact ⟨hq,hMoved⟩
 
-theorem descent_comparison_placement (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem descent_comparison_placement ⟪modelWithDirectedChoice⟫
     {w mu history kappa D mul e mark H C incoming base I J B CC S p s0 s1 v alpha beta sa sb d c t : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
     (hD : Small D mu) (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
     (hRow : ConstructionTowerHistory.Row history kappa D mul e mark H C incoming base kappa)

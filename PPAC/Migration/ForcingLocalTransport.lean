@@ -69,8 +69,7 @@ theorem moved_code (hM : FirstOrder.Theory.Models M nativeZF)
   exact ForcingSupportingRoot.moved_code hM hp ha hdC hr hR hMoved hComp hz hz'
 
 /-- The two filters and diagrams both move; all internal names are covered. -/
-theorem local_eq_transport_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul a : Fin k)
+model_theorem local_eq_transport_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul a : Fin k)
     {I K B w pi ac g g' r R sigma tau sigma' tau' : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hpi : Permutation I pi)

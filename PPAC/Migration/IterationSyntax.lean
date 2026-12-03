@@ -1,3 +1,5 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.GraphPointwise
 import PPAC.Migration.OmegaStructureAlgebra
 
@@ -5,26 +7,16 @@ import PPAC.Migration.OmegaStructureAlgebra
 namespace PPAC.Migration.IterationSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax InsertSyntax MinimalPredicates
 
-def agreesAt {m} (f g x : Fin m) : Formula m := .all (.all
-  ((edge f.castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc).imp
-    ((edge g.castSucc.castSucc x.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last m).castSucc (Fin.last (m+1))))))
+source_relation agreesAt {m k} (f g x : Fin m) via r := ⟪∀ u u1, edge(f, x, u) → edge(g, x, u1) → u = u1⟫
 
-def commonAt {m} (f g d e x : Fin m) : Formula m :=
-  (Formula.mem x d).imp ((Formula.mem x e).imp (agreesAt f g x))
+source_relation commonAt {m k} (f g d e x : Fin m) via r := ⟪x ∈ d → x ∈ e → agreesAt(f, g, x)⟫
 
-def allCommon {m} (f g d e w : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) w.castSucc).imp
-    (commonAt f.castSucc g.castSucc d.castSucc e.castSucc (Fin.last m)))
+source_relation allCommon {m k} (f g d e w : Fin m) via r := ⟪∀ u, u ∈ w → commonAt(f, g, d, e, u)⟫
 
-def next {m} (f : Fin m) : Formula m := .all (.all (.all (.all
-  ((successor (Fin.last (m+1)).castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc).imp
-    ((edge f.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc).imp
-      ((edge f.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+3))).imp
-        (unionOf (Fin.last (m+3)) (Fin.last (m+2)).castSucc)))))))
+source_relation next {m k} (f : Fin m) via r :=
+  ⟪∀ u u1 u2 u3, successor(u1, u) → edge(f, u, u2) → edge(f, u1, u3) → unionOf(u3, u2)⟫
 
-def track {m} (f d z a : Fin m) : Formula m :=
-  (functionOn f d).conj ((edge f z a).conj (next f))
+source_relation track {m k} (f d z a : Fin m) via r := ⟪functionOn(f, d) ∧ edge(f, z, a) ∧ next(f)⟫
 
 def agreementMatrix : Formula 5 := commonAt 0 1 2 3 4
 
@@ -37,20 +29,6 @@ theorem args4_1 {m} (f g d e : Fin m) : args4 f g d e 1 = g := rfl
 theorem args4_2 {m} (f g d e : Fin m) : args4 f g d e 2 = d := rfl
 
 theorem args4_3 {m} (f g d e : Fin m) : args4 f g d e 3 = e := rfl
-
-derive_rename agreesAt {m k} (f g x) with r using
-  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename commonAt {m k} (f g d e x) with r using [Formula.rename, agreesAt_rename]
-
-derive_rename allCommon {m k} (f g d e w) with r using
-  [Formula.rename, commonAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename next {m k} (f) with r using
-  [Formula.rename, successor_rename, edge_rename, unionOf_rename, Formula.liftRen, Fin.lastCases_last,
-   Fin.lastCases_castSucc]
-
-derive_rename track {m k} (f d z a) with r using [Formula.rename, functionOn_rename, edge_rename, next_rename]
 
 theorem agreesAt_at {m} {Γ : Context m} (f g x u v : Fin m) (h : Derives Γ (agreesAt f g x)) :
     Derives Γ ((edge f x u).imp ((edge g x v).imp (.equal u v))) := by
@@ -66,20 +44,6 @@ theorem next_at {m} {Γ : Context m} (f j k u v : Fin m) (h : Derives Γ (next f
 
 theorem agreement_pred {m} (ρ : Fin 4 → Fin m) (x : Fin m) :
     pred agreementMatrix ρ x = commonAt (ρ 0) (ρ 1) (ρ 2) (ρ 3) x := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 5) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 4).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 5) = ρ 1 := by
-    change Fin.lastCases x ρ (1 : Fin 4).castSucc = ρ 1
-    exact Fin.lastCases_castSucc _
-  have h2 : Fin.lastCases x ρ (2 : Fin 5) = ρ 2 := by
-    change Fin.lastCases x ρ (2 : Fin 4).castSucc = ρ 2
-    exact Fin.lastCases_castSucc _
-  have h3 : Fin.lastCases x ρ (3 : Fin 5) = ρ 3 := by
-    change Fin.lastCases x ρ (3 : Fin 4).castSucc = ρ 3
-    exact Fin.lastCases_castSucc _
-  have h4 : Fin.lastCases x ρ (4 : Fin 5) = x := by
-    change Fin.lastCases x ρ (Fin.last 4) = x
-    exact Fin.lastCases_last
-  simp only [pred, agreementMatrix, commonAt_rename, h0, h1, h2, h3, h4]
+  simp (disch := decide) only [pred, agreementMatrix, commonAt_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 end PPAC.Migration.IterationSyntax

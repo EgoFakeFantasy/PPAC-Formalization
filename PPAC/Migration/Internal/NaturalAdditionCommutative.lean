@@ -1,3 +1,5 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.NaturalAdditionShift
 
 /-! 用全部内部自然数上的ω归纳证明加法交换，非宿主Nat归纳。 -/
@@ -5,24 +7,12 @@ namespace PPAC.Migration.Internal.NaturalAdditionCommutative
 open Source SourceAlgebra SourceLogic GraphSyntax OmegaSyntax ReplacementPredicates NaturalAdditionSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def property {m} (w a n : Fin m) : Formula m := .all
-  ((sum w.castSucc a.castSucc n.castSucc (Fin.last m)).imp (sum w.castSucc n.castSucc a.castSucc (Fin.last m)))
+source_relation property {m k} (w a n : Fin m) via r := ⟪∀ u, sum(w, a, n, u) → sum(w, n, a, u)⟫
 def matrix : Formula 3 := property 0 1 2
 
-derive_rename property {m k} (w a n) with r using
-  [Formula.rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem matrix_pred {m} (ρ : Fin 2 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) x := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 3) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 2).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 3) = ρ 1 := by
-    change Fin.lastCases x ρ (1 : Fin 2).castSucc = ρ 1
-    exact Fin.lastCases_castSucc _
-  have h2 : Fin.lastCases x ρ (2 : Fin 3) = x := by
-    change Fin.lastCases x ρ (Fin.last 2) = x
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred, matrix, property_rename, h0, h1, h2]
+  simp (disch := decide) only [MinimalPredicates.pred, matrix, property_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem property_at {m} {Γ : Context m} (w a n y : Fin m) (hi : Derives Γ (property w a n))
     (hy : Derives Γ (sum w a n y)) : Derives Γ (sum w n a y) := by

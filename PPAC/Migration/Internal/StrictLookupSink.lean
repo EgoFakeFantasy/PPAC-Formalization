@@ -1,3 +1,5 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.StrictLookupRules
 
 /-! 空集是总tail求值的吸收状态；该事实按全部内部索引在原对象ZF中证明。 -/
@@ -6,26 +8,15 @@ open Source SourceAlgebra SourceLogic OmegaSyntax StructuralListProjectionSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def property {m} (w n r : Fin m) : Formula m := (empty n).imp (.all
-  ((iteration false w.castSucc n.castSucc r.castSucc (Fin.last m)).imp (empty (Fin.last m))))
+source_relation property {m k} (w n r : Fin m) via ρ :=
+  ⟪empty(n) → (∀ u, iteration(false, w, n, r, u) → empty(u))⟫
 
 def matrix : Formula 3 := property 0 1 2
 
-derive_rename property {m k} (w n r) with ρ using
-  [Formula.rename, empty_rename, iteration_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem matrix_pred {m} (ρ : Fin 2 → Fin m) (x : Fin m) :
     MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) x := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 3) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 2).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 3) = ρ 1 := by
-    change Fin.lastCases x ρ (1 : Fin 2).castSucc = ρ 1
-    exact Fin.lastCases_castSucc _
-  have h2 : Fin.lastCases x ρ (2 : Fin 3) = x := by
-    change Fin.lastCases x ρ (Fin.last 2) = x
-    exact Fin.lastCases_last
-  simp only [matrix, MinimalPredicates.pred, property_rename, h0, h1, h2]
+  simp (disch := decide) only [matrix, MinimalPredicates.pred, property_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem at_value {m} {Γ : Context m} (w n r y : Fin m) (hp : Derives Γ (property w n r))
     (hn : Derives Γ (empty n)) (hy : Derives Γ (iteration false w n r y)) : Derives Γ (empty y) := by

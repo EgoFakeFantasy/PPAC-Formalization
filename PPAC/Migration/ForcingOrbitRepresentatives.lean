@@ -11,8 +11,7 @@ open ConstructionGermDetectors (Representatives representatives)
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
 
-theorem exists_representatives (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_representatives ⟪modelWithDirectedChoice⟫
     {D I mul one q V Q : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul one)
     (hq : ForcingSupportSize.Injection D I q)

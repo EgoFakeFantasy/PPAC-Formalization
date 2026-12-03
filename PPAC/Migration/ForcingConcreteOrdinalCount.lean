@@ -50,32 +50,12 @@ theorem lower_bound (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨ab,hab⟩ := ZF.exists_compositionInjection hZF pair ha.1 hb
     exact False.elim (hMu.not_cardinalLessOrEqual hKP (ZF.exists_compositionInjection hZF pair hab hp))
 
-theorem count_with_family (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
-    {k : Nat}
-    (env : Fin k → M.Carrier .set)
-    (rho : Fin 7 → Fin k)
+model_theorem count_with_family ⟪modelWithDirectedChoice⟫
+    ⟪diagramAssignment⟫
     (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq r a U p e b t Ap Hp XP ordinal enum list J delta zero root vertices chain names Ar Hr codes order ranks selection group A P Power continuum coordS localS labelSet : Fin k)
     (targets copies multipliers : M.Carrier .set)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hSmall : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
-    (hLabelMap : ForcingConditionGraphs.FunctionOn (env K) (env labelMap))
-    (hTop : ForcingWithTopCarrier.Empty (env top))
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env labels))
-    (hLabelBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env bound))
-    (hq : Injection (env (rho 0)) (env I) (env q))
-    (hAq : ForcingSupportedNames.Range (env (rho 0)) (env q) (env Aq))
-    (hHq : ForcingLabelPermutations.Fixing (env G) (env Aq) (env Hq))
-    (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
+    ⟪smallMergerDiagram⟫
+    ⟪supportedLabelPresentation⟫
     (hrI : Injection (env (rho 0)) (env I) (env r))
     (hpI : Injection (env (rho 0)) (env I) (env p))
     (hAp : ForcingSupportedNames.Range (env (rho 0)) (env p) (env Ap))
@@ -97,14 +77,7 @@ theorem count_with_family (hM : FirstOrder.Theory.Models M nativeZF)
     (hAr : ForcingSupportedNames.Range (env (rho 0)) (env r) (env Ar))
     (hHr : ForcingLabelPermutations.Fixing (env G) (env Ar) (env Hr))
     (hCarrier : ForcingTailCodes.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) (env codes))
-    (hOrder : (Project.FirstOrderSemantics.reduct M).IsSetCodedWellOrder (KuratowskiZF.interpretation hM) (env order) (env codes))
-    (hRanks : ForcingOrdinalRanks.Ranks
-      (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation rho I G F mul q bound labels E root w chain codes order) id (rho 0) I (rho 2) w)
-      env (env codes) (env order) (env (rho 6)) (env ranks))
-    (hSelection : ForcingCollectedName.Collected
-      (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation rho I G F mul q bound labels E root w chain codes order) id (rho 0) I (rho 2) w)
-      env (env codes) (env ranks) (env (rho 6)) (env selection))
-    (hFamily : ForcingOrdinalFixed.FixedFamily (fun j => env (rho j)) (env G) (env F) (env group) (env codes) (env ranks))
+    ⟪rankedCohenSelection⟫
     (hIncl : ForcingPowerName.Subset (env Hr) (env group))
     (hTwo : ∃ o, (Project.FirstOrderSemantics.reduct M).IsOrdinalOne o ∧ (Project.FirstOrderSemantics.reduct M).SuccessorOf (env B) o)
     (hP : ForcingCohenCoordinates.Cartesian (env A) (env A) (env P))

@@ -2,7 +2,7 @@
 construct ALL internal-index transitions from the actual incoming row of
 the target record. Function graphs are set-coded on J x J; unrelated pairs
 have one explicit default. No ambient ordinal recursion or choice. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerHistory
 
 namespace PPAC.Migration.ConstructionTowerTransitions
@@ -88,63 +88,40 @@ theorem value_unique {J S zero p f g : M.Carrier .set}
 def before {m : Nat} (i j : Fin m) : Project.Formula 1 m :=
   (.disj (.mem (.bound i) (.bound j)) (Project.Formula.extensionalEq (.bound i) (.bound j)))
 
-interpret_project_formula before {m} (i j) ↔ Before
-  closed_with [Project.Formula.extensionalEq]
-  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+certify_project_model before {m} (i j) ↔ Before
+  using [extensional_eq]
 
 
 def leg {m : Nat} (S zero i j f : Fin m) : Project.Formula 1 m :=
-  (.disj (.conj (before i j) (.existsE (.conj (ConstructionTowerHistory.field 6 S.succ j.succ (0 : Fin (m+1)))
-  (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+1)) i.succ f.succ))))) (.conj (.neg (before
-  i j)) (Project.Formula.extensionalEq (.bound f) (.bound zero))))
+  project_from Leg {m} (S zero i j f) atom_rules []
 
-interpret_project_formula leg {m} (S zero i j f) ↔ Leg
-  closed_with [ProjectSyntax.freeClosed, before_freeClosed, ConstructionTowerHistory.field_freeClosed,
-    Project.Formula.extensionalEq]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    before_semantics hM, ConstructionTowerHistory.field_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+certify_project_model leg {m} (S zero i j f) ↔ Leg
+  using [source_encoding, source_edge, before, ConstructionTowerHistory.field, extensional_eq]
 
 
 def value {m : Nat} (J S zero pair f : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound pair.succ.succ) (.bound (1 : Fin (m+2)))
-  (.bound (0 : Fin (m+2)))) (.conj (.mem (.bound (1 : Fin (m+2))) (.bound J.succ.succ)) (.conj (.mem (.bound
-  (0 : Fin (m+2))) (.bound J.succ.succ)) (leg S.succ.succ zero.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2))
-  f.succ.succ))))))
+  project_from Value {m} (J S zero pair f) atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
 
-interpret_project_formula value {m} (J S zero pair f) ↔ Value
-  closed_with [PureKuratowskiProject.code, leg_freeClosed]
-  interpreted_with [KuratowskiZF.code_correct hM, leg_semantics hM]
+certify_project_model value {m} (J S zero pair f) ↔ Value
+  using [kuratowski_code, leg]
 
 
 def matrix {m : Nat} (J S zero P F : Fin m) : Project.Formula 1 m :=
-  (.conj (ConstructionProbeLetters.representatives J J P) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.functionOn F P)) (.forallE (.forallE (.forallE (.iff (ProjectSyntax.encode id
-  (ForcingDiagramOrder.product F.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3)) (0 : Fin (m+3)))) (.conj
-  (.mem (.bound (2 : Fin (m+3))) (.bound J.succ.succ.succ)) (.conj (.mem (.bound (1 : Fin (m+3))) (.bound
-  J.succ.succ.succ)) (leg S.succ.succ.succ zero.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3)) (0 : Fin
-  (m+3)))))))))))
+  project_from Matrix {m} (J S zero P F) atom_rules [
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
 
-interpret_project_formula matrix {m} (J S zero P F) ↔ Matrix
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeLetters.representatives_freeClosed, leg_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionProbeLetters.representatives_semantics hM, ForcingConditionGraphs.functionOn_semantics (M := M),
-    ForcingDiagramOrder.product_semantics (M := M), leg_semantics hM]
+certify_project_model matrix {m} (J S zero P F) ↔ Matrix
+  using [object_iff, source_encoding, ConstructionProbeLetters.representatives,
+    project_source_rule ForcingConditionGraphs.functionOn, project_source_rule ForcingDiagramOrder.product, leg]
 
 
 def order {m : Nat} (J E : Fin m) : Project.Formula 1 m :=
-  (.conj (.forallE (.imp (.mem (.bound (0 : Fin (m+1))) (.bound E.succ)) (.existsE (.existsE
-  (PureKuratowskiProject.code (.bound (2 : Fin (m+3))) (.bound (1 : Fin (m+3))) (.bound (0 : Fin
-  (m+3)))))))) (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge E.succ.succ (1 :
-  Fin (m+2)) (0 : Fin (m+2)))) (.conj (.mem (.bound (1 : Fin (m+2))) (.bound J.succ.succ)) (.conj (.mem
-  (.bound (0 : Fin (m+2))) (.bound J.succ.succ)) (before (1 : Fin (m+2)) (0 : Fin (m+2)))))))))
+  project_from Order {m} (J E) atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
 
-interpret_project_formula order {m} (J E) ↔ Order
-  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code, before_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    KuratowskiZF.code_correct hM, before_semantics hM]
+certify_project_model order {m} (J E) ↔ Order
+  using [object_iff, source_encoding, source_edge, kuratowski_code, before]
 
 
 theorem exists_order (hM : FirstOrder.Theory.Models M nativeZF) (J : M.Carrier .set) :

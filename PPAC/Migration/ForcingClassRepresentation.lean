@@ -18,12 +18,9 @@ open ConstructionDiagramCoverage (Covers)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 3000000
 
-theorem denseBelow (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem denseBelow ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w mu e mark root c t b labels E tau d0 z0 : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hLarge : ¬ Small I mu)
     (hCard : ConstructionSaturationCardinals.Cardinals hM (env (rho 0)) (env mul) mark mu)
     (hmark : (Project.FirstOrderSemantics.reduct M).mem mark (env (rho 0)))

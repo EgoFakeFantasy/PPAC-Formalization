@@ -171,8 +171,7 @@ def DenseChoice {k : Nat} (R : Formula (k+2)) (H : Formula (k+1))
 
 /-- Fixed source forces_ACwo_of_dense. The dense hypothesis remains explicit
 here and must be constructed by localized maximum/ground-family consumers. -/
-theorem forces_ACwo_of_dense (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set} {P p : M.Carrier .set}
+model_theorem forces_ACwo_of_dense ⟪applicationEnvironment⟫ {P p : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn R env P) (h : DenseChoice R H env P)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P) : Force R H env Fin.elim0 P p Source.SetLanguage.ACwo := by
   rw [Source.SetLanguage.ACwo]

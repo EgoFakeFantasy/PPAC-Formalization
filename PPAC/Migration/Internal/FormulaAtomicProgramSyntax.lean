@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ObtainObjects
 import PPAC.Migration.Internal.FormulaTransformProgramSyntax
 import PPAC.Migration.Internal.HornBinderRules
@@ -12,18 +13,14 @@ def program : Program := .either
   (.either (.branch (.nullary false)) (.branch (.nullary true)))
   (.either (.branch .membership) (.branch .equality))
 
-def run {m} (w R S a b c d n q : Fin m) : Formula m :=
-  ((FormulaTransformAtomSyntax.nullary false w a b c d n q).disj
-    (FormulaTransformAtomSyntax.nullary true w a b c d n q)).disj
-      ((FormulaTransformAtomSyntax.membership w R S a b c d n q).disj
-        (FormulaTransformAtomSyntax.equality w R S a b c d n q))
+source_relation run {m j} (w R S a b c d n q : Fin m) via ρ :=
+  ⟪(FormulaTransformAtomSyntax.nullary(false, w, a, b, c, d, n, q)
+    ∨ FormulaTransformAtomSyntax.nullary(true, w, a, b, c, d, n, q))
+    ∨ FormulaTransformAtomSyntax.membership(w, R, S, a, b, c, d, n, q)
+    ∨ FormulaTransformAtomSyntax.equality(w, R, S, a, b, c, d, n, q)⟫
 
 theorem run_eq_program {m} (w R S a b c d h n q : Fin m) :
     run w R S a b c d n q = FormulaTransformProgramSyntax.run program w R S a b c d h n q := rfl
-
-theorem run_rename {m j} (w R S a b c d n q : Fin m) (ρ : Fin m → Fin j) :
-    (run w R S a b c d n q).rename ρ = run (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
-  simp only [run, Formula.rename, FormulaTransformAtomSyntax.nullary_rename, FormulaTransformAtomSyntax.membership_rename, FormulaTransformAtomSyntax.equality_rename]
 
 theorem membership_source {m} {Γ : Context m} (w R S a b c d n q : Fin m)
     (hr : Derives Γ (FormulaTransformAtomSyntax.membership w R S a b c d n q)) :

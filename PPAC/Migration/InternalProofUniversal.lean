@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.InternalProofQuantifier
 import PPAC.Migration.InternalProofBackground
 import PPAC.Migration.Internal.LogicalAbstractNode
@@ -166,13 +167,9 @@ theorem distribution_axiom {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (te
     (of_eq (distributionData_rename w z b A B F H G J K X V U L I Fin.castSucc) (under hd Q)) (.conjR hQ)
   exact of_eq (proved_rename test w z b I Fin.castSucc).symm hp
 
-def vacuityData {m} (w z b A G V I : Fin m) : Formula m :=
-  (successor A z).conj ((formulaCode w G z b).conj ((formulaCode w G A b).conj
-    ((SyntaxLogicalSyntax.singleCode 9 w G V).conj (SyntaxLogicalSyntax.binaryCode 2 w G V I))))
-
-derive_rename vacuityData {m l} (w z b A G V I) with ρ using
-  [Formula.rename, successor_rename, formulaCode_rename, SyntaxLogicalSyntax.singleCode_rename,
-   SyntaxLogicalSyntax.binaryCode_rename]
+source_relation vacuityData {m l} (w z b A G V I : Fin m) via ρ :=
+  ⟪successor(A, z) ∧ formulaCode(w, G, z, b) ∧ formulaCode(w, G, A, b)
+    ∧ SyntaxLogicalSyntax.singleCode(9, w, G, V) ∧ SyntaxLogicalSyntax.binaryCode(2, w, G, V, I)⟫
 
 private theorem static_types_rename {m l} (n : Nat) (w z : Fin m) (env : Fin (n+1) → Fin m) (ρ : Fin m → Fin l) :
     (LogicalStaticQueries.types n false w z env).rename ρ =
@@ -326,13 +323,8 @@ def input {m} (test : Formula 1) (w z b A B G W F J I : Fin m) : Formula m :=
       ((SyntaxTopFormulaSyntax.abstracted w z b A B F J).conj
         ((SyntaxLogicalSyntax.binaryCode 2 w W F I).conj (proved test w z B I))))))
 
-def guarded {m} (test : Formula 1) (w z b G J : Fin m) : Formula m := .ex
-  ((SyntaxLogicalSyntax.singleCode 9 w.castSucc J.castSucc (Fin.last m)).conj
-    (InternalProofBackground.implication test w.castSucc z.castSucc b.castSucc G.castSucc (Fin.last m)))
-
-derive_rename guarded {m l} (test : Formula 1) (w z b G J : Fin m) (ρ : Fin m → Fin l) by
-  simp only [guarded, Formula.rename, SyntaxLogicalSyntax.singleCode_rename,
-    InternalProofBackground.implication_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation guarded {m l} (test : Formula 1) (w z b G J : Fin m) via ρ :=
+  ⟪∃ x, SyntaxLogicalSyntax.singleCode(9, w, J, x) ∧ InternalProofBackground.implication(test, w, z, b, G, x)⟫
 
 /-- Full same-background forall introduction. Generate EVERY formula,
 certificate, row and proof witness using the ORIGINAL mode3, forall node,

@@ -52,12 +52,9 @@ theorem source_presentation (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Package the existing alphabet, word, old embedding and indexed generators.
 All algebra laws and conservation come from their accepted producers. -/
-theorem exists_presentation (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_presentation (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero D mul e a b d node : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : Conical D mul e) (hJ : ConditionalJoins D mul)
+    ⟪omegaZeroAndMonoid⟫ (hc : Conical D mul e) (hJ : ConditionalJoins D mul)
     (hb : (Project.FirstOrderSemantics.reduct M).mem b D) (hbne : b ≠ e)
     (hd : (Project.FirstOrderSemantics.reduct M).mem d D) (hdne : d ≠ e)
     (hPath : Path w D mul e zero a node) :
@@ -107,12 +104,9 @@ def Data (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Pinned d.map e, conservative simulation, simulationEquiv and literal range
 identification. Original Source/old graph/raw gen are never regenerated. -/
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero D mul e a b d node W unit G O gen V GV unitV f g N R : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hJ : ConditionalJoins D mul)
+    ⟪omegaZeroAndMonoid⟫ (hJ : ConditionalJoins D mul)
     (hd : (Project.FirstOrderSemantics.reduct M).mem d D) (hdne : d ≠ e)
     (hO : MapsTo D W O)
     (hSource : ConstructionOperationSource.Probe hM w D mul e zero d a b node W G unit O gen)

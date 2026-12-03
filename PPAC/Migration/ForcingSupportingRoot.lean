@@ -87,12 +87,10 @@ theorem moved_code (hM : FirstOrder.Theory.Models M nativeZF)
     d,s,d',s',hc,(hacg d d').mpr ⟨hdX,(hp.2.2.1 d').mpr hd',hImage⟩,
     (hadg s s').mpr ⟨hsY,(hp.2.2.2.1 s').mpr hs',hPerm⟩,hc'⟩⟩⟩
 
-theorem forces_at_supporting_root (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k n : Nat}
+model_theorem forces_at_supporting_root ⟪modelWithDirectedChoice⟫ {k n : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
     {w mu history kappa e mark H C incoming base I K B p s d A fixing dR z zR : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
     (hD : Small (env (rho 0)) mu) (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
     (hRow : ConstructionTowerHistory.Row history kappa (env (rho 0)) (env mul) e mark H C incoming base kappa)

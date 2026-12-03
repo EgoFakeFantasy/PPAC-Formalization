@@ -43,8 +43,7 @@ private theorem future_freeClosed {m : Nat} (S w D F p V : Fin m) :
     (future S w D F p V).FreeClosed := by
   simp -implicitDefEqProofs [future,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.subset]
 
-private theorem future_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (S w D F p V : Fin m) :
+private model_theorem future_semantics ⟪modelFormulaEnvironment⟫ (S w D F p V : Fin m) :
     Project.Formula.satisfies env (future S w D F p V) ↔
       Future (env.bound S) (env.bound w) (env.bound D) (env.bound F) (env.bound p) (env.bound V) := by
   simp only [future,Future,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
@@ -61,8 +60,7 @@ private theorem heightSup_freeClosed {m : Nat} (V H s : Fin m) :
     (heightSup V H s).FreeClosed := by
   simp -implicitDefEqProofs [heightSup,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
-private theorem heightSup_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (V H s : Fin m) :
+private model_theorem heightSup_semantics ⟪modelFormulaEnvironment⟫ (V H s : Fin m) :
     Project.Formula.satisfies env (heightSup V H s) ↔
       Supremum (env.bound V) (env.bound H) (env.bound s) := by
   simp only [heightSup,Supremum,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
@@ -78,8 +76,7 @@ private theorem step_freeClosed {m : Nat} (S w Q D H F i p r : Fin m) :
     (step S w Q D H F i p r).FreeClosed := by
   simp -implicitDefEqProofs [step,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.subset,future_freeClosed,heightSup_freeClosed,approximates_freeClosed]
 
-private theorem step_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (S w Q D H F i p r : Fin m) :
+private model_theorem step_semantics ⟪modelFormulaEnvironment⟫ (S w Q D H F i p r : Fin m) :
     Project.Formula.satisfies env (step S w Q D H F i p r) ↔
       Step hM (env.bound S) (env.bound w) (env.bound Q) (env.bound D) (env.bound H) (env.bound F) (env.bound i) (env.bound p) (env.bound r) := by
   simp only [step,Step,Project.Formula.satisfies_exists_iff,
@@ -114,11 +111,9 @@ private theorem future_exists (hM : FirstOrder.Theory.Models M nativeZF)
   exact (hV x).trans (and_congr_right (fun _ => hs))
 
 /-- Literal source height-approximation recursion, on internal omega. -/
-theorem dense_stable_ideal (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem dense_stable_ideal ⟪modelWithDirectedChoice⟫
     {S w Q R top D mul e mark H C a F p : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hTop : Cut hM w Q top)
+    ⟪rationalCutCarrier⟫ (hTop : Cut hM w Q top)
     (hObj : ConstructionRoundFields.ObjectFields hM w Q R top D mul e mark H C)
     (hF : Family S w D mul a F) (hp : Condition S w p) :
     ∃ q, Condition S w q ∧ Subset p q ∧ ∀ r U V,

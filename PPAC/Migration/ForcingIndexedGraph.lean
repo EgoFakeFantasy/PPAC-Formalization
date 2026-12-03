@@ -2,7 +2,7 @@
 the uniformly supported name family, using the existing check/opair/collect
 constructors. Preserve literal entries and the full functionOn formula.
 No external name family, rank cutoff or new recursion/choice backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingSupportedNames
 import PPAC.Migration.ForcingPairFormula
 import PPAC.Migration.ForcingCheckReflection
@@ -36,16 +36,11 @@ variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 def PairValue (t f i pair : M.Carrier .set) : Prop :=
   ∃ checked nu, Checked t i checked ∧ PureKuratowski.PairMember M i nu f ∧ OrderedPairName t checked nu pair
 
-def pairValue {n : Nat} (t f i pair : Fin n) : Project.Formula 1 n :=
-  .existsE (.existsE (.conj (ProjectSyntax.encode id (ForcingCheckName.checkName t.succ.succ i.succ.succ 1))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ i.succ.succ 0))
-      (ProjectSyntax.encode id (ForcingOrderedPairName.orderedPairName t.succ.succ 1 0 pair.succ.succ)))))
-
-interpret_project_formula pairValue {n} (t f i pair) ↔ PairValue
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCheckName.checkName_semantics (M := M), KuratowskiZF.source_edge,
-    ForcingOrderedPairName.orderedPairName_semantics (M := M)]
+project_model pairValue {n} (t f i pair) ↔ PairValue
+  atom_rules [
+    Checked ↦ (ProjectSyntax.encode id (model_args% ForcingCheckName.checkName))]
+  using [source_encoding, project_source_rule ForcingCheckName.checkName, source_edge,
+    project_source_rule ForcingOrderedPairName.orderedPairName]
 
 private theorem pairValue_unique (hM : FirstOrder.Theory.Models M nativeZF) {X t f i a b : M.Carrier .set}
     (hf : FunctionOn X f) (ha : PairValue t f i a) (hb : PairValue t f i b) : a = b := by
@@ -134,10 +129,9 @@ private theorem pair_fixed (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7
   exact (ForcingOrderedPairName.unique hM hMapped hPair) ▸ hImage
 
 /-- Source indexedGraph's HS and exact supplied common support. -/
-theorem hs_and_fixed (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem hs_and_fixed (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F H X t f pairs name : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (hH : ForcingConjugationGraph.Subgroup I G H) (hHF : (Project.FirstOrderSemantics.reduct M).mem H F)
     (ht : ForcingWithTopCarrier.Empty t)
     (hFamily : ForcingCollectedHS.FamilyHS v G (v 6) F X f)
@@ -169,10 +163,9 @@ theorem hs_and_fixed (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M
   exact ⟨ForcingCollectedHS.collect_HS hM collectTest Fin.elim0 v hp hG hF hH hHF hPairHS hPerm hName,
     fun pi hpi act hAct => ForcingCollectedHS.fixed hM collectTest Fin.elim0 v hp hG hH hPairHS hPerm hName hpi hAct⟩
 
-private theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+private model_theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F t x checked : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (ht : ForcingWithTopCarrier.Empty t) (hc : Checked t x checked) : HS actionFormula v G (v 6) F checked := by
   have htW := (hp.2.2.2.2.2 t).mpr (Or.inl ht)
   apply ForcingHSCheck.check_hs hM actionFormula v G (v 6) F t hF.1 htW ?_ x checked hc
@@ -188,8 +181,7 @@ def MemValue {k : Nat} (R : Formula (k+2)) (env : Fin k → M.Carrier .set) (P X
         ∃ pair, PairValue t f i pair ∧ Forces true R env P nu pair r
 
 /-- Complete source mem_indexedGraph, for every internal name and condition. -/
-theorem mem_graph (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {env : Fin k → M.Carrier .set} {P X t f name nu p : M.Carrier .set}
+model_theorem mem_graph ⟪modelRelationArity⟫ {env : Fin k → M.Carrier .set} {P X t f name nu p : M.Carrier .set}
     (ht : (Project.FirstOrderSemantics.reduct M).mem t P)
     (htop : ∀ r, (Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
     (hGraph : Graph P X t f name) (hp : (Project.FirstOrderSemantics.reduct M).mem p P) :
@@ -244,8 +236,7 @@ theorem app_graph (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     exact ⟨r,hr,hrq,i,hi,pair',⟨ci,nu,hci,hif,hPair'⟩,
       ForcingOrderedPairForcing.eq_opair_congr hM hpre htW htop hPair hPair' hx hy⟩
 
-theorem app_at (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul t : Fin k)
+model_theorem app_at (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul t : Fin k)
     {I K B w X f graph i ci nu p : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))

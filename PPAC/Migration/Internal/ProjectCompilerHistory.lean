@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProjectCompilerGraphValues
 
 /-! The restriction of the recursion graph below a given index supplies the history of its compiler step. -/
@@ -9,12 +10,7 @@ open ProjectCompilerStateSyntax
 open ReplacementPredicates (paramsUp)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def stepHistory {m} (w c n y : Fin m) : Formula m := .ex
-  ((graph w.castSucc c.castSucc (Fin.last m) n.castSucc).conj
-    (state w.castSucc c.castSucc n.castSucc (Fin.last m) y.castSucc))
-
-theorem stepHistory_rename {m k} (w c n y : Fin m) (s : Fin m → Fin k) : (stepHistory w c n y).rename s = stepHistory (s w) (s c) (s n) (s y) := by
-  simp only [stepHistory, Formula.rename, graph_rename, state_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation stepHistory {m k} (w c n y : Fin m) via s := ⟪∃ x, graph(w, c, x, n) ∧ state(w, c, n, x, y)⟫
 
 theorem from_data {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c s f n y : Fin m)
     (hn : Derives Γ (ordinal n)) (hy : Derives Γ (data w c s f n y)) : Derives Γ (stepHistory w c n y) := by

@@ -18,9 +18,13 @@ example : FirstOrder.Derives nativeZF [] InternalConsistency.goal :=
 
 27 条逻辑规则共用一个对象层正规化证明。每条规则仍给出自己的规则头、子节点次序和存在量词块。编译器、重命名和混合替换的集合值递归共用同一个任意内部序数上的存在唯一性定理。[规则头正规化](PPAC/Migration/Internal/LogicalHeadNormalization.lean) · [序数递归求值](PPAC/Migration/Internal/OrdinalEvaluation.lean)
 
+源公式与 Project 公式使用不同的绑定位置。源公式记法 `source_relation` 把新变量放在最后一个坐标，并为定义生成重命名定理。`project_model` 从具名模型谓词生成 Project 公式，把新变量放在坐标 0。它同时给出自由变量闭包证明和解释等价定理。两者最终都展开到仓库原有的公式构造器。[源公式记法](PPAC/Migration/SourceFormulaDSL.lean) · [Project 公式与解释](PPAC/Migration/ProjectFromModel.lean)
+
 ## 验收与复现
 
 2026-12-04，使用 Lean 4.33.1 从空的 PPAC 构建目录完成全量构建，Lake 报告 3,046 个任务通过。随后在同一源码和编译产物上运行 `python scripts/verify.py`，两个对象层证书均通过 `--trust=0` 检查。该版本包含 299,298 行 Lean 源码和 32 行 Python 验收代码，共 299,330 行。
+
+同日完成了下一轮公式与证明重构。当前版本为 290,155 行 Lean 和 32 行 Python，共 290,187 行，比上述基线减少 9,143 行。在同一个固定工具链上重新执行全仓 `lake build`，3,053 个任务成功。随后两个证书通过 `--trust=0` 检查，各自的 41 项传递依赖与基线相同。[上一版 GitHub CI](https://github.com/EgoFakeFantasy/PPAC-Formalization/actions/runs/47192649629)
 
 使用 `lean-toolchain` 固定的 Lean 4.33.1。首次从源码构建时运行以下命令。已有当前编译产物时可直接运行第二条。
 

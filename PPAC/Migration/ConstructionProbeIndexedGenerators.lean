@@ -1,6 +1,6 @@
 /- Pinned Path.probe and the generator factorization in Path.presentedHom_ext.
 All indices belong to the internal omega; reuse the actual letter projection. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeHomExtSyntax
 
 namespace PPAC.Migration.ConstructionProbeIndexedGenerators
@@ -24,10 +24,8 @@ def probe {m : Nat} (projection e K i q : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ i.succ e.succ 0))
     (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ 0 q.succ)))
 
-interpret_project_formula probe {m} (projection e K i q) ↔ Probe
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M), KuratowskiZF.source_edge]
+certify_project_model probe {m} (projection e K i q) ↔ Probe
+  using [source_encoding, project_source_rule ForcingDiagramOrder.product, source_edge]
 
 def ProbeGraph (w projection e K P : M.Carrier .set) : Prop := ∀ i q,
   PureKuratowski.PairMember M i q P ↔
@@ -64,12 +62,9 @@ theorem exists_probe_graph (hM : FirstOrder.Theory.Models M nativeZF)
     fun i q => (hgraph i q).trans (and_congr_right (fun _ => he i q))⟩
 
 /-- The exact source factorization generator(letter i x) = old(x) * probe(i). -/
-theorem generator_factor (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem generator_factor (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit K C T projection P s gen : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hK : MapsTo S W K) (hGen : GeneratorGraph w D S unit K)
@@ -91,12 +86,9 @@ theorem generator_factor (hM : FirstOrder.Theory.Models M nativeZF)
       ((hGen t pi).mp hpi) ((hGen s gen).mp hgen) (hK.2 t pi hpi) hact⟩
 
 /-- Pinned Path.presentedHom_ext: agreement only on the indexed probes suffices. -/
-theorem presentedHom_ext (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem presentedHom_ext (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit K C T projection P N J mulN F H : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hK : MapsTo S W K) (hGen : GeneratorGraph w D S unit K)

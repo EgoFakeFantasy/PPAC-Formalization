@@ -1,7 +1,7 @@
 /- Pinned GermSelectors.bestCoset/minimal/covariance. Minimize actual
 pattern values in the SAME fixed internal wellorder; use the existing native
 unique-minimum interface. Injectivity makes the selected germ class unique. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermLeastBound
 import PPAC.Migration.InternalWellOrderChoice
 
@@ -16,15 +16,9 @@ def Best (G order F c : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem c G ∧ ∃ P, PureKuratowski.PairMember M c P F ∧
     ∀ d Q, PureKuratowski.PairMember M d Q F → ¬ PureKuratowski.PairMember M Q P order
 
-def best {m : Nat} (G order F c : Fin m) : Project.Formula 1 m :=
-  .conj (.mem (.bound c) (.bound G)) (.existsE
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ c.succ 0))
-      (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ 1 0))
-        (.neg (ProjectSyntax.encode id (Source.SetLanguage.edge order.succ.succ.succ 0 2))))))))
-
-interpret_project_formula best {m} (G order F c) ↔ Best
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+project_model best {m} (G order F c) ↔ Best
+  atom_rules []
+  using [source_encoding, source_edge]
 
 theorem exists_best (hM : FirstOrder.Theory.Models M nativeZF) {G T O order F : M.Carrier .set}
     (hF : MapsTo G T F) (hTO : (Project.FirstOrderSemantics.reduct M).MemberSubset T O)

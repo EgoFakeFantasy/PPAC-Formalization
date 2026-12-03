@@ -1,7 +1,7 @@
 /- Pinned TailGraphs.tail_fixed/represents_same_code:152-187.
 Reuse the actual internal Chain, its range contraction and literal local-name
 support. Eventual comparison uses internal omega ordinals, not host Nat. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingTailTransport
 
 namespace PPAC.Migration.ForcingTailCovariance
@@ -47,8 +47,7 @@ theorem tail_fixed {v : Fin 7 → M.Carrier .set}
   obtain ⟨_,_,_,_,_,_,_,hAct,_,_⟩ := hData
   exact ⟨hMove,hName.2 pi hpiH act ((ForcingProductFamily.mapRel_action v pi act).mpr hAct)⟩
 
-theorem represents_same_code (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
+model_theorem represents_same_code ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
     {I K B w G F mu pi inv c act ai mul e g gT q bound labels E objects maps targets targetMaps
       objImage targetImage appImage apps root rootT gluePr gluePrT Q Z phi b bT zero vertices chain names code : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (v 0) mul e)
@@ -114,10 +113,8 @@ theorem represents_same_code (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat
 def tailFixes {m : Nat} (w D pi chain : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound 5) (.bound w.succ.succ.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge chain.succ.succ.succ.succ.succ.succ 5 4)) (.conj (ConstructionComponentCarrier.code 4 3 2 1) (.conj (ProjectSyntax.encode id (ForcingSupportedNames.range D.succ.succ.succ.succ.succ.succ 3 0)) (ProjectSyntax.encode id (ForcingLabelPermutations.fixes 0 pi.succ.succ.succ.succ.succ.succ))))))))))))
 
-interpret_project_formula tailFixes {m} (w D pi chain) ↔ TailFixes
-  closed_with [ProjectSyntax.freeClosed, ConstructionComponentCarrier.code_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionComponentCarrier.code_semantics hM, ForcingSupportedNames.range_semantics (M := M),
-    ForcingLabelPermutations.fixes_semantics (M := M)]
+certify_project_model tailFixes {m} (w D pi chain) ↔ TailFixes
+  using [source_encoding, source_edge, ConstructionComponentCarrier.code,
+    project_source_rule ForcingSupportedNames.range, project_source_rule ForcingLabelPermutations.fixes]
 
 end PPAC.Migration.ForcingTailCovariance

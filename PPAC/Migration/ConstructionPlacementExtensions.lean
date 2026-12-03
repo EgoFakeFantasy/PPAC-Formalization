@@ -2,6 +2,7 @@
 Reuse cardinal_of_set, infinite_union_two_l, native function/range/composition
 constructors and Cantor--Bernstein. The infinite budget and large-label
 hypotheses are EXACTLY those of the actual finite-overlap placement consumer. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionPlacementFreshness
 
 namespace PPAC.Migration.ConstructionPlacementExtensions
@@ -16,11 +17,9 @@ def Difference (I A C : M.Carrier .set) : Prop :=
 def Extends (f p : M.Carrier .set) : Prop :=
   ∀ x y, PureKuratowski.PairMember M x y f → PureKuratowski.PairMember M x y p
 
-theorem complement_equinumerous (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem complement_equinumerous ⟪modelWithDirectedChoice⟫
     {w mu I A C : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hLarge : ¬ Small I mu)
     (hSub : (Project.FirstOrderSemantics.reduct M).MemberSubset A I)
     (hA : Small A mu) (hC : Difference I A C) :
@@ -128,11 +127,9 @@ theorem join_injections (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- The full small partial injection extends to an INTERNAL permutation.
 The budget hypotheses match DiagramPlacements.extend_permutation_off. -/
-theorem extend_permutation (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem extend_permutation ⟪modelWithDirectedChoice⟫
     {w mu I S f : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hLarge : ¬ Small I mu)
     (hSub : (Project.FirstOrderSemantics.reduct M).MemberSubset S I)
     (hS : Small S mu)
@@ -194,11 +191,9 @@ def Avoids (K p v S : M.Carrier .set) : Prop :=
 
 /-- The exact original extend_permutation_off conclusion, implemented with
 the source piecewise partial-injection construction and existing complements. -/
-theorem extend_permutation_off (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem extend_permutation_off ⟪modelWithDirectedChoice⟫
     {w mu I S v K f : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hLarge : ¬ Small I mu)
     (hSSub : (Project.FirstOrderSemantics.reduct M).MemberSubset S I)
     (hVSub : (Project.FirstOrderSemantics.reduct M).MemberSubset v I)
@@ -278,11 +273,8 @@ theorem extendsF_freeClosed {m : Nat} (f p : Fin m) : (extendsF f p).FreeClosed 
   simp -implicitDefEqProofs [extendsF,Definitional.Formula.FreeClosed,Project.Formula.orderedPairMem_freeClosed]
 
 def avoids {m : Nat} (K p v S : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.imp (.mem (.bound 1) (.bound v.succ.succ))
-    (.imp (.neg (.mem (.bound 1) (.bound S.succ.succ)))
-      (.imp (Project.Formula.orderedPairMem PureKuratowskiProject.convention
-        (.bound 1) (.bound 0) (.bound p.succ.succ))
-        (.neg (.mem (.bound 0) (.bound K.succ.succ)))))))
+  project_from Avoids {m} (K p v S) atom_rules [
+    PairMember ↦ (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
 
 theorem avoids_freeClosed {m : Nat} (K p v S : Fin m) : (avoids K p v S).FreeClosed := by
   simp -implicitDefEqProofs [avoids,Definitional.Formula.FreeClosed,Project.Formula.orderedPairMem_freeClosed]

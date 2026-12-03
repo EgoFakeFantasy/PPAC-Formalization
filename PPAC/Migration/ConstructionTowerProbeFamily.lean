@@ -1,7 +1,7 @@
 /- Pinned CompleteRounds.Round.probe / probe_transition / CompleteRound.probe.
 The actual selected execution/root graphs define ONE probe at each eligible
 position and cut. Internal Separation/function construction, no new selector. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerExecution
 
 namespace PPAC.Migration.ConstructionTowerProbeFamily
@@ -31,20 +31,10 @@ def ProbeAt (J F Roots i k p : M.Carrier .set) : Prop :=
     PureKuratowski.PairMember M root p leg
 
 
-def probeAt {m : Nat} (J F Roots i k p : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.conj (.mem (.bound (2 : Fin (m+3))) (.bound J.succ.succ.succ)) (.conj
-  (Project.Formula.isSuccessor (.bound (2 : Fin (m+3))) (.bound i.succ.succ.succ)) (.conj
-  (ConstructionTowerTransitions.before (2 : Fin (m+3)) k.succ.succ.succ) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge Roots.succ.succ.succ i.succ.succ.succ (1 : Fin (m+3)))) (.conj
-  (ProjectSyntax.encode id (ForcingDiagramOrder.product F.succ.succ.succ (2 : Fin (m+3)) k.succ.succ.succ (0
-  : Fin (m+3)))) (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+3)) (1 : Fin (m+3))
-  p.succ.succ.succ))))))))))
-
-interpret_project_formula probeAt {m} (J F Roots i k p) ↔ ProbeAt
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.isSuccessor, ConstructionTowerTransitions.before_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    Project.Formula.satisfies_isSuccessor_iff, ConstructionTowerTransitions.before_semantics hM,
-    ForcingDiagramOrder.product_semantics (M := M)]
+project_model probeAt {m} (J F Roots i k p) ↔ ProbeAt
+  atom_rules []
+  using [source_encoding, source_edge, project_shape_rule isSuccessor, ConstructionTowerTransitions.before,
+    project_source_rule ForcingDiagramOrder.product]
 
 
 theorem exists_positions (hM : FirstOrder.Theory.Models M nativeZF)

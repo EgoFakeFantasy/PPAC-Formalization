@@ -1,38 +1,19 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.StructuralListPositionArithmetic
 
 /-! 全原迹位置的纯对象对应：内部r+k=l，实际旧边给真实tail第r值。 -/
 namespace PPAC.Migration.Internal.StructuralListPositionSyntax
 open Source SourceAlgebra SourceLogic GraphSyntax NaturalAdditionSyntax StructuralListProjectionSyntax
 
-def positions {m} (w l f n r : Fin m) : Formula m := .all (.all
-  ((((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj
-      (sum w.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc l.castSucc.castSucc)).conj
-      (edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))).imp
-    (iteration false w.castSucc.castSucc n.castSucc.castSucc r.castSucc.castSucc (Fin.last (m+1)))))
+source_relation positions {m k} (w l f n r : Fin m) via s :=
+  ⟪∀ u u1, (u ∈ w ∧ sum(w, r, u, l)) ∧ edge(f, u, u1) → iteration(false, w, n, r, u1)⟫
 
 def matrix : Formula 5 := positions 0 1 2 3 4
 
-theorem positions_rename {m k} (w l f n r : Fin m) (s : Fin m → Fin k) :
-    (positions w l f n r).rename s = positions (s w) (s l) (s f) (s n) (s r) := by
-  simp only [positions, Formula.rename, sum_rename, edge_rename, iteration_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem matrix_pred {m} (ρ : Fin 4 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = positions (ρ 0) (ρ 1) (ρ 2) (ρ 3) x := by
-  have h0 : Fin.lastCases x ρ (0 : Fin 5) = ρ 0 := by
-    change Fin.lastCases x ρ (0 : Fin 4).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases x ρ (1 : Fin 5) = ρ 1 := by
-    change Fin.lastCases x ρ (1 : Fin 4).castSucc = ρ 1
-    exact Fin.lastCases_castSucc _
-  have h2 : Fin.lastCases x ρ (2 : Fin 5) = ρ 2 := by
-    change Fin.lastCases x ρ (2 : Fin 4).castSucc = ρ 2
-    exact Fin.lastCases_castSucc _
-  have h3 : Fin.lastCases x ρ (3 : Fin 5) = ρ 3 := by
-    change Fin.lastCases x ρ (3 : Fin 4).castSucc = ρ 3
-    exact Fin.lastCases_castSucc _
-  have h4 : Fin.lastCases x ρ (4 : Fin 5) = x := by
-    change Fin.lastCases x ρ (Fin.last 4) = x
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred, matrix, positions_rename, h0, h1, h2, h3, h4]
+  simp (disch := decide) only [MinimalPredicates.pred, matrix, positions_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem at_position {m} {Γ : Context m} (w l f n r k y : Fin m) (hp : Derives Γ (positions w l f n r))
     (hk : Derives Γ (.mem k w)) (hs : Derives Γ (sum w r k l)) (hy : Derives Γ (edge f k y)) : Derives Γ (iteration false w n r y) := by

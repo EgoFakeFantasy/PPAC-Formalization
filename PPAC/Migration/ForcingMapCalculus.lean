@@ -108,14 +108,13 @@ theorem regular (hM : FirstOrder.Theory.Models M nativeZF) {k l : Nat}
   obtain ⟨r,hr,hrq,hi⟩ := hh q hq hqp
   exact ⟨r,hr,hrq,(relationOf_semantics env rho G F mul names phi r x y).mp hi⟩
 
-theorem move (hM : FirstOrder.Theory.Models M nativeZF) {k l : Nat}
+model_theorem move (hM : FirstOrder.Theory.Models M nativeZF) {k l : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
     (names : Fin l → Fin k) (phi : Formula (l+2))
     {I K two w pi action p q x y x' y' : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K two w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪actionAndFilter⟫
     (hpi : ForcingConditionGraphs.Permutation I pi)
     (ha : MapRel actionFormula (fun j => env (rho j)) pi action)
     (hnames : ∀ j, Action (env (rho 6)) action (env (names j)) (env (names j)))
@@ -167,10 +166,8 @@ theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k l : Nat}
   exact move hM env rho G F mul names phi hp hG hF ((hG pi).mp (hS.1 pi hpi)) ha
     (fun j => hFix hpi ha j) hpW hpq hxx hyy hi
 
-private theorem app_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P p f g x x' y y' : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+private model_theorem app_congr ⟪applicationEnvironment⟫
+    {P p f g x x' y y' : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Forces true R env P f g p) (hx : Forces true R env P x x' p) (hy : Forces true R env P y y' p)
     (hh : Force R H env (args3 f x y) P p (Source.SetLanguage.edge 0 1 2)) :
     Force R H env (args3 g x' y') P p (Source.SetLanguage.edge 0 1 2) := by
@@ -178,19 +175,15 @@ private theorem app_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   intro j
   exact Fin.cases hf (Fin.cases hx (Fin.cases hy (fun i => Fin.elim0 i))) j
 
-private theorem injection_mapsTo (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P p f X Y : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+private model_theorem injection_mapsTo ⟪applicationEnvironment⟫
+    {P p f X Y : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 f X Y) P p (Source.SetLanguage.injection 0 1 2)) :
     Force R H env (args3 f X Y) P p (Source.SetLanguage.mapsTo 0 1 2) := by
   rw [Source.SetLanguage.injection,ForcingSound.rename hM hpre _ _ _ _ hp,ForcingFormula.force_conj] at hf
   exact hf.1
 
-private theorem injection_one (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P p q f X Y x y z : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+private model_theorem injection_one ⟪applicationEnvironment⟫
+    {P p q f X Y x y z : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Force R H env (args3 f X Y) P p (Source.SetLanguage.injection 0 1 2))
     (hx : ForcingClassEvaluation.Predicate H env x) (hy : ForcingClassEvaluation.Predicate H env y)
     (hz : ForcingClassEvaluation.Predicate H env z)
@@ -226,8 +219,7 @@ def inverseRelation {k : Nat} (rho : Fin 7 → Fin k) (G F mul f X Y : Fin k) : 
   relationOf rho G F mul (args3 f X Y) inverseFormula
 
 
-private theorem composition_force_dense (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+private model_theorem composition_force_dense ⟪applicationEnvironment⟫
     {P p f g X Y Z x z : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P) :
     Force R H env (Fin.lastCases z (Fin.lastCases x (five f g X Y Z))) P p compositionFormula ↔
       ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel R env q p → ∃ r,
@@ -254,8 +246,7 @@ private theorem composition_force_dense (hM : FirstOrder.Theory.Models M nativeZ
       (ForcingRelationClass.edge_formula hM hpre hr _ (1 : Fin 8) 7 6).mpr hg⟩
 
 /-- Exact regular dense composition of the two bounded applications. -/
-theorem composition_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul f g X Y Z : Fin k)
+model_theorem composition_semantics (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul f g X Y Z : Fin k)
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6))) (p x z : M.Carrier .set) :
     Holds (compositionRelation rho G F mul f g X Y Z) env p x z ↔
       ∀ q, (Project.FirstOrderSemantics.reduct M).mem q (env (rho 6)) →
@@ -270,8 +261,7 @@ theorem composition_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Na
   rw [compositionRelation,relationOf_semantics,five_map]
   exact composition_force_dense hM hpre
 
-theorem inverse_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul f X Y : Fin k)
+model_theorem inverse_semantics (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul f X Y : Fin k)
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (p y x : M.Carrier .set) (hpW : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) :
     Holds (inverseRelation rho G F mul f X Y) env p y x ↔

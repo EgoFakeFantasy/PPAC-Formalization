@@ -1,3 +1,4 @@
+import PPAC.Migration.MatrixCoordinates
 import PPAC.Migration.Internal.NaturalAdditionZero
 
 /-! 固定自然数a的乘法步进：自然累积值x映到x+a，ω外输入映到零。 -/
@@ -14,19 +15,8 @@ derive_rename hasStep {m k} (w a x) with r using
   [Formula.rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_rel {m} (ρ : Fin 2 → Fin m) (x y : Fin m) : rel matrix ρ x y = step (ρ 0) (ρ 1) x y := by
-  have h0 : Fin.lastCases y (Fin.lastCases x ρ) (0 : Fin 4) = ρ 0 := by
-    change Fin.lastCases y (Fin.lastCases x ρ) (0 : Fin 2).castSucc.castSucc = ρ 0
-    simp only [Fin.lastCases_castSucc]
-  have h1 : Fin.lastCases y (Fin.lastCases x ρ) (1 : Fin 4) = ρ 1 := by
-    change Fin.lastCases y (Fin.lastCases x ρ) (1 : Fin 2).castSucc.castSucc = ρ 1
-    simp only [Fin.lastCases_castSucc]
-  have h2 : Fin.lastCases y (Fin.lastCases x ρ) (2 : Fin 4) = x := by
-    change Fin.lastCases y (Fin.lastCases x ρ) (Fin.last 2).castSucc = x
-    simp only [Fin.lastCases_castSucc, Fin.lastCases_last]
-  have h3 : Fin.lastCases y (Fin.lastCases x ρ) (3 : Fin 4) = y := by
-    change Fin.lastCases y (Fin.lastCases x ρ) (Fin.last 3) = y
-    exact Fin.lastCases_last
-  simp only [rel, Source.SetLanguage.relation, matrix, step_rename, h0, h1, h2, h3]
+  simp (disch := decide) only [rel, Source.SetLanguage.relation, matrix, step_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem intro_value {m} {Γ : Context m} (w a x y : Fin m) (hy : Derives Γ (step w a x y)) : Derives Γ (hasStep w a x) := by
   apply Derives.exI y

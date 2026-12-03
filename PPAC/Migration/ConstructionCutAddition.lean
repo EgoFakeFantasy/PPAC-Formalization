@@ -1,7 +1,7 @@
 /- The bounded cut addition consumed by pinned ProbeMargins cost estimates.
 Reuse existing fraction Sum/order and cut Separation. Zero is the empty cut;
 the two operand branches retain the exact zero-addition cases. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionFractionAddition
 
 namespace PPAC.Migration.ConstructionCutAddition
@@ -22,23 +22,16 @@ def SumCut (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b c : M.Carrier .se
 def AddBound (hM : FirstOrder.Theory.Models M nativeZF) (w a b upper : M.Carrier .set) : Prop :=
   ∀ p, SumMember hM w a b p → (Project.FirstOrderSemantics.reduct M).mem p upper
 
-def sumMember {m : Nat} (w a b p : Fin m) : Project.Formula 1 m :=
-  .disj (.mem (.bound p) (.bound a)) (.disj (.mem (.bound p) (.bound b))
-    (.existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound a.succ.succ.succ))
-      (.conj (.mem (.bound 1) (.bound b.succ.succ.succ))
-        (.conj (sum w.succ.succ.succ 2 1 0) (le w.succ.succ.succ p.succ.succ.succ 0))))))))
-
-interpret_project_formula sumMember {m} (w a b p) ↔ SumMember hM
-  closed_with [sum_freeClosed, le_freeClosed]
-  interpreted_with [sum_semantics hM, le_semantics hM]
+project_model sumMember {m} (w a b p) ↔ SumMember hM
+  atom_rules [Le ↦ (model_args% le)]
+  using [sum, le]
 
 def sumCut {m : Nat} (w Q a b c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound Q.succ)) (sumMember w.succ a.succ b.succ 0)))
 
-interpret_project_formula sumCut {m} (w Q a b c) ↔ SumCut hM
-  closed_with [sumMember_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, sumMember_semantics hM]
+certify_project_model sumCut {m} (w Q a b c) ↔ SumCut hM
+  using [object_iff, sumMember]
 
 theorem sumMember_carrier {hM : FirstOrder.Theory.Models M nativeZF} {w Q a b p : M.Carrier .set}
     (hQ : Carrier w Q) (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hp : SumMember hM w a b p) :
@@ -58,9 +51,8 @@ theorem sumMember_lower (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b p t 
   · exact Or.inr (Or.inl (hb.2.1 p t ht hpt))
   · exact Or.inr (Or.inr ⟨q,r,s,hq,hr,hs,le_trans hM hw hpt hts⟩)
 
-theorem sumMember_rounded (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b p : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hp : SumMember hM w a b p) :
+model_theorem sumMember_rounded (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b p : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hp : SumMember hM w a b p) :
     ∃ t, SumMember hM w a b t ∧ Lt hM w p t := by
   rcases hp with hp | hp | ⟨q,r,s,hq,hr,hs,hps⟩
   · obtain ⟨t,ht,hpt⟩ := ha.2.2.1 p hp
@@ -100,9 +92,8 @@ theorem bound_iff_subset {hM : FirstOrder.Theory.Models M nativeZF} {w Q a b c u
   · exact fun h p hp => h p ((hc p).mp hp).2
   · exact fun h p hp => h p ((hc p).mpr ⟨sumMember_carrier hQ ha hb hp,hp⟩)
 
-theorem bounded_sum_cut (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c upper : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hu : Cut hM w Q upper)
+model_theorem bounded_sum_cut (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c upper : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hu : Cut hM w Q upper)
     (hc : SumCut hM w Q a b c) (hbound : AddBound hM w a b upper) : Cut hM w Q c := by
   refine ⟨fun p hp => ((hc p).mp hp).1,?_,?_,?_⟩
   · intro p t ht hpt
@@ -114,9 +105,8 @@ theorem bounded_sum_cut (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c up
   · obtain ⟨p,hp,hpn⟩ := hu.2.2.2
     exact ⟨p,hp,fun hpc => hpn (hbound p ((hc p).mp hpc).2)⟩
 
-theorem exists_bounded_sum (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b upper : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hu : Cut hM w Q upper)
+model_theorem exists_bounded_sum (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b upper : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hu : Cut hM w Q upper)
     (hbound : AddBound hM w a b upper) : ∃ c, Cut hM w Q c ∧ SumCut hM w Q a b c ∧ Subset c upper := by
   obtain ⟨c,hc⟩ := exists_sum hM w Q a b
   exact ⟨c,bounded_sum_cut hM hw hQ ha hb hu hc hbound,hc,(bound_iff_subset hQ ha hb hc).mp hbound⟩

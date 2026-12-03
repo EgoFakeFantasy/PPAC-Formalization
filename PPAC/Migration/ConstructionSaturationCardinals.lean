@@ -1,7 +1,7 @@
 /- Pinned SaturatedMonoids.Saturation.target_cardinal:198/complement_cardinal:206.
 Reuse native Separation, existing actual stage-size bounds and Cantor--Bernstein.
 All cardinal witnesses are MODEL-INTERNAL bijection graphs, on the SAME tower. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSaturationComplement
 
 namespace PPAC.Migration.ConstructionSaturationCardinals
@@ -77,9 +77,7 @@ def CardinalTower (hM : FirstOrder.Theory.Models M nativeZF)
     ((Project.FirstOrderSemantics.reduct M).Equinumerous (KuratowskiZF.interpretation hM) K mu →
       AllHistoriesCardinals hM w Q R top D mul e mark H C zero one K mu kappa B)
 
-theorem tower_cardinals (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem tower_cardinals ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u K mu kappa B : M.Carrier .set}
     (hTower : ConstructionSaturationComplement.ComplementTower hM w Q R top D mul e mark H C zero one u K mu kappa B) :
     CardinalTower hM w Q R top D mul e mark H C zero one u K mu kappa B := by
@@ -93,22 +91,8 @@ theorem tower_cardinals (hM : FirstOrder.Theory.Models M nativeZF)
   exact cardinals hM (hSmall kappa hData.2.2.2.1.predecessor_mem N
     ⟨N,m,v,a,W,V,incoming,base,kappa,hRow,rfl⟩) hK
     (hTower.2 history P F hRec hF N m v a W V incoming base hRow)
-theorem exists_cardinal_tower (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
-    {w Q R top D mul e mark H C zero one u K mu : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hCoordinates : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hTop : ConstructionRealCuts.Principal hM w Q u top)
-    (hObj : ConstructionRoundFields.ObjectFields hM w Q R top D mul e mark H C)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hK : ∃ k, (Project.FirstOrderSemantics.reduct M).mem k K)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hpow : (Project.FirstOrderSemantics.reduct M).IsCardinalExponentiation (KuratowskiZF.interpretation hM) mu mu w)
+model_theorem exists_cardinal_tower ⟪orderedModelWithDirectedChoice⟫
+    ⟪saturationRoundParameters⟫
     (hD : ForcingSupportSize.Small D mu) (hKSmall : ForcingSupportSize.Small K mu) (hOmegaOne : ConstructionSaturationIndex.OmegaOneLe hM w mu) :
     ∃ kappa B, CardinalTower hM w Q R top D mul e mark H C zero one u K mu kappa B := by
   obtain ⟨kappa,B,hTower⟩ := ConstructionSaturationComplement.exists_complement_tower hM hOrder hChoice
@@ -116,27 +100,18 @@ theorem exists_cardinal_tower (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨kappa,B,tower_cardinals hM hOrder hChoice hTower⟩
 
 
-def complementSet {m : Nat} (N mul mark S : Fin m) : Project.Formula 1 m :=
-  (.forallE (.iff (.mem (.bound (0 : Fin (m+1))) (.bound S.succ)) (.conj (.mem (.bound (0 : Fin (m+1)))
-  (.bound N.succ)) (.neg (ProjectSyntax.encode id (ConstructionBaseMonoid.divides N.succ mul.succ mark.succ
-  (0 : Fin (m+1))))))))
-
-interpret_project_formula complementSet {m} (N mul mark S) ↔ ComplementSet
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionBaseMonoid.divides_semantics (M := M)]
+project_model complementSet {m} (N mul mark S) ↔ ComplementSet
+  atom_rules []
+  using [object_iff, source_encoding, project_source_rule ConstructionBaseMonoid.divides]
 
 
 def cardinalsF {m : Nat} (N mul mark mu : Fin m) : Project.Formula 1 m :=
-  (.conj (Project.Formula.equinumerous PureKuratowskiProject.convention (.bound N) (.bound mu)) (.existsE
-  (.conj (complementSet N.succ mul.succ mark.succ (0 : Fin (m+1))) (Project.Formula.equinumerous
-  PureKuratowskiProject.convention (.bound (0 : Fin (m+1))) (.bound mu.succ)))))
+  project_from Cardinals {m} (N mul mark mu) atom_rules [
+    Equinumerous ↦ (Project.Formula.equinumerous PureKuratowskiProject.convention (.bound coord[1]) (.bound coord[0]))]
 
-interpret_project_formula cardinalsF {m} (N mul mark mu) ↔ Cardinals hM
-  closed_with [complementSet_freeClosed, Project.Formula.equinumerous]
-  interpreted_with [complementSet_semantics hM,
-    Project.Formula.satisfies_equinumerous_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)]
+certify_project_model cardinalsF {m} (N mul mark mu) ↔ Cardinals hM
+  using [complementSet, closure_rule (Project.Formula.equinumerous),
+    interpretation_rule (Project.Formula.satisfies_equinumerous_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM))]
 
 
 

@@ -2,7 +2,7 @@
 Transport the same finite coefficient set along the literal attachment map.
 The inverse-image submonoid uses native Separation; graph composition and
 range use the already existing native constructors. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCellCoefficients
 import PPAC.Migration.ForcingSupportedNames
 
@@ -28,8 +28,7 @@ theorem preimageMember_freeClosed {m : Nat} (W F S x : Fin m) :
     (preimageMember W F S x).FreeClosed := by
   simp [preimageMember,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
-theorem preimageMember_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (W F S x : Fin m) :
+model_theorem preimageMember_semantics ⟪modelFormulaEnvironment⟫ (W F S x : Fin m) :
     Project.Formula.satisfies env (preimageMember W F S x) ↔
       (Project.FirstOrderSemantics.reduct M).mem (env.bound x) (env.bound W) ∧
       ∀ y, PureKuratowski.PairMember M (env.bound x) y (env.bound F) →
@@ -174,12 +173,10 @@ theorem retained_word {I V H e old generators coefficients D retained cut x : M.
   exact (hCut a).mpr ⟨hRetained a a ha ((hId a a).mpr ⟨haD,rfl⟩),haD⟩
 
 /-- Apply the same-support transfer to the actual Merger presentation. -/
-theorem merger_image (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem merger_image (hM : FirstOrder.Theory.Models M nativeZF)
     {w n zero D mul e P C L projection A W T B G unit O roots V H eV F : M.Carrier .set}
     (hA : ConstructionMergerPushout.Presentation w n zero D mul e P C L projection A W T B G unit O roots)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hF : Hom W V G H unit eV F) (hFixed : OldFixed O F) :
     ∃ R old generators, ImageResult w D n W V H eV O roots F R old generators := by
   have hWhole : Submonoid W G unit W := ⟨fun _ h => h,hA.unit_law.1,?_⟩
@@ -190,12 +187,10 @@ theorem merger_image (hM : FirstOrder.Theory.Models M nativeZF)
     exact hA.product_map.2 pair c hpc
 
 /-- Apply the same-support transfer to the actual Probe presentation. -/
-theorem probe_image (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem probe_image (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F : M.Carrier .set}
     (hA : ConstructionProbePushout.Presentation hM w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hF : Hom W V G H unit eV F) (hFixed : OldFixed O F) :
     ∃ R old generators, ImageResult w D w W V H eV O P F R old generators := by
   have hm := ConstructionProbeWordMonoid.monoid_laws hM hw hz hzw hA.monoid hA.alphabet hA.word hA.b_mem hA.old_unit hA.multiplication
@@ -205,16 +200,10 @@ theorem probe_image (hM : FirstOrder.Theory.Models M nativeZF)
     (fun _ hx => ConstructionCellCoefficients.probe_coefficients hM hA hw hz hzw hx)
 
 def imageResult {m : Nat} (w D I W V H e O P F R old generators : Fin m) : Project.Formula 1 m :=
-  .conj (ProjectSyntax.encode id (ForcingSupportedNames.range W F R))
-    (.conj (Project.Formula.subset (.bound R) (.bound V))
-      (.conj (Project.Formula.subset (.bound D) (.bound R))
-        (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo old D V))
-          (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph D old))
-            (.conj (ConstructionProbeMappedPathSyntax.nodeMap O F old)
-              (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo generators I V))
-                (.conj (ConstructionProbeMappedPathSyntax.nodeMap P F generators)
-                  (.forallE (.imp (.mem (.bound 0) (.bound R.succ))
-                    (ConstructionCellCoefficients.coefficients w.succ D.succ I.succ V.succ H.succ e.succ old.succ generators.succ 0))))))))))
+  project_from ImageResult {m} (w D I W V H e O P F R old generators) atom_rules [
+    Subset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0])),
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
+    NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap)]
 
 model_formula_contract imageResult {m} (w D I W V H e O P F R old generators) ↔ ImageResult
   closed_by by

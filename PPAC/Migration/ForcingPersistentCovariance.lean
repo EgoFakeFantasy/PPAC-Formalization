@@ -15,8 +15,7 @@ open ConstructionFractionOrder (NatLe)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
 
-theorem eqF_transport_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul act : Fin k)
+model_theorem eqF_transport_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul act : Fin k)
     {I K B w one pi ac d d' r r' sigma tau sigma' tau' : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hp : ForcingProductFamily.Presentation (env (rho 0)) I K B w
@@ -54,8 +53,7 @@ theorem eqF_transport_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       (ForcingPrincipalFilter.principal_filter hd hg) hImage hr hr' hComp hs' ht').trans
       (ForcingPrincipalFilter.eqG_principal hM env rho mul hm hp hd hr hg))
 
-theorem same_covariance (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul act : Fin k)
+model_theorem same_covariance (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul act : Fin k)
     {I K B w G F mu pi inv c ai one q zero root vertices chain bound names a b ac d d' : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) I K B w G F mu pi inv c (env act) ai)
@@ -114,8 +112,7 @@ theorem same_covariance (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 -- Source works_covariance first transfers representation in each actual
 -- principal quotient. Both complete presentations remain explicit here.
-theorem represented_transport_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
+model_theorem represented_transport_iff ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
     {I K B w G F mu pi inv c act ai mul one g gT q bound labels E root rootT
       oi objects S mi maps P Q pr oiT targets ST miT targetMaps PT Z prT appImage apps phi zero vertices chain names code d dT : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (v 0) mul one)

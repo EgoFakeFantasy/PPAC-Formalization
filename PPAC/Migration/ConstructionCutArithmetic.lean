@@ -21,9 +21,8 @@ theorem below_omitted (hM : FirstOrder.Theory.Models M nativeZF) {w Q a q p : M.
   exact ⟨(le_total hM hw ((hQ p).mp (ha.1 p hp)) ((hQ q).mp hq)).resolve_right hn,hn⟩
 
 /-- Every two actual cuts have a proper sum; no upper-bound input is retained. -/
-theorem exists_sum (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) : ∃ c, Cut hM w Q c ∧ SumCut hM w Q a b c := by
+model_theorem exists_sum (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b : M.Carrier .set}
+    ⟪twoRationalCuts⟫ : ∃ c, Cut hM w Q c ∧ SumCut hM w Q a b c := by
   obtain ⟨q,hq,hnq⟩ := ha.2.2.2
   obtain ⟨r,hr,hnr⟩ := hb.2.2.2
   obtain ⟨aq,haq⟩ := exists_principal hM w Q q
@@ -110,8 +109,7 @@ def pairSum {m : Nat} (w Q p c : Fin m) : Project.Formula 1 m :=
 theorem pairSum_freeClosed {m : Nat} (w Q p c : Fin m) : (pairSum w Q p c).FreeClosed := by
   simp -implicitDefEqProofs [pairSum,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,ConstructionCutAddition.sumCut_freeClosed]
 
-theorem pairSum_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q p c : Fin m) :
+model_theorem pairSum_semantics ⟪modelFormulaEnvironment⟫ (w Q p c : Fin m) :
     Project.Formula.satisfies env (pairSum w Q p c) ↔ ∃ a b, PureKuratowski.Code M (env.bound p) a b ∧
       SumCut hM (env.bound w) (env.bound Q) a b (env.bound c) := by
   simp only [pairSum,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
@@ -182,23 +180,20 @@ theorem max_unique (hM : FirstOrder.Theory.Models M nativeZF) {a b c d : M.Carri
     (hc : MaxCut a b c) (hd : MaxCut a b d) : c = d :=
   (ModelTransfer.extensionality hM).eq_of_same_members c d (fun p => (hc p).trans (hd p).symm)
 
-theorem exists_max (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) : ∃ c, Cut hM w Q c ∧ MaxCut a b c := by
+model_theorem exists_max (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b : M.Carrier .set}
+    ⟪twoRationalCuts⟫ : ∃ c, Cut hM w Q c ∧ MaxCut a b c := by
   rcases cuts_total hM hw hQ ha hb with hab | hba
   · exact ⟨b,hb,fun p => ⟨fun hp => Or.inr hp,fun hp => hp.elim (hab p) id⟩⟩
   · exact ⟨a,ha,fun p => ⟨fun hp => Or.inl hp,fun hp => hp.elim id (hba p)⟩⟩
 
-theorem max_cases (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : MaxCut a b c) : c = a ∨ c = b := by
+model_theorem max_cases (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hc : MaxCut a b c) : c = a ∨ c = b := by
   rcases cuts_total hM hw hQ ha hb with hab | hba
   · exact Or.inr (max_unique hM hc (fun p => ⟨fun hp => Or.inr hp,fun hp => hp.elim (hab p) id⟩))
   · exact Or.inl (max_unique hM hc (fun p => ⟨fun hp => Or.inl hp,fun hp => hp.elim id (hba p)⟩))
 
-theorem max_laws (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : MaxCut a b c) : MaxLaws a b c := by
+model_theorem max_laws (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carrier .set}
+    ⟪twoRationalCuts⟫ (hc : MaxCut a b c) : MaxLaws a b c := by
   refine ⟨fun p hp => (hc p).mpr (Or.inl hp),fun p hp => (hc p).mpr (Or.inr hp),?_,?_⟩
   · exact fun t hat hbt p hp => ((hc p).mp hp).elim (hat p) (hbt p)
   · intro t hat hta hbt htb

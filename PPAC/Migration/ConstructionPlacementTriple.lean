@@ -1,7 +1,7 @@
 /- Pinned DiagramPlacements.three_copy_placement:329, consumed by
 descent_comparison_placement:511. Follow the SAME fresh shared-copy proof,
 using actual internal images and the already migrated two-placement extension. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionPlacementPasting
 
 namespace PPAC.Migration.ConstructionPlacementTriple
@@ -73,11 +73,9 @@ theorem image_inter_of_fresh {A B v K U p : M.Carrier .set}
   · rintro ⟨h,hz⟩
     exact ⟨h.elim (image_mono hA z) (image_mono hB z),hz⟩
 
-theorem move_root_off (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem move_root_off ⟪modelWithDirectedChoice⟫
     {w mu I root B K : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hLarge : ¬ Small I mu)
     (hRoot : (Project.FirstOrderSemantics.reduct M).MemberSubset root I)
     (hB : (Project.FirstOrderSemantics.reduct M).MemberSubset B I)
@@ -138,11 +136,9 @@ theorem overlap_of_two {I A B root v K U a g p : M.Carrier .set}
   · intro h
     exact ⟨image_mono hA z (hImageA.mpr h),hAK z h⟩
 
-theorem three_copy_placement (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem three_copy_placement ⟪modelWithDirectedChoice⟫
     {w mu I A B root v K a b : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hLarge : ¬ Small I mu) (h : Inputs I A B root v K a b)
     (hv : Small v mu) (hK : Small K mu) : ∃ p q, Result I A B v K a b p q := by
   have hZF := ModelTransfer.project_models_iff.mp hM
@@ -243,14 +239,8 @@ theorem exactImages_freeClosed {m : Nat} (p q v B : Fin m) : (exactImages p q v 
   simp -implicitDefEqProofs [exactImages,Definitional.Formula.FreeClosed,imageAt_freeClosed]
 
 def inputs {m : Nat} (I A B root v K a b : Fin m) : Project.Formula 1 m :=
-  (.conj (Project.Formula.subset (.bound A) (.bound v)) (.conj (Project.Formula.subset (.bound B)
-  (.bound v)) (.conj (Project.Formula.subset (.bound v) (.bound I)) (.conj (Project.Formula.subset
-  (.bound K) (.bound I)) (.conj (ConstructionPlacementPasting.intersection A B root) (.conj
-  (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I a)) (.conj (ProjectSyntax.encode id
-  (ForcingConditionGraphs.permutation I b)) (.conj (ProjectSyntax.encode id
-  (ForcingLabelPermutations.fixes root a)) (.conj (ProjectSyntax.encode id
-  (ForcingLabelPermutations.fixes root b)) (.conj (ConstructionPlacementPasting.imageIntersection a A b
-  A root) (.conj (imageInside a A K) (imageInside b A K))))))))))))
+  project_from Inputs {m} (I A B root v K a b) atom_rules [
+    MemberSubset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0]))]
 theorem inputs_freeClosed {m : Nat} (I A B root v K a b : Fin m) :
     (inputs I A B root v K a b).FreeClosed := by
   simp -implicitDefEqProofs [inputs,Definitional.Formula.FreeClosed,Project.Formula.subset,
@@ -258,10 +248,7 @@ theorem inputs_freeClosed {m : Nat} (I A B root v K a b : Fin m) :
     ConstructionPlacementPasting.imageIntersection_freeClosed,imageInside_freeClosed]
 
 def result {m : Nat} (I A B v K a b p q : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I p)) (.conj (ProjectSyntax.encode
-  id (ForcingConditionGraphs.permutation I q)) (.conj (ConstructionPlacementPasting.agreesOn A p a)
-  (.conj (ConstructionPlacementPasting.agreesOn A q b) (.conj (ConstructionPlacementPasting.agreesOn B p
-  q) (.conj (overlap p v K a A) (.conj (overlap q v K b A) (exactImages p q v B))))))))
+  project_from Result {m} (I A B v K a b p q) atom_rules []
 theorem result_freeClosed {m : Nat} (I A B v K a b p q : Fin m) :
     (result I A B v K a b p q).FreeClosed := by
   simp -implicitDefEqProofs [result,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,

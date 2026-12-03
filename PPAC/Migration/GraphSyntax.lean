@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.OrderedPairLogic
 import PPAC.Migration.ZFEquivalence
 
@@ -5,52 +6,23 @@ import PPAC.Migration.ZFEquivalence
 namespace PPAC.Migration.GraphSyntax
 open Source SourceAlgebra PairSyntax
 
-def edge {m} (f x y : Fin m) : Formula m :=
-  .ex ((Formula.mem (Fin.last m) f.castSucc).conj (ordered (Fin.last m) x.castSucc y.castSucc))
+source_relation edge {m k} (f x y : Fin m) via r := ⟪∃ x1, x1 ∈ f ∧ ordered(x1, x, y)⟫
 
-def hasEdge {m} (f x : Fin m) : Formula m := .ex (edge f.castSucc x.castSucc (Fin.last m))
+source_relation hasEdge {m k} (f x : Fin m) via r := ⟪∃ x1, edge(f, x, x1)⟫
 
-def entryOn {m} (d p : Fin m) : Formula m :=
-  .ex (.ex ((Formula.mem (Fin.last m).castSucc d.castSucc.castSucc).conj
-    (ordered p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))))
+source_relation entryOn {m k} (d p : Fin m) via r := ⟪∃ x x1, x ∈ d ∧ ordered(p, x, x1)⟫
 
-def entriesOn {m} (f d : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) f.castSucc).imp (entryOn d.castSucc (Fin.last m)))
+source_relation entriesOn {m k} (f d : Fin m) via r := ⟪∀ u, u ∈ f → entryOn(d, u)⟫
 
-def valueAt {m} (f x y : Fin m) : Formula m :=
-  (edge f x y).conj (.all ((edge f.castSucc x.castSucc (Fin.last m)).imp (.equal (Fin.last m) y.castSucc)))
+source_relation valueAt {m k} (f x y : Fin m) via r := ⟪edge(f, x, y) ∧ (∀ u, edge(f, x, u) → u = y)⟫
 
-def valueExists {m} (f x : Fin m) : Formula m := .ex (valueAt f.castSucc x.castSucc (Fin.last m))
+source_relation valueExists {m k} (f x : Fin m) via r := ⟪∃ x1, valueAt(f, x, x1)⟫
 
-def totalOn {m} (f d : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) d.castSucc).imp (valueExists f.castSucc (Fin.last m)))
+source_relation totalOn {m k} (f d : Fin m) via r := ⟪∀ u, u ∈ d → valueExists(f, u)⟫
 
-def functionOn {m} (f d : Fin m) : Formula m := (entriesOn f d).conj (totalOn f d)
+source_relation functionOn {m k} (f d : Fin m) via r := ⟪entriesOn(f, d) ∧ totalOn(f, d)⟫
 
 theorem edge_original {m} (f x y : Fin m) : Source.SetLanguage.edge f x y = edge f x y := rfl
-
-derive_rename edge {m k} (f x y) with r using
-  [Formula.rename, ordered_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename hasEdge {m k} (f x) with r using
-  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename entryOn {m k} (d p) with r using
-  [Formula.rename, ordered_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename entriesOn {m k} (f d) with r using
-  [Formula.rename, entryOn_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename valueAt {m k} (f x y) with r using
-  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename valueExists {m k} (f x) with r using
-  [Formula.rename, valueAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename totalOn {m k} (f d) with r using
-  [Formula.rename, valueExists_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename functionOn {m k} (f d) with r using [Formula.rename, entriesOn_rename, totalOn_rename]
 
 theorem entries_at {m} {Γ : Context m} (f d p : Fin m) (h : Derives Γ (entriesOn f d)) :
     Derives Γ ((Formula.mem p f).imp (entryOn d p)) := by

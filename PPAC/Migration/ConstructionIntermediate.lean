@@ -1,7 +1,7 @@
 /- Pinned CellCuts.Square.intermediate and apex_eq_sup; consumed by
 CellReorder.future_cut's selected successor. Reuse the actual Cell.map,
 full pushout pasting/comparison, ordinary comap and exact range object. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCellBaseChange
 
 namespace PPAC.Migration.ConstructionIntermediate
@@ -163,11 +163,9 @@ theorem apex_sup (hM : FirstOrder.Theory.Models M nativeZF)
 range inside the original successor, full Attachment and Square, and the
 ordinary generated supremum. Two mapped cells are compared by their full
 pushout; this is the source map_comp/cast identification via uniqueness. -/
-theorem intermediate (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem intermediate (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero V GV e A B C D E PA PB PC PD PE GA GB GC GD GE ia ib ic idD ie : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJV : ConditionalJoins V GV)
     (hBaseA : Base V GV e A PA GA ia) (hBaseB : Base V GV e B PB GB ib)
     (hBaseC : Base V GV e C PC GC ic) (hBaseD : Base V GV e D PD GD idD)
@@ -259,13 +257,8 @@ theorem intermediate (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Pure membership formula for the exact ordinary generated supremum. -/
 def sup {m : Nat} (V GV e B E F : Fin m) : Project.Formula 1 m :=
-  .conj (ConstructionCellGeneration.submonoid V GV e F)
-    (.conj (Project.Formula.subset (.bound B) (.bound F))
-      (.conj (Project.Formula.subset (.bound E) (.bound F))
-        (.forallE (.imp (ConstructionCellGeneration.submonoid V.succ GV.succ e.succ 0)
-          (.imp (Project.Formula.subset (.bound B.succ) (.bound 0))
-            (.imp (Project.Formula.subset (.bound E.succ) (.bound 0))
-              (Project.Formula.subset (.bound F.succ) (.bound 0))))))))
+  project_from Sup {m} (V GV e B E F) atom_rules [
+    Subset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0]))]
 
 interpret_project_formula sup {m} (V GV e B E F) ↔ Sup
   closed_with [ConstructionCellGeneration.submonoid_freeClosed, Project.Formula.subset]

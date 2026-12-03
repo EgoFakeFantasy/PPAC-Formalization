@@ -5,7 +5,7 @@ functionalImage and native function constructors. Source-specific adaptation
 of accepted MergerCopies proof pattern; NO generic quotient framework,
 chosen representatives, injective-transition premise or omega restriction.
 Consumer: SAME carrier's multiplication and conservative/weighted direct limit. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedSystem
 import PPAC.Migration.ConstructionProbeHomEvaluation
 
@@ -25,9 +25,8 @@ def representatives {m : Nat} (J Domains C : Fin m) : Project.Formula 1 m :=
     (.conj (atStage J.succ.succ.succ Domains.succ.succ.succ 1 0)
       (PureKuratowskiProject.code (.bound 2) (.bound 1) (.bound 0))))))
 
-interpret_project_formula representatives {m} (J Domains C) ↔ Representatives
-  closed_with [atStage_freeClosed, PureKuratowskiProject.code]
-  interpreted_with [Project.Formula.satisfies_iff_iff, atStage_semantics hM, KuratowskiZF.code_correct hM]
+certify_project_model representatives {m} (J Domains C) ↔ Representatives
+  using [object_iff, atStage, kuratowski_code]
 
 theorem exists_representatives (hM : FirstOrder.Theory.Models M nativeZF) (J Domains : M.Carrier .set) :
     ∃ C, Representatives J Domains C := by
@@ -76,15 +75,11 @@ theorem related_trans {J E Domains F p q r : M.Carrier .set}
   obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
   exact ⟨i,x,k,z,hp,hr,meets_trans hE hT hxy hyz⟩
 
-def related {m : Nat} (J E Domains F p q : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.existsE (.conj
-    (PureKuratowskiProject.code (.bound p.succ.succ.succ.succ) (.bound 3) (.bound 2))
-    (.conj (PureKuratowskiProject.code (.bound q.succ.succ.succ.succ) (.bound 1) (.bound 0))
-      (meets J.succ.succ.succ.succ E.succ.succ.succ.succ Domains.succ.succ.succ.succ F.succ.succ.succ.succ 3 2 1 0))))))
-
-interpret_project_formula related {m} (J E Domains F p q) ↔ Related
-  closed_with [PureKuratowskiProject.code, meets_freeClosed]
-  interpreted_with [KuratowskiZF.code_correct hM, meets_semantics hM]
+project_model related {m} (J E Domains F p q) ↔ Related
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0])),
+    Meets ↦ (model_args% meets)]
+  using [kuratowski_code, meets]
 
 def Class (J E Domains F C p c : M.Carrier .set) : Prop := ∀ q,
   (Project.FirstOrderSemantics.reduct M).mem q c ↔
@@ -94,9 +89,8 @@ def eqClass {m : Nat} (J E Domains F C p c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound C.succ)) (related J.succ E.succ Domains.succ F.succ p.succ 0)))
 
-interpret_project_formula eqClass {m} (J E Domains F C p c) ↔ Class
-  closed_with [related_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, related_semantics hM]
+certify_project_model eqClass {m} (J E Domains F C p c) ↔ Class
+  using [object_iff, related]
 
 theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) (J E Domains F C p : M.Carrier .set) :
     ∃ c, Class J E Domains F C p c := by
@@ -365,19 +359,13 @@ def carrier {m : Nat} (J E Domains F C L : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound L.succ)) (.existsE (.conj (.mem (.bound 0) (.bound C.succ.succ))
     (eqClass J.succ.succ E.succ.succ Domains.succ.succ F.succ.succ C.succ.succ 0 1)))))
 
-interpret_project_formula carrier {m} (J E Domains F C L) ↔ Carrier
-  closed_with [eqClass_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, eqClass_semantics hM]
+certify_project_model carrier {m} (J E Domains F C L) ↔ Carrier
+  using [object_iff, eqClass]
 
 def projectionGraph {m : Nat} (J E Domains F C projection : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge projection.succ.succ 1 0)) (.conj
-    (.mem (.bound 1) (.bound C.succ.succ)) (eqClass J.succ.succ E.succ.succ Domains.succ.succ F.succ.succ
-    C.succ.succ 1 0)))))
+  project_from Projection {m} (J E Domains F C projection) atom_rules [Class ↦ (model_args% eqClass)]
 
-interpret_project_formula projectionGraph {m} (J E Domains F C projection) ↔ Projection
-  closed_with [ProjectSyntax.freeClosed, eqClass_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    eqClass_semantics hM]
+certify_project_model projectionGraph {m} (J E Domains F C projection) ↔ Projection
+  using [object_iff, source_encoding, source_edge, eqClass]
 
 end PPAC.Migration.ConstructionDirectedLimitCarrier

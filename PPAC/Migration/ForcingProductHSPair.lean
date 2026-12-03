@@ -17,10 +17,9 @@ set_option maxRecDepth 8192
 universe u
 variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
-theorem pair_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem pair_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F t sigma tau name : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (ht : ForcingWithTopCarrier.Empty t)
     (hs : HS actionFormula v G (v 6) F sigma) (hu : HS actionFormula v G (v 6) F tau)
     (hn : ForcingPairName.PairName t sigma tau name) : HS actionFormula v G (v 6) F name := by

@@ -17,11 +17,9 @@ def WordGraph (w D S SN f g W H : M.Carrier .set) : Prop := ∀ q r,
   PureKuratowski.PairMember M q r H ↔
     (Project.FirstOrderSemantics.reduct M).mem q W ∧ Value w D S SN f g q r
 
-theorem exists_transport (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_transport (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g W WN : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hf : Injection D N f) (hg : Injection S SN g)
     (hDiv : DivisionReflection D N mul mulN f) (hCone : ConeMap S SN A AN f g)
     (hPres : PreservesProducts mul mulN f) (hAct : ActionMap A AN f g)

@@ -28,8 +28,7 @@ def Row {k : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
     ∀ y, (Project.FirstOrderSemantics.reduct M).mem y OT →
       ∃ x, (Project.FirstOrderSemantics.reduct M).mem x O ∧ PureKuratowski.PairMember M x y b
 
-theorem row_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
+model_theorem row_unique ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
     {I G F mul g gT q bound labels E pi a r b d : M.Carrier .set}
     (hDiagrams : ForcingDiagramCarrier.Carrier (v 0) I (v 4))
     (hb : Row R Hdom env v G F mul g gT q bound labels E pi a r b)
@@ -50,8 +49,7 @@ theorem row_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ((ForcingSupportSize.native_mapsTo hM _ _ d).mp hd.1).1.1
     (fun x y => (hB x y).trans (hDres x y).symm)
 
-theorem exists_row (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul a : Fin k)
+model_theorem exists_row (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul a : Fin k)
     {I K B w e mu pi inv c ai ac g gT q A Hq labelMap top bit labels E bound r : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) I K B w (env G) (env F) mu pi inv c (env a) ai)
@@ -157,8 +155,7 @@ theorem exists_family_over (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat
   exact ⟨image,apps,(ForcingSupportSize.native_mapsTo hM _ _ _).mpr hApps,
     fun r b => (hEdge r b).trans (and_congr Iff.rfl (he r b))⟩
 
-theorem app_data (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
+model_theorem app_data ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
     {I G F mul g gT q bound labels E pi a objects targets apps r rT O OT b : M.Carrier .set}
     (hDiagrams : ForcingDiagramCarrier.Carrier (v 0) I (v 4))
     (hObj : ForcingEligibleFamily.Family R Hdom env v G F mul g q bound labels E (v 4) objects)
@@ -182,8 +179,7 @@ theorem app_data (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   subst O'; subst OT'
   exact ⟨Ar,Hr,X,Q,pr,AT,HT,Y,T,ps,f,hD,hDT,hf,hGraph,hb,hRes,hOnto⟩
 
-theorem apps_of_family (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
+model_theorem apps_of_family ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
     {I G F mul g gT q bound labels E pi a objects targets image apps : M.Carrier .set}
     (hDiagrams : ForcingDiagramCarrier.Carrier (v 0) I (v 4))
     (hObj : ForcingEligibleFamily.Family R Hdom env v G F mul g q bound labels E (v 4) objects)
@@ -196,8 +192,7 @@ theorem apps_of_family (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,hInj,_,hOnto⟩ := app_data hM hDiagrams hObj hTarget hFamily hComp hr hT hb
   exact ⟨b,hb,hInj,hOnto⟩
 
-theorem natural_of_family (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
+model_theorem natural_of_family ⟪modelRelationArity⟫ {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set} {v : Fin 7 → M.Carrier .set}
     {I G F mul g gT q bound labels E pi act objects targets objImage targetImage arrows maps targetMaps apps : M.Carrier .set}
     (hDiagrams : ForcingDiagramCarrier.Carrier (v 0) I (v 4))
     (hObjMap : MapsTo (v 4) objImage objects) (hTargetMap : MapsTo (v 4) targetImage targets)

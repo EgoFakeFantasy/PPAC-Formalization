@@ -1,7 +1,7 @@
 /- Pinned CompleteRounds.snoc_cones_disjoint / root_system / cone_realization.
 Reuse existing internal normal forms, word induction and snoc_cone_intersection.
 RootSystem quantifies every actual extension element, not only old factors. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRoundSource
 import PPAC.Migration.ConstructionMergerWordCones
 
@@ -28,8 +28,7 @@ def disjointAt {m : Nat} (W G x y z : Fin m) : Project.Formula 1 m :=
 theorem disjointAt_freeClosed {m : Nat} (W G x y z : Fin m) : (disjointAt W G x y z).FreeClosed := by
   simp -implicitDefEqProofs [disjointAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
-theorem disjointAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (W G x y z : Fin m) :
+model_theorem disjointAt_semantics ⟪modelFormulaEnvironment⟫ (W G x y z : Fin m) :
     Project.Formula.satisfies env (disjointAt W G x y z) ↔
       ¬ (Divides (env.bound W) (env.bound G) (env.bound x) (env.bound z) ∧
         Divides (env.bound W) (env.bound G) (env.bound y) (env.bound z)) := by
@@ -39,11 +38,9 @@ theorem disjointAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat
   rfl
 
 /-- Original disjoint branch; induction is the existing definable INTERNAL raw induction. -/
-theorem snoc_cones_disjoint (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem snoc_cones_disjoint (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W B G T plus s t pref rs rt : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hB : Representatives W W B) (hG : MapsTo B W G)
     (hAdd : AdditionGraph hM w plus) (hTable : ActionTable w D L zero mul A T)
     (hLaws : Laws w D L zero T G) (hS : Cons w D L s pref rs) (hT : Cons w D L t pref rt)
@@ -91,12 +88,9 @@ def RootSystem (n P W G O roots : M.Carrier .set) : Prop :=
       Product G ri oa q ∧ Product G rj ob q ∧ ConstructionProbeCones.JoinProperty W G ri rj q)
 
 /-- Assemble the complete source cone_realization from its already constructed data. -/
-theorem root_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem root_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e zero P W G unit O roots : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e)
+    ⟪omegaZeroAndMonoid⟫
     (hSource : ConstructionOperationSource.Merger w n D mul e zero P W G unit O roots) :
     RootSystem n P W G O roots := by
   obtain ⟨hP,hValid,C,L,projection,K,A,I,T,B,hC,hp,hL,hProjection,hEq,hK,hA,
@@ -151,48 +145,20 @@ theorem root_system (hM : FirstOrder.Theory.Models M nativeZF)
         ⟨bt,hbtD,(hm.1.2 bt hbtD bt).1.mpr rfl⟩,hatd⟩
 
 
-def rootSystem {m : Nat} (n P W G O roots : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (3 : Fin (m+4))) (.bound n.succ.succ.succ.succ))
-  (.imp (.mem (.bound (2 : Fin (m+4))) (.bound n.succ.succ.succ.succ)) (.imp (.neg
-  (Project.Formula.extensionalEq (.bound (3 : Fin (m+4))) (.bound (2 : Fin (m+4))))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge roots.succ.succ.succ.succ (3 : Fin (m+4)) (1 : Fin
-  (m+4)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge roots.succ.succ.succ.succ (2 : Fin (m+4))
-  (0 : Fin (m+4)))) (.conj (.imp (.neg (.existsE (.existsE (ConstructionMergerRelations.start
-  P.succ.succ.succ.succ.succ.succ (3 : Fin (m+4)).succ.succ (2 : Fin (m+4)).succ.succ (1 : Fin (m+6)) (0 :
-  Fin (m+6)))))) (.forallE (.imp (.mem (.bound (0 : Fin (m+5))) (.bound W.succ.succ.succ.succ.succ)) (.neg
-  (.conj (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W.succ.succ.succ.succ.succ
-  G.succ.succ.succ.succ.succ (1 : Fin (m+4)).succ (0 : Fin (m+5)))) (ProjectSyntax.encode id
-  (ConstructionBaseMonoid.divides W.succ.succ.succ.succ.succ G.succ.succ.succ.succ.succ (0 : Fin (m+4)).succ
-  (0 : Fin (m+5))))))))) (.forallE (.forallE (.imp (ConstructionMergerRelations.start
-  P.succ.succ.succ.succ.succ.succ (3 : Fin (m+4)).succ.succ (2 : Fin (m+4)).succ.succ (1 : Fin (m+6)) (0 :
-  Fin (m+6))) (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge
-  O.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+6)).succ.succ.succ (2 : Fin (m+9)))) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ.succ.succ.succ.succ.succ.succ (0 : Fin
-  (m+6)).succ.succ.succ (1 : Fin (m+9)))) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  G.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+4)).succ.succ.succ.succ.succ (2 : Fin (m+9)) (0
-  : Fin (m+9)))) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  G.succ.succ.succ.succ.succ.succ.succ.succ.succ (0 : Fin (m+4)).succ.succ.succ.succ.succ (1 : Fin (m+9)) (0
-  : Fin (m+9)))) (ConstructionProbeCones.joinProperty W.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  G.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+4)).succ.succ.succ.succ.succ (0 : Fin
-  (m+4)).succ.succ.succ.succ.succ (0 : Fin (m+9)))))))))))))))))))))))
-
-interpret_project_formula rootSystem {m} (n P W G O roots) ↔ RootSystem
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, ConstructionMergerRelations.start_freeClosed,
-    ConstructionProbeCones.joinProperty_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ConstructionMergerRelations.start_semantics hM, ForcingDiagramOrder.product_semantics (M := M),
-    ConstructionBaseMonoid.divides_semantics (M := M), ConstructionProbeCones.joinProperty_semantics hM]
+project_model rootSystem {m} (n P W G O roots) ↔ RootSystem
+  atom_rules [
+    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])))]
+  using [source_encoding, source_edge, extensional_eq, ConstructionMergerRelations.start,
+    project_source_rule ForcingDiagramOrder.product, project_source_rule ConstructionBaseMonoid.divides,
+    ConstructionProbeCones.joinProperty]
 
 /-- The actual mapped P and roots used by the selected successor. -/
 def Realized (n P f W G O roots : M.Carrier .set) : Prop :=
   ∃ PN, ConstructionMergerPrescriptionMap.Graph P f PN ∧ RootSystem n PN W G O roots
 
-theorem of_provenance (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem of_provenance (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one request N mulN eN markN f W G unit O roots n P : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hm : LeftCancelMonoid N mulN eN) (hne : zero ≠ one)
     (hCode : ConstructionRequestSchedule.MergerCode one n P request)
     (hSource : ConstructionRoundSource.Provenance hM w zero one request N mulN eN markN f W G unit O roots) :

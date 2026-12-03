@@ -15,11 +15,9 @@ open ConstructionBaseMonoid (Divides)
 open ForcingSupportSize (MapsTo)
 set_option maxRecDepth 8192
 
-theorem exists_heightCost (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_heightCost (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W one u unit H C HD CD e mul A T G Pair unitW : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)

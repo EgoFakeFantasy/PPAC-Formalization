@@ -2,7 +2,7 @@
 probe_injective (446), probes_independent (456), realizes_merger (466).
 Consume the SAME ordinal Place/last and actual recursive tower. No new
 schedule, selector, recursion, or object Choice principle. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerProbeIndependence
 import PPAC.Migration.ConstructionTowerCardinality
 import PPAC.Migration.ConstructionOrdinalScheduleSyntax
@@ -244,91 +244,16 @@ def Built (hM : FirstOrder.Theory.Models M nativeZF)
     ConstructionTowerCardinality.AllSmall J history mu
 
 
-def built {m : Nat} (w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.conj (ConstructionTowerIterationCases.context
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (21 : Fin (m+22)) (12 : Fin (m+22)) (9 : Fin (m+22))) (.conj (ConstructionOrdinalScheduleSyntax.data
-  Requests.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  K.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (20 : Fin (m+22)) (19 : Fin (m+22)) (18 : Fin (m+22)) (17 : Fin (m+22)) (16 : Fin (m+22)) (15 : Fin
-  (m+22)) (14 : Fin (m+22)) (13 : Fin (m+22)) (12 : Fin (m+22)) (11 : Fin (m+22)) (10 : Fin (m+22)) (9 : Fin
-  (m+22)) (8 : Fin (m+22)) (7 : Fin (m+22))) (.conj (ProjectSyntax.encode id (ForcingSupportSize.small (12 :
-  Fin (m+22))
-  mu.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))
-  (.conj (ConstructionTowerIteration.recursive
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (12 : Fin (m+22)) (9 : Fin (m+22)) (12 : Fin (m+22)) (6 : Fin (m+22))) (.conj
-  (ConstructionTowerTransitions.matrix (12 : Fin (m+22)) (6 : Fin (m+22))
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (5 : Fin (m+22)) (4 : Fin (m+22))) (.conj (ConstructionTowerExecution.stepSet (12 : Fin (m+22)) (3 : Fin
-  (m+22))) (.conj (ConstructionTowerExecution.graph
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (9 : Fin (m+22)) (6 : Fin (m+22)) (4 : Fin (m+22)) (12 : Fin (m+22)) (3 : Fin (m+22)) (2 : Fin (m+22)))
-  (.conj (ConstructionTowerHistory.chart 8 (3 : Fin (m+22)) (2 : Fin (m+22)) (1 : Fin (m+22))) (.conj
-  (ConstructionTowerHistory.row (6 : Fin (m+22)) (7 : Fin (m+22))
-  W.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  G.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  unitW.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  markW.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  HW.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  CW.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (0 : Fin (m+22))
-  O.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (7 : Fin (m+22))) (ConstructionTowerCardinality.allSmall (12 : Fin (m+22)) (6 : Fin (m+22))
-  mu.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))))))))))))))))))))))))))))))))
-
-interpret_project_formula built {m} (w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O) ↔ Built hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionTowerIterationCases.context_freeClosed,
-    ConstructionOrdinalScheduleSyntax.data_freeClosed, ConstructionTowerIteration.recursive_freeClosed,
-    ConstructionTowerTransitions.matrix_freeClosed, ConstructionTowerExecution.stepSet_freeClosed,
-    ConstructionTowerExecution.graph_freeClosed, ConstructionTowerHistory.chart_freeClosed,
-    ConstructionTowerHistory.row_freeClosed, ConstructionTowerCardinality.allSmall_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionTowerIterationCases.context_semantics hM, ConstructionOrdinalScheduleSyntax.data_semantics hM,
-    ForcingSupportSize.small_semantics (M := M), ConstructionTowerIteration.recursive_semantics hM,
-    ConstructionTowerTransitions.matrix_semantics hM, ConstructionTowerExecution.stepSet_semantics,
-    ConstructionTowerExecution.graph_semantics hM, ConstructionTowerHistory.chart_semantics hM 8,
-    ConstructionTowerHistory.row_semantics hM, ConstructionTowerCardinality.allSmall_semantics hM]
+project_model built {m} (w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O) ↔ Built hM
+  atom_rules [Data ↦ (model_args% ConstructionOrdinalScheduleSyntax.data)]
+  using [source_encoding, ConstructionTowerIterationCases.context, ConstructionOrdinalScheduleSyntax.data,
+    project_source_rule ForcingSupportSize.small, ConstructionTowerIteration.recursive,
+    ConstructionTowerTransitions.matrix, closure_rule (ConstructionTowerExecution.stepSet_freeClosed),
+    interpretation_rule (ConstructionTowerExecution.stepSet_semantics), ConstructionTowerExecution.graph,
+    ConstructionTowerHistory.chart 8, ConstructionTowerHistory.row, ConstructionTowerCardinality.allSmall]
 
 
-theorem exists_complete_round_built (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_complete_round_built ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u J Schedule
       Requests K A I indexTop default oldSchedule oldPlace r order collapse inverse Place last mu : M.Carrier .set}
     (hCtx : Context hM w Q R top D mul e mark H C zero one u J Schedule)
@@ -367,22 +292,8 @@ theorem exists_complete_round_built (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Discharge even the request carrier, schedule, ordinal index and its size
 from the ORIGINAL CompleteRound parent. The existing bounded schedule and
 complete-round constructors are consumed, rather than assumed as output. -/
-theorem exists_from_parent_built (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
-    {w Q R top D mul e mark H C zero one u K mu : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hCoordinates : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hTop : ConstructionRealCuts.Principal hM w Q u top)
-    (hObj : ConstructionRoundFields.ObjectFields hM w Q R top D mul e mark H C)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hK : ∃ k, (Project.FirstOrderSemantics.reduct M).mem k K)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hpow : (Project.FirstOrderSemantics.reduct M).IsCardinalExponentiation (KuratowskiZF.interpretation hM) mu mu w)
+model_theorem exists_from_parent_built ⟪orderedModelWithDirectedChoice⟫
+    ⟪saturationRoundParameters⟫
     (hD : ForcingSupportSize.Small D mu) (hKSmall : ForcingSupportSize.Small K mu) :
     ∃ Requests V GV unitV markV HV CV baseV,
       ConstructionRequestCarrier.Carrier w D mul e zero one Requests ∧
@@ -416,40 +327,20 @@ theorem exists_from_parent_built (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨Requests,V,GV,unitV,markV,HV,CV,baseV,hCarrier,hTarget,hMap,hProfiles,hBound,hProbes,hMergers,hBuilt⟩
 
 
-def probeFamilies {m : Nat} (w K V GV markV baseV zero Requests : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (3 : Fin (m+4))) (.bound
-  Requests.succ.succ.succ.succ)) (.imp (ConstructionRequestSchedule.probeCode zero.succ.succ.succ.succ (2 :
-  Fin (m+4)) (1 : Fin (m+4)) (0 : Fin (m+4)) (3 : Fin (m+4))) (.existsE (.conj
-  (ConstructionTowerProbeIndependence.independentFamily K.succ.succ.succ.succ.succ
-  V.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ (0 : Fin (m+5)) baseV.succ.succ.succ.succ.succ (3 :
-  Fin (m+5)) markV.succ.succ.succ.succ.succ) (.forallE (.forallE (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge (0 : Fin (m+5)).succ.succ (1 : Fin (m+7)) (0 : Fin (m+7))))
-  (ConstructionRoundFresh.probeWitness w.succ.succ.succ.succ.succ.succ.succ
-  V.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ
-  markV.succ.succ.succ.succ.succ.succ.succ baseV.succ.succ.succ.succ.succ.succ.succ (3 : Fin
-  (m+5)).succ.succ (2 : Fin (m+5)).succ.succ (1 : Fin (m+5)).succ.succ (0 : Fin (m+7))))))))))))))
-
-interpret_project_formula probeFamilies {m} (w K V GV markV baseV zero Requests) ↔ ProbeFamilies
-  closed_with [ProjectSyntax.freeClosed, ConstructionTowerProbeIndependence.independentFamily_freeClosed,
-    ConstructionRequestSchedule.probeCode_freeClosed, ConstructionRoundFresh.probeWitness_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionTowerProbeIndependence.independentFamily_semantics hM,
-    ConstructionRequestSchedule.probeCode_semantics hM, ConstructionRoundFresh.probeWitness_semantics hM]
+project_model probeFamilies {m} (w K V GV markV baseV zero Requests) ↔ ProbeFamilies
+  atom_rules [
+    Independent ↦ (model_args% ConstructionTowerProbeIndependence.independentFamily)]
+  using [source_encoding, source_edge, ConstructionTowerProbeIndependence.independentFamily,
+    ConstructionRequestSchedule.probeCode, ConstructionRoundFresh.probeWitness]
 
 
 def mergerFamilies {m : Nat} (V GV baseV one Requests : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.imp (.mem (.bound (2 : Fin (m+3))) (.bound Requests.succ.succ.succ)) (.imp
-  (ConstructionRequestSchedule.mergerCode one.succ.succ.succ (1 : Fin (m+3)) (0 : Fin (m+3)) (2 : Fin
-  (m+3))) (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (0 : Fin (m+4)) (2 : Fin
-  (m+4)) V.succ.succ.succ.succ)) (ConstructionMergerRootSystem.rootSystem (2 : Fin (m+4)) (1 : Fin (m+4))
-  V.succ.succ.succ.succ GV.succ.succ.succ.succ baseV.succ.succ.succ.succ (0 : Fin (m+4))))))))))
+  project_from MergerFamilies {m} (V GV baseV one Requests) atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
 
-interpret_project_formula mergerFamilies {m} (V GV baseV one Requests) ↔ MergerFamilies
-  closed_with [ProjectSyntax.freeClosed, ConstructionRequestSchedule.mergerCode_freeClosed,
-    ConstructionMergerRootSystem.rootSystem_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionRequestSchedule.mergerCode_semantics hM, ForcingSupportSize.mapsTo_semantics (M := M),
-    ConstructionMergerRootSystem.rootSystem_semantics hM]
+certify_project_model mergerFamilies {m} (V GV baseV one Requests) ↔ MergerFamilies
+  using [source_encoding, ConstructionRequestSchedule.mergerCode, project_source_rule ForcingSupportSize.mapsTo,
+    ConstructionMergerRootSystem.rootSystem]
 
 
 end PPAC.Migration.ConstructionCompleteRound

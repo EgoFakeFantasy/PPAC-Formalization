@@ -181,9 +181,7 @@ theorem assembly (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Actual caller: obtain BOTH graphs and the cut index from the SAME
 saved recursion. Choice/order are discharged by the existing L interpretation. -/
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construction ⟪orderedModelWithDirectedChoice⟫
     {w Q values top D mul e mark H C zero one u K mu B history P outerF kappa
       V mulV unitV markV HV CV terminalLegs baseV : M.Carrier .set}
     (hctx : ConstructionSaturationIterationCases.Context hM w Q values top D mul e mark H C zero one u K mu B)

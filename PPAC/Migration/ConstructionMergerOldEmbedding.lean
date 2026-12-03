@@ -57,11 +57,9 @@ theorem preserves_products {w D L zero mul A T H O : M.Carrier .set}
   have hZ := (hO z oz).mp hz
   exact (hLaws.1 y ox oy oz hY).mpr ((hTable ox y oz).mpr ⟨hY.1,Or.inl ⟨x,z,hX,hp,hZ⟩⟩)
 
-theorem old_conservative (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem old_conservative (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W B H T O : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hB : Representatives W W B) (hH : MapsTo B W H)
     (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hInj : Injection D W O) (hO : OldGraph zero D O) : Conservative D W mul H O := by
@@ -76,11 +74,9 @@ theorem old_conservative (hM : FirstOrder.Theory.Models M nativeZF)
     exact (ConstructionMergerWordDivisibility.old_common_multiple_iff hM hw hz hzw hW hB hH hTable hLaws
       ((hO x ox).mp hx) ((hO y oy).mp hy)).mp hCommon
 
-theorem has_old_gates (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem has_old_gates (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W B H T O : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hB : Representatives W W B) (hH : MapsTo B W H)
     (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hO : OldGraph zero D O) : HasOldGates D W mul H O := by
@@ -100,12 +96,9 @@ theorem preserves_profile (hM : FirstOrder.Theory.Models M nativeZF)
       ProbeProfile w W H fa fb fd fp mapped :=
   ConstructionPersistentProfiles.exists_mapped_profile hM hm hmW hCon hPres hGates hProfile
 
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e P zero : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : ForcingDiagramPoset.Conical D mul e)
+    ⟪omegaZeroAndMonoid⟫ (hc : ForcingDiagramPoset.Conical D mul e)
     (hJoins : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
     (hP : ConstructionMergerRelations.Prescription n D P) (hValid : ConstructionMergerRelations.Valid n D mul P) :
     ∃ C L projection K A W I T B H unit, (Representatives n D C ∧ MapsTo C L projection ∧

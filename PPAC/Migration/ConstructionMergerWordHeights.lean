@@ -46,11 +46,9 @@ theorem raw_lift_graph (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨L,(ForcingSupportSize.native_mapsTo hM W N L).mpr hL,
     fun q y => (hGraph q y).trans (and_congr_right (fun _ => he q y))⟩
 
-theorem raw_height_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem raw_height_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero W Q R H O V N J G Id L : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : ConstructionProbeRaw.Carrier w D S W) (hSN : Subset S N) (hRN : Subset R N)
     (hJ : Representatives N N J) (hG : MapsTo J R G) (hGN : MapsTo J N G)
     (hH : MapsTo D R H) (hHN : MapsTo D N H) (hId : MapsTo S N Id)
@@ -77,11 +75,9 @@ theorem raw_height_laws (hM : FirstOrder.Theory.Models M nativeZF)
       exact (hl q y).mpr ⟨hqW,(ConstructionProbeHomEvaluation.eval_cons_iff hM hw hJ hGN hHN hId hCons).mpr
         ⟨v,hvEval,(ConstructionProbeHeightFold.prepend_iff hM hSN hRN hi hg hs (ConstructionProbeHeightFold.eval_range hM hH hG hvEval)).mpr ha⟩⟩
 
-theorem exists_height (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_height (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero W Q R H O V : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hZeroR : (Project.FirstOrderSemantics.reduct M).mem zero R)
     (hH : MapsTo D R H) (hO : MapsTo S R O) (hV : MapsTo S R V)
@@ -100,11 +96,9 @@ theorem exists_height (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨L,hLR,raw_height_laws hM hw hz hzw hW hSN hRN hJ hG hGN hH hHN hId hi hg hl⟩
 
 /-- The existing affine bound invariant, on actual Merger Raw and source parameters. -/
-theorem height_bounds (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem height_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W H HD CD O V B HL unit one u four quarter eighth : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
@@ -177,10 +171,9 @@ def LiteralStep (hM : FirstOrder.Theory.Models M nativeZF) (w Q unit O letter v 
     ConstructionCutDifference.Value hM w Q v unit room ∧ SumCut hM w Q v room unit ∧
     ConstructionCutProduct.Value hM w Q room theta prod ∧ SumCut hM w Q v prod y
 
-theorem affine_literal_iff (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem affine_literal_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R S one u unit O V letter v y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hu : ConstructionFractionOrder.Coordinates w u one one)
+    ⟪rationalCutCarrier⟫ (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (hunit : ConstructionRealCuts.Principal hM w Q u unit)
     (hO : MapsTo S R O) (hV : MapsTo S R V)
@@ -213,10 +206,9 @@ def LiteralLaws (hM : FirstOrder.Theory.Models M nativeZF) (w Q D S zero unit H 
   ∀ letter pref q y, Cons w D S letter pref q →
     (PureKuratowski.PairMember M q y HL ↔ ∃ v, PureKuratowski.PairMember M pref v HL ∧ LiteralStep hM w Q unit O letter v y)
 
-theorem literal_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem literal_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W one u unit H O V HL : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hu : ConstructionFractionOrder.Coordinates w u one one)
+    ⟪rationalCutCarrier⟫ (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
     (hunit : ConstructionRealCuts.Principal hM w Q u unit)
     (hW : ConstructionProbeRaw.Carrier w D S W) (hO : MapsTo S R O) (hV : MapsTo S R V)

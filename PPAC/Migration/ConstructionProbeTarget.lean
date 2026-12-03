@@ -1,5 +1,5 @@
 /- Pinned ProbeWords.Path.target/target_letter/target_act, on actual quotient letters. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeAction
 
 namespace PPAC.Migration.ConstructionProbeTarget
@@ -82,16 +82,9 @@ theorem target_act {w D mul e zero a node F C L projection T b c d z bz : M.Carr
   exact ⟨i,bx,t,product_closed hm hb hx hbx,hbxd,ht,
     (hm.2.2 b x t bx z bz hb hx (hT.2 i t ht) hbx hxt).mpr hbz⟩
 
-def target {m : Nat} (D mul projection T c z : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.conj (.mem (.bound 1) (.bound D.succ.succ.succ))
-    (.conj (ProjectSyntax.encode id (product projection.succ.succ.succ 2 1 c.succ.succ.succ))
-      (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge T.succ.succ.succ 2 0))
-        (ProjectSyntax.encode id (product mul.succ.succ.succ 1 0 z.succ.succ.succ)))))))
-
-interpret_project_formula target {m} (D mul projection T c z) ↔ Target
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M),
-    KuratowskiZF.source_edge]
+project_model target {m} (D mul projection T c z) ↔ Target
+  atom_rules []
+  using [source_encoding, project_source_rule product, source_edge]
 
 def TargetGraph (D mul projection T K : M.Carrier .set) : Prop := ∀ c z,
   PureKuratowski.PairMember M c z K ↔ Target D mul projection T c z
@@ -144,25 +137,13 @@ def targetGraph {m : Nat} (D mul projection T K : Fin m) : Project.Formula 1 m :
   (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ.succ 1 0)) (target
     D.succ.succ mul.succ.succ projection.succ.succ T.succ.succ 1 0))))
 
-interpret_project_formula targetGraph {m} (D mul projection T K) ↔ TargetGraph
-  closed_with [ProjectSyntax.freeClosed, target_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge, target_semantics hM]
+certify_project_model targetGraph {m} (D mul projection T K) ↔ TargetGraph
+  using [object_iff, source_encoding, source_edge, target]
 
 def targetLaws {m : Nat} (mul projection T A K : Fin m) : Project.Formula 1 m :=
-  (.conj (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (product
-    projection.succ.succ.succ.succ.succ 4 3 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-    T.succ.succ.succ.succ.succ 4 2)) (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge
-    K.succ.succ.succ.succ.succ 1 0)) (ProjectSyntax.encode id (product mul.succ.succ.succ.succ.succ 3 2
-    0)))))))))) (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (product
-    A.succ.succ.succ.succ.succ 4 3 2)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-    K.succ.succ.succ.succ.succ 3 1)) (.imp (ProjectSyntax.encode id (product mul.succ.succ.succ.succ.succ 4 1
-    0)) (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ.succ.succ.succ.succ 2 0)))))))))))
+  project_from TargetLaws {m} (mul projection T A K) atom_rules []
 
-interpret_project_formula targetLaws {m} (mul projection T A K) ↔ TargetLaws
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    product_semantics (M := M)]
+certify_project_model targetLaws {m} (mul projection T A K) ↔ TargetLaws
+  using [object_iff, source_encoding, source_edge, project_source_rule product]
 
 end PPAC.Migration.ConstructionProbeTarget

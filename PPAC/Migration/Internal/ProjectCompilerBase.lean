@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProjectCompilerCaseIntro
 
 /-! Actual compiler execution of both constants and all three Project atomic modes. -/
@@ -7,13 +8,8 @@ open ProjectCompilerLocalSyntax (readMatrix one)
 open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def existsTyped {m} (w n b z : Fin m) : Formula m := .ex
-  ((ProjectCompilerCodeSyntax.compiled w.castSucc n.castSucc b.castSucc (Fin.last m)).conj
-    (FormulaCodeSyntax.formulaCode w.castSucc (Fin.last m) b.castSucc z.castSucc))
-
-derive_rename existsTyped {m l} (w n b z) with ρ using
-  [Formula.rename, ProjectCompilerCodeSyntax.compiled_rename, FormulaCodeSyntax.formulaCode_rename,
-   Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsTyped {m l} (w n b z : Fin m) via ρ :=
+  ⟪∃ x, ProjectCompilerCodeSyntax.compiled(w, n, b, x) ∧ FormulaCodeSyntax.formulaCode(w, x, b, z)⟫
 
 theorem constant_histories {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool) (w n b z : Fin m)
     (hw : Derives Γ (omega w)) (hb : Derives Γ (.mem b w)) (hz : Derives Γ (empty z))

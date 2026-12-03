@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxTerms
 
 /-! 原公式的零元常量、membership编号0和原子/equal类型；保留精确原字段顺序及内部上下文。 -/
@@ -19,7 +20,7 @@ def memberCode {m} (w s x y n : Fin m) : Formula m := constructor 3 2 w (three s
 def equalCode {m} (w x y n : Fin m) : Formula m := constructor 2 3 w (two x y) n
 
 def memberTypes {m} (w b f s x y : Fin m) : Formula m := (zeroScalar w s).conj ((term w b f x).conj (term w b f y))
-def equalTypes {m} (w b f x y : Fin m) : Formula m := (term w b f x).conj (term w b f y)
+source_relation equalTypes {m k} (w b f x y : Fin m) via r := ⟪term(w, b, f, x) ∧ term(w, b, f, y)⟫
 
 def memberAt {m} (w b f s x y n : Fin m) : Formula m := (memberTypes w b f s x y).conj (memberCode w s x y n)
 def equalAt {m} (w b f x y n : Fin m) : Formula m := (equalTypes w b f x y).conj (equalCode w x y n)
@@ -60,8 +61,6 @@ derive_rename memberCode {m k} (w s x y n) with r using [constructor_rename, thr
 derive_rename equalCode {m k} (w x y n) with r using [constructor_rename, two_map]
 
 derive_rename memberTypes {m k} (w b f s x y) with r using [Formula.rename, zeroScalar_rename, term_rename]
-
-derive_rename equalTypes {m k} (w b f x y) with r using [Formula.rename, term_rename]
 
 derive_rename memberAt {m k} (w b f s x y n) with r using [Formula.rename, memberTypes_rename, memberCode_rename]
 

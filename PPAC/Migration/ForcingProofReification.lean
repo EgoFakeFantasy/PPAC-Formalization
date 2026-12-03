@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingTargetTheory
 import PPAC.Migration.ForcingPPLeaf
 import PPAC.Migration.ForcingSchemaSeparation
@@ -974,17 +975,12 @@ theorem reified_quantifier_at_lift {m} {Γ : Context m} (hZ : ZFContext.Evidence
     (of_eq (atCode (r P)) (.eqSubst B eq (of_eq (atCode (v 0)).symm (.conjR hv))))
 
 
-def openReificationData {m} (w z a n N : Fin m) (v : Fin 4 → Fin m) : Formula m :=
-  (SyntaxVariableTableSyntax.identity false w a z (v 0)).conj
-    ((SyntaxVariableTableSyntax.identity true w a z (v 1)).conj
-      ((SyntaxMixedImageCodeSyntax.encodings w (v 0) (v 1) z a a z (v 2) (v 3)).conj
-        (substituted w (v 2) (v 3) z a a z n N)))
-
-theorem openReificationData_rename {m l} (w z a n N : Fin m) (v : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (openReificationData w z a n N v).rename r =
-      openReificationData (r w) (r z) (r a) (r n) (r N) (r ∘ v) := by
-  simp only [openReificationData, Formula.rename, SyntaxVariableTableSyntax.identity_rename,
-    SyntaxMixedImageCodeSyntax.encodings_rename, substituted_rename, Function.comp_apply]
+source_relation openReificationData {m l} (w z a n N : Fin m) (v : Fin 4 → Fin m) via r :=
+  ⟪SyntaxVariableTableSyntax.identity(false, w, a, z, v @ 0)
+    ∧ SyntaxVariableTableSyntax.identity(true, w, a, z, v @ 1)
+    ∧ SyntaxMixedImageCodeSyntax.encodings(w, v @ 0, v @ 1, z, a, a, z, v @ 2, v @ 3)
+    ∧ substituted(w, v @ 2, v @ 3, z, a, a, z, n, N)⟫
+  using [SyntaxVariableTableSyntax.identity_rename, SyntaxMixedImageCodeSyntax.encodings_rename, substituted_rename, Function.comp_apply]
 
 theorem reification_commutes_with_quantifier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool)
     (w z a A one n body raw N P : Fin m)
@@ -1052,14 +1048,9 @@ theorem reification_commutes_with_quantifier {m} {Γ : Context m} (hZ : ZFContex
         (of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ η) (carry3 hRaw)) hLift (.conjR hP) hAligned))
 
 
-def mode3ReifiedRename {m} (w z a c M P Q : Fin m) : Formula m := .ex
-  ((SyntaxIdentityMapSyntax.identityCode w.castSucc z.castSucc (Fin.last m)).conj
-    (SyntaxRenameJudgmentSyntax.renamed w.castSucc M.castSucc (Fin.last m) a.castSucc z.castSucc
-      c.castSucc z.castSucc P.castSucc Q.castSucc))
-
-derive_rename mode3ReifiedRename {m l} (w z a c M P Q) with r using
-  [Formula.rename, SyntaxIdentityMapSyntax.identityCode_rename, SyntaxRenameJudgmentSyntax.renamed_rename,
-   Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation mode3ReifiedRename {m l} (w z a c M P Q : Fin m) via r :=
+  ⟪∃ x, SyntaxIdentityMapSyntax.identityCode(w, z, x)
+    ∧ SyntaxRenameJudgmentSyntax.renamed(w, M, x, a, z, c, z, P, Q)⟫
 
 private theorem mode3_reified_at_tables {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z a c L n N P Q M index J R I IB IF : Fin m) (u v : Fin 4 → Fin m)

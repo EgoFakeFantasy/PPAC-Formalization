@@ -1,29 +1,19 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.GlobalMinimal
 
 /-! 原Source.ordinal的严格纯对象展开；内部良序量化全部内部非空子集。 -/
 namespace PPAC.Migration.OrdinalSyntax
 open Source SourceAlgebra RestrictionSyntax
 
-def transitiveSet {m} (a : Fin m) : Formula m := .all (.all
-  ((Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).imp
-    ((Formula.mem (Fin.last (m+1)) (Fin.last m).castSucc).imp (.mem (Fin.last (m+1)) a.castSucc.castSucc))))
+source_relation transitiveSet {m k} (a : Fin m) via ρ := ⟪∀ u u1, u ∈ a → u1 ∈ u → u1 ∈ a⟫
 
 def irreflexive {m} (a : Fin m) : Formula m := .all
   ((Formula.mem (Fin.last m) a.castSucc).imp (Formula.mem (Fin.last m) (Fin.last m)).neg)
 
-def membershipTransitive {m} (a : Fin m) : Formula m := .all (.all (.all
-  ((Formula.mem (Fin.last m).castSucc.castSucc a.castSucc.castSucc.castSucc).imp
-    ((Formula.mem (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc).imp
-      ((Formula.mem (Fin.last (m+2)) a.castSucc.castSucc.castSucc).imp
-        (((Formula.mem (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc).conj
-          (.mem (Fin.last (m+1)).castSucc (Fin.last (m+2)))).imp
-            (.mem (Fin.last m).castSucc.castSucc (Fin.last (m+2)))))))))
+source_relation membershipTransitive {m k} (a : Fin m) via ρ :=
+  ⟪∀ u u1 u2, u ∈ a → u1 ∈ a → u2 ∈ a → u ∈ u1 ∧ u1 ∈ u2 → u ∈ u2⟫
 
-def comparable {m} (a : Fin m) : Formula m := .all (.all
-  ((Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).imp
-    ((Formula.mem (Fin.last (m+1)) a.castSucc.castSucc).imp
-      ((Formula.equal (Fin.last m).castSucc (Fin.last (m+1))).disj
-        ((Formula.mem (Fin.last m).castSucc (Fin.last (m+1))).disj (.mem (Fin.last (m+1)) (Fin.last m).castSucc))))))
+source_relation comparable {m k} (a : Fin m) via ρ := ⟪∀ u u1, u ∈ a → u1 ∈ a → u = u1 ∨ u ∈ u1 ∨ u1 ∈ u⟫
 
 def linear {m} (a : Fin m) : Formula m := (irreflexive a).conj ((membershipTransitive a).conj (comparable a))
 
@@ -37,14 +27,8 @@ def wellFounded {m} (a : Fin m) : Formula m := .all
 
 def ordinal {m} (a : Fin m) : Formula m := (transitiveSet a).conj ((linear a).conj (wellFounded a))
 
-derive_rename transitiveSet {m k} (a) with ρ using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 derive_rename irreflexive {m k} (a) with ρ using
   [Formula.rename, Formula.neg, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename membershipTransitive {m k} (a) with ρ using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename comparable {m k} (a) with ρ using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 derive_rename linear {m k} (a) with ρ using [Formula.rename, irreflexive_rename, membershipTransitive_rename, comparable_rename]
 

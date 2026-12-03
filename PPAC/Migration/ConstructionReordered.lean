@@ -40,11 +40,9 @@ theorem attachment_image (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- The chosen source record already contains the full original attachment.
 Recover its inverse at the actual stage and align the typed product graph. -/
-theorem attachment_of_data (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem attachment_of_data (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one V GV e D T cell PD PT GD GT idD it : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hD : Base V GV e D PD GD idD) (hT : Base V GV e T PT GT it)
     (hData : ConstructionStepCell.Data hM w zero one V GV e D T cell) :
     Attachment hM w zero D GD e T GT := by
@@ -77,11 +75,9 @@ theorem attachment_of_data (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Every nonidentity original adjacent stage consumes its actual AtNew cell.
 No original Attachment oracle is added to the reordered-tower input. -/
-theorem original_step (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem original_step (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one V GV e I R bottom S cells i j D T PD PT GD GT idD it : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hTimeline : Timeline hM V I R bottom S)
     (hNew : ConstructionStepCellSelection.AtNew hM w zero one V GV e I R S cells)
     (hCover : Cover I R i j) (hiD : PureKuratowski.PairMember M i D S)
@@ -148,18 +144,10 @@ theorem cancel_left (hM : FirstOrder.Theory.Models M nativeZF)
     ConstructionPushoutPasting.cancel_left hM hABHom.1 hBDHom hCDHom hBEHom hDFHom hAE hCF hPush hComm hOuterPush⟩
 
 /-- Align the produced future square with supplied actual Base witnesses. -/
-theorem square_at (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem square_at (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one V GV e I R bottom top S index cells deps retained futures i A D F PA PD PF PR GA GD GF GR ia idD iF ir : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
-    (hStages : Stages V GV e S) (hRet : Closure V GV e retained)
-    (hT : Timeline hM V I R bottom S) (hIndex : Index V I R bottom S index)
-    (hCells : ConstructionStepCellSelection.Graph hM w zero one V GV e I R S cells)
-    (hNew : ConstructionStepCellSelection.AtNew hM w zero one V GV e I R S cells)
-    (hGlobal : ConstructionGlobalDependencies.Graph zero V I R bottom S index cells deps)
-    (hClosed : ConstructionCountableConservativeHull.DependenciesClosed deps retained)
+    ⟪omegaWithZero⟫
+    ⟪closedCellConstruction⟫
     (htop : (Project.FirstOrderSemantics.reduct M).mem top I)
     (hTop : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i I → i = top ∨ PureKuratowski.PairMember M i top R)
     (hTerminal : PureKuratowski.PairMember M top V S)
@@ -178,18 +166,10 @@ theorem square_at (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- The actual source reordered.step: selected cells become identity;
 omitted nonidentity cells are transported by the existing Square.attachment. -/
-theorem step (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem step (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one V GV e I R bottom top S index cells deps retained futures i j F G PF PG GF GG iF iG : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
-    (hStages : Stages V GV e S) (hRet : Closure V GV e retained)
-    (hT : Timeline hM V I R bottom S) (hIndex : Index V I R bottom S index)
-    (hCells : ConstructionStepCellSelection.Graph hM w zero one V GV e I R S cells)
-    (hNew : ConstructionStepCellSelection.AtNew hM w zero one V GV e I R S cells)
-    (hGlobal : ConstructionGlobalDependencies.Graph zero V I R bottom S index cells deps)
-    (hClosed : ConstructionCountableConservativeHull.DependenciesClosed deps retained)
+    ⟪omegaWithZero⟫
+    ⟪closedCellConstruction⟫
     (htop : (Project.FirstOrderSemantics.reduct M).mem top I)
     (hTop : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i I → i = top ∨ PureKuratowski.PairMember M i top R)
     (hTerminal : PureKuratowski.PairMember M top V S)
@@ -263,18 +243,10 @@ def Result (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Complete source reordered: actual family, monotonicity, terminal,
 continuity, original-cell steps and exact initial carrier. -/
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one V GV e I R bottom top S index cells deps retained : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
-    (hStages : Stages V GV e S) (hRet : Closure V GV e retained)
-    (hT : Timeline hM V I R bottom S) (hIndex : Index V I R bottom S index)
-    (hCells : ConstructionStepCellSelection.Graph hM w zero one V GV e I R S cells)
-    (hNew : ConstructionStepCellSelection.AtNew hM w zero one V GV e I R S cells)
-    (hGlobal : ConstructionGlobalDependencies.Graph zero V I R bottom S index cells deps)
-    (hClosed : ConstructionCountableConservativeHull.DependenciesClosed deps retained)
+    ⟪omegaWithZero⟫
+    ⟪closedCellConstruction⟫
     (htop : (Project.FirstOrderSemantics.reduct M).mem top I)
     (hTop : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i I → i = top ∨ PureKuratowski.PairMember M i top R)
     (hTerminal : PureKuratowski.PairMember M top V S)
@@ -311,18 +283,10 @@ theorem actual_top (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Reordered on the SAME actual BlockIndex and FlatStages; top membership,
 maximality and terminal-stage value are eliminated by actual_top. -/
-theorem actual (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem actual (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one V GV e I R bottom S index cells deps retained kappa traces Indices A r history outerF : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
-    (hStages : Stages V GV e S) (hRet : Closure V GV e retained)
-    (hT : Timeline hM V I R bottom S) (hIndex : Index V I R bottom S index)
-    (hCells : ConstructionStepCellSelection.Graph hM w zero one V GV e I R S cells)
-    (hNew : ConstructionStepCellSelection.AtNew hM w zero one V GV e I R S cells)
-    (hGlobal : ConstructionGlobalDependencies.Graph zero V I R bottom S index cells deps)
-    (hClosed : ConstructionCountableConservativeHull.DependenciesClosed deps retained)
+    ⟪omegaWithZero⟫
+    ⟪closedCellConstruction⟫
     (hData : ConstructionBlockIndex.Data hM kappa traces Indices A r I R)
     (hGraph : ConstructionFlatStages.Graph history outerF kappa V zero traces I S) :
     ∃ futures muls, Result hM w zero V GV e I R bottom zero S retained futures muls := by

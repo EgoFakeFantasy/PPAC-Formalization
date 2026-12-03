@@ -2,7 +2,7 @@
 Construct internal omega1 = Hartogs(omega), use the EXISTING donor successor
 regularity and native successor, and consume the original omega1<=mu bound.
 No external countability, inaccessible, GCH or rebuilt cardinal backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ExistingSuccessorRegularity
 import PPAC.Migration.ConstructionSaturationIterationValidity
 import YesMetaZFC.SetTheory.Card.Cofinality.Boundedness
@@ -37,8 +37,7 @@ theorem hartogs_unique (hM : FirstOrder.Theory.Models M nativeZF)
   · exact False.elim (ha.not_cardinalLessOrEqual hKP ((hb.2 a ha.1).mp hlt))
   · exact False.elim (hb.not_cardinalLessOrEqual hKP ((ha.2 b hb.1).mp hgt))
 
-theorem exists_omega_one (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_omega_one ⟪modelWithDirectedChoice⟫
     {w : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
     ∃ kappa, (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) kappa w ∧
       (Project.FirstOrderSemantics.reduct M).IsRegularCardinal (KuratowskiZF.interpretation hM) kappa ∧
@@ -90,8 +89,7 @@ theorem successor_small (hM : FirstOrder.Theory.Models M nativeZF)
     (ExistingCardinalBounds.infinite_union_two_l I hZF hw hmu
       ((ForcingSupportSize.native_small hM kappa mu).mp hKappa) hSingleSmall hUnion)
 
-theorem exists_index (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_index ⟪modelWithDirectedChoice⟫
     {w mu : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
     (hBound : OmegaOneLe hM w mu) : ∃ kappa B, Data hM w mu kappa B := by
@@ -123,22 +121,8 @@ def Tower (hM : FirstOrder.Theory.Models M nativeZF)
       (Project.FirstOrderSemantics.reduct M).SuccessorOf j i →
       ∃ raw, ConstructionSaturationIterationValidity.SelectedAt hM w Q R top zero one K mu history F i j raw)
 
-theorem exists_tower (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
-    {w Q R top D mul e mark H C zero one u K mu : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : ConstructionRealCuts.CutCarrier hM w Q R)
-    (hCoordinates : ConstructionFractionOrder.Coordinates w u one one)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hTop : ConstructionRealCuts.Principal hM w Q u top)
-    (hObj : ConstructionRoundFields.ObjectFields hM w Q R top D mul e mark H C)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hK : ∃ k, (Project.FirstOrderSemantics.reduct M).mem k K)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hpow : (Project.FirstOrderSemantics.reduct M).IsCardinalExponentiation (KuratowskiZF.interpretation hM) mu mu w)
+model_theorem exists_tower ⟪orderedModelWithDirectedChoice⟫
+    ⟪saturationRoundParameters⟫
     (hD : Small D mu) (hKSmall : Small K mu) (hOmegaOne : OmegaOneLe hM w mu) :
     ∃ kappa B, Tower hM w Q R top D mul e mark H C zero one u K mu kappa B := by
   obtain ⟨kappa,B,hData⟩ := exists_index hM hChoice hw hmu hOmegaOne
@@ -151,12 +135,10 @@ def hartogs {m : Nat} (w kappa : Fin m) : Project.Formula 1 m :=
   Fin (m+1)))) (.iff (.mem (.bound (0 : Fin (m+1))) (.bound kappa.succ)) (ProjectSyntax.encode id
   (ForcingSupportSize.small (0 : Fin (m+1)) w.succ))))))
 
-interpret_project_formula hartogs {m} (w kappa) ↔ Hartogs hM
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.isOrdinal]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), Structure.IsHartogsNumber,
-    Project.Formula.satisfies_isOrdinal_iff, ForcingSupportSize.small_semantics (M := M),
-    ForcingSupportSize.native_small hM]
+certify_project_model hartogs {m} (w kappa) ↔ Hartogs hM
+  using [object_iff, source_encoding, interpretation_rule (Structure.IsHartogsNumber),
+    project_shape_rule isOrdinal, project_source_rule ForcingSupportSize.small,
+    interpretation_rule (ForcingSupportSize.native_small hM)]
 
 
 def regular {m : Nat} (kappa : Fin m) : Project.Formula 1 m :=
@@ -173,8 +155,7 @@ theorem regular_freeClosed {m : Nat} (kappa : Fin m) :
     Project.Formula.forallMem, Project.Formula.orderedPairMem_freeClosed,
     Project.Formula.extensionalEq]
 
-theorem regular_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (kappa : Fin m) :
+model_theorem regular_semantics ⟪modelFormulaEnvironment⟫ (kappa : Fin m) :
     Project.Formula.satisfies env (regular kappa) ↔
       (Project.FirstOrderSemantics.reduct M).IsRegularCardinal (KuratowskiZF.interpretation hM) (env.bound kappa) := by
   exact Project.Formula.satisfies_isRegularCardinal_iff (KuratowskiZF.interpretation hM)
@@ -184,10 +165,8 @@ def omegaOneLe {m : Nat} (w mu : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (hartogs w.succ (0 : Fin (m+1))) (ProjectSyntax.encode id (ForcingSupportSize.small (0 :
   Fin (m+1)) mu.succ))))
 
-interpret_project_formula omegaOneLe {m} (w mu) ↔ OmegaOneLe hM
-  closed_with [ProjectSyntax.freeClosed, hartogs_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), hartogs_semantics hM,
-    ForcingSupportSize.small_semantics (M := M)]
+certify_project_model omegaOneLe {m} (w mu) ↔ OmegaOneLe hM
+  using [source_encoding, hartogs, project_source_rule ForcingSupportSize.small]
 
 
 def data {m : Nat} (w mu kappa B : Fin m) : Project.Formula 1 m :=
@@ -196,12 +175,9 @@ def data {m : Nat} (w mu kappa B : Fin m) : Project.Formula 1 m :=
   (.conj (ProjectSyntax.encode id (ForcingSupportSize.small kappa mu)) (ProjectSyntax.encode id
   (ForcingSupportSize.small B mu))))))))
 
-interpret_project_formula data {m} (w mu kappa B) ↔ Data hM
-  closed_with [ProjectSyntax.freeClosed, hartogs_freeClosed, regular_freeClosed, Project.Formula.isSuccessor,
-    Project.Formula.isOrdinal]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), hartogs_semantics hM,
-    regular_semantics hM, Project.Formula.satisfies_isSuccessor_iff, Project.Formula.satisfies_isOrdinal_iff,
-    ForcingSupportSize.small_semantics (M := M)]
+certify_project_model data {m} (w mu kappa B) ↔ Data hM
+  using [source_encoding, hartogs, regular, project_shape_rule isSuccessor, project_shape_rule isOrdinal,
+    project_source_rule ForcingSupportSize.small]
 
 
 

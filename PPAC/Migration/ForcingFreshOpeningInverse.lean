@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingFreshBackground
 import PPAC.Migration.Internal.SyntaxWeakenFreeAtoms
 import PPAC.Migration.ForcingWeakenedOverwrite
@@ -13,25 +14,15 @@ open SyntaxCodedMixedTermSyntax (substituted substituted_rename)
 set_option maxRecDepth 32768
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def frame {m} (w z b A B t I J R S L M K H : Fin m) : Formula m :=
-  (omega w).conj ((empty z).conj ((successor A z).conj
-    ((SyntaxVariableSyntax.code false w z t).conj
-      ((SyntaxIdentityMapSyntax.identityCode w A I).conj
-        ((SyntaxFreeShiftSyntax.shiftCode w b B J).conj
-          ((IndexTermImageCodeSyntax.environment w I J R S A b A B).conj
-            ((SyntaxTopCodedEnvironmentSyntax.instantiateCoded w z B A t L M).conj
-              (SyntaxTopCodedEnvironmentSyntax.abstractCoded w z b A B K H))))))))
-derive_rename frame {m l} (w z b A B t I J R S L M K H) with ρ using
-  [Formula.rename, omega_rename, empty_rename, successor_rename, SyntaxVariableSyntax.code_rename,
-   SyntaxIdentityMapSyntax.identityCode_rename, SyntaxFreeShiftSyntax.shiftCode_rename,
-   IndexTermImageCodeSyntax.environment_rename, SyntaxTopCodedEnvironmentSyntax.instantiateCoded_rename,
-   SyntaxTopCodedEnvironmentSyntax.abstractCoded_rename]
-
-def path {m} (w z b A B R S L M K H x u v y : Fin m) : Formula m :=
-  (substituted w R S A b A B x u).conj
-    ((substituted w L M A B z B u v).conj (substituted w K H z B A b v y))
-derive_rename path {m l} (w z b A B R S L M K H x u v y) with ρ using [Formula.rename, substituted_rename]
-
+source_relation frame {m l} (w z b A B t I J R S L M K H : Fin m) via ρ :=
+  ⟪omega(w) ∧ empty(z) ∧ successor(A, z) ∧ SyntaxVariableSyntax.code(false, w, z, t)
+    ∧ SyntaxIdentityMapSyntax.identityCode(w, A, I) ∧ SyntaxFreeShiftSyntax.shiftCode(w, b, B, J)
+    ∧ IndexTermImageCodeSyntax.environment(w, I, J, R, S, A, b, A, B)
+    ∧ SyntaxTopCodedEnvironmentSyntax.instantiateCoded(w, z, B, A, t, L, M)
+    ∧ SyntaxTopCodedEnvironmentSyntax.abstractCoded(w, z, b, A, B, K, H)⟫
+source_relation path {m l} (w z b A B R S L M K H x u v y : Fin m) via ρ :=
+  ⟪substituted(w, R, S, A, b, A, B, x, u) ∧ substituted(w, L, M, A, B, z, B, u, v)
+    ∧ substituted(w, K, H, z, B, A, b, v, y)⟫
 private structure Inputs {m} (Γ : Context m) (w z b A B t I J R S L M K H x u v y : Fin m) : Prop where
   zf : ZFContext.Evidence Γ
   hf : Derives Γ (frame w z b A B t I J R S L M K H)
@@ -310,17 +301,11 @@ theorem formula {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename w K H z B A b V Q Fin.castSucc) (SourceLogic.under h2 E))
     (.hyp (Or.inl rfl))
 
-def operationInput {m} (w z b A B t F U V Q : Fin m) : Formula m :=
-  (omega w).conj ((empty z).conj ((successor A z).conj
-    ((SyntaxVariableSyntax.code false w z t).conj
-      ((SyntaxWeakenFreeSyntax.weakened w A b B F U).conj
-        ((SyntaxTopFormulaSyntax.instantiated w z B A t U V).conj
-          (SyntaxTopFormulaSyntax.abstracted w z b A B V Q))))))
-derive_rename operationInput {m l} (w z b A B t F U V Q) with ρ using
-  [Formula.rename, omega_rename, empty_rename, successor_rename, SyntaxVariableSyntax.code_rename,
-   SyntaxWeakenFreeSyntax.weakened_rename, SyntaxTopFormulaSyntax.instantiated_rename,
-   SyntaxTopFormulaSyntax.abstracted_rename]
-
+source_relation operationInput {m l} (w z b A B t F U V Q : Fin m) via ρ :=
+  ⟪omega(w) ∧ empty(z) ∧ successor(A, z) ∧ SyntaxVariableSyntax.code(false, w, z, t)
+    ∧ SyntaxWeakenFreeSyntax.weakened(w, A, b, B, F, U)
+    ∧ SyntaxTopFormulaSyntax.instantiated(w, z, B, A, t, U, V)
+    ∧ SyntaxTopFormulaSyntax.abstracted(w, z, b, A, B, V, Q)⟫
 private structure OpParams (m : Nat) where
   w : Fin m
   z : Fin m
@@ -415,14 +400,10 @@ theorem from_operations {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     ⟨old 2 w,old 2 z,old 2 b,old 2 A,old 2 B,old 2 t,old 2 F,old 2 U,old 2 V,old 2 Q⟩ (slot 2 0) (slot 2 1)
     (of_eq (operationInput_rename w z b A B t F U V Q (old 2)) (HornBinderRules.under_body 2 hi E)) (.hyp (Or.inl rfl))
 
-def input {m} (w z b A B t F U V : Fin m) : Formula m :=
-  (omega w).conj ((empty z).conj ((successor A z).conj
-    ((SyntaxVariableSyntax.code false w z t).conj
-      ((SyntaxWeakenFreeSyntax.weakened w A b B F U).conj
-        (SyntaxTopFormulaSyntax.instantiated w z B A t U V)))))
-derive_rename input {m l} (w z b A B t F U V) with ρ using
-  [Formula.rename, omega_rename, empty_rename, successor_rename, SyntaxVariableSyntax.code_rename,
-   SyntaxWeakenFreeSyntax.weakened_rename, SyntaxTopFormulaSyntax.instantiated_rename]
+source_relation input {m l} (w z b A B t F U V : Fin m) via ρ :=
+  ⟪omega(w) ∧ empty(z) ∧ successor(A, z) ∧ SyntaxVariableSyntax.code(false, w, z, t)
+    ∧ SyntaxWeakenFreeSyntax.weakened(w, A, b, B, F, U)
+    ∧ SyntaxTopFormulaSyntax.instantiated(w, z, B, A, t, U, V)⟫
 private theorem with_abstract {m} {Γ : Context m} (w z b A B t F U V Q : Fin m)
     (hi : Derives Γ (input w z b A B t F U V))
     (ha : Derives Γ (SyntaxTopFormulaSyntax.abstracted w z b A B V Q)) :

@@ -3,7 +3,7 @@ The actual germ quotient maps to the actual space of rawPattern graphs.
 Congruence makes the value unique, so no new representative choice is needed.
 The endpoint constructs all value spaces and proves evaluation at EVERY
 representative, exactly the source pattern_mk equation. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermPatternCongruence
 
 namespace PPAC.Migration.ConstructionGermPattern
@@ -19,14 +19,9 @@ def At (w D chain H N alpha B A E det R pr C P : M.Carrier .set) : Prop := ∃ g
   (Project.FirstOrderSemantics.reduct M).mem g H ∧ ConstructionGermCosets.Class w D chain H g C ∧
     RawPattern w N alpha B A E det g R pr P
 
-def atFormula {m : Nat} (w D chain H N alpha B A E det R pr C P : Fin m) : Project.Formula 1 m := .existsE
-  (.conj (.mem (.bound 0) (.bound H.succ))
-    (.conj (ConstructionGermCosets.eqClass w.succ D.succ chain.succ H.succ 0 C.succ)
-      (ConstructionGermRawPattern.rawPattern w.succ N.succ alpha.succ B.succ A.succ E.succ det.succ 0 R.succ pr.succ P.succ)))
-
-interpret_project_formula atFormula {m} (w D chain H N alpha B A E det R pr C P) ↔ At
-  closed_with [ConstructionGermCosets.eqClass_freeClosed, ConstructionGermRawPattern.rawPattern_freeClosed]
-  interpreted_with [ConstructionGermCosets.eqClass_semantics hM, ConstructionGermRawPattern.rawPattern_semantics hM]
+project_model atFormula {m} (w D chain H N alpha B A E det R pr C P) ↔ At
+  atom_rules [Class ↦ (model_args% ConstructionGermCosets.eqClass)]
+  using [ConstructionGermCosets.eqClass, ConstructionGermRawPattern.rawPattern]
 
 theorem at_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul q zero root vertices chain H N X reps alpha B A E det R pr C P T : M.Carrier .set}
@@ -44,18 +39,12 @@ theorem at_unique (hM : FirstOrder.Theory.Models M nativeZF)
 def Pattern (w D chain H G N alpha B A E T det R pr F : M.Carrier .set) : Prop := MapsTo G T F ∧ ∀ C P,
   PureKuratowski.PairMember M C P F ↔ (Project.FirstOrderSemantics.reduct M).mem C G ∧ At w D chain H N alpha B A E det R pr C P
 
-def pattern {m : Nat} (w D chain H G N alpha B A E T det R pr F : Fin m) : Project.Formula 1 m := .conj
-  (ProjectSyntax.encode id (Source.SetLanguage.mapsTo F G T))
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ 1 0))
-    (.conj (.mem (.bound 1) (.bound G.succ.succ))
-      (atFormula w.succ.succ D.succ.succ chain.succ.succ H.succ.succ N.succ.succ alpha.succ.succ B.succ.succ
-        A.succ.succ E.succ.succ det.succ.succ R.succ.succ pr.succ.succ 1 0)))))
-
-interpret_project_formula pattern {m} (w D chain H G N alpha B A E T det R pr F) ↔ Pattern
-  closed_with [ProjectSyntax.freeClosed, atFormula_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, atFormula_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M)]
+project_model pattern {m} (w D chain H G N alpha B A E T det R pr F) ↔ Pattern
+  atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
+    At ↦ (model_args% atFormula)]
+  using [object_iff, interpretation_rule (atFormula_semantics hM), source_encoding,
+    closure_rule (atFormula_freeClosed), source_edge, project_source_rule ForcingSupportSize.mapsTo]
 
 theorem exists_pattern (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul q zero root vertices chain H G N X reps K C B alpha A S E T det R pr : M.Carrier .set}

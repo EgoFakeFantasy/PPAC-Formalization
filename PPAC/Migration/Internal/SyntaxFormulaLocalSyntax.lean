@@ -1,17 +1,15 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxContextCarrier
 
 /-! 原子四分支及七种原逻辑构造的完整局部判据；查询保持真实内部上下文。 -/
 namespace PPAC.Migration.Internal.SyntaxFormulaLocalSyntax
 open Source SourceAlgebra SourceLogic SyntaxTermSyntax SyntaxAtomSyntax SyntaxLogicalSyntax
 
-def localType {m} (w b f h n : Fin m) : Formula m :=
-  (atomic w b f n).disj ((negation w b f h n).disj
-    ((binary 0 w b f h n).disj ((binary 1 w b f h n).disj
-      ((binary 2 w b f h n).disj ((binary 3 w b f h n).disj
-        ((quantified true w b f h n).disj (quantified false w b f h n)))))))
-
-derive_rename localType {m k} (w b f h n) with r using
-  [negation, quantified, Formula.rename, atomic_rename, single_rename, binary_rename]
+source_relation localType {m k} (w b f h n : Fin m) via r :=
+  ⟪atomic(w, b, f, n) ∨ negation(w, b, f, h, n) ∨ binary(0, w, b, f, h, n) ∨ binary(1, w, b, f, h, n)
+    ∨ binary(2, w, b, f, h, n) ∨ binary(3, w, b, f, h, n) ∨ quantified(true, w, b, f, h, n)
+    ∨ quantified(false, w, b, f, h, n)⟫
+  using [negation, quantified, atomic_rename, single_rename, binary_rename]
 
 theorem subst_bound {m} {Γ : Context m} (w b k f h n : Fin m)
     (he : Derives Γ (.equal b k)) (ht : Derives Γ (localType w b f h n)) : Derives Γ (localType w k f h n) := by

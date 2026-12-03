@@ -374,13 +374,10 @@ theorem rel_move (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
 /-- Construct the ACTUAL collected least-index graph and prove the FULL
 source injection. Coverage, per-index uniqueness, parameter support and the
 actual check(O) are the original source inputs; no graph/laws/movement is given. -/
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
+model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (I K B w G F S mul top O Y checkedO p : Fin k) (names : Fin n → Fin k) (phi : Formula (n+2))
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
     (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
     (ht : ForcingWithTopCarrier.Empty (env top))

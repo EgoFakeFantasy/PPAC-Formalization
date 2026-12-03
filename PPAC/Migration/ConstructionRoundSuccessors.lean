@@ -25,11 +25,9 @@ def MergerDone (n D N mul mulN P O roots : M.Carrier .set) : Prop :=
       Product mulN ri ox u → Product mulN rj oy v → (u = v ↔ CopyRel n D mul P i x j y)) ∧
     ∀ i r x, PureKuratowski.PairMember M i r roots → ¬ PureKuratowski.PairMember M x r O
 
-theorem probe (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem probe (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top zero one u D mul e mark H C a b node : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : ConstructionRealCuts.CutCarrier hM w Q R)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
@@ -53,11 +51,9 @@ theorem probe (hM : FirstOrder.Theory.Models M nativeZF)
     ⟨hCons,hProd,hEmb.1,hMark,fun x ox r hx => (hValues x ox r hx).1,
       fun x ox r hx => (hValues x ox r hx).2,hSup⟩,hO,hGates,hProfiles,hCard⟩
 
-theorem merger (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem merger (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top zero one u D mul e mark H C n P : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : ConstructionRealCuts.CutCarrier hM w Q R)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)

@@ -88,9 +88,7 @@ def TowerData (hM : FirstOrder.Theory.Models M nativeZF)
   Base hM w mul zero one two three Q R H C u top ∧
     ConstructionConcreteTower.Tower hM w Q R top w mul zero one H C zero one u P c mu kappa B
 
-theorem exists_tower_data (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_tower_data ⟪orderedModelWithDirectedChoice⟫
     {w : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
     ∃ mul zero one two three Q R H C u top P c mu kappa B,
       TowerData hM w mul zero one two three Q R H C u top P c mu kappa B := by

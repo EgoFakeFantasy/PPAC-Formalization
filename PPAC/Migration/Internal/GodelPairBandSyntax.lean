@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.GodelPairIntervals
 
 /-! 平方区间是纯成员公式；平方及后继值均受对象全称量词约束。 -/
@@ -6,19 +7,9 @@ open Source SourceAlgebra SourceLogic OmegaSyntax
 open NaturalMultiplicationSyntax (product product_rename)
 open NaturalAdditionBounds (below below_rename)
 
-def floor {m} (w x p : Fin m) : Formula m := .all
-  ((product w.castSucc x.castSucc x.castSucc (Fin.last m)).imp (below (Fin.last m) p.castSucc))
-def ceiling {m} (w x p : Fin m) : Formula m := .all (.all
-  ((successor (Fin.last m).castSucc x.castSucc.castSucc).imp
-    ((product w.castSucc.castSucc (Fin.last m).castSucc (Fin.last m).castSucc (Fin.last (m+1))).imp
-      (.mem p.castSucc.castSucc (Fin.last (m+1))))))
-def band {m} (w x p : Fin m) : Formula m := (floor w x p).conj (ceiling w x p)
-
-derive_rename floor {m k} (w x p) with r using
-  [Formula.rename, product_rename, below_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-derive_rename ceiling {m k} (w x p) with r using
-  [Formula.rename, successor_rename, product_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-derive_rename band {m k} (w x p) with r using [Formula.rename, floor_rename, ceiling_rename]
+source_relation floor {m k} (w x p : Fin m) via r := ⟪∀ u, product(w, x, x, u) → below(u, p)⟫
+source_relation ceiling {m k} (w x p : Fin m) via r := ⟪∀ u u1, successor(u, x) → product(w, u, u, u1) → p ∈ u1⟫
+source_relation band {m k} (w x p : Fin m) via r := ⟪floor(w, x, p) ∧ ceiling(w, x, p)⟫
 
 theorem floor_at {m} {Γ : Context m} (w x p q : Fin m) (hb : Derives Γ (band w x p))
     (hq : Derives Γ (product w x x q)) : Derives Γ (below q p) := by

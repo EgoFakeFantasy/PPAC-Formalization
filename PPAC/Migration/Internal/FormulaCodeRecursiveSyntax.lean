@@ -1,18 +1,18 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.FormulaCodeCarrier
 
 /-! 无额外载体参数的全11构造递归判据；子码用FormulaCode，量词体保留实际后继bound。 -/
 namespace PPAC.Migration.Internal.FormulaCodeRecursiveSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxTermSyntax SyntaxLogicalSyntax SyntaxAtomSyntax FormulaCodeSyntax
 
-def advancedCode {m} (w x b f : Fin m) : Formula m := .ex
-  ((successor (Fin.last m) b.castSucc).conj (formulaCode w.castSucc x.castSucc (Fin.last m) f.castSucc))
+source_relation advancedCode {m k} (w x b f : Fin m) via r :=
+  ⟪∃ x1, successor(x1, b) ∧ formulaCode(w, x, x1, f)⟫
 def stepCheck {m} (advance : Bool) (w x b f : Fin m) : Formula m :=
   if advance then advancedCode w x b f else formulaCode w x b f
 def singleFields {m} (tag : Nat) (advance : Bool) (w b f x n : Fin m) : Formula m :=
   (singleCode tag w x n).conj ((Formula.mem x n).conj (stepCheck advance w x b f))
-def binaryFields {m} (kind : Fin 4) (w b f x y n : Fin m) : Formula m :=
-  (binaryCode kind w x y n).conj ((Formula.mem x n).conj ((Formula.mem y n).conj
-    ((formulaCode w x b f).conj (formulaCode w y b f))))
+source_relation binaryFields {m k} (kind : Fin 4) (w b f x y n : Fin m) via r :=
+  ⟪binaryCode(kind, w, x, y, n) ∧ x ∈ n ∧ y ∈ n ∧ formulaCode(w, x, b, f) ∧ formulaCode(w, y, b, f)⟫
 def singleCaseBody {m} (tag : Nat) (advance : Bool) (w b f n : Fin m) : Formula (m+1) :=
   singleFields tag advance w.castSucc b.castSucc f.castSucc (Fin.last m) n.castSucc
 def binaryCaseBody {m} (kind : Fin 4) (w b f n : Fin m) : Formula (m+2) :=
@@ -29,15 +29,10 @@ def allCases {m} (w n b f : Fin m) : Formula m :=
         ((singleCase 9 true w b f n).disj (singleCase 10 true w b f n)))))))
 def criterion {m} (w n b f : Fin m) : Formula m := (Formula.mem n w).conj (allCases w n b f)
 
-theorem advancedCode_rename {m k} (w x b f : Fin m) (r : Fin m → Fin k) :
-    (advancedCode w x b f).rename r = advancedCode (r w) (r x) (r b) (r f) := by
-  simp only [advancedCode, Formula.rename, successor_rename, formulaCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 derive_rename stepCheck {m k} (advance : Bool) (w x b f : Fin m) (r : Fin m → Fin k) by
   cases advance <;> simp only [stepCheck, Bool.false_eq_true, ↓reduceIte, advancedCode_rename, formulaCode_rename]
 derive_rename singleFields {m k} (tag : Nat) (advance : Bool) (w b f x n : Fin m) (r : Fin m → Fin k) by
   simp only [singleFields, Formula.rename, singleCode_rename, stepCheck_rename]
-derive_rename binaryFields {m k} (kind : Fin 4) (w b f x y n : Fin m) (r : Fin m → Fin k) by
-  simp only [binaryFields, Formula.rename, binaryCode_rename, formulaCode_rename]
 derive_rename singleCase {m k} (tag : Nat) (advance : Bool) (w b f n : Fin m) (r : Fin m → Fin k) by
   simp only [singleCase, singleCaseBody, Formula.rename, contexts_rename, singleFields_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 derive_rename binaryCase {m k} (kind : Fin 4) (w b f n : Fin m) (r : Fin m → Fin k) by

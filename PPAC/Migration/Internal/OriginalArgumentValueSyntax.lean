@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.OriginalRunValueSubstitution
 
 /-! 原参数列表运行的实际唯一有类型输出；长度与输入码均为内部变量。 -/
@@ -5,41 +6,21 @@ namespace PPAC.Migration.Internal.OriginalArgumentValueSyntax
 open Source SourceAlgebra SourceLogic
 open SyntaxRenameQuerySyntax (of_eq)
 
-def uniqueOutput {m} (w mode depth parameter n q : Fin m) : Formula m := .all
-  ((OriginalTransformRowSyntax.run 2 w.castSucc mode.castSucc depth.castSucc parameter.castSucc n.castSucc (Fin.last m)).imp (.equal (Fin.last m) q.castSucc))
+source_relation uniqueOutput {m j} (w mode depth parameter n q : Fin m) via ρ :=
+  ⟪∀ u, OriginalTransformRowSyntax.run(2, w, mode, depth, parameter, n, u) → u = q⟫
 
-def value {m} (w mode depth parameter k c d n q : Fin m) : Formula m :=
-  (OriginalTransformRowSyntax.run 2 w mode depth parameter n q).conj
-    ((SyntaxMixedImageCodeSyntax.termList w k c d q).conj (uniqueOutput w mode depth parameter n q))
+source_relation value {m j} (w mode depth parameter k c d n q : Fin m) via ρ :=
+  ⟪OriginalTransformRowSyntax.run(2, w, mode, depth, parameter, n, q)
+    ∧ SyntaxMixedImageCodeSyntax.termList(w, k, c, d, q) ∧ uniqueOutput(w, mode, depth, parameter, n, q)⟫
 
-def fiber {m} (w mode depth parameter k c d n : Fin m) : Formula m := .ex
-  (value w.castSucc mode.castSucc depth.castSucc parameter.castSucc k.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m))
+source_relation fiber {m j} (w mode depth parameter k c d n : Fin m) via ρ :=
+  ⟪∃ x, value(w, mode, depth, parameter, k, c, d, n, x)⟫
 
-def property {m} (w mode depth parameter a b c d n : Fin m) : Formula m := .all
-  ((SyntaxMixedImageCodeSyntax.termList w.castSucc (Fin.last m) a.castSucc b.castSucc n.castSucc).imp
-    (fiber w.castSucc mode.castSucc depth.castSucc parameter.castSucc (Fin.last m) c.castSucc d.castSucc n.castSucc))
+source_relation property {m j} (w mode depth parameter a b c d n : Fin m) via ρ :=
+  ⟪∀ u, SyntaxMixedImageCodeSyntax.termList(w, u, a, b, n) → fiber(w, mode, depth, parameter, u, c, d, n)⟫
 
-def earlier {m} (w mode depth parameter a b c d n : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp
-    (property w.castSucc mode.castSucc depth.castSucc parameter.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m))))
-
-theorem uniqueOutput_rename {m j} (w mode depth parameter n q : Fin m) (ρ : Fin m → Fin j) :
-    (uniqueOutput w mode depth parameter n q).rename ρ = uniqueOutput (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ n) (ρ q) := by
-  simp only [uniqueOutput, Formula.rename, OriginalTransformRowSyntax.run_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem value_rename {m j} (w mode depth parameter k c d n q : Fin m) (ρ : Fin m → Fin j) :
-    (value w mode depth parameter k c d n q).rename ρ = value (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ k) (ρ c) (ρ d) (ρ n) (ρ q) := by
-  simp only [value, Formula.rename, OriginalTransformRowSyntax.run_rename, SyntaxMixedImageCodeSyntax.termList_rename, uniqueOutput_rename]
-
-derive_rename fiber {m j} (w mode depth parameter k c d n) with ρ using
-  [Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem property_rename {m j} (w mode depth parameter a b c d n : Fin m) (ρ : Fin m → Fin j) :
-    (property w mode depth parameter a b c d n).rename ρ = property (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
-  simp only [property, Formula.rename, SyntaxMixedImageCodeSyntax.termList_rename, fiber_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename earlier {m j} (w mode depth parameter a b c d n) with ρ using
-  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation earlier {m j} (w mode depth parameter a b c d n : Fin m) via ρ :=
+  ⟪∀ u, u ∈ w → u ∈ n → property(w, mode, depth, parameter, a, b, c, d, u)⟫
 
 theorem intro_fiber {m} {Γ : Context m} (w mode depth parameter k c d n q : Fin m)
     (hv : Derives Γ (value w mode depth parameter k c d n q)) : Derives Γ (fiber w mode depth parameter k c d n) := by

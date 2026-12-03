@@ -3,7 +3,7 @@ SAME source request set, internal omega and ALL prescription rows. Actual
 injective re-encoding pads partial starts; native function-space injection
 and existing infinite product/union bounds use exactly mu^omega=mu.
 Consumer: CompleteRounds enumeration; no object Choice premise. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionRequestPadding
 
 namespace PPAC.Migration.ConstructionRequestCardinality
@@ -45,25 +45,11 @@ def Encoding (WW Options zero one q code : M.Carrier .set) : Prop :=
   ∃ n P f, MergerCode one n P q ∧ MapsTo WW Options f ∧ Padding WW zero one P f ∧ MergerCode one n f code
 
 
-def encoding {m : Nat} (WW Options zero one q code : Fin m) : Project.Formula 1 m :=
-  (.disj (.existsE (.existsE (.existsE (.conj (ConstructionRequestSchedule.probeCode zero.succ.succ.succ (2 :
-  Fin (m+3)) (1 : Fin (m+3)) (0 : Fin (m+3)) q.succ.succ.succ) (Project.Formula.extensionalEq (.bound
-  code.succ.succ.succ) (.bound q.succ.succ.succ)))))) (.existsE (.existsE (.existsE (.conj
-  (ConstructionRequestSchedule.mergerCode one.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3))
-  q.succ.succ.succ) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (0 : Fin (m+3))
-  WW.succ.succ.succ Options.succ.succ.succ)) (.conj (ConstructionRequestPadding.padding WW.succ.succ.succ
-  zero.succ.succ.succ one.succ.succ.succ (1 : Fin (m+3)) (0 : Fin (m+3)))
-  (ConstructionRequestSchedule.mergerCode one.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3))
-  code.succ.succ.succ))))))))
-
-interpret_project_formula encoding {m} (WW Options zero one q code) ↔ Encoding
-  closed_with [ProjectSyntax.freeClosed, ConstructionRequestSchedule.probeCode_freeClosed,
-    ConstructionRequestSchedule.mergerCode_freeClosed, Project.Formula.extensionalEq,
-    ConstructionRequestPadding.padding_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionRequestSchedule.probeCode_semantics hM, ConstructionRequestSchedule.mergerCode_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ForcingSupportSize.mapsTo_semantics (M := M), ConstructionRequestPadding.padding_semantics hM]
+project_model encoding {m} (WW Options zero one q code) ↔ Encoding
+  atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1]))]
+  using [source_encoding, ConstructionRequestSchedule.probeCode, ConstructionRequestSchedule.mergerCode,
+    extensional_eq, project_source_rule ForcingSupportSize.mapsTo, ConstructionRequestPadding.padding]
 
 
 theorem merger_fields {w D mul e zero one Requests q n P : M.Carrier .set}

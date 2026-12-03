@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.StrictLookupFailure
 
 /-! 全部内部合法长度上的严格查表准确域，字段对照仅用于证明而非执行定义。 -/
@@ -5,18 +6,11 @@ namespace PPAC.Migration.Internal.StrictLookupDomainSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax StrictLookupSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-def property {m} (w r : Fin m) : Formula m := .all (.all (.all
-  ((StructuralListLengthSyntax.hasLength w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc r.castSucc.castSucc.castSucc).imp
-    ((Formula.mem (Fin.last (m+1)).castSucc w.castSucc.castSucc.castSucc).imp
-      ((returned w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2))).iff
-        ((Formula.mem (Fin.last (m+1)).castSucc r.castSucc.castSucc.castSucc).conj
-          (StructuralListFieldSyntax.field w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)))))))))
+source_relation property {m k} (w r : Fin m) via ρ :=
+  ⟪∀ u u1 u2, StructuralListLengthSyntax.hasLength(w, u, r) → u1 ∈ w → (returned(w, u, u1, u2) ↔ u1 ∈ r
+    ∧ StructuralListFieldSyntax.field(w, u, u1, u2))⟫
 
 def matrix : Formula 2 := property (0 : Fin 1).castSucc (Fin.last 1)
-
-theorem property_rename {m k} (w r : Fin m) (ρ : Fin m → Fin k) :
-    (property w r).rename ρ = property (ρ w) (ρ r) := by
-  simp only [property, Formula.rename, Formula.iff, StructuralListLengthSyntax.hasLength_rename, returned_rename, StructuralListFieldSyntax.field_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) :
     MinimalPredicates.pred matrix ρ x = property (ρ 0) x := by

@@ -81,18 +81,10 @@ theorem cover_unique (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Consume the actual dependency-closed selected cell. No caller supplies
 an Attachment, selected Square, inverse, or typed multiplication oracle. -/
-theorem selected (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem selected (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one V GV e I R bottom S index cells deps retained i j x : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
-    (hStages : Stages V GV e S) (hRet : Closure V GV e retained)
-    (hT : Timeline hM V I R bottom S) (hIndex : Index V I R bottom S index)
-    (hCells : ConstructionStepCellSelection.Graph hM w zero one V GV e I R S cells)
-    (hNew : ConstructionStepCellSelection.AtNew hM w zero one V GV e I R S cells)
-    (hGlobal : ConstructionGlobalDependencies.Graph zero V I R bottom S index cells deps)
-    (hClosed : ConstructionCountableConservativeHull.DependenciesClosed deps retained)
+    ⟪omegaWithZero⟫
+    ⟪closedCellConstruction⟫
     (hCover : Cover I R i j) (hx : (Project.FirstOrderSemantics.reduct M).mem x retained)
     (hxi : NewAt I R S i x) : Step hM w zero V GV e S retained i j := by
   obtain ⟨cell,j',D,T,cut,next,mul,pairs,cutMul,inc,GT,GNext,old,inclusion,
@@ -120,12 +112,10 @@ theorem base_graphs_unique (hM : FirstOrder.Theory.Models M nativeZF)
 and typed square produced from the original timeline/dependency data. The
 ordinary supremum at j gains its Base and full Square; no such target
 closure or target pushout is an input. -/
-theorem advance (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem advance (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one V GV e I R bottom S index cells deps retained a i j x
       A B C P E F PA PB PC PP GA GB GC GP ia ib ic ip : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hv : LeftCancelMonoid V GV e) (hc : Conical V GV e) (hJ : ConditionalJoins V GV)
     (hStages : Stages V GV e S) (hRet : Closure V GV e retained)
     (hTimeline : Timeline hM V I R bottom S) (hIndex : Index V I R bottom S index)

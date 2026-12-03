@@ -52,11 +52,9 @@ def Laws (hM : FirstOrder.Theory.Models M nativeZF) (w D S zero W Q H O V L : M.
   (∀ s t q y, Cons w D S s t q → (Project.FirstOrderSemantics.reduct M).mem q W →
     (PureKuratowski.PairMember M q y L ↔ ∃ v, PureKuratowski.PairMember M t v L ∧ Affine hM w Q O V s v y))
 
-theorem height_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem height_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R H O V N J G Id L : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : WordCarrier w D S mul A b W) (hSN : Subset S N) (hRN : Subset R N)
     (hJ : Representatives N N J) (hG : MapsTo J R G)
     (hGN : MapsTo J N G) (hH : MapsTo D R H) (hHN : MapsTo D N H) (hId : MapsTo S N Id)
@@ -90,11 +88,9 @@ theorem height_laws (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- The source actual Word height map, on the same Word carrier and with
 literal old/cons equations. Neither a height graph nor a fold is assumed. -/
-theorem exists_height (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_height (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R H O V : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hH : MapsTo D R H) (hO : MapsTo S R O) (hV : MapsTo S R V)
     (hW : WordCarrier w D S mul A b W) :
@@ -119,11 +115,9 @@ theorem exists_height (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Source recurrence uniquely determines the actual height graph. Reuse
 existing formula-indexed Raw induction and its agreement formula. -/
-theorem height_unique (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem height_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R H O V L K : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : WordCarrier w D S mul A b W) (hH : MapsTo D R H) (hO : MapsTo S R O) (hV : MapsTo S R V)
     (hL : MapsTo W R L) (hK : MapsTo W R K)
     (hl : Laws hM w D S zero W Q H O V L) (hk : Laws hM w D S zero W Q H O V K) : L = K := by
@@ -166,11 +160,9 @@ theorem height_unique (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨z,hzv,_⟩ := hL.1.2 q hq
     exact (hAgree q hq z y hzv hy) ▸ hzv
 
-theorem existsUnique_height (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem existsUnique_height (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R H O V : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hH : MapsTo D R H) (hO : MapsTo S R O) (hV : MapsTo S R V)
     (hW : WordCarrier w D S mul A b W) :

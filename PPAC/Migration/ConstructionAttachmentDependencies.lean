@@ -2,7 +2,7 @@
 CellCuts.selected_dependencies/selected_word:94-123. A single fixed
 attachment supplies the same internal support graph for all its words.
 Global tower newIndex/stepCell assembly remains a separate consumer. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionAttachmentCoefficients
 import PPAC.Migration.ConstructionRoundSelection
 import PPAC.Migration.ConstructionCountableConservativeHull
@@ -22,9 +22,8 @@ def Support (w D I V H e old generators x S : M.Carrier .set) : Prop :=
   Subset S D ∧ Finite w S ∧ ClosureMember I V H e old generators S x
 
 def support {m : Nat} (w D I V H e old generators x S : Fin m) : Project.Formula 1 m :=
-  .conj (Project.Formula.subset (.bound S) (.bound D))
-    (.conj (ConstructionCellCoefficients.finite w S)
-      (closureMember I V H e old generators S x))
+  project_from Support {m} (w D I V H e old generators x S) atom_rules [
+    Subset ↦ (Project.Formula.subset (.bound coord[1]) (.bound coord[0]))]
 
 model_formula_contract support {m} (w D I V H e old generators x S) ↔ Support
   closed_by by
@@ -41,18 +40,13 @@ def Picked (w D I V H e old generators x S : M.Carrier .set) : Prop :=
     Support w D I V H e old generators x T →
       ¬ InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M) T S
 
-def picked {m : Nat} (w D I V H e old generators x S : Fin m) : Project.Formula 1 m :=
-  .conj (support w D I V H e old generators x S)
-    (.forallE (.imp (support w.succ D.succ I.succ V.succ H.succ e.succ old.succ generators.succ x.succ 0)
-      (.neg (InnerModel.js_less_m (.bound 0) (.bound S.succ)))))
+project_model picked {m} (w D I V H e old generators x S) ↔ Picked
+  atom_rules [
+    Js_lt_d ↦ (InnerModel.js_less_m (.bound coord[1]) (.bound coord[0]))]
+  using [support, closure_rule (InnerModel.js_less_m_freeClosed),
+    interpretation_rule (InnerModel.js_less_formula_l (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)))]
 
-interpret_project_formula picked {m} (w D I V H e old generators x S) ↔ Picked
-  closed_with [support_freeClosed, InnerModel.js_less_m_freeClosed]
-  interpreted_with [support_semantics hM,
-    InnerModel.js_less_formula_l (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM))]
-
-theorem picked_total (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem picked_total ⟪constructibleOrderModel⟫
     {w D I V H e old generators x : M.Carrier .set}
     (hx : Coefficients w D I V H e old generators x) :
     ∃ S, Picked w D I V H e old generators x S := by
@@ -84,8 +78,7 @@ def Supports (w D I V H e old generators R C : M.Carrier .set) : Prop :=
   FunctionOn R C ∧ ∀ x S, PureKuratowski.PairMember M x S C ↔
     (Project.FirstOrderSemantics.reduct M).mem x R ∧ Picked w D I V H e old generators x S
 
-theorem exists_supports (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem exists_supports ⟪constructibleOrderModel⟫
     {w D I V H e old generators R : M.Carrier .set}
     (hCoeff : ∀ x, (Project.FirstOrderSemantics.reduct M).mem x R →
       Coefficients w D I V H e old generators x) :
@@ -124,13 +117,7 @@ def Row (D I generators parameters C x Y : M.Carrier .set) : Prop := ∀ z,
         ∃ S, PureKuratowski.PairMember M x S C ∧ (Project.FirstOrderSemantics.reduct M).mem z S)
 
 def row {m : Nat} (D I generators parameters C x Y : Fin m) : Project.Formula 1 m :=
-  .forallE (.iff (.mem (.bound 0) (.bound Y.succ))
-    (.conj (.neg (.mem (.bound x.succ) (.bound D.succ)))
-      (.disj (.mem (.bound 0) (.bound parameters.succ))
-        (.disj (.existsE (.conj (.mem (.bound 0) (.bound I.succ.succ))
-          (ProjectSyntax.encode id (Source.SetLanguage.edge generators.succ.succ 0 1))))
-          (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge C.succ.succ x.succ.succ 0))
-            (.mem (.bound 1) (.bound 0))))))))
+  project_from Row {m} (D I generators parameters C x Y) atom_rules []
 
 model_formula_contract row {m} (D I generators parameters C x Y) ↔ Row
   closed_by by
@@ -249,8 +236,7 @@ theorem selected_word (hM : FirstOrder.Theory.Models M nativeZF)
 
 
 /-- Consume the SAME actual attachment endpoint and composite generators. -/
-theorem exists_for_attachment (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem exists_for_attachment ⟪constructibleOrderModel⟫
     {w D I W V H e O P F R old generators parameters : M.Carrier .set}
     (hA : ImageResult w D I W V H e O P F R old generators) (hP : Subset parameters V) :
     ∃ C deps, Supports w D I V H e old generators R C ∧ Graph D I generators parameters R C deps := by
@@ -315,11 +301,8 @@ theorem countable_rows (hM : FirstOrder.Theory.Models M nativeZF)
   exact row_small hM hw hC hx hGen hI hP hRow
 
 def supports {m : Nat} (w D I V H e old generators R C : Fin m) : Project.Formula 1 m :=
-  .conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn C R))
-    (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge C.succ.succ 1 0))
-      (.conj (.mem (.bound 1) (.bound R.succ.succ))
-        (picked w.succ.succ D.succ.succ I.succ.succ V.succ.succ H.succ.succ e.succ.succ
-          old.succ.succ generators.succ.succ 1 0)))))
+  project_from Supports {m} (w D I V H e old generators R C) atom_rules [
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
 
 model_formula_contract supports {m} (w D I V H e old generators R C) ↔ Supports
   closed_by by
@@ -333,10 +316,8 @@ model_formula_contract supports {m} (w D I V H e old generators R C) ↔ Support
     rfl
 
 def graph {m : Nat} (D I generators parameters R C deps : Fin m) : Project.Formula 1 m :=
-  .conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn deps R))
-    (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge deps.succ.succ 1 0))
-      (.conj (.mem (.bound 1) (.bound R.succ.succ))
-        (row D.succ.succ I.succ.succ generators.succ.succ parameters.succ.succ C.succ.succ 1 0)))))
+  project_from Graph {m} (D I generators parameters R C deps) atom_rules [
+    FunctionOn ↦ (ProjectSyntax.encode id (Source.SetLanguage.functionOn coord[0] coord[1]))]
 
 model_formula_contract graph {m} (D I generators parameters R C deps) ↔ Graph
   closed_by by

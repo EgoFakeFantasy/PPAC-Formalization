@@ -1,7 +1,7 @@
 /- The actual pinned Word.cost graph. Existing Raw evalHom folds internal
 (word,cost) states; formula-indexed Raw induction verifies the word component.
 The total-extension default is therefore absent from the source equations. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeCostOperation
 
 namespace PPAC.Migration.ConstructionProbeCostFold
@@ -49,8 +49,7 @@ def correct {m : Nat} (W L q : Fin m) : Project.Formula 1 m :=
 theorem correct_freeClosed {m : Nat} (W L q : Fin m) : (correct W L q).FreeClosed := by
   simp -implicitDefEqProofs [correct,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,PureKuratowskiProject.code]
 
-theorem correct_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (W L q : Fin m) :
+model_theorem correct_semantics ⟪modelFormulaEnvironment⟫ (W L q : Fin m) :
     Project.Formula.satisfies env (correct W L q) ↔
       ((Project.FirstOrderSemantics.reduct M).mem (env.bound q) (env.bound W) →
         ∀ z, PureKuratowski.PairMember M (env.bound q) z (env.bound L) →
@@ -61,11 +60,9 @@ theorem correct_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
   rfl
 
 /-- The actual word component equals the input word, at every internal length. -/
-theorem state_correct (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem state_correct (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Cap V default T N J G Id O C F LS : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : WordCarrier w D S mul A b W) (hO : MapsTo D W O) (hOld : OldGraph zero D O)
     (hT : Representatives W R T) (hSN : Subset S N) (hTN : Subset T N)
     (hF : MapsTo D T F) (hG : MapsTo J T G)
@@ -112,10 +109,8 @@ def projected {m : Nat} (LS q c : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge LS.succ q.succ 0))
     (PureKuratowskiProject.code (.bound 0) (.bound q.succ) (.bound c.succ)))
 
-interpret_project_formula projected {m} (LS q c) ↔ Projected
-  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    KuratowskiZF.code_correct hM]
+certify_project_model projected {m} (LS q c) ↔ Projected
+  using [source_encoding, source_edge, kuratowski_code]
 
 def Graph (W LS C : M.Carrier .set) : Prop := ∀ q c, PureKuratowski.PairMember M q c C ↔
   (Project.FirstOrderSemantics.reduct M).mem q W ∧ Projected LS q c
@@ -154,11 +149,9 @@ def Laws (hM : FirstOrder.Theory.Models M nativeZF) (w D S zero W Q C V Cap LC :
   (∀ s t q c, Cons w D S s t q → (Project.FirstOrderSemantics.reduct M).mem q W →
     (PureKuratowski.PairMember M q c LC ↔ ∃ v, PureKuratowski.PairMember M t v LC ∧ Update hM w Q Cap V q s v c))
 
-theorem cost_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem cost_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Cap V default T N J G Id O C F LS LC : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : WordCarrier w D S mul A b W) (hO : MapsTo D W O) (hOld : OldGraph zero D O)
     (hT : Representatives W R T) (hSN : Subset S N) (hTN : Subset T N)
     (hJ : Representatives N N J) (hGN : MapsTo J N G) (hFN : MapsTo D N F) (hId : MapsTo S N Id)
@@ -207,11 +200,9 @@ theorem cost_laws (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Actual Word cost, constructed by the existing internal Raw fold and
 native state projection. No cost graph or correct-state oracle is assumed. -/
-theorem exists_cost (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_cost (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R O C V Cap e : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hO : MapsTo D W O) (hOld : OldGraph zero D O) (hC : MapsTo D R C)
     (hV : MapsTo S R V) (hCap : MapsTo W R Cap)
@@ -235,11 +226,9 @@ theorem exists_cost (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨LC,hLC,hp⟩ := exists_projection hM hT hLST hCorrect
   exact ⟨LC,hLC,cost_laws hM hw hz hzw hW hO hOld hT hSN hTN hJ hGN hFN hId hi hg hInit hl hp hLC hCorrect⟩
 
-theorem cost_unique (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem cost_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R C V Cap LC KC : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : WordCarrier w D S mul A b W) (hC : MapsTo D R C) (hV : MapsTo S R V) (hCap : MapsTo W R Cap)
     (hLC : MapsTo W R LC) (hKC : MapsTo W R KC)
     (hl : Laws hM w D S zero W Q C V Cap LC) (hk : Laws hM w D S zero W Q C V Cap KC) : LC = KC := by
@@ -283,10 +272,9 @@ theorem cost_unique (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- The source min cap argument gives the non-strict cost bound without
 assuming a multiplier upper bound or rebuilding a real-field library. -/
-theorem update_bounds (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem update_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R W S Cap V unit q s v c : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hCap : MapsTo W R Cap) (hV : MapsTo S R V)
+    ⟪rationalCutCarrier⟫ (hCap : MapsTo W R Cap) (hV : MapsTo S R V)
     (hCapB : ConstructionProbeGateCap.Bounds unit Cap)
     (hVP : ∀ s d, PureKuratowski.PairMember M s d V → ∃ p, (Project.FirstOrderSemantics.reduct M).mem p d)
     (hv : (Project.FirstOrderSemantics.reduct M).mem v R) (hvn : ∃ p, (Project.FirstOrderSemantics.reduct M).mem p v)
@@ -309,8 +297,7 @@ def boundAt {m : Nat} (unit LC q : Fin m) : Project.Formula 1 m :=
 theorem boundAt_freeClosed {m : Nat} (unit LC q : Fin m) : (boundAt unit LC q).FreeClosed := by
   simp -implicitDefEqProofs [boundAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
-theorem boundAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (unit LC q : Fin m) :
+model_theorem boundAt_semantics ⟪modelFormulaEnvironment⟫ (unit LC q : Fin m) :
     Project.Formula.satisfies env (boundAt unit LC q) ↔
       ∀ c, PureKuratowski.PairMember M (env.bound q) c (env.bound LC) →
         (∃ p, (Project.FirstOrderSemantics.reduct M).mem p c) ∧ Subset c (env.bound unit) := by
@@ -320,11 +307,9 @@ theorem boundAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
     GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
   rfl
 
-theorem cost_bounds (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem cost_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R C V Cap LC unit : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hW : WordCarrier w D S mul A b W) (hLC : MapsTo W R LC) (hV : MapsTo S R V) (hCap : MapsTo W R Cap)
     (hCB : ConstructionProbeGateCap.Bounds unit C) (hCapB : ConstructionProbeGateCap.Bounds unit Cap)
@@ -350,11 +335,9 @@ theorem cost_bounds (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Assemble the actual source gateCap and cost on the same Word carrier.
 The only bound inputs are the original old cost bound and scale positivity. -/
-theorem exists_bounded_cost (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_bounded_cost (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R O C V e unit G : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hCon : ForcingDiagramPoset.Conical D mul e)
     (hW : WordCarrier w D S mul A b W) (hO : MapsTo D W O) (hOld : OldGraph zero D O)

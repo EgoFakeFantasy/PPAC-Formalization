@@ -115,8 +115,7 @@ theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) (j : Fin 16) 
       Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound]
     rfl
 
-theorem record_values (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero root chain names high objects maps : Fin k)
+model_theorem record_values (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F mul q bound labels E zero root chain names high objects maps : Fin k)
     {output : M.Carrier .set}
     (h : ForcingOrbitParameterRecord.Record hM env rho I K B w G F mul q bound labels E zero root chain names high objects maps output) :
     (∀ j : Fin 16, ∃ v, Value j (env high) output v) ∧
@@ -160,8 +159,7 @@ def projection (j : Fin 16) {m : Nat} (high Q records graph : Fin m) : Project.F
     (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge graph.succ.succ 1 0))
       (.conj (.mem (.bound 1) (.bound Q.succ.succ)) (field j high.succ.succ records.succ.succ 1 0)))))
 
-theorem exists_projection (hM : FirstOrder.Theory.Models M nativeZF) (j : Fin 16) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient : Fin k)
+model_theorem exists_projection (hM : FirstOrder.Theory.Models M nativeZF) (j : Fin 16) ⟪diagramAssignment⟫ (I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient : Fin k)
     {records : M.Carrier .set}
     (hFamily : ForcingOrbitParameterFamily.Family hM env rho I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient records) :
     ∃ graph, Projection j (env high) (env orbitQuotient) records graph := by
@@ -204,8 +202,7 @@ theorem projection_of_graph (j : Fin 16) {high Q records graph : M.Carrier .set}
     have e := value_unique j hv' hv
     exact e ▸ hav'
 
-theorem existing_projections (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient : Fin k)
+model_theorem existing_projections (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient : Fin k)
     {records : M.Carrier .set}
     (hFamily : ForcingOrbitParameterFamily.Family hM env rho I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient records)
     (hReps : FunctionOn (env orbitQuotient) (env reps)) (hChains : FunctionOn (env orbitQuotient) (env chains)) :

@@ -64,8 +64,7 @@ theorem constantSumAt_freeClosed {m : Nat} (w Q R zero one add Id top q : Fin m)
     PureKuratowskiProject.code,Project.Formula.extensionalEq,ConstructionFractionOrder.coordinates_freeClosed,
     ConstructionRealCuts.principal_freeClosed,ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
 
-theorem constantSumAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R zero one add Id top q : Fin m) :
+model_theorem constantSumAt_semantics ⟪modelFormulaEnvironment⟫ (w Q R zero one add Id top q : Fin m) :
     Project.Formula.satisfies env (constantSumAt w Q R zero one add Id top q) ↔
       ∀ n f y p N, (Project.FirstOrderSemantics.reduct M).mem n (env.bound w) → MapsTo n (env.bound R) f →
         PureKuratowski.Code M (env.bound q) f (env.bound zero) →
@@ -80,11 +79,9 @@ theorem constantSumAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : 
     ConstructionRealCuts.principal_semantics hM]
   rfl
 
-theorem constant_eval_natural (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem constant_eval_natural (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero one u top add Id q n f y p N : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ t, ¬ (Project.FirstOrderSemantics.reduct M).mem t zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : Carrier w Q) (hu : Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one) (hUnit : Principal hM w Q u top)
     (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
@@ -168,11 +165,9 @@ theorem natural_division_unit (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Literal finite average <1, with the actual constant row constructed
 by the donor function constructor and evaluated by the accepted evaluator. -/
-theorem average_lt_unit (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem average_lt_unit (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero one u top n J add Id CH z a : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ t, ¬ (Project.FirstOrderSemantics.reduct M).mem t zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : Carrier w Q) (hR : CutCarrier hM w Q R) (hu : Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one) (hUnit : Principal hM w Q u top)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ t, (Project.FirstOrderSemantics.reduct M).mem t n)
@@ -211,11 +206,9 @@ theorem average_lt_unit (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Consume the already constructed coordinate bounds, with top positivity
 from the original old height graph. No new coordinate upper-bound oracle. -/
-theorem copiesHeight_lt_one (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem copiesHeight_lt_one (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero one u top n J add Id CH L projection Height Cost CC e unitHeight : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ t, ¬ (Project.FirstOrderSemantics.reduct M).mem t zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : Carrier w Q) (hR : CutCarrier hM w Q R) (hu : Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one) (hUnit : Principal hM w Q u top)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ t, (Project.FirstOrderSemantics.reduct M).mem t n)

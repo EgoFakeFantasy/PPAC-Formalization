@@ -26,11 +26,9 @@ theorem old_member_image (hM : FirstOrder.Theory.Models M nativeZF)
     (hDiv g y og oy hgo hyo).mpr hgy,fun h => hgx ((hDiv g x og ox hgo hxo).mp h)⟩
 
 /-- Source pointwise old domination, on all internal missed divisor codes. -/
-theorem new_member_dominated (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem new_member_dominated (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Emb C V CapGraph LC e G unit unitW x y ox oy cd : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : ConstructionProbeWord.WordCarrier w D S mul A b W)
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hmW : ForcingDiagramPoset.LeftCancelMonoid W G unitW)
     (hCon : ForcingDiagramPoset.Conical D mul e) (hEmb : MapsTo D W Emb)
@@ -49,11 +47,9 @@ theorem new_member_dominated (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Construct both actual missed-cost families and their SAME unique supremum.
 This includes empty families and arbitrary old endpoints without x<=y. -/
-theorem exists_common_cap (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_common_cap (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Emb C V CapGraph LC e G unit unitW x y ox oy : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hR : CutCarrier hM w Q R) (hUnit : (Project.FirstOrderSemantics.reduct M).mem unit R)
     (hW : ConstructionProbeWord.WordCarrier w D S mul A b W)
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hmW : ForcingDiagramPoset.LeftCancelMonoid W G unitW)

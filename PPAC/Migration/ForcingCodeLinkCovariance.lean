@@ -27,8 +27,7 @@ private theorem join (hM : FirstOrder.Theory.Models M nativeZF) {w N L : M.Carri
   · exact ⟨L,hL,Or.inr hnl,Or.inl rfl⟩
   · exact ⟨N,hN,Or.inl rfl,Or.inr hln⟩
 
-theorem links_permute_over (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem links_permute_over (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F mu pi inv c ai one mul act q zero root vertices chain bound names ac d movedD vertex movedVertex tau movedTau : Fin k) (a : M.Carrier .set)
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
     (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env act) (env ai))
@@ -60,17 +59,9 @@ theorem links_permute_over (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨vi,sigma,n,hvi,hsi,ForcingComponentMove.move_arrow hMove hFixedVertex hArrow,
     (ForcingPersistentCovariance.eqF_transport_iff hM env rho mul act hm hp hpi hAct hc hdd hr.1 hr'.1 hComp hSigma hTau).mpr heq⟩
 
-theorem tail_eq_permute_over (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem tail_eq_permute_over ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (w mu history kappa one mark H C incoming base I K B G F mul pi inv c act ai q Aq zero root vertices chain group ac d movedD r idx U : Fin k) (tau sigma : M.Carrier .set)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hSmall : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
+    ⟪smallMergerDiagram⟫
     (hJoins : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
     (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env act) (env ai))
     (hq : Injection (env (rho 0)) (env I) (env q))

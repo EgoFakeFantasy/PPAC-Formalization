@@ -18,10 +18,9 @@ open ForcingPowerName (Bound Subset)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 3000000
 
-theorem bound_supported (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem bound_supported (hM : FirstOrder.Theory.Models M nativeZF)
     {v : Fin 7 → M.Carrier .set} {I K B w G F labels bound : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G)
+    ⟪permutationPresentation⟫
     (hHS : ForcingHS.HS actionFormula v G (v 6) F labels) (hFix : Supported v G labels)
     (hBound : Bound (v 6) labels bound) : Supported v G bound := by
   obtain ⟨S,b,hS,_,_,hb,hStable⟩ := ForcingPowerName.exists_bound hM v hp hG hHS

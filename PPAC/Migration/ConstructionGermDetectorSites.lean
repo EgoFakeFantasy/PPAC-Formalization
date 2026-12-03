@@ -1,7 +1,7 @@
 /- Pinned StableSelectors.detectorSites_countable and representative_eventually.
 The actual whole quotient count bounds the full image of all chosen coset
 representatives acting on all detector sequences. Consumer: good_dense. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermDetectors
 
 namespace PPAC.Migration.ConstructionGermDetectorSites
@@ -24,17 +24,10 @@ def Sites (Q X reps det S : M.Carrier .set) : Prop := ∀ y,
     (Project.FirstOrderSemantics.reduct M).mem C Q ∧ (Project.FirstOrderSemantics.reduct M).mem t X ∧
     PureKuratowski.PairMember M C pi reps ∧ PureKuratowski.PairMember M t x det ∧ PureKuratowski.PairMember M x y pi
 
-def value {m : Nat} (reps det p y : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.existsE
-    (.conj (PureKuratowskiProject.code (.bound p.succ.succ.succ.succ) (.bound 3) (.bound 2))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge reps.succ.succ.succ.succ 3 1))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge det.succ.succ.succ.succ 2 0))
-      (ProjectSyntax.encode id (Source.SetLanguage.edge 1 0 y.succ.succ.succ.succ))))))))
-
-interpret_project_formula value {m} (reps det p y) ↔ Value
-  closed_with [PureKuratowskiProject.code, ProjectSyntax.freeClosed]
-  interpreted_with [KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge]
+project_model value {m} (reps det p y) ↔ Value
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [kuratowski_code, source_encoding, source_edge]
 
 theorem value_unique {D I mul q root H Q X reps det p y z : M.Carrier .set}
     (hH : Carrier D I mul q root H) (hReps : Representatives H Q reps) (hDet : MapsTo X I det)
@@ -132,14 +125,12 @@ theorem covers (hM : FirstOrder.Theory.Models M nativeZF)
 def coversFormula {m : Nat} (w H det S : Fin m) : Project.Formula 1 m :=
   (.forallE (.imp (.mem (.bound 0) (.bound H.succ)) (.existsE (.conj (.mem (.bound 0) (.bound w.succ.succ)) (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (PureKuratowskiProject.code (.bound 2) (.bound 4) (.bound 3)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge det.succ.succ.succ.succ.succ.succ.succ 2 1)) (.imp (.disj (Project.Formula.extensionalEq (.bound 5) (.bound 3)) (.mem (.bound 5) (.bound 3))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 6 1 0)) (.mem (.bound 0) (.bound S.succ.succ.succ.succ.succ.succ.succ)))))))))))))))
 
-interpret_project_formula coversFormula {m} (w H det S) ↔ Covers
-  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code, Project.Formula.extensionalEq]
-  interpreted_with [NatLe, Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge]
+certify_project_model coversFormula {m} (w H det S) ↔ Covers
+  using [closure_rule (ProjectSyntax.freeClosed), closure_rule (PureKuratowskiProject.code),
+    interpretation_rule (NatLe), extensional_eq, interpretation_rule (KuratowskiZF.code_correct hM),
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)), source_edge]
 
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construction ⟪modelWithDirectedChoice⟫
     {w D I mul q zero root vertices chain H Q : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)

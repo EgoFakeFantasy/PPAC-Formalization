@@ -76,11 +76,9 @@ theorem unitAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
     GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M)]
   rfl
 
-theorem associative (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem associative (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A e W I T B H : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hB : Representatives W W B) (hH : MapsTo B W H)
     (hT : MapsTo I W T) (hFree : RightFreeAction mul e W T)
     (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H) : Associative W H := by
@@ -118,12 +116,9 @@ theorem associative (hM : FirstOrder.Theory.Models M nativeZF)
     have heq := hAssoc a b ab bc r z ha hb hab hbc hr haz
     exact heq ▸ hr
 
-theorem unit_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem unit_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A e W I T H unit : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hW : Carrier w D L W) (hT : MapsTo I W T)
+    ⟪omegaZeroAndMonoid⟫ (hW : Carrier w D L W) (hT : MapsTo I W T)
     (hFree : RightFreeAction mul e W T) (hTable : ActionTable w D L zero mul A T)
     (hLaws : Laws w D L zero T H) (hUnit : Old zero D e unit) : Unit W H unit := by
   let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 2 := {
@@ -165,11 +160,9 @@ theorem unit_laws (hM : FirstOrder.Theory.Models M nativeZF)
     subst out
     exact (hLaws.1 e x unit x hUnit).mpr (hFree.1 x hx)
 
-theorem factors_of_old (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem factors_of_old (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W B H T left right out a : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hB : Representatives W W B) (hH : MapsTo B W H)
     (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hOld : Old zero D a out) (hp : Product H left right out) :
@@ -185,11 +178,9 @@ theorem factors_of_old (hM : FirstOrder.Theory.Models M nativeZF)
   · obtain ⟨v,_,hOut⟩ := (hLaws.2 s t right left out hCons).mp hp
     exact (ConstructionProbeRaw.old_ne_cons hz hOld hOut).elim
 
-theorem conical (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem conical (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A e W B H T unit : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hB : Representatives W W B) (hH : MapsTo B W H)
     (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hc : Conical D mul e) (hUnit : Old zero D e unit) : Conical W H unit := by
@@ -198,12 +189,9 @@ theorem conical (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨rfl,rfl⟩ := hc x y hX.1 hY.1 hProd
   exact ⟨ConstructionProbeRaw.old_unique hM hX hUnit,ConstructionProbeRaw.old_unique hM hY hUnit⟩
 
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e P zero : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : Conical D mul e)
+    ⟪omegaZeroAndMonoid⟫ (hc : Conical D mul e)
     (hP : ConstructionMergerRelations.Prescription n D P) (hValid : ConstructionMergerRelations.Valid n D mul P) :
     ∃ C L projection K A W I T B H unit, (Representatives n D C ∧ MapsTo C L projection ∧
       ConstructionMergerCopies.Copies n D mul P C L ∧ ConstructionMergerCopies.Projection n D mul P C projection ∧

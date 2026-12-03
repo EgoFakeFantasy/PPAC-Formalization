@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.DeriveRenaming
 import PPAC.Migration.SourceLogic
 import PPAC.Migration.SourceStatements
@@ -6,38 +7,18 @@ import PPAC.Migration.SourceStatements
 namespace PPAC.Migration.PairSyntax
 open Source SourceAlgebra
 
-def pair {m} (p x y : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) p.castSucc).iff
-    ((Formula.equal (Fin.last m) x.castSucc).disj (.equal (Fin.last m) y.castSucc)))
+source_relation pair {m k} (p x y : Fin m) via r := ⟪∀ u, u ∈ p ↔ u = x ∨ u = y⟫
 
-def pairExists {m} (x y : Fin m) : Formula m := .ex (pair (Fin.last m) x.castSucc y.castSucc)
+source_relation pairExists {m k} (x y : Fin m) via r := ⟪∃ x1, pair(x1, x, y)⟫
 
-def ordered {m} (p x y : Fin m) : Formula m :=
-  .ex (.ex ((pair (Fin.last m).castSucc x.castSucc.castSucc x.castSucc.castSucc).conj
-    ((pair (Fin.last (m+1)) x.castSucc.castSucc y.castSucc.castSucc).conj
-      (pair p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))
+source_relation ordered {m k} (p x y : Fin m) via r :=
+  ⟪∃ x1 x2, pair(x1, x, x) ∧ pair(x2, x, y) ∧ pair(p, x1, x2)⟫
 
-def orderedExists {m} (x y : Fin m) : Formula m := .ex (ordered (Fin.last m) x.castSucc y.castSucc)
+source_relation orderedExists {m k} (x y : Fin m) via r := ⟪∃ x1, ordered(x1, x, y)⟫
 
-def sameMembers {m} (p q : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) p.castSucc).iff (.mem (Fin.last m) q.castSucc))
+source_relation sameMembers {m k} (p q : Fin m) via r := ⟪∀ u, u ∈ p ↔ u ∈ q⟫
 
 theorem ordered_original {m} (p x y : Fin m) : Source.SetLanguage.orderedPair p x y = ordered p x y := rfl
-
-derive_rename pair {m k} (p x y) with r using
-  [Formula.iff, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename pairExists {m k} (x y) with r using
-  [Formula.rename, pair_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename ordered {m k} (p x y) with r using
-  [Formula.rename, pair_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename orderedExists {m k} (x y) with r using
-  [Formula.rename, ordered_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename sameMembers {m k} (p q) with r using
-  [Formula.iff, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem pairing_core : Source.SetLanguage.pairing = (pairExists (0 : Fin 2) 1).close := rfl
 

@@ -2,7 +2,7 @@
    (218-299), consumed by ConcreteQuotients.countable_quotient_of_cells.
    All indices are internal naturals and all arrows use the existing vertex
    carrier. No external sequence, chosen representative or new geometry. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingTailGroup
 
 namespace PPAC.Migration.ForcingGermAlignments
@@ -214,19 +214,14 @@ def Indices (w D I mul q root chain graph : M.Carrier .set) : Prop :=
 def index {m : Nat} (D I mul q root chain i n : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge chain.succ i.succ 0)) (ConstructionComponentCofinal.encodedArrow D.succ I.succ mul.succ q.succ root.succ 0 n.succ)))
 
-interpret_project_formula index {m} (D I mul q root chain i n) ↔ Index
-  closed_with [ProjectSyntax.freeClosed, ConstructionComponentCofinal.encodedArrow_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionComponentCofinal.encodedArrow_semantics hM]
+certify_project_model index {m} (D I mul q root chain i n) ↔ Index
+  using [source_encoding, source_edge, ConstructionComponentCofinal.encodedArrow]
 
 def alignment {m : Nat} (D I mul q root chain pi i n : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge chain.succ.succ i.succ.succ 1)) (.conj (ForcingComponentMove.move D.succ.succ I.succ.succ mul.succ.succ q.succ.succ pi.succ.succ 1 0) (ConstructionComponentCofinal.encodedArrow D.succ.succ I.succ.succ mul.succ.succ q.succ.succ root.succ.succ 0 n.succ.succ)))))
 
-interpret_project_formula alignment {m} (D I mul q root chain pi i n) ↔ Alignment
-  closed_with [ProjectSyntax.freeClosed, ForcingComponentMove.move_freeClosed,
-    ConstructionComponentCofinal.encodedArrow_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingComponentMove.move_semantics hM, ConstructionComponentCofinal.encodedArrow_semantics hM]
+certify_project_model alignment {m} (D I mul q root chain pi i n) ↔ Alignment
+  using [source_encoding, source_edge, ForcingComponentMove.move, ConstructionComponentCofinal.encodedArrow]
 
 theorem exists_indices (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul e q zero root vertices chain : M.Carrier .set}

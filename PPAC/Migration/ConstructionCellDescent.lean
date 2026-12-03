@@ -3,7 +3,7 @@
    Actual consumer: Attachment.gateStep and CellTower.finite_descent.
    Reuse internal Raw induction, the existing Word multiplication, exact
    exit gates and merger old-factor reflection. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionPersistentProfiles
 import PPAC.Migration.ConstructionMergerOldEmbedding
 import PPAC.Migration.ForcingSupportedNames
@@ -32,21 +32,15 @@ def OldExit (w D S zero W G q : M.Carrier .set) : Prop :=
 def oldExit {m : Nat} (w D S zero W G q : Fin m) : Project.Formula 1 m :=
   (.imp (.mem (.bound q) (.bound W)) (.forallE (.forallE (.forallE (.forallE (.imp (ConstructionProbeGatesSyntax.headSome w.succ.succ.succ.succ D.succ.succ.succ.succ S.succ.succ.succ.succ q.succ.succ.succ.succ 3) (.imp (ConstructionProbeRaw.old zero.succ.succ.succ.succ D.succ.succ.succ.succ 2 1) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product G.succ.succ.succ.succ q.succ.succ.succ.succ 1 0)) (.imp (.neg (ConstructionProbeGatesSyntax.headSome w.succ.succ.succ.succ D.succ.succ.succ.succ S.succ.succ.succ.succ 0 3)) (.existsE (ConstructionProbeRaw.old zero.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ 0 1)))))))))))
 
-interpret_project_formula oldExit {m} (w D S zero W G q) ↔ OldExit
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeGatesSyntax.headSome_freeClosed,
-    ConstructionProbeRaw.old_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M), ConstructionProbeGatesSyntax.headSome_semantics hM,
-    ConstructionProbeRaw.old_semantics hM]
+certify_project_model oldExit {m} (w D S zero W G q) ↔ OldExit
+  using [source_encoding, project_source_rule ForcingDiagramOrder.product,
+    ConstructionProbeGatesSyntax.headSome, ConstructionProbeRaw.old]
 
 /-- The source induction runs on every internal Raw length, through the
     existing formula-indexed induction. No external well-foundedness is used. -/
-theorem append_old_exit_isOld (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem append_old_exit_isOld (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G) :
     ∀ q, OldExit w D S zero W G q := by
@@ -94,12 +88,9 @@ theorem append_old_exit_isOld (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Literal Gate.append_old: an old multiple of the gate forces the
     actual product with any old right multiplier back into the old image. -/
-theorem gate_append_old (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem gate_append_old (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G q s g og d od z : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hGate : Gate w D S zero mul A W G q s g) (hHead : HeadSome w D S q s)
@@ -122,12 +113,9 @@ def GateRule (D N mul mulN O : M.Carrier .set) : Prop := ∀ q,
     (∃ y fy, PureKuratowski.PairMember M y fy O ∧ Divides N mulN q fy) → GateAt D N mul mulN O q
 
 /-- The probe case of Cell.descent_gate, including actual old-input consumption. -/
-theorem probe_gate_rule (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem probe_gate_rule (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit O : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hUnit : Old zero D e unit)
     (hO : OldGraph zero D O) (hJ : ConditionalJoins D mul) (hCon : Conservative D W mul G O) :
@@ -154,11 +142,9 @@ theorem probe_gate_rule (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- A merger introduces no new divisor of an old element; reuse the
     already proved exact factors_of_old, rather than a probe gate argument. -/
-theorem merger_gate_rule (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem merger_gate_rule (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W B G T O : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : ConstructionProbeRaw.Carrier w D L W)
     (hB : ConstructionProbeLetters.Representatives W W B) (hG : ForcingSupportSize.MapsTo B W G)
     (hTable : ConstructionMergerWordAction.ActionTable w D L zero mul A T)

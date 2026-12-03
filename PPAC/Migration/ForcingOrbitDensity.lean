@@ -16,9 +16,7 @@ open ForcingOrbitAssignment (OrbitAssignment orbitAssignment corrected_reindex)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
 
-theorem inverseCounts_reindex (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (other : Fin n → M.Carrier .set)
-    (base : Fin k → Fin n) (he : ∀ i, other (base i) = env i) (rho : Fin 7 → Fin k)
+model_theorem inverseCounts_reindex (hM : FirstOrder.Theory.Models M nativeZF) ⟪assignmentReindexing⟫
     (I mul w top selection r labelSet germGroup : Fin k) (d : M.Carrier .set) :
     InverseCounts hM other (fun j => base (rho j)) (base I) (base mul) (base w) (base top)
       (base selection) (base r) (base labelSet) (base germGroup) d ↔
@@ -30,45 +28,13 @@ theorem inverseCounts_reindex (hM : FirstOrder.Theory.Models M nativeZF) {k n : 
   simp only [InverseCounts,OrdinalCount,ForcingPrincipalFilter.EqF,
     ForcingEquivariantMix.forces_order_congr hR,he]
 
-theorem orbitAssignment_total_at (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem orbitAssignment_total_at ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq zero root vertices chain names vertex codes order ranks selection group r rootIndex rootU rootA rootH rankBound labelSet tab label d germGroup quotient projection reps nonidentity detectorDomain detector detectorSites high patternCarrier patternOrder selectorDomain selector diagrams objImage objects arrows mapImage maps g inv act ac oldD oldVertex vertexLabels : Fin k)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hSmall : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G)) (hF : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
-    (hLabelMap : ForcingConditionGraphs.FunctionOn (env K) (env labelMap))
-    (hTop : ForcingWithTopCarrier.Empty (env top))
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env labels))
-    (hLabelBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env bound))
-    (hq : Injection (env (rho 0)) (env I) (env q))
-    (hAq : ForcingSupportedNames.Range (env (rho 0)) (env q) (env Aq))
-    (hHq : ForcingLabelPermutations.Fixing (env G) (env Aq) (env Hq))
+    ⟪assignedDiagramAndLabels⟫
     (hE : ForcingSupportedNames.Supported (fun j => env (rho j)) (env Hq) (env E))
     (hVertices : ConstructionComponentCarrier.Carrier (env (rho 0)) (env I) (env mul) (env q) (env vertices))
     (hChain : Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
-    (hCarrier : ForcingTailCodes.Carrier (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) (env codes))
-    (hRoot : ConstructionComponentCarrier.Code (env root) (env r) (env rootIndex) (env rootU))
-    (hRootA : ForcingStabilizerTransport.Image (env r) (env (rho 0)) (env rootA))
-    (hRootH : ForcingLabelPermutations.Fixing (env G) (env rootA) (env rootH))
-    (hIncl : (Project.FirstOrderSemantics.reduct M).MemberSubset (env rootH) (env group))
-    (hOrder : (Project.FirstOrderSemantics.reduct M).IsSetCodedWellOrder (KuratowskiZF.interpretation hM) (env order) (env codes))
-    (hRanks : ForcingOrdinalRanks.Ranks
-      (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation rho I G F mul q bound labels E root w chain codes order) id (rho 0) I (rho 2) w)
-      env (env codes) (env order) (env (rho 6)) (env ranks))
-    (hSelection : ForcingCollectedName.Collected
-      (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation rho I G F mul q bound labels E root w chain codes order) id (rho 0) I (rho 2) w)
-      env (env codes) (env ranks) (env (rho 6)) (env selection))
-    (hFamily : ForcingOrdinalFixed.FixedFamily (fun j => env (rho j)) (env G) (env F) (env group) (env codes) (env ranks))
-    (hType : ForcingOrdinalFixed.Fixed (fun j => env (rho j)) (env G) (env F) (env group) (env selection))
+    ⟪rankedRootCodes⟫
     (hRank : ForcingRawRank.Rank (env selection) (env rankBound))
     (hTable : ForcingOrdinalTable.Table hM (env labelSet) (env rankBound) (env tab))
     (_hd : ForcingCohenConditions.Condition (env (rho 2)) (env w) (env d))
@@ -76,15 +42,7 @@ theorem orbitAssignment_total_at (hM : FirstOrder.Theory.Models M nativeZF)
     (hj : (Project.FirstOrderSemantics.reduct M).mem (env label) (env vertexLabels))
     (hK : (Project.FirstOrderSemantics.reduct M).IsOrdinal (env K))
     (hResult : ConstructionConcreteSelector.Result hM (env w) (env (rho 0)) (env I) (env mul) (env q) (env root) (env chain) (env K) (env zero) (env germGroup) (env quotient) (env projection) (env reps) (env nonidentity) (env detectorDomain) (env detector) (env detectorSites) (env high) (env B) (env (rho 1)) (env (rho 2)) (env patternCarrier) (env patternOrder) (env selectorDomain) (env selector))
-    (hDiagrams : ForcingDiagramCarrier.Carrier (env (rho 0)) (env I) (env diagrams))
-    (hObj : MapsTo (env diagrams) (env objImage) (env objects))
-    (hObjects : ForcingLabelSystem.Objects (env (rho 0)) (env diagrams) (env objects))
-    (hArrows : ForcingEligibleMapFamily.Arrows (env (rho 0)) (env mul) (env diagrams) (env arrows))
-    (hMaps : MapsTo (env arrows) (env mapImage) (env maps))
-    (hMapFamily : ForcingLabelSystem.Maps (env objects) (env arrows) (env maps))
-    (hSys : ForcingEligibleSystem.System (env (rho 0)) (env objects) (env maps))
-    (hFibers : ForcingConcreteLabels.CommonFibers (env (rho 0)) (env I) (env mul) (env objects) (env maps))
-    (hRootFiber : VertexFiber (env (rho 0)) (env mul) (env objects) (env maps) (env root) (env labelSet))
+    ⟪diagramFibers⟫
     (hCount : InverseCounts hM env rho I mul w top selection r labelSet germGroup (env oldD))
     (hg : Permutation (env I) (env g))
     (hgFix : CompositionGraph (env (rho 0)) (env g) (env q) (env q))

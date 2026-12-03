@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingAtomCode
 import PPAC.Migration.ForcingLogicalCode
 import PPAC.Migration.Internal.SyntaxForestInjective
@@ -22,11 +23,9 @@ def state {m} (w a f Q s : Fin m) : Formula m :=
 derive_rename state {m l} (w a f Q s) with r using
   [Formula.rename, SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map, formulaCode_rename]
 
-def read {m} (w h x a f Q : Fin m) : Formula m := existsMany 2
-  ((GraphSyntax.edge (old 2 h) (old 2 x) (slot 2 0)).conj
-    ((Formula.mem (slot 2 1) (slot 2 0)).conj (state (old 2 w) (old 2 a) (old 2 f) (old 2 Q) (slot 2 1))))
-derive_rename read {m l} (w h x a f Q) with r using
-  [existsMany_rename, Formula.rename, GraphSyntax.edge_rename, state_rename, lift_old, lift_slot]
+source_relation read {m l} (w h x a f Q : Fin m) via r :=
+  ⟪∃ᵥ witnesses : 2, GraphSyntax.edge(h, x, witnesses @ 0) ∧ witnesses @ 1 ∈ witnesses @ 0
+    ∧ state(w, a, f, Q, witnesses @ 1)⟫
 theorem read_type {m} {Γ : Context m} (w h x a f Q : Fin m) (hr : Derives Γ (read w h x a f Q)) :
     Derives Γ (formulaCode w Q a f) := by
   let T := (GraphSyntax.edge (old 2 h) (old 2 x) (slot 2 0)).conj
@@ -36,11 +35,7 @@ theorem read_type {m} {Γ : Context m} (w h x a f Q : Fin m) (hr : Derives Γ (r
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   exact of_eq (formulaCode_rename w Q a f (old 2)).symm (.conjR (.conjR (.conjR hT)))
 
-def existsRead {m} (w h x a f : Fin m) : Formula m := .ex
-  (read w.castSucc h.castSucc x.castSucc a.castSucc f.castSucc (Fin.last m))
-derive_rename existsRead {m l} (w h x a f) with r using
-  [Formula.rename, read_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
+source_relation existsRead {m l} (w h x a f : Fin m) via r := ⟪∃ x1, read(w, h, x, a, f, x1)⟫
 /-- The exact earlier-history premise to be discharged by recursion induction.
 It quantifies all internal source child codes and all internal bound scopes. -/
 def available {m} (w z f h n : Fin m) : Formula m := .all (.all

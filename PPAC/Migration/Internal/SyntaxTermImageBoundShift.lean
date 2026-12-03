@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxTermImagePushBoth
 import PPAC.Migration.Internal.SyntaxFreeShiftGraph
 import PPAC.Migration.Internal.SyntaxIdentityGraph
@@ -7,23 +8,13 @@ namespace PPAC.Migration.Internal.SyntaxTermImageBoundShift
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def state {m} (w r s a b c d C R S : Fin m) : Formula m :=
-  (SyntaxFreeShiftSyntax.shiftMap w c C R).conj ((SyntaxIdentityMapSyntax.identityMap w d S).conj
-    (SyntaxTermImagePushBoth.existsBoth w R S c d C d r s a b))
+source_relation state {m k} (w r s a b c d C R S : Fin m) via ρ :=
+  ⟪SyntaxFreeShiftSyntax.shiftMap(w, c, C, R) ∧ SyntaxIdentityMapSyntax.identityMap(w, d, S)
+    ∧ SyntaxTermImagePushBoth.existsBoth(w, R, S, c, d, C, d, r, s, a, b)⟫
 
-def tail {m} (w r s a b c d C R : Fin m) : Formula m := .ex (state w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc C.castSucc R.castSucc (Fin.last m))
+source_relation tail {m k} (w r s a b c d C R : Fin m) via ρ := ⟪∃ x, state(w, r, s, a, b, c, d, C, R, x)⟫
 
-def existsShift {m} (w r s a b c d C : Fin m) : Formula m := .ex (tail w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc C.castSucc (Fin.last m))
-
-theorem state_rename {m k} (w r s a b c d C R S : Fin m) (ρ : Fin m → Fin k) :
-    (state w r s a b c d C R S).rename ρ = state (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ C) (ρ R) (ρ S) := by
-  simp only [state, Formula.rename, SyntaxFreeShiftSyntax.shiftMap_rename, SyntaxIdentityMapSyntax.identityMap_rename, SyntaxTermImagePushBoth.existsBoth_rename]
-
-derive_rename tail {m k} (w r s a b c d C R) with ρ using
-  [Formula.rename, state_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsShift {m k} (w r s a b c d C) with ρ using
-  [Formula.rename, tail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsShift {m k} (w r s a b c d C : Fin m) via ρ := ⟪∃ x, tail(w, r, s, a, b, c, d, C, x)⟫
 
 theorem intro_tail {m} {Γ : Context m} (w r s a b c d C R S : Fin m)
     (hh : Derives Γ (state w r s a b c d C R S)) : Derives Γ (tail w r s a b c d C R) := by

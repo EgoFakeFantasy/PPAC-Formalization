@@ -1,5 +1,5 @@
 /- Pinned ProbeWords.Path.act: actual quotient action, not representative-only laws. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeLetters
 
 namespace PPAC.Migration.ConstructionProbeAction
@@ -116,16 +116,9 @@ theorem act_mul (hM : FirstOrder.Theory.Models M nativeZF)
   have hbax' := (hm.2.2 b a x ba ax bax hb ha hx hba hax).mpr hbax
   exact ⟨product_closed hm hb ha hba,i,x,bax,hx,hxc,hbax',hbaxf⟩
 
-def act {m : Nat} (D mul projection b c d : Fin m) : Project.Formula 1 m :=
-  .conj (.mem (.bound b) (.bound D)) (.existsE (.existsE (.existsE
-    (.conj (.mem (.bound 1) (.bound D.succ.succ.succ))
-      (.conj (ProjectSyntax.encode id (product projection.succ.succ.succ 2 1 c.succ.succ.succ))
-        (.conj (ProjectSyntax.encode id (product mul.succ.succ.succ b.succ.succ.succ 1 0))
-          (ProjectSyntax.encode id (product projection.succ.succ.succ 2 0 d.succ.succ.succ))))))))
-
-interpret_project_formula act {m} (D mul projection b c d) ↔ Act
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M)]
+project_model act {m} (D mul projection b c d) ↔ Act
+  atom_rules []
+  using [source_encoding, project_source_rule product]
 
 def actPair {m : Nat} (D mul projection p d : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0))
@@ -134,8 +127,7 @@ def actPair {m : Nat} (D mul projection p d : Fin m) : Project.Formula 1 m :=
 theorem actPair_freeClosed {m : Nat} (D mul projection p d : Fin m) : (actPair D mul projection p d).FreeClosed := by
   simp -implicitDefEqProofs [actPair,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,act_freeClosed]
 
-theorem actPair_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul projection p d : Fin m) :
+model_theorem actPair_semantics ⟪modelFormulaEnvironment⟫ (D mul projection p d : Fin m) :
     Project.Formula.satisfies env (actPair D mul projection p d) ↔
       ∃ b c, PureKuratowski.Code M (env.bound p) b c ∧ Act (env.bound D) (env.bound mul) (env.bound projection) b c (env.bound d) := by
   simp only [actPair,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
@@ -206,24 +198,14 @@ def actionTable {m : Nat} (D mul projection A : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.iff (ProjectSyntax.encode id (product A.succ.succ.succ 2 1 0)) (act
     D.succ.succ.succ mul.succ.succ.succ projection.succ.succ.succ 2 1 0)))))
 
-interpret_project_formula actionTable {m} (D mul projection A) ↔ ActionTable
-  closed_with [ProjectSyntax.freeClosed, act_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M), act_semantics hM]
+certify_project_model actionTable {m} (D mul projection A) ↔ ActionTable
+  using [object_iff, source_encoding, project_source_rule product, act]
 
 def actionLaws {m : Nat} (mul e L A : Fin m) : Project.Formula 1 m :=
-  (.conj (.forallE (.imp (.mem (.bound 0) (.bound L.succ)) (ProjectSyntax.encode id (product A.succ e.succ 0
-    0)))) (.conj (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id
-    (product mul.succ.succ.succ.succ.succ.succ 5 4 3)) (.imp (ProjectSyntax.encode id (product
-    A.succ.succ.succ.succ.succ.succ 4 2 1)) (.imp (ProjectSyntax.encode id (product
-    A.succ.succ.succ.succ.succ.succ 5 1 0)) (ProjectSyntax.encode id (product A.succ.succ.succ.succ.succ.succ 3
-    2 0))))))))))) (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (product
-    A.succ.succ.succ.succ 3 2 0)) (.imp (ProjectSyntax.encode id (product A.succ.succ.succ.succ 3 1 0))
-    (Project.Formula.extensionalEq (.bound 2) (.bound 1))))))))))
+  project_from ActionLaws {m} (mul e L A) atom_rules []
 
-interpret_project_formula actionLaws {m} (mul e L A) ↔ ActionLaws
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M),
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+certify_project_model actionLaws {m} (mul e L A) ↔ ActionLaws
+  using [source_encoding, project_source_rule product,
+    interpretation_rule (Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM))]
 
 end PPAC.Migration.ConstructionProbeAction

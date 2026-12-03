@@ -40,11 +40,9 @@ private theorem range_inverse (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Source partial embedding with prescribed range coverage. Arrange the
 uncovered labels in the spare domain first, then use the existing extension;
 this reuses its complement-cardinal argument without duplicating it. -/
-theorem extend_embedding_cover (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem extend_embedding_cover ⟪modelWithDirectedChoice⟫
     {w mu D I U C J e f : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hLarge : ¬ Small I mu) (hD : Small D mu)
     (he : Injection D I e) (hf : Injection U I f)
     (hUD : (Project.FirstOrderSemantics.reduct M).MemberSubset U D)
@@ -89,11 +87,9 @@ theorem extend_embedding_cover (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Instantiate source extend_through at the SAME cardinal/complement data
 already returned by the saturated monoid. -/
-theorem extend_through (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem extend_through ⟪modelWithDirectedChoice⟫
     {w mu D I mul mark p J : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hLarge : ¬ Small I mu) (hCard : ConstructionSaturationCardinals.Cardinals hM D mul mark mu)
     (hLeft : LeftInjection D mul mark) (hp : Injection D I p)
     (hJI : (Project.FirstOrderSemantics.reduct M).MemberSubset J I) (hJ : Small J mu) :

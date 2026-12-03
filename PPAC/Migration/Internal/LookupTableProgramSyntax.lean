@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.StrictLookupValue
 
 /-! 固定lookup程序按原表码递归；运行时只匹配Cons和读取实际旧历史，不调用旧查表判断。 -/
@@ -17,8 +18,8 @@ def contains {m} (w v i y : Fin m) : Formula m := .ex
 def read {m} (w h n i y : Fin m) : Formula m := .ex
   ((edge h.castSucc n.castSucc (Fin.last m)).conj (contains w.castSucc (Fin.last m) i.castSucc y.castSucc))
 
-def zeroCase {m} (w n i y : Fin m) : Formula m :=
-  (empty i).conj (StructuralListProjectionSyntax.selected true w n y)
+source_relation zeroCase {m k} (w n i y : Fin m) via ρ :=
+  ⟪empty(i) ∧ StructuralListProjectionSyntax.selected(true, w, n, y)⟫
 
 def successorBody {m} (w h n i y : Fin m) : Formula (m+2) :=
   (StructuralListProjectionSyntax.selected false w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc).conj
@@ -69,8 +70,6 @@ derive_rename contains {m k} (w v i y) with ρ using
 
 derive_rename read {m k} (w h n i y) with ρ using
   [Formula.rename, edge_rename, contains_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename zeroCase {m k} (w n i y) with ρ using [Formula.rename, empty_rename, StructuralListProjectionSyntax.selected_rename]
 
 theorem successorCase_rename {m k} (w h n i y : Fin m) (ρ : Fin m → Fin k) :
     (successorCase w h n i y).rename ρ = successorCase (ρ w) (ρ h) (ρ n) (ρ i) (ρ y) := by

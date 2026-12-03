@@ -51,8 +51,7 @@ def boundAt {m : Nat} (unit HL q : Fin m) : Project.Formula 1 m :=
 theorem boundAt_freeClosed {m : Nat} (unit HL q : Fin m) : (boundAt unit HL q).FreeClosed := by
   simp -implicitDefEqProofs [boundAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionCutWeights.boundedPositive_freeClosed]
 
-theorem boundAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (unit HL q : Fin m) :
+model_theorem boundAt_semantics ⟪modelFormulaEnvironment⟫ (unit HL q : Fin m) :
     Project.Formula.satisfies env (boundAt unit HL q) ↔
       ∀ y, PureKuratowski.PairMember M (env.bound q) y (env.bound HL) → BoundedPositive y (env.bound unit) := by
   simp only [boundAt,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
@@ -60,11 +59,9 @@ theorem boundAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
     ConstructionCutWeights.boundedPositive_semantics]
   rfl
 
-theorem height_bounds (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem height_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R H C F K E Off V B HL one u unit four : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : Carrier w Q) (hR : CutCarrier hM w Q R) (hu : Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one) (hunit : Principal hM w Q u unit)
     (hW : WordCarrier w D S mul A b W) (hHL : MapsTo W R HL)
@@ -110,11 +107,9 @@ theorem cost_le_scale (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Construct the bounded height and cost graphs on the same actual Word.
 All maps/recurrences are built by the previously accepted constructors. -/
-theorem exists_bounded_weights (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_bounded_weights (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W Q R Emb H C Off V B F K E e G one u unit four : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : Carrier w Q) (hR : CutCarrier hM w Q R) (hu : Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one) (hunit : Principal hM w Q u unit)
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hCon : ForcingDiagramPoset.Conical D mul e)

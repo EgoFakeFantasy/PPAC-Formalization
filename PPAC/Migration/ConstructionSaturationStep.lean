@@ -3,7 +3,7 @@ Turn the accepted COMPLETE round into the actual definable unique successor
 for the outer ordinal recursion. Reuse the existing bounded-initial-segment
 L minimum and the existing nine-field tuple, with all source requests.
 No new choice/codec/recursor backend and no host WellFounded premise. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCompleteRound
 
 namespace PPAC.Migration.ConstructionSaturationStep
@@ -31,9 +31,7 @@ def Picked (hM : FirstOrder.Theory.Models M nativeZF)
       ¬ InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M) other output) ∨
   (¬ (∃ other, Candidate hM w Q R top D mul e mark H C zero one K mu other)) ∧ output = zero
 
-theorem candidate_exists (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem candidate_exists ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u K mu : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hQ : ConstructionFractionOrder.Carrier w Q)
@@ -54,8 +52,7 @@ theorem candidate_exists (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨output,hPack⟩ := ConstructionRoundSelection.pack_exists hM W G unitW markW HW CW O Requests zero
   exact ⟨output,Requests,W,G,unitW,markW,HW,CW,O,hPack,hCarrier,hObject,hMap,hProfile,hSize,hProbes,hMergers,hBuilt⟩
 
-theorem picked_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem picked_unique ⟪constructibleOrderModel⟫
     {w Q R top D mul e mark H C zero one K mu x y : M.Carrier .set}
     (hx : Picked hM w Q R top D mul e mark H C zero one K mu x)
     (hy : Picked hM w Q R top D mul e mark H C zero one K mu y) : x = y := by
@@ -80,72 +77,29 @@ theorem picked_is_candidate (hM : FirstOrder.Theory.Models M nativeZF)
   · exact False.elim (hn' hn)
 
 
-def candidate {m : Nat} (w Q R top D mul e mark H C zero one K mu output : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj
-  (ConstructionRoundSelection.pack (6 : Fin (m+8)) (5 : Fin (m+8)) (4 : Fin (m+8)) (3 : Fin (m+8)) (2 : Fin
-  (m+8)) (1 : Fin (m+8)) (0 : Fin (m+8)) (7 : Fin (m+8)) zero.succ.succ.succ.succ.succ.succ.succ.succ
-  output.succ.succ.succ.succ.succ.succ.succ.succ) (.conj (ConstructionRequestCarrier.carrier
-  w.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ one.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)))
-  (.conj (ConstructionRoundStepSyntax.objectFields w.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ R.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+8)) (5 : Fin (m+8)) (4 : Fin (m+8)) (3 : Fin
-  (m+8)) (2 : Fin (m+8)) (1 : Fin (m+8))) (.conj (ConstructionRoundStepSyntax.mapFields
-  w.succ.succ.succ.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+8)) mul.succ.succ.succ.succ.succ.succ.succ.succ (5 :
-  Fin (m+8)) e.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin (m+8))
-  mark.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin (m+8)) H.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin (m+8)) (1 : Fin (m+8)) (0 : Fin (m+8))) (.conj
-  (ConstructionRoundStepSyntax.profiles w.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+8)) mul.succ.succ.succ.succ.succ.succ.succ.succ (5 :
-  Fin (m+8)) (0 : Fin (m+8))) (.conj (ProjectSyntax.encode id (ForcingSupportSize.small (6 : Fin (m+8))
-  mu.succ.succ.succ.succ.succ.succ.succ.succ)) (.conj (ConstructionCompleteRound.probeFamilies
-  w.succ.succ.succ.succ.succ.succ.succ.succ K.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+8)) (5 :
-  Fin (m+8)) (3 : Fin (m+8)) (0 : Fin (m+8)) zero.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)))
-  (.conj (ConstructionCompleteRound.mergerFamilies (6 : Fin (m+8)) (5 : Fin (m+8)) (0 : Fin (m+8))
-  one.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8))) (ConstructionCompleteRound.built
-  w.succ.succ.succ.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ top.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ mark.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ C.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ one.succ.succ.succ.succ.succ.succ.succ.succ
-  K.succ.succ.succ.succ.succ.succ.succ.succ mu.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (6 :
-  Fin (m+8)) (5 : Fin (m+8)) (4 : Fin (m+8)) (3 : Fin (m+8)) (2 : Fin (m+8)) (1 : Fin (m+8)) (0 : Fin
-  (m+8)))))))))))))))))))
-
-interpret_project_formula candidate {m} (w Q R top D mul e mark H C zero one K mu output) ↔ Candidate hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionRoundSelection.pack_freeClosed,
-    ConstructionRequestCarrier.carrier_freeClosed, ConstructionRoundStepSyntax.objectFields_freeClosed,
-    ConstructionRoundStepSyntax.mapFields_freeClosed, ConstructionRoundStepSyntax.profiles_freeClosed,
-    ConstructionCompleteRound.probeFamilies_freeClosed, ConstructionCompleteRound.mergerFamilies_freeClosed,
-    ConstructionCompleteRound.built_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionRoundSelection.pack_semantics hM, ConstructionRequestCarrier.carrier_semantics hM,
-    ConstructionRoundStepSyntax.objectFields_semantics hM, ConstructionRoundStepSyntax.mapFields_semantics hM,
-    ConstructionRoundStepSyntax.profiles_semantics hM, ForcingSupportSize.small_semantics (M := M),
-    ConstructionCompleteRound.probeFamilies_semantics hM, ConstructionCompleteRound.mergerFamilies_semantics hM,
-    ConstructionCompleteRound.built_semantics hM]
+project_model candidate {m} (w Q R top D mul e mark H C zero one K mu output) ↔ Candidate hM
+  atom_rules [
+    ObjectFields ↦ (model_args% ConstructionRoundStepSyntax.objectFields),
+    MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields),
+    Profiles ↦ (model_args% ConstructionRoundStepSyntax.profiles)]
+  using [source_encoding, ConstructionRoundSelection.pack, ConstructionRequestCarrier.carrier,
+    ConstructionRoundStepSyntax.objectFields, ConstructionRoundStepSyntax.mapFields,
+    ConstructionRoundStepSyntax.profiles, project_source_rule ForcingSupportSize.small,
+    ConstructionCompleteRound.probeFamilies, ConstructionCompleteRound.mergerFamilies,
+    ConstructionCompleteRound.built]
 
 
 def picked {m : Nat} (w Q R top D mul e mark H C zero one K mu output : Fin m) : Project.Formula 1 m :=
-  (.disj (.conj (candidate w Q R top D mul e mark H C zero one K mu output) (.forallE (.imp (candidate w.succ
-  Q.succ R.succ top.succ D.succ mul.succ e.succ mark.succ H.succ C.succ zero.succ one.succ K.succ mu.succ (0
-  : Fin (m+1))) (.neg (InnerModel.js_less_m (.bound (0 : Fin (m+1))) (.bound output.succ)))))) (.conj (.neg
-  (.existsE (candidate w.succ Q.succ R.succ top.succ D.succ mul.succ e.succ mark.succ H.succ C.succ
-  zero.succ one.succ K.succ mu.succ (0 : Fin (m+1))))) (Project.Formula.extensionalEq (.bound output)
-  (.bound zero))))
+  project_from Picked {m} (w Q R top D mul e mark H C zero one K mu output) atom_rules [
+    Js_lt_d ↦ (InnerModel.js_less_m (.bound coord[1]) (.bound coord[0]))]
 
-interpret_project_formula picked {m} (w Q R top D mul e mark H C zero one K mu output) ↔ Picked hM
-  closed_with [candidate_freeClosed, InnerModel.js_less_m_freeClosed, Project.Formula.extensionalEq]
-  interpreted_with [candidate_semantics hM,
-    InnerModel.js_less_formula_l (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)),
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+certify_project_model picked {m} (w Q R top D mul e mark H C zero one K mu output) ↔ Picked hM
+  using [candidate, closure_rule (InnerModel.js_less_m_freeClosed),
+    interpretation_rule (InnerModel.js_less_formula_l (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM))),
+    extensional_eq]
 
 
-theorem picked_total (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem picked_total ⟪constructibleOrderModel⟫
     (w Q R top D mul e mark H C zero one K mu : M.Carrier .set) :
     ∃ output, Picked hM w Q R top D mul e mark H C zero one K mu output ∧
       ∀ other, Picked hM w Q R top D mul e mark H C zero one K mu other → other = output := by
@@ -181,9 +135,7 @@ theorem picked_total (hM : FirstOrder.Theory.Models M nativeZF)
   · have hp : Picked hM w Q R top D mul e mark H C zero one K mu zero := Or.inr ⟨hn,rfl⟩
     exact ⟨zero,hp,fun other hOther => picked_unique hM hOrder hOther hp⟩
 
-theorem exists_step (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_step ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u K mu : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hQ : ConstructionFractionOrder.Carrier w Q)

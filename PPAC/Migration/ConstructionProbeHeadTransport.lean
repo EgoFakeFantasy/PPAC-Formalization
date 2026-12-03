@@ -10,11 +10,9 @@ open ConstructionProbeRaw ConstructionProbeRawTransport ConstructionProbeGates
 open ForcingSupportSize (MapsTo Injection)
 set_option maxRecDepth 8192
 
-theorem head_transport_some (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem head_transport_some (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero f g q Q s gs : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hf : MapsTo D N f) (hg : Injection S SN g)
     (htr : Value w D S SN f g q Q) (hgs : PureKuratowski.PairMember M s gs g) :
     HeadSome w N SN Q gs ↔ HeadSome w D S q s := by

@@ -28,8 +28,7 @@ theorem productBoundsAt_freeClosed {m : Nat} (w R op Id seed q : Fin m) :
   simp -implicitDefEqProofs [productBoundsAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
     PureKuratowskiProject.code,ConstructionProbeGateCap.bounds_freeClosed,ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
 
-theorem productBoundsAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w R op Id seed q : Fin m) :
+model_theorem productBoundsAt_semantics ⟪modelFormulaEnvironment⟫ (w R op Id seed q : Fin m) :
     Project.Formula.satisfies env (productBoundsAt w R op Id seed q) ↔
       ∀ f y, PureKuratowski.Code M (env.bound q) f (env.bound seed) →
         ConstructionProbeGateCap.Bounds (env.bound seed) f →
@@ -54,8 +53,7 @@ theorem sumContainsAt_freeClosed {m : Nat} (w R op Id seed q : Fin m) :
   simp -implicitDefEqProofs [sumContainsAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
     PureKuratowskiProject.code,ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
 
-theorem sumContainsAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w R op Id seed q : Fin m) :
+model_theorem sumContainsAt_semantics ⟪modelFormulaEnvironment⟫ (w R op Id seed q : Fin m) :
     Project.Formula.satisfies env (sumContainsAt w R op Id seed q) ↔
       ∀ f y, PureKuratowski.Code M (env.bound q) f (env.bound seed) →
         Eval hM (env.bound w) (env.bound R) (env.bound R) (env.bound R) (env.bound op) (env.bound Id) (env.bound Id) (env.bound q) y →
@@ -67,11 +65,9 @@ theorem sumContainsAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : 
     KuratowskiZF.source_edge,ConstructionProbeHomEvaluationSyntax.eval_semantics hM]
   rfl
 
-theorem product_eval_bounds (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem product_eval_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero op Id one u top q f y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
@@ -126,11 +122,9 @@ theorem product_eval_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     · exact hys)
   exact (he q).mp (hall q (ConstructionProbeHomEvaluation.eval_raw hM hy)) f y hcode hb hy
 
-theorem sum_eval_contains (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem sum_eval_contains (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero op Id q f y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hR : CutCarrier hM w Q R) (hId : ForcingConditionGraphs.IdentityGraph R Id)
     (hOp : ConstructionCutArithmetic.Graph hM w Q R op)
     (hcode : PureKuratowski.Code M q f zero) (hy : Eval hM w R R R op Id Id q y) :
@@ -168,11 +162,9 @@ theorem sum_eval_contains (hM : FirstOrder.Theory.Models M nativeZF)
     · exact hsy)
   exact (he q).mp (hall q (ConstructionProbeHomEvaluation.eval_raw hM hy)) f y hcode hy
 
-theorem coordinate_product_bounds (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem coordinate_product_bounds (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q n R zero op Id one u top CC z y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
     (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
@@ -188,11 +180,9 @@ theorem coordinate_product_bounds (hM : FirstOrder.Theory.Models M nativeZF)
   have h := product_eval_bounds hM hw hz hzw hQ hR hu hone hunit htop hId hOp hcode hf hy
   exact ⟨h.1,h.2.1,fun i c hi hc => h.2.2 i c ((hrow i c).mpr ⟨hi,hc⟩)⟩
 
-theorem coordinate_sum_contains (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem coordinate_sum_contains (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q n R zero op Id CH z y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hR : CutCarrier hM w Q R) (hId : ForcingConditionGraphs.IdentityGraph R Id)
     (hOp : ConstructionCutArithmetic.Graph hM w Q R op)
     (hy : CoordinateEval hM w n R op Id zero CH z y) :
@@ -202,11 +192,9 @@ theorem coordinate_sum_contains (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- The witness is supplied by the actual prescribed-copy quotient, not a
 new positivity/representation oracle. -/
-theorem copiesHeight_positive (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem copiesHeight_positive (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q n R zero add Id CH z a D mul P C L projection Height top : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n)
     (hId : ForcingConditionGraphs.IdentityGraph R Id) (hAdd : ConstructionCutArithmetic.Graph hM w Q R add)
@@ -228,11 +216,9 @@ theorem copiesHeight_positive (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Exact copiesCost_pos / le_cap / le_copy estimates. Bounds for EVERY
 coordinate are retained, independent of the representative of the letter. -/
-theorem copiesCost_estimates (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem copiesCost_estimates (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q n R zero op Id one u top CC z a cap J L : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n)
     (hu : ConstructionFractionOrder.Coordinates w u one one)
@@ -269,11 +255,9 @@ theorem copiesCost_estimates (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Compose the actual coordinate bounds, the old unit-height cap and the
 finite estimates. No new positivity or coordinate-bound oracle is assumed. -/
-theorem copies_estimates (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem copies_estimates (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q n R zero add mulCut Id one u top CH CC D mulOld P C L projection Height Cost J e unitHeight two cap : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hQ : ConstructionFractionOrder.Carrier w Q) (hR : CutCarrier hM w Q R)
     (hn : (Project.FirstOrderSemantics.reduct M).mem n w) (hnp : ∃ i, (Project.FirstOrderSemantics.reduct M).mem i n)
     (hu : ConstructionFractionOrder.Coordinates w u one one)

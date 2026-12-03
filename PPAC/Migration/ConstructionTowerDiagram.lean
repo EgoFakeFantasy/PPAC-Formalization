@@ -2,6 +2,7 @@
 weighted diagram and Under-base input laws from pointwise record validity.
 Actual tables are constructed by the accepted native graph producers.
 No colimit/ordinal recursion/choice backend is duplicated. -/
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerValidity
 
 namespace PPAC.Migration.ConstructionTowerDiagram
@@ -369,25 +370,7 @@ theorem data_of_valid (hM : FirstOrder.Theory.Models M nativeZF)
 
 
 def data {m : Nat} (w Q R top D mul e mark H C J E Domains F Muls Units Marks Heights Costs Origins : Fin m) : Project.Formula 1 m :=
-  (.conj (ConstructionDirectedSystem.indexLaws J E) (.conj (ConstructionDirectedSystem.transitionLaws J E
-  Domains F) (.conj (ConstructionDirectedMonoidData.family J Domains Muls Units) (.conj
-  (ConstructionDirectedMonoidData.homLaws J E Domains F Muls Units) (.conj
-  (ConstructionDirectedConservativeData.conservativeTransitions J E Domains F Muls) (.conj
-  (ConstructionDirectedWeightData.weightFamily J Domains R Heights) (.conj
-  (ConstructionDirectedWeightData.weightFamily J Domains R Costs) (.conj
-  (ConstructionDirectedWeightData.stable J E Domains F Heights) (.conj
-  (ConstructionDirectedWeightData.stable J E Domains F Costs) (.conj
-  (ConstructionDirectedWeightData.heightBounds J Heights top) (.conj
-  (ConstructionDirectedWeightData.costBounds J Costs top) (.conj
-  (ConstructionDirectedWeightData.uniformFamily w Q J Domains Muls Heights Costs) (.conj
-  (ConstructionDirectedWeightData.supremumLaws J E Domains F Muls Costs) (.conj
-  (ConstructionDirectedMonoidData.conicalFamily J Domains Muls Units) (.conj
-  (ConstructionDirectedConservativeData.joinsFamily J Domains Muls Units) (.conj
-  (ConstructionDirectedMarks.markFamily J Domains Units Marks) (.conj (ConstructionDirectedMarks.stable J E
-  Domains F Marks) (.conj (ConstructionTowerLimit.profileTransitions w J E Domains F Muls) (.conj
-  (ConstructionTowerLimit.originLegs w Q J Domains Muls Units Marks Heights Costs Origins D mul e mark H C)
-  (.conj (ConstructionTowerLimit.originNatural J E F Origins) (ConstructionTowerLimit.originProfiles w J
-  Domains Muls Origins D mul)))))))))))))))))))))
+  project_from Data {m} (w Q R top D mul e mark H C J E Domains F Muls Units Marks Heights Costs Origins) atom_rules []
 
 theorem data_freeClosed {m : Nat} (w Q R top D mul e mark H C J E Domains F Muls Units Marks Heights Costs Origins : Fin m) :
     (data w Q R top D mul e mark H C J E Domains F Muls Units Marks Heights Costs Origins).FreeClosed := by

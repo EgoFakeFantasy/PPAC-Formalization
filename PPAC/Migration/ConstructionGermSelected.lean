@@ -2,7 +2,7 @@
 least distinguishing bound and best pattern in ONE fixed internal order.
 All witnesses are model sets. Canonical space/projection equality removes
 any dependence on auxiliary construction witnesses. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermPatternOrder
 
 namespace PPAC.Migration.ConstructionGermSelected
@@ -44,18 +44,13 @@ def Selected (w D chain H G N K C B lo hi det order p c : M.Carrier .set) : Prop
 
 def selected {m : Nat} (w D chain H G N K C B lo hi det order p c : Fin m) : Project.Formula 1 m := (.conj (ConstructionGermGoodDense.good w D chain H G N K C B lo hi det p) (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionCohenRows.rows C.succ.succ.succ.succ.succ.succ.succ.succ B.succ.succ.succ.succ.succ.succ.succ.succ lo.succ.succ.succ.succ.succ.succ.succ.succ hi.succ.succ.succ.succ.succ.succ.succ.succ p.succ.succ.succ.succ.succ.succ.succ.succ 7) (.conj (ConstructionGermLeastBound.least w.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ chain.succ.succ.succ.succ.succ.succ.succ.succ H.succ.succ.succ.succ.succ.succ.succ.succ G.succ.succ.succ.succ.succ.succ.succ.succ N.succ.succ.succ.succ.succ.succ.succ.succ K.succ.succ.succ.succ.succ.succ.succ.succ B.succ.succ.succ.succ.succ.succ.succ.succ det.succ.succ.succ.succ.succ.succ.succ.succ 7 6) (.conj (ConstructionGermEventual.space 6 B.succ.succ.succ.succ.succ.succ.succ.succ 5) (.conj (ConstructionGermEventual.space w.succ.succ.succ.succ.succ.succ.succ.succ 5 4) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 2 4 3)) (.conj (ConstructionGermEventual.classes w.succ.succ.succ.succ.succ.succ.succ.succ 4 3) (.conj (ConstructionGermEventual.projection w.succ.succ.succ.succ.succ.succ.succ.succ 4 2) (.conj (ConstructionGermEventual.exactProjection w.succ.succ.succ.succ.succ.succ.succ.succ 2) (.conj (ConstructionGermEventual.space N.succ.succ.succ.succ.succ.succ.succ.succ 3 1) (.conj (ConstructionGermPattern.pattern w.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ chain.succ.succ.succ.succ.succ.succ.succ.succ H.succ.succ.succ.succ.succ.succ.succ.succ G.succ.succ.succ.succ.succ.succ.succ.succ N.succ.succ.succ.succ.succ.succ.succ.succ 6 B.succ.succ.succ.succ.succ.succ.succ.succ 5 3 1 det.succ.succ.succ.succ.succ.succ.succ.succ 7 2 0) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection 0 G.succ.succ.succ.succ.succ.succ.succ.succ 1)) (ConstructionGermBestCoset.best G.succ.succ.succ.succ.succ.succ.succ.succ order.succ.succ.succ.succ.succ.succ.succ.succ 0 c.succ.succ.succ.succ.succ.succ.succ.succ)))))))))))))))))))))
 
-interpret_project_formula selected {m} (w D chain H G N K C B lo hi det order p c) ↔ Selected
-  closed_with [ProjectSyntax.freeClosed, ConstructionGermGoodDense.good_freeClosed,
-    ConstructionCohenRows.rows_freeClosed, ConstructionGermLeastBound.least_freeClosed,
-    ConstructionGermEventual.space_freeClosed, ConstructionGermEventual.classes_freeClosed,
-    ConstructionGermEventual.projection_freeClosed, ConstructionGermEventual.exactProjection_freeClosed,
-    ConstructionGermPattern.pattern_freeClosed, ConstructionGermBestCoset.best_freeClosed]
-  interpreted_with [ConstructionGermGoodDense.good_semantics hM, ConstructionCohenRows.rows_semantics hM,
-    ConstructionGermLeastBound.least_semantics hM, ConstructionGermEventual.space_semantics hM,
-    ConstructionGermEventual.classes_semantics hM, ConstructionGermEventual.projection_semantics hM,
-    ConstructionGermEventual.exactProjection_semantics hM, ConstructionGermPattern.pattern_semantics hM,
-    ConstructionGermBestCoset.best_semantics hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.mapsTo_semantics (M := M), ForcingSupportSize.injection_semantics (M := M)]
+certify_project_model selected {m} (w D chain H G N K C B lo hi det order p c) ↔ Selected
+  using [closure_rule (ProjectSyntax.freeClosed), ConstructionGermGoodDense.good, ConstructionCohenRows.rows,
+    ConstructionGermLeastBound.least, ConstructionGermEventual.space, ConstructionGermEventual.classes,
+    ConstructionGermEventual.projection, ConstructionGermEventual.exactProjection,
+    ConstructionGermPattern.pattern, ConstructionGermBestCoset.best,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)),
+    project_source_rule ForcingSupportSize.mapsTo, project_source_rule ForcingSupportSize.injection]
 
 theorem exists_selected (hM : FirstOrder.Theory.Models M nativeZF)
     {w D chain H G N K C B lo hi det order O p : M.Carrier .set}

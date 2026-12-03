@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SequenceAppend
 import PPAC.Migration.RestrictionExistence
 
@@ -5,14 +6,9 @@ import PPAC.Migration.RestrictionExistence
 namespace PPAC.Migration.Internal.SequencePrefix
 open Source SourceAlgebra SourceLogic GraphSyntax SequenceSyntax
 
-def witness {m} (g f n b : Fin m) : Formula m := (sequence g n b).conj
-  ((RestrictionSyntax.restrict g f n).conj (RestrictionSyntax.edgeLaw g f n))
-def existsPrefix {m} (f n b : Fin m) : Formula m := .ex (witness (Fin.last m) f.castSucc n.castSucc b.castSucc)
-
-derive_rename witness {m k} (g f n b) with r using
-  [Formula.rename, sequence_rename, RestrictionSyntax.restrict_rename, RestrictionSyntax.edgeLaw_rename]
-derive_rename existsPrefix {m k} (f n b) with r using
-  [Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation witness {m k} (g f n b : Fin m) via r :=
+  ⟪sequence(g, n, b) ∧ RestrictionSyntax.restrict(g, f, n) ∧ RestrictionSyntax.edgeLaw(g, f, n)⟫
+source_relation existsPrefix {m k} (f n b : Fin m) via r := ⟪∃ x, witness(x, f, n, b)⟫
 
 theorem restricted_bounded {m} {Γ : Context m} (g f n b : Fin m)
     (hf : Derives Γ (bounded f b)) (hr : Derives Γ (RestrictionSyntax.restrict g f n)) : Derives Γ (bounded g b) := by

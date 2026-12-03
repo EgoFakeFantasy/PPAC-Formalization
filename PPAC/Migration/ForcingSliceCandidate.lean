@@ -307,8 +307,7 @@ private theorem image_bijection (hM : FirstOrder.Theory.Models M nativeZF) {k : 
 /-- Consume the SAME Core's actual probes and cardinal/row background in the
 already completed wellorderable_target_injection. Raw names are only bound
 into an extended context; the source forcing relation stays unchanged. -/
-private theorem wellordered_target (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
+private model_theorem wellordered_target ⟪modelWithDirectedChoice⟫ {k : Nat}
     (env : Fin k → M.Carrier .set) (root : Fin 40 → Fin k)
     (hCore : ForcingConcreteSystem.Core hM (fun j => env (root j)))
     {f X Y p : M.Carrier .set}

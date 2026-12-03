@@ -2,7 +2,7 @@
 of unequal detector-site pairs and its simultaneous bit separation.
 The previously proved fusion theorem receives a constructed set relation,
 with persistence and density discharged by actual Cohen extensions. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionCohenSeparation
 
 namespace PPAC.Migration.ConstructionCohenPairSeparation
@@ -23,16 +23,10 @@ def Requirement (K lo hi z p : M.Carrier .set) : Prop := ∃ j k b,
   PureKuratowski.Code M z j k ∧ (Project.FirstOrderSemantics.reduct M).mem b K ∧
     Entry p j b lo ∧ Entry p k b hi
 
-def requirement {m : Nat} (K lo hi z p : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.conj
-    (PureKuratowskiProject.code (.bound z.succ.succ.succ) (.bound 2) (.bound 1))
-    (.conj (.mem (.bound 0) (.bound K.succ.succ.succ))
-      (.conj (ConstructionCohenCompatibility.entry p.succ.succ.succ 2 0 lo.succ.succ.succ)
-        (ConstructionCohenCompatibility.entry p.succ.succ.succ 1 0 hi.succ.succ.succ))))))
-
-interpret_project_formula requirement {m} (K lo hi z p) ↔ Requirement
-  closed_with [PureKuratowskiProject.code, ConstructionCohenCompatibility.entry_freeClosed]
-  interpreted_with [KuratowskiZF.code_correct hM, ConstructionCohenCompatibility.entry_semantics hM]
+project_model requirement {m} (K lo hi z p) ↔ Requirement
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
+  using [kuratowski_code, ConstructionCohenCompatibility.entry]
 
 theorem requirement_mono {K lo hi z p r : M.Carrier .set}
     (hSub : (Project.FirstOrderSemantics.reduct M).MemberSubset p r)
@@ -110,8 +104,7 @@ theorem exists_relation (hM : FirstOrder.Theory.Models M nativeZF) (K lo hi A P 
 /-- The concrete source requirement relation is constructed, not assumed
 persistent or dense. Every unequal pair of sites receives the prescribed
 bits in one condition extending the original condition. -/
-theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construction ⟪modelWithDirectedChoice⟫
     {w I K C B S J p lo hi : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hC : Cartesian I K C) (hS : Cartesian C B S) (hp : Condition S w p) (hK : ¬ Small K w)
     (hJ : Small J w) (hJI : (Project.FirstOrderSemantics.reduct M).MemberSubset J I)
@@ -135,11 +128,9 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨A,r,hA,hSmall,hr,hpr,fun z hz => ((hR z r).mp (hReq z hz)).2.2⟩
 
 def pairs {m : Nat} (J A : Fin m) : Project.Formula 1 m :=
-  .forallE (.iff (.mem (.bound 0) (.bound A.succ)) (.existsE (.existsE
-    (.conj (.mem (.bound 1) (.bound J.succ.succ.succ))
-      (.conj (.mem (.bound 0) (.bound J.succ.succ.succ))
-        (.conj (.neg (Project.Formula.extensionalEq (.bound 1) (.bound 0)))
-          (PureKuratowskiProject.code (.bound 2) (.bound 1) (.bound 0))))))))
+  project_from Pairs {m} (J A) atom_rules [
+    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0]))),
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0]))]
 
 
 

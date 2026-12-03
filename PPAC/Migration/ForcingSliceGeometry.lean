@@ -68,13 +68,10 @@ theorem unaryOf_semantics {k n : Nat} (env : Fin k → M.Carrier .set) (rho : Fi
   rw [hv]
 
 /-- Actual source formula symmetry discharges the unary selector movement. -/
-theorem construct_formula_selection (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
+model_theorem construct_formula_selection (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F S mul X : Fin k)
     (names : Fin n → Fin k) (phi : Formula (n+1))
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
     (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
     (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
@@ -98,10 +95,8 @@ theorem construct_formula_selection (hM : FirstOrder.Theory.Models M nativeZF) {
       · simpa only [Fin.lastCases_castSucc] using hFixed i pi hpi act hAct) hp hpq).mp
   exact (unaryOf_semantics env rho G F mul names phi p x).mp hQ
 
-private theorem app_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P p f g x x' y y' : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+private model_theorem app_congr ⟪applicationEnvironment⟫
+    {P p f g x x' y y' : M.Carrier .set} ⟪preorderPresentation⟫
     (hf : Forces true R env P f g p) (hx : Forces true R env P x x' p) (hy : Forces true R env P y y' p)
     (hh : Force R H env (args3 f x y) P p (Source.SetLanguage.edge 0 1 2)) :
     Force R H env (args3 g x' y') P p (Source.SetLanguage.edge 0 1 2) := by
@@ -132,8 +127,7 @@ private theorem swap_values (s A X ci x a : M.Carrier .set) :
   refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (fun t => Fin.elim0 t)))))) j
   all_goals rfl
 
-theorem b_force_dense (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem b_force_dense ⟪applicationEnvironment⟫
     {P p s A X ci x : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P) :
     Force R H env (Fin.lastCases x (four s A X ci)) P p bFormula ↔
       ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel R env q p → ∃ r,
@@ -156,13 +150,11 @@ theorem b_force_dense (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 /-- The source slice uses the literal ordered-pair NAME. Existential object
 pair witnesses in sliceFormula give exactly the same relation, at every
 internal condition; no equality or application law is assumed. -/
-theorem slice_force_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem slice_force_iff (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w top s A X ci a x pair p : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F)) (ht : ForcingWithTopCarrier.Empty top)
+    ⟪actionAndFilter⟫ (ht : ForcingWithTopCarrier.Empty top)
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (ha : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) a)
     (hCi : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) ci)
@@ -229,13 +221,9 @@ theorem slice_force_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- Source B is the actual collected image of this slice. The check name is
 fixed for EVERY ground index, so the same support works before choosing i. -/
-theorem construct_B (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F S mul top s A X ci : Fin k)
+model_theorem construct_B (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F S mul top s A X ci : Fin k)
     {i : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
     (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
     (ht : ForcingWithTopCarrier.Empty (env top))
@@ -305,8 +293,7 @@ theorem slice_mem_X {k : Nat} {R : Formula (k+2)} {H : Formula (k+1)}
 
 /-- Exact source mem_B: the image already implies membership in X, so no
 extra membership restriction survives in the result. -/
-theorem mem_B (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul s A X ci : Fin k)
+model_theorem mem_B (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul s A X ci : Fin k)
     {name nu p : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
@@ -344,8 +331,7 @@ private theorem b_occurrence_values (f s A X Y ci y x : M.Carrier .set) :
   funext j
   exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun t => Fin.elim0 t))))) j
 
-theorem occurrence_force_dense (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem occurrence_force_dense ⟪applicationEnvironment⟫
     {P p f s A X Y ci y : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P) :
     Force R H env (Fin.lastCases y (Fin.lastCases ci (ForcingMapCalculus.five f s A X Y))) P p occurrenceFormula ↔
       ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel R env q p → ∃ r,
@@ -379,8 +365,7 @@ theorem occurrence_force_dense (hM : FirstOrder.Theory.Models M nativeZF) {k : N
 
 /-- Actual source occurrence = image of boundedApp f B_i Y. Only the
 existing exact B constructor equation is consumed; no occurrence oracle. -/
-theorem occurrence_iff_B (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top f s A X Y ci : Fin k)
+model_theorem occurrence_iff_B (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top f s A X Y ci : Fin k)
     {i name p y : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
@@ -430,12 +415,8 @@ theorem yPredicate_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : F
         env (env (rho 6)) (env O) p y (env i) := by
   simp only [MapRel,YPredicate,ForcingLeastOccurrence.at_semantics,Fin.lastCases_last,Fin.lastCases_castSucc]
 
-theorem construct_Ypart (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F S mul top O f s A X Y i : Fin k)
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+model_theorem construct_Ypart (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F S mul top O f s A X Y i : Fin k)
+    ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
     (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
     (ht : ForcingWithTopCarrier.Empty (env top))
@@ -455,8 +436,7 @@ theorem construct_Ypart (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (fun j => hFixed j pi hpi act hAct) hp hpq hxx
     ((yPredicate_semantics env rho G F mul top O f s A X Y i p x).mp hAt)
 
-private theorem occ_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top f s A X Y : Fin k)
+private model_theorem occ_mono (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top f s A X Y : Fin k)
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     {p q x i : M.Carrier .set} (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
     (hq : (Project.FirstOrderSemantics.reduct M).mem q (env (rho 6)))
@@ -467,8 +447,7 @@ private theorem occ_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ForcingLeastRelation.occurrence_mono hM env rho G F mul top (ForcingMapCalculus.five f s A X Y)
     occurrenceFormula hpre hp hq hqp h
 
-private theorem occ_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top f s A X Y : Fin k)
+private model_theorem occ_congr (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top f s A X Y : Fin k)
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     {p x x' i : M.Carrier .set} (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
     (he : Forces true (orderFormula (rho 0) mul) env (env (rho 6)) x x' p) :
@@ -478,8 +457,7 @@ private theorem occ_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ForcingLeastRelation.occurrence_congr hM env rho G F mul top (ForcingMapCalculus.five f s A X Y)
     occurrenceFormula hpre hp he
 
-private theorem occ_regular (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top f s A X Y : Fin k)
+private model_theorem occ_regular (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top f s A X Y : Fin k)
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     {p x i : M.Carrier .set} (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
     (h : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q (env (rho 6)) →
@@ -496,8 +474,7 @@ private theorem occ_regular (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨r,hr,hrq,(ForcingLeastRelation.occurrence_semantics env rho G F mul top
     (ForcingMapCalculus.five f s A X Y) occurrenceFormula r x i).mp hh⟩
 
-theorem mem_Ypart (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top O f s A X Y i : Fin k)
+model_theorem mem_Ypart (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul top O f s A X Y i : Fin k)
     {name nu p : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hY : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Y))
@@ -543,8 +520,7 @@ theorem mem_Ypart (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 def preimageFormula : Formula 4 :=
   .ex ((Formula.mem 3 1).conj ((Formula.mem 4 2).conj (Source.SetLanguage.edge 0 3 4)))
 
-theorem preimage_force_dense (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem preimage_force_dense ⟪applicationEnvironment⟫
     {P p f B Y x : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P) :
     Force R H env (Fin.lastCases x (args3 f B Y)) P p preimageFormula ↔
       ∀ q, (Project.FirstOrderSemantics.reduct M).mem q P → MapRel R env q p → ∃ r,
@@ -573,13 +549,11 @@ theorem preimage_force_dense (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat
 
 /-- Directly reuse the already accepted parameter-value Separation and its
 literal movement theorem. This gives the SAME support, without a new collector. -/
-theorem construct_Spart (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem construct_Spart (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w S f Bi Yi : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪actionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup I (env G) S)
     (hf : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) f)
     (hBi : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) Bi)
@@ -601,8 +575,7 @@ theorem construct_Spart (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (fun j => Fin.cases (hFixf pi hpi act hAct) (Fin.cases (hFixBi pi hpi act hAct)
       (Fin.cases (hFixYi pi hpi act hAct) (fun t => Fin.elim0 t))) j) preimageFormula hSep hSep
 
-theorem mem_Spart (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
+model_theorem mem_Spart ⟪applicationEnvironment⟫
     {P f Bi Yi name nu p : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
     (hName : ForcingSeparation.Separated R H env (args3 f Bi Yi) P Bi name preimageFormula)
     (hp : (Project.FirstOrderSemantics.reduct M).mem p P) :
@@ -629,12 +602,8 @@ def Pieces {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     ForcingSeparation.Separated (orderFormula (rho 0) mul) (domain rho G F) env
       (args3 (env f) Bi Yi) (env (rho 6)) Bi Si preimageFormula
 
-theorem construct_pieces (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F S mul top O f s A X Y i ci : Fin k)
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+model_theorem construct_pieces (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I K B w G F S mul top O f s A X Y i ci : Fin k)
+    ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
     (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
     (ht : ForcingWithTopCarrier.Empty (env top))

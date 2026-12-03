@@ -49,9 +49,7 @@ theorem rootCounts_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat
     ForcingGermDensity.ordinalCount_semantics hM]
   rfl
 
-theorem rootCounts_reindex (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (other : Fin n → M.Carrier .set)
-    (base : Fin k → Fin n) (he : ∀ i, other (base i) = env i) (rho : Fin 7 → Fin k)
+model_theorem rootCounts_reindex (hM : FirstOrder.Theory.Models M nativeZF) ⟪assignmentReindexing⟫
     (I mul q w top selection r labelSet : Fin k) (d : M.Carrier .set) :
     RootCounts hM other (fun j => base (rho j)) (base I) (base mul) (base q) (base w)
       (base top) (base selection) (base r) (base labelSet) d ↔
@@ -63,8 +61,7 @@ theorem rootCounts_reindex (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat
   simp only [RootCounts,OrdinalCount,ForcingPrincipalFilter.EqF,
     ForcingEquivariantMix.forces_order_congr hR,he]
 
-theorem inverseCounts_of_rootCounts (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem inverseCounts_of_rootCounts (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B mul q w top selection r labelSet root germGroup s ac d movedD : Fin k)
     (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
       (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))

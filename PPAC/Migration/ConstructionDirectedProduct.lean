@@ -2,7 +2,7 @@
 multiplication used by DirectLimits:32-60. SAME common-future carrier and
 projection. Well-definedness follows from original stage map_mul plus
 common-future equality; NO transition injectivity or chosen representatives. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionDirectedMonoidData
 
 namespace PPAC.Migration.ConstructionDirectedProduct
@@ -100,10 +100,9 @@ def value {m : Nat} (J Domains Muls projection a b c : Fin m) : Project.Formula 
   (m+1))).succ).succ).succ ((0 : Fin (m+3))).succ ((((b).succ).succ).succ).succ)) (ProjectSyntax.encode
   id (ForcingDiagramOrder.product ((((projection).succ).succ).succ).succ ((((0 : Fin
   (m+1))).succ).succ).succ (0 : Fin (m+4)) ((((c).succ).succ).succ).succ)))))))))
-interpret_project_formula value {m} (J Domains Muls projection a b c) ↔ Value
-  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedMonoidData.productAt_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M), ConstructionDirectedMonoidData.productAt_semantics hM]
+certify_project_model value {m} (J Domains Muls projection a b c) ↔ Value
+  using [source_encoding, project_source_rule ForcingDiagramOrder.product,
+    ConstructionDirectedMonoidData.productAt]
 
 def pairValue {m : Nat} (J Domains Muls projection p c : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0))
@@ -113,8 +112,7 @@ theorem pairValue_freeClosed {m : Nat} (J Domains Muls projection p c : Fin m) :
     (pairValue J Domains Muls projection p c).FreeClosed := by
   simp -implicitDefEqProofs [pairValue,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,value_freeClosed]
 
-theorem pairValue_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains Muls projection p c : Fin m) :
+model_theorem pairValue_semantics ⟪modelFormulaEnvironment⟫ (J Domains Muls projection p c : Fin m) :
     Project.Formula.satisfies env (pairValue J Domains Muls projection p c) ↔
       ∃ a b, PureKuratowski.Code M (env.bound p) a b ∧
         Value (env.bound J) (env.bound Domains) (env.bound Muls) (env.bound projection) a b (env.bound c) := by
@@ -164,15 +162,8 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨p,hcode⟩ := KuratowskiZF.exists_code hM a b
     exact ⟨p,hcode,(hGraph p c).mpr ⟨(hB p).mpr ⟨a,b,ha,hb,hcode⟩,(he p c).mpr ⟨a,b,hcode,hv⟩⟩⟩
 
-def graph {m : Nat} (J Domains Muls projection G : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.forallE (.iff
-    (ProjectSyntax.encode id (ForcingDiagramOrder.product G.succ.succ.succ 2 1 0))
-    (value J.succ.succ.succ Domains.succ.succ.succ Muls.succ.succ.succ projection.succ.succ.succ 2 1 0))))
-
-interpret_project_formula graph {m} (J Domains Muls projection G) ↔ Graph
-  closed_with [ProjectSyntax.freeClosed, value_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M), value_semantics hM]
+project_model graph {m} (J Domains Muls projection G) ↔ Graph
+  atom_rules []
+  using [object_iff, source_encoding, project_source_rule ForcingDiagramOrder.product, value]
 
 end PPAC.Migration.ConstructionDirectedProduct

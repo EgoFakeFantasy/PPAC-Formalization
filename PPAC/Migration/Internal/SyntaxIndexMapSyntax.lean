@@ -1,19 +1,15 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxForestFromFields
 
 /-! 内部bound/free索引的完整非单射映射图；不以宿主函数替代实际集合图。 -/
 namespace PPAC.Migration.Internal.SyntaxIndexMapSyntax
 open Source SourceAlgebra SourceLogic SyntaxTermSyntax SequenceSyntax
 
-def indexMap {m} (w r a b : Fin m) : Formula m := (contexts w a b).conj (sequence r a b)
+source_relation indexMap {m n} (w r a b : Fin m) via ρ := ⟪contexts(w, a, b) ∧ sequence(r, a, b)⟫
 
-def maps {m} (w r s a b c d : Fin m) : Formula m :=
-  (indexMap w r a c).conj (indexMap w s b d)
+source_relation maps {m n} (w r s a b c d : Fin m) via ρ := ⟪indexMap(w, r, a, c) ∧ indexMap(w, s, b, d)⟫
 
 def selectMap {m} (bound : Bool) (r s : Fin m) : Fin m := if bound then r else s
-
-derive_rename indexMap {m n} (w r a b) with ρ using [Formula.rename, contexts_rename, sequence_rename]
-
-derive_rename maps {m n} (w r s a b c d) with ρ using [Formula.rename, indexMap_rename]
 
 theorem selectMap_map {m n} (bound : Bool) (r s : Fin m) (ρ : Fin m → Fin n) :
     ρ (selectMap bound r s) = selectMap bound (ρ r) (ρ s) := by cases bound <;> rfl

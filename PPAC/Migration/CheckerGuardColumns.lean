@@ -37,9 +37,8 @@ private theorem free_layout {k} (body : Source.Formula k) :
 
 /-- The zero-bound routing may be eliminated before instantiating the
 actual source formula or expanding its syntax. -/
-private theorem free_query {k w z F H P T X E R K B ne b f D S raw out}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (reach : Reached hM H b)
+private model_theorem free_query {k w z F H P T X E R K B ne b f D S raw out}
+    ⟪quotientWithQuotedFalsum⟫ (reach : Reached hM H b)
     (body : Source.Formula k) (v : Fin k → {x // (V).mem x K}) (nf : Num (M := M) k f)
     (names : NamedTable hM w E b S (fun i => (v i).val))
     (quoted : HenkinAxioms.Quoted (M := M) (bound := []) (Syntax.formula (fun i => .fvar (fo_bound_variable i)) body) w raw)
@@ -88,9 +87,8 @@ private theorem condition_intro {w z f b S G nil raw q}
   · exact (mixed_at e (old 0) (slot 0) (old 4) (old 1) (old 2) (old 1) (old 3) (slot 1) (slot 2)).mpr mix
   · exact (HenkinTrajectory.consequence_at e (old 0) (old 1) (old 3) (old 5) (slot 2)).mpr proof
 
-theorem condition_at_column {w z F H P T X E R K B b a f D S physical result}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (reach : Reached hM H b)
+model_theorem condition_at_column {w z F H P T X E R K B b a f D S physical result}
+    ⟪quotientWithQuotedFalsum⟫ (reach : Reached hM H b)
     (v : Fin 42 → {x // (V).mem x K}) (inPoset : (V).PairMember I (v 41).val (v 33).val B)
     (nf : Num (M := M) 42 f) (names : NamedTable hM w E b S (fun i => (v i).val))
     (query : Mixed (M := M) w D S a f z b physical result) : ConditionAt hM w z f b S T := by
@@ -172,9 +170,8 @@ private theorem project_names {w E f j z b S k t whole graph args c p P x} (ps :
 
 /-- Evaluate any legal projected domain query, including one selected at
 a nonstandard index in the compact bound column. -/
-theorem domain_at_column {w z F H P T X E R K B ne b f j k S t whole graph args nil raw out c}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (reach : Reached hM H b)
+model_theorem domain_at_column {w z F H P T X E R K B ne b f j k S t whole graph args nil raw out c}
+    ⟪quotientWithQuotedFalsum⟫ (reach : Reached hM H b)
     (ps : Fin 40 → {x // (V).mem x K}) (p carrier x : {y // (V).mem y K})
     (n41 : Num (M := M) 41 j) (n40 : Num (M := M) 40 k)
     (base : NamedTable hM w E b S (appendValue p.val (appendValue carrier.val (fun i => (ps i).val))))

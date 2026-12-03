@@ -22,11 +22,9 @@ open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (MapsTo)
 set_option maxRecDepth 8192
 
-theorem length_le_of_dvd (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem length_le_of_dvd (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W plus T H x y a b : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hAdd : AdditionGraph hM w plus)
     (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hx : Length w D L x a) (hy : Length w D L y b) (hDiv : Divides W H x y) :
@@ -37,11 +35,9 @@ theorem length_le_of_dvd (hM : FirstOrder.Theory.Models M nativeZF)
     ((hW x).mpr (ConstructionMergerWordLength.length_raw hx)) hprod hx hc hy
   exact (ConstructionBaseMonoid.le_iff hM hw hAdd hx.1 hy.1).mp ⟨c,hc.1,hLen⟩
 
-theorem snoc_not_dvd_prefix (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem snoc_not_dvd_prefix (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W plus T H z pref q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hAdd : AdditionGraph hM w plus)
     (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hCons : Cons w D L z pref q) : ¬ Divides W H q pref := by
@@ -53,11 +49,9 @@ theorem snoc_not_dvd_prefix (hM : FirstOrder.Theory.Models M nativeZF)
   · have hnOrd := hw.members_areOrdinals hZF n hn.1
     exact KP.mem_irrefl_d (ZF.modelsKP hZF) n (hnOrd.transitive m hmn n hSucc.predecessor_mem)
 
-theorem snoc_not_dvd_old (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem snoc_not_dvd_old (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W B H T z pref q m oldm : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hB : Representatives W W B) (hH : MapsTo B W H)
     (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hCons : Cons w D L z pref q) (hOld : Old zero D m oldm) : ¬ Divides W H q oldm := by
@@ -83,11 +77,9 @@ theorem coneAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
     GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionBaseMonoid.divides_semantics (M := M)]
   rfl
 
-theorem snoc_cone_intersection (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem snoc_cone_intersection (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W B H T plus z t j pref sz st sj : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hB : Representatives W W B) (hH : MapsTo B W H)
     (hAdd : AdditionGraph hM w plus) (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hZ : Cons w D L z pref sz) (hT : Cons w D L t pref st) (hJ : Cons w D L j pref sj)
@@ -143,11 +135,9 @@ theorem joinAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
     ConstructionBaseMonoid.divides_semantics (M := M),joinProperty_semantics hM]
   rfl
 
-theorem exists_cone_join (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_cone_join (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W B H T plus unit : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hW : Carrier w D L W) (hB : Representatives W W B) (hH : MapsTo B W H)
     (hAdd : AdditionGraph hM w plus) (hTable : ActionTable w D L zero mul A T) (hLaws : Laws w D L zero T H)
     (hmW : LeftCancelMonoid W H unit) (hOldJoins : ConditionalJoins D mul) (hLetters : HasConeJoins D L A) :
@@ -197,12 +187,9 @@ theorem exists_cone_join (hM : FirstOrder.Theory.Models M nativeZF)
   intro x y a hx hy ha hxa hya
   exact (he a).mp (hAll a ((hW a).mp ha)) x y hx hy hxa hya
 
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e P zero : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hc : ForcingDiagramPoset.Conical D mul e)
+    ⟪omegaZeroAndMonoid⟫ (hc : ForcingDiagramPoset.Conical D mul e)
     (hJoins : ConditionalJoins D mul)
     (hP : ConstructionMergerRelations.Prescription n D P) (hValid : ConstructionMergerRelations.Valid n D mul P) :
     ∃ C L projection K A W I T B H unit, (Representatives n D C ∧ MapsTo C L projection ∧

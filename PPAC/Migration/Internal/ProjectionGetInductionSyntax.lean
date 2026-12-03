@@ -1,31 +1,21 @@
+import PPAC.Migration.MatrixCoordinates
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProjectionGetZeroIndex
 
 /-! 内部索引归纳的全输入／全输出正确性公式；该公式不进入独立get接受定义。 -/
 namespace PPAC.Migration.Internal.ProjectionGetInductionSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax
 
-def point {m} (w x i y : Fin m) : Formula m := (ProjectionTraceSyntax.get w x i y).iff
-  ((Formula.mem x w).conj (RawCodeGetSyntax.get w x i y))
+source_relation point {m l} (w x i y : Fin m) via ρ :=
+  ⟪ProjectionTraceSyntax.get(w, x, i, y) ↔ x ∈ w ∧ RawCodeGetSyntax.get(w, x, i, y)⟫
 
-def correct {m} (w i : Fin m) : Formula m := .all (.all
-  (point w.castSucc.castSucc (Fin.last m).castSucc i.castSucc.castSucc (Fin.last (m+1))))
+source_relation correct {m l} (w i : Fin m) via ρ := ⟪∀ u u1, point(w, u, i, u1)⟫
 
 def matrix : Formula 2 := correct 0 1
 
-derive_rename point {m l} (w x i y) with ρ using
-  [Formula.iff, Formula.rename, ProjectionTraceSyntax.get_rename, RawCodeGetSyntax.get_rename]
-
-derive_rename correct {m l} (w i) with ρ using
-  [Formula.rename, point_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (i : Fin m) : MinimalPredicates.pred matrix ρ i = correct (ρ 0) i := by
-  have h0 : Fin.lastCases i ρ (0 : Fin 2) = ρ 0 := by
-    change Fin.lastCases i ρ (0 : Fin 1).castSucc = ρ 0
-    exact Fin.lastCases_castSucc _
-  have h1 : Fin.lastCases i ρ (1 : Fin 2) = i := by
-    change Fin.lastCases i ρ (Fin.last 1) = i
-    exact Fin.lastCases_last
-  simp only [MinimalPredicates.pred, matrix, correct_rename, h0, h1]
+  simp (disch := decide) only [MinimalPredicates.pred, matrix, correct_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem at_value {m} {Γ : Context m} (w i x y : Fin m) (hc : Derives Γ (correct w i)) : Derives Γ (point w x i y) := by
   have h0 := Derives.allE x hc

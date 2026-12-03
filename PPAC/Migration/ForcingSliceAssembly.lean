@@ -44,10 +44,8 @@ def Part {k : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (env : Fin k → M.Ca
     (P c a b p x y : M.Carrier .set) : Prop :=
   Force R H env (five c a b x y) P p ForcingSliceGraphs.boundedFormula
 
-private theorem part_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P c a b p x y : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P) :
+private model_theorem part_iff ⟪applicationEnvironment⟫
+    {P c a b p x y : M.Carrier .set} ⟪preorderPresentation⟫ :
     Part R H env P c a b p x y ↔ Forces false R env P x a p ∧ Forces false R env P y b p ∧
       Force R H env (args3 c x y) P p (Source.SetLanguage.edge 0 1 2) := by
   change (_ ∧ _ ∧ Force R H env (five c a b x y) P p (Source.SetLanguage.edge 0 3 4)) ↔ _
@@ -60,10 +58,8 @@ private theorem part_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   simpa only [e0,e3,e4] using ForcingRelationClass.edge_formula (H := H) (n := 5) hM hpre hp
     (five c a b x y) (0 : Fin 5) 3 4
 
-private theorem part_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P c a b p x y x' y' : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P)
+private model_theorem part_congr ⟪applicationEnvironment⟫
+    {P c a b p x y x' y' : M.Carrier .set} ⟪preorderPresentation⟫
     (hx : Forces true R env P x x' p) (hy : Forces true R env P y y' p) :
     Part R H env P c a b p x y ↔ Part R H env P c a b p x' y' := by
   apply ForcingFormula.tuple_congr hM hpre ForcingSliceGraphs.boundedFormula _ _ p hp
@@ -147,8 +143,7 @@ theorem regular {k : Nat} {R : Formula (k+2)} {H : Formula (k+1)} {Q : Formula (
   obtain ⟨s,hs,hsr,i,hi,c,hc,a,b,hQ,hPart⟩ := hRel r hr (hpre.1 r hr)
   exact ⟨s,hs,hpre.2 s r q hs hr hq hsr hrq,i,hi,c,hc,a,b,hQ,hPart⟩
 
-theorem congruent (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {Q : Formula (k+3)}
+model_theorem congruent ⟪modelRelationArity⟫ {H : Formula (k+1)} {Q : Formula (k+3)}
     {env : Fin k → M.Carrier .set} {P O choices p x y x' y' : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn R env P)
     (hx : Forces true R env P x x' p) (hy : Forces true R env P y y' p) :
@@ -163,8 +158,7 @@ theorem congruent (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       (ForcingAtomicBasic.eq_mono hM hpre hr hrp hx) (ForcingAtomicBasic.eq_mono hM hpre hr hrp hy)).mp hPart⟩
   exact ⟨one hx hy,one (ForcingAtomicBasic.eq_symm hM hx) (ForcingAtomicBasic.eq_symm hM hy)⟩
 
-theorem move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k) (Q : Formula (k+3))
+model_theorem move (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k) (Q : Formula (k+3))
     {I K B w O choices pi act p q x y x' y' : M.Carrier .set}
     (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
     (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
@@ -209,8 +203,7 @@ private theorem parameter_pair {k : Nat} (env : Fin k → M.Carrier .set) (Q : F
 
 /-- Eliminate the ACTUAL constructor equations of Q. This is not a slice
 correctness assumption: both member laws are proved from parameter_spec_iff. -/
-private theorem parameter_facts (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F S mul top O f s A X Y : Fin k)
+private model_theorem parameter_facts (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F S mul top O f s A X Y : Fin k)
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
     (hY : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env Y))
@@ -299,8 +292,7 @@ private theorem parameter_facts (hM : FirstOrder.Theory.Models M nativeZF) {k : 
         simpa only [rr,he] using hApp
 
 
-private theorem parameter_eq (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F S mul top O f s A X Y : Fin k)
+private model_theorem parameter_eq (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F S mul top O f s A X Y : Fin k)
     {i a b a' b' : M.Carrier .set}
     (h : Holds (ForcingSliceParameters.parameterFormula rho G F S mul top O f s A X Y) env i a b)
     (h' : Holds (ForcingSliceParameters.parameterFormula rho G F S mul top O f s A X Y) env i a' b') : a = a' ∧ b = b' := by
@@ -308,10 +300,8 @@ private theorem parameter_eq (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat
     ((parameter_pair env _ i a b).mp h) ((parameter_pair env _ i a' b').mp h')
   exact ⟨congrFun he 0,congrFun he 1⟩
 
-private theorem injection_pair (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
-    {P p c a b : M.Carrier .set} (hpre : ForcingAtomicBasic.PreorderOn R env P)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P) :
+private model_theorem injection_pair ⟪applicationEnvironment⟫
+    {P p c a b : M.Carrier .set} ⟪preorderPresentation⟫ :
     Force R H env (Fin.lastCases c (args2 a b)) P p (Source.SetLanguage.injection 2 0 1) ↔
       Force R H env (args3 c a b) P p (Source.SetLanguage.injection 0 1 2) := by
   rw [Source.SetLanguage.injection,Source.SetLanguage.injection,
@@ -439,11 +429,8 @@ private theorem union_injective {choices p q x y z : M.Carrier .set}
 /-- Source totality uses the ALREADY accepted dense occurrence cover and
 internal ordinal least index, then the actual Q selector. No source-piece
 cover of X, external index selection, or simultaneous default family. -/
-private theorem union_total (I K B w checkedO Cart p : Fin k) {choices : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+private model_theorem union_total (I K B w checkedO Cart p : Fin k) {choices : M.Carrier .set}
+    ⟪presentationActionAndFilter⟫
     (htop : ForcingWithTopCarrier.Empty (env top))
     (hA : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env A))
     (hCheckedO : ForcingCheckName.Checked (env top) (env O) (env checkedO))
@@ -500,13 +487,9 @@ end ActualPieces
 support are exactly the source inputs. The ACTUAL Q equations discharge the
 partition/subset/disjointness consumers; the EXISTING collector constructs
 the one graph and full source injection, including functionOn and no junk. -/
-theorem assemble (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem assemble (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F S H mul top O f s A X Y checkedO Cart choices p : Fin k)
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
     (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
     (hH : ForcingConjugationGraph.Subgroup (env I) (env G) (env H))

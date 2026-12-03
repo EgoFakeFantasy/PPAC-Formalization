@@ -12,8 +12,7 @@ open ForcingCheckName (Checked)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
 
-private theorem checked_value_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
+private model_theorem checked_value_unique (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (mul : Fin k)
     {I K B w one d r top name theta psi ntheta npsi : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
     (hp : ForcingProductFamily.Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
@@ -31,20 +30,14 @@ private theorem checked_value_unique (hM : FirstOrder.Theory.Models M nativeZF) 
     (fun q _ => (orderFormula_semantics env (rho 0) mul q top).mpr (Or.inl ht))
     (ForcingAtomicBasic.condition hM he) hTheta hPsi).mp he
 
-theorem preliminary_eq_iff (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem preliminary_eq_iff ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r
       K B one mu history kappa mark H C incoming base zero vertices names rootIndex rootU group : Fin k)
     {d vertex localRoot index U label other tau sigma : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
+    ⟪omegaAndHartogsCardinal⟫
     (hD : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+    ⟪mergersAndRows⟫
+    ⟪monoidAndPresentation⟫
     (hG : ForcingLabelPermutations.Carrier (env I) (env G))
     (hF : ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F))
     (hTop : ForcingWithTopCarrier.Empty (env top))

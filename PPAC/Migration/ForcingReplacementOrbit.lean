@@ -64,10 +64,9 @@ theorem moved_unique (hM : FirstOrder.Theory.Models M nativeZF) {v : Fin 7 → M
   subst b
   exact ForcingNameConjugacy.unique hM (ForcingProductFamily.action_permutation ((mapRel_action _ _ _).mp ha)).1 hm hm'
 
-theorem exists_orbit (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem exists_orbit (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (W : M.Carrier .set) :
+    ⟪permutationPresentation⟫ (W : M.Carrier .set) :
     ∃ O, ∀ out, (Definitional.Project.FirstOrderSemantics.reduct M).mem out O ↔ Orbit v G W out := by
   obtain ⟨J,hJ⟩ := ForcingCohenCoordinates.exists_cartesian hM G W
   let inputs : Fin 9 → M.Carrier .set := Fin.lastCases W (Fin.lastCases G v)
@@ -108,10 +107,9 @@ theorem exists_orbit (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M
       (hr z out).mpr ((hm z out).mpr ⟨g,hg,eta,heta,hz,hmove⟩)⟩
 
 /-- The source multiplication-of-orbits calculation, using actual graph laws. -/
-theorem orbit_move (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem orbit_move (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G W h a child image : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G)
+    ⟪permutationPresentation⟫
     (hh : (Definitional.Project.FirstOrderSemantics.reduct M).mem h G)
     (ha : MapRel actionFormula v h a) (hc : Orbit v G W child) (hi : Action (v 6) a child image) :
     Orbit v G W image := by
@@ -124,10 +122,9 @@ theorem orbit_move (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.C
     ForcingNameConjugacy.composition hM (ForcingProductFamily.action_permutation ((mapRel_action _ _ _).mp ha)).1
       (ForcingProductFamily.action_permutation ((mapRel_action _ _ _).mp hb)).1 hab hm hi⟩
 
-theorem orbit_contains (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem orbit_contains (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G W eta : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hn : ForcingNames.IsName (v 6) eta)
+    ⟪permutationPresentation⟫ (hn : ForcingNames.IsName (v 6) eta)
     (he : (Definitional.Project.FirstOrderSemantics.reduct M).mem eta W) : Orbit v G W eta := by
   obtain ⟨g,hg,hgi⟩ := ForcingConditionGraphs.exists_identity hM I
   obtain ⟨a,ha⟩ := ForcingProductFamily.exists_action hM hp hg
@@ -137,10 +134,9 @@ theorem orbit_contains (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 →
 
 /-- Source replacementBound construction from a collected set of HS seeds.
 The entire group fixes this bound; every seed belongs at every condition. -/
-theorem exists_bound (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem exists_bound (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F W : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (hW : ∀ eta, (Definitional.Project.FirstOrderSemantics.reduct M).mem eta W → HS actionFormula v G (v 6) F eta) :
     ∃ bound, HS actionFormula v G (v 6) F bound ∧
       (∀ child p, PureKuratowski.PairMember M child p bound ↔

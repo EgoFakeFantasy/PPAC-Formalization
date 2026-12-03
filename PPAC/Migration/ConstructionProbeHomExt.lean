@@ -1,6 +1,6 @@
 /- Pinned ProbeWords.Word.hom_ext (688-700), consumed by Path.presentedHom_ext.
 Use the existing formula-indexed Raw induction and actual generator product. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeLiftHomSyntax
 
 namespace PPAC.Migration.ConstructionProbeHomExt
@@ -17,15 +17,9 @@ set_option maxRecDepth 8192
 def AgreeAt (q F H : M.Carrier .set) : Prop := ∀ y z,
   PureKuratowski.PairMember M q y F → PureKuratowski.PairMember M q z H → y = z
 
-def agreeAt {m : Nat} (q F H : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ q.succ.succ 1))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge H.succ.succ q.succ.succ 0))
-      (Project.Formula.extensionalEq (.bound 1) (.bound 0)))))
-
-interpret_project_formula agreeAt {m} (q F H) ↔ AgreeAt
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+project_model agreeAt {m} (q F H) ↔ AgreeAt
+  atom_rules []
+  using [source_encoding, source_edge, extensional_eq]
 
 def agreement {m : Nat} (W F H q : Fin m) : Project.Formula 1 m :=
   .imp (.mem (.bound q) (.bound W)) (agreeAt q F H)
@@ -33,8 +27,7 @@ def agreement {m : Nat} (W F H q : Fin m) : Project.Formula 1 m :=
 theorem agreement_freeClosed {m : Nat} (W F H q : Fin m) : (agreement W F H q).FreeClosed := by
   simp -implicitDefEqProofs [agreement,Definitional.Formula.FreeClosed,agreeAt_freeClosed]
 
-theorem agreement_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (W F H q : Fin m) :
+model_theorem agreement_semantics ⟪modelFormulaEnvironment⟫ (W F H q : Fin m) :
     Project.Formula.satisfies env (agreement W F H q) ↔
       ((Project.FirstOrderSemantics.reduct M).mem (env.bound q) (env.bound W) →
         AgreeAt (env.bound q) (env.bound F) (env.bound H)) := by
@@ -42,12 +35,9 @@ theorem agreement_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
     Project.Term.eval_bound,agreeAt_semantics hM]
 
 /-- Source normal-form induction: old agreement and generator agreement determine every word. -/
-theorem pointwise (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem pointwise (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit K N J mulN F H : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hK : MapsTo S W K) (hGen : GeneratorGraph w D S unit K)
@@ -91,12 +81,9 @@ theorem pointwise (hM : FirstOrder.Theory.Models M nativeZF)
   exact (he q).mp (hAll q (word_raw hW hq)) hq
 
 /-- Equality of the actual internal function graphs, not just their host interpretations. -/
-theorem hom_ext (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem hom_ext (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit K N J mulN F H : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
+    ⟪omegaZeroAndMonoid⟫ (hAlpha : Alphabet D mul e S I A E)
     (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
     (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
     (hK : MapsTo S W K) (hGen : GeneratorGraph w D S unit K)

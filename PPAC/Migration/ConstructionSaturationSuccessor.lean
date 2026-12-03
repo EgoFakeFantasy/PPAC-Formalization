@@ -2,7 +2,7 @@
 Read the actual current row, execute the SAME selected complete round,
 compose ALL old incoming legs and the original base inclusion, and append
 the new actual row using the existing full Valid-preservation theorem. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionSaturationStep
 
 namespace PPAC.Migration.ConstructionSaturationSuccessor
@@ -31,8 +31,7 @@ def Value (hM : FirstOrder.Theory.Models M nativeZF)
     SelfExtension J next Domains Out W identity NewDomains NewOut ∧
     ConstructionRoundSelection.Pack W G unitW markW HW CW NewOut baseW J output
 
-theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
+model_theorem value_unique ⟪constructibleOrderModel⟫
     {w Q R top D mul e mark H C zero one K mu J S prev x y : M.Carrier .set}
     (hV : Valid hM w Q R top D mul e mark H C J S)
     (hx : Value hM w Q R top D mul e mark H C zero one K mu J S prev x)
@@ -84,9 +83,7 @@ theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨rfl,rfl,rfl⟩ := ConstructionTowerCanonicalLimit.self_unique hM hSelf hSelf'
   exact ConstructionTowerCanonicalLimit.packet_unique hM hPack hPack'
 
-theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem exists_value ⟪orderedModelWithDirectedChoice⟫
     {w Q R top D mul e mark H C zero one u K mu J S prev : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hQ : ConstructionFractionOrder.Carrier w Q)
@@ -146,92 +143,15 @@ theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨output,hValue,fun other hOther => value_unique hM hOrder hV hOther hValue,
     next,S',hAppend,hValid,hSmall'⟩
 
-def value {m : Nat} (w Q R top D mul e mark H C zero one K mu J S prev output : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionTowerHistory.chart 0
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  S.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (23 : Fin (m+24))) (.conj (ConstructionTowerHistory.row
-  S.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  prev.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (22 : Fin (m+24)) (21 : Fin (m+24)) (20 : Fin (m+24)) (19 : Fin (m+24)) (18 : Fin (m+24)) (17 : Fin
-  (m+24)) (16 : Fin (m+24)) (15 : Fin (m+24))
-  prev.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)
-  (.conj (Project.Formula.isSuccessor (.bound
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)
-  (.bound
-  prev.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))
-  (.conj (Project.Formula.isSuccessor (.bound (14 : Fin (m+24))) (.bound
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))
-  (.conj (ConstructionSaturationStep.picked
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (22 : Fin (m+24)) (21 : Fin (m+24)) (20 : Fin (m+24)) (19 : Fin (m+24)) (18 : Fin (m+24)) (17 : Fin
-  (m+24))
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  K.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mu.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (13 : Fin (m+24))) (.conj (ConstructionSaturationStep.candidate
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (22 : Fin (m+24)) (21 : Fin (m+24)) (20 : Fin (m+24)) (19 : Fin (m+24)) (18 : Fin (m+24)) (17 : Fin
-  (m+24))
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  K.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mu.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (13 : Fin (m+24))) (.conj (ConstructionRoundSelection.pack (11 : Fin (m+24)) (10 : Fin (m+24)) (9 : Fin
-  (m+24)) (8 : Fin (m+24)) (7 : Fin (m+24)) (6 : Fin (m+24)) (5 : Fin (m+24)) (12 : Fin (m+24))
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (13 : Fin (m+24))) (.conj (ConstructionTowerSuccessor.graph
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (23 : Fin (m+24)) (16 : Fin (m+24)) (5 : Fin (m+24)) (11 : Fin (m+24)) (4 : Fin (m+24))) (.conj
-  (ConstructionDirectedWeightData.weightFamily
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (23 : Fin (m+24)) (11 : Fin (m+24)) (4 : Fin (m+24))) (.conj (ConstructionTowerSuccessor.successorEquation
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (16 : Fin (m+24)) (22 : Fin (m+24)) (5 : Fin (m+24)) (4 : Fin (m+24))) (.conj
-  (ConstructionProbeMappedPathSyntax.nodeMap (15 : Fin (m+24)) (5 : Fin (m+24)) (3 : Fin (m+24))) (.conj
-  (ConstructionRoundStepSyntax.mapFields
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (11 : Fin (m+24))
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (10 : Fin (m+24))
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (9 : Fin (m+24))
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (8 : Fin (m+24))
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (7 : Fin (m+24)) (6 : Fin (m+24)) (3 : Fin (m+24))) (.conj (ConstructionTowerSuccessor.selfExtension
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (14 : Fin (m+24)) (23 : Fin (m+24)) (4 : Fin (m+24)) (11 : Fin (m+24)) (2 : Fin (m+24)) (1 : Fin (m+24))
-  (0 : Fin (m+24))) (ConstructionRoundSelection.pack (11 : Fin (m+24)) (10 : Fin (m+24)) (9 : Fin (m+24)) (8
-  : Fin (m+24)) (7 : Fin (m+24)) (6 : Fin (m+24)) (0 : Fin (m+24)) (3 : Fin (m+24))
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  output.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))))))))))))))))))))))))))))))))))))))
-
-interpret_project_formula value {m} (w Q R top D mul e mark H C zero one K mu J S prev output) ↔ Value hM
-  closed_with [ConstructionTowerHistory.chart_freeClosed, ConstructionTowerHistory.row_freeClosed,
-    Project.Formula.isSuccessor, ConstructionSaturationStep.picked_freeClosed,
-    ConstructionSaturationStep.candidate_freeClosed, ConstructionRoundSelection.pack_freeClosed,
-    ConstructionTowerSuccessor.graph_freeClosed, ConstructionDirectedWeightData.weightFamily_freeClosed,
-    ConstructionTowerSuccessor.successorEquation_freeClosed, ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,
-    ConstructionRoundStepSyntax.mapFields_freeClosed, ConstructionTowerSuccessor.selfExtension_freeClosed]
-  interpreted_with [ConstructionTowerHistory.chart_semantics hM 0, ConstructionTowerHistory.row_semantics hM,
-    Project.Formula.satisfies_isSuccessor_iff, ConstructionSaturationStep.picked_semantics hM,
-    ConstructionSaturationStep.candidate_semantics hM, ConstructionRoundSelection.pack_semantics hM,
-    ConstructionTowerSuccessor.graph_semantics hM, ConstructionDirectedWeightData.weightFamily_semantics hM,
-    ConstructionTowerSuccessor.successorEquation_semantics hM, ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,
-    ConstructionRoundStepSyntax.mapFields_semantics hM, ConstructionTowerSuccessor.selfExtension_semantics hM]
+project_model value {m} (w Q R top D mul e mark H C zero one K mu J S prev output) ↔ Value hM
+  atom_rules [
+    NodeMap ↦ (model_args% ConstructionProbeMappedPathSyntax.nodeMap),
+    MapFields ↦ (model_args% ConstructionRoundStepSyntax.mapFields)]
+  using [ConstructionTowerHistory.chart 0, ConstructionTowerHistory.row, project_shape_rule isSuccessor,
+    ConstructionSaturationStep.picked, ConstructionSaturationStep.candidate, ConstructionRoundSelection.pack,
+    ConstructionTowerSuccessor.graph, ConstructionDirectedWeightData.weightFamily,
+    ConstructionTowerSuccessor.successorEquation, ConstructionProbeMappedPathSyntax.nodeMap,
+    ConstructionRoundStepSyntax.mapFields, ConstructionTowerSuccessor.selfExtension]
 
 
 

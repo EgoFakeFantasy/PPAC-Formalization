@@ -18,8 +18,7 @@ def relation {k : Nat} (rho : Fin 7 → Fin k)
     (ForcingAssignedGraph.holds rho I G F mul q bound labels E w top K B zero Q labelMap bit families (fun j => j.castSucc.castSucc.castSucc) (Fin.last k).castSucc.castSucc (Fin.last (k+1)).castSucc (Fin.last (k+2)))
     (ForcingAssignedGraph.holds_freeClosed rho I G F mul q bound labels E w top K B zero Q labelMap bit families (fun j => j.castSucc.castSucc.castSucc) (Fin.last k).castSucc.castSucc (Fin.last (k+1)).castSucc (Fin.last (k+2)))
 
-theorem relation_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem relation_semantics (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I G F mul q bound labels E w top K B zero Q labelMap bit : Fin k) (families : Fin 16 → Fin k) (p x y : M.Carrier .set) :
     ForcingRelationGraphForcing.Holds (relation rho I G F mul q bound labels E w top K B zero Q labelMap bit families) env p x y ↔
       ForcingAssignedGraph.Holds hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p x y := by
@@ -29,12 +28,9 @@ theorem relation_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       (ForcingAssignedGraph.holds_semantics hM (⟨ext, fun _ => p⟩ : SetTheory.Env (Project.FirstOrderSemantics.reduct M) (k+3))
         rho I G F mul q bound labels E w top K B zero Q labelMap bit families (fun j => j.castSucc.castSucc.castSucc) (Fin.last k).castSucc.castSucc (Fin.last (k+1)).castSucc (Fin.last (k+2))))
 
-theorem monotone (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem monotone (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6))) :
+    ⟪monoidAndPresentation⟫ :
     ForcingRelationGraphForcing.Monotone (orderFormula (rho 0) mul) (actionAt rho)
       (relation rho I G F mul q bound labels E w top K B zero Q labelMap bit families) env (env (rho 6)) (env G) (env F) := by
   intro p r x y _ hr hrp _ _ h
@@ -42,12 +38,9 @@ theorem monotone (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (ForcingAssignedGraph.holds_mono hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit one families hm hp hr hrp
       ((relation_semantics hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p x y).mp h))
 
-theorem congruent (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem congruent (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6))) :
+    ⟪monoidAndPresentation⟫ :
     ForcingRelationGraphForcing.Congruent (orderFormula (rho 0) mul) (actionAt rho)
       (relation rho I G F mul q bound labels E w top K B zero Q labelMap bit families) env (env (rho 6)) (env G) (env F) := by
   intro p x y x' y' _ _ _ _ hxx hyy
@@ -55,12 +48,9 @@ theorem congruent (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ((ForcingAssignedGraph.holds_congr hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit one families hm hp hxx hyy).trans
       (relation_semantics hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p x' y').symm)
 
-theorem regular (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem regular (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6))) :
+    ⟪monoidAndPresentation⟫ :
     ForcingRelationGraphForcing.Regular (orderFormula (rho 0) mul) (actionAt rho)
       (relation rho I G F mul q bound labels E w top K B zero Q labelMap bit families) env (env (rho 6)) (env G) (env F) := by
   intro p x y hpW _ _ hd

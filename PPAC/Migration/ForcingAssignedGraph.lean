@@ -115,17 +115,13 @@ theorem holds_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
   simp only [holds,Holds,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingMapConditions.rel_semantics (M := M),witness_semantics hM]
   rfl
 
-theorem witness_condition (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit : Fin k) (families : Fin 16 → Fin k) {p x y : M.Carrier .set}
+model_theorem witness_condition (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E w top K B zero Q labelMap bit : Fin k) (families : Fin 16 → Fin k) {p x y : M.Carrier .set}
     (h : Witness hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p x y) : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)) := by
   obtain ⟨d,vertex,j,tau,t,index,U,z,labelName,hd,hCode,hVertex,hj,hEntry,hz,hpz,hAssigned,hLabel,hx,hy⟩ := h
   exact ForcingAtomicBasic.condition hM hx
 
-theorem witness_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k) {p r x y : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+model_theorem witness_mono (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k) {p r x y : M.Carrier .set}
+    ⟪monoidAndPresentation⟫
     (hr : (Project.FirstOrderSemantics.reduct M).mem r (env (rho 6))) (hrp : MapRel (orderFormula (rho 0) mul) env r p)
     (h : Witness hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p x y) : Witness hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families r x y := by
   obtain ⟨d,vertex,j,tau,t,index,U,z,labelName,hd,hCode,hVertex,hj,hEntry,hz,hpz,hAssigned,hLabel,hx,hy⟩ := h
@@ -136,11 +132,8 @@ theorem witness_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     hpre.2 r p z hr hpW hzW hrp hpz,hAssigned,hLabel,
     ForcingAtomicBasic.eq_mono hM hpre hr hrp hx,ForcingAtomicBasic.eq_mono hM hpre hr hrp hy⟩
 
-theorem witness_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k) {p x y u v : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+model_theorem witness_congr (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k) {p x y u v : M.Carrier .set}
+    ⟪monoidAndPresentation⟫
     (hxu : Forces true (orderFormula (rho 0) mul) env (env (rho 6)) x u p) (hyv : Forces true (orderFormula (rho 0) mul) env (env (rho 6)) y v p)
     (h : Witness hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p x y) : Witness hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p u v := by
   obtain ⟨d,vertex,j,tau,t,index,U,z,labelName,hd,hCode,hVertex,hj,hEntry,hz,hpz,hAssigned,hLabel,hx,hy⟩ := h
@@ -149,32 +142,23 @@ theorem witness_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ForcingAtomicLaws.eq_trans hM hpre (ForcingAtomicBasic.eq_symm hM hxu) hx,
     ForcingAtomicLaws.eq_trans hM hpre (ForcingAtomicBasic.eq_symm hM hyv) hy⟩
 
-theorem holds_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k) {p r x y : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+model_theorem holds_mono (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k) {p r x y : M.Carrier .set}
+    ⟪monoidAndPresentation⟫
     (hr : (Project.FirstOrderSemantics.reduct M).mem r (env (rho 6))) (hrp : MapRel (orderFormula (rho 0) mul) env r p)
     (h : Holds hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p x y) : Holds hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families r x y := by
   have hpre := ForcingProductPoset.preorder env (rho 0) mul (rho 6) hm hp.2.2.2.2.1 hp.2.2.2.1 hp.2.2.2.2.2
   exact ⟨hr,fun t ht htr => h.2 t ht (hpre.2 t r p ht hr h.1 htr hrp)⟩
 
-theorem witness_holds (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k) {p x y : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+model_theorem witness_holds (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k) {p x y : M.Carrier .set}
+    ⟪monoidAndPresentation⟫
     (h : Witness hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p x y) : Holds hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p x y := by
   have hpre := ForcingProductPoset.preorder env (rho 0) mul (rho 6) hm hp.2.2.2.2.1 hp.2.2.2.1 hp.2.2.2.2.2
   refine ⟨witness_condition hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families h,?_⟩
   intro r hr hrp
   exact ⟨r,hpre.1 r hr,witness_mono hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit one families hm hp hr hrp h⟩
 
-theorem holds_regular (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k) {p x y : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+model_theorem holds_regular (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k) {p x y : M.Carrier .set}
+    ⟪monoidAndPresentation⟫
     (hpW : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
     (h : ∀ r, (Project.FirstOrderSemantics.reduct M).mem r (env (rho 6)) → MapRel (orderFormula (rho 0) mul) env r p →
       ∃ t, MapRel (orderFormula (rho 0) mul) env t r ∧ Holds hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families t x y) : Holds hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p x y := by
@@ -185,11 +169,8 @@ theorem holds_regular (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   obtain ⟨z,hzt,hz⟩ := ht.2 t ht.1 (hpre.1 t ht.1)
   exact ⟨z,hpre.2 z t r (witness_condition hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families hz) ht.1 hr hzt htr,hz⟩
 
-theorem holds_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k) {p x y u v : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
+model_theorem holds_congr (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k) {p x y u v : M.Carrier .set}
+    ⟪monoidAndPresentation⟫
     (hxu : Forces true (orderFormula (rho 0) mul) env (env (rho 6)) x u p) (hyv : Forces true (orderFormula (rho 0) mul) env (env (rho 6)) y v p) :
     Holds hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p x y ↔ Holds hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families p u v := by
   have hpre := ForcingProductPoset.preorder env (rho 0) mul (rho 6) hm hp.2.2.2.2.1 hp.2.2.2.1 hp.2.2.2.2.2

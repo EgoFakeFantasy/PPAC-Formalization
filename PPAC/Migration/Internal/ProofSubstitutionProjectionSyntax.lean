@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.ProjectionExprQueryTyping
 import YesMetaZFC.Automation.ObjectProofNode
 
@@ -15,21 +16,14 @@ def formulaFields : Fin 3 → Expr 6 := ProjectionTracePremises.three (.var 4) (
 theorem free_expr : freeProjection = Expr.node (.literal 2) (List.ofFn freeFields) := rfl
 theorem formula_expr : formulaProjection = Expr.node (.literal 2) (List.ofFn formulaFields) := rfl
 
-def atOne {m} (w p y : Fin m) : Formula m := .ex
-  ((SyntaxNumeralSyntax.numeral 1 (Fin.last m)).conj (RawCodeFieldSyntax.field w.castSucc p.castSucc (Fin.last m) y.castSucc))
+source_relation atOne {m l} (w p y : Fin m) via ρ :=
+  ⟪∃ x, SyntaxNumeralSyntax.numeral(1, x) ∧ RawCodeFieldSyntax.field(w, p, x, y)⟫
 
 def projections {m} (w : Fin m) (env : Fin 6 → Fin m) : Formula m :=
   (ProjectionExprQuery.query freeProjection w env).conj (ProjectionExprQuery.query formulaProjection w env)
 
-def metadata {m} (w z : Fin m) (env : Fin 6 → Fin m) : Formula m :=
-  (RawCodeFieldSyntax.field w (env 4) z (env 2)).conj (atOne w (env 4) (env 5))
-
-derive_rename atOne {m l} (w p y) with ρ using
-  [Formula.rename, SyntaxNumeralSyntax.numeral_rename, RawCodeFieldSyntax.field_rename, Formula.liftRen,
-   Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename metadata {m l} (w z : Fin m) (env : Fin 6 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [metadata, Formula.rename, RawCodeFieldSyntax.field_rename, atOne_rename]
+source_relation metadata {m l} (w z : Fin m) (env : Fin 6 → Fin m) via ρ :=
+  ⟪RawCodeFieldSyntax.field(w, env @ 4, z, env @ 2) ∧ atOne(w, env @ 4, env @ 5)⟫
 
 theorem intro_atOne {m} {Γ : Context m} (w p y one : Fin m)
     (ho : Derives Γ (SyntaxNumeralSyntax.numeral 1 one)) (hf : Derives Γ (RawCodeFieldSyntax.field w p one y)) :

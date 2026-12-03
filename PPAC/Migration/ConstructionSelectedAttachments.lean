@@ -47,11 +47,9 @@ def Attached (hM : FirstOrder.Theory.Models M nativeZF)
   ∃ n P PN, MergerCode one n P request ∧ ConstructionMergerPrescriptionMap.Graph P f PN ∧
     MergerAt w n zero N mulN eN PN W G unit O roots V GV unitV leg nextLeg S R
 
-theorem from_provenance (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem from_provenance (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one request D mul N mulN eN markN f W G unit markW O base roots V GV unitV leg nextLeg S R : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w) (hne : zero ≠ one)
+    ⟪omegaWithZero⟫ (hne : zero ≠ one)
     (hm : LeftCancelMonoid N mulN eN) (hJ : ConditionalJoins N mulN)
     (hmark : (Project.FirstOrderSemantics.reduct M).mem markN N) (hmarkne : markN ≠ eN)
     (hmW : LeftCancelMonoid W G unit) (hO : MapsTo N W O)

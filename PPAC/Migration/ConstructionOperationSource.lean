@@ -2,7 +2,7 @@
 Keep the SAME alphabet/path/quotient/action/product/root graphs needed by
 probe_gate and cone_realization; these are actual formulas, not proof tags.
 Consumers: stronger original parent bridge and SAME selected Candidate/tower. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeSuccessor
 import PPAC.Migration.ConstructionProbeWordMonoidSyntax
 import PPAC.Migration.ConstructionProbeGeneratorSyntax
@@ -56,163 +56,47 @@ def Merger (w n D mul e zero P W G unit O roots : M.Carrier .set) : Prop :=
 
 
 
-def alpha {m : Nat} (w D mul e zero mark a node S A E projection : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionProbeAlphabet.alphabet
-  D.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ
-  S.succ.succ.succ.succ.succ (4 : Fin (m+5)) A.succ.succ.succ.succ.succ E.succ.succ.succ.succ.succ) (.conj
-  (ConstructionProbeCones.coneLaws w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ
-  node.succ.succ.succ.succ.succ (2 : Fin (m+5)) S.succ.succ.succ.succ.succ
-  projection.succ.succ.succ.succ.succ A.succ.succ.succ.succ.succ) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.mapsTo (3 : Fin (m+5)) S.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ)) (.conj
-  (ConstructionProbePath.factorTable w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ node.succ.succ.succ.succ.succ (2 : Fin (m+5))) (.conj (ProjectSyntax.encode
-  id (Source.SetLanguage.mapsTo (1 : Fin (m+5)) w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ))
-  (.conj (ConstructionProbePath.terminalTable w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ node.succ.succ.succ.succ.succ a.succ.succ.succ.succ.succ (1 : Fin (m+5)))
-  (.conj (ConstructionProbeTarget.targetLaws mul.succ.succ.succ.succ.succ
-  projection.succ.succ.succ.succ.succ (1 : Fin (m+5)) A.succ.succ.succ.succ.succ (3 : Fin (m+5))) (.conj
-  (ConstructionProbeAlphabet.exitGraph mul.succ.succ.succ.succ.succ (3 : Fin (m+5))
-  mark.succ.succ.succ.succ.succ E.succ.succ.succ.succ.succ) (.conj (ConstructionProbeLetters.representatives
-  w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ (0 : Fin (m+5))) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.mapsTo projection.succ.succ.succ.succ.succ (0 : Fin (m+5))
-  S.succ.succ.succ.succ.succ)) (.conj (ConstructionProbeLetters.letters w.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ (2 : Fin (m+5)) (0 : Fin (m+5))
-  S.succ.succ.succ.succ.succ) (.conj (ConstructionProbeLetters.projectionGraph w.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ (2 : Fin (m+5)) (0 : Fin (m+5))
-  projection.succ.succ.succ.succ.succ) (ConstructionProbeAction.actionTable D.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ projection.succ.succ.succ.succ.succ
-  A.succ.succ.succ.succ.succ))))))))))))))))))
-
-interpret_project_formula alpha {m} (w D mul e zero mark a node S A E projection) ↔ Alpha
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbeAlphabet.alphabet_freeClosed,
-    ConstructionProbeCones.coneLaws_freeClosed, ConstructionProbePath.factorTable_freeClosed,
-    ConstructionProbePath.terminalTable_freeClosed, ConstructionProbeTarget.targetLaws_freeClosed,
-    ConstructionProbeAlphabet.exitGraph_freeClosed, ConstructionProbeLetters.representatives_freeClosed,
-    ConstructionProbeLetters.letters_freeClosed, ConstructionProbeLetters.projectionGraph_freeClosed,
-    ConstructionProbeAction.actionTable_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionProbeAlphabet.alphabet_semantics hM, ConstructionProbeCones.coneLaws_semantics hM,
-    ConstructionProbePath.factorTable_semantics hM, ConstructionProbePath.terminalTable_semantics hM,
-    ConstructionProbeTarget.targetLaws_semantics hM, ConstructionProbeAlphabet.exitGraph_semantics hM,
-    ConstructionProbeLetters.representatives_semantics hM, ConstructionProbeLetters.letters_semantics hM,
-    ConstructionProbeLetters.projectionGraph_semantics hM, ConstructionProbeAction.actionTable_semantics hM,
-    ForcingSupportSize.mapsTo_semantics (M := M)]
+project_model alpha {m} (w D mul e zero mark a node S A E projection) ↔ Alpha
+  atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
+    Projection ↦ (model_args% ConstructionProbeLetters.projectionGraph)]
+  using [source_encoding, ConstructionProbeAlphabet.alphabet, ConstructionProbeCones.coneLaws,
+    ConstructionProbePath.factorTable, ConstructionProbePath.terminalTable, ConstructionProbeTarget.targetLaws,
+    ConstructionProbeAlphabet.exitGraph, ConstructionProbeLetters.representatives,
+    ConstructionProbeLetters.letters, ConstructionProbeLetters.projectionGraph,
+    ConstructionProbeAction.actionTable, project_source_rule ForcingSupportSize.mapsTo]
 
 def probe {m : Nat} (w D mul e zero mark a b node W G unit O gen : Fin m) : Project.Formula 1 m :=
-  (.conj (ConstructionProbePath.path w D mul e zero a node) (.conj (.mem (.bound b) (.bound D)) (.conj (.neg
-  (Project.Formula.extensionalEq (.bound b) (.bound e))) (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.conj (alpha w.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ a.succ.succ.succ.succ.succ.succ node.succ.succ.succ.succ.succ.succ (5 :
-  Fin (m+6)) (4 : Fin (m+6)) (3 : Fin (m+6)) (2 : Fin (m+6))) (.conj (ConstructionProbeWord.wordCarrier
-  w.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ (5 : Fin (m+6))
-  mul.succ.succ.succ.succ.succ.succ (4 : Fin (m+6)) b.succ.succ.succ.succ.succ.succ
-  W.succ.succ.succ.succ.succ.succ) (.conj (ConstructionProbeRaw.old zero.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ.succ unit.succ.succ.succ.succ.succ.succ) (.conj
-  (ConstructionProbeWordMonoidSyntax.multiplicationGraph w.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) zero.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ (4 : Fin (m+6)) b.succ.succ.succ.succ.succ.succ
-  W.succ.succ.succ.succ.succ.succ (3 : Fin (m+6)) G.succ.succ.succ.succ.succ.succ) (.conj
-  (ConstructionProbeOldEmbeddingSyntax.oldGraph zero.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ O.succ.succ.succ.succ.succ.succ) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.mapsTo (1 : Fin (m+6)) (5 : Fin (m+6)) W.succ.succ.succ.succ.succ.succ)) (.conj
-  (ConstructionProbeGeneratorSyntax.generatorGraph w.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) unit.succ.succ.succ.succ.succ.succ (1 : Fin (m+6))) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (0 : Fin (m+6)) w.succ.succ.succ.succ.succ.succ
-  W.succ.succ.succ.succ.succ.succ)) (.conj (ConstructionProbeIndexedGeneratorsSyntax.probeGraph
-  w.succ.succ.succ.succ.succ.succ (2 : Fin (m+6)) e.succ.succ.succ.succ.succ.succ (1 : Fin (m+6)) (0 : Fin
-  (m+6))) (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+6))
-  zero.succ.succ.succ.succ.succ.succ gen.succ.succ.succ.succ.succ.succ))))))))))))))))))))
+  project_from Probe {m} (w D mul e zero mark a b node W G unit O gen) atom_rules [
+    Ne ↦ (.neg (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0]))),
+    MultiplicationGraph ↦ (model_args% ConstructionProbeWordMonoidSyntax.multiplicationGraph),
+    OldGraph ↦ (model_args% ConstructionProbeOldEmbeddingSyntax.oldGraph),
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
+    GeneratorGraph ↦ (model_args% ConstructionProbeGeneratorSyntax.generatorGraph),
+    ProbeGraph ↦ (model_args% ConstructionProbeIndexedGeneratorsSyntax.probeGraph)]
 
-interpret_project_formula probe {m} (w D mul e zero mark a b node W G unit O gen) ↔ Probe hM
-  closed_with [ProjectSyntax.freeClosed, ConstructionProbePath.path_freeClosed, Project.Formula.extensionalEq,
-    alpha_freeClosed, ConstructionProbeWord.wordCarrier_freeClosed, ConstructionProbeRaw.old_freeClosed,
-    ConstructionProbeWordMonoidSyntax.multiplicationGraph_freeClosed,
-    ConstructionProbeOldEmbeddingSyntax.oldGraph_freeClosed, ConstructionProbeGeneratorSyntax.generatorGraph_freeClosed,
-    ConstructionProbeIndexedGeneratorsSyntax.probeGraph_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ConstructionProbePath.path_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM), alpha_semantics hM,
-    ConstructionProbeWord.wordCarrier_semantics hM, ConstructionProbeRaw.old_semantics hM,
-    ConstructionProbeWordMonoidSyntax.multiplicationGraph_semantics hM,
-    ConstructionProbeOldEmbeddingSyntax.oldGraph_semantics hM,
-    ConstructionProbeGeneratorSyntax.generatorGraph_semantics hM,
-    ConstructionProbeIndexedGeneratorsSyntax.probeGraph_semantics hM, ForcingSupportSize.mapsTo_semantics (M := M)]
+certify_project_model probe {m} (w D mul e zero mark a b node W G unit O gen) ↔ Probe hM
+  using [source_encoding, source_edge, ConstructionProbePath.path, extensional_eq, alpha,
+    ConstructionProbeWord.wordCarrier, ConstructionProbeRaw.old,
+    ConstructionProbeWordMonoidSyntax.multiplicationGraph, ConstructionProbeOldEmbeddingSyntax.oldGraph,
+    ConstructionProbeGeneratorSyntax.generatorGraph, ConstructionProbeIndexedGeneratorsSyntax.probeGraph,
+    project_source_rule ForcingSupportSize.mapsTo]
 
 
 def merger {m : Nat} (w n D mul e zero P W G unit O roots : Fin m) : Project.Formula 1 m :=
-  (.conj (ConstructionMergerRelations.prescription n D P) (.conj (ConstructionMergerRelations.valid n D mul P)
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj
-  (ConstructionProbeLetters.representatives n.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8))) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.mapsTo (5 : Fin (m+8)) (7 : Fin (m+8)) (6 : Fin (m+8)))) (.conj
-  (ConstructionMergerCopies.copies n.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ
-  P.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (6 : Fin (m+8))) (.conj
-  (ConstructionMergerCopies.projectionGraph n.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ
-  P.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+8)) (5 : Fin (m+8))) (.conj
-  (ConstructionMergerCopies.equalityLaw n.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ
-  P.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin (m+8))) (.conj
-  (ConstructionProbeLetters.representatives (6 : Fin (m+8)) D.succ.succ.succ.succ.succ.succ.succ.succ (4 :
-  Fin (m+8))) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (3 : Fin (m+8)) (4 : Fin (m+8)) (6
-  : Fin (m+8)))) (.conj (ConstructionMergerAction.actionTable D.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin (m+8)) (3 : Fin (m+8))) (.conj
-  (ConstructionMergerAction.rightFreeAction mul.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+8)) (3 : Fin (m+8))) (.conj
-  (ConstructionMergerAction.copyLaw D.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin (m+8)) (3 : Fin (m+8))) (.conj
-  (ConstructionProbeRaw.carrier w.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+8)) W.succ.succ.succ.succ.succ.succ.succ.succ)
-  (.conj (ConstructionProbeLetters.representatives W.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin (m+8))) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.mapsTo (1 : Fin (m+8)) (2 : Fin (m+8)) W.succ.succ.succ.succ.succ.succ.succ.succ))
-  (.conj (ConstructionMergerWordAction.actionTable w.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+8)) zero.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin (m+8)) (1 : Fin (m+8))) (.conj
-  (ConstructionMergerAction.rightFreeAction mul.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ W.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+8)))
-  (.conj (ConstructionProbeLetters.representatives W.succ.succ.succ.succ.succ.succ.succ.succ
-  W.succ.succ.succ.succ.succ.succ.succ.succ (0 : Fin (m+8))) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.mapsTo G.succ.succ.succ.succ.succ.succ.succ.succ (0 : Fin (m+8))
-  W.succ.succ.succ.succ.succ.succ.succ.succ)) (.conj (ConstructionMergerWordProduct.laws
-  w.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+8))
-  zero.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+8)) G.succ.succ.succ.succ.succ.succ.succ.succ)
-  (.conj (ConstructionProbeRaw.old zero.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ.succ.succ.succ
-  unit.succ.succ.succ.succ.succ.succ.succ.succ) (.conj (ConstructionProbeOldEmbeddingSyntax.oldGraph
-  zero.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ
-  O.succ.succ.succ.succ.succ.succ.succ.succ) (.conj (ConstructionMergerRoots.rootGraph
-  w.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+8))
-  e.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin (m+8)) unit.succ.succ.succ.succ.succ.succ.succ.succ
-  roots.succ.succ.succ.succ.succ.succ.succ.succ) (ConstructionMergerRoots.rootLaws
-  w.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+8))
-  n.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ
-  P.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin (m+8)) unit.succ.succ.succ.succ.succ.succ.succ.succ
-  G.succ.succ.succ.succ.succ.succ.succ.succ O.succ.succ.succ.succ.succ.succ.succ.succ
-  roots.succ.succ.succ.succ.succ.succ.succ.succ))))))))))))))))))))))))))))))))
+  project_from Merger {m} (w n D mul e zero P W G unit O roots) atom_rules [
+    MapsTo ↦ (ProjectSyntax.encode id (Source.SetLanguage.mapsTo coord[0] coord[2] coord[1])),
+    Projection ↦ (model_args% ConstructionMergerCopies.projectionGraph),
+    OldGraph ↦ (model_args% ConstructionProbeOldEmbeddingSyntax.oldGraph)]
 
-interpret_project_formula merger {m} (w n D mul e zero P W G unit O roots) ↔ Merger
-  closed_with [ProjectSyntax.freeClosed, ConstructionMergerRelations.prescription_freeClosed,
-    ConstructionMergerRelations.valid_freeClosed, ConstructionProbeLetters.representatives_freeClosed,
-    ConstructionMergerCopies.copies_freeClosed, ConstructionMergerCopies.projectionGraph_freeClosed,
-    ConstructionMergerCopies.equalityLaw_freeClosed, ConstructionMergerAction.actionTable_freeClosed,
-    ConstructionMergerAction.rightFreeAction_freeClosed, ConstructionMergerAction.copyLaw_freeClosed,
-    ConstructionProbeRaw.carrier_freeClosed, ConstructionMergerWordAction.actionTable_freeClosed,
-    ConstructionMergerWordProduct.laws_freeClosed, ConstructionProbeRaw.old_freeClosed,
-    ConstructionProbeOldEmbeddingSyntax.oldGraph_freeClosed, ConstructionMergerRoots.rootGraph_freeClosed,
-    ConstructionMergerRoots.rootLaws_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionMergerRelations.prescription_semantics hM, ConstructionMergerRelations.valid_semantics hM,
-    ConstructionProbeLetters.representatives_semantics hM, ConstructionMergerCopies.copies_semantics hM,
-    ConstructionMergerCopies.projectionGraph_semantics hM, ConstructionMergerCopies.equalityLaw_semantics hM,
-    ConstructionMergerAction.actionTable_semantics hM, ConstructionMergerAction.rightFreeAction_semantics hM,
-    ConstructionMergerAction.copyLaw_semantics hM, ConstructionProbeRaw.carrier_semantics hM,
-    ConstructionMergerWordAction.actionTable_semantics hM, ConstructionMergerWordProduct.laws_semantics hM,
-    ConstructionProbeRaw.old_semantics hM, ConstructionProbeOldEmbeddingSyntax.oldGraph_semantics hM,
-    ConstructionMergerRoots.rootGraph_semantics hM, ConstructionMergerRoots.rootLaws_semantics hM,
-    ForcingSupportSize.mapsTo_semantics (M := M)]
+certify_project_model merger {m} (w n D mul e zero P W G unit O roots) ↔ Merger
+  using [source_encoding, ConstructionMergerRelations.prescription, ConstructionMergerRelations.valid,
+    ConstructionProbeLetters.representatives, ConstructionMergerCopies.copies,
+    ConstructionMergerCopies.projectionGraph, ConstructionMergerCopies.equalityLaw,
+    ConstructionMergerAction.actionTable, ConstructionMergerAction.rightFreeAction,
+    ConstructionMergerAction.copyLaw, ConstructionProbeRaw.carrier, ConstructionMergerWordAction.actionTable,
+    ConstructionMergerWordProduct.laws, ConstructionProbeRaw.old, ConstructionProbeOldEmbeddingSyntax.oldGraph,
+    ConstructionMergerRoots.rootGraph, ConstructionMergerRoots.rootLaws,
+    project_source_rule ForcingSupportSize.mapsTo]
 
 end PPAC.Migration.ConstructionOperationSource

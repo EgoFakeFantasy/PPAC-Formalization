@@ -130,11 +130,9 @@ theorem three_family (hM : FirstOrder.Theory.Models M nativeZF)
     · exact False.elim (hij rfl)
   exact ⟨F,hFamily,hExact,(hRow0 r).mpr rfl,(hRow1 s).mpr rfl,(hRow2 t).mpr rfl⟩
 
-theorem common_extension_three (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem common_extension_three ⟪modelWithDirectedChoice⟫
     {w mu history kappa D mul e mark H C incoming base I r s t : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
     (hD : Small D mu)
     (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)

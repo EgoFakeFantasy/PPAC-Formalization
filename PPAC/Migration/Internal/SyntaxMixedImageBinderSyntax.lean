@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxMixedImageLiftState
 import PPAC.Migration.Internal.SyntaxIdentityUnique
 
@@ -5,9 +6,10 @@ import PPAC.Migration.Internal.SyntaxIdentityUnique
 namespace PPAC.Migration.Internal.SyntaxMixedImageBinderSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax SyntaxRenameQuerySyntax
 
-def ready {m} (w r s a b c d A C k h R S z n : Fin m) : Formula m :=
-  (SyntaxFreeShiftSyntax.shiftMap w c C R).conj ((SyntaxIdentityMapSyntax.identityMap w d S).conj
-    ((SyntaxMixedImageHead.head w C d z n).conj (SyntaxMixedImageLiftSyntax.lifted w R S r s a b c d A C n k h)))
+source_relation ready {m j} (w r s a b c d A C k h R S z n : Fin m) via ρ :=
+  ⟪SyntaxFreeShiftSyntax.shiftMap(w, c, C, R) ∧ SyntaxIdentityMapSyntax.identityMap(w, d, S)
+    ∧ SyntaxMixedImageHead.head(w, C, d, z, n)
+    ∧ SyntaxMixedImageLiftSyntax.lifted(w, R, S, r, s, a, b, c, d, A, C, n, k, h)⟫
 
 def body {m} (w r s a b c d A C k h : Fin m) : Formula (m+4) :=
   ready w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc
@@ -18,10 +20,6 @@ def lifted {m} (w r s a b c d A C k h : Fin m) : Formula m := .ex (.ex (.ex (.ex
 def tail {m} (w r s a b c d A C k : Fin m) : Formula m := .ex (lifted w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc k.castSucc (Fin.last m))
 
 def existsPair {m} (w r s a b c d A C : Fin m) : Formula m := .ex (tail w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc (Fin.last m))
-
-theorem ready_rename {m j} (w r s a b c d A C k h R S z n : Fin m) (ρ : Fin m → Fin j) :
-    (ready w r s a b c d A C k h R S z n).rename ρ = ready (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ k) (ρ h) (ρ R) (ρ S) (ρ z) (ρ n) := by
-  simp only [ready, Formula.rename, SyntaxFreeShiftSyntax.shiftMap_rename, SyntaxIdentityMapSyntax.identityMap_rename, SyntaxMixedImageHead.head_rename, SyntaxMixedImageLiftSyntax.lifted_rename]
 
 derive_rename lifted {m j} (w r s a b c d A C k h) with ρ using
   [body, Formula.rename, ready_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]

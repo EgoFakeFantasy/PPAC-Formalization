@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.TypedArgumentListCases
 import PPAC.Migration.Internal.TermTransformProgramValue
 
@@ -9,37 +10,22 @@ def agreement {m} (w mode depth parameter R S n : Fin m) : Formula m := .all
   ((OriginalTransformRowSyntax.run 1 w.castSucc mode.castSucc depth.castSucc parameter.castSucc n.castSucc (Fin.last m)).iff
     (TermTransformProgramSyntax.run TermTransformProgramSyntax.termProgram w.castSucc R.castSucc S.castSucc n.castSucc (Fin.last m)))
 
-def uniqueOutput {m} (w mode depth parameter n q : Fin m) : Formula m := .all
-  ((OriginalTransformRowSyntax.run 1 w.castSucc mode.castSucc depth.castSucc parameter.castSucc n.castSucc (Fin.last m)).imp (.equal (Fin.last m) q.castSucc))
+source_relation uniqueOutput {m k} (w mode depth parameter n q : Fin m) via ρ :=
+  ⟪∀ u, OriginalTransformRowSyntax.run(1, w, mode, depth, parameter, n, u) → u = q⟫
 
-def value {m} (w mode depth parameter c d n q : Fin m) : Formula m :=
-  (OriginalTransformRowSyntax.run 1 w mode depth parameter n q).conj
-    ((SyntaxTermSyntax.term w c d q).conj ((Formula.mem q w).conj (uniqueOutput w mode depth parameter n q)))
+source_relation value {m k} (w mode depth parameter c d n q : Fin m) via ρ :=
+  ⟪OriginalTransformRowSyntax.run(1, w, mode, depth, parameter, n, q) ∧ SyntaxTermSyntax.term(w, c, d, q)
+    ∧ q ∈ w ∧ uniqueOutput(w, mode, depth, parameter, n, q)⟫
 
-def fiber {m} (w mode depth parameter c d n : Fin m) : Formula m := .ex
-  (value w.castSucc mode.castSucc depth.castSucc parameter.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m))
+source_relation fiber {m k} (w mode depth parameter c d n : Fin m) via ρ :=
+  ⟪∃ x, value(w, mode, depth, parameter, c, d, n, x)⟫
 
-def promise {m} (w mode depth parameter a b c d : Fin m) : Formula m := .all
-  ((SyntaxTermSyntax.term w.castSucc a.castSucc b.castSucc (Fin.last m)).imp
-    (fiber w.castSucc mode.castSucc depth.castSucc parameter.castSucc c.castSucc d.castSucc (Fin.last m)))
+source_relation promise {m k} (w mode depth parameter a b c d : Fin m) via ρ :=
+  ⟪∀ u, SyntaxTermSyntax.term(w, a, b, u) → fiber(w, mode, depth, parameter, c, d, u)⟫
 
 theorem agreement_rename {m k} (w mode depth parameter R S n : Fin m) (ρ : Fin m → Fin k) :
     (agreement w mode depth parameter R S n).rename ρ = agreement (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ R) (ρ S) (ρ n) := by
   simp only [agreement, Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, TermTransformProgramSyntax.run_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem uniqueOutput_rename {m k} (w mode depth parameter n q : Fin m) (ρ : Fin m → Fin k) :
-    (uniqueOutput w mode depth parameter n q).rename ρ = uniqueOutput (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ n) (ρ q) := by
-  simp only [uniqueOutput, Formula.rename, OriginalTransformRowSyntax.run_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename value {m k} (w mode depth parameter c d n q) with ρ using
-  [Formula.rename, OriginalTransformRowSyntax.run_rename, SyntaxTermSyntax.term_rename, uniqueOutput_rename]
-
-derive_rename fiber {m k} (w mode depth parameter c d n) with ρ using
-  [Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem promise_rename {m k} (w mode depth parameter a b c d : Fin m) (ρ : Fin m → Fin k) :
-    (promise w mode depth parameter a b c d).rename ρ = promise (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ a) (ρ b) (ρ c) (ρ d) := by
-  simp only [promise, Formula.rename, SyntaxTermSyntax.term_rename, fiber_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem promise_at {m} {Γ : Context m} (w mode depth parameter a b c d n : Fin m)
     (hp : Derives Γ (promise w mode depth parameter a b c d))

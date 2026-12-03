@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.ForcingFreshParentOpening
 import PPAC.Migration.ForcingGuardOpening
 import PPAC.Migration.ForcingRelationGuardFormula
@@ -28,11 +29,9 @@ derive_rename frame {m l} (w z t A f T head B I D S P V) with rho using
    SyntaxVariableSyntax.code_rename, SyntaxForestSyntax.forest_rename, ForcingAtomicCode.identityImages_rename,
    SyntaxMixedImageCodeSyntax.termLists_rename, StructuralListFieldSyntax.field_rename]
 
-def path {m} (w t A f z T B I D S V x u y o : Fin m) : Formula m :=
-  (substituted w B I t f A f x u).conj
-    ((substituted w D S A f z T u y).conj (substituted w V S t f z T x o))
-
-derive_rename path {m l} (w t A f z T B I D S V x u y o) with rho using [Formula.rename, substituted_rename]
+source_relation path {m l} (w t A f z T B I D S V x u y o : Fin m) via rho :=
+  ⟪substituted(w, B, I, t, f, A, f, x, u) ∧ substituted(w, D, S, A, f, z, T, u, y)
+    ∧ substituted(w, V, S, t, f, z, T, x, o)⟫
 
 private structure Inputs {m} (Gamma : Context m) (w z t A f T head B I D S P V x u y o : Fin m) : Prop where
   zf : ZFContext.Evidence Gamma
@@ -172,13 +171,10 @@ theorem term_diagram {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
     (slot 5 0) (slot 5 2) (slot 5 3) (slot 5 4) hf5
     (.conjI first (.conjI (.conjL (.conjR (.conjR hE))) (.conjR (.conjR (.conjR hE)))))
 
-def formulaPath {m} (w t A f z T B I D S V n q Y O : Fin m) : Formula m :=
-  (SyntaxMixedFormulaJudgmentSyntax.substituted w B I t f A f n q).conj
-    ((SyntaxMixedFormulaJudgmentSyntax.substituted w D S A f z T q Y).conj
-      (SyntaxMixedFormulaJudgmentSyntax.substituted w V S t f z T n O))
-
-derive_rename formulaPath {m l} (w t A f z T B I D S V n q Y O) with rho using
-  [Formula.rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
+source_relation formulaPath {m l} (w t A f z T B I D S V n q Y O : Fin m) via rho :=
+  ⟪SyntaxMixedFormulaJudgmentSyntax.substituted(w, B, I, t, f, A, f, n, q)
+    ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, D, S, A, f, z, T, q, Y)
+    ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, V, S, t, f, z, T, n, O)⟫
 
 private theorem at_identity {m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
     (w z t A f T head B I D S P V It Jf R0 S0 n q Y O : Fin m)
@@ -313,16 +309,11 @@ theorem from_matrix {k m} {Gamma : Context m} (hZ : ZFContext.Evidence Gamma)
       (.conjI (.conjR hE) out)
   exact of_eq (ForcingGuardOpening.direct_rename w z f T P S (v 0) (v 1) Y Fin.castSucc).symm result
 
-def compilerInput {k m} (order : Bool) (Reln : Source.Formula (k+2)) (w z A f T D S P head q Y : Fin m) : Formula m :=
-  (omega w).conj ((empty z).conj ((SyntaxVariableSyntax.code true w z head).conj
-    ((SyntaxTermSyntax.term w z T P).conj ((SyntaxMixedImageCodeSyntax.termLists w A f z T D S).conj
-      ((StructuralListFieldSyntax.field w D z P).conj ((ForcingGuardCode.compiled order Reln w A f head q).conj
-        (SyntaxMixedFormulaJudgmentSyntax.substituted w D S A f z T q Y)))))))
-
-derive_rename compilerInput {k m l} (order : Bool) (Reln : Source.Formula (k+2)) (w z A f T D S P head q Y : Fin m) (rho : Fin m → Fin l) by
-  simp only [compilerInput, Formula.rename, omega_rename, empty_rename, SyntaxVariableSyntax.code_rename,
-    SyntaxTermSyntax.term_rename, SyntaxMixedImageCodeSyntax.termLists_rename, StructuralListFieldSyntax.field_rename,
-    ForcingGuardCode.compiled_rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
+source_relation compilerInput {k m l} (order : Bool) (Reln : Source.Formula (k+2)) (w z A f T D S P head q Y : Fin m) via rho :=
+  ⟪omega(w) ∧ empty(z) ∧ SyntaxVariableSyntax.code(true, w, z, head) ∧ SyntaxTermSyntax.term(w, z, T, P)
+    ∧ SyntaxMixedImageCodeSyntax.termLists(w, A, f, z, T, D, S)
+    ∧ StructuralListFieldSyntax.field(w, D, z, P) ∧ ForcingGuardCode.compiled(order, Reln, w, A, f, head, q)
+    ∧ SyntaxMixedFormulaJudgmentSyntax.substituted(w, D, S, A, f, z, T, q, Y)⟫
 
 /-- Both original member AND order compilers. All four compiler witnesses
 and the direct singleton table are internal, with the actual free table S

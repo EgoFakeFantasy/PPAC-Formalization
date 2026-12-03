@@ -22,8 +22,7 @@ theorem value_freeClosed {m : Nat} (height : Bool) (w one two offset Q n c : Fin
     (value height w one two offset Q n c).FreeClosed := by
   simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ConstructionBaseWeights.weight_freeClosed,principal_freeClosed]
 
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (height : Bool) (w one two offset Q n c : Fin m) :
+model_theorem value_semantics ⟪modelFormulaEnvironment⟫ (height : Bool) (w one two offset Q n c : Fin m) :
     Project.Formula.satisfies env (value height w one two offset Q n c) ↔
       Value hM height (env.bound w) (env.bound one) (env.bound two) (env.bound offset) (env.bound Q) (env.bound n) (env.bound c) := by
   simp only [value,Value,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,

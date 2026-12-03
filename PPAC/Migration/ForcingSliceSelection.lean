@@ -73,13 +73,10 @@ theorem edge_selected (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       (testFormula_semantics env R Q P X i p).mpr ⟨child,c,hcode,hm,hq⟩⟩
 
 /-- Source select and select_fixed, using the same actual support. -/
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
+model_theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (Q : Formula (k+2)) (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (I K B w G F S mul X : Fin k)
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
     (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
     (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))

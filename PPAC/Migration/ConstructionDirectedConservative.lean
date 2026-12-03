@@ -21,12 +21,8 @@ variable {J E Domains F Muls Units C L projection B G unit : M.Carrier .set}
 
 /-- Literal common-future reduction in source of_conservative. The comparison
 stage and its canonical map are constructed, never assumed conservative. -/
-theorem comparison_stage (hM : FirstOrder.Theory.Models M nativeZF)
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G) (hGraph : Graph J Domains Muls projection G)
+model_theorem comparison_stage (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪directedColimitProjection⟫ (hGraph : Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
     {i D mul x y a fx fy fa w : M.Carrier .set}
     (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
@@ -64,12 +60,8 @@ theorem comparison_stage (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Source of_conservative: all four original fields, against EVERY limit
 element, for the SAME actual stage graph. -/
-theorem stage_conservative (hM : FirstOrder.Theory.Models M nativeZF)
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G) (hGraph : Graph J Domains Muls projection G)
+model_theorem stage_conservative (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪directedColimitProjection⟫ (hGraph : Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
     {i D mul e f : M.Carrier .set} (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
     (hD : PureKuratowski.PairMember M i D Domains) (hm : PureKuratowski.PairMember M i mul Muls)
@@ -96,12 +88,8 @@ theorem stage_conservative (hM : FirstOrder.Theory.Models M nativeZF)
     exact hCov.2.2.2 x y xk yk htx hty ⟨wk,hwk,(hDiv xk wk fx w hgx hgw).mp hxw,(hDiv yk wk fy w hgy hgw).mp hyw⟩
 
 /-- Pinned conditionalJoins:111, using the same actual canonical stage graph. -/
-theorem conditional_joins (hM : FirstOrder.Theory.Models M nativeZF)
-    (hFam : Family J Domains Muls Units) (hE : IndexLaws J E) (hT : TransitionLaws J E Domains F)
-    (hCons : ConservativeTransitions J E Domains F Muls)
-    (hC : Representatives J Domains C) (hp : MapsTo C L projection)
-    (hL : Carrier J E Domains F C L) (hP : Projection J E Domains F C projection)
-    (hEq : EqualityLaw J E Domains F projection) (hG : MapsTo B L G) (hGraph : Graph J Domains Muls projection G)
+model_theorem conditional_joins (hM : FirstOrder.Theory.Models M nativeZF)
+    ⟪directedColimitProjection⟫ (hGraph : Graph J Domains Muls projection G)
     (hMon : LeftCancelMonoid L G unit) (hImage : UnitImage J Domains Units projection unit)
     (hJoins : JoinsFamily J Domains Muls Units) : ConstructionProbeSharedIntersections.ConditionalJoins L G := by
   intro a b c ha hb hc hac hbc

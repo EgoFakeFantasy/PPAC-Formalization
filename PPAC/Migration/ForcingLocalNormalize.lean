@@ -20,13 +20,12 @@ set_option maxHeartbeats 1600000
 
 /-- The source common-support argument, specialized to an arbitrary internal
 subgroup. The actual separated name is constructed; its support is proved. -/
-theorem separate_supported (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
+model_theorem separate_supported (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul sigma : Fin k)
     {I K B w H : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪actionAndFilter⟫
     (hH : ForcingConjugationGraph.Subgroup I (env G) H)
     (hs : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env sigma))
     (hfixed : Supported (fun j => env (rho j)) H (env sigma))
@@ -60,13 +59,11 @@ theorem separate_supported (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat
 
 /-- Source normalize_fixed and localNormalize, retaining the exact separated
 constructor so the existing boundedness and equality lemmas apply to it. -/
-theorem exists_normalize (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul sigma nu : Fin k)
+model_theorem exists_normalize (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul sigma nu : Fin k)
     {I K B w H bound : M.Carrier .set}
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪actionAndFilter⟫
     (hH : ForcingConjugationGraph.Subgroup I (env G) H)
     (hs : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env sigma))
     (hnu : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env nu))
@@ -80,8 +77,7 @@ theorem exists_normalize (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (fun _ : Fin 1 => nu) (fun _ => hnu) (fun _ => hnfixed) (.mem (1 : Fin 2) 0)
   exact ⟨name,⟨⟨hn,ForcingPowerName.normalized_bounded hb hn hsep⟩,hfixed⟩,hsep⟩
 
-theorem normalize_eq (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem normalize_eq (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {sigma nu name bound H p : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hnu : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) nu)
@@ -99,11 +95,9 @@ theorem normalize_eq (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- Concrete source localNormalize: actual labelSet, exact bound and fixing
 graph. The labelSet's HS/full-group fixation and subgroup facts are derived. -/
-theorem actual_normalize (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul sigma nu : Fin k)
+model_theorem actual_normalize (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul sigma nu : Fin k)
     {I K B w mu c t b J H bound e : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
@@ -134,11 +128,9 @@ theorem actual_normalize (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- Value-slot adaptation of the proved concrete normalization. Reuse the
 existing relation/domain congruence; this introduces no new normalization. -/
-theorem normalize_at_values (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
+model_theorem normalize_at_values (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul : Fin k)
     {I K B w mu c t b J H bound e sigma nu : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
+    ⟪infiniteOmegaCardinal⟫
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
     (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))

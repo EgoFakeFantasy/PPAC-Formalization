@@ -2,7 +2,7 @@
 instantiate the EXISTING canonical Under-base producer using the ACTUAL
 record-history tables, with every weighted diagram premise derived from
 pointwise validity. No given diagram/tower/limit in the public constructor. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionTowerDiagram
 
 namespace PPAC.Migration.ConstructionTowerHistoryLimit
@@ -76,35 +76,9 @@ theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
   exact ConstructionTowerCanonicalLimit.value_unique hM hne hData.2.2.1 hx hy
 
 
-def value {m : Nat} (w Q R top D mul e mark H C J S zero output : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.conj (ConstructionTowerHistory.charts
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  S.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (11 : Fin (m+12)) (10 : Fin (m+12)) (9 : Fin
-  (m+12)) (8 : Fin (m+12)) (7 : Fin (m+12)) (6 : Fin (m+12)) (5 : Fin (m+12)) (4 : Fin (m+12)) (3 : Fin
-  (m+12))) (.conj (ConstructionTowerTransitions.order
-  J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin (m+12))) (.conj
-  (ConstructionTowerTransitions.matrix J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  S.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+12)) (0 : Fin (m+12)))
-  (ConstructionTowerCanonicalLimit.value J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 :
-  Fin (m+12)) (11 : Fin (m+12)) (0 : Fin (m+12)) (10 : Fin (m+12)) (9 : Fin (m+12))
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+12)) (6 : Fin (m+12)) (8 : Fin
-  (m+12)) (4 : Fin (m+12)) D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  output.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))))))))))))))))
-
-interpret_project_formula value {m} (w Q R top D mul e mark H C J S zero output) ↔ Value hM
-  closed_with [ConstructionTowerHistory.charts_freeClosed, ConstructionTowerTransitions.order_freeClosed,
-    ConstructionTowerTransitions.matrix_freeClosed, ConstructionTowerCanonicalLimit.value_freeClosed]
-  interpreted_with [ConstructionTowerHistory.charts_semantics hM, ConstructionTowerTransitions.order_semantics hM,
-    ConstructionTowerTransitions.matrix_semantics hM, ConstructionTowerCanonicalLimit.value_semantics hM]
+project_model value {m} (w Q R top D mul e mark H C J S zero output) ↔ Value hM
+  atom_rules []
+  using [ConstructionTowerHistory.charts, ConstructionTowerTransitions.order,
+    ConstructionTowerTransitions.matrix, ConstructionTowerCanonicalLimit.value]
 
 end PPAC.Migration.ConstructionTowerHistoryLimit

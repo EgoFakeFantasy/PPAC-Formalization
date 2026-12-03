@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxForallClosureTypingHelpers
 import PPAC.Migration.Internal.SyntaxComposeGraph
 
@@ -6,24 +7,17 @@ namespace PPAC.Migration.Internal.SchemaDoubleShiftSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-def displacement {m} (i j : Fin m) : Formula m := .ex
-  ((successor (Fin.last m) i.castSucc).conj (successor j.castSucc (Fin.last m)))
+source_relation displacement {m l} (i j : Fin m) via ρ := ⟪∃ x, successor(x, i) ∧ successor(j, x)⟫
 
-def matrix {m} (w n b c g : Fin m) (env : Fin 2 → Fin m) : Formula m :=
-  (SyntaxFreeShiftSyntax.shiftMap w n b (env 0)).conj
-    ((SyntaxFreeShiftSyntax.shiftMap w b c (env 1)).conj (SyntaxComposeSyntax.composed w (env 0) (env 1) n b c g))
+source_relation matrix {m l} (w n b c g : Fin m) (env : Fin 2 → Fin m) via ρ :=
+  ⟪SyntaxFreeShiftSyntax.shiftMap(w, n, b, env @ 0) ∧ SyntaxFreeShiftSyntax.shiftMap(w, b, c, env @ 1)
+    ∧ SyntaxComposeSyntax.composed(w, env @ 0, env @ 1, n, b, c, g)⟫
 
 def body {m} (w n b c g : Fin m) : Formula (m+2) := matrix (old 2 w) (old 2 n) (old 2 b) (old 2 c) (old 2 g) (slot 2)
 
 def map {m} (w n b c g : Fin m) : Formula m := existsMany 2 (body w n b c g)
 
 def existsMap {m} (w n b c : Fin m) : Formula m := .ex (map w.castSucc n.castSucc b.castSucc c.castSucc (Fin.last m))
-
-derive_rename displacement {m l} (i j) with ρ using
-  [Formula.rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename matrix {m l} (w n b c g : Fin m) (env : Fin 2 → Fin m) (ρ : Fin m → Fin l) by
-  simp only [matrix, Formula.rename, SyntaxFreeShiftSyntax.shiftMap_rename, SyntaxComposeSyntax.composed_rename]
 
 theorem body_lift {m l} (w n b c g : Fin m) (ρ : Fin m → Fin l) :
     (body w n b c g).rename (lift 2 ρ) = body (ρ w) (ρ n) (ρ b) (ρ c) (ρ g) := by

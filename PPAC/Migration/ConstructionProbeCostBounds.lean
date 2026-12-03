@@ -108,9 +108,8 @@ theorem target_outside_cost (hAction : ActionLaws mul e S A) {s v t d ht cd : M.
   · obtain ⟨x,c,hx,hxs,hxc,hqc⟩ := (floor_member hM hv).mp hq
     exact hxbound x c hx hxs hxc p (Or.inr (Or.inr ⟨q,r,z,hqc,hr,hz,hpz⟩))
 
-theorem exists_cost_bounds
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hC : MapsTo D R C) (hJ : ConditionalJoins D mul)
+model_theorem exists_cost_bounds
+    ⟪rationalCutCarrier⟫ (hC : MapsTo D R C) (hJ : ConditionalJoins D mul)
     (hAction : ActionLaws mul e S A) : ∃ F, MapsTo S R F ∧ Graph D S A H F ∧
       FloorLaws D S A K H F ∧ CostBounds hM w Q D mul S A K H C F := by
   obtain ⟨F,hF,hGraph,hFloor⟩ := exists_floor_graph hm hI hA hK hTarget hH hR hAction

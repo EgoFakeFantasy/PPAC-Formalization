@@ -27,11 +27,9 @@ def ExitCompatible (b E F Q mulN : M.Carrier .set) : Prop := ∀ s z qs fb fz,
   PureKuratowski.PairMember M s z E → PureKuratowski.PairMember M s qs Q →
     PureKuratowski.PairMember M b fb F → PureKuratowski.PairMember M z fz F → Product mulN qs fb fz
 
-theorem eval_oldAct (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem eval_oldAct (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A N J mulN F Q a q r v fa y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hJ : Representatives N N J) (hMul : MapsTo J N mulN) (hF : MapsTo D N F) (hQ : MapsTo S N Q)
     (hAssoc : Associative N mulN) (hPres : PreservesProducts mul mulN F) (hEq : Equivariant A F Q mulN)
     (hact : OldAct w D S zero mul A a q r) (hv : Eval hM w D S N mulN F Q q v)
@@ -50,11 +48,9 @@ theorem eval_oldAct (hM : FirstOrder.Theory.Models M nativeZF)
       (eval_range hM hvt) hfat hsv).mpr hy
     exact (eval_cons_iff hM hw hJ hMul hF hQ hr).mpr ⟨vt,hvt,qt,hqt,hty⟩
 
-theorem eval_letterAct (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem eval_letterAct (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E N J mulN F Q s q r v qs y : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hJ : Representatives N N J) (hMul : MapsTo J N mulN) (hF : MapsTo D N F) (hQ : MapsTo S N Q)
     (hAssoc : Associative N mulN) (hPres : PreservesProducts mul mulN F) (hEq : Equivariant A F Q mulN)
     (hExit : ExitCompatible b E F Q mulN) (hE : MapsTo S D E)
@@ -97,8 +93,7 @@ theorem multiplicative_freeClosed {m : Nat} (w D S zero mul A b W E N mulN F Q q
   simp -implicitDefEqProofs [multiplicative,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
     ConstructionProbeEvaluationSyntax.eval_freeClosed,ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
 
-theorem multiplicative_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D S zero mul A b W E N mulN F Q q : Fin m) :
+model_theorem multiplicative_semantics ⟪modelFormulaEnvironment⟫ (w D S zero mul A b W E N mulN F Q q : Fin m) :
     Project.Formula.satisfies env (multiplicative w D S zero mul A b W E N mulN F Q q) ↔
       ∀ input y fq fi fy,
         ConstructionProbeEvaluation.Eval hM (env.bound w) (env.bound D) (env.bound S) (env.bound zero)
@@ -113,11 +108,9 @@ theorem multiplicative_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m :
   rfl
 
 /-- The source Raw induction, using the existing pure-formula internal eliminator. -/
-theorem eval_mul (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem eval_mul (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E N J mulN F Q q input y fq fi fy : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hJ : Representatives N N J) (hMul : MapsTo J N mulN) (hF : MapsTo D N F) (hQ : MapsTo S N Q)
     (hAssoc : Associative N mulN) (hPres : PreservesProducts mul mulN F) (hEq : Equivariant A F Q mulN)
     (hExit : ExitCompatible b E F Q mulN) (hE : MapsTo S D E)
@@ -165,11 +158,9 @@ def LiftLaws (zero D G mulN unit eN F Q K L : M.Carrier .set) : Prop :=
   (∀ s gen y, PureKuratowski.PairMember M s gen K →
     (PureKuratowski.PairMember M gen y L ↔ PureKuratowski.PairMember M s y Q))
 
-theorem basic_lift_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem basic_lift_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e unit G L N J mulN eN F Q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hJ : Representatives N N J) (hMul : MapsTo J N mulN) (hF : MapsTo D N F) (hQ : MapsTo S N Q)
     (hAssoc : Associative N mulN)
     (hPres : PreservesProducts mul mulN F) (hEq : Equivariant A F Q mulN)
@@ -193,11 +184,9 @@ theorem basic_lift_laws (hM : FirstOrder.Theory.Models M nativeZF)
     rw [hL q y,eval_old_iff hM hw hz hzw hJ hMul hF hQ hOld]
     exact and_iff_right (ConstructionProbeOldEmbedding.old_word hM hz hzw hW hOld)
 
-theorem lift_laws (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem lift_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e unit G K L N J mulN eN F Q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hJ : Representatives N N J) (hMul : MapsTo J N mulN) (hF : MapsTo D N F) (hQ : MapsTo S N Q)
     (hUnitN : Unit N mulN eN) (hAssoc : Associative N mulN)
     (hPres : PreservesProducts mul mulN F) (hEq : Equivariant A F Q mulN)

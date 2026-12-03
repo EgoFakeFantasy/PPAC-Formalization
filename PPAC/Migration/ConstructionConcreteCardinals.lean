@@ -2,7 +2,7 @@
 Reuse existing ordinal enumeration/order type, native cardinal representatives,
 function-space transport, exponent laws and original internal regularity.
 All functions/cardinals remain sets in the same native model. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionIdealProbes
 import YesMetaZFC.SetTheory.Card.OrdinalCardinality
 import YesMetaZFC.SetTheory.Card.Arithmetic.Exponentiation
@@ -12,8 +12,7 @@ namespace PPAC.Migration.ConstructionConcreteCardinals
 ppac_model M in_universe u
 set_option maxRecDepth 8192
 
-theorem cardinal_of_set (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) (S : M.Carrier .set) :
+model_theorem cardinal_of_set ⟪modelWithDirectedChoice⟫ (S : M.Carrier .set) :
     ∃ c, (Project.FirstOrderSemantics.reduct M).IsCardinalOf (KuratowskiZF.interpretation hM) c S := by
   have hZF := ModelTransfer.project_models_iff.mp hM
   let I := KuratowskiZF.interpretation hM
@@ -104,8 +103,7 @@ theorem countable_bound (hM : FirstOrder.Theory.Models M nativeZF)
 /-- Pinned CardinalParameters.succ_power_aleph0: partition all internal
 omega-functions by an ordinal bound; existing small-family union supplies
 the source sigma/fiber estimate. No countable choice is assumed separately. -/
-theorem successor_countable_power (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem successor_countable_power ⟪modelWithDirectedChoice⟫
     {w c mu : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hc : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w c)
@@ -211,8 +209,7 @@ theorem successor_countable_power (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- The source continuum itself is an actual cardinal representative of
 the FULL internal power set of omega, and is fixed by omega-exponentiation. -/
-theorem continuum_fixed_countable_power (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem continuum_fixed_countable_power ⟪modelWithDirectedChoice⟫
     {w : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
     ∃ P c, (Project.FirstOrderSemantics.reduct M).IsPowerSetOf P w ∧
       (Project.FirstOrderSemantics.reduct M).IsCardinalOf (KuratowskiZF.interpretation hM) c P ∧
@@ -287,8 +284,7 @@ def Parameters (hM : FirstOrder.Theory.Models M nativeZF)
   (Project.FirstOrderSemantics.reduct M).IsCardinalExponentiation (KuratowskiZF.interpretation hM) mu mu w ∧
   ConstructionSaturationIndex.OmegaOneLe hM w mu
 
-theorem parameters_exists (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem parameters_exists ⟪modelWithDirectedChoice⟫
     {w : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
     ∃ P c mu, Parameters hM w P c mu := by
   have hZF := ModelTransfer.project_models_iff.mp hM
@@ -303,27 +299,22 @@ theorem parameters_exists (hM : FirstOrder.Theory.Models M nativeZF)
     omega_one_le_successor hM hInfinite hMu⟩
 
 
-def parameters {m : Nat} (w P c mu : Fin m) : Project.Formula 1 m :=
-  (.conj (Project.Formula.isPowerSet (.bound P) (.bound w)) (.conj (Project.Formula.isCardinalOf
-  PureKuratowskiProject.convention (.bound c) (.bound P)) (.conj (Project.Formula.isInfiniteCardinal
-  PureKuratowskiProject.convention (.bound w) (.bound c)) (.conj (Project.Formula.isCardinalExponentiation
-  PureKuratowskiProject.convention (.bound c) (.bound c) (.bound w)) (.conj
-  (ConstructionSaturationIndex.hartogs c mu) (.conj (ConstructionSaturationIndex.regular mu) (.conj
-  (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu)) (.conj
-  (Project.Formula.isCardinalExponentiation PureKuratowskiProject.convention (.bound mu) (.bound mu) (.bound
-  w)) (ConstructionSaturationIndex.omegaOneLe w mu)))))))))
-
-interpret_project_formula parameters {m} (w P c mu) ↔ Parameters hM
-  closed_with [Project.Formula.isPowerSet, Project.Formula.isCardinalOf_freeClosed, Project.Formula.isInfiniteCardinal,
-    Project.Formula.isCardinalExponentiation, Project.Formula.isFunctionSpace,
-    Project.Formula.isFunctionFromTo_freeClosed, ConstructionSaturationIndex.hartogs_freeClosed,
-    ConstructionSaturationIndex.regular_freeClosed, ConstructionSaturationIndex.omegaOneLe_freeClosed]
-  interpreted_with [Project.Formula.satisfies_isPowerSet_iff,
-    Project.Formula.satisfies_isCardinalOf_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isCardinalExponentiation_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM, ConstructionSaturationIndex.regular_semantics hM,
-    ConstructionSaturationIndex.omegaOneLe_semantics hM]
+project_model parameters {m} (w P c mu) ↔ Parameters hM
+  atom_rules [
+    IsPowerSetOf ↦ (Project.Formula.isPowerSet (.bound coord[1]) (.bound coord[0])),
+    IsCardinalOf ↦ (Project.Formula.isCardinalOf PureKuratowskiProject.convention (.bound coord[1]) (.bound coord[0])),
+    IsInfiniteCardinal ↦ (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound coord[1]) (.bound coord[0])),
+    IsCardinalExponentiation ↦ (Project.Formula.isCardinalExponentiation PureKuratowskiProject.convention (.bound coord[2]) (.bound coord[2]) (.bound coord[0])),
+    IsHartogsNumber ↦ (ConstructionSaturationIndex.hartogs coord[0] coord[1]),
+    IsRegularCardinal ↦ (model_args% ConstructionSaturationIndex.regular)]
+  using [project_shape_rule isPowerSet, closure_rule (Project.Formula.isCardinalOf_freeClosed),
+    closure_rule (Project.Formula.isInfiniteCardinal), closure_rule (Project.Formula.isCardinalExponentiation),
+    closure_rule (Project.Formula.isFunctionSpace), closure_rule (Project.Formula.isFunctionFromTo_freeClosed),
+    interpretation_rule (Project.Formula.satisfies_isCardinalOf_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)),
+    interpretation_rule (Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)),
+    interpretation_rule (Project.Formula.satisfies_isCardinalExponentiation_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)),
+    ConstructionSaturationIndex.hartogs, ConstructionSaturationIndex.regular,
+    ConstructionSaturationIndex.omegaOneLe]
 
 
 

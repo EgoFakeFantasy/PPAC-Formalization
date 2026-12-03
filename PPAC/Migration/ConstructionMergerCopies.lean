@@ -2,7 +2,7 @@
 Use the EXISTING ProbeLetters native Separation/functional-image/function-graph
 pattern with the actual prescribed-copy relation. No equivalence closure, choice
 of representatives, or external quotient model. Consumer: Copies right action. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionMergerRelations
 import PPAC.Migration.ConstructionProbeAction
 
@@ -33,15 +33,11 @@ theorem related_trans {n D mul P p q r : M.Carrier .set} (hL : Valid n D mul P)
   obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq hq'
   exact ⟨i,x,k,z,hp,hr,hL.2.2 i x j y k z hxy hyz⟩
 
-def related {m : Nat} (n D mul P p q : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE (.existsE (.conj
-    (PureKuratowskiProject.code (.bound p.succ.succ.succ.succ) (.bound 3) (.bound 2))
-    (.conj (PureKuratowskiProject.code (.bound q.succ.succ.succ.succ) (.bound 1) (.bound 0))
-      (rel n.succ.succ.succ.succ D.succ.succ.succ.succ mul.succ.succ.succ.succ P.succ.succ.succ.succ 3 2 1 0))))))
-
-interpret_project_formula related {m} (n D mul P p q) ↔ Related
-  closed_with [PureKuratowskiProject.code, rel_freeClosed]
-  interpreted_with [KuratowskiZF.code_correct hM, rel_semantics hM]
+project_model related {m} (n D mul P p q) ↔ Related
+  atom_rules [
+    Code ↦ (PureKuratowskiProject.code (.bound coord[2]) (.bound coord[1]) (.bound coord[0])),
+    CopyRel ↦ (model_args% rel)]
+  using [kuratowski_code, rel]
 
 def Class (n D mul P C p c : M.Carrier .set) : Prop := ∀ q,
   (Project.FirstOrderSemantics.reduct M).mem q c ↔
@@ -51,9 +47,8 @@ def eqClass {m : Nat} (n D mul P C p c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound C.succ)) (related n.succ D.succ mul.succ P.succ p.succ 0)))
 
-interpret_project_formula eqClass {m} (n D mul P C p c) ↔ Class
-  closed_with [related_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, related_semantics hM]
+certify_project_model eqClass {m} (n D mul P C p c) ↔ Class
+  using [object_iff, related]
 
 theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) (n D mul P C p : M.Carrier .set) :
     ∃ c, Class n D mul P C p c := by
@@ -195,32 +190,19 @@ def copies {m : Nat} (n D mul P C L : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound L.succ)) (.existsE (.conj (.mem (.bound 0) (.bound C.succ.succ))
     (eqClass n.succ.succ D.succ.succ mul.succ.succ P.succ.succ C.succ.succ 0 1)))))
 
-interpret_project_formula copies {m} (n D mul P C L) ↔ Copies
-  closed_with [eqClass_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, eqClass_semantics hM]
+certify_project_model copies {m} (n D mul P C L) ↔ Copies
+  using [object_iff, eqClass]
 
 def projectionGraph {m : Nat} (n D mul P C projection : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge projection.succ.succ 1 0)) (.conj
-    (.mem (.bound 1) (.bound C.succ.succ)) (eqClass n.succ.succ D.succ.succ mul.succ.succ P.succ.succ
-    C.succ.succ 1 0)))))
+  project_from Projection {m} (n D mul P C projection) atom_rules [Class ↦ (model_args% eqClass)]
 
-interpret_project_formula projectionGraph {m} (n D mul P C projection) ↔ Projection
-  closed_with [ProjectSyntax.freeClosed, eqClass_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    eqClass_semantics hM]
+certify_project_model projectionGraph {m} (n D mul P C projection) ↔ Projection
+  using [object_iff, source_encoding, source_edge, eqClass]
 
 def equalityLaw {m : Nat} (n D mul P projection : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-    projection.succ.succ.succ.succ 3 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-    projection.succ.succ.succ.succ 2 0)) (.iff (Project.Formula.extensionalEq (.bound 1) (.bound 0)) (related n.succ.succ.succ.succ
-    D.succ.succ.succ.succ mul.succ.succ.succ.succ P.succ.succ.succ.succ 3 2))))))))
+  project_from EqualityLaw {m} (n D mul P projection) atom_rules []
 
-interpret_project_formula equalityLaw {m} (n D mul P projection) ↔ EqualityLaw
-  closed_with [Project.Formula.extensionalEq, ProjectSyntax.freeClosed, related_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    related_semantics hM]
+certify_project_model equalityLaw {m} (n D mul P projection) ↔ EqualityLaw
+  using [object_iff, extensional_eq, source_encoding, source_edge, related]
 
 end PPAC.Migration.ConstructionMergerCopies

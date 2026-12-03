@@ -2,7 +2,7 @@
 leastBound_extension. Separate the actual distinguishing bounds inside K,
 then use the existing internal ordinal wellorder. All quantification is over
 model sets; no host well-foundedness or standard-omega assumption. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionGermPatternCovariance
 
 namespace PPAC.Migration.ConstructionGermLeastBound
@@ -23,31 +23,23 @@ def Distinguishes (w D chain H G N alpha B det R : M.Carrier .set) : Prop := ∃
 
 def distinguishes {m : Nat} (w D chain H G N alpha B det R : Fin m) : Project.Formula 1 m := (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionGermEventual.space alpha.succ.succ.succ.succ.succ.succ B.succ.succ.succ.succ.succ.succ 5) (.conj (ConstructionGermEventual.space w.succ.succ.succ.succ.succ.succ 5 4) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 2 4 3)) (.conj (ConstructionGermEventual.classes w.succ.succ.succ.succ.succ.succ 4 3) (.conj (ConstructionGermEventual.projection w.succ.succ.succ.succ.succ.succ 4 2) (.conj (ConstructionGermEventual.exactProjection w.succ.succ.succ.succ.succ.succ 2) (.conj (ConstructionGermEventual.space N.succ.succ.succ.succ.succ.succ 3 1) (.conj (ConstructionGermPattern.pattern w.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ chain.succ.succ.succ.succ.succ.succ H.succ.succ.succ.succ.succ.succ G.succ.succ.succ.succ.succ.succ N.succ.succ.succ.succ.succ.succ alpha.succ.succ.succ.succ.succ.succ B.succ.succ.succ.succ.succ.succ 5 3 1 det.succ.succ.succ.succ.succ.succ R.succ.succ.succ.succ.succ.succ 2 0) (ProjectSyntax.encode id (Source.SetLanguage.injection 0 G.succ.succ.succ.succ.succ.succ 1))))))))))))))))
 
-interpret_project_formula distinguishes {m} (w D chain H G N alpha B det R) ↔ Distinguishes
-  closed_with [ProjectSyntax.freeClosed, ConstructionGermEventual.space_freeClosed,
-    ConstructionGermEventual.classes_freeClosed, ConstructionGermEventual.projection_freeClosed,
-    ConstructionGermEventual.exactProjection_freeClosed, ConstructionGermPattern.pattern_freeClosed]
-  interpreted_with [ConstructionGermEventual.space_semantics hM, ConstructionGermEventual.classes_semantics hM,
-    ConstructionGermEventual.projection_semantics hM, ConstructionGermEventual.exactProjection_semantics hM,
-    ConstructionGermPattern.pattern_semantics hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.mapsTo_semantics (M := M), ForcingSupportSize.injection_semantics (M := M)]
+certify_project_model distinguishes {m} (w D chain H G N alpha B det R) ↔ Distinguishes
+  using [closure_rule (ProjectSyntax.freeClosed), ConstructionGermEventual.space,
+    ConstructionGermEventual.classes, ConstructionGermEventual.projection,
+    ConstructionGermEventual.exactProjection, ConstructionGermPattern.pattern,
+    interpretation_rule (GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)),
+    project_source_rule ForcingSupportSize.mapsTo, project_source_rule ForcingSupportSize.injection]
 
 def Least (w D chain H G N K B det R alpha : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem alpha K ∧ Distinguishes w D chain H G N alpha B det R ∧
     ∀ beta, (Project.FirstOrderSemantics.reduct M).mem beta K →
       Distinguishes w D chain H G N beta B det R → NatLe alpha beta
 
-def least {m : Nat} (w D chain H G N K B det R alpha : Fin m) : Project.Formula 1 m :=
-  .conj (.mem (.bound alpha) (.bound K))
-    (.conj (distinguishes w D chain H G N alpha B det R)
-      (.forallE (.imp (.mem (.bound 0) (.bound K.succ))
-        (.imp (distinguishes w.succ D.succ chain.succ H.succ G.succ N.succ 0 B.succ det.succ R.succ)
-          (.disj (Project.Formula.extensionalEq (.bound alpha.succ) (.bound 0)) (.mem (.bound alpha.succ) (.bound 0)))))))
-
-interpret_project_formula least {m} (w D chain H G N K B det R alpha) ↔ Least
-  closed_with [distinguishes_freeClosed, Project.Formula.extensionalEq]
-  interpreted_with [NatLe, Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    distinguishes_semantics hM]
+project_model least {m} (w D chain H G N K B det R alpha) ↔ Least
+  atom_rules [
+    NatLe ↦ (.disj (Project.Formula.extensionalEq (.bound coord[1]) (.bound coord[0])) (.mem (.bound coord[1]) (.bound coord[0])))]
+  using [closure_rule (distinguishes_freeClosed), interpretation_rule (NatLe), extensional_eq,
+    interpretation_rule (distinguishes_semantics hM)]
 
 theorem exists_least (hM : FirstOrder.Theory.Models M nativeZF)
     {w D chain H G N K B det R : M.Carrier .set}

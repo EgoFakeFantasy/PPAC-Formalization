@@ -1,7 +1,7 @@
 /- Pinned ProbePresentations.Word.simulated_old_intersection.
 The two uses of Conservative.comp are expanded through existing common and
 intersection fields. The same original base join is used in both extensions. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbeConservativeSyntax
 
 namespace PPAC.Migration.ConstructionProbeSharedIntersections
@@ -46,16 +46,8 @@ theorem shared_intersections {D N W WN mul mulN G GN f H HN : M.Carrier .set}
   exact ⟨j,fj,oj,Oj,hj,hfj,hoj,hOj,hA.2.2.1 x y j ox oy oj hox hoy hoj hJoin,
     hC.2.2.1 fx fy fj Ox Oy Oj hOx hOy hOj (hf.2.2.1 x y j fx fy fj hfx hfy hfj hJoin)⟩
 
-def conditionalJoins {m : Nat} (D mul : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.imp (.mem (.bound 2) (.bound D.succ.succ.succ)) (.imp (.mem (.bound 1)
-  (.bound D.succ.succ.succ)) (.imp (.mem (.bound 0) (.bound D.succ.succ.succ)) (.imp (ProjectSyntax.encode id
-  (ConstructionBaseMonoid.divides D.succ.succ.succ mul.succ.succ.succ 2 0)) (.imp (ProjectSyntax.encode id
-  (ConstructionBaseMonoid.divides D.succ.succ.succ mul.succ.succ.succ 1 0)) (.existsE (.conj (.mem (.bound 0)
-  (.bound D.succ.succ.succ.succ)) (joinProperty D.succ.succ.succ.succ mul.succ.succ.succ.succ 3 2 0)))))))))))
-
-interpret_project_formula conditionalJoins {m} (D mul) ↔ ConditionalJoins
-  closed_with [ProjectSyntax.freeClosed, joinProperty_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionBaseMonoid.divides_semantics (M := M), joinProperty_semantics hM]
+project_model conditionalJoins {m} (D mul) ↔ ConditionalJoins
+  atom_rules []
+  using [source_encoding, project_source_rule ConstructionBaseMonoid.divides, joinProperty]
 
 end PPAC.Migration.ConstructionProbeSharedIntersections

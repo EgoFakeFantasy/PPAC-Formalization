@@ -1,6 +1,6 @@
 /- Source ProbeWords.Path.transition / DirectedSystem. Right multiplication
 uses only the original left-cancel monoid; no injective transition premise. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionProbePath
 
 namespace PPAC.Migration.ConstructionProbeTransitions
@@ -81,14 +81,9 @@ theorem transition_left {w D mul e node F i j b x y bx byv : M.Carrier .set}
   obtain ⟨_,_,_,ni,nj,_,_,hfD,_⟩ := (hF i j f).mp hf
   exact ⟨product_closed hm hb hx hbx,f,hf,(hm.2.2 b x f bx y byv hb hx hfD hbx hxf).mpr hby⟩
 
-def transition {m : Nat} (D mul F i j x y : Fin m) : Project.Formula 1 m :=
-  .conj (.mem (.bound x) (.bound D)) (.existsE (.conj
-    (ProjectSyntax.encode id (product F.succ i.succ j.succ 0))
-    (ProjectSyntax.encode id (product mul.succ x.succ 0 y.succ))))
-
-interpret_project_formula transition {m} (D mul F i j x y) ↔ Transition
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M)]
+project_model transition {m} (D mul F i j x y) ↔ Transition
+  atom_rules []
+  using [source_encoding, project_source_rule product]
 
 /-- The relation defining equality of source direct-limit representatives. -/
 def Meets (w D mul F i x j y : M.Carrier .set) : Prop :=
@@ -174,14 +169,9 @@ def MeetsLaws (w D mul F : M.Carrier .set) : Prop :=
     Product mul b x bx → Product mul b y byv →
       (Meets w D mul F i bx j byv ↔ Meets w D mul F i x j y))
 
-def meets {m : Nat} (w D mul F i x j y : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.conj (.mem (.bound 1) (.bound w.succ.succ))
-    (.conj (transition D.succ.succ mul.succ.succ F.succ.succ i.succ.succ 1 x.succ.succ 0)
-      (transition D.succ.succ mul.succ.succ F.succ.succ j.succ.succ 1 y.succ.succ 0))))
-
-interpret_project_formula meets {m} (w D mul F i x j y) ↔ Meets
-  closed_with [transition_freeClosed]
-  interpreted_with [transition_semantics hM]
+project_model meets {m} (w D mul F i x j y) ↔ Meets
+  atom_rules []
+  using [transition]
 
 theorem meets_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e zero a node F T : M.Carrier .set}

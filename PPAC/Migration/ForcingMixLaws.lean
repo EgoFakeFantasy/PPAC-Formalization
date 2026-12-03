@@ -34,8 +34,7 @@ def Regular {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set)
     ∃ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R env r q ∧
       ActiveMember R env P J f a nu r
 
-theorem mem_mix (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P J f a name nu p : M.Carrier .set}
+model_theorem mem_mix ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P J f a name nu p : M.Carrier .set}
     (hpre : PreorderOn R env P) (ha : Activations P J a) (hn : Mix R env P J f a name)
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P) :
     Forces false R env P nu name p ↔ Regular R env P J f a nu p := by
@@ -68,8 +67,7 @@ def Coherent {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set)
     (Definitional.Project.FirstOrderSemantics.reduct M).mem p P →
     MapRel R env p s → MapRel R env p t → Forces true R env P sigma tau p
 
-theorem eq_at (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P J f a name i sigma t : M.Carrier .set}
+model_theorem eq_at ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P J f a name i sigma t : M.Carrier .set}
     (hpre : PreorderOn R env P) (ha : Activations P J a) (hn : Mix R env P J f a name)
     (hcoh : Coherent R env P J f a) (hi : (Definitional.Project.FirstOrderSemantics.reduct M).mem i J)
     (hf : PureKuratowski.PairMember M i sigma f) (hat : PureKuratowski.PairMember M i t a) :

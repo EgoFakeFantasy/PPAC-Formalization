@@ -44,8 +44,7 @@ theorem slice_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 
         (Fin.lastCases x (Fin.lastCases a (four (env s) (env A) (env X) (env ci)))) (env (rho 6)) p sliceFormula := by
   rw [sliceRelation,ForcingMapCalculus.relationOf_semantics,four_map]
 
-theorem B_subset (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul s A X ci Bi : Fin k)
+model_theorem B_subset (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul s A X ci Bi : Fin k)
     {nu p : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
@@ -60,13 +59,9 @@ theorem B_subset (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- The actual i-th slice graph, under EXACTLY the source mapsTo premise
 for s. No surjectivity of the whole presentation is required here. -/
-theorem sliceGraph_surjection (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem sliceGraph_surjection (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F S mul top s A X O checkedO i ci Bi Cart p : Fin k)
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
     (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
     (ht : ForcingWithTopCarrier.Empty (env top))
@@ -177,8 +172,7 @@ def boundedFormula : Formula 5 :=
 def partRelation {k : Nat} (rho : Fin 7 → Fin k) (G F mul f Si Yi : Fin k) : Formula (k+3) :=
   ForcingMapCalculus.relationOf rho G F mul (args3 f Si Yi) boundedFormula
 
-theorem part_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul f Si Yi : Fin k)
+model_theorem part_semantics (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫ (G F mul f Si Yi : Fin k)
     {p x y : M.Carrier .set}
     (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
     (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) :
@@ -199,13 +193,9 @@ theorem part_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 
 /-- Source restriction graph is actually collected. Totality and onto use
 the already constructed piece equations; unique values use ONLY f on X. -/
-theorem partGraph_surjection (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem partGraph_surjection (hM : FirstOrder.Theory.Models M nativeZF) ⟪diagramAssignment⟫
     (I K B w G F S mul top O f s A X Y i ci Bi Yi Si p : Fin k)
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
+    ⟪presentationActionAndFilter⟫
     (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
     (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
     (ht : ForcingWithTopCarrier.Empty (env top))

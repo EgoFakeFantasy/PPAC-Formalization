@@ -1,26 +1,17 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.StructuralListFieldPairs
 
 /-! 实际完整有序字段图、全边精确式、唯一纤维与实际列表解码见证。 -/
 namespace PPAC.Migration.Internal.StructuralListFieldGraphSyntax
 open Source SourceAlgebra SourceLogic GraphSyntax SequenceSyntax StructuralListFieldSyntax StructuralListFieldPairSyntax StructuralListLengthSyntax
 
-def edgeLaw {m} (w n l g : Fin m) : Formula m := .all (.all
-  ((edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-    ((Formula.mem (Fin.last m).castSucc l.castSucc.castSucc).conj (field w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))
+source_relation edgeLaw {m k} (w n l g : Fin m) via s := ⟪∀ u u1, edge(g, u, u1) ↔ u ∈ l ∧ field(w, n, u, u1)⟫
 
-def fields {m} (w n l g : Fin m) : Formula m := (sequence g l w).conj ((graph w n l g).conj (edgeLaw w n l g))
+source_relation fields {m k} (w n l g : Fin m) via s :=
+  ⟪sequence(g, l, w) ∧ graph(w, n, l, g) ∧ edgeLaw(w, n, l, g)⟫
 
-def fieldsFiber {m} (w n l : Fin m) : Formula m := .ex
-  ((fields w.castSucc n.castSucc l.castSucc (Fin.last m)).conj (.all
-    ((graph w.castSucc.castSucc n.castSucc.castSucc l.castSucc.castSucc (Fin.last (m+1))).imp (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
-
-theorem edgeLaw_rename {m k} (w n l g : Fin m) (s : Fin m → Fin k) : (edgeLaw w n l g).rename s = edgeLaw (s w) (s n) (s l) (s g) := by
-  simp only [edgeLaw, Formula.rename, Formula.iff, edge_rename, field_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename fields {m k} (w n l g) with s using [Formula.rename, sequence_rename, graph_rename, edgeLaw_rename]
-
-theorem fieldsFiber_rename {m k} (w n l : Fin m) (s : Fin m → Fin k) : (fieldsFiber w n l).rename s = fieldsFiber (s w) (s n) (s l) := by
-  simp only [fieldsFiber, Formula.rename, fields_rename, graph_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation fieldsFiber {m k} (w n l : Fin m) via s :=
+  ⟪∃ x, fields(w, n, l, x) ∧ (∀ u, graph(w, n, l, u) → u = x)⟫
 
 theorem law_at {m} {Γ : Context m} (w n l g i y : Fin m) (hg : Derives Γ (edgeLaw w n l g)) :
     Derives Γ ((edge g i y).iff ((Formula.mem i l).conj (field w n i y))) := by

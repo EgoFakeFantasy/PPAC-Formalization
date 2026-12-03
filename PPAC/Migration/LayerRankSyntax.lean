@@ -1,3 +1,4 @@
+import PPAC.Migration.MatrixCoordinates
 import PPAC.Migration.LayerCoverSyntax
 
 /-! 最小包含层索引是实际秩关系；唯一纤维和原Replacement矩阵精确对应。 -/
@@ -45,13 +46,8 @@ theorem rank_property {m} {Γ : Context m} (x a : Fin m) (hr : Derives Γ (rank 
 
 theorem matrix_rel {m} (ρ : Fin 0 → Fin m) (x a : Fin m) :
     ReplacementPredicates.rel matrix ρ x a = rank x a := by
-  have h0 : Fin.lastCases a (Fin.lastCases x ρ) (0 : Fin 2) = x := by
-    change Fin.lastCases a (Fin.lastCases x ρ) (Fin.last 0).castSucc = x
-    simp only [Fin.lastCases_last, Fin.lastCases_castSucc]
-  have h1 : Fin.lastCases a (Fin.lastCases x ρ) (1 : Fin 2) = a := by
-    change Fin.lastCases a (Fin.lastCases x ρ) (Fin.last 1) = a
-    exact Fin.lastCases_last
-  simp only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, rank_rename, h0, h1]
+  simp (disch := decide) only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, rank_rename,
+    MatrixCoordinates.earlier, MatrixCoordinates.finalSlot] <;> rfl
 
 theorem matrix_fiber {m} (ρ : Fin 0 → Fin m) (x : Fin m) :
     ReplacementPredicates.fiber matrix ρ x = fiber x := by

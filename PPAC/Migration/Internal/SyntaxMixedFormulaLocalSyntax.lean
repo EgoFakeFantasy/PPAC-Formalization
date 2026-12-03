@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxMixedFormulaLogicalSyntax
 
 /-! 全11构造的纯混合局部替换判据；项与binder都使用已证明的原数值环境接口。 -/
@@ -5,26 +6,21 @@ namespace PPAC.Migration.Internal.SyntaxMixedFormulaLocalSyntax
 open Source SourceAlgebra SourceLogic SyntaxMixedFormulaQuerySyntax
 open SyntaxRenameQuerySyntax (of_eq)
 
-def cases {m} (w R S a b c d h n q : Fin m) : Formula m :=
-  ((SyntaxMixedFormulaAtomSyntax.nullary false w a b c d n q).disj (SyntaxMixedFormulaAtomSyntax.nullary true w a b c d n q)).disj
-    ((SyntaxMixedFormulaAtomSyntax.membership w R S a b c d n q).disj
-      ((SyntaxMixedFormulaAtomSyntax.equality w R S a b c d n q).disj
-        ((SyntaxMixedFormulaLogicalSyntax.single 4 false w h R S a b c d n q).disj
-          ((SyntaxMixedFormulaLogicalSyntax.binary 0 w h R S a b c d n q).disj
-            ((SyntaxMixedFormulaLogicalSyntax.binary 1 w h R S a b c d n q).disj
-              ((SyntaxMixedFormulaLogicalSyntax.binary 2 w h R S a b c d n q).disj
-                ((SyntaxMixedFormulaLogicalSyntax.binary 3 w h R S a b c d n q).disj
-                  ((SyntaxMixedFormulaLogicalSyntax.single 9 true w h R S a b c d n q).disj
-                    (SyntaxMixedFormulaLogicalSyntax.single 10 true w h R S a b c d n q)))))))))
+source_relation cases {m k} (w R S a b c d h n q : Fin m) via ρ :=
+  ⟪(SyntaxMixedFormulaAtomSyntax.nullary(false, w, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaAtomSyntax.nullary(true, w, a, b, c, d, n, q))
+    ∨ SyntaxMixedFormulaAtomSyntax.membership(w, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaAtomSyntax.equality(w, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaLogicalSyntax.single(4, false, w, h, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaLogicalSyntax.binary(0, w, h, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaLogicalSyntax.binary(1, w, h, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaLogicalSyntax.binary(2, w, h, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaLogicalSyntax.binary(3, w, h, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaLogicalSyntax.single(9, true, w, h, R, S, a, b, c, d, n, q)
+    ∨ SyntaxMixedFormulaLogicalSyntax.single(10, true, w, h, R, S, a, b, c, d, n, q)⟫
 
-theorem cases_rename {m k} (w R S a b c d h n q : Fin m) (ρ : Fin m → Fin k) :
-    (cases w R S a b c d h n q).rename ρ = cases (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ h) (ρ n) (ρ q) := by
-  simp only [cases, Formula.rename, SyntaxMixedFormulaAtomSyntax.nullary_rename, SyntaxMixedFormulaAtomSyntax.membership_rename, SyntaxMixedFormulaAtomSyntax.equality_rename, SyntaxMixedFormulaLogicalSyntax.single_rename, SyntaxMixedFormulaLogicalSyntax.binary_rename]
-
-def content {m} (w R S a b c d h n q : Fin m) : Formula m :=
-  (FormulaCodeSyntax.formulaCode w n a b).conj (cases w R S a b c d h n q)
-
-derive_rename content {m k} (w R S a b c d h n q) with ρ using [Formula.rename, FormulaCodeSyntax.formulaCode_rename, cases_rename]
+source_relation content {m k} (w R S a b c d h n q : Fin m) via ρ :=
+  ⟪FormulaCodeSyntax.formulaCode(w, n, a, b) ∧ cases(w, R, S, a, b, c, d, h, n, q)⟫
 
 theorem subst_R {m} {Γ : Context m} (w R S a b c d h n q R1 : Fin m)
     (he : Derives Γ (.equal R R1)) (hc : Derives Γ (content w R S a b c d h n q)) :

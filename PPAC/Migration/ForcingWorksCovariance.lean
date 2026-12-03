@@ -11,24 +11,15 @@ open ForcingPersistentWorks (Bundle Represented Works)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
 
-theorem represented_covariance_at (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem represented_covariance_at ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names : Fin k) (rootT code : M.Carrier .set)
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
     (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env act) (env ai))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hSmallD : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hSmall : ForcingSupportSize.Small (env w) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hLabelMap : ForcingConditionGraphs.FunctionOn (env K) (env labelMap))
-    (hTop : ForcingWithTopCarrier.Empty (env top))
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env labels))
-    (hLabelBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env bound))
+    ⟪omegaAndHartogsCardinal⟫
+    ⟪smallDiagramAndOmega⟫
+    ⟪mergersAndRows⟫
+    ⟪boundedLabels⟫
     (hBound : ForcingSupportedNames.Supported (fun j => env (rho j)) (env G) (env bound))
     (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
     (hA : ForcingSupportedNames.Range (env (rho 0)) (env q) (env A))
@@ -108,24 +99,15 @@ theorem represented_covariance_at (hM : FirstOrder.Theory.Models M nativeZF)
     ⟨hBT.1,hBT.2.1,hBT.2.2.1,hBT.2.2.2.1,hBT.2.2.2.2.1,hGlT.1,hGlT.2.1,hGlT.2.2.1,hGlT.2.2.2.1⟩
     hAppMap hFamily hPres hGl.2.2.2.2.1 hGlT.2.2.2.2.1 hNat hPhi hOnto hRoot hStab hw hChain hCode hTail
 
-theorem works_covariance_at (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem works_covariance_at ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names : Fin k) (rootT code : M.Carrier .set)
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
     (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env act) (env ai))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hSmallD : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hSmall : ForcingSupportSize.Small (env w) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hLabelMap : ForcingConditionGraphs.FunctionOn (env K) (env labelMap))
-    (hTop : ForcingWithTopCarrier.Empty (env top))
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env labels))
-    (hLabelBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env bound))
+    ⟪omegaAndHartogsCardinal⟫
+    ⟪smallDiagramAndOmega⟫
+    ⟪mergersAndRows⟫
+    ⟪boundedLabels⟫
     (hBound : ForcingSupportedNames.Supported (fun j => env (rho j)) (env G) (env bound))
     (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
     (hA : ForcingSupportedNames.Range (env (rho 0)) (env q) (env A))
@@ -189,24 +171,15 @@ theorem selected_of_covariance
     exact h.2 e heP ((ho e d eT dT heeT hdd).mp heTdT) b hb hba
       ⟨(hw e eT b heeT hb).mp hbad.1,(he e eT code b heeT ha hb).mp hbad.2⟩
 
-theorem selected_covariance_at (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
+model_theorem selected_covariance_at ⟪modelWithDirectedChoice⟫ ⟪diagramAssignment⟫
     (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order : Fin k) (rootT code : M.Carrier .set)
     (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
     (hJ : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
     (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env act) (env ai))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hSmallD : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hSmall : ForcingSupportSize.Small (env w) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hLabelMap : ForcingConditionGraphs.FunctionOn (env K) (env labelMap))
-    (hTop : ForcingWithTopCarrier.Empty (env top))
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env labels))
-    (hLabelBound : ForcingLabelBound.LabelBound (env (rho 6)) (env I) (env K) (env labelMap) (env top) (env bit) (env bound))
+    ⟪omegaAndHartogsCardinal⟫
+    ⟪smallDiagramAndOmega⟫
+    ⟪mergersAndRows⟫
+    ⟪boundedLabels⟫
     (hBound : ForcingSupportedNames.Supported (fun j => env (rho j)) (env G) (env bound))
     (hq : ForcingSupportSize.Injection (env (rho 0)) (env I) (env q))
     (hA : ForcingSupportedNames.Range (env (rho 0)) (env q) (env A))

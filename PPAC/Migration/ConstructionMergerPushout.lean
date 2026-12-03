@@ -52,12 +52,9 @@ structure Presentation (w n zero D mul e P C L projection A W T B G unit O roots
 
 /-- Assemble the existing complete Merger producer without adding conicality
 of either the base or the target: only unit/associativity are needed here. -/
-theorem exists_presentation (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_presentation (hM : FirstOrder.Theory.Models M nativeZF)
     {w n zero D mul e P : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hP : Prescription n D P) (hValid : Valid n D mul P) :
+    ⟪omegaZeroAndMonoid⟫ (hP : Prescription n D P) (hValid : Valid n D mul P) :
     ∃ C L projection A W T B G unit O roots, Presentation w n zero D mul e P C L projection A W T B G unit O roots := by
   obtain ⟨C,L,projection,K,A,W,I,T,B,G,hC,hp,hL,hProjection,hEq,_,_,hAction,_,hCopy,hW,_,hT,hWordAction,hWordFree,hB,hG,hProduct⟩ :=
     ConstructionMergerWordProduct.exists_system hM hw hz hzw hm hP hValid
@@ -102,10 +99,8 @@ theorem boundary_iff_lifts {Q f p F : M.Carrier .set} (hf : MapsTo D Q f) (hp : 
 
 include hM
 
-theorem presentation_lift
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem presentation_lift
+    ⟪omegaWithZero⟫
     {Q J mulQ eQ f p : M.Carrier .set}
     (hJ : Representatives Q Q J) (hMul : MapsTo J Q mulQ) (hUnit : Unit Q mulQ eQ) (hAssoc : Associative Q mulQ)
     (hf : Hom D Q mul mulQ e eQ f) (hp : MapsTo n Q p) (hSat : Satisfies P f p mulQ) :
@@ -152,10 +147,8 @@ theorem map_roots_satisfy
   exact (product_unique hM hMul hu (hF.2.2 ri oa ua pi fa z hua hriF hoaF hzF)).trans
     (product_unique hM hMul hv (hF.2.2 rj ob ua pj fb z hub hrjF hobF hzF)).symm
 
-theorem presentation_ext
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem presentation_ext
+    ⟪omegaWithZero⟫
     {Q J mulQ eQ F K f p : M.Carrier .set}
     (hJ : Representatives Q Q J) (hMul : MapsTo J Q mulQ) (hUnit : Unit Q mulQ eQ) (hAssoc : Associative Q mulQ)
     (hF : Hom W Q G mulQ unit eQ F) (hK : Hom W Q G mulQ unit eQ K)
@@ -204,10 +197,8 @@ variable (hB : Presentation w n zero N mulN eN PN CN LN projectionN AN WN TN BN 
 include hM hA hB
 
 /-- Construct the actual induced homomorphism and both generator equations. -/
-theorem exists_simulation
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem exists_simulation
+    ⟪omegaWithZero⟫
     (hf : Hom D N mul mulN e eN f) (hMap : ConstructionMergerPrescriptionMap.Mapped P f PN) :
     ∃ H, Hom W WN G GN unit unitN H ∧ SquareComm O f H ON ∧ NodeMap roots H rootsN := by
   obtain ⟨fOld,hfOld,hfOldGraph⟩ := exists_hom_comp hM hf hB.old_hom
@@ -220,10 +211,8 @@ theorem exists_simulation
 
 /-- Pinned mergerSimulation_pushout, with its full arbitrary-target universal
 property, on the same two literal Merger carriers and induced map. -/
-theorem simulation_pushout
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem simulation_pushout
+    ⟪omegaWithZero⟫
     (hf : MapsTo D N f) (hMap : ConstructionMergerPrescriptionMap.Mapped P f PN)
     (hH : Hom W WN G GN unit unitN H) (hComm : SquareComm O f H ON) (hRoots : NodeMap roots H rootsN) :
     IsPushout N W WN mulN G GN eN unit unitN O f H ON := by
@@ -248,10 +237,8 @@ theorem simulation_pushout
 
 /-- Identify the constructed homomorphism with the literal source transport,
 in addition to its old/root generator equations. All words are internal. -/
-theorem simulation_snoc
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem simulation_snoc
+    ⟪omegaWithZero⟫
     (hf : MapsTo D N f) (hH : Hom W WN G GN unit unitN H)
     (hComm : SquareComm O f H ON) (hRoots : NodeMap roots H rootsN) :
     TransportSnoc w D L projection N LN projectionN f H := by
@@ -283,10 +270,8 @@ theorem simulation_snoc
   exact map_product ht hLetters ((hA.product.2 c unit letter t q hLetter).mpr ⟨t,hTUnit,hCons⟩)
     ((hB.product.2 cN unitN letterN tN qN hLetterN).mpr ⟨tN,hTUnitN,hConsN⟩)
 
-theorem exists_pushout
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+model_theorem exists_pushout
+    ⟪omegaWithZero⟫
     (hf : Hom D N mul mulN e eN f) (hMap : ConstructionMergerPrescriptionMap.Mapped P f PN) :
     ∃ H, Hom W WN G GN unit unitN H ∧ NodeMap roots H rootsN ∧
       TransportSnoc w D L projection N LN projectionN f H ∧ IsPushout N W WN mulN G GN eN unit unitN O f H ON := by
@@ -297,12 +282,9 @@ end Pushout
 
 /-- Construct BOTH complete actual presentations and the mapped prescription
 before proving the pushout. These are existential outputs, not caller fields. -/
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n zero D mul e P N mulN eN f : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hmN : LeftCancelMonoid N mulN eN)
+    ⟪omegaZeroAndMonoid⟫ (hmN : LeftCancelMonoid N mulN eN)
     (hP : Prescription n D P) (hValid : Valid n D mul P)
     (hf : ConstructionProbeConservative.Conservative D N mul mulN f)
     (hPres : ConstructionProbeLiftHom.PreservesProducts mul mulN f)

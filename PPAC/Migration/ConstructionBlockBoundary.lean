@@ -2,7 +2,7 @@
 Extract the literal initial identity from the SAME recursive trace, then
 consume existing naturality and range_comp_surjective. Adjacent blocks
 meet at the SAME outer carrier and terminal map, not just an isomorphic one. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ConstructionActualBlocks
 
 namespace PPAC.Migration.ConstructionBlockBoundary
@@ -175,23 +175,14 @@ def base {m : Nat} (D fromBase zero Images : Fin m) : Project.Formula 1 m :=
   (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Images.succ zero.succ 0))
   (ProjectSyntax.encode id (ForcingSupportedNames.range D.succ fromBase.succ 0))))
 
-interpret_project_formula base {m} (D fromBase zero Images) ↔ Base
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    ForcingSupportedNames.range_semantics (M := M)]
+certify_project_model base {m} (D fromBase zero Images) ↔ Base
+  using [source_encoding, source_edge, project_source_rule ForcingSupportedNames.range]
 
 def realized {m : Nat} (history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images : Fin m) : Project.Formula 1 m :=
-  (.conj (Project.Formula.isSuccessor (.bound j) (.bound i)) (.conj (ConstructionTowerHistory.field 0 history
-  i N) (.conj (ConstructionTowerHistory.field 0 history j W) (.conj (ProjectSyntax.encode id
-  (ForcingDiagramOrder.product outerF i kappa fromBase)) (.conj (ProjectSyntax.encode id
-  (ForcingDiagramOrder.product outerF j kappa after)) (.conj (ConstructionActualBlocks.data code W after V J
-  Domains E F L Out Images) (base N fromBase zero Images)))))))
+  project_from Realized {m} (history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images) atom_rules []
 
-interpret_project_formula realized {m} (history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images) ↔ Realized
-  closed_with [Project.Formula.isSuccessor, ConstructionTowerHistory.field_freeClosed, ProjectSyntax.freeClosed,
-    ConstructionActualBlocks.data_freeClosed, base_freeClosed]
-  interpreted_with [Project.Formula.satisfies_isSuccessor_iff, ConstructionTowerHistory.field_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M), ConstructionActualBlocks.data_semantics hM, base_semantics hM]
+certify_project_model realized {m} (history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images) ↔ Realized
+  using [project_shape_rule isSuccessor, ConstructionTowerHistory.field, source_encoding,
+    project_source_rule ForcingDiagramOrder.product, ConstructionActualBlocks.data, base]
 
 end PPAC.Migration.ConstructionBlockBoundary

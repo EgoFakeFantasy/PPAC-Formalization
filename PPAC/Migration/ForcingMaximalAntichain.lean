@@ -2,7 +2,7 @@
 instance used by localized_maximum. Reuse the existing internal ordinal
 enumeration and native transfinite recursion. No host well-foundedness,
 Zorn axiom, supplied maximal set or new recursion/choice backend. -/
-import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ProjectFromModel
 import PPAC.Migration.ForcingLocalizedExistential
 import PPAC.Migration.ExistingOrdinalEnumeration
 
@@ -21,26 +21,20 @@ def prior {n : Nat} (history x : Fin n) : Project.Formula 1 n :=
   .existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge history.succ.succ 1 0))
     (.mem (.bound x.succ.succ) (.bound 0))))
 
-interpret_project_formula prior {n} (history x) ↔ Prior
-  closed_with [ProjectSyntax.freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
+certify_project_model prior {n} (history x) ↔ Prior
+  using [source_encoding, source_edge]
 
 def Selected (hM : FirstOrder.Theory.Models M nativeZF) (enumeration history x : M.Carrier .set) : Prop :=
   ∃ i, (Project.FirstOrderSemantics.reduct M).IsSequenceOfLength (KuratowskiZF.interpretation hM) history i ∧
     PureKuratowski.PairMember M i x enumeration ∧ ∀ y, Prior history y → ¬ Compatible x y
 
-def selected {n : Nat} (enumeration history x : Fin n) : Project.Formula 1 n :=
-  .existsE (.conj (Project.Formula.isSequenceOfLength PureKuratowskiProject.convention (.bound history.succ) (.bound 0))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge enumeration.succ 0 x.succ))
-      (.forallE (.imp (prior history.succ.succ 0)
-        (.neg (ConstructionCompatiblePlacement.compatible x.succ.succ 0))))))
-
-interpret_project_formula selected {n} (enumeration history x) ↔ Selected hM
-  closed_with [ProjectSyntax.freeClosed, Project.Formula.isSequenceOfLength_freeClosed, prior_freeClosed,
-    ConstructionCompatiblePlacement.compatible_freeClosed]
-  interpreted_with [Project.Formula.satisfies_isSequenceOfLength_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge, prior_semantics hM,
-    ConstructionCompatiblePlacement.compatible_semantics hM]
+project_model selected {n} (enumeration history x) ↔ Selected hM
+  atom_rules [
+    IsSequenceOfLength ↦ (Project.Formula.isSequenceOfLength PureKuratowskiProject.convention (.bound coord[1]) (.bound coord[0])),
+    Compatible ↦ (model_args% ConstructionCompatiblePlacement.compatible)]
+  using [interpretation_rule (Project.Formula.satisfies_isSequenceOfLength_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)),
+    source_encoding, closure_rule (Project.Formula.isSequenceOfLength_freeClosed), source_edge, prior,
+    ConstructionCompatiblePlacement.compatible]
 
 def Operation (hM : FirstOrder.Theory.Models M nativeZF) (D enumeration history A : M.Carrier .set) : Prop :=
   ∀ x, (Project.FirstOrderSemantics.reduct M).mem x A ↔
@@ -50,9 +44,8 @@ def operation {n : Nat} (D enumeration history A : Fin n) : Project.Formula 1 n 
   .forallE (.iff (.mem (.bound 0) (.bound A.succ))
     (.conj (.mem (.bound 0) (.bound D.succ)) (.disj (prior history.succ 0) (selected enumeration.succ history.succ 0))))
 
-interpret_project_formula operation {n} (D enumeration history A) ↔ Operation hM
-  closed_with [prior_freeClosed, selected_freeClosed]
-  interpreted_with [Project.Formula.satisfies_iff_iff, prior_semantics hM, selected_semantics hM]
+certify_project_model operation {n} (D enumeration history A) ↔ Operation hM
+  using [object_iff, prior, selected]
 
 theorem operation_exists_unique (hM : FirstOrder.Theory.Models M nativeZF) (D enumeration history : M.Carrier .set) :
     ∃ A, Operation hM D enumeration history A ∧ ∀ B, Operation hM D enumeration history B → B = A := by
@@ -91,16 +84,10 @@ def Antichain (A : M.Carrier .set) : Prop :=
   ∀ p, (Project.FirstOrderSemantics.reduct M).mem p A →
     ∀ q, (Project.FirstOrderSemantics.reduct M).mem q A → Compatible p q → p = q
 
-def antichain {n : Nat} (A : Fin n) : Project.Formula 1 n :=
-  .forallE (.imp (.mem (.bound 0) (.bound A.succ))
-    (.forallE (.imp (.mem (.bound 0) (.bound A.succ.succ))
-      (.imp (ConstructionCompatiblePlacement.compatible 1 0)
-        (Project.Formula.extensionalEq (.bound 1) (.bound 0))))))
-
-interpret_project_formula antichain {n} (A) ↔ Antichain
-  closed_with [ConstructionCompatiblePlacement.compatible_freeClosed, Project.Formula.extensionalEq]
-  interpreted_with [ConstructionCompatiblePlacement.compatible_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+project_model antichain {n} (A) ↔ Antichain
+  atom_rules [
+    Compatible ↦ (model_args% ConstructionCompatiblePlacement.compatible)]
+  using [ConstructionCompatiblePlacement.compatible, extensional_eq]
 
 private theorem compatible_symm {p q : M.Carrier .set} (h : Compatible p q) : Compatible q p :=
   fun x b c hb hc => (h x c b hc hb).symm
@@ -179,10 +166,8 @@ def allGood {n : Nat} (S i : Fin n) : Project.Formula 1 n :=
   .forallE (.imp (.mem (.bound 0) (.bound i.succ))
     (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge S.succ.succ 1 0)) (antichain 0))))
 
-interpret_project_formula allGood {n} (S i) ↔ AllGood
-  closed_with [ProjectSyntax.freeClosed, antichain_freeClosed]
-  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    antichain_semantics hM]
+certify_project_model allGood {n} (S i) ↔ AllGood
+  using [source_encoding, source_edge, antichain]
 
 /-- Definable counterexamples and native ordinal induction, not a host
 well-founded induction on the model's ordinal elements. -/
@@ -204,8 +189,7 @@ theorem recursive_antichains (hM : FirstOrder.Theory.Models M nativeZF) {D K F S
 
 /-- Actual maximal Cohen antichain from the source family's internal ordinal
 enumeration. No maximality, enumeration or history is supplied as an oracle. -/
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem construct ⟪modelWithDirectedChoice⟫
     {D S w : M.Carrier .set} (hD : ∀ p, (Project.FirstOrderSemantics.reduct M).mem p D → Condition S w p) :
     ∃ A, (Project.FirstOrderSemantics.reduct M).MemberSubset A D ∧ Antichain A ∧
       ∀ d, (Project.FirstOrderSemantics.reduct M).mem d D →
@@ -249,8 +233,7 @@ theorem construct (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Full source common-lower-bound presentation, with an actual Cohen union
 as the predensity witness. -/
-theorem maximal_antichain (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
+model_theorem maximal_antichain ⟪modelWithDirectedChoice⟫
     {D S w : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
     (hD : ∀ p, (Project.FirstOrderSemantics.reduct M).mem p D → Condition S w p) :
     ∃ A, (Project.FirstOrderSemantics.reduct M).MemberSubset A D ∧

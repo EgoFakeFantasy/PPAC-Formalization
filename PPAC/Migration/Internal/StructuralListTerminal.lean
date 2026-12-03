@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.StructuralListLengthBasic
 
 /-! 精确末Cons行和已知尾码的真实前驱边；不丢弃固定前驱长度。 -/
@@ -6,10 +7,7 @@ open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax SequenceSyntax Str
 open StructuralListTraceProperties
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def terminal {m} (w f p n : Fin m) : Formula m := .ex
-  ((edge f.castSucc p.castSucc (Fin.last m)).conj (step w.castSucc (Fin.last m) n.castSucc))
-derive_rename terminal {m k} (w f p n) with r using
-  [Formula.rename, edge_rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation terminal {m k} (w f p n : Fin m) via r := ⟪∃ x, edge(f, p, x) ∧ step(w, x, n)⟫
 theorem intro_terminal {m} {Γ : Context m} (w f p n a : Fin m) (ha : Derives Γ (edge f p a)) (hs : Derives Γ (step w a n)) : Derives Γ (terminal w f p n) := by
   apply Derives.exI a
   simp only [Formula.instantiate, Formula.rename, edge_rename, step_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]

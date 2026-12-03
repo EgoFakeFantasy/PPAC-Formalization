@@ -39,8 +39,7 @@ theorem eq_of_same_members (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat
     exact (h nu (ForcingHS.child ht he) q hq hqp).mpr
       (ForcingAtomicBasic.mem_of_edge_eq hM hpre hc hqc he (ForcingAtomicBasic.eq_refl hM hpre nu q hq))
 
-theorem not_mem_empty (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P empty nu p : M.Carrier .set}
+model_theorem not_mem_empty ⟪modelRelation⟫ {params : Fin n → M.Carrier .set} {P empty nu p : M.Carrier .set}
     (hpre : PreorderOn R params P) (he : ForcingWithTopCarrier.Empty empty) :
     ¬Forces false R params P nu empty p := by
   intro hm
@@ -69,13 +68,12 @@ theorem forces_extensionality (hM : FirstOrder.Theory.Models M nativeZF) {n : Na
   exact ⟨(ForcingFormula.force_imp hM hpre hq _ _ _).mp hpoint.1 r hr hrq,
     (ForcingFormula.force_imp hM hpre hq _ _ _).mp hpoint.2 r hr hrq⟩
 
-theorem forces_emptySet (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
+model_theorem forces_emptySet (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (G F mul : Fin n)
     {I K B w p : M.Carrier .set}
     (hpresentation : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪actionAndFilter⟫
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6))) :
     Force (orderFormula (rho 0) mul) (domain rho G F) env Fin.elim0 (env (rho 6)) p Source.SetLanguage.emptySet := by
   let R := orderFormula (rho 0) mul

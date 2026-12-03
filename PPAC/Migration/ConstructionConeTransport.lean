@@ -95,11 +95,9 @@ theorem merger_pullback (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Consume the SAME selected Probe source and construct its actual images
 along the later conservative leg; no supplied image or composed graph. -/
-theorem probe_after (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem probe_after (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one request N mulN eN markN f W G unit O gen a b node V GV leg : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hm : LeftCancelMonoid N mulN eN) (hc : ForcingDiagramPoset.Conical N mulN eN)
     (hmark : (Project.FirstOrderSemantics.reduct M).mem markN N)
     (hne : zero ≠ one) (hCode : ConstructionRequestSchedule.ProbeCode zero a b node request)
@@ -124,11 +122,9 @@ theorem probe_after (hM : FirstOrder.Theory.Models M nativeZF)
 
 /-- Consume the SAME selected Merger, construct the two image graphs and the
 actual base inclusion, then reassociate P.map f with that base. -/
-theorem merger_after (hM : FirstOrder.Theory.Models M nativeZF)
+model_theorem merger_after (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero one request D N mulN eN markN f W G unit O roots n P V GV leg : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
+    ⟪omegaWithZero⟫
     (hm : LeftCancelMonoid N mulN eN) (hmW : LeftCancelMonoid W G unit)
     (hne : zero ≠ one) (hCode : ConstructionRequestSchedule.MergerCode one n P request)
     (hSource : ConstructionRoundSource.Provenance hM w zero one request N mulN eN markN f W G unit O roots)

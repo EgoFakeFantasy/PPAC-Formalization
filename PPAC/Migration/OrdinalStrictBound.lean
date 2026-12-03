@@ -1,20 +1,13 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.OrdinalUnion
 
 /-! 任意内部序数集合有实际严格序数上界；以实际并集的后继构造。 -/
 namespace PPAC.Migration.OrdinalStrictBound
 open Source SourceAlgebra SourceLogic OrdinalSyntax OrdinalFamilySyntax InsertSyntax
 
-def strictUpper {m} (c b : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) c.castSucc).imp (.mem (Fin.last m) b.castSucc))
+source_relation strictUpper {m k} (c b : Fin m) via ρ := ⟪∀ u, u ∈ c → u ∈ b⟫
 
-def boundExists {m} (c : Fin m) : Formula m := .ex
-  ((ordinal (Fin.last m)).conj (strictUpper c.castSucc (Fin.last m)))
-
-derive_rename strictUpper {m k} (c b) with ρ using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename boundExists {m k} (c) with ρ using
-  [Formula.rename, ordinal_rename, strictUpper_rename, Formula.liftRen, Fin.lastCases_last,
-   Fin.lastCases_castSucc]
+source_relation boundExists {m k} (c : Fin m) via ρ := ⟪∃ x, ordinal(x) ∧ strictUpper(c, x)⟫
 
 theorem of_successor {m} {Γ : Context m} (s u c : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))

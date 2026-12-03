@@ -1,3 +1,4 @@
+import PPAC.Migration.SourceFormulaDSL
 import PPAC.Migration.Internal.SyntaxTermImagePushGraph
 
 /-! 两张实际项像表同时逐值变换；旧bound和旧free项像均经过目标重命名。 -/
@@ -6,19 +7,14 @@ open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax SyntaxRenameQueryS
 open SyntaxTermImageSyntax (imageMap imageMap_rename)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-def both {m} (w R S c d C D r s a b g h : Fin m) : Formula m := (pushed w R S c d C D r a g).conj (pushed w R S c d C D s b h)
+source_relation both {m k} (w R S c d C D r s a b g h : Fin m) via ρ :=
+  ⟪pushed(w, R, S, c, d, C, D, r, a, g) ∧ pushed(w, R, S, c, d, C, D, s, b, h)⟫
 
-def tail {m} (w R S c d C D r s a b g : Fin m) : Formula m := .ex (both w.castSucc R.castSucc S.castSucc c.castSucc d.castSucc C.castSucc D.castSucc r.castSucc s.castSucc a.castSucc b.castSucc g.castSucc (Fin.last m))
+source_relation tail {m k} (w R S c d C D r s a b g : Fin m) via ρ :=
+  ⟪∃ x, both(w, R, S, c, d, C, D, r, s, a, b, g, x)⟫
 
-def existsBoth {m} (w R S c d C D r s a b : Fin m) : Formula m := .ex (tail w.castSucc R.castSucc S.castSucc c.castSucc d.castSucc C.castSucc D.castSucc r.castSucc s.castSucc a.castSucc b.castSucc (Fin.last m))
-
-derive_rename both {m k} (w R S c d C D r s a b g h) with ρ using [Formula.rename, pushed_rename]
-
-derive_rename tail {m k} (w R S c d C D r s a b g) with ρ using
-  [Formula.rename, both_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-derive_rename existsBoth {m k} (w R S c d C D r s a b) with ρ using
-  [Formula.rename, tail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+source_relation existsBoth {m k} (w R S c d C D r s a b : Fin m) via ρ :=
+  ⟪∃ x, tail(w, R, S, c, d, C, D, r, s, a, b, x)⟫
 
 theorem intro_tail {m} {Γ : Context m} (w R S c d C D r s a b g h : Fin m)
     (hh : Derives Γ (both w R S c d C D r s a b g h)) : Derives Γ (tail w R S c d C D r s a b g) := by

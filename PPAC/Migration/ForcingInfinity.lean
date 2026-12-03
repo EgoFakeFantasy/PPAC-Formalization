@@ -23,8 +23,7 @@ set_option maxRecDepth 8192
 universe u
 variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
-theorem mem_check (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P t x name nu p : M.Carrier .set}
+model_theorem mem_check ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t x name nu p : M.Carrier .set}
     (hn : Checked t x name) (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
     (htop : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → MapRel R env r t)
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P) :
@@ -46,8 +45,7 @@ theorem mem_check (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     exact ⟨r,child,t,hr,hrq,ht,(ForcingCheckName.edge_checkName hM hn child t).mpr
       ⟨y,hy,hyc,rfl⟩,htop r hr,heq⟩
 
-theorem check_mem_of_mem (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P t x y nx ny p : M.Carrier .set}
+model_theorem check_mem_of_mem ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t x y nx ny p : M.Carrier .set}
     (hpre : PreorderOn R env P) (hx : Checked t x nx) (hy : Checked t y ny)
     (hyx : (Definitional.Project.FirstOrderSemantics.reduct M).mem y x)
     (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
@@ -57,8 +55,7 @@ theorem check_mem_of_mem (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     ((ForcingCheckName.edge_checkName hM hx ny t).mpr ⟨y,hyx,hy,rfl⟩)
     (ForcingAtomicBasic.eq_refl hM hpre ny p hp)
 
-theorem check_successor (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P t x succ nx ns nu p : M.Carrier .set}
+model_theorem check_successor ⟪modelRelation⟫ {env : Fin n → M.Carrier .set} {P t x succ nx ns nu p : M.Carrier .set}
     (hpre : PreorderOn R env P) (hx : Checked t x nx) (hs : Checked t succ ns)
     (hsucc : (Definitional.Project.FirstOrderSemantics.reduct M).SuccessorOf succ x)
     (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
@@ -92,10 +89,9 @@ theorem check_empty (hM : FirstOrder.Theory.Models M nativeZF) {t x name : M.Car
   obtain ⟨y,_,hy,_,_⟩ := (ForcingCheckName.mem_checkName hM hn z).mp hz
   exact hx y hy
 
-theorem check_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
+model_theorem check_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F t x name : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hG : ForcingLabelPermutations.Carrier I G) (hF : ForcingNormalFilter.Normal I G F)
+    ⟪permutationPresentation⟫ (hF : ForcingNormalFilter.Normal I G F)
     (ht : ForcingWithTopCarrier.Empty t) (hn : Checked t x name) :
     ForcingHS.HS actionFormula v G (v 6) F name := by
   have htW := (hp.2.2.2.2.2 t).mpr (Or.inl ht)
@@ -106,13 +102,12 @@ theorem check_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Car
   exact ⟨a,ha,(hf.2 g a hg ha).1,
     Or.inl ⟨htW,ForcingProductFamily.top_fixed hp ht ((mapRel_action v g a).mp ha)⟩⟩
 
-theorem forces_infinity (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
+model_theorem forces_infinity (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (G F mul : Fin n)
     {I K B w p : M.Carrier .set}
     (hpresentation : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
       (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G))
-    (hF : ForcingNormalFilter.Normal I (env G) (env F))
+    ⟪actionAndFilter⟫
     (hpre : PreorderOn (orderFormula (rho 0) mul) env (env (rho 6))) :
     Force (orderFormula (rho 0) mul) (domain rho G F) env Fin.elim0 (env (rho 6)) p Source.SetLanguage.infinity := by
   let R := orderFormula (rho 0) mul
