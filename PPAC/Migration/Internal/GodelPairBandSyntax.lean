@@ -14,15 +14,11 @@ def ceiling {m} (w x p : Fin m) : Formula m := .all (.all
       (.mem p.castSucc.castSucc (Fin.last (m+1))))))
 def band {m} (w x p : Fin m) : Formula m := (floor w x p).conj (ceiling w x p)
 
-theorem floor_rename {m k} (w x p : Fin m) (r : Fin m → Fin k) :
-    (floor w x p).rename r = floor (r w) (r x) (r p) := by
-  simp only [floor, Formula.rename, product_rename, below_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem ceiling_rename {m k} (w x p : Fin m) (r : Fin m → Fin k) :
-    (ceiling w x p).rename r = ceiling (r w) (r x) (r p) := by
-  simp only [ceiling, Formula.rename, successor_rename, product_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem band_rename {m k} (w x p : Fin m) (r : Fin m → Fin k) :
-    (band w x p).rename r = band (r w) (r x) (r p) := by
-  simp only [band, Formula.rename, floor_rename, ceiling_rename]
+derive_rename floor {m k} (w x p) with r using
+  [Formula.rename, product_rename, below_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename ceiling {m k} (w x p) with r using
+  [Formula.rename, successor_rename, product_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename band {m k} (w x p) with r using [Formula.rename, floor_rename, ceiling_rename]
 
 theorem floor_at {m} {Γ : Context m} (w x p q : Fin m) (hb : Derives Γ (band w x p))
     (hq : Derives Γ (product w x x q)) : Derives Γ (below q p) := by

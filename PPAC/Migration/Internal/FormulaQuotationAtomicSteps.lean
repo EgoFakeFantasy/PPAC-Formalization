@@ -3,7 +3,6 @@ import PPAC.Migration.Internal.NativeTermQuotationSubstitution
 /-! 原公式quotation的实际原子构造步骤；准确原字段与混合项判断给出原混合公式推导。 -/
 namespace PPAC.Migration.Internal.FormulaQuotationAtomicSteps
 open Source SourceAlgebra SourceLogic OmegaSyntax OriginalTreeQuotationSyntax OriginalQuotationFieldSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.NatPacket (Tree leaf)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 

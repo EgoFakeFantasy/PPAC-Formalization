@@ -58,11 +58,4 @@ theorem Pn_proj_d.bound_l {U p x : M.Domain} {i} (h : Pn_proj_d i U p x) : M.mem
   · exact hb
   · exact hc
 
-theorem pn_fields_l {T v a h c : M.Domain} (ht : M.TransitiveSet T) (hv : M.mem v T)
-    (hn : Rd_triple_d v a h c) (i : Fin 3) : Pn_proj_d i T v (Fin.cases a (Fin.cases h (fun _ => c)) i) := by
-  obtain ⟨p, hp, hq⟩ := hn
-  have hb := po_pair_bound_l ht hv hq
-  have hc := po_pair_bound_l ht hb.2 hp
-  exact ⟨a, hb.1, h, hc.1, c, hc.2, ⟨p, hp, hq⟩, rfl⟩
-
 end YesMetaZFC.SetTheory.InnerModel

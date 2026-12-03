@@ -17,7 +17,6 @@ open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingRelationGraphForcing (Holds)
 open ForcingCheckName (Checked)
-open ForcingLeastOccurrence (At)
 open ForcingRawRank (Ordinal)
 open ForcingHS (HS)
 open ForcingSupportedNames (Supported)
@@ -272,48 +271,6 @@ theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (indexedImage_one hM env rho G F mul top f J X Y O checkedO p hpre hCheck hp
       (ForcingImageQuotient.surjection_mapsTo_reuse hM hpre hp hf) hJ) hp
 
-def sentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F S mul top f J X Y O checkedO p : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    ([ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)),
-      ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G),
-      ProjectSyntax.encode id (ForcingNormalFilter.normal I G F),
-      ProjectSyntax.encode id (ForcingConjugationGraph.subgroup I G S),
-      .mem (.bound S) (.bound F),
-      ProjectSyntax.encode id (ForcingWithTopCarrier.empty top),
-      ProjectSyntax.encode id (ForcingAtomicBasic.preorder (orderFormula (rho 0) mul) id (rho 6)),
-      ProjectSyntax.encode id (OrdinalSyntax.ordinal O),
-      ProjectSyntax.encode id (ForcingCheckName.checkName top O checkedO),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F Y),
-      ProjectSyntax.encode id (ForcingLeastRelation.fixedParams rho S (parameters f J X Y)),
-      .mem (.bound p) (.bound (rho 6)),
-      ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) id
-        (args3 f X Y) (rho 6) p (Source.SetLanguage.surjection 0 1 2)),
-      ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) id
-        (args3 J X checkedO) (rho 6) p (Source.SetLanguage.injection 0 1 2))].foldr Definitional.Formula.imp
-        (ProjectSyntax.encode id (ForcingLeastRelation.construction rho G F S mul top O Y checkedO p
-          (ForcingMapCalculus.five f J X Y checkedO) imageFormula)))
-  freeClosed := by
-    simp -implicitDefEqProofs [List.foldr,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F S mul top f J X Y O checkedO p : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (sentence rho I K B w G F S mul top f J X Y O checkedO p)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [List.foldr,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingProductFamily.presentation_semantics,
-    ForcingLabelPermutations.carrier_semantics,ForcingNormalFilter.normal_semantics,ForcingConjugationGraph.subgroup_semantics,
-    ForcingWithTopCarrier.empty_semantics,ForcingAtomicBasic.preorder_semantics,ForcingRawRank.ordinal_semantics,
-    ForcingCheckName.checkName_semantics,ForcingHS.hs_semantics,
-    ForcingLeastRelation.fixedParams_semantics,ForcingFormula.formula_semantics,ForcingLeastRelation.construction_semantics,id_eq]
-  exact construct hM env rho I K B w G F S mul top f J X Y O checkedO p
-
-theorem kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F S mul top f J X Y O checkedO p : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (sentence rho I K B w G F S mul top f J X Y O checkedO p)) :=
-  ModelTransfer.derives (fun _ hM => models rho I K B w G F S mul top f J X Y O checkedO p hM)
-
 
 
 /-- Pinned wellorderable_image: actual dense ordinal presentation, the source
@@ -433,51 +390,5 @@ theorem wellorderable_image (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (hCheck beta checked hChecked) hGraphDom hInj⟩
   intro nu hnu chi c hedge
   exact (domain_semantics env rho G F chi).mpr (ForcingHS.child ((domain_semantics env rho G F nu).mp hnu) hedge)
-
-
-/-- Full source image-of-wellorderable theorem, with all actual ordinal,
-check-name, injection and common-support witnesses eliminated. -/
-def imageSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul top f X Y p : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    ([ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)),
-      ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G),
-      ProjectSyntax.encode id (ForcingNormalFilter.normal I G F),
-      ProjectSyntax.encode id (ForcingWithTopCarrier.empty top),
-      ProjectSyntax.encode id (ForcingAtomicBasic.preorder (orderFormula (rho 0) mul) id (rho 6)),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F f),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F X),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F Y),
-      .mem (.bound p) (.bound (rho 6)),
-      ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) id
-        (args3 f X Y) (rho 6) p (Source.SetLanguage.surjection 0 1 2)),
-      ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) id
-        (Source.SetLanguage.args1 X) (rho 6) p (ForcingCheckOrdinal.wellorderable 0))].foldr Definitional.Formula.imp
-      (ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) id
-        (Source.SetLanguage.args1 Y) (rho 6) p (ForcingCheckOrdinal.wellorderable 0))))
-  freeClosed := by
-    simp -implicitDefEqProofs [List.foldr,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem image_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul top f X Y p : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (imageSentence rho I K B w G F mul top f X Y p)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [List.foldr,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingProductFamily.presentation_semantics,
-    ForcingLabelPermutations.carrier_semantics,ForcingNormalFilter.normal_semantics,ForcingWithTopCarrier.empty_semantics,
-    ForcingAtomicBasic.preorder_semantics,ForcingHS.hs_semantics,ForcingFormula.formula_semantics,id_eq]
-  intro hPres hG hF ht hpre hfHS hXHS hYHS hp hf hWo
-  have hV (Z : Fin k) : (fun j => env (Source.SetLanguage.args1 Z j)) = Source.SetLanguage.args1 (env Z) := by
-    funext j
-    exact Fin.cases rfl (fun i => Fin.elim0 i) j
-  rw [hV] at hWo
-  rw [hV]
-  exact wellorderable_image hM env rho I K B w G F mul top f X Y p hPres hG hF ht hpre hfHS hXHS hYHS hp hf hWo
-
-theorem image_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul top f X Y p : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (imageSentence rho I K B w G F mul top f X Y p)) :=
-  ModelTransfer.derives (fun _ hM => image_models rho I K B w G F mul top f X Y p hM)
 
 end PPAC.Migration.ForcingIndexedImage

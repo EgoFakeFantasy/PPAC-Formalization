@@ -128,23 +128,6 @@ theorem flip_exists (hM : FirstOrder.Theory.Models M nativeZF) {z o B C S W x : 
 def Graph (z o W F : M.Carrier .set) : Prop := MapsTo W W F ∧
   ∀ x y, PureKuratowski.PairMember M x y F → Flip z o x y
 
-def graph {m} (z o W F : Fin m) : Project.Formula 1 m := .conj
-  (Project.Formula.isFunctionFromTo PureKuratowskiProject.convention (.bound F) (.bound W) (.bound W))
-  (.forallE (.forallE (.imp
-    (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 1) .newest (.bound F.succ.succ))
-    (flip z.succ.succ o.succ.succ 1 0))))
-theorem graph_freeClosed {m} (z o W F : Fin m) : (graph z o W F).FreeClosed := by
-  simp -implicitDefEqProofs [graph,Definitional.Formula.FreeClosed,flip_freeClosed]
-
-theorem graph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m}
-    (ρ : Env (Project.FirstOrderSemantics.reduct M) m) (z o W F : Fin m) :
-    Project.Formula.satisfies ρ (graph z o W F) ↔ Graph (ρ.bound z) (ρ.bound o) (ρ.bound W) (ρ.bound F) := by
-  simp only [graph,Graph,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_isFunctionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),flip_semantics hM]
-  exact and_congr (ForcingSupportSize.native_mapsTo hM _ _ _).symm Iff.rfl
-
 theorem exists_flip (hM : FirstOrder.Theory.Models M nativeZF) {z o B C S W : M.Carrier .set}
     (hz : Empty z) (ho : (Project.FirstOrderSemantics.reduct M).SuccessorOf o z)
     (hB : (Project.FirstOrderSemantics.reduct M).SuccessorOf B o)
@@ -175,33 +158,10 @@ def closed {m} (F Y : Fin m) : Project.Formula 1 m := .forallE (.forallE (.imp
     (.mem .newest (.bound Y.succ.succ)))))
 derive_free_closed closed
 
-theorem closed_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m}
-    (ρ : Env (Project.FirstOrderSemantics.reduct M) m) (F Y : Fin m) :
-    Project.Formula.satisfies ρ (closed F Y) ↔ Closed (ρ.bound F) (ρ.bound Y) := by
-  simp only [closed,Closed,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM)]
-  rfl
-
 def BitsClosed (B Y : M.Carrier .set) : Prop := ∀ a b c x y,
   (Project.FirstOrderSemantics.reduct M).mem b B → (Project.FirstOrderSemantics.reduct M).mem c B →
     SomePair a b x → SomePair a c y → (Project.FirstOrderSemantics.reduct M).mem x Y →
       (Project.FirstOrderSemantics.reduct M).mem y Y
-
-def bitsClosed {m} (B Y : Fin m) : Project.Formula 1 m := .forallE (.forallE (.forallE (.forallE (.forallE
-  (.imp (.mem (.bound 3) (.bound B.succ.succ.succ.succ.succ))
-  (.imp (.mem (.bound 2) (.bound B.succ.succ.succ.succ.succ))
-  (.imp (somePair (4 : Fin (m+5)) 3 1) (.imp (somePair 4 2 0)
-  (.imp (.mem (.bound 1) (.bound Y.succ.succ.succ.succ.succ))
-    (.mem .newest (.bound Y.succ.succ.succ.succ.succ)))))))))))
-theorem bitsClosed_freeClosed {m} (B Y : Fin m) : (bitsClosed B Y).FreeClosed := by
-  simp -implicitDefEqProofs [bitsClosed,Definitional.Formula.FreeClosed,somePair_freeClosed]
-
-theorem bitsClosed_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m}
-    (ρ : Env (Project.FirstOrderSemantics.reduct M) m) (B Y : Fin m) :
-    Project.Formula.satisfies ρ (bitsClosed B Y) ↔ BitsClosed (ρ.bound B) (ρ.bound Y) := by
-  simp only [bitsClosed,BitsClosed,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,somePair_semantics hM]
-  rfl
 
 theorem flip_bits (hM : FirstOrder.Theory.Models M nativeZF) {z o B W F Y : M.Carrier .set}
     (hz : Empty z) (ho : (Project.FirstOrderSemantics.reduct M).SuccessorOf o z)
@@ -219,36 +179,6 @@ theorem flip_bits (hM : FirstOrder.Theory.Models M nativeZF) {z o B W F Y : M.Ca
   · exact hFlip (Or.inl ⟨rfl,rfl⟩)
   · exact hFlip (Or.inr ⟨rfl,rfl⟩)
   · exact somePair_unique hM hx hy ▸ hxY
-
-def flipSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 6 (.imp (Project.Formula.isEmpty (.bound 0))
-    (.imp (Project.Formula.isSuccessor (.bound 1) (.bound 0))
-    (.imp (Project.Formula.isSuccessor (.bound 2) (.bound 1))
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (3 : Fin 6) 2 4))
-    (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.carrier (4 : Fin 6) 5))
-    (.existsE (.conj (graph (1 : Fin 7) 2 6 0) (.forallE
-      (.imp (Project.Formula.subset .newest (.bound 7))
-        (.imp (closed (1 : Fin 8) 0) (bitsClosed (4 : Fin 8) 0)))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    graph_freeClosed,closed_freeClosed,bitsClosed_freeClosed]
-
-theorem flip_models (hM : FirstOrder.Theory.Models M nativeZF) : (Project.fo_sentence flipSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) flipSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isEmpty_iff,
-    Project.Formula.satisfies_isSuccessor_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_subset_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingWithTopCarrier.carrier_semantics (M := M),
-    graph_semantics hM,closed_semantics hM,bitsClosed_semantics hM]
-  intro hz ho hB hS hW
-  obtain ⟨F,hF⟩ := exists_flip hM hz ho hB hS hW
-  exact ⟨F,hF,fun _ hY hc => flip_bits hM hz ho hB hF hY hc⟩
-
-theorem flip_kernel_certificate : FirstOrder.Derives nativeZF [] (Project.fo_sentence flipSentence) :=
-  ModelTransfer.derives (fun _ hM => flip_models hM)
 
 /-- Source hbp: the SAME restricted graph and bit-closed range recover compatibility. -/
 theorem compatible_of_bits (hM : FirstOrder.Theory.Models M nativeZF) {C B S w Y p d q : M.Carrier .set}
@@ -270,34 +200,5 @@ theorem compatible_of_bits (hM : FirstOrder.Theory.Models M nativeZF) {C B S w Y
   obtain ⟨y,hy⟩ := ForcingWithTopCarrier.exists_single hM z
   have hyY := hbits a c b x y hc hb ⟨t,ht,hx⟩ ⟨z,hz,hy⟩ hxY
   exact hcompat a b c ⟨z,hz,(hd z).mpr ⟨hzp,y,hy,hyY⟩⟩ ⟨t,ht,htq⟩
-
-def compatibilitySentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 8
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (0 : Fin 8) 1 2))
-    (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition (2 : Fin 8) 3 5))
-    (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition (2 : Fin 8) 3 7))
-    (.imp (ForcingCohenRestriction.restricted (4 : Fin 8) 5 6)
-    (.imp (ForcingCohenRestriction.covered (7 : Fin 8) 4)
-    (.imp (bitsClosed (1 : Fin 8) 4)
-    (.imp (ConstructionCompatiblePlacement.compatible (6 : Fin 8) 7)
-      (ConstructionCompatiblePlacement.compatible (5 : Fin 8) 7))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ForcingCohenRestriction.restricted_freeClosed,ForcingCohenRestriction.covered_freeClosed,
-    bitsClosed_freeClosed,ConstructionCompatiblePlacement.compatible_freeClosed]
-
-theorem compatibility_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence compatibilitySentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) compatibilitySentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingCohenConditions.condition_semantics (M := M),
-    ForcingCohenRestriction.restricted_semantics hM,ForcingCohenRestriction.covered_semantics hM,
-    bitsClosed_semantics hM,ConstructionCompatiblePlacement.compatible_semantics hM]
-  exact fun hS hp hq hd hc hb he => compatible_of_bits hM hS hp hq hd hc hb he
-
-theorem compatibility_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence compatibilitySentence) := ModelTransfer.derives (fun _ hM => compatibility_models hM)
 
 end PPAC.Migration.ForcingCohenFlip

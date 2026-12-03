@@ -31,17 +31,15 @@ theorem value_rename {m j} (w mode depth parameter k c d n q : Fin m) (ρ : Fin 
     (value w mode depth parameter k c d n q).rename ρ = value (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ k) (ρ c) (ρ d) (ρ n) (ρ q) := by
   simp only [value, Formula.rename, OriginalTransformRowSyntax.run_rename, SyntaxMixedImageCodeSyntax.termList_rename, uniqueOutput_rename]
 
-theorem fiber_rename {m j} (w mode depth parameter k c d n : Fin m) (ρ : Fin m → Fin j) :
-    (fiber w mode depth parameter k c d n).rename ρ = fiber (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ k) (ρ c) (ρ d) (ρ n) := by
-  simp only [fiber, Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename fiber {m j} (w mode depth parameter k c d n) with ρ using
+  [Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem property_rename {m j} (w mode depth parameter a b c d n : Fin m) (ρ : Fin m → Fin j) :
     (property w mode depth parameter a b c d n).rename ρ = property (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
   simp only [property, Formula.rename, SyntaxMixedImageCodeSyntax.termList_rename, fiber_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem earlier_rename {m j} (w mode depth parameter a b c d n : Fin m) (ρ : Fin m → Fin j) :
-    (earlier w mode depth parameter a b c d n).rename ρ = earlier (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
-  simp only [earlier, Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename earlier {m j} (w mode depth parameter a b c d n) with ρ using
+  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_fiber {m} {Γ : Context m} (w mode depth parameter k c d n q : Fin m)
     (hv : Derives Γ (value w mode depth parameter k c d n q)) : Derives Γ (fiber w mode depth parameter k c d n) := by

@@ -17,11 +17,7 @@ theorem opposite_minimal {m} {Γ : Context m} (c x : Fin m)
 
 theorem regular_to_minimal {m} {Γ : Context m} (c : Fin m) (h : Derives Γ (MinimalPredicates.regular c)) :
     Derives Γ (minimalExists c) := by
-  let X := MinimalPredicates.setMinimal c.castSucc (Fin.last m)
-  let Γx := Context.add X (Context.image Formula.raise Γ)
-  change Derives Γ (.ex X) at h
-  apply Derives.exE (p := X) h
-  have hx : Derives Γx X := .hyp (Or.inl rfl)
+  obtain_object [change] hx : X := MinimalPredicates.setMinimal c.castSucc (Fin.last m) from h in Γx : Γ
   have hm := opposite_minimal c.castSucc (Fin.last m) hx
   have hr : Derives Γx (minimalExists c.castSucc) := by
     apply Derives.exI (Fin.last m)

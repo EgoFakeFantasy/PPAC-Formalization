@@ -12,10 +12,6 @@ def atIndex {m} (x a : Fin m) : Formula m := (ordinal a).conj (contains x a)
 
 def cover {m} (x : Fin m) : Formula m := .ex (atIndex x.castSucc (Fin.last m))
 
-def memberCover {m} (x : Fin m) : Formula m := .ex (.ex
-  ((ordinal (Fin.last m).castSucc).conj
-    ((layer (Fin.last m).castSucc (Fin.last (m+1))).conj (.mem x.castSucc.castSucc (Fin.last (m+1))))))
-
 def membersCovered {m} (x : Fin m) : Formula m := .all
   ((Formula.mem (Fin.last m) x.castSucc).imp (cover (Fin.last m)))
 
@@ -23,25 +19,16 @@ def containsMatrix : Formula 2 := contains 0 1
 
 def coverMatrix : Formula 1 := cover 0
 
-theorem contains_rename {m k} (x a : Fin m) (r : Fin m → Fin k) :
-    (contains x a).rename r = contains (r x) (r a) := by
-  simp only [contains, Formula.rename, layer_rename, subset_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename contains {m k} (x a) with r using
+  [Formula.rename, layer_rename, subset_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem atIndex_rename {m k} (x a : Fin m) (r : Fin m → Fin k) :
-    (atIndex x a).rename r = atIndex (r x) (r a) := by
-  simp only [atIndex, Formula.rename, ordinal_rename, contains_rename]
+derive_rename atIndex {m k} (x a) with r using [Formula.rename, ordinal_rename, contains_rename]
 
-theorem cover_rename {m k} (x : Fin m) (r : Fin m → Fin k) :
-    (cover x).rename r = cover (r x) := by
-  simp only [cover, Formula.rename, atIndex_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename cover {m k} (x) with r using
+  [Formula.rename, atIndex_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem memberCover_rename {m k} (x : Fin m) (r : Fin m → Fin k) :
-    (memberCover x).rename r = memberCover (r x) := by
-  simp only [memberCover, Formula.rename, ordinal_rename, layer_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem membersCovered_rename {m k} (x : Fin m) (r : Fin m → Fin k) :
-    (membersCovered x).rename r = membersCovered (r x) := by
-  simp only [membersCovered, Formula.rename, cover_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename membersCovered {m k} (x) with r using
+  [Formula.rename, cover_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem contains_pred {m} (x a : Fin m) :
     MinimalPredicates.pred containsMatrix (fun _ => x) a = contains x a := by
@@ -89,12 +76,4 @@ theorem intro_cover {m} {Γ : Context m} (x a v : Fin m)
   apply Derives.exI a
   simp only [Formula.instantiate, atIndex_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact .conjI ha (intro_contains x a v hl hs)
-
-theorem intro_memberCover {m} {Γ : Context m} (x a v : Fin m)
-    (ha : Derives Γ (ordinal a)) (hl : Derives Γ (layer a v)) (hx : Derives Γ (.mem x v)) : Derives Γ (memberCover x) := by
-  apply Derives.exI a
-  apply Derives.exI v
-  simp only [Formula.instantiate, Formula.rename, ordinal_rename, layer_rename, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact .conjI ha (.conjI hl hx)
 end PPAC.Migration.LayerCoverSyntax

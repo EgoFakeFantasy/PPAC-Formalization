@@ -28,29 +28,18 @@ def matrix : Formula 2 := entryOn 0 1
 
 theorem subset_original {m} (b d : Fin m) : Source.SetLanguage.subset b d = subset b d := rfl
 
-theorem subset_rename {m k} (b d : Fin m) (r : Fin m → Fin k) :
-    (subset b d).rename r = subset (r b) (r d) := by
-  simp only [subset, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename subset {m k} (b d) with r using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem restrict_rename {m k} (g f b : Fin m) (r : Fin m → Fin k) :
-    (restrict g f b).rename r = restrict (r g) (r f) (r b) := by
-  simp only [restrict, Formula.iff, Formula.rename, entryOn_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename restrict {m k} (g f b) with r using
+  [Formula.iff, Formula.rename, entryOn_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem restrictExists_rename {m k} (f b : Fin m) (r : Fin m → Fin k) :
-    (restrictExists f b).rename r = restrictExists (r f) (r b) := by
-  simp only [restrictExists, Formula.rename, restrict_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename edgeLaw {m k} (g f b) with r using
+  [Formula.iff, Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem edgeLaw_rename {m k} (g f b : Fin m) (r : Fin m → Fin k) :
-    (edgeLaw g f b).rename r = edgeLaw (r g) (r f) (r b) := by
-  simp only [edgeLaw, Formula.iff, Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename witness {m k} (g f b) with r using [Formula.rename, restrict_rename, functionOn_rename, edgeLaw_rename]
 
-theorem witness_rename {m k} (g f b : Fin m) (r : Fin m → Fin k) :
-    (witness g f b).rename r = witness (r g) (r f) (r b) := by
-  simp only [witness, Formula.rename, restrict_rename, functionOn_rename, edgeLaw_rename]
-
-theorem existsRestriction_rename {m k} (f b : Fin m) (r : Fin m → Fin k) :
-    (existsRestriction f b).rename r = existsRestriction (r f) (r b) := by
-  simp only [existsRestriction, Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsRestriction {m k} (f b) with r using
+  [Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem subset_at {m} {Γ : Context m} (b d x : Fin m) (h : Derives Γ (subset b d)) :
     Derives Γ ((Formula.mem x b).imp (.mem x d)) := by

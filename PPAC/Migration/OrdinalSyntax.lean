@@ -37,50 +37,28 @@ def wellFounded {m} (a : Fin m) : Formula m := .all
 
 def ordinal {m} (a : Fin m) : Formula m := (transitiveSet a).conj ((linear a).conj (wellFounded a))
 
-theorem transitiveSet_original {m} (a : Fin m) : Source.SetLanguage.transitiveSet a = transitiveSet a := rfl
+derive_rename transitiveSet {m k} (a) with ρ using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem linear_original {m} (a : Fin m) : Source.SetLanguage.membershipLinear a = linear a := rfl
+derive_rename irreflexive {m k} (a) with ρ using
+  [Formula.rename, Formula.neg, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem wellFounded_original {m} (a : Fin m) : Source.SetLanguage.membershipWellFounded a = wellFounded a := rfl
+derive_rename membershipTransitive {m k} (a) with ρ using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem ordinal_original {m} (a : Fin m) : Source.SetLanguage.ordinal a = ordinal a := rfl
+derive_rename comparable {m k} (a) with ρ using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem transitiveSet_rename {m k} (a : Fin m) (ρ : Fin m → Fin k) :
-    (transitiveSet a).rename ρ = transitiveSet (ρ a) := by
-  simp only [transitiveSet, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename linear {m k} (a) with ρ using [Formula.rename, irreflexive_rename, membershipTransitive_rename, comparable_rename]
 
-theorem irreflexive_rename {m k} (a : Fin m) (ρ : Fin m → Fin k) :
-    (irreflexive a).rename ρ = irreflexive (ρ a) := by
-  simp only [irreflexive, Formula.rename, Formula.neg, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename setMinimal {m k} (c x) with ρ using
+  [Formula.rename, Formula.neg, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem membershipTransitive_rename {m k} (a : Fin m) (ρ : Fin m → Fin k) :
-    (membershipTransitive a).rename ρ = membershipTransitive (ρ a) := by
-  simp only [membershipTransitive, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename minimalExists {m k} (c) with ρ using
+  [Formula.rename, setMinimal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem comparable_rename {m k} (a : Fin m) (ρ : Fin m → Fin k) :
-    (comparable a).rename ρ = comparable (ρ a) := by
-  simp only [comparable, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename wellFounded {m k} (a) with ρ using
+  [Formula.rename, subset_rename, MinimalPredicates.inhabited_rename, minimalExists_rename, Formula.liftRen,
+   Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem linear_rename {m k} (a : Fin m) (ρ : Fin m → Fin k) :
-    (linear a).rename ρ = linear (ρ a) := by
-  simp only [linear, Formula.rename, irreflexive_rename, membershipTransitive_rename, comparable_rename]
-
-theorem setMinimal_rename {m k} (c x : Fin m) (ρ : Fin m → Fin k) :
-    (setMinimal c x).rename ρ = setMinimal (ρ c) (ρ x) := by
-  simp only [setMinimal, Formula.rename, Formula.neg, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem minimalExists_rename {m k} (c : Fin m) (ρ : Fin m → Fin k) :
-    (minimalExists c).rename ρ = minimalExists (ρ c) := by
-  simp only [minimalExists, Formula.rename, setMinimal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem wellFounded_rename {m k} (a : Fin m) (ρ : Fin m → Fin k) :
-    (wellFounded a).rename ρ = wellFounded (ρ a) := by
-  simp only [wellFounded, Formula.rename, subset_rename, MinimalPredicates.inhabited_rename, minimalExists_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem ordinal_rename {m k} (a : Fin m) (ρ : Fin m → Fin k) :
-    (ordinal a).rename ρ = ordinal (ρ a) := by
-  simp only [ordinal, Formula.rename, transitiveSet_rename, linear_rename, wellFounded_rename]
+derive_rename ordinal {m k} (a) with ρ using [Formula.rename, transitiveSet_rename, linear_rename, wellFounded_rename]
 
 theorem transitiveSet_at {m} {Γ : Context m} (a x y : Fin m) (h : Derives Γ (transitiveSet a)) :
     Derives Γ ((Formula.mem x a).imp ((Formula.mem y x).imp (.mem y a))) := by

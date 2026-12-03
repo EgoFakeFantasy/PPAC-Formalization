@@ -45,19 +45,13 @@ theorem compiled_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind 
     (hr : Derives Γ (compiled kind w b z x y n r)) : Derives Γ (.equal q r) :=
   result_unique hZ kind w b z x y q r hw (.conjR hq) (.conjR hr)
 
-theorem equal_same_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b z x y n q : Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (compiled 1 w b z x y n q)) : Derives Γ (.equal q n) :=
-  SyntaxConstructors.unique hZ 2 3 w (SyntaxAtomSyntax.two x y) q n hw (.conjR hc)
-    (.conjR (.conjR (.conjR (.conjL hc))))
-
 theorem unique_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3) (w b z x y n q : Fin m)
     (hw : Derives Γ (omega w)) (hq : Derives Γ (compiled kind w b z x y n q)) :
     Derives Γ (uniqueOutput kind w b z x y n q) := by
   apply Derives.allI
   apply Derives.impI
   let E := compiled kind w.castSucc b.castSucc z.castSucc x.castSucc y.castSucc n.castSucc (Fin.last m)
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw E)
-  have hq1 := of_eq (compiled_rename kind w b z x y n q Fin.castSucc) (under hq E)
+  move_facts (under · E) with [hw => hw1, hq => hq1 : compiled_rename]
   exact compiled_unique (ZFContext.under hZ E) kind w.castSucc b.castSucc z.castSucc x.castSucc y.castSucc n.castSucc
     (Fin.last m) q.castSucc hw1 (.hyp (Or.inl rfl)) hq1
 

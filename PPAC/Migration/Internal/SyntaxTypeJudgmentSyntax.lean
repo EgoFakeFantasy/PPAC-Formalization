@@ -25,14 +25,4 @@ theorem eliminate_typed {m} {Γ : Context m} (w c n b f : Fin m) (q : Formula m)
     (hc : Derives (Context.add
       ((evaluation w.castSucc c.castSucc n.castSucc (Fin.last m)).conj (edge (Fin.last m) b.castSucc f.castSucc))
       (Context.image Formula.raise Γ)) q.raise) : Derives Γ q := .exE (.conjR (.conjR ht)) hc
-
-theorem reject_code {m} {Γ : Context m} (w c n b f : Fin m) (hn : Derives Γ (Formula.mem n w).neg) :
-    Derives Γ (typed w c n b f).neg := by
-  apply Derives.impI
-  exact .impE (add hn _) (.conjL (.hyp (Or.inl rfl)))
-
-theorem reject_context {m} {Γ : Context m} (w c n b f : Fin m) (hn : Derives Γ (contexts w b f).neg) :
-    Derives Γ (typed w c n b f).neg := by
-  apply Derives.impI
-  exact .impE (add hn _) (.conjL (.conjR (.hyp (Or.inl rfl))))
 end PPAC.Migration.Internal.SyntaxTypeJudgmentSyntax

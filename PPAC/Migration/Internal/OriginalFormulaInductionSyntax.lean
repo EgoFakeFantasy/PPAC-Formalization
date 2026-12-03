@@ -24,26 +24,4 @@ theorem prefixIH_at {m} {Γ : Context m} (w mode depth parameter R S a b c d n x
     of_eq (by simp only [Formula.instantiate, Formula.rename, Formula.iff, FormulaCodeSyntax.formulaCode_rename, OriginalTransformRowSyntax.run_rename, FormulaTransformExecutionSyntax.executed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hh
   exact .impE he (.conjI hx ht)
 
-def body {m} (w mode depth parameter R S a b c d n : Fin m) : Formula (m+1) :=
-  (FormulaTransformRecursionSyntax.graph w.castSucc (Fin.last m) n.castSucc).conj
-    (OriginalFormulaHistoryAgreementSyntax.agreement w.castSucc mode.castSucc depth.castSucc parameter.castSucc (Fin.last m) R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc)
-
-def agreedHistory {m} (w mode depth parameter R S a b c d n : Fin m) : Formula m := .ex (body w mode depth parameter R S a b c d n)
-
-theorem agreedHistory_rename {m j} (w mode depth parameter R S a b c d n : Fin m) (ρ : Fin m → Fin j) :
-    (agreedHistory w mode depth parameter R S a b c d n).rename ρ = agreedHistory (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
-  simp only [agreedHistory, body, Formula.rename, FormulaTransformRecursionSyntax.graph_rename, OriginalFormulaHistoryAgreementSyntax.agreement_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem intro_agreedHistory {m} {Γ : Context m} (w mode depth parameter R S a b c d n h : Fin m)
-    (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
-    (ha : Derives Γ (OriginalFormulaHistoryAgreementSyntax.agreement w mode depth parameter h R S a b c d n)) :
-    Derives Γ (agreedHistory w mode depth parameter R S a b c d n) := by
-  apply Derives.exI h
-  exact of_eq (by simp only [body, Formula.instantiate, Formula.rename, FormulaTransformRecursionSyntax.graph_rename, OriginalFormulaHistoryAgreementSyntax.agreement_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI hg ha)
-
-theorem eliminate_agreedHistory {m} {Γ : Context m} (w mode depth parameter R S a b c d n : Fin m) (P : Formula m)
-    (he : Derives Γ (agreedHistory w mode depth parameter R S a b c d n))
-    (hc : Derives (Context.add (body w mode depth parameter R S a b c d n) (Context.image Formula.raise Γ)) P.raise) :
-    Derives Γ P := .exE he hc
-
 end PPAC.Migration.Internal.OriginalFormulaInductionSyntax

@@ -1,4 +1,4 @@
-import PPAC.Migration.ObjectFiniteIteration
+import PPAC.Migration.FiniteIterationUniqueness
 
 /-! 已公开八句对象公理的推导证书包；不是新公理或新推导规则。 -/
 namespace PPAC.Migration.IterationContext

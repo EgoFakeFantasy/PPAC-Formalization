@@ -15,9 +15,8 @@ theorem from_free_branch {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w U 
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply SyntaxTermSyntax.eliminate_branch false w e P _ hp
   have hZ1 := ZFContext.under hZ B
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hU1 := of_eq (SyntaxFreeShiftSyntax.shiftMap_rename w c C U Fin.castSucc) (under hU B)
-  have hV1 := of_eq (SyntaxIdentityMapSyntax.identityMap_rename w e V Fin.castSucc) (under hV B)
+  move_facts (under · B) with [hw => hw1, hU => hU1 : SyntaxFreeShiftSyntax.shiftMap_rename,
+    hV => hV1 : SyntaxIdentityMapSyntax.identityMap_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hcontexts : Derives Δ (SyntaxTermSyntax.contexts w.castSucc c.castSucc e.castSucc) :=
     .conjI (.conjL (.conjL (.conjL (.conjR hU1)))) (.conjL (.conjL (.conjL hV1)))

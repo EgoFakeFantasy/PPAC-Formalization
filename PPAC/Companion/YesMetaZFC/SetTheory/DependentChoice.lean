@@ -173,18 +173,6 @@ theorem iterate_l (hZF : M.Models ZF) {ω X F a : M.Domain} (hω : M.IsOmega ω)
   · intro i j x y hij hx hy
     exact hs i j x y hij hx hy (htarget i ((hg.1.2.2 i).mpr ⟨x, hx⟩) x hx)
 
-/-- 原 ZFC 对任意内部全定义关系证明依赖选择，不需要额外 DC 合同。 -/
-theorem dependent_choice_l (hZFC : M.Models ZFC) {ω X R a : M.Domain}
-    (hω : M.IsOmega ω) (ha : M.mem a X)
-    (ht : ∀ x, M.mem x X → ∃ y, M.mem y X ∧ M.PairMember I x y R) :
-    ∃ g, M.IsSetFunctionFromTo I g ω X ∧
-      (∀ e, (∀ x, ¬ M.mem x e) → M.PairMember I e a g) ∧
-      ∀ i j x y, M.SuccessorOf j i → M.PairMember I i x g → M.PairMember I j y g →
-        M.PairMember I x y R := by
-  obtain ⟨F, hF, hFR⟩ := uniformize_l I hZFC ht
-  obtain ⟨g, hg, hz, hs⟩ := iterate_l I (models_zf_l hZFC) hω hF ha
-  exact ⟨g, hg, hz, fun i j x y hij hx hy => hFR x y (hs i j x y hij hx hy)⟩
-
 /-- 内部满射的纤维选择给出反向基数不等式。 -/
 theorem surjection_bound_l (hZFC : M.Models ZFC) {F X Y}
     (hf : M.IsSetFunctionFromTo I F X Y) (hs : M.IsSetSurjectiveOnto I F X Y) : M.CardinalLessOrEqual I Y X := by

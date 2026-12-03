@@ -8,15 +8,9 @@ open SyntaxRenameQuerySyntax (of_eq)
 theorem from_induction {m} {Γ : Context m} (w n z : Fin m)
     (hz : Derives Γ (empty z)) (hI : Derives Γ (allIH w n)) :
     Derives Γ (goodQueries codeMatrix (parameters w) w n z) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let K := ProjectCompilerCaseSyntax.queried codeMatrix (parameters (old 3 w)) (old 3 n) (slot 3 0) (slot 3 1) (slot 3 2)
-  let Δ := Context.add K (raisedContext 3 Γ)
-  have hK : Derives Δ K := .hyp (Or.inl rfl)
-  have hz3 := of_eq (empty_rename z (old 3)) (HornBinderRules.under_body 3 hz K)
-  have hI3 := of_eq (allIH_rename w n (old 3)) (HornBinderRules.under_body 3 hI K)
+  assume_object [3] K : ProjectCompilerCaseSyntax.queried codeMatrix (parameters (old 3 w)) (old 3 n) (slot 3 0) (slot 3 1) (slot 3 2)
+    in_context Δ := (raisedContext 3 Γ) with_fact hK
+  move_facts (HornBinderRules.under_body 3 · K) with [hz => hz3 : empty_rename, hI => hI3 : allIH_rename]
   have hx := below_correct (old 3 w) (old 3 n) (slot 3 0) hI3 (.conjL hK)
   have hc := of_eq (codeMatrix_at (parameters (old 3 w)) (slot 3 0) (slot 3 1) (slot 3 2)) (.conjR hK)
   exact at_correct (old 3 w) (slot 3 0) (slot 3 1) (slot 3 2) (old 3 z) hx hz3 hc

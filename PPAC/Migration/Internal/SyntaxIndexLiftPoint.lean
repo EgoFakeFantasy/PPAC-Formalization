@@ -8,10 +8,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 def output {m} (r k y : Fin m) : Formula m := .ex
   ((edge r.castSucc k.castSucc (Fin.last m)).conj (successor y.castSucc (Fin.last m)))
 
-theorem output_rename {m n} (r k y : Fin m) (ρ : Fin m → Fin n) :
-    (output r k y).rename ρ = output (ρ r) (ρ k) (ρ y) := by
-  simp only [output, Formula.rename, edge_rename, successor_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename output {m n} (r k y) with ρ using
+  [Formula.rename, edge_rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem shifted_empty_conflict {m} {Γ : Context m} (r a x y : Fin m)
     (hx : Derives Γ (empty x)) (hv : Derives Γ (shifted r a x y)) : Derives Γ .bot := by

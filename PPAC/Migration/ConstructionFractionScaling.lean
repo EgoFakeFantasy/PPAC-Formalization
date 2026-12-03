@@ -1,18 +1,13 @@
 /- Positive natural scaling of the existing fraction codes. Consumer:
 ProbeMargins delta = (exitHeight - floor - K) / 4.
 Reuse native multiplication, existing fraction order and scaled_equiv. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCutArithmetic
 
 namespace PPAC.Migration.ConstructionFractionScaling
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Times (hM : FirstOrder.Theory.Models M nativeZF) (w n q r : M.Carrier .set) : Prop :=
   ∃ a b an, Coordinates w q a b ∧ Mul hM a n an ∧ Coordinates w r an b
@@ -22,16 +17,10 @@ def times {m : Nat} (w n q r : Fin m) : Project.Formula 1 m :=
     (.conj (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention (.bound 0) (.bound 2) (.bound n.succ.succ.succ))
       (coordinates w.succ.succ.succ r.succ.succ.succ 0 1)))))
 
-theorem times_freeClosed {m : Nat} (w n q r : Fin m) : (times w n q r).FreeClosed := by
-  simp -implicitDefEqProofs [times,Definitional.Formula.FreeClosed,coordinates_freeClosed]
-
-theorem times_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w n q r : Fin m) :
-    Project.Formula.satisfies env (times w n q r) ↔ Times hM (env.bound w) (env.bound n) (env.bound q) (env.bound r) := by
-  simp only [times,Times,ConstructionFractionOrder.Mul,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    coordinates_semantics hM,Project.Formula.satisfies_isOrdinalMultiplication_iff
-      (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),Project.Term.eval_bound]
-  rfl
+interpret_project_formula times {m} (w n q r) ↔ Times hM
+  closed_with [coordinates_freeClosed]
+  interpreted_with [ConstructionFractionOrder.Mul, coordinates_semantics hM,
+    Project.Formula.satisfies_isOrdinalMultiplication_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)]
 
 theorem exists_times (hM : FirstOrder.Theory.Models M nativeZF) {w n q : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)

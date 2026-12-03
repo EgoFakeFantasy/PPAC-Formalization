@@ -20,8 +20,7 @@ theorem iff_existing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply HornBinderRules.eliminate_many 4 B _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 4 (ZFContext.add hZ E) B
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ (p.rename (old 4)) := HornBinderRules.under_body 4 (add h E) B
-    have hw1 : Derives Δ (omega (old 4 w)) := of_eq (omega_rename w (old 4)) (lift hw)
-    have hn1 : Derives Δ (SyntaxAtomSyntax.equalCode (old 4 w) (old 4 x) (old 4 y) (old 4 n)) := of_eq (SyntaxAtomSyntax.equalCode_rename w x y n (old 4)) (lift hn)
+    move_facts lift with [hw => hw1, hn => hn1 : SyntaxAtomSyntax.equalCode_rename]
     have ht1 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 (old 4 w) (old 4 a) (old 4 b) (SyntaxAtomSyntax.two (old 4 x) (old 4 y))) := of_eq (by simp only [ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (lift ht)
     have ha1 : Derives Δ (AtomicTermAgreementSyntax.agreement (old 4 w) (old 4 mode) (old 4 depth) (old 4 parameter) (old 4 R) (old 4 S) (old 4 a) (old 4 b) (old 4 c) (old 4 d)) := of_eq (AtomicTermAgreementSyntax.agreement_rename w mode depth parameter R S a b c d (old 4)) (lift ha)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -43,8 +42,7 @@ theorem iff_existing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply HornBinderRules.eliminate_many 4 B _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 4 (ZFContext.add hZ E) B
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ (p.rename (old 4)) := HornBinderRules.under_body 4 (add h E) B
-    have hw1 : Derives Δ (omega (old 4 w)) := of_eq (omega_rename w (old 4)) (lift hw)
-    have hn1 : Derives Δ (SyntaxAtomSyntax.equalCode (old 4 w) (old 4 x) (old 4 y) (old 4 n)) := of_eq (SyntaxAtomSyntax.equalCode_rename w x y n (old 4)) (lift hn)
+    move_facts lift with [hw => hw1, hn => hn1 : SyntaxAtomSyntax.equalCode_rename]
     have ht1 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 (old 4 w) (old 4 a) (old 4 b) (SyntaxAtomSyntax.two (old 4 x) (old 4 y))) := of_eq (by simp only [ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (lift ht)
     have ha1 : Derives Δ (AtomicTermAgreementSyntax.agreement (old 4 w) (old 4 mode) (old 4 depth) (old 4 parameter) (old 4 R) (old 4 S) (old 4 a) (old 4 b) (old 4 c) (old 4 d)) := of_eq (AtomicTermAgreementSyntax.agreement_rename w mode depth parameter R S a b c d (old 4)) (lift ha)
     have hB : Derives Δ B := .hyp (Or.inl rfl)

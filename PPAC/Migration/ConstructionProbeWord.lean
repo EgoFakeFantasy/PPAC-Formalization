@@ -1,5 +1,6 @@
 /- Pinned ProbeWords.Word: the actual internal set of reduced Raw words.
 The source subtype is realized by native Separation, with no choice operation. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeRawActionSyntax
 import PPAC.Migration.ConstructionProbeReduced
 
@@ -92,74 +93,8 @@ def wordCarrier {m : Nat} (w D S mul A b W : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound W.succ)) (reduced w.succ D.succ S.succ mul.succ A.succ b.succ
     0)))
 
-def wordLaws {m : Nat} (w D S zero mul A b W : Fin m) : Project.Formula 1 m :=
-  (.conj (.forallE (.forallE (.imp (old zero.succ.succ D.succ.succ 1 0) (.mem (.bound 0) (.bound
-    W.succ.succ))))) (.conj (.forallE (.forallE (.forallE (.imp (cons w.succ.succ.succ D.succ.succ.succ
-    S.succ.succ.succ 2 1 0) (.iff (.mem (.bound 0) (.bound W.succ.succ.succ)) (.conj (.mem (.bound 1)
-    (.bound W.succ.succ.succ)) (.neg (headDiv w.succ.succ.succ D.succ.succ.succ S.succ.succ.succ
-    zero.succ.succ.succ mul.succ.succ.succ A.succ.succ.succ b.succ.succ.succ 1)))))))) (.conj (.forallE
-    (.forallE (.forallE (.imp (oldAct w.succ.succ.succ D.succ.succ.succ S.succ.succ.succ zero.succ.succ.succ
-    mul.succ.succ.succ A.succ.succ.succ 2 1 0) (.iff (.mem (.bound 0) (.bound W.succ.succ.succ)) (.mem
-    (.bound 1) (.bound W.succ.succ.succ))))))) (.forallE (.forallE (.imp (.mem (.bound 1) (.bound
-    D.succ.succ)) (.imp (.mem (.bound 0) (.bound W.succ.succ)) (.iff (headDiv w.succ.succ D.succ.succ
-    S.succ.succ zero.succ.succ mul.succ.succ A.succ.succ 1 0) (.existsE (.conj (.mem (.bound 0) (.bound
-    W.succ.succ.succ)) (oldAct w.succ.succ.succ D.succ.succ.succ S.succ.succ.succ zero.succ.succ.succ
-    mul.succ.succ.succ A.succ.succ.succ 2 0 1)))))))))))
-
-theorem wordCarrier_freeClosed {m : Nat} (w D S mul A b W : Fin m) :
-    (wordCarrier w D S mul A b W).FreeClosed := by
-  simp -implicitDefEqProofs [wordCarrier,Definitional.Formula.FreeClosed,reduced_freeClosed]
-
-theorem wordLaws_freeClosed {m : Nat} (w D S zero mul A b W : Fin m) :
-    (wordLaws w D S zero mul A b W).FreeClosed := by
-  simp -implicitDefEqProofs [wordLaws,Definitional.Formula.FreeClosed,
-    old_freeClosed,cons_freeClosed,oldAct_freeClosed,headDiv_freeClosed]
-
-theorem wordCarrier_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D S mul A b W : Fin m) :
-    Project.Formula.satisfies env (wordCarrier w D S mul A b W) ↔
-      WordCarrier (env.bound w) (env.bound D) (env.bound S) (env.bound mul)
-        (env.bound A) (env.bound b) (env.bound W) := by
-  simp only [wordCarrier,WordCarrier,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,reduced_semantics hM]
-  rfl
-
-theorem wordLaws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D S zero mul A b W : Fin m) :
-    Project.Formula.satisfies env (wordLaws w D S zero mul A b W) ↔
-      WordLaws (env.bound w) (env.bound D) (env.bound S) (env.bound zero) (env.bound mul)
-        (env.bound A) (env.bound b) (env.bound W) := by
-  simp only [wordLaws,WordLaws,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    old_semantics hM,cons_semantics hM,oldAct_semantics hM,headDiv_semantics hM]
-  rfl
-
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 7
-    (.imp (Project.Formula.isOmega (.bound 0))
-      (.imp (Project.Formula.isEmpty (.bound 3))
-        (.imp (.mem (.bound 3) (.bound 0))
-          (.existsE (.conj (wordCarrier (1 : Fin 8) 2 3 5 6 7 0)
-            (wordLaws (1 : Fin 8) 2 3 4 5 6 7 0))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-    Project.Formula.isEmpty,wordCarrier_freeClosed,wordLaws_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    wordCarrier_semantics hM,wordLaws_semantics hM]
-  intro hw hz hzw
-  obtain ⟨W,hW⟩ := exists_word_carrier hM hw (bound 1) (bound 2) (bound 4) (bound 5) (bound 6)
-  exact ⟨W,hW,word_laws hM hw hz hzw hW⟩
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
+interpret_project_formula wordCarrier {m} (w D S mul A b W) ↔ WordCarrier
+  closed_with [reduced_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, reduced_semantics hM]
 
 end PPAC.Migration.ConstructionProbeWord

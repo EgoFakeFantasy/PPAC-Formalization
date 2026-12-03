@@ -13,9 +13,8 @@ theorem term_unique {m} {Γ : Context m} (w mode depth parameter a b c d x y z :
     (hy : Derives Γ (OriginalTransformRowSyntax.run 1 w mode depth parameter x y))
     (hz : Derives Γ (OriginalTransformRowSyntax.run 1 w mode depth parameter x z)) : Derives Γ (.equal y z) := by
   have hf := OriginalNumericTermValueSyntax.promise_at w mode depth parameter a b c d x hp hx
-  let V := OriginalNumericTermValueSyntax.value w.castSucc mode.castSucc depth.castSucc parameter.castSucc c.castSucc d.castSucc x.castSucc (Fin.last m)
-  let Δ := Context.add V (Context.image Formula.raise Γ)
-  apply Derives.exE (p := V) hf
+  obtain_object V := OriginalNumericTermValueSyntax.value w.castSucc mode.castSucc depth.castSucc parameter.castSucc c.castSucc d.castSucc x.castSucc (Fin.last m)
+    from hf in Δ : Γ
   have hy1 : Derives Δ (OriginalTransformRowSyntax.run 1 w.castSucc mode.castSucc depth.castSucc parameter.castSucc x.castSucc y.castSucc) := of_eq (OriginalTransformRowSyntax.run_rename 1 w mode depth parameter x y Fin.castSucc) (under hy V)
   have hz1 : Derives Δ (OriginalTransformRowSyntax.run 1 w.castSucc mode.castSucc depth.castSucc parameter.castSucc x.castSucc z.castSucc) := of_eq (OriginalTransformRowSyntax.run_rename 1 w mode depth parameter x z Fin.castSucc) (under hz V)
   have hV : Derives Δ V := .hyp (Or.inl rfl)
@@ -35,13 +34,11 @@ theorem field_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode 
   have hiN := StructuralListTraceOrder.member_member hZ w i k hw (.conjL hL) hi
   have heX := StructuralListFieldValues.exists_value hZ w n i hw hiN
   have heZ := StructuralListFieldValues.exists_value hZ w r i hw hiN
-  let X := (Formula.mem (Fin.last m) w.castSucc).conj (field w.castSucc n.castSucc i.castSucc (Fin.last m))
-  let Δ := Context.add X (Context.image Formula.raise Γ)
-  apply Derives.exE (p := X) heX
+  obtain_object X := (Formula.mem (Fin.last m) w.castSucc).conj (field w.castSucc n.castSucc i.castSucc (Fin.last m))
+    from heX in Δ : Γ
   have heZ1 : Derives Δ (StructuralListFieldSyntax.existsField w.castSucc r.castSucc i.castSucc) := of_eq (existsField_rename w r i Fin.castSucc) (under heZ X)
-  let Z := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (field w.castSucc.castSucc r.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1)))
-  let Ξ := Context.add Z (Context.image Formula.raise Δ)
-  apply Derives.exE (p := Z) heZ1
+  obtain_object Z := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (field w.castSucc.castSucc r.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1)))
+    from heZ1 in Ξ : Δ
   have hL2 : Derives Ξ (SyntaxMixedImageCodeSyntax.termList w.castSucc.castSucc k.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termList_rename]) (under (under hL X) Z)
   have hp2 : Derives Ξ (OriginalNumericTermValueSyntax.promise w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc parameter.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) := of_eq (by simp only [Formula.raise, OriginalNumericTermValueSyntax.promise_rename]) (under (under hp X) Z)
   have hq2 : Derives Ξ (fields w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc parameter.castSucc.castSucc k.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc) := of_eq (by simp only [Formula.raise, fields_rename]) (under (under hq X) Z)
@@ -65,17 +62,11 @@ theorem agree {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth pa
     (hq : Derives Γ (fields w mode depth parameter k n q))
     (hr : Derives Γ (fields w mode depth parameter k n r))
     : Derives Γ (StructuralListCodeSyntax.agree w k q r) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let A := Formula.mem (slot 2 0) (old 2 k)
-  let Δ := Context.add A (raisedContext 2 Γ)
+  assume_object [2] A : Formula.mem (slot 2 0) (old 2 k) in_context Δ := (raisedContext 2 Γ)
   have hZ2 := HornBinderRules.zf_body 2 hZ A
-  have hw2 : Derives Δ (omega (old 2 w)) := of_eq (by simp only [omega_rename]) (HornBinderRules.under_body 2 hw A)
-  have hL2 : Derives Δ (SyntaxMixedImageCodeSyntax.termList (old 2 w) (old 2 k) (old 2 a) (old 2 b) (old 2 n)) := of_eq (by simp only [SyntaxMixedImageCodeSyntax.termList_rename]) (HornBinderRules.under_body 2 hL A)
-  have hp2 : Derives Δ (OriginalNumericTermValueSyntax.promise (old 2 w) (old 2 mode) (old 2 depth) (old 2 parameter) (old 2 a) (old 2 b) (old 2 c) (old 2 d)) := of_eq (by simp only [OriginalNumericTermValueSyntax.promise_rename]) (HornBinderRules.under_body 2 hp A)
-  have hq2 : Derives Δ (fields (old 2 w) (old 2 mode) (old 2 depth) (old 2 parameter) (old 2 k) (old 2 n) (old 2 q)) := of_eq (by simp only [fields_rename]) (HornBinderRules.under_body 2 hq A)
-  have hr2 : Derives Δ (fields (old 2 w) (old 2 mode) (old 2 depth) (old 2 parameter) (old 2 k) (old 2 n) (old 2 r)) := of_eq (by simp only [fields_rename]) (HornBinderRules.under_body 2 hr A)
+  move_facts (HornBinderRules.under_body 2 · A) with [hw => hw2,
+    hL => hL2 : SyntaxMixedImageCodeSyntax.termList_rename, hp => hp2 : OriginalNumericTermValueSyntax.promise_rename,
+    hq => hq2 : fields_rename, hr => hr2 : fields_rename]
   apply Derives.conjI
   · apply Derives.impI
     let E := field (old 2 w) (old 2 q) (slot 2 0) (slot 2 1)

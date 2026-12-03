@@ -37,27 +37,4 @@ theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode z P b 
     b.castSucc.castSucc A.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc q.castSucc.castSucc hw2 hm2 hz2 hD hn2
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, instantiated_rename]) ho
 
-theorem source_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z P b A n q : Fin m)
-    (hw : Derives Γ (omega w)) (hq : Derives Γ (instantiated w z b A P n q)) :
-    Derives Γ (FormulaCodeSyntax.formulaCode w n A b) :=
-  SyntaxTopFormulaTyping.instantiate_source_type hZ w z b A P n q hw hq
-
-theorem guarded_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode z P b A n q : Fin m)
-    (hw : Derives Γ (omega w)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 2 mode))
-    (hz : Derives Γ (empty z))
-    (hi : Derives Γ (SyntaxTopEnvironmentSyntax.instantiateInput w z b A P)) :
-    Derives Γ (((FormulaCodeSyntax.formulaCode w n A b).conj (OriginalTransformRowSyntax.run 3 w mode z P n q)).iff (instantiated w z b A P n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := (FormulaCodeSyntax.formulaCode w n A b).conj (OriginalTransformRowSyntax.run 3 w mode z P n q)
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    have he := run_iff (ZFContext.add hZ E) w mode z P b A n q (add hw E) (add hm E) (add hz E) (add hi E) (.conjL hE)
-    exact .impE (.conjL he) (.conjR hE)
-  · apply Derives.impI
-    let E := instantiated w z b A P n q
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    have ht := source_type (ZFContext.add hZ E) w z P b A n q (add hw E) hE
-    have he := run_iff (ZFContext.add hZ E) w mode z P b A n q (add hw E) (add hm E) (add hz E) (add hi E) ht
-    exact .conjI ht (.impE (.conjR he) hE)
-
 end PPAC.Migration.Internal.InstantiateTopFormulaOperation

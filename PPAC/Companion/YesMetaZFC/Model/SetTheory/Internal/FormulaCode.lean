@@ -37,13 +37,6 @@ def scode_m {n} (ω C : Term n) : Formula 1 n :=
     (sformula_m (𝒞 := 𝒞) ω.weaken.weaken.weaken.weaken (.bound 3) (.bound 2) (.bound 1) .newest)))))
 derive_free_closed scode_m
 
-theorem scode_sat_l (hE : Extensional M) {n} (ρ : Env M n) (ω C : Term n) :
-    Formula.satisfies ρ (scode_m (𝒞 := 𝒞) ω C) ↔ Scode_d I (ω.eval ρ) (C.eval ρ) := by
-  simp only [scode_m, Scode_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, sformula_sat_l I hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
-
 /-- 合法指令全部落在同一个可数的三重自然数积中。 -/
 theorem sfm_node_mem_l (hZF : M.Models ZF) {ω P Q r c} (hω : M.IsOmega ω)
     (hP : M.IsCartesianProduct I P ω ω) (hQ : M.IsCartesianProduct I Q ω P)
@@ -83,9 +76,6 @@ theorem scode_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) : ∃ C, Sc
   refine ⟨C, fun a => (hC a).trans ?_⟩
   rw [show Formula.satisfies (ρ.push a) φ.body ↔ _ from hφ a]
   exact ⟨And.right, fun h => ⟨h.elim fun n h => h.elim fun F h => h.elim fun k h => bound h, h⟩⟩
-
-theorem scode_unique_l (hE : Extensional M) {ω C D} (hC : Scode_d I ω C) (hD : Scode_d I ω D) : C = D :=
-  hE.eq_of_same_members C D (fun a => (hC a).trans (hD a).symm)
 
 /-- 任意变量对的关系原子有实际公式码，作为编码语言的直接构造实例。 -/
 theorem sformula_rel_l (hZF : M.Models ZF) {ω i j} (hω : M.IsOmega ω)

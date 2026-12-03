@@ -1,6 +1,6 @@
 import PPAC.Migration.Internal.ProjectCompilerEvaluationUnique
 
-/-! Actual compiler set recursion or guarded output relation; output correctness and functionality remain unproved. -/
+/-! Comparison of edges of a compiler recursion graph with values of the evaluation relation. -/
 namespace PPAC.Migration.Internal.ProjectCompilerGraphValues
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax OrdinalSyntax ProjectCompilerEvaluationSyntax ProjectCompilerRecursionSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
@@ -22,10 +22,7 @@ theorem against_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c f d
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ D
   have hd2 : Derives Δ (ordinal d.castSucc.castSucc) := by simpa only [Formula.raise, ordinal_rename] using OrderedPairElimination.under_two hd D
   have hn2 := OrderedPairElimination.under_two hn D
-  have hf2 : Derives Δ (graph w.castSucc.castSucc c.castSucc.castSucc f.castSucc.castSucc d.castSucc.castSucc) := by
-    simpa only [Formula.raise, graph_rename] using OrderedPairElimination.under_two hf D
-  have hy2 : Derives Δ (edge f.castSucc.castSucc n.castSucc.castSucc y.castSucc.castSucc) := by
-    simpa only [Formula.raise, edge_rename] using OrderedPairElimination.under_two hy D
+  move_facts (OrderedPairElimination.under_two · D) with [hf => hf2 : graph_rename, hy => hy2 : edge_rename]
   have hD : Derives Δ D := .hyp (Or.inl rfl)
   exact against_data hZ2 _ _ _ _ _ _ _ _ _ hd2 hn2 hf2 hy2 hD
 
@@ -33,14 +30,9 @@ theorem value_of_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c f d
     (hd : Derives Γ (ordinal d)) (hn : Derives Γ (.mem n d)) (hf : Derives Γ (graph w c f d))
     (hy : Derives Γ (edge f n y)) : Derives Γ (evaluation w c n y) := by
   have hv := ProjectCompilerEvaluationExistence.exists_value hZ w c n (OrdinalRestriction.member d n hd hn)
-  let U := evaluation w.castSucc c.castSucc n.castSucc (Fin.last m)
-  let Δ := Context.add U (Context.image Formula.raise Γ)
-  change Derives Γ (.ex U) at hv
-  apply Derives.exE (p := U) hv
+  obtain_object [change] U := evaluation w.castSucc c.castSucc n.castSucc (Fin.last m) from hv in Δ : Γ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ U
-  have hd1 : Derives Δ (ordinal d.castSucc) := by simpa only [Formula.raise, ordinal_rename] using under hd U
-  have hf1 : Derives Δ (graph w.castSucc c.castSucc f.castSucc d.castSucc) := by simpa only [Formula.raise, graph_rename] using under hf U
-  have hy1 : Derives Δ (edge f.castSucc n.castSucc y.castSucc) := by simpa only [Formula.raise, edge_rename] using under hy U
+  move_facts (under · U) with [hd => hd1 : ordinal_rename, hf => hf1 : graph_rename, hy => hy1 : edge_rename]
   have hU : Derives Δ U := .hyp (Or.inl rfl)
   have heq := against_value hZ1 _ _ _ _ _ _ _ hd1 (under hn U) hf1 hy1 hU
   have hout := output_subst _ _ _ _ _ (eq_symm heq) hU
@@ -63,19 +55,8 @@ theorem edge_of_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c f d
   let Δ := Context.add D (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_value w c n y _ hy
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ D
-  have hd2 : Derives Δ (ordinal d.castSucc.castSucc) := by simpa only [Formula.raise, ordinal_rename] using OrderedPairElimination.under_two hd D
-  have hf2 : Derives Δ (graph w.castSucc.castSucc c.castSucc.castSucc f.castSucc.castSucc d.castSucc.castSucc) := by
-    simpa only [Formula.raise, graph_rename] using OrderedPairElimination.under_two hf D
+  move_facts (OrderedPairElimination.under_two · D) with [hd => hd2 : ordinal_rename, hf => hf2 : graph_rename]
   have hD : Derives Δ D := .hyp (Or.inl rfl)
   have hout := edge_of_data hZ2 _ _ _ _ _ _ _ _ hd2 (OrderedPairElimination.under_two hn D) hf2 hD
   simpa only [Formula.raise, edge_rename] using hout
-
-theorem edge_iff_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c f d n y : Fin m)
-    (hd : Derives Γ (ordinal d)) (hn : Derives Γ (.mem n d)) (hf : Derives Γ (graph w c f d)) :
-    Derives Γ ((edge f n y).iff (evaluation w c n y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact value_of_edge (ZFContext.add hZ _) _ _ _ _ _ _ (add hd _) (add hn _) (add hf _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact edge_of_value (ZFContext.add hZ _) _ _ _ _ _ _ (add hd _) (add hn _) (add hf _) (.hyp (Or.inl rfl))
 end PPAC.Migration.Internal.ProjectCompilerGraphValues

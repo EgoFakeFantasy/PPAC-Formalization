@@ -72,13 +72,10 @@ theorem binder_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : B
     Derives Γ (liftedFrame three w mode depth P a b c I J R S A C K H D) := by
   have hi := identity three w mode depth P a b c I J R S hF
   have hc := SyntaxCodedMixedBinderTyping.input_of_lifted w R S a b a c A C K H hl
-  let B := SyntaxMapLiftSyntax.codedLift w.castSucc a.castSucc a.castSucc I.castSucc A.castSucc C.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (SyntaxMapLift.exists_code hZ w a a I A C hw (SyntaxIdentityCode.map_code w a I hi) (.conjL (.conjR hc)) (.conjR (.conjR hc)))
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hf1 : Derives Δ (frame three w.castSucc mode.castSucc depth.castSucc P.castSucc a.castSucc b.castSucc c.castSucc I.castSucc J.castSucc R.castSucc S.castSucc) := of_eq (frame_rename three w mode depth P a b c I J R S Fin.castSucc) (under hF B)
-  have hd1 : Derives Δ (successor D.castSucc depth.castSucc) := of_eq (successor_rename D depth Fin.castSucc) (under hd B)
-  have hl1 : Derives Δ (SyntaxCodedMixedBinderSyntax.lifted w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc a.castSucc c.castSucc A.castSucc C.castSucc K.castSucc H.castSucc) := of_eq (SyntaxCodedMixedBinderSyntax.lifted_rename w R S a b a c A C K H Fin.castSucc) (under hl B)
+  obtain_object B := SyntaxMapLiftSyntax.codedLift w.castSucc a.castSucc a.castSucc I.castSucc A.castSucc C.castSucc (Fin.last m)
+    from (SyntaxMapLift.exists_code hZ w a a I A C hw (SyntaxIdentityCode.map_code w a I hi) (.conjL (.conjR hc)) (.conjR (.conjR hc))) in Δ : Γ
+  move_facts (under · B) with [hw => hw1, hF => hf1 : frame_rename, hd => hd1 : successor_rename,
+    hl => hl1 : SyntaxCodedMixedBinderSyntax.lifted_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have he := binder_at (ZFContext.under hZ B) three w.castSucc mode.castSucc depth.castSucc P.castSucc a.castSucc b.castSucc c.castSucc I.castSucc J.castSucc R.castSucc S.castSucc A.castSucc C.castSucc (Fin.last m) K.castSucc H.castSucc D.castSucc hw1 hf1 hd1 hB hl1
   have ht := intro_liftedFrame three w.castSucc mode.castSucc depth.castSucc P.castSucc a.castSucc b.castSucc c.castSucc I.castSucc J.castSucc R.castSucc S.castSucc A.castSucc C.castSucc K.castSucc H.castSucc D.castSucc (Fin.last m) hB he

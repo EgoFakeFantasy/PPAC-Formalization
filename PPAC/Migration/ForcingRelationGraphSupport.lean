@@ -58,34 +58,6 @@ theorem relation_semantics {k m : Nat} (v : Fin m → M.Carrier .set) (Q : Formu
       · refine Fin.lastCases ?_ (fun j => ?_) j <;> simp only [Fin.lastCases_last,Fin.lastCases_castSucc]
   rw [he]
 
-def move {k m : Nat} (Q : Formula (k+3)) (base : Fin k → Fin m)
-    (rho : Fin 7 → Fin k) (G F : Fin k) (a : Fin m) : Formula m :=
-  .all (.all (.all (.all (.all (.all ((Formula.mem (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc (base (rho 6)).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc).imp ((Source.SetLanguage.edge a.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc).imp ((ForcingHS.hs actionFormula (fun j => (base (rho j)).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) (base G).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (base (rho 6)).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (base F).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc).imp ((ForcingHS.hs actionFormula (fun j => (base (rho j)).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) (base G).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (base (rho 6)).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (base F).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc).imp ((ForcingStabilizer.action (base (rho 6)).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc (Fin.last (m+4)).castSucc).imp ((ForcingStabilizer.action (base (rho 6)).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc (Fin.last (m+5))).imp ((relation Q (fun j => (base j).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc).imp (relation Q (fun j => (base j).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+4)).castSucc (Fin.last (m+5)))))))))))))))
-
-theorem move_semantics {k m : Nat} (v : Fin m → M.Carrier .set) (Q : Formula (k+3))
-    (base : Fin k → Fin m) (rho : Fin 7 → Fin k) (G F : Fin k) (a : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (move Q base rho G F a) ↔
-      Move Q (fun j => v (base j)) rho G F (v a) := by
-  simp only [move,Move,Formula.Realize,KuratowskiZF.source_edge,
-    ForcingHS.hs_semantics (M := M),ForcingStabilizer.action_semantics (M := M),relation_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def moves {k m : Nat} (Q : Formula (k+3)) (base : Fin k → Fin m)
-    (rho : Fin 7 → Fin k) (G F H : Fin k) : Formula m :=
-  .all ((Formula.mem (Fin.last m) (base H).castSucc).imp (.all
-    ((ReplacementPredicates.rel actionFormula (fun j => (base (rho j)).castSucc.castSucc)
-      (Fin.last m).castSucc (Fin.last (m+1))).imp
-      (move Q (fun j => (base j).castSucc.castSucc) rho G F (Fin.last (m+1))))))
-
-theorem moves_semantics {k m : Nat} (v : Fin m → M.Carrier .set) (Q : Formula (k+3))
-    (base : Fin k → Fin m) (rho : Fin 7 → Fin k) (G F H : Fin k) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (moves Q base rho G F H) ↔
-      Moves Q (fun j => v (base j)) rho G F H := by
-  simp only [moves,Moves,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),move_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
 theorem move_entries (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (Q : Formula (k+3)) (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (I K B w G F mul t X Y : Fin k) {pi a J f : M.Carrier .set}
@@ -189,53 +161,5 @@ theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ForcingCollectedHS.collect_HS hM R env (fun j => env (rho j)) hp hG hF hH hHF hfamily hperm hn,?_⟩
   intro g hg a ha
   exact ForcingCollectedHS.fixed hM R env (fun j => env (rho j)) hp hG hH hfamily hperm hn hg ha
-
-def constructionSentence {k : Nat} (Q : Formula (k+3)) (rho : Fin 7 → Fin k)
-    (I K B w G F H mul t X Y : Fin k) : Source.Sentence :=
-  ((ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).imp
-    ((ForcingLabelPermutations.carrier I G).imp
-    ((ForcingNormalFilter.normal I G F).imp
-    ((ForcingConjugationGraph.subgroup I G H).imp
-    ((ForcingWithTopCarrier.empty t).imp
-    ((ForcingHS.hs actionFormula rho G (rho 6) F X).imp
-    ((ForcingHS.hs actionFormula rho G (rho 6) F Y).imp
-    ((ForcingEquivariantMix.fixedAll rho H X).imp
-    ((ForcingEquivariantMix.fixedAll rho H Y).imp
-    ((moves Q id rho G F H).imp
-    ((Formula.mem H F).imp
-    (Formula.ex ((ForcingRelationGraph.graph (orderFormula (rho 0) mul) Q Fin.castSucc (rho 6) t X Y (Fin.last k)).conj
-    ((ForcingHS.hs actionFormula (fun j => (rho j).castSucc) G.castSucc (rho 6).castSucc F.castSucc (Fin.last k)).conj
-      (ForcingEquivariantMix.fixedAll (fun j => (rho j).castSucc) H.castSucc (Fin.last k)))))))))))))))).close
-
-theorem construction_models {k : Nat} (Q : Formula (k+3)) (rho : Fin 7 → Fin k)
-    (I K B w G F H mul t X Y : Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (constructionSentence Q rho I K B w G F H mul t X Y)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hG hF hH ht hX hY hfixX hfixY hmove hHF
-  obtain ⟨name,hn,hHS,hSupport⟩ := construct hM Q env rho I K B w G F H mul t X Y
-    ((ForcingProductFamily.presentation_semantics (M := M) env (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).mp hp)
-    ((ForcingLabelPermutations.carrier_semantics (M := M) env I G).mp hG)
-    ((ForcingNormalFilter.normal_semantics (M := M) env I G F).mp hF)
-    ((ForcingConjugationGraph.subgroup_semantics (M := M) env I G H).mp hH)
-    ((ForcingWithTopCarrier.empty_semantics (M := M) env t).mp ht)
-    ((ForcingHS.hs_semantics (M := M) env actionFormula rho G (rho 6) F X).mp hX)
-    ((ForcingHS.hs_semantics (M := M) env actionFormula rho G (rho 6) F Y).mp hY)
-    ((ForcingSupportedNames.supported_semantics (M := M) env rho H X).mp hfixX)
-    ((ForcingSupportedNames.supported_semantics (M := M) env rho H Y).mp hfixY)
-    ((moves_semantics (M := M) env Q id rho G F H).mp hmove) hHF
-  let v : Fin (k+1) → M.Carrier .set := Fin.lastCases name env
-  refine ⟨name,?_,?_,?_⟩
-  · apply (ForcingRelationGraph.graph_semantics (M := M) v (orderFormula (rho 0) mul) Q Fin.castSucc (rho 6) t X Y (Fin.last k)).mpr
-    simpa only [v,Fin.lastCases_last,Fin.lastCases_castSucc] using hn
-  · apply (ForcingHS.hs_semantics (M := M) v actionFormula (fun j => (rho j).castSucc) G.castSucc (rho 6).castSucc F.castSucc (Fin.last k)).mpr
-    simpa only [v,Fin.lastCases_last,Fin.lastCases_castSucc] using hHS
-  · apply (ForcingSupportedNames.supported_semantics (M := M) v (fun j => (rho j).castSucc) H.castSucc (Fin.last k)).mpr
-    simpa only [v,Fin.lastCases_last,Fin.lastCases_castSucc] using hSupport
-
-theorem construction_kernel_certificate {k : Nat} (Q : Formula (k+3)) (rho : Fin 7 → Fin k)
-    (I K B w G F H mul t X Y : Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (constructionSentence Q rho I K B w G F H mul t X Y)) :=
-  ModelTransfer.derives (fun _ hM => construction_models Q rho I K B w G F H mul t X Y hM)
 
 end PPAC.Migration.ForcingRelationGraphSupport

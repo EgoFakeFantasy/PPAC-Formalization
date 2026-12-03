@@ -3,7 +3,6 @@ import PPAC.Migration.Internal.OriginalFormulaApplicationExpr
 /-! 原十一公式族head与全部内部输入／输出候选的精确数值构造关系。 -/
 namespace PPAC.Migration.Internal.OriginalFormulaExpr
 open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Automation.ObjectHorn (Expr)
 open YesMetaZFC.Automation.ObjectSyntaxTransform (constant binary unary row)
 
@@ -24,10 +23,6 @@ theorem actual_constant_head (tag : Nat) : (constant tag).head = Expr.node (.lit
 theorem actual_binary_head (tag kind : Nat) : (binary tag kind).head = Expr.node (.literal 3) (List.ofFn (binaryFields tag)) := rfl
 theorem actual_unary_head (tag : Nat) (binder : Bool) : (unary tag binder).head = Expr.node (.literal 3) (List.ofFn (unaryFields tag)) := rfl
 theorem actual_application_head : (YesMetaZFC.Automation.ObjectSyntaxTransform.application 3).head = Expr.node (.literal 3) (List.ofFn applicationFields) := rfl
-
-theorem actual_binary_premises (tag kind : Nat) : (binary tag kind).premises = [binaryLeft kind,binaryRight kind] := rfl
-theorem actual_unary_premises (tag : Nat) (binder : Bool) : (unary tag binder).premises = [unaryChild binder] := rfl
-theorem actual_application_premises : (YesMetaZFC.Automation.ObjectSyntaxTransform.application 3).premises = [applicationChild] := rfl
 
 theorem empty_node_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (w n : Fin m) (env : Fin a → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat a w env)) :

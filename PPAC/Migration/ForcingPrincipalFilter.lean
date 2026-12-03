@@ -6,9 +6,7 @@ import PPAC.Migration.ForcingLocalTransport
 import PPAC.Migration.GodelDefRecursion
 
 namespace PPAC.Migration.ForcingPrincipalFilter
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingPowerName (Subset)
 open ForcingProductFamily (Presentation)
@@ -16,12 +14,8 @@ open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ForcingSupportingRoot (Code code_mem exists_code code_le)
 open ForcingLocalAtomic (CohenFilter EqG)
 open ForcingAtomicRelations (Forces)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 3000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Principal (X d g : M.Carrier .set) : Prop := ∀ q,
   (Project.FirstOrderSemantics.reduct M).mem q g ↔
@@ -171,67 +165,5 @@ theorem eqF_mono (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (ForcingProductPoset.preorder env (rho 0) mul (rho 6) hm hp.2.2.2.2.1 hp.2.2.2.1 hp.2.2.2.2.2)
     (code_mem hp ((hp.2.2.1 e).mp he) hr ht)
     ((orderFormula_semantics env (rho 0) mul t z).mpr ((code_le ht hz).mpr ⟨hde,ForcingDiagramPoset.le_refl hm hr⟩)) hf⟩
-
-def constructionSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w mul e d : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul e))
-      (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-        (.imp (.mem (.bound d) (.bound (rho 3)))
-          (.existsE (.conj (principal (rho 3).succ d.succ 0)
-            (.conj (ProjectSyntax.encode id (ForcingLocalAtomic.cohenFilter (rho 3).succ 0))
-              (.forallE (.forallE (.forallE
-                (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection 2 (rho 0).succ.succ.succ.succ I.succ.succ.succ.succ))
-                  (.iff (ProjectSyntax.encode id (ForcingLocalAtomic.eqG (orderFormula (rho 0) mul)
-                    (fun j => j.succ.succ.succ.succ) (rho 6).succ.succ.succ.succ 3 2 1 0))
-                    (eqF (orderFormula (rho 0) mul) (fun j => j.succ.succ.succ.succ)
-                      (rho 6).succ.succ.succ.succ d.succ.succ.succ.succ 2 1 0))))))))))))
-  freeClosed := by simp [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,principal_freeClosed,eqF_freeClosed]
-
-theorem construction_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w mul e d : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence rho I K B w mul e d)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLocalAtomic.cohenFilter_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ForcingLocalAtomic.eqG_semantics (M := M),principal_semantics,eqF_semantics hM]
-  intro hm hp hd
-  obtain ⟨g,hg⟩ := exists_principal hM (env (rho 3)) (env d)
-  exact ⟨g,hg,principal_filter hd hg,fun r sigma tau hr => eqG_principal hM env rho mul hm hp hd hr hg⟩
-
-theorem construction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w mul e d : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence rho I K B w mul e d)) :=
-  ModelTransfer.derives (fun _ hM => construction_models rho I K B w mul e d hM)
-
-def moveSentence {m : Nat} (X ac d d' g g' : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.permutation X ac))
-      (.imp (ProjectSyntax.encode id (ForcingCohenOrderAction.orderPreserving ac))
-        (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge ac d d'))
-          (.imp (principal X d g) (.imp (principal X d' g')
-            (ProjectSyntax.encode id (ForcingStabilizerTransport.image ac g g')))))))
-  freeClosed := by simp [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,principal_freeClosed]
-
-theorem move_models {m : Nat} (X ac d d' g g' : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (moveSentence X ac d d' g g')).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.permutation_semantics (M := M),ForcingCohenOrderAction.orderPreserving_semantics (M := M),
-    KuratowskiZF.source_edge,ForcingStabilizerTransport.image_semantics (M := M),principal_semantics]
-  exact principal_move
-
-theorem move_kernel_certificate {m : Nat} (X ac d d' g g' : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (moveSentence X ac d d' g g')) :=
-  ModelTransfer.derives (fun _ hM => move_models X ac d d' g g' hM)
 
 end PPAC.Migration.ForcingPrincipalFilter

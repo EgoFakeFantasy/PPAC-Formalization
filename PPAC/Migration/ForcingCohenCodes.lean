@@ -155,48 +155,9 @@ theorem decode_code (hM : FirstOrder.Theory.Models M nativeZF) {w W P p f q : M.
   · exact code_injective hM hq hc
   · exact (hn ⟨p,hp,hc⟩).elim
 
-def codeBody : Source.Formula 4 :=
-  (ForcingWithTopCarrier.carrier 0 2).imp ((Source.SetLanguage.subset 3 0).imp
-    ((ForcingSupportSize.small 3 1).imp (.ex (code (1 : Fin 4).castSucc (2 : Fin 4).castSucc
-      (3 : Fin 4).castSucc (Fin.last 4)))))
-
-def codeSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 4 (.imp (Project.Formula.isOmega (.bound 1))
-    (ProjectSyntax.encode id codeBody))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem code_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence codeSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) codeSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)]
-  intro hw
-  simp only [codeBody, Source.Formula.Realize,ForcingWithTopCarrier.carrier_semantics (M := M),
-    ForcingLabelPermutations.subset_semantics (M := M),ForcingSupportSize.small_semantics (M := M),
-    code_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact fun hW hpS hp => exists_code hM hw hW hpS hp
-
-theorem code_kernel_certificate : FirstOrder.Derives nativeZF [] (Project.fo_sentence codeSentence) :=
-  ModelTransfer.derives (fun _ hM => code_models hM)
-
 /-- One internal function selecting exact codes for ALL actual conditions. -/
 def Family (w W P C : M.Carrier .set) : Prop := ForcingConditionGraphs.FunctionOn P C ∧
   ∀ p f, PureKuratowski.PairMember M p f C → Code w W p f
-
-def family {m} (w W P C : Fin m) : Source.Formula m :=
-  (Source.SetLanguage.functionOn C P).conj (.all (.all
-    ((Source.SetLanguage.edge C.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).imp
-      (code w.castSucc.castSucc W.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))
-
-theorem family_semantics {m} (env : Fin m → M.Carrier .set) (w W P C : Fin m) :
-    Source.Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (family w W P C) ↔
-      Family (env w) (env W) (env P) (env C) := by
-  simp only [family,Family,Source.Formula.Realize,ForcingConditionGraphs.functionOn_semantics (M := M),
-    KuratowskiZF.source_edge,code_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
 
 theorem family_injective (hM : FirstOrder.Theory.Models M nativeZF) {w W P C p q f : M.Carrier .set}
     (hC : Family w W P C) (hp : PureKuratowski.PairMember M p f C) (hq : PureKuratowski.PairMember M q f C) : p = q :=
@@ -277,21 +238,6 @@ def Data (w W P Space C D : M.Carrier .set) : Prop :=
   Family w W P C ∧ MapsTo Space P D ∧
   ∀ f p, PureKuratowski.PairMember M f p D → Decode w W P f p
 
-def dataFormula {m} (w W P Space C D : Fin m) : Source.Formula m :=
-  (Source.Formula.all ((Source.Formula.mem (Fin.last m) Space.castSucc).iff
-    (Source.SetLanguage.mapsTo (Fin.last m) w.castSucc W.castSucc))).conj
-  ((family w W P C).conj ((Source.SetLanguage.mapsTo D Space P).conj (.all (.all
-    ((Source.SetLanguage.edge D.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).imp
-      (decode w.castSucc.castSucc W.castSucc.castSucc P.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))))
-
-theorem data_semantics {m} (env : Fin m → M.Carrier .set) (w W P Space C D : Fin m) :
-    Source.Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (dataFormula w W P Space C D) ↔
-      Data (env w) (env W) (env P) (env Space) (env C) (env D) := by
-  simp only [dataFormula,Data,Source.Formula.Realize,Source.Formula.iff,ForcingSupportSize.mapsTo_semantics (M := M),
-    family_semantics (M := M),decode_semantics (M := M),KuratowskiZF.source_edge,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact and_congr (forall_congr' fun f => ⟨fun h => ⟨h.1,h.2⟩,fun h => ⟨h.mp,h.mpr⟩⟩) Iff.rfl
-
 theorem data_exists (hM : FirstOrder.Theory.Models M nativeZF)
     (hZFC : (Project.FirstOrderSemantics.reduct M).Models SetTheory.ZFC) {w S W P : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hW : ForcingWithTopCarrier.Carrier S W)
@@ -306,39 +252,5 @@ theorem data_decode_code (hM : FirstOrder.Theory.Models M nativeZF) {w W P Space
     (h : Data w W P Space C D) (hc : PureKuratowski.PairMember M p f C)
     (hd : PureKuratowski.PairMember M f q D) : q = p :=
   decode_code hM (ForcingConditionGraphs.function_input h.2.1.1 hc) (h.2.1.2 p f hc) (h.2.2.2 f q hd)
-
-def dataBody : Source.Formula 4 :=
-  (ForcingWithTopCarrier.carrier 0 2).imp ((ForcingCohenConditions.carrier 0 1 3).imp
-    (.ex (.ex (.ex (dataFormula (1 : Fin 4).castSucc.castSucc.castSucc
-      (2 : Fin 4).castSucc.castSucc.castSucc (3 : Fin 4).castSucc.castSucc.castSucc
-      (Fin.last 4).castSucc.castSucc (Fin.last 5).castSucc (Fin.last 6))))))
-
-def dataSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 4 (.imp (Project.Formula.isOmega (.bound 1))
-    (ProjectSyntax.encode id dataBody))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem data_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hZFC : (Project.FirstOrderSemantics.reduct M).Models SetTheory.ZFC) :
-    (Project.FirstOrderSemantics.reduct M).SatisfiesSentence dataSentence := by
-  apply (Structure.satisfiesSentence_iff _ _).mpr
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM)]
-  intro hw
-  simp only [dataBody,Source.Formula.Realize,ForcingWithTopCarrier.carrier_semantics (M := M),
-    ForcingCohenConditions.carrier_semantics (M := M),data_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact fun hW hP => data_exists hM hZFC hw hW hP
-
-/-- Object choice for the whole code family is discharged by the EXISTING internal L. -/
-theorem data_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative dataSentence)) := by
-  apply ModelTransfer.derives
-  intro N hN
-  apply ConstructibleGround.relative_models hN
-  exact data_models (ConstructibleSource.model_zf hN)
-    (InnerModel.l_model_zfc_l (ModelTransfer.project_models_iff.mp hN))
 
 end PPAC.Migration.ForcingCohenCodes

@@ -2,26 +2,20 @@
 Under-base limit determines ONE actual state packet. Use the retained
 quotient/projection/function-graph equations; do not choose a different
 isomorphic limit or introduce a second class-choice/recursion backend. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionTowerLimit
 
 namespace PPAC.Migration.ConstructionTowerCanonicalLimit
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (FunctionOn function_unique)
-open ConstructionProbeMappedPath (NodeMap)
 open ConstructionDirectedSystem
 open ConstructionDirectedMonoidData (Family HomLaws ConicalFamily)
 open ConstructionDirectedConservativeData (ConservativeTransitions JoinsFamily)
 open ConstructionDirectedWeightData (WeightFamily Stable HeightBounds CostBounds UniformFamily SupremumLaws)
 open ConstructionRealCuts (CutCarrier Cut)
 open ConstructionTowerLimit (ProfileTransitions OriginLegs OriginNatural OriginProfiles)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem table_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {J Domains Muls projection L B G H : M.Carrier .set}
@@ -255,79 +249,10 @@ def value {m : Nat} (J E Domains F Muls Units w Q R top Heights Costs Marks Orig
   (m+12)) (4 : Fin (m+12)) J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
   output.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))))))))))))))))
 
-theorem value_freeClosed {m : Nat} (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C output : Fin m) :
-    (value J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C output).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ConstructionTowerLimit.result_freeClosed,Project.Formula.isSuccessor,ConstructionTowerSuccessor.selfExtension_freeClosed,ConstructionRoundSelection.pack_freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C output : Fin m) :
-    Project.Formula.satisfies env (value J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C output) ↔ Value hM (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound Muls) (env.bound Units) (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound Heights) (env.bound Costs) (env.bound Marks) (env.bound Origins) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound output) := by
-  simp only [value,Value,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Term.eval_bound,
-    ConstructionTowerLimit.result_semantics hM,Project.Formula.satisfies_isSuccessor_iff,ConstructionTowerSuccessor.selfExtension_semantics hM,ConstructionRoundSelection.pack_semantics hM]
-  rfl
-
-
-def constructionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 20 (.imp (.existsE (.mem (.bound (0 : Fin 21)) (.bound (0 : Fin 20).succ)))
-    (.imp (ConstructionDirectedSystem.indexLaws (0 : Fin 20) (1 : Fin 20)) (.imp
-    (ConstructionDirectedSystem.transitionLaws (0 : Fin 20) (1 : Fin 20) (2 : Fin 20) (3 : Fin 20)) (.imp
-    (ConstructionDirectedMonoidData.family (0 : Fin 20) (2 : Fin 20) (4 : Fin 20) (5 : Fin 20)) (.imp
-    (ConstructionDirectedMonoidData.homLaws (0 : Fin 20) (1 : Fin 20) (2 : Fin 20) (3 : Fin 20) (4 : Fin 20)
-    (5 : Fin 20)) (.imp (ConstructionDirectedConservativeData.conservativeTransitions (0 : Fin 20) (1 : Fin
-    20) (2 : Fin 20) (3 : Fin 20) (4 : Fin 20)) (.imp (Project.Formula.isOmega (.bound (6 : Fin 20))) (.imp
-    (ConstructionFractionOrder.carrier (6 : Fin 20) (7 : Fin 20)) (.imp (ConstructionRealCuts.cutCarrier (6
-    : Fin 20) (7 : Fin 20) (8 : Fin 20)) (.imp (ConstructionRealCuts.cut (6 : Fin 20) (7 : Fin 20) (9 : Fin
-    20)) (.imp (ConstructionDirectedWeightData.weightFamily (0 : Fin 20) (2 : Fin 20) (8 : Fin 20) (10 : Fin
-    20)) (.imp (ConstructionDirectedWeightData.weightFamily (0 : Fin 20) (2 : Fin 20) (8 : Fin 20) (11 : Fin
-    20)) (.imp (ConstructionDirectedWeightData.stable (0 : Fin 20) (1 : Fin 20) (2 : Fin 20) (3 : Fin 20)
-    (10 : Fin 20)) (.imp (ConstructionDirectedWeightData.stable (0 : Fin 20) (1 : Fin 20) (2 : Fin 20) (3 :
-    Fin 20) (11 : Fin 20)) (.imp (ConstructionDirectedWeightData.heightBounds (0 : Fin 20) (10 : Fin 20) (9
-    : Fin 20)) (.imp (ConstructionDirectedWeightData.costBounds (0 : Fin 20) (11 : Fin 20) (9 : Fin 20))
-    (.imp (ConstructionDirectedWeightData.uniformFamily (6 : Fin 20) (7 : Fin 20) (0 : Fin 20) (2 : Fin 20)
-    (4 : Fin 20) (10 : Fin 20) (11 : Fin 20)) (.imp (ConstructionDirectedWeightData.supremumLaws (0 : Fin
-    20) (1 : Fin 20) (2 : Fin 20) (3 : Fin 20) (4 : Fin 20) (11 : Fin 20)) (.imp
-    (ConstructionDirectedMonoidData.conicalFamily (0 : Fin 20) (2 : Fin 20) (4 : Fin 20) (5 : Fin 20)) (.imp
-    (ConstructionDirectedConservativeData.joinsFamily (0 : Fin 20) (2 : Fin 20) (4 : Fin 20) (5 : Fin 20))
-    (.imp (ConstructionDirectedMarks.markFamily (0 : Fin 20) (2 : Fin 20) (5 : Fin 20) (12 : Fin 20)) (.imp
-    (ConstructionDirectedMarks.stable (0 : Fin 20) (1 : Fin 20) (2 : Fin 20) (3 : Fin 20) (12 : Fin 20))
-    (.imp (ConstructionTowerLimit.profileTransitions (6 : Fin 20) (0 : Fin 20) (1 : Fin 20) (2 : Fin 20) (3
-    : Fin 20) (4 : Fin 20)) (.imp (ConstructionTowerLimit.originLegs (6 : Fin 20) (7 : Fin 20) (0 : Fin 20)
-    (2 : Fin 20) (4 : Fin 20) (5 : Fin 20) (12 : Fin 20) (10 : Fin 20) (11 : Fin 20) (13 : Fin 20) (14 : Fin
-    20) (15 : Fin 20) (16 : Fin 20) (17 : Fin 20) (18 : Fin 20) (19 : Fin 20)) (.imp
-    (ConstructionTowerLimit.originNatural (0 : Fin 20) (1 : Fin 20) (3 : Fin 20) (13 : Fin 20)) (.imp
-    (ConstructionTowerLimit.originProfiles (6 : Fin 20) (0 : Fin 20) (2 : Fin 20) (4 : Fin 20) (13 : Fin 20)
-    (14 : Fin 20) (15 : Fin 20)) (.imp (Project.Formula.isOrdinal (.bound (0 : Fin 20))) (.existsE (.conj
-    (value (0 : Fin 20).succ (1 : Fin 20).succ (2 : Fin 20).succ (3 : Fin 20).succ (4 : Fin 20).succ (5 :
-    Fin 20).succ (6 : Fin 20).succ (7 : Fin 20).succ (8 : Fin 20).succ (9 : Fin 20).succ (10 : Fin 20).succ
-    (11 : Fin 20).succ (12 : Fin 20).succ (13 : Fin 20).succ (14 : Fin 20).succ (15 : Fin 20).succ (16 : Fin
-    20).succ (17 : Fin 20).succ (18 : Fin 20).succ (19 : Fin 20).succ (0 : Fin 21)) (.forallE (.imp (value
-    (0 : Fin 20).succ.succ (1 : Fin 20).succ.succ (2 : Fin 20).succ.succ (3 : Fin 20).succ.succ (4 : Fin
-    20).succ.succ (5 : Fin 20).succ.succ (6 : Fin 20).succ.succ (7 : Fin 20).succ.succ (8 : Fin
-    20).succ.succ (9 : Fin 20).succ.succ (10 : Fin 20).succ.succ (11 : Fin 20).succ.succ (12 : Fin
-    20).succ.succ (13 : Fin 20).succ.succ (14 : Fin 20).succ.succ (15 : Fin 20).succ.succ (16 : Fin
-    20).succ.succ (17 : Fin 20).succ.succ (18 : Fin 20).succ.succ (19 : Fin 20).succ.succ (0 : Fin 22))
-    (Project.Formula.extensionalEq (.bound (0 : Fin 22)) (.bound (0 : Fin
-    21).succ))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,Project.Formula.isOrdinal,Project.Formula.extensionalEq,ConstructionDirectedSystem.indexLaws_freeClosed,ConstructionDirectedSystem.transitionLaws_freeClosed,ConstructionDirectedMonoidData.family_freeClosed,ConstructionDirectedMonoidData.homLaws_freeClosed,ConstructionDirectedConservativeData.conservativeTransitions_freeClosed,ConstructionFractionOrder.carrier_freeClosed,ConstructionRealCuts.cutCarrier_freeClosed,ConstructionRealCuts.cut_freeClosed,ConstructionDirectedWeightData.weightFamily_freeClosed,ConstructionDirectedWeightData.stable_freeClosed,ConstructionDirectedWeightData.heightBounds_freeClosed,ConstructionDirectedWeightData.costBounds_freeClosed,ConstructionDirectedWeightData.uniformFamily_freeClosed,ConstructionDirectedWeightData.supremumLaws_freeClosed,ConstructionDirectedMonoidData.conicalFamily_freeClosed,ConstructionDirectedConservativeData.joinsFamily_freeClosed,ConstructionDirectedMarks.markFamily_freeClosed,ConstructionDirectedMarks.stable_freeClosed,ConstructionTowerLimit.profileTransitions_freeClosed,ConstructionTowerLimit.originLegs_freeClosed,ConstructionTowerLimit.originNatural_freeClosed,ConstructionTowerLimit.originProfiles_freeClosed,value_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_isOrdinal_iff,Project.Formula.satisfies_isOmega_iff,ConstructionDirectedSystem.indexLaws_semantics hM,ConstructionDirectedSystem.transitionLaws_semantics hM,ConstructionDirectedMonoidData.family_semantics hM,ConstructionDirectedMonoidData.homLaws_semantics hM,ConstructionDirectedConservativeData.conservativeTransitions_semantics hM,ConstructionFractionOrder.carrier_semantics hM,ConstructionRealCuts.cutCarrier_semantics hM,ConstructionRealCuts.cut_semantics hM,ConstructionDirectedWeightData.weightFamily_semantics hM,ConstructionDirectedWeightData.stable_semantics hM,ConstructionDirectedWeightData.heightBounds_semantics hM,ConstructionDirectedWeightData.costBounds_semantics hM,ConstructionDirectedWeightData.uniformFamily_semantics hM,ConstructionDirectedWeightData.supremumLaws_semantics hM,ConstructionDirectedMonoidData.conicalFamily_semantics hM,ConstructionDirectedConservativeData.joinsFamily_semantics hM,ConstructionDirectedMarks.markFamily_semantics hM,ConstructionDirectedMarks.stable_semantics hM,ConstructionTowerLimit.profileTransitions_semantics hM,ConstructionTowerLimit.originLegs_semantics hM,ConstructionTowerLimit.originNatural_semantics hM,ConstructionTowerLimit.originProfiles_semantics hM,value_semantics hM]
-  exact fun hne hE hT hFam hHom hCons hw hQ hR hTop hWH hWC hStableH hStableC hHB hCB hUniform hSup hCon hJoins hMarks hMarkStable hProfiles hOrigins hNat hOP hJ =>
-    exists_value hM (bound 0) (bound 1) (bound 2) (bound 3) (bound 4) (bound 5) (bound 6) (bound 7) (bound 8) (bound 9) (bound 10) (bound 11) (bound 12) (bound 13) (bound 14) (bound 15) (bound 16) (bound 17) (bound 18) (bound 19)
-      hne hE hT hFam hHom hCons hw hQ hR hTop hWH hWC hStableH hStableC hHB hCB hUniform hSup hCon hJoins hMarks hMarkStable hProfiles hOrigins hNat hOP hJ
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
+interpret_project_formula value {m} (J E Domains F Muls Units w Q R top Heights Costs Marks Origins D mul e mark H C output) ↔ Value hM
+  closed_with [ConstructionTowerLimit.result_freeClosed, Project.Formula.isSuccessor,
+    ConstructionTowerSuccessor.selfExtension_freeClosed, ConstructionRoundSelection.pack_freeClosed]
+  interpreted_with [ConstructionTowerLimit.result_semantics hM, Project.Formula.satisfies_isSuccessor_iff,
+    ConstructionTowerSuccessor.selfExtension_semantics hM, ConstructionRoundSelection.pack_semantics hM]
 
 end PPAC.Migration.ConstructionTowerCanonicalLimit

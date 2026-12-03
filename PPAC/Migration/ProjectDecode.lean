@@ -222,10 +222,6 @@ theorem lift_reverse {n} : lift (Fin.rev : Fin n → Fin n) = Fin.rev := by
 def reverse {depth} (p : P.Formula 1 depth) (h : p.FreeClosed) : Source.Formula depth :=
   formula Fin.rev p h
 
-theorem reverse_forall {depth} (p : P.Formula 1 (depth+1)) (h : p.FreeClosed) :
-    reverse (.forallE p) (by simpa only [Definitional.Formula.FreeClosed] using h) = .all (reverse p h) := by
-  simp only [reverse, formula, lift_reverse]
-
 theorem close_formula {depth} (p : P.Formula 1 depth) (h : p.FreeClosed)
     (hc : (Definitional.Project.Formula.forallClosure depth p).FreeClosed) :
     reverse (Definitional.Project.Formula.forallClosure depth p) hc = (reverse p h).close := by

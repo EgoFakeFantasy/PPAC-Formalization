@@ -17,7 +17,6 @@ def tailPremise : Expr 5 := Expr.node (.literal 1) (List.ofFn (ProjectionTracePr
 theorem zero_head : ObjectProjection.getZero.head = Expr.node (.literal 1) (List.ofFn zeroFields) := rfl
 theorem head_head : ObjectProjection.getHead.head = Expr.node (.literal 1) (List.ofFn headFields) := rfl
 theorem tail_head : ObjectProjection.getTail.head = Expr.node (.literal 1) (List.ofFn tailFields) := rfl
-theorem tail_premises : ObjectProjection.getTail.premises = [tailPremise] := rfl
 
 theorem zero_checked {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) (hx : Derives Γ (empty x)) (hy : Derives Γ (empty y)) :

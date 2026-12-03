@@ -1,10 +1,9 @@
 /- Pinned Path.interpretedLetter: descend f(x)*p(i) through the actual letter quotient. -/
-import PPAC.Migration.ConstructionProbePresentationTransitionsSyntax
+import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ConstructionProbePresentationTransitions
 
 namespace PPAC.Migration.ConstructionProbeInterpretedLetters
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbePresentationTransitions
 open ConstructionProbeLetters (Representatives Letters Projection EqualityLaw letter_eq_iff)
 open ConstructionProbeAction (projected representative projected_indices projected_range ActionTable)
@@ -14,11 +13,7 @@ open ConstructionProbeLiftHom (PreservesProducts Equivariant)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Associative)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Value (f p mulN projection s y : M.Carrier .set) : Prop := ∃ i x fx pi,
   Product projection i x s ∧ PureKuratowski.PairMember M x fx f ∧
@@ -31,17 +26,10 @@ def value {m : Nat} (f p mulN projection s y : Fin m) : Project.Formula 1 m :=
     (Source.SetLanguage.edge p.succ.succ.succ.succ 3 0)) (ProjectSyntax.encode id (ForcingDiagramOrder.product
     mulN.succ.succ.succ.succ 1 0 y.succ.succ.succ.succ)))))))))
 
-theorem value_freeClosed {m : Nat} (f p mulN projection s y : Fin m) : (value f p mulN projection s y).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (f p mulN projection s y : Fin m) :
-    Project.Formula.satisfies env (value f p mulN projection s y) ↔
-      Value (env.bound f) (env.bound p) (env.bound mulN) (env.bound projection) (env.bound s) (env.bound y) := by
-  simp only [value,Value,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula value {m} (f p mulN projection s y) ↔ Value
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M), KuratowskiZF.source_edge]
 
 /-- The original lift compatibility calculation, with actual graph values. -/
 theorem value_transition {w D mul node factor N mulN f p i j x z fx fz pi pj y : M.Carrier .set}

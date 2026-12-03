@@ -6,9 +6,7 @@ No existence of gates or conditional joins is assumed by the head lemmas. -/
 import PPAC.Migration.ConstructionProbeOldEmbeddingSyntax
 
 namespace PPAC.Migration.ConstructionProbeGates
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw ConstructionProbeRawAction
 open ConstructionProbeWord (WordCarrier word_raw)
 open ConstructionProbeLetterAction (LetterAct)
@@ -18,13 +16,7 @@ open ConstructionProbeAlphabet (Alphabet InCone)
 open ConstructionBaseMonoid (Divides)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
-
-def HeadNone (zero D q : M.Carrier .set) : Prop := ∃ x, Old zero D x q
 
 def HeadSome (w D S q s : M.Carrier .set) : Prop := ∃ t, Cons w D S s t q
 
@@ -41,28 +33,6 @@ theorem head_unique (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨v,hv⟩ := hs
   obtain ⟨z,hz⟩ := ht
   exact (cons_injective hM hw hv hz).1
-
-theorem head_partition (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D S zero q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w) (hq : Raw w D S q) :
-    HeadNone zero D q ∨ ∃ s, HeadSome w D S q s := by
-  rcases cases_raw hM hw hz hzw hq with ⟨x,hx⟩ | ⟨s,t,ht⟩
-  · exact Or.inl ⟨x,hx⟩
-  · exact Or.inr ⟨s,t,ht⟩
-
-theorem head_none_iff_no_some (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D S zero q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w) (hq : Raw w D S q) :
-    HeadNone zero D q ↔ ¬ ∃ s, HeadSome w D S q s := by
-  constructor
-  · rintro ⟨x,hx⟩ ⟨s,hs⟩
-    exact old_no_head hz hx hs
-  · intro hn
-    exact (head_partition hM hw hz hzw hq).resolve_right hn
 
 theorem head_some_cons_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S mul A b W zero q s : M.Carrier .set}
@@ -123,20 +93,6 @@ theorem head_letterAct_ne_iff (hM : FirstOrder.Theory.Models M nativeZF)
 def Gate (w D S zero mul A W G q s g : M.Carrier .set) : Prop := ∀ z,
   (Project.FirstOrderSemantics.reduct M).mem z W →
   ((Divides W G q z ∧ ¬ HeadSome w D S z s) ↔ HeadDiv w D S zero mul A g z)
-
-theorem gate_iff_old_cone (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D S zero mul A b W E e I G q s g og : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hG : MultiplicationGraph hM w D S zero mul A b W E G) (hog : Old zero D g og) :
-    Gate w D S zero mul A W G q s g ↔ ∀ z, (Project.FirstOrderSemantics.reduct M).mem z W →
-      ((Divides W G q z ∧ ¬ HeadSome w D S z s) ↔ Divides W G og z) := by
-  unfold Gate
-  exact forall_congr' (fun z => forall_congr' (fun hzv => iff_congr Iff.rfl
-    (old_dvd_iff_headDiv hM hw hz hzw hm hAlpha hW hb hG hog hzv).symm))
 
 theorem gate_head_ne {w D S zero mul A W G q s g z : M.Carrier .set}
     (hGate : Gate w D S zero mul A W G q s g)
@@ -243,46 +199,5 @@ theorem gate_of_suffix_intersection (hM : FirstOrder.Theory.Models M nativeZF)
     have he := oldAct_unique hM hw hz hm hAlpha.2.1 (oldAct_mul hM hw hz hm hAlpha.2.2.1 hgu huk heuk) hgk
     subst euk
     exact head_oldAct_exit_ne hM hw hz hzw hAlpha hs hex heuk
-
-def HeadLaws (w D S zero mul A b W E : M.Carrier .set) : Prop :=
-  (∀ q, Raw w D S q → (HeadNone zero D q ↔ ¬ ∃ s, HeadSome w D S q s)) ∧
-  (∀ q s t, HeadSome w D S q s → HeadSome w D S q t → s = t) ∧
-  (∀ q s, (Project.FirstOrderSemantics.reduct M).mem q W →
-    (HeadSome w D S q s ↔ ∃ t, (Project.FirstOrderSemantics.reduct M).mem t W ∧
-      ¬ HeadDiv w D S zero mul A b t ∧ Cons w D S s t q)) ∧
-  (∀ x q s, HeadSome w D S q s → (HeadDiv w D S zero mul A x q ↔ InCone S A x s)) ∧
-  (∀ s q r, LetterAct w D S zero mul A b W E s q r →
-    (¬ HeadSome w D S r s ↔ HeadDiv w D S zero mul A b q))
-
-theorem head_laws (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D S zero mul A b W E e I : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hAlpha : Alphabet D mul e S I A E) (hW : WordCarrier w D S mul A b W) :
-    HeadLaws w D S zero mul A b W E :=
-  ⟨fun _ hq => head_none_iff_no_some hM hw hz hzw hq,
-    fun _ _ _ hs ht => head_unique hM hw hs ht,
-    fun _ _ hq => head_some_cons_iff hM hw hz hzw hW hq,
-    fun _ _ _ hq => headDiv_of_head_eq_some hM hw hz hq,
-    fun _ _ _ hact => head_letterAct_ne_iff hM hw hz hzw hAlpha hact⟩
-
-def GateLaws (w D S zero mul A W G : M.Carrier .set) : Prop :=
-  (∀ q s g z, Gate w D S zero mul A W G q s g →
-    (Project.FirstOrderSemantics.reduct M).mem z W → HeadDiv w D S zero mul A g z → ¬ HeadSome w D S z s) ∧
-  (∀ q s g y oy, Gate w D S zero mul A W G q s g → Old zero D y oy →
-    (Project.FirstOrderSemantics.reduct M).mem oy W → (Divides W G q oy ↔ Divides D mul g y)) ∧
-  (∀ q s g x z, Gate w D S zero mul A W G q s g → HeadSome w D S q s →
-    ¬ HeadDiv w D S zero mul A x q → (Project.FirstOrderSemantics.reduct M).mem z W →
-    ((HeadDiv w D S zero mul A x z ∧ Divides W G q z) ↔
-      (HeadDiv w D S zero mul A x z ∧ HeadDiv w D S zero mul A g z)))
-
-theorem gate_laws (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D S zero mul A W G : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero) : GateLaws w D S zero mul A W G :=
-  ⟨fun _ _ _ _ hg hzv hgz => gate_head_ne hg hzv hgz,
-    fun _ _ _ _ _ hg hy hoy => gate_dvd_old_iff hz hg hy hoy,
-    fun _ _ _ _ _ hg hq hx hzv => gate_old_intersection hM hw hz hg hq hx hzv⟩
 
 end PPAC.Migration.ConstructionProbeGates

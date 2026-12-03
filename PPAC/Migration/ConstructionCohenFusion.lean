@@ -7,18 +7,12 @@ import PPAC.Migration.ExistingIndexedChoice
 import PPAC.Companion.YesMetaZFC.SetTheory.CountableChain
 
 namespace PPAC.Migration.ConstructionCohenFusion
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingCohenConditions (Condition)
 open ForcingSupportSize (Small MapsTo)
 open ForcingConditionGraphs (function_input function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Dense (S w A R base : M.Carrier .set) : Prop := ∀ a,
   (Project.FirstOrderSemantics.reduct M).mem a A → ∀ p, Condition S w p →
@@ -146,79 +140,6 @@ theorem countable_fusion (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨q,hq,hjq⟩ := hf.2.2 j hj
   have hReq := ((hStep i p q).mp (hNext i j p q hji hip hjq)).2 a ha hai
   exact hPersist a ha q r ((hState q).mp hq).1 hr (hBelow j q hjq) hReq
-
-def dense {m : Nat} (S w A R base : Fin m) : Project.Formula 1 m :=
-  (.forallE (.imp (.mem (.bound 0) (.bound A.succ)) (.forallE (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition S.succ.succ w.succ.succ 0)) (.imp (Project.Formula.subset (.bound base.succ.succ) (.bound 0)) (.existsE (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition S.succ.succ.succ w.succ.succ.succ 0)) (.conj (Project.Formula.subset (.bound 1) (.bound 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge R.succ.succ.succ 2 0))))))))))
-
-theorem dense_freeClosed {m : Nat} (S w A R base : Fin m) : (dense S w A R base).FreeClosed := by
-  simp -implicitDefEqProofs [dense,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.subset]
-
-theorem dense_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (S w A R base : Fin m) :
-    Project.Formula.satisfies env (dense S w A R base) ↔
-      Dense (env.bound S) (env.bound w) (env.bound A) (env.bound R) (env.bound base) := by
-  simp only [dense,Dense,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingCohenConditions.condition_semantics (M := M)]
-  rfl
-
-def persistent {m : Nat} (S w A R : Fin m) : Project.Formula 1 m :=
-  (.forallE (.imp (.mem (.bound 0) (.bound A.succ)) (.forallE (.forallE (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition S.succ.succ.succ w.succ.succ.succ 1)) (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition S.succ.succ.succ w.succ.succ.succ 0)) (.imp (Project.Formula.subset (.bound 1) (.bound 0)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge R.succ.succ.succ 2 1)) (ProjectSyntax.encode id (Source.SetLanguage.edge R.succ.succ.succ 2 0))))))))))
-
-theorem persistent_freeClosed {m : Nat} (S w A R : Fin m) : (persistent S w A R).FreeClosed := by
-  simp -implicitDefEqProofs [persistent,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.subset]
-
-theorem persistent_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (S w A R : Fin m) :
-    Project.Formula.satisfies env (persistent S w A R) ↔
-      Persistent (env.bound S) (env.bound w) (env.bound A) (env.bound R) := by
-  simp only [persistent,Persistent,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingCohenConditions.condition_semantics (M := M)]
-  rfl
-
-def constructionSentence {m : Nat} (S w A R base : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small A w)) (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition S w base)) (.imp (persistent S w A R) (.imp (dense S w A R base) (.existsE (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition S.succ w.succ 0)) (.conj (Project.Formula.subset (.bound base.succ) (.bound 0)) (.forallE (.imp (.mem (.bound 0) (.bound A.succ.succ)) (ProjectSyntax.encode id (Source.SetLanguage.edge R.succ.succ 0 1))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega,
-      Project.Formula.subset,dense_freeClosed,persistent_freeClosed]
-
-theorem construction_models {m : Nat} (S w A R base : Fin m) (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (constructionSentence S w A R base)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence S w A R base)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingCohenConditions.condition_semantics (M := M),ForcingSupportSize.small_semantics (M := M),
-    dense_semantics hM,persistent_semantics hM]
-  exact countable_fusion hM hChoice
-
-theorem construction_kernel_certificate {m : Nat} (S w A R base : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative (constructionSentence S w A R base))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (constructionSentence S w A R base)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (constructionSentence S w A R base)).mp (construction_models S w A R base hL hChoice)
 
 
 end PPAC.Migration.ConstructionCohenFusion

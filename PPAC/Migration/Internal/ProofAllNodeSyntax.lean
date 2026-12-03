@@ -18,10 +18,6 @@ def node {m} (test : Formula 1) (shape : ObjectProofNode.Shape) (w row : Fin m) 
 def table {m} (test : Formula 1) (w row : Fin m) : Formula m :=
   LogicalAllPatterns.disjoin (ObjectProofNode.shapes.map (fun shape => node test shape w row))
 
-theorem original_arity_order : ObjectProofNode.shapes.map (fun shape => shape.arity) = [3, 3, 5, 4, 4, 6] := rfl
-
-theorem original_query_counts : ObjectProofNode.shapes.map (fun shape => shape.queries.length) = [1, 2, 6, 4, 4, 5] := rfl
-
 def selectedNodes {m} (test : Formula 1) (w row : Fin m) : List (Formula m) := [
   ProofLogicalNodeSyntax.node w row,
   ProofTheoryNodeSyntax.node test w row,

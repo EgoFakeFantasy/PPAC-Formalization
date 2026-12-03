@@ -5,7 +5,6 @@ import PPAC.Migration.Internal.SyntaxCodedMixedBinderFields
 /-! mode2实际提升两码表的三类逐点兼容；point分支使用闭参数真实重命名保持。 -/
 namespace PPAC.Migration.Internal.InstantiateFrameLiftPoint
 open Source SourceAlgebra SourceLogic OmegaSyntax InstantiateOperationFrameSyntax InstantiateVariableValueSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 
 theorem fresh {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w depth P D R S a b c e A C K H U V z n i X q : Fin m)
     (hw : Derives Γ (omega w)) (hd : Derives Γ (.mem depth w)) (hD : Derives Γ (successor D depth))

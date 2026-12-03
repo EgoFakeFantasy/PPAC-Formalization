@@ -95,21 +95,6 @@ theorem identity_mapping (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     exact heq ▸ hm)
   exact (hq sigma).mp (hAll sigma) hName
 
-def identitySentence (n : Nat) : Source.Sentence :=
-  (identityAt (fun i : Fin n => i.castSucc.castSucc) (Fin.last n).castSucc (Fin.last (n+1))).close
-
-theorem identity_models (n : Nat) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (identitySentence n)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v
-  apply (identityAt_semantics v _ _ _).mpr
-  exact identity_mapping hM _ _ _
-
-theorem identity_kernel_certificate (n : Nat) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (identitySentence n)) :=
-  ModelTransfer.derives (fun _ hM => identity_models n hM)
-
 /-- Composition order is the original f after g. -/
 def compose {n : Nat} (f g : Formula (n+2)) : Formula (n+2) :=
   .ex ((ReplacementPredicates.rel g (fun i => i.castSucc.castSucc.castSucc)
@@ -192,38 +177,6 @@ theorem composition_mapping (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     exact heq.symm ▸ hh)
   exact (hq sigma).mp (hAll sigma) mid output hMid hOutput
 
-def compositionSentence {n : Nat} (f g : Formula (n+2)) : Source.Sentence :=
-  ((ForcingMapConditions.function f Fin.castSucc).imp
-    ((ForcingMapConditions.function g Fin.castSucc).imp (compositionAt f g Fin.castSucc (Fin.last n)))).close
-
-theorem composition_models {n : Nat} (f g : Formula (n+2)) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (compositionSentence f g)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v hf hg
-  apply (compositionAt_semantics v f g Fin.castSucc (Fin.last n)).mpr
-  intro mid output hm ho
-  exact composition_mapping hM ((ForcingMapConditions.function_semantics v f Fin.castSucc).mp hf)
-    ((ForcingMapConditions.function_semantics v g Fin.castSucc).mp hg) hm ho
-
-theorem composition_kernel_certificate {n : Nat} (f g : Formula (n+2)) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (compositionSentence f g)) :=
-  ModelTransfer.derives (fun _ hM => composition_models f g hM)
-
-def mapsInto {n m : Nat} (f : Formula (n+2)) (rho : Fin n → Fin m) (P Q : Fin m) : Formula m :=
-  .all (.all ((Formula.mem (Fin.last m).castSucc P.castSucc.castSucc).imp
-    ((ReplacementPredicates.rel f (paramsUp (paramsUp rho)) (Fin.last m).castSucc (Fin.last (m+1))).imp
-      (Formula.mem (Fin.last (m+1)) Q.castSucc.castSucc))))
-
-theorem mapsInto_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
-    (f : Formula (n+2)) (rho : Fin n → Fin m) (P Q : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (mapsInto f rho P Q) ↔
-      ∀ p q, (Definitional.Project.FirstOrderSemantics.reduct M).mem p (v P) →
-        MapRel f (fun i => v (rho i)) p q → (Definitional.Project.FirstOrderSemantics.reduct M).mem q (v Q) := by
-  simp only [mapsInto, Formula.Realize, ForcingMapConditions.rel_semantics (M := M),
-    paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc]
-  rfl
-
 def preservesAt {n m : Nat} (f : Formula (n+2)) (rho : Fin n → Fin m) (P Q sigma : Fin m) : Formula m :=
   (ForcingNames.isName P sigma).imp (.all ((mapping f (paramsUp rho) sigma.castSucc (Fin.last m)).imp
     (ForcingNames.isName Q.castSucc (Fin.last m))))
@@ -264,41 +217,6 @@ theorem name_preservation (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     exact ⟨v, c, hCode, hInto condition c hCondition hc, (hq tau).mp (ih tau condition he) hTau v hv⟩)
   exact (hq sigma).mp (hAll sigma) hName output hm
 
-def preservationSentence {n : Nat} (f : Formula (n+2)) : Source.Sentence :=
-  let rho : Fin n → Fin (n+3) := fun i => i.castSucc.castSucc.castSucc
-  let P := (Fin.last n).castSucc.castSucc
-  let Q := (Fin.last (n+1)).castSucc
-  ((ForcingMapConditions.function f rho).imp ((mapsInto f rho P Q).imp
-    (preservesAt f rho P Q (Fin.last (n+2))))).close
-
-theorem preservation_models {n : Nat} (f : Formula (n+2)) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (preservationSentence f)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v hf hInto
-  apply (preservesAt_semantics v f _ _ _ _).mpr
-  intro hn output hm
-  exact name_preservation hM ((ForcingMapConditions.function_semantics v f _).mp hf) _ _
-    ((mapsInto_semantics v f _ _ _).mp hInto) hn hm
-
-theorem preservation_kernel_certificate {n : Nat} (f : Formula (n+2)) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (preservationSentence f)) :=
-  ModelTransfer.derives (fun _ hM => preservation_models f hM)
-
-/-- Object counterpart of the function extensionality used by Name's action laws. -/
-def equivalentMaps {n m : Nat} (f g : Formula (n+2)) (rho : Fin n → Fin m) : Formula m :=
-  .all (.all ((ReplacementPredicates.rel f (paramsUp (paramsUp rho))
-    (Fin.last m).castSucc (Fin.last (m+1))).iff
-      (ReplacementPredicates.rel g (paramsUp (paramsUp rho)) (Fin.last m).castSucc (Fin.last (m+1)))))
-
-theorem equivalentMaps_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
-    (f g : Formula (n+2)) (rho : Fin n → Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (equivalentMaps f g rho) ↔
-      ∀ x y, MapRel f (fun i => v (rho i)) x y ↔ MapRel g (fun i => v (rho i)) x y := by
-  simp only [equivalentMaps, Source.Formula.iff, Formula.Realize, ForcingMapConditions.rel_semantics (M := M),
-    paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc]
-  exact forall_congr' (fun _ => forall_congr' (fun _ => ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩))
-
 theorem mapping_congr {n m : Nat} {f : Formula (n+2)} {g : Formula (m+2)}
     {params : Fin n → M.Carrier .set} {other : Fin m → M.Carrier .set}
     (he : ∀ x y, MapRel f params x y ↔ MapRel g other x y) (sigma output : M.Carrier .set) :
@@ -322,27 +240,5 @@ theorem mapping_congr {n m : Nat} {f : Formula (n+2)} {g : Formula (m+2)}
     · rintro ⟨tau,condition,value,c,ht,hv,hr,hCode⟩
       exact (hEq z).mpr ⟨tau,condition,value,c,ht,hv,(hab condition c).mpr hr,hCode⟩
   exact ⟨transfer he,transfer (fun x y => (he x y).symm)⟩
-
-def congruenceSentence {n : Nat} (f g : Formula (n+2)) : Source.Sentence :=
-  let rho : Fin n → Fin (n+2) := fun i => i.castSucc.castSucc
-  ((equivalentMaps f g rho).imp ((mapping f rho (Fin.last n).castSucc (Fin.last (n+1))).iff
-    (mapping g rho (Fin.last n).castSucc (Fin.last (n+1))))).close
-
-theorem congruence_models {n : Nat} (f g : Formula (n+2)) :
-    (Translation.sentence (congruenceSentence f g)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v h
-  have he := mapping_congr ((equivalentMaps_semantics v f g _).mp h)
-    (v (Fin.last n).castSucc) (v (Fin.last (n+1)))
-  have hf := ForcingMapConditions.mapping_semantics v f
-    (fun i => i.castSucc.castSucc) (Fin.last n).castSucc (Fin.last (n+1))
-  have hg := ForcingMapConditions.mapping_semantics v g
-    (fun i => i.castSucc.castSucc) (Fin.last n).castSucc (Fin.last (n+1))
-  exact ⟨fun hm => hg.mpr (he.mp (hf.mp hm)), fun hm => hf.mpr (he.mpr (hg.mp hm))⟩
-
-theorem congruence_kernel_certificate {n : Nat} (f g : Formula (n+2)) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (congruenceSentence f g)) :=
-  ModelTransfer.derives (fun _ _ => congruence_models f g)
 
 end PPAC.Migration.ForcingMapLaws

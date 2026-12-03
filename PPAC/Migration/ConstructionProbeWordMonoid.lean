@@ -2,22 +2,15 @@
 import PPAC.Migration.ConstructionProbeEvaluationLaws
 
 namespace PPAC.Migration.ConstructionProbeWordMonoid
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw ConstructionProbeRawAction ConstructionProbeEvaluation ConstructionProbeEvaluationLaws
-open ConstructionProbeLetterAction (LetterAct)
 open ConstructionProbeAlphabet (Alphabet)
 open ConstructionProbeWord (WordCarrier word_raw)
 open ConstructionProbeLetters (Representatives exists_representatives)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingDiagramOrder (Product product product_semantics)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def associative {m : Nat} (w D S zero mul A b W E q : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.forallE (.forallE (.forallE

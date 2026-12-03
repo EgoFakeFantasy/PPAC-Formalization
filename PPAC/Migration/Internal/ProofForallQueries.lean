@@ -3,7 +3,6 @@ import PPAC.Migration.Internal.ProofForallSyntax
 /-! 原forall实际语法／投影／mode1完整公式查询的对象对应。 -/
 namespace PPAC.Migration.Internal.ProofForallQueries
 open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax ProofForallSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 
 theorem formula_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z B : Fin m) (env : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) (hz : Derives Γ (empty z))

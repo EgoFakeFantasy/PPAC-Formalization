@@ -124,8 +124,7 @@ theorem existential_read {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (bit 
   let goal := signed bit (existentialReading w z D free x c U t index)
   refine with_read zf bit w z b free root c t hit goal ?_
   intro l Δ r H zf₁ p same move checked truth
-  have ow := of_eq (omega_rename w r) (move hw)
-  have shape := of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ r) (move head)
+  move_facts move with [hw => ow, head => shape : SyntaxLogicalSyntax.singleCode_rename]
   refine p.with_exists zf₁ ow (move hf) checked (r root) (r x) same shape (goal.rename r) ?_
   intro k Ξ s zf₂ lift binder eqn
   let e := s ∘ r
@@ -168,28 +167,5 @@ theorem existential_coherent {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
   have step (bit : Bool) := existential_read (ZFContext.add (ZFContext.add zf yes) no) bit w z b D free index x root U R c t
     (keep hw) (keep hb) (keep hf) (keep succ) (keep sum) (keep head) (keep valid) (keep all)
   exact .impE (step false (.hyp (Or.inl rfl))) (step true (.hyp (Or.inr (Or.inl rfl))))
-
-def existentialLaw {m : Nat} (w z b D free index x root U R c t : Fin m) : Sentence :=
-  ((omega w).imp ((Formula.mem b w).imp ((Formula.mem free w).imp ((successor D b).imp
-    ((NaturalAdditionSyntax.sum w free b index).imp ((SyntaxLogicalSyntax.singleCode 10 w x root).imp
-      ((existsEvaluationInputAt w U R c t).imp ((allAssignments w z D free x U R c).imp
-        (coherent w z b free root c t))))))))).close
-
-theorem existential_kernel {m} (w z b D free index x root U R c t : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (existentialLaw w z b D free index x root U R c t)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  iterate 8 apply Derives.impI
-  apply existential_coherent (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add
-    (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) _) _) _) _) _) w z b D free index x root U R c t
-  · exact .hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))))
-  · exact .hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))))
-  · exact .hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))
-  · exact .hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
-  · exact .hyp (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
-  · exact .hyp (Or.inr (Or.inr (Or.inl rfl)))
-  · exact .hyp (Or.inr (Or.inl rfl))
-  · exact .hyp (Or.inl rfl)
 
 end PPAC.Migration.CheckerBinder

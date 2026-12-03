@@ -3,14 +3,13 @@
    Actual consumer: Attachment.gateStep and CellTower.finite_descent.
    Reuse internal Raw induction, the existing Word multiplication, exact
    exit gates and merger old-factor reflection. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionPersistentProfiles
 import PPAC.Migration.ConstructionMergerOldEmbedding
 import PPAC.Migration.ForcingSupportedNames
 
 namespace PPAC.Migration.ConstructionCellDescent
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw ConstructionProbeRawAction ConstructionProbeGates
 open ConstructionProbeWord (WordCarrier word_raw)
 open ConstructionProbeOldEmbedding (OldGraph old_word old_dvd_iff_headDiv)
@@ -22,12 +21,8 @@ open ConstructionProbeSharedIntersections (ConditionalJoins)
 open ConstructionBaseMonoid (Divides)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def OldExit (w D S zero W G q : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem q W → ∀ s d od z,
@@ -37,22 +32,12 @@ def OldExit (w D S zero W G q : M.Carrier .set) : Prop :=
 def oldExit {m : Nat} (w D S zero W G q : Fin m) : Project.Formula 1 m :=
   (.imp (.mem (.bound q) (.bound W)) (.forallE (.forallE (.forallE (.forallE (.imp (ConstructionProbeGatesSyntax.headSome w.succ.succ.succ.succ D.succ.succ.succ.succ S.succ.succ.succ.succ q.succ.succ.succ.succ 3) (.imp (ConstructionProbeRaw.old zero.succ.succ.succ.succ D.succ.succ.succ.succ 2 1) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product G.succ.succ.succ.succ q.succ.succ.succ.succ 1 0)) (.imp (.neg (ConstructionProbeGatesSyntax.headSome w.succ.succ.succ.succ D.succ.succ.succ.succ S.succ.succ.succ.succ 0 3)) (.existsE (ConstructionProbeRaw.old zero.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ 0 1)))))))))))
 
-theorem oldExit_freeClosed {m : Nat} (w D S zero W G q : Fin m) :
-    (oldExit w D S zero W G q).FreeClosed := by
-  simp -implicitDefEqProofs [oldExit,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionProbeGatesSyntax.headSome_freeClosed,ConstructionProbeRaw.old_freeClosed]
-
-theorem oldExit_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D S zero W G q : Fin m) :
-    Project.Formula.satisfies env (oldExit w D S zero W G q) ↔
-      OldExit (env.bound w) (env.bound D) (env.bound S) (env.bound zero) (env.bound W) (env.bound G) (env.bound q) := by
-  simp only [oldExit,OldExit,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M),ConstructionProbeGatesSyntax.headSome_semantics hM,
+interpret_project_formula oldExit {m} (w D S zero W G q) ↔ OldExit
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbeGatesSyntax.headSome_freeClosed,
+    ConstructionProbeRaw.old_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M), ConstructionProbeGatesSyntax.headSome_semantics hM,
     ConstructionProbeRaw.old_semantics hM]
-  rfl
 
 /-- The source induction runs on every internal Raw length, through the
     existing formula-indexed induction. No external well-foundedness is used. -/
@@ -243,197 +228,5 @@ theorem attachment_gateStep
     obtain ⟨y,hy⟩ := hInput a oa vprod hoa hp ((hReflect og vprod fg z hfg hz').mp hgz)
     exact (hS z).mpr ⟨y,ForcingConditionGraphs.function_input hO.1.1 hy,
       (hComp y z).mpr ⟨vprod,hy,hz'⟩⟩
-
-def gateAt {m : Nat} (D N mul mulN O q : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ 1 0)) (.conj (ProjectSyntax.encode id (ConstructionBaseMonoid.divides N.succ.succ mulN.succ.succ q.succ.succ 0)) (.conj (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ.succ 1 0)) (.imp (ProjectSyntax.encode id (ConstructionBaseMonoid.divides N.succ.succ.succ.succ mulN.succ.succ.succ.succ q.succ.succ.succ.succ 0)) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ.succ.succ.succ mul.succ.succ.succ.succ 3 1)))))) (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ.succ.succ 2 1)) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product mulN.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ 1 0)) (.imp (ProjectSyntax.encode id (ConstructionBaseMonoid.divides N.succ.succ.succ.succ.succ mulN.succ.succ.succ.succ.succ 3 0)) (.existsE (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ.succ.succ.succ 0 1))))))))))))))
-
-theorem gateAt_freeClosed {m : Nat} (D N mul mulN O q : Fin m) :
-    (gateAt D N mul mulN O q).FreeClosed := by
-  simp -implicitDefEqProofs [gateAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem gateAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D N mul mulN O q : Fin m) :
-    Project.Formula.satisfies env (gateAt D N mul mulN O q) ↔
-      GateAt (env.bound D) (env.bound N) (env.bound mul) (env.bound mulN) (env.bound O) (env.bound q) := by
-  simp only [gateAt,
-    GateAt,
-    Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge,
-    ConstructionBaseMonoid.divides_semantics (M := M),
-    ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
-
-def gateRule {m : Nat} (D N mul mulN O : Fin m) : Project.Formula 1 m :=
-  (.forallE (.imp (.mem (.bound 0) (.bound N.succ)) (.imp (.forallE (.neg (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ 0 1)))) (.imp (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ 1 0)) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides N.succ.succ.succ mulN.succ.succ.succ 2 0))))) (gateAt D.succ N.succ mul.succ mulN.succ O.succ 0)))))
-
-theorem gateRule_freeClosed {m : Nat} (D N mul mulN O : Fin m) :
-    (gateRule D N mul mulN O).FreeClosed := by
-  simp -implicitDefEqProofs [gateRule,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,gateAt_freeClosed]
-
-theorem gateRule_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D N mul mulN O : Fin m) :
-    Project.Formula.satisfies env (gateRule D N mul mulN O) ↔
-      GateRule (env.bound D) (env.bound N) (env.bound mul) (env.bound mulN) (env.bound O) := by
-  simp only [gateRule,
-    GateRule,
-    Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge,
-    ConstructionBaseMonoid.divides_semantics (M := M),
-    gateAt_semantics hM]
-  rfl
-
-def oldGateStep {m : Nat} (T mul S R : Fin m) : Project.Formula 1 m :=
-  (.forallE (.imp (.mem (.bound 0) (.bound R.succ)) (.imp (.neg (.mem (.bound 0) (.bound S.succ))) (.imp (.existsE (.conj (.mem (.bound 0) (.bound S.succ.succ)) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides T.succ.succ mul.succ.succ 1 0)))) (.existsE (.conj (.mem (.bound 0) (.bound S.succ.succ)) (.conj (ProjectSyntax.encode id (ConstructionBaseMonoid.divides T.succ.succ mul.succ.succ 1 0)) (.conj (.forallE (.imp (.mem (.bound 0) (.bound S.succ.succ.succ)) (.imp (ProjectSyntax.encode id (ConstructionBaseMonoid.divides T.succ.succ.succ mul.succ.succ.succ 2 0)) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides T.succ.succ.succ mul.succ.succ.succ 1 0))))) (.forallE (.forallE (.imp (.mem (.bound 1) (.bound S.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product mul.succ.succ.succ.succ 3 1 0)) (.imp (ProjectSyntax.encode id (ConstructionBaseMonoid.divides T.succ.succ.succ.succ mul.succ.succ.succ.succ 2 0)) (.mem (.bound 0) (.bound S.succ.succ.succ.succ)))))))))))))))
-
-theorem oldGateStep_freeClosed {m : Nat} (T mul S R : Fin m) :
-    (oldGateStep T mul S R).FreeClosed := by
-  simp -implicitDefEqProofs [oldGateStep,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem oldGateStep_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (T mul S R : Fin m) :
-    Project.Formula.satisfies env (oldGateStep T mul S R) ↔
-      OldGateStep (env.bound T) (env.bound mul) (env.bound S) (env.bound R) := by
-  simp only [oldGateStep,
-    OldGateStep,
-    Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionBaseMonoid.divides_semantics (M := M),
-    ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
-
-def probeSentence {m : Nat} (w D S zero mul A b W E e I G unit O : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero)) (.imp (.mem (.bound zero) (.bound w)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul e)) (.imp (ConstructionProbeAlphabet.alphabet D mul e S I A E) (.imp (ConstructionProbeWord.wordCarrier w D S mul A b W) (.imp (.mem (.bound b) (.bound D)) (.imp (ConstructionProbeWordMonoidSyntax.multiplicationGraph w D S zero mul A b W E G) (.imp (ConstructionProbeRaw.old zero D e unit) (.imp (ConstructionProbeOldEmbeddingSyntax.oldGraph zero D O) (.imp (ConstructionProbeSharedIntersections.conditionalJoins D mul) (.imp (ConstructionProbeConservativeSyntax.conservative D W mul G O) (gateRule D W mul G O)))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-      ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,
-      Project.Formula.isEmpty,
-      ConstructionProbeAlphabet.alphabet_freeClosed,
-      ConstructionProbeWord.wordCarrier_freeClosed,
-      ConstructionProbeWordMonoidSyntax.multiplicationGraph_freeClosed,
-      ConstructionProbeRaw.old_freeClosed,
-      ConstructionProbeOldEmbeddingSyntax.oldGraph_freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,
-      ConstructionProbeConservativeSyntax.conservative_freeClosed,
-      gateRule_freeClosed]
-
-theorem probe_models {m : Nat} (w D S zero mul A b W E e I G unit O : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (probeSentence w D S zero mul A b W E e I G unit O)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (probeSentence w D S zero mul A b W E e I G unit O)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isOmega_iff,
-    Project.Term.eval_bound,
-    Project.Formula.satisfies_isEmpty_iff,
-    Project.Formula.satisfies_mem_iff,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ConstructionProbeAlphabet.alphabet_semantics hM,
-    ConstructionProbeWord.wordCarrier_semantics hM,
-    ConstructionProbeWordMonoidSyntax.multiplicationGraph_semantics hM,
-    ConstructionProbeRaw.old_semantics hM,
-    ConstructionProbeOldEmbeddingSyntax.oldGraph_semantics hM,
-    ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ConstructionProbeConservativeSyntax.conservative_semantics hM,
-    gateRule_semantics hM]
-  exact probe_gate_rule hM
-
-theorem probe_kernel_certificate {m : Nat} (w D S zero mul A b W E e I G unit O : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (probeSentence w D S zero mul A b W E e I G unit O)) :=
-  ModelTransfer.derives (fun _ hM => probe_models w D S zero mul A b W E e I G unit O hM)
-
-def mergerSentence {m : Nat} (w D L zero mul A W B G T O : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero)) (.imp (.mem (.bound zero) (.bound w)) (.imp (ConstructionProbeRaw.carrier w D L W) (.imp (ConstructionProbeLetters.representatives W W B) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo G B W)) (.imp (ConstructionMergerWordAction.actionTable w D L zero mul A T) (.imp (ConstructionMergerWordProduct.laws w D L zero T G) (.imp (ConstructionProbeOldEmbeddingSyntax.oldGraph zero D O) (gateRule D W mul G O))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-      ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,
-      Project.Formula.isEmpty,
-      ConstructionProbeRaw.carrier_freeClosed,
-      ConstructionProbeLetters.representatives_freeClosed,
-      ConstructionMergerWordAction.actionTable_freeClosed,
-      ConstructionMergerWordProduct.laws_freeClosed,
-      ConstructionProbeOldEmbeddingSyntax.oldGraph_freeClosed,
-      gateRule_freeClosed]
-
-theorem merger_models {m : Nat} (w D L zero mul A W B G T O : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (mergerSentence w D L zero mul A W B G T O)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (mergerSentence w D L zero mul A W B G T O)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isOmega_iff,
-    Project.Term.eval_bound,
-    Project.Formula.satisfies_isEmpty_iff,
-    Project.Formula.satisfies_mem_iff,
-    ConstructionProbeRaw.carrier_semantics hM,
-    ConstructionProbeLetters.representatives_semantics hM,
-    ForcingSupportSize.mapsTo_semantics (M := M),
-    ConstructionMergerWordAction.actionTable_semantics hM,
-    ConstructionMergerWordProduct.laws_semantics hM,
-    ConstructionProbeOldEmbeddingSyntax.oldGraph_semantics hM,
-    gateRule_semantics hM]
-  exact merger_gate_rule hM
-
-theorem merger_kernel_certificate {m : Nat} (w D L zero mul A W B G T O : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (mergerSentence w D L zero mul A W B G T O)) :=
-  ModelTransfer.derives (fun _ hM => merger_models w D L zero mul A W B G T O hM)
-
-def attachmentSentence {m : Nat} (D N T mul mulN mulT eN eT O f H S R : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid N mulN eN)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid T mulT eT)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection O D N)) (.imp (ConstructionProbeLiftHomSyntax.preservesProducts mul mulN O) (.imp (ConstructionProbeConservativeSyntax.conservative N T mulN mulT f) (.imp (ConstructionProbeLiftHomSyntax.preservesProducts mulN mulT f) (.imp (ConstructionProbeMappedPathSyntax.nodeMap O f H) (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range D H S)) (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range N f R)) (.imp (gateRule D N mul mulN O) (oldGateStep T mulT S R)))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-      ProjectSyntax.freeClosed,
-      ConstructionProbeLiftHomSyntax.preservesProducts_freeClosed,
-      ConstructionProbeConservativeSyntax.conservative_freeClosed,
-      ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,
-      gateRule_freeClosed,
-      oldGateStep_freeClosed]
-
-theorem attachment_models {m : Nat} (D N T mul mulN mulT eN eT O f H S R : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (attachmentSentence D N T mul mulN mulT eN eT O f H S R)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (attachmentSentence D N T mul mulN mulT eN eT O f H S R)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M),
-    ConstructionProbeLiftHomSyntax.preservesProducts_semantics hM,
-    ConstructionProbeConservativeSyntax.conservative_semantics hM,
-    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,
-    ForcingSupportedNames.range_semantics (M := M),
-    gateRule_semantics hM,
-    oldGateStep_semantics hM]
-  exact attachment_gateStep
-
-theorem attachment_kernel_certificate {m : Nat} (D N T mul mulN mulT eN eT O f H S R : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (attachmentSentence D N T mul mulN mulT eN eT O f H S R)) :=
-  ModelTransfer.derives (fun _ hM => attachment_models D N T mul mulN mulT eN eT O f H S R hM)
 
 end PPAC.Migration.ConstructionCellDescent

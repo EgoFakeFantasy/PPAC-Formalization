@@ -27,22 +27,18 @@ def existsIdentity {m} (bound : Bool) (w c d : Fin m) : Formula m := .ex
 def existsShifted {m} (bound : Bool) (w a c d : Fin m) : Formula m := .ex
   (shifted bound w.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m))
 
-theorem identity_rename {m k} (bound : Bool) (w c d f : Fin m) (ρ : Fin m → Fin k) :
-    (identity bound w c d f).rename ρ = identity bound (ρ w) (ρ c) (ρ d) (ρ f) := by
+derive_rename identity {m k} (bound : Bool) (w c d f : Fin m) (ρ : Fin m → Fin k) by
   simp only [identity, identityBody, Formula.rename, identityMap_rename, mapped_rename, limit_map,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem shifted_rename {m k} (bound : Bool) (w a c d f : Fin m) (ρ : Fin m → Fin k) :
-    (shifted bound w a c d f).rename ρ = shifted bound (ρ w) (ρ a) (ρ c) (ρ d) (ρ f) := by
+derive_rename shifted {m k} (bound : Bool) (w a c d f : Fin m) (ρ : Fin m → Fin k) by
   simp only [shifted, shiftedBody, Formula.rename, shiftMap_rename, mapped_rename, limit_map,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsIdentity_rename {m k} (bound : Bool) (w c d : Fin m) (ρ : Fin m → Fin k) :
-    (existsIdentity bound w c d).rename ρ = existsIdentity bound (ρ w) (ρ c) (ρ d) := by
+derive_rename existsIdentity {m k} (bound : Bool) (w c d : Fin m) (ρ : Fin m → Fin k) by
   simp only [existsIdentity, Formula.rename, identity_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsShifted_rename {m k} (bound : Bool) (w a c d : Fin m) (ρ : Fin m → Fin k) :
-    (existsShifted bound w a c d).rename ρ = existsShifted bound (ρ w) (ρ a) (ρ c) (ρ d) := by
+derive_rename existsShifted {m k} (bound : Bool) (w a c d : Fin m) (ρ : Fin m → Fin k) by
   simp only [existsShifted, Formula.rename, shifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_identity {m} {Γ : Context m} (bound : Bool) (w c d f r : Fin m)

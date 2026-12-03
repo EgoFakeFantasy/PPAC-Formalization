@@ -5,9 +5,7 @@ import PPAC.Migration.ConstructionProbeHeightOperation
 import PPAC.Migration.ConstructionProbeHomExt
 
 namespace PPAC.Migration.ConstructionProbeHeightFold
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts
 open ConstructionProbeRaw
 open ConstructionProbeWord (WordCarrier)
@@ -16,11 +14,7 @@ open ConstructionProbeHomEvaluation (Eval Prepend)
 open ConstructionProbeHomEvaluationSyntax (LiftGraph)
 open ConstructionProbeLetters (Representatives)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Refine the existing evalHom's range using the actual old and operation
 ranges. This needs only its already constructed root step, not new induction. -/

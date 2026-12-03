@@ -19,28 +19,6 @@ theorem rename_comp {n m k} (p : Formula n) (r : Fin n → Fin m) (s : Fin m →
       simp only [Formula.rename, ihp, ihq]
   | all p ih | ex p ih => simp only [Formula.rename, ih, lift_comp]
 
-theorem rename_raise {n m} (p : Formula n) (r : Fin n → Fin m) :
-    p.raise.rename (Formula.liftRen r) = (p.rename r).raise := by
-  simp only [Formula.raise, rename_comp]
-  congr 1
-  funext i
-  exact Fin.lastCases_castSucc i
-
-theorem instantiate_raise {n} (p : Formula n) (t : Fin n) : p.raise.instantiate t = p := by
-  rw [Formula.instantiate, Formula.raise, rename_comp]
-  have he : (fun i : Fin n => Fin.lastCases t id i.castSucc) = id := by
-    funext i
-    exact Fin.lastCases_castSucc i
-  rw [he, Reverse.source_rename_id]
-
-theorem instantiate_rename {n m} (p : Formula (n+1)) (r : Fin n → Fin m) (t : Fin n) :
-    (p.rename (Formula.liftRen r)).instantiate (r t) = (p.instantiate t).rename r := by
-  simp only [Formula.instantiate, rename_comp]
-  congr 1
-  funext i
-  refine Fin.lastCases ?_ (fun j => ?_) i <;>
-    simp only [Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-
 theorem closed_rename {m n} (p : Sentence) (r : Fin m → Fin n) :
     (p.rename (Fin.elim0 : Fin 0 → Fin m)).rename r = p.rename Fin.elim0 := by
   rw [rename_comp]

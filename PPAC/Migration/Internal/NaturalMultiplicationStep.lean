@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectNaturalAddition
+import PPAC.Migration.Internal.NaturalAdditionZero
 
 /-! 固定自然数a的乘法步进：自然累积值x映到x+a，ω外输入映到零。 -/
 namespace PPAC.Migration.Internal.NaturalMultiplicationStep
@@ -9,12 +9,9 @@ def step {m} (w a x y : Fin m) : Formula m :=
 def hasStep {m} (w a x : Fin m) : Formula m := .ex (step w.castSucc a.castSucc x.castSucc (Fin.last m))
 def matrix : Formula 4 := step 0 1 2 3
 
-theorem step_rename {m k} (w a x y : Fin m) (r : Fin m → Fin k) :
-    (step w a x y).rename r = step (r w) (r a) (r x) (r y) := by
-  simp only [step, Formula.rename, Formula.neg, NaturalAdditionSyntax.sum_rename, empty_rename]
-theorem hasStep_rename {m k} (w a x : Fin m) (r : Fin m → Fin k) :
-    (hasStep w a x).rename r = hasStep (r w) (r a) (r x) := by
-  simp only [hasStep, Formula.rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename step {m k} (w a x y) with r using [Formula.rename, Formula.neg, NaturalAdditionSyntax.sum_rename, empty_rename]
+derive_rename hasStep {m k} (w a x) with r using
+  [Formula.rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_rel {m} (ρ : Fin 2 → Fin m) (x y : Fin m) : rel matrix ρ x y = step (ρ 0) (ρ 1) x y := by
   have h0 : Fin.lastCases y (Fin.lastCases x ρ) (0 : Fin 4) = ρ 0 := by
@@ -42,10 +39,8 @@ theorem exists_step {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w
   · let M := Formula.mem x w
     let Γm := Context.add M Γ
     have hs := NaturalAdditionCore.exists_sum (ArithmeticContext.add hA M) w x a (add hc M) (add hw M) (.hyp (Or.inl rfl)) (add ha M)
-    let Y := (Formula.mem (Fin.last m) w.castSucc).conj (NaturalAdditionSyntax.sum w.castSucc x.castSucc a.castSucc (Fin.last m))
-    let Ξ := Context.add Y (Context.image Formula.raise Γm)
-    change Derives Γm (.ex Y) at hs
-    apply Derives.exE (p := Y) hs
+    obtain_object [change] Y := (Formula.mem (Fin.last m) w.castSucc).conj (NaturalAdditionSyntax.sum w.castSucc x.castSucc a.castSucc (Fin.last m))
+      from hs in Ξ : Γm
     have hxY : Derives Ξ (.mem x.castSucc w.castSucc) := under (Derives.hyp (Γ := Γm) (Or.inl rfl)) Y
     have hY : Derives Ξ Y := .hyp (Or.inl rfl)
     have hst : Derives Ξ (step w.castSucc a.castSucc x.castSucc (Fin.last m)) := .disjL (.conjI hxY (.conjR hY))
@@ -53,10 +48,7 @@ theorem exists_step {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w
   · let M := (Formula.mem x w).neg
     let Γm := Context.add M Γ
     have hz : Derives Γm (zeroIn w) := add (.conjL (.conjL hw)) M
-    let Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
-    let Ξ := Context.add Z (Context.image Formula.raise Γm)
-    change Derives Γm (.ex Z) at hz
-    apply Derives.exE (p := Z) hz
+    obtain_object [change] Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m)) from hz in Ξ : Γm
     have hxZ : Derives Ξ (Formula.mem x.castSucc w.castSucc).neg := under (Derives.hyp (Γ := Γm) (Or.inl rfl)) Z
     have hZ : Derives Ξ Z := .hyp (Or.inl rfl)
     have hst : Derives Ξ (step w.castSucc a.castSucc x.castSucc (Fin.last m)) := .disjR (.conjI hxZ (.conjR hZ))

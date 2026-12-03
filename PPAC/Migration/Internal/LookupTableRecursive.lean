@@ -35,8 +35,7 @@ theorem at_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y v : 
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) hh
   have hZ1 := ZFContext.under hZ B
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hv1 := of_eq (LookupTableEvaluationSyntax.evaluation_rename w n v Fin.castSucc) (under hv B)
+  move_facts (under · B) with [hw => hw1, hv => hv1 : LookupTableEvaluationSyntax.evaluation_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ht := at_step hZ1 w.castSucc (Fin.last m) n.castSucc i.castSucc y.castSucc v.castSucc hw1 (under hn B) hv1 (.conjL hB) (.conjR hB)
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, executed_rename, criterion_rename]) ht
@@ -49,9 +48,7 @@ theorem recursive_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y
     let Ξ := Context.add N Γ
     have hn : Derives Ξ N := .hyp (Or.inl rfl)
     have he := LookupTableEvaluationExistence.at_natural (ZFContext.add hZ N) w n (add hw N) hn
-    let V := LookupTableEvaluationSyntax.evaluation w.castSucc n.castSucc (Fin.last m)
-    let Δ := Context.add V (Context.image Formula.raise Ξ)
-    apply Derives.exE (p := V) he
+    obtain_object V := LookupTableEvaluationSyntax.evaluation w.castSucc n.castSucc (Fin.last m) from he in Δ : Ξ
     have hZ1 := ZFContext.under (ZFContext.add hZ N) V
     have hw1 := of_eq (omega_rename w Fin.castSucc) (under (add hw N) V)
     have hV : Derives Δ V := .hyp (Or.inl rfl)

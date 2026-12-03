@@ -2,7 +2,6 @@ import PPAC.Migration.Internal.SyntaxMixedFormulaCaseTransfer
 
 /-! 全11类混合局部判据双向消去历史参数；原数值项替换与四见证binder保持。 -/
 namespace PPAC.Migration.Internal.SyntaxMixedFormulaLocalTransfer
-open SyntaxRenameQuerySyntax (of_eq)
 open Source SourceAlgebra SourceLogic OrdinalSyntax SyntaxMixedFormulaQuerySyntax FormulaCodeCongruence SyntaxTypeLocalTransfer
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 

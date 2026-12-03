@@ -18,10 +18,7 @@ theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (SetInductionSyntax.progressive (matrix ) (fun _ : Fin 1 => w)) := by
   simp only [SetInductionSyntax.progressive, SetInductionSyntax.below, matrix_pred, paramsUp]
-  apply Derives.allI
-  apply Derives.impI
-  let I := allFramesIH w.castSucc (Fin.last m)
-  let Δ := Context.add I (Context.image Formula.raise Γ)
+  assume_object [1] I : allFramesIH w.castSucc (Fin.last m) in_context Δ := (Context.image Formula.raise Γ)
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw I)
   exact AbstractFormulaCorrectnessPoint.correct_from_induction (ZFContext.under hZ I) w.castSucc (Fin.last m) hw1 (.hyp (Or.inl rfl))
 
@@ -38,14 +35,6 @@ theorem at_root {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   of_eq (by simp only [Formula.instantiate, correct_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
     (Derives.allE n (all_correct hZ w hw))
 
-theorem all_frames_ih {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w n : Fin m) (hw : Derives Γ (omega w)) : Derives Γ (allFramesIH w n) := by
-  apply Derives.allI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) n.castSucc
-  have hw1 : Derives (Context.add M (Context.image Formula.raise Γ)) (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw M)
-  exact at_root (ZFContext.under hZ M) w.castSucc (Fin.last m) hw1
-
 theorem run_iff_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w n mode depth P a b c e R S q : Fin m) (hw : Derives Γ (omega w))
     (hf : Derives Γ (AbstractOperationFrameSyntax.frame w mode depth P a b c e R S))
@@ -53,29 +42,5 @@ theorem run_iff_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff
       (FormulaTransformExecutionSyntax.executed w R S a b c e n q)) :=
   correct_at w n mode depth P a b c e R S q (at_root hZ w n hw) hf hn
-
-theorem actual_history_agreement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w n mode depth P a b c e R S h : Fin m) (hw : Derives Γ (omega w))
-    (ho : Derives Γ (OrdinalSyntax.ordinal n))
-    (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
-    (hf : Derives Γ (AbstractOperationFrameSyntax.frame w mode depth P a b c e R S)) :
-    Derives Γ (OriginalFormulaHistoryAgreementSyntax.agreement w mode depth P h R S a b c e n) :=
-  AbstractUniformInductionRules.agreement_at_frame hZ w n mode depth P a b c e R S h hw ho hg (all_frames_ih hZ w n hw) hf
-
-theorem run_iff_program {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w n mode depth P a b c e R S h q : Fin m) (hw : Derives Γ (omega w))
-    (hf : Derives Γ (AbstractOperationFrameSyntax.frame w mode depth P a b c e R S))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
-    (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n)) :
-    Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff
-      (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q)) :=
-  AbstractFullFormulaProgram.program_iff hZ w n mode depth P a b c e R S h q hw (all_frames_ih hZ w n hw) hf hn hg
-
-theorem agreed_history_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w n mode depth P a b c e R S : Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b))
-    (hf : Derives Γ (AbstractOperationFrameSyntax.frame w mode depth P a b c e R S)) :
-    Derives Γ (OriginalFormulaInductionSyntax.agreedHistory w mode depth P R S a b c e n) :=
-  AbstractUniformInductionRules.agreed_history_at_frame hZ w n mode depth P a b c e R S hw hn (all_frames_ih hZ w n hw) hf
 
 end PPAC.Migration.Internal.AbstractFormulaCorrectnessInduction

@@ -89,41 +89,6 @@ def Permutes (v : Fin 7 → M.Carrier .set) (H J f a : M.Carrier .set) : Prop :=
       PureKuratowski.PairMember M j tau f ∧ PureKuratowski.PairMember M j b a ∧
       Action (v 6) A sigma tau ∧ PureKuratowski.PairMember M t b A
 
-def permutes {m : Nat} (rho : Fin 7 → Fin m) (H J f a : Fin m) : Formula m :=
-  let up5 : Fin m → Fin (m+5) := fun x => x.castSucc.castSucc.castSucc.castSucc.castSucc
-  let up8 : Fin m → Fin (m+8) := fun x => (up5 x).castSucc.castSucc.castSucc
-  let g5 := (Fin.last m).castSucc.castSucc.castSucc.castSucc
-  let A5 := (Fin.last (m+1)).castSucc.castSucc.castSucc
-  let i5 := (Fin.last (m+2)).castSucc.castSucc
-  let sigma5 := (Fin.last (m+3)).castSucc
-  let t5 := Fin.last (m+4)
-  let j := (Fin.last (m+5)).castSucc.castSucc
-  let tau := (Fin.last (m+6)).castSucc
-  let b := Fin.last (m+7)
-  let A := A5.castSucc.castSucc.castSucc
-  let sigma := sigma5.castSucc.castSucc.castSucc
-  let t := t5.castSucc.castSucc.castSucc
-  let out := (Formula.mem j (up8 J)).conj ((Source.SetLanguage.edge (up8 f) j tau).conj
-    ((Source.SetLanguage.edge (up8 a) j b).conj ((ForcingStabilizer.action (up8 (rho 6)) A sigma tau).conj
-      (Source.SetLanguage.edge A t b))))
-  let body := (Formula.mem g5 (up5 H)).imp ((rel actionFormula (fun j => up5 (rho j)) g5 A5).imp
-    ((Formula.mem i5 (up5 J)).imp ((Source.SetLanguage.edge (up5 f) i5 sigma5).imp
-      ((Source.SetLanguage.edge (up5 a) i5 t5).imp (.ex (.ex (.ex out)))))))
-  .all (.all (.all (.all (.all body))))
-
-theorem permutes_semantics {m : Nat} (env : Fin m → M.Carrier .set)
-    (rho : Fin 7 → Fin m) (H J f a : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (permutes rho H J f a) ↔
-      Permutes (fun j => env (rho j)) (env H) (env J) (env f) (env a) := by
-  simp only [permutes,Permutes,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
-    KuratowskiZF.source_edge,ForcingStabilizer.action_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  constructor
-  · intro h g hg A hA i sigma t hi hfi hai
-    exact h g A i sigma t hg hA hi hfi hai
-  · intro h g A i sigma t hg hA hi hfi hai
-    exact h g hg A hA i sigma t hi hfi hai
-
 theorem move_entry (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (env : Fin n → M.Carrier .set) (rho : Fin 7 → Fin n) (mul : Fin n)
     {I K B w G F H J f a g A child p image q : M.Carrier .set}
@@ -225,44 +190,5 @@ theorem fixedAll_semantics {m : Nat} (env : Fin m → M.Carrier .set) (rho : Fin
   simp only [fixedAll,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
     ForcingStabilizer.action_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
-
-def sentence {n : Nat} (rho : Fin 7 → Fin n) (mul I K B w G F H J f a : Fin n) : Source.Sentence :=
-  let R := orderFormula (rho 0) mul
-  let out := (ForcingMixName.mix R (paramsUp id) (rho 6).castSucc J.castSucc f.castSucc a.castSucc (Fin.last n)).conj
-    ((ForcingHS.hs actionFormula (paramsUp rho) G.castSucc (rho 6).castSucc F.castSucc (Fin.last n)).conj
-      (fixedAll (paramsUp rho) H.castSucc (Fin.last n)))
-  ((ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).imp
-    ((ForcingLabelPermutations.carrier I G).imp ((ForcingNormalFilter.normal I G F).imp
-      ((ForcingConjugationGraph.subgroup I G H).imp ((Formula.mem H F).imp
-        ((ForcingCollectedHS.familyHS rho G (rho 6) F J f).imp ((permutes rho H J f a).imp (.ex out)))))))).close
-
-theorem models {n : Nat} (rho : Fin 7 → Fin n) (mul I K B w G F H J f a : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence (sentence rho mul I K B w G F H J f a)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hG hF hH hHF hf hperm
-  have hp' := (ForcingProductFamily.presentation_semantics (M := M) env (rho 0) I K B w
-    (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).mp hp
-  have hG' := (ForcingLabelPermutations.carrier_semantics (M := M) env I G).mp hG
-  have hF' := (ForcingNormalFilter.normal_semantics (M := M) env I G F).mp hF
-  have hH' := (ForcingConjugationGraph.subgroup_semantics (M := M) env I G H).mp hH
-  have hf' := (ForcingCollectedHS.familyHS_semantics (M := M) env rho G (rho 6) F J f).mp hf
-  have hperm' := (permutes_semantics (M := M) env rho H J f a).mp hperm
-  obtain ⟨name,hn⟩ := ForcingMixName.exists_mix hM (orderFormula (rho 0) mul) env
-    (env (rho 6)) (env J) (env f) (env a)
-  obtain ⟨hs,hfix⟩ := fixed_and_HS hM env rho mul hp' hG' hF' hH' hHF hf' hperm' hn
-  refine ⟨name,?_,?_,?_⟩
-  · apply (ForcingMixName.mix_semantics (M := M) (Fin.lastCases name env) (orderFormula (rho 0) mul)
-      (paramsUp id) (rho 6).castSucc J.castSucc f.castSucc a.castSucc (Fin.last n)).mpr
-    simpa only [paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc,id_eq] using hn
-  · apply (ForcingHS.hs_semantics (M := M) (Fin.lastCases name env) actionFormula (paramsUp rho)
-      G.castSucc (rho 6).castSucc F.castSucc (Fin.last n)).mpr
-    simpa only [paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc] using hs
-  · apply (fixedAll_semantics (M := M) (Fin.lastCases name env) (paramsUp rho) H.castSucc (Fin.last n)).mpr
-    simpa only [paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc] using hfix
-
-theorem kernel_certificate {n : Nat} (rho : Fin 7 → Fin n) (mul I K B w G F H J f a : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (sentence rho mul I K B w G F H J f a)) :=
-  ModelTransfer.derives (fun _ hM => models rho mul I K B w G F H J f a hM)
 
 end PPAC.Migration.ForcingEquivariantMix

@@ -11,31 +11,12 @@ theorem edge_output {m} {Γ : Context m} (f p x y a b : Fin m)
   let Q := (Formula.mem (Fin.last m) f.castSucc).conj (ordered (Fin.last m) a.castSucc b.castSucc)
   let Γq := Context.add Q (Context.image Formula.raise Γ)
   apply edge_elim f a b _ hab
-  have heQ : Derives Γq (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he Q
-  have hfQ : Derives Γq (pair f.castSucc p.castSucc p.castSucc) := by
-    simpa only [Formula.raise, pair_rename] using under hf Q
-  have hpQ : Derives Γq (ordered p.castSucc x.castSucc y.castSucc) := by
-    simpa only [Formula.raise, ordered_rename] using under hp Q
+  move_facts (under · Q) with [he => heQ : closed_rename, hf => hfQ : pair_rename, hp => hpQ : ordered_rename]
   have hq : Derives Γq Q := .hyp (Or.inl rfl)
   have hqp := singleton_member f.castSucc p.castSucc (Fin.last m) hfQ (.conjL hq)
   have hr := OrderedPairLogic.injective (Fin.last m) p.castSucc a.castSucc b.castSucc x.castSucc y.castSucc
     heQ (.conjR hq) hpQ hqp
   simpa only [Formula.raise, Formula.rename] using hr
-
-theorem edge_iff {m} {Γ : Context m} (f p x y a b : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hf : Derives Γ (pair f p p)) (hp : Derives Γ (ordered p x y)) :
-    Derives Γ ((edge f a b).iff ((Formula.equal a x).conj (.equal b y))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact edge_output f p x y a b (add he _) (add hf _) (add hp _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    let E := (Formula.equal a x).conj (.equal b y)
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    have hpa := ordered_subst_left p x y a (eq_symm (.conjL hE)) (add hp E)
-    have hpab := ordered_subst_right p a y b (eq_symm (.conjR hE)) hpa
-    exact edge_intro f a b p (member_left f p p (add hf E)) hpab
 
 theorem singleton_value {m} {Γ : Context m} (f p x y : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))

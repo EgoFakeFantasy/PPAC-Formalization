@@ -29,15 +29,9 @@ theorem fiber_of_exists {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evi
     (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m)
     (hdet : Derives Γ (deterministic p ρ)) (ha : Derives Γ (ordinal a))
     (hx : Derives Γ (recursorExists p ρ a)) : Derives Γ (fiber p ρ a) := by
-  let F := recursor p (paramsUp ρ) (Fin.last m) a.castSucc
-  let Ξ := Context.add F (Context.image Formula.raise Γ)
-  change Derives Γ (.ex F) at hx
-  apply Derives.exE (p := F) hx
+  obtain_object [change] F := recursor p (paramsUp ρ) (Fin.last m) a.castSucc from hx in Ξ : Γ
   have hAF := OrdinalRecursionContext.under hA F
-  have hdetF : Derives Ξ (deterministic p (paramsUp ρ)) := by
-    simpa only [Formula.raise, deterministic_rename] using under hdet F
-  have haF : Derives Ξ (ordinal a.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under ha F
+  move_facts (under · F) with [hdet => hdetF : deterministic_rename, ha => haF : ordinal_rename]
   have hF : Derives Ξ F := .hyp (Or.inl rfl)
   have huniq := unique_formula hAF p (paramsUp ρ) a.castSucc (Fin.last m) hdetF haF hF
   have hout : Derives Ξ (fiber p (paramsUp ρ) a.castSucc) := by
@@ -57,9 +51,7 @@ theorem all_unique {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence
     simpa only [Formula.raise, deterministic_rename] using Derives.rename Fin.castSucc hdet
   have hx' : Derives Δ (holds p (paramsUp ρ)) := by
     simpa only [Formula.raise, holds_rename] using Derives.rename Fin.castSucc hx
-  apply Derives.impI
-  let M := ordinal (Fin.last m)
-  have hOrd : Derives (Context.add M Δ) M := .hyp (Or.inl rfl)
+  assume_object M : ordinal (Fin.last m) with_fact hOrd
   exact fiber_of_exists (OrdinalRecursionContext.add hA' M) p (paramsUp ρ) (Fin.last m) (add hdet' M) hOrd
     (.impE (add (holds_at p (paramsUp ρ) (Fin.last m) hx') M) hOrd)
 end PPAC.Migration.OrdinalRecursionUnique

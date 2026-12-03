@@ -2,20 +2,15 @@
 the THREE actual deterministic cases on the SAME full record history.
 Fixed Context is only the already accepted source geometric/base/Schedule
 contract. Internal L/order is supplied by the existing producer. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionTowerHistoryClosure
 
 namespace PPAC.Migration.ConstructionTowerIterationCases
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerValidity (Valid)
 open ConstructionTowerHistoryClosure (Continues)
 open ForcingConditionGraphs (FunctionOn function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 variable {w Q R top D mul e mark H C zero one u lengthBound Schedule J S output : M.Carrier .set}
 
 def Context (hM : FirstOrder.Theory.Models M nativeZF)
@@ -176,18 +171,19 @@ def context {m : Nat} (w Q R top D mul e mark H C zero one u lengthBound Schedul
   lengthBound)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn Schedule lengthBound))
   (ConstructionRequestSchedule.requests Schedule w D mul e zero one))))))))))))
 
-theorem context_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one u lengthBound Schedule : Fin m) :
-    (context w Q R top D mul e mark H C zero one u lengthBound Schedule).FreeClosed := by
-  simp -implicitDefEqProofs [context,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega,ConstructionFractionOrder.carrier_freeClosed,ConstructionRealCuts.cutCarrier_freeClosed,ConstructionFractionOrder.coordinates_freeClosed,Project.Formula.isOrdinalOne,ConstructionRealCuts.principal_freeClosed,ConstructionRoundStepSyntax.objectFields_freeClosed,Project.Formula.isEmpty,Project.Formula.isOrdinal,ConstructionRequestSchedule.requests_freeClosed]
-
-theorem context_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one u lengthBound Schedule : Fin m) :
-    Project.Formula.satisfies env (context w Q R top D mul e mark H C zero one u lengthBound Schedule) ↔ Context hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound u) (env.bound lengthBound) (env.bound Schedule) := by
-  simp only [context,Context,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),Project.Formula.satisfies_isOmega_iff,ConstructionFractionOrder.carrier_semantics hM,ConstructionRealCuts.cutCarrier_semantics hM,ConstructionFractionOrder.coordinates_semantics hM,Project.Formula.satisfies_isOrdinalOne_iff,ConstructionRealCuts.principal_semantics hM,ConstructionRoundStepSyntax.objectFields_semantics hM,Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_isOrdinal_iff,ForcingConditionGraphs.functionOn_semantics (M := M),ConstructionRequestSchedule.requests_semantics hM]
-  rfl
+interpret_project_formula context {m} (w Q R top D mul e mark H C zero one u lengthBound Schedule) ↔ Context hM
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.isOmega, ConstructionFractionOrder.carrier_freeClosed,
+    ConstructionRealCuts.cutCarrier_freeClosed, ConstructionFractionOrder.coordinates_freeClosed,
+    Project.Formula.isOrdinalOne, ConstructionRealCuts.principal_freeClosed,
+    ConstructionRoundStepSyntax.objectFields_freeClosed, Project.Formula.isEmpty, Project.Formula.isOrdinal,
+    ConstructionRequestSchedule.requests_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    Project.Formula.satisfies_isOmega_iff, ConstructionFractionOrder.carrier_semantics hM,
+    ConstructionRealCuts.cutCarrier_semantics hM, ConstructionFractionOrder.coordinates_semantics hM,
+    Project.Formula.satisfies_isOrdinalOne_iff, ConstructionRealCuts.principal_semantics hM,
+    ConstructionRoundStepSyntax.objectFields_semantics hM, Project.Formula.satisfies_isEmpty_iff,
+    Project.Formula.satisfies_isOrdinal_iff, ForcingConditionGraphs.functionOn_semantics (M := M),
+    ConstructionRequestSchedule.requests_semantics hM]
 
 
 def caseValue {m : Nat} (w Q R top D mul e mark H C zero one Schedule J S output : Fin m) : Project.Formula 1 m :=
@@ -202,18 +198,14 @@ def caseValue {m : Nat} (w Q R top D mul e mark H C zero one Schedule J S output
   (Project.Formula.isSuccessor (.bound J.succ) (.bound (0 : Fin (m+1))))))
   (ConstructionTowerHistoryLimit.value w Q R top D mul e mark H C J S zero output)))))
 
-theorem caseValue_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one Schedule J S output : Fin m) :
-    (caseValue w Q R top D mul e mark H C zero one Schedule J S output).FreeClosed := by
-  simp -implicitDefEqProofs [caseValue,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq,ConstructionTowerInitial.value_freeClosed,Project.Formula.isSuccessor,ConstructionTowerHistorySuccessor.value_freeClosed,ConstructionTowerHistoryLimit.value_freeClosed]
-
-theorem caseValue_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one Schedule J S output : Fin m) :
-    Project.Formula.satisfies env (caseValue w Q R top D mul e mark H C zero one Schedule J S output) ↔ Case hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound Schedule) (env.bound J) (env.bound S) (env.bound output) := by
-  simp only [caseValue,Case,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),ConstructionTowerInitial.value_semantics hM,Project.Formula.satisfies_isSuccessor_iff,ConstructionTowerHistorySuccessor.value_semantics hM,ConstructionTowerHistoryLimit.value_semantics hM]
-  rfl
+interpret_project_formula caseValue {m} (w Q R top D mul e mark H C zero one Schedule J S output) ↔ Case hM
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, ConstructionTowerInitial.value_freeClosed,
+    Project.Formula.isSuccessor, ConstructionTowerHistorySuccessor.value_freeClosed,
+    ConstructionTowerHistoryLimit.value_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    ConstructionTowerInitial.value_semantics hM, Project.Formula.satisfies_isSuccessor_iff,
+    ConstructionTowerHistorySuccessor.value_semantics hM, ConstructionTowerHistoryLimit.value_semantics hM]
 
 
 end PPAC.Migration.ConstructionTowerIterationCases

@@ -241,19 +241,4 @@ theorem counterexample {w z F H P T X E R b a x n} (d : Data hM w z F H P T X E 
   refine ⟨c,B,t,U,y,hc,rB,nt,ru,iy,fun good => notF ?_⟩
   exact (HenkinImplicationTruth.iff_imp hM d qf rB (opened_type iy) falseTy (opened_type iv) vy).mp accept good
 
-theorem iff_all_named {w z F H P T X E R b a x n} (d : Data hM w z F H P T X E R)
-    (qf : QuotedFalse (M := M) w F) (reach : Reached hM H b) (su : (V).SuccessorOf a z)
-    (tx : HenkinRebase.Typed (M := M) w a b x) (tn : HenkinRebase.Typed (M := M) w z b n)
-    (all_ : HenkinExistential.Quantified (M := M) true w x n) :
-    (V).PairMember I b n T ↔ ∀ c B t U y, (V).mem c X → Reached hM H B → NameTerm (M := M) w c B t →
-      HenkinRebase.Rebased hM w a b x B U → Inst (M := M) w z B a t U y → (V).PairMember I B y T := by
-  constructor
-  · intro yes _ _ _ _ _ _ rs _ moved ins
-    exact HenkinQuotientTruth.universal_instance hM d qf reach rs su tx tn all_ moved ins yes
-  · intro every
-    apply Classical.byContradiction
-    intro no
-    obtain ⟨c,B,t,U,y,hc,rs,nt,moved,ins,miss⟩ := counterexample hM d qf reach su tx tn all_ no
-    exact miss (every c B t U y hc rs nt moved ins)
-
 end PPAC.Migration.HenkinUniversalTruth

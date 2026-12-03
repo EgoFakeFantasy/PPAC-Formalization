@@ -1,23 +1,18 @@
 /- Pinned ProbeWords.Word.evalHom: interpret a Raw word in an arbitrary
 internal binary algebra. Native bounded recursion supplies the exact old/cons
 fold; no cancellation, external standard length or new recursion backend. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeRaw
 import PPAC.Migration.ConstructionProbeAction
 
 namespace PPAC.Migration.ConstructionProbeHomEvaluation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw
 open ConstructionProbeLetters (Representatives)
 open ConstructionProbeAction (projected projected_range)
 open ForcingDiagramOrder (Product)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem product_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {J N mulN x y z z' : M.Carrier .set} (hMul : MapsTo J N mulN)
@@ -144,17 +139,10 @@ def prepend {m : Nat} (Q mulN s v y : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Q.succ s.succ 0)) (ProjectSyntax.encode
     id (ForcingDiagramOrder.product mulN.succ 0 v.succ y.succ))))
 
-theorem prepend_freeClosed {m : Nat} (Q mulN s v y : Fin m) : (prepend Q mulN s v y).FreeClosed := by
-  simp -implicitDefEqProofs [prepend,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem prepend_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (Q mulN s v y : Fin m) :
-    Project.Formula.satisfies env (prepend Q mulN s v y) ↔
-      Prepend (env.bound Q) (env.bound mulN) (env.bound s) (env.bound v) (env.bound y) := by
-  simp only [prepend,Prepend,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
+interpret_project_formula prepend {m} (Q mulN s v y) ↔ Prepend
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
     ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
 
 def step {m : Nat} (w N mulN F Q f x H y : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (.mem (.bound 0) (.bound w.succ)) (.conj (ProjectSyntax.encode id
@@ -165,22 +153,12 @@ def step {m : Nat} (w N mulN F Q f x H y : Fin m) : Project.Formula 1 m :=
     (Source.SetLanguage.edge H.succ.succ.succ.succ 2 0)) (prepend Q.succ.succ.succ.succ
     mulN.succ.succ.succ.succ 1 0 y.succ.succ.succ.succ)))))))))))
 
-theorem step_freeClosed {m : Nat} (w N mulN F Q f x H y : Fin m) :
-    (step w N mulN F Q f x H y).FreeClosed := by
-  simp -implicitDefEqProofs [step,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,prepend_freeClosed,
-    Project.Formula.isEmpty,Project.Formula.isSuccessor,Project.Formula.extensionalEq_freeClosed_iff]
-
-theorem step_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w N mulN F Q f x H y : Fin m) :
-    Project.Formula.satisfies env (step w N mulN F Q f x H y) ↔
-      Step (env.bound w) (env.bound N) (env.bound mulN) (env.bound F) (env.bound Q) (env.bound f)
-        (env.bound x) (env.bound H) (env.bound y) := by
-  simp only [step,Step,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_isSuccessor_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.mapsTo_semantics (M := M),
-    KuratowskiZF.source_edge,prepend_semantics hM]
-  rfl
+interpret_project_formula step {m} (w N mulN F Q f x H y) ↔ Step
+  closed_with [ProjectSyntax.freeClosed, prepend_freeClosed, Project.Formula.isEmpty, Project.Formula.isSuccessor,
+    Project.Formula.extensionalEq_freeClosed_iff]
+  interpreted_with [Project.Formula.satisfies_isEmpty_iff, Project.Formula.satisfies_isSuccessor_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), ForcingSupportSize.mapsTo_semantics (M := M),
+    KuratowskiZF.source_edge, prepend_semantics hM]
 
 def stepSchema {m : Nat} (w N mulN F Q f x : Fin m) : Project.BinarySchema m where
   body := step w.succ.succ N.succ.succ mulN.succ.succ F.succ.succ Q.succ.succ f.succ.succ x.succ.succ 1 0

@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectOriginalNumericTermFiber
+import PPAC.Migration.Internal.OriginalNumericTermFiber
 
 /-! 原运行输入／输出及结构Cons组件的正式等词替换。 -/
 namespace PPAC.Migration.Internal.OriginalRunValueSubstitution

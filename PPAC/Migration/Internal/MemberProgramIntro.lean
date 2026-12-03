@@ -39,9 +39,8 @@ theorem at_forests {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) he
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under hw B)
-  have hs1 : Derives Δ (SyntaxAtomSyntax.zeroScalar w.castSucc s.castSucc) := of_eq (by simp only [Formula.raise, SyntaxAtomSyntax.zeroScalar_rename]) (under hs B)
-  have ha1 : Derives Δ (MemberPairAgreementSyntax.agreement w.castSucc mode.castSucc depth.castSucc parameter.castSucc R.castSucc S.castSucc c.castSucc d.castSucc x.castSucc y.castSucc) := of_eq (by simp only [Formula.raise, MemberPairAgreementSyntax.agreement_rename]) (under ha B)
+  move_facts (under · B) with [hw => hw1, hs => hs1 : SyntaxAtomSyntax.zeroScalar_rename,
+    ha => ha1 : MemberPairAgreementSyntax.agreement_rename]
   have ht1 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 w.castSucc c.castSucc d.castSucc (SyntaxAtomSyntax.two X.castSucc Y.castSucc)) := of_eq (by simp only [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (under ht B)
   have hm1 : Derives Δ (SyntaxAtomSyntax.memberCode w.castSucc s.castSucc X.castSucc Y.castSucc q.castSucc) := of_eq (by simp only [Formula.raise, SyntaxAtomSyntax.memberCode_rename]) (under hm B)
   have hr1 : Derives Δ (ArgumentForestProgramSyntax.runs 2 w.castSucc R.castSucc S.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc) (SyntaxAtomSyntax.two X.castSucc Y.castSucc)) := of_eq (by simp only [Formula.raise, ArgumentForestProgramSyntax.runs_rename, SyntaxAtomSyntax.two_map]) (under hr B)
@@ -67,9 +66,8 @@ theorem at_source_arguments {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) he
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under hw B)
-  have hs1 : Derives Δ (SyntaxAtomSyntax.zeroScalar w.castSucc s.castSucc) := of_eq (by simp only [Formula.raise, SyntaxAtomSyntax.zeroScalar_rename]) (under hs B)
-  have ha1 : Derives Δ (MemberPairAgreementSyntax.agreement w.castSucc mode.castSucc depth.castSucc parameter.castSucc R.castSucc S.castSucc c.castSucc d.castSucc x.castSucc y.castSucc) := of_eq (by simp only [Formula.raise, MemberPairAgreementSyntax.agreement_rename]) (under ha B)
+  move_facts (under · B) with [hw => hw1, hs => hs1 : SyntaxAtomSyntax.zeroScalar_rename,
+    ha => ha1 : MemberPairAgreementSyntax.agreement_rename]
   have ht1 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 w.castSucc c.castSucc d.castSucc (SyntaxAtomSyntax.two X.castSucc Y.castSucc)) := of_eq (by simp only [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (under ht B)
   have hm1 : Derives Δ (SyntaxAtomSyntax.memberCode w.castSucc s.castSucc X.castSucc Y.castSucc q.castSucc) := of_eq (by simp only [Formula.raise, SyntaxAtomSyntax.memberCode_rename]) (under hm B)
   have hr1 : Derives Δ (ArgumentForestProgramSyntax.runs 2 w.castSucc R.castSucc S.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc) (SyntaxAtomSyntax.two X.castSucc Y.castSucc)) := of_eq (by simp only [Formula.raise, ArgumentForestProgramSyntax.runs_rename, SyntaxAtomSyntax.two_map]) (under hr B)
@@ -93,9 +91,8 @@ theorem from_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) he
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under hw B)
-  have hs1 : Derives Δ (SyntaxAtomSyntax.zeroScalar w.castSucc s.castSucc) := of_eq (by simp only [Formula.raise, SyntaxAtomSyntax.zeroScalar_rename]) (under hs B)
-  have ha1 : Derives Δ (MemberPairAgreementSyntax.agreement w.castSucc mode.castSucc depth.castSucc parameter.castSucc R.castSucc S.castSucc c.castSucc d.castSucc x.castSucc y.castSucc) := of_eq (by simp only [Formula.raise, MemberPairAgreementSyntax.agreement_rename]) (under ha B)
+  move_facts (under · B) with [hw => hw1, hs => hs1 : SyntaxAtomSyntax.zeroScalar_rename,
+    ha => ha1 : MemberPairAgreementSyntax.agreement_rename]
   have ht1 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 w.castSucc c.castSucc d.castSucc (SyntaxAtomSyntax.two X.castSucc Y.castSucc)) := of_eq (by simp only [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (under ht B)
   have hm1 : Derives Δ (SyntaxAtomSyntax.memberCode w.castSucc s.castSucc X.castSucc Y.castSucc q.castSucc) := of_eq (by simp only [Formula.raise, SyntaxAtomSyntax.memberCode_rename]) (under hm B)
   have hr1 : Derives Δ (ArgumentForestProgramSyntax.runs 2 w.castSucc R.castSucc S.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc) (SyntaxAtomSyntax.two X.castSucc Y.castSucc)) := of_eq (by simp only [Formula.raise, ArgumentForestProgramSyntax.runs_rename, SyntaxAtomSyntax.two_map]) (under hr B)

@@ -5,7 +5,6 @@ namespace PPAC.Migration.Internal.SyntaxForestFromFields
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax SyntaxNumeralSyntax SyntaxForestSyntax SyntaxNodeSyntax
 open StructuralListLengthSyntax (hasLength hasLength_rename)
 open StructuralListFieldGraphSyntax (fields fields_rename fieldsFiber)
-open StructuralTreeOperatorSyntax (shape shape_rename)
 open SyntaxForestFields (graphLaw graphLaw_rename law_at)
 open SyntaxFieldsFromSlots (slots slots_rename)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
@@ -49,11 +48,8 @@ theorem recover {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w p
   apply Derives.exE he
   simp only [Formula.raise, forest_rename]
   have hZ1 := ZFContext.under hZ Q
-  have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Q
-  have hp1 : Derives Ξ (hasLength w.castSucc p.castSucc l.castSucc) := by simpa only [Formula.raise, hasLength_rename] using under hp Q
-  have hf1 : Derives Ξ (fields w.castSucc p.castSucc l.castSucc g.castSucc) := by simpa only [Formula.raise, fields_rename] using under hf Q
-  have hl1 : Derives Ξ (numeral k l.castSucc) := by simpa only [Formula.raise, numeral_rename] using under hl Q
-  have hs1 : Derives Ξ (slots k g.castSucc (fun j => (xs j).castSucc)) := by simpa only [Formula.raise, slots_rename] using under hs Q
+  move_facts (under · Q) with [hw => hw1, hp => hp1, hf => hf1 : fields_rename, hl => hl1 : numeral_rename,
+    hs => hs1 : slots_rename]
   have hQ : Derives Ξ Q := .hyp (Or.inl rfl)
   have hq := SyntaxForestLength.at_numeral hZ1 k w.castSucc (fun j => (xs j).castSucc) (Fin.last m) l.castSucc hw1 (.conjR hQ) hl1
   have hx := StructuralListFieldDecode.at_length hZ1 w.castSucc (Fin.last m) l.castSucc hw1 hq
@@ -65,12 +61,8 @@ theorem recover {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w p
   apply Derives.exE hx
   simp only [Formula.raise, forest_rename]
   have hZ2 := ZFContext.under hZ1 H
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 H
-  have hp2 : Derives Δ (hasLength w.castSucc.castSucc p.castSucc.castSucc l.castSucc.castSucc) := by simpa only [Formula.raise, hasLength_rename] using under hp1 H
-  have hf2 : Derives Δ (fields w.castSucc.castSucc p.castSucc.castSucc l.castSucc.castSucc g.castSucc.castSucc) := by simpa only [Formula.raise, fields_rename] using under hf1 H
-  have hl2 : Derives Δ (numeral k l.castSucc.castSucc) := by simpa only [Formula.raise, numeral_rename] using under hl1 H
-  have hs2 : Derives Δ (slots k g.castSucc.castSucc (fun j => (xs j).castSucc.castSucc)) := by simpa only [Formula.raise, slots_rename] using under hs1 H
-  have hq2 : Derives Δ (hasLength w.castSucc.castSucc (Fin.last m).castSucc l.castSucc.castSucc) := by simpa only [Formula.raise, hasLength_rename] using under hq H
+  move_facts (under · H) with [hw1 => hw2, hp1 => hp2, hf1 => hf2 : fields_rename, hl1 => hl2 : numeral_rename,
+    hs1 => hs2 : slots_rename, hq => hq2]
   have hforest : Derives Δ (forest k w.castSucc.castSucc (fun j => (xs j).castSucc.castSucc) (Fin.last m).castSucc) := by
     simpa only [Formula.raise, forest_rename] using under (.conjR hQ) H
   have hH : Derives Δ H := .hyp (Or.inl rfl)
@@ -81,11 +73,4 @@ theorem recover {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w p
   have hfields := fields_subst_graph _ _ _ _ _ heq (.conjL hH)
   have hqp := StructuralListCodeGraph.same_fields_unique hZ2 _ _ _ _ _ hw2 hq2 hp2 hfields hf2
   exact SyntaxForestInjective.output_subst k _ _ _ _ hqp hforest
-
-theorem constructor_of_shape {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : Nat) (w n t p l g : Fin m)
-    (xs : Fin k → Fin m) (hw : Derives Γ (omega w)) (hd : Derives Γ (shape w n t p l g))
-    (ht : Derives Γ (numeral tag t)) (hl : Derives Γ (numeral k l)) (hs : Derives Γ (slots k g xs)) :
-    Derives Γ (constructor k tag w xs n) := by
-  have hf := recover hZ k w p l g xs hw (.conjL (.conjR hd)) (.conjR (.conjR hd)) hl hs
-  exact intro_constructor k tag w xs n t ht (intro_node k w t xs n p (.conjL (.conjL hd)) hf (.conjR (.conjL hd)))
 end PPAC.Migration.Internal.SyntaxForestFromFields

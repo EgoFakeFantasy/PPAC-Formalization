@@ -28,16 +28,10 @@ theorem guarded {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c h n x b
   have hi : Derives Γ (((Formula.mem x n).conj (SyntaxContextReadSyntax.read h x b q)).iff
       ((Formula.mem x n).conj (ProjectCompilerCodeSyntax.compiled w x b q))) := by
     apply Derives.conjI
-    · apply Derives.impI
-      let A := (Formula.mem x n).conj (SyntaxContextReadSyntax.read h x b q)
-      let Δ := Context.add A Γ
-      have hA : Derives Δ A := .hyp (Or.inl rfl)
+    · assume_object A : (Formula.mem x n).conj (SyntaxContextReadSyntax.read h x b q) in_context Δ := Γ with_fact hA
       have he := at_member (ZFContext.add hZ A) w a c h n x b q (add hw A) (add hn A) (add hc A) (add hg A) (.conjL hA)
       exact .conjI (.conjL hA) (.impE (.conjL he) (.conjR hA))
-    · apply Derives.impI
-      let A := (Formula.mem x n).conj (ProjectCompilerCodeSyntax.compiled w x b q)
-      let Δ := Context.add A Γ
-      have hA : Derives Δ A := .hyp (Or.inl rfl)
+    · assume_object A : (Formula.mem x n).conj (ProjectCompilerCodeSyntax.compiled w x b q) in_context Δ := Γ with_fact hA
       have he := at_member (ZFContext.add hZ A) w a c h n x b q (add hw A) (add hn A) (add hc A) (add hg A) (.conjL hA)
       exact .conjI (.conjL hA) (.impE (.conjR he) (.conjR hA))
   exact of_eq (by simp only [queried, readMatrix_at, codeMatrix_at, one, parameters]) hi

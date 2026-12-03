@@ -15,18 +15,13 @@ def lookupStep {m} (w row trace : Fin m) : Formula m :=
   (application YesMetaZFC.Automation.ObjectSyntaxTransform.lookupHead w row trace).disj
     (application YesMetaZFC.Automation.ObjectSyntaxTransform.lookupTail w row trace)
 
-theorem step_rename {m k} (rules : List Rule) (w row trace : Fin m) (ρ : Fin m → Fin k) :
-    (step rules w row trace).rename ρ = step rules (ρ w) (ρ row) (ρ trace) := by
+derive_rename step {m k} (rules : List Rule) (w row trace : Fin m) (ρ : Fin m → Fin k) by
   induction rules with
   | nil => rfl
   | cons rule rules ih => simp only [step, Formula.rename, application_rename, ih]
 
 theorem originalStep_rename {m k} (w row trace : Fin m) (ρ : Fin m → Fin k) :
     (originalStep w row trace).rename ρ = originalStep (ρ w) (ρ row) (ρ trace) := step_rename _ _ _ _ _
-
-theorem lookupStep_rename {m k} (w row trace : Fin m) (ρ : Fin m → Fin k) :
-    (lookupStep w row trace).rename ρ = lookupStep (ρ w) (ρ row) (ρ trace) := by
-  simp only [lookupStep, Formula.rename, application_rename]
 
 theorem rule_intro {m} {Γ : Context m} (rules : List Rule) (rule : Rule) (hr : rule ∈ rules) (w row trace : Fin m)
     (he : Derives Γ (application rule w row trace)) : Derives Γ (step rules w row trace) := by

@@ -3,7 +3,6 @@ import PPAC.Migration.Internal.OriginalTermImageFields
 /-! 任意内部变量作用域内，原mode0/3项轨迹与既有独立项程序逐点一致。 -/
 namespace PPAC.Migration.Internal.OriginalTermProgramPoint
 open Source SourceAlgebra SourceLogic OmegaSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 
 theorem replace_at_variable {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool)
     (w depth a b c L I R n q i : Fin m) (hw : Derives Γ (omega w))

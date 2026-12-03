@@ -15,24 +15,15 @@ theorem body_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (raw head 
 
 theorem selected_range {m} {Γ : Context m} (raw head : Bool) (w x y : Fin m)
     (hy : Derives Γ (selected raw head w x y)) : Derives Γ (.mem y w) := by
-  let B := body raw head w.castSucc x.castSucc y.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  change Derives Γ (.ex B) at hy
-  apply Derives.exE (p := B) hy
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object [change] hB : B := body raw head w.castSucc x.castSucc y.castSucc (Fin.last m) from hy in Δ : Γ
   exact .conjL (.conjL hB)
 
 theorem selected_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (raw head : Bool) (w x y z : Fin m)
     (hw : Derives Γ (omega w)) (hy : Derives Γ (selected raw head w x y)) (hz : Derives Γ (selected raw head w x z)) : Derives Γ (.equal y z) := by
-  let A := body raw head w.castSucc x.castSucc y.castSucc (Fin.last m)
-  let Ξ := Context.add A (Context.image Formula.raise Γ)
-  change Derives Γ (.ex A) at hy
-  apply Derives.exE (p := A) hy
+  obtain_object [change] A := body raw head w.castSucc x.castSucc y.castSucc (Fin.last m) from hy in Ξ : Γ
   have hz1 : Derives Ξ (selected raw head w.castSucc x.castSucc z.castSucc) := by simpa only [Formula.raise, selected_rename] using under hz A
-  let B := body raw head w.castSucc.castSucc x.castSucc.castSucc z.castSucc.castSucc (Fin.last (m+1))
-  let Δ := Context.add B (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex B) at hz1
-  apply Derives.exE (p := B) hz1
+  obtain_object [change] B := body raw head w.castSucc.castSucc x.castSucc.castSucc z.castSucc.castSucc (Fin.last (m+1))
+    from hz1 in Δ : Ξ
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.under hZ A) B
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under (under hw A) B
   have hA : Derives Ξ A := .hyp (Or.inl rfl)
@@ -54,10 +45,7 @@ theorem exists_step {m} {Γ : Context m} (raw head : Bool) (w x : Fin m) (hw : D
   · let C := (hasSelected raw head w x).neg
     let Γc := Context.add C Γ
     have hz : Derives Γc (zeroIn w) := add (.conjL (.conjL hw)) C
-    let Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
-    let Δ := Context.add Z (Context.image Formula.raise Γc)
-    change Derives Γc (.ex Z) at hz
-    apply Derives.exE (p := Z) hz
+    obtain_object [change] Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m)) from hz in Δ : Γc
     have hC : Derives Δ (hasSelected raw head w.castSucc x.castSucc).neg := by
       simpa only [C, Formula.raise, Formula.neg, Formula.rename, hasSelected_rename] using under (Derives.hyp (Γ := Γc) (Or.inl rfl)) Z
     have hZ : Derives Δ Z := .hyp (Or.inl rfl)

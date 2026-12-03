@@ -9,12 +9,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem intro_advanced {m} {Γ : Context m} (w x R S a b c d q A C K H : Fin m)
     (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a b c d A C K H))
     (hc : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w K H A b C d x q)) :
-    Derives Γ (SyntaxMixedFormulaRecursiveSyntax.advanced w x R S a b c d q) := by
-  apply Derives.exI A
-  apply Derives.exI C
-  apply Derives.exI K
-  apply Derives.exI H
-  exact of_eq (by simp only [SyntaxMixedFormulaRecursiveSyntax.advancedBody, Formula.instantiate, Formula.rename, SyntaxCodedMixedBinderSyntax.lifted_rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI hl hc)
+    Derives Γ (SyntaxMixedFormulaRecursiveSyntax.advanced w x R S a b c d q) :=
+  SyntaxMixedFormulaAdvancedOutput.intro_advanced w x R S a b c d q A C K H hl hc
 
 theorem check_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (advance : Bool) (w I J R S a b c d n x q : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (IndexTermImageCodeSyntax.environment w I J R S a b c d))

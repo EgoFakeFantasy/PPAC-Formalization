@@ -2,22 +2,17 @@
 MonoidRounds.Request.defaultProbe: full MODEL-INTERNAL request set.
 Native function space bounds all omega paths; native powerset bounds all
 canonical finite partial start graphs. No external Nat/List enumeration. -/
-import PPAC.Migration.ConstructionRequestScheduleSyntax
+import PPAC.Migration.ModelFormulaContract
+import PPAC.Migration.ConstructionRequestSchedule
 import PPAC.Migration.ForcingWithTopCarrier
 import YesMetaZFC.SetTheory.FunctionSpaceConstruction
 
 namespace PPAC.Migration.ConstructionRequestCarrier
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRequestSchedule (ProbeCode MergerCode Transport)
 open ConstructionMergerRelations (Prescription Valid)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The partial graph of the source Option-valued start table has ONLY
 pairs of index-pairs and old-element-pairs; absent starts have no row. -/
@@ -104,18 +99,9 @@ def wellFormed {m : Nat} (n D P : Fin m) : Project.Formula 1 m :=
   (m+7))) (.bound D.succ.succ.succ.succ.succ.succ.succ)) (.mem (.bound (2 : Fin (m+7))) (.bound
   D.succ.succ.succ.succ.succ.succ.succ))))))))))))))))
 
-theorem wellFormed_freeClosed {m : Nat} (n D P : Fin m) :
-    (wellFormed n D P).FreeClosed := by
-  simp -implicitDefEqProofs [wellFormed,Definitional.Formula.FreeClosed,PureKuratowskiProject.code]
-
-theorem wellFormed_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (n D P : Fin m) :
-    Project.Formula.satisfies env (wellFormed n D P) ↔ WellFormed (env.bound n) (env.bound D) (env.bound P) := by
-  simp only [wellFormed,WellFormed,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    KuratowskiZF.code_correct hM]
-  rfl
+interpret_project_formula wellFormed {m} (n D P) ↔ WellFormed
+  closed_with [PureKuratowskiProject.code]
+  interpreted_with [KuratowskiZF.code_correct hM]
 
 
 def element {m : Nat} (w D mul e zero one q : Fin m) : Project.Formula 1 m :=
@@ -130,36 +116,24 @@ def element {m : Nat} (w D mul e zero one q : Fin m) : Project.Formula 1 m :=
   (ConstructionMergerRelations.prescription (1 : Fin (m+2)) D.succ.succ (0 : Fin (m+2)))
   (ConstructionMergerRelations.valid (1 : Fin (m+2)) D.succ.succ mul.succ.succ (0 : Fin (m+2)))))))))))
 
-theorem element_freeClosed {m : Nat} (w D mul e zero one q : Fin m) :
-    (element w D mul e zero one q).FreeClosed := by
-  simp -implicitDefEqProofs [element,Definitional.Formula.FreeClosed,ConstructionRequestSchedule.probeCode_freeClosed,ConstructionRequestSchedule.mergerCode_freeClosed,Project.Formula.extensionalEq,ConstructionProbePath.path_freeClosed,wellFormed_freeClosed,ConstructionMergerRelations.prescription_freeClosed,ConstructionMergerRelations.valid_freeClosed]
-
-theorem element_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul e zero one q : Fin m) :
-    Project.Formula.satisfies env (element w D mul e zero one q) ↔ Element (env.bound w) (env.bound D) (env.bound mul) (env.bound e) (env.bound zero) (env.bound one) (env.bound q) := by
-  simp only [Project.Formula.satisfies_disj_iff,element,Element,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ConstructionRequestSchedule.probeCode_semantics hM,ConstructionRequestSchedule.mergerCode_semantics hM,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),ConstructionProbePath.path_semantics hM,wellFormed_semantics hM,ConstructionMergerRelations.prescription_semantics hM,ConstructionMergerRelations.valid_semantics hM]
-  rfl
+interpret_project_formula element {m} (w D mul e zero one q) ↔ Element
+  closed_with [ConstructionRequestSchedule.probeCode_freeClosed, ConstructionRequestSchedule.mergerCode_freeClosed,
+    Project.Formula.extensionalEq, ConstructionProbePath.path_freeClosed, wellFormed_freeClosed,
+    ConstructionMergerRelations.prescription_freeClosed, ConstructionMergerRelations.valid_freeClosed]
+  interpreted_with [ConstructionRequestSchedule.probeCode_semantics hM,
+    ConstructionRequestSchedule.mergerCode_semantics hM,
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    ConstructionProbePath.path_semantics hM, wellFormed_semantics hM,
+    ConstructionMergerRelations.prescription_semantics hM, ConstructionMergerRelations.valid_semantics hM]
 
 
 def carrier {m : Nat} (w D mul e zero one Requests : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound (0 : Fin (m+1))) (.bound Requests.succ)) (element w.succ D.succ mul.succ
   e.succ zero.succ one.succ (0 : Fin (m+1)))))
 
-theorem carrier_freeClosed {m : Nat} (w D mul e zero one Requests : Fin m) :
-    (carrier w D mul e zero one Requests).FreeClosed := by
-  simp -implicitDefEqProofs [carrier,Definitional.Formula.FreeClosed,element_freeClosed]
-
-theorem carrier_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul e zero one Requests : Fin m) :
-    Project.Formula.satisfies env (carrier w D mul e zero one Requests) ↔ Carrier (env.bound w) (env.bound D) (env.bound mul) (env.bound e) (env.bound zero) (env.bound one) (env.bound Requests) := by
-  simp only [carrier,Carrier,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    element_semantics hM]
-  rfl
+interpret_project_formula carrier {m} (w D mul e zero one Requests) ↔ Carrier
+  closed_with [element_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, element_semantics hM]
 
 
 def constantNode {m : Nat} (w e node : Fin m) : Project.Formula 1 m :=
@@ -167,18 +141,11 @@ def constantNode {m : Nat} (w e node : Fin m) : Project.Formula 1 m :=
   (0 : Fin (m+2)))) (.conj (.mem (.bound (1 : Fin (m+2))) (.bound w.succ.succ))
   (Project.Formula.extensionalEq (.bound (0 : Fin (m+2))) (.bound e.succ.succ))))))
 
-theorem constantNode_freeClosed {m : Nat} (w e node : Fin m) :
-    (constantNode w e node).FreeClosed := by
-  simp -implicitDefEqProofs [constantNode,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq]
-
-theorem constantNode_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w e node : Fin m) :
-    Project.Formula.satisfies env (constantNode w e node) ↔ ConstantNode (env.bound w) (env.bound e) (env.bound node) := by
-  simp only [constantNode,ConstantNode,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-  rfl
+interpret_project_formula constantNode {m} (w e node) ↔ ConstantNode
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
 
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .set}

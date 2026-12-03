@@ -10,10 +10,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem lower_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) : Derives Γ (existsLower w a b) := by
   have hq := mul_exists hZ w b b hw hb hb
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc b.castSucc b.castSucc (Fin.last m))
-  let Ξ := Context.add Q (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Q) at hq
-  apply Derives.exE (p := Q) hq
+  obtain_object [change] Q := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc b.castSucc b.castSucc (Fin.last m))
+    from hq in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ Q
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Q
   have hQ : Derives Ξ Q := .hyp (Or.inl rfl)
@@ -34,10 +32,8 @@ theorem lower_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : 
 theorem upper_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) : Derives Γ (existsUpper w a b) := by
   have hq := mul_exists hZ w a a hw ha ha
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc a.castSucc (Fin.last m))
-  let Ξ := Context.add Q (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Q) at hq
-  apply Derives.exE (p := Q) hq
+  obtain_object [change] Q := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc a.castSucc (Fin.last m))
+    from hq in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ Q
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Q
   have hQ : Derives Ξ Q := .hyp (Or.inl rfl)

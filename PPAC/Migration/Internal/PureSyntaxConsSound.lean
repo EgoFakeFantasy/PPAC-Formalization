@@ -55,11 +55,9 @@ theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b
   let B := HornApplicationSyntax.body ObjectTermSyntax.consRule w r R
   let Δ := Context.add B (raisedContext 5 Γ)
   apply HornApplicationRules.eliminate_application ObjectTermSyntax.consRule w r R _ ha
-  have hw1 : Derives Δ (omega (old 5 w)) := of_eq (omega_rename w (old 5)) (HornBinderRules.under_body 5 hw B)
-  have hi1 : Derives Δ (allIH (old 5 w) (old 5 n)) := of_eq (allIH_rename w n (old 5)) (HornBinderRules.under_body 5 hi B)
-  have hs1 : Derives Δ (RestrictionSyntax.subset (old 5 R) (old 5 w)) := of_eq (RestrictionSyntax.subset_rename R w (old 5)) (HornBinderRules.under_body 5 hs B)
-  have hc1 : Derives Δ (PureSyntaxTrace.closed (old 5 w) (old 5 R)) := of_eq (PureSyntaxTrace.closed_rename w R (old 5)) (HornBinderRules.under_body 5 hc B)
-  have hr1 : Derives Δ (PureSyntaxTrace.argumentRow (old 5 w) (old 5 b) (old 5 f) (old 5 k) (old 5 n) (old 5 r)) := of_eq (PureSyntaxTrace.argumentRow_rename w b f k n r (old 5)) (HornBinderRules.under_body 5 hr B)
+  move_facts (HornBinderRules.under_body 5 · B) with [hw => hw1, hi => hi1 : allIH_rename,
+    hs => hs1 : RestrictionSyntax.subset_rename, hc => hc1 : PureSyntaxTrace.closed_rename,
+    hr => hr1 : PureSyntaxTrace.argumentRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ht := matrix_sound (HornBinderRules.zf_body 5 hZ B) _ _ _ _ _ _ _ (slot 5) hw1 (.conjL hB) hi1 hs1 hc1 hr1 (.conjR (.conjR hB))
   exact of_eq (SyntaxMixedImageCodeSyntax.termList_rename w k b f n (old 5)).symm ht

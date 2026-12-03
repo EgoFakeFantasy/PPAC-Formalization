@@ -3,19 +3,14 @@ ALL internal set-indexed directed PREORDERS, varying stage carriers and real
 transition FUNCTION GRAPHS. Exact common-future equality; not transitive
 closure or a fixed-carrier/omega specialization. Consumer: actual limit
 carrier/projection, of_map/of_injective and common-stage multiplication. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingDiagramOrder
 import PPAC.Migration.ForcingMapConditions
 
 namespace PPAC.Migration.ConstructionDirectedSystem
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- x is in the ACTUAL carrier displayed at stage i by Domains. -/
 def At (J Domains i x : M.Carrier .set) : Prop :=
@@ -104,28 +99,19 @@ def atStage {m : Nat} (J Domains i x : Fin m) : Project.Formula 1 m :=
   (.conj (.mem (.bound i) (.bound J)) (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge
   (Domains).succ (i).succ (0 : Fin (m+1)))) (.mem (.bound (x).succ) (.bound (0 : Fin (m+1)))))))
 
-theorem atStage_freeClosed {m : Nat} (J Domains i x : Fin m) : (atStage J Domains i x).FreeClosed := by
-  simp -implicitDefEqProofs [atStage,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem atStage_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains i x : Fin m) :
-    Project.Formula.satisfies env (atStage J Domains i x) ↔ At (env.bound J) (env.bound Domains) (env.bound i) (env.bound x) := by
-  simp only [atStage,At,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula atStage {m} (J Domains i x) ↔ At
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
 
 def transition {m : Nat} (J Domains F i j x y : Fin m) : Project.Formula 1 m :=
   (.conj (atStage J Domains i x) (.conj (atStage J Domains j y) (.existsE (.conj (ProjectSyntax.encode id
   (ForcingDiagramOrder.product (F).succ (i).succ (j).succ (0 : Fin (m+1)))) (ProjectSyntax.encode id
   (Source.SetLanguage.edge (0 : Fin (m+1)) (x).succ (y).succ))))))
 
-theorem transition_freeClosed {m : Nat} (J Domains F i j x y : Fin m) : (transition J Domains F i j x y).FreeClosed := by
-  simp -implicitDefEqProofs [transition,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,atStage_freeClosed]
-
-theorem transition_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains F i j x y : Fin m) :
-    Project.Formula.satisfies env (transition J Domains F i j x y) ↔ Transition (env.bound J) (env.bound Domains) (env.bound F) (env.bound i) (env.bound j) (env.bound x) (env.bound y) := by
-  simp only [transition,Transition,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingDiagramOrder.product_semantics (M := M),atStage_semantics hM]
-  rfl
+interpret_project_formula transition {m} (J Domains F i j x y) ↔ Transition
+  closed_with [ProjectSyntax.freeClosed, atStage_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingDiagramOrder.product_semantics (M := M), atStage_semantics hM]
 
 def indexLaws {m : Nat} (J E : Fin m) : Project.Formula 1 m :=
   (.conj (.forallE (.imp (.mem (.bound (0 : Fin (m+1))) (.bound (J).succ)) (ProjectSyntax.encode id
@@ -145,12 +131,6 @@ def indexLaws {m : Nat} (J E : Fin m) : Project.Formula 1 m :=
 
 theorem indexLaws_freeClosed {m : Nat} (J E : Fin m) : (indexLaws J E).FreeClosed := by
   simp -implicitDefEqProofs [indexLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem indexLaws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E : Fin m) :
-    Project.Formula.satisfies env (indexLaws J E) ↔ IndexLaws (env.bound J) (env.bound E) := by
-  simp only [indexLaws,IndexLaws,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
 
 def transitionLaws {m : Nat} (J E Domains F : Fin m) : Project.Formula 1 m :=
   (.conj (.forallE (.forallE (.forallE (.imp (atStage (((J).succ).succ).succ (((Domains).succ).succ).succ (((0 :
@@ -190,12 +170,6 @@ def transitionLaws {m : Nat} (J E Domains F : Fin m) : Project.Formula 1 m :=
 theorem transitionLaws_freeClosed {m : Nat} (J E Domains F : Fin m) : (transitionLaws J E Domains F).FreeClosed := by
   simp -implicitDefEqProofs [transitionLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq,atStage_freeClosed,transition_freeClosed]
 
-theorem transitionLaws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F : Fin m) :
-    Project.Formula.satisfies env (transitionLaws J E Domains F) ↔ TransitionLaws (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) := by
-  simp only [transitionLaws,TransitionLaws,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),atStage_semantics hM,transition_semantics hM]
-  rfl
-
 def meets {m : Nat} (J E Domains F i x j y : Fin m) : Project.Formula 1 m :=
   (.conj (atStage J Domains i x) (.conj (atStage J Domains j y) (.existsE (.existsE (.conj (.mem (.bound ((0 : Fin
   (m+1))).succ) (.bound ((J).succ).succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge
@@ -205,34 +179,9 @@ def meets {m : Nat} (J E Domains F i x j y : Fin m) : Project.Formula 1 m :=
   ((x).succ).succ (0 : Fin (m+2))) (transition ((J).succ).succ ((Domains).succ).succ ((F).succ).succ
   ((j).succ).succ ((0 : Fin (m+1))).succ ((y).succ).succ (0 : Fin (m+2)))))))))))
 
-theorem meets_freeClosed {m : Nat} (J E Domains F i x j y : Fin m) : (meets J E Domains F i x j y).FreeClosed := by
-  simp -implicitDefEqProofs [meets,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,atStage_freeClosed,transition_freeClosed]
-
-theorem meets_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F i x j y : Fin m) :
-    Project.Formula.satisfies env (meets J E Domains F i x j y) ↔ Meets (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound i) (env.bound x) (env.bound j) (env.bound y) := by
-  simp only [meets,Meets,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,atStage_semantics hM,transition_semantics hM]
-  rfl
-
-def injectiveTransitions {m : Nat} (J E Domains F : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  (((((E).succ).succ).succ).succ).succ (((((0 : Fin (m+1))).succ).succ).succ).succ ((((0 : Fin
-  (m+2))).succ).succ).succ)) (.imp (transition (((((J).succ).succ).succ).succ).succ
-  (((((Domains).succ).succ).succ).succ).succ (((((F).succ).succ).succ).succ).succ (((((0 : Fin
-  (m+1))).succ).succ).succ).succ ((((0 : Fin (m+2))).succ).succ).succ (((0 : Fin (m+3))).succ).succ (0 :
-  Fin (m+5))) (.imp (transition (((((J).succ).succ).succ).succ).succ
-  (((((Domains).succ).succ).succ).succ).succ (((((F).succ).succ).succ).succ).succ (((((0 : Fin
-  (m+1))).succ).succ).succ).succ ((((0 : Fin (m+2))).succ).succ).succ ((0 : Fin (m+4))).succ (0 : Fin
-  (m+5))) (Project.Formula.extensionalEq (.bound (((0 : Fin (m+3))).succ).succ) (.bound ((0 : Fin
-  (m+4))).succ))))))))))
-
-theorem injectiveTransitions_freeClosed {m : Nat} (J E Domains F : Fin m) : (injectiveTransitions J E Domains F).FreeClosed := by
-  simp -implicitDefEqProofs [injectiveTransitions,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq,transition_freeClosed]
-
-theorem injectiveTransitions_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F : Fin m) :
-    Project.Formula.satisfies env (injectiveTransitions J E Domains F) ↔ InjectiveTransitions (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) := by
-  simp only [injectiveTransitions,InjectiveTransitions,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),transition_semantics hM]
-  rfl
+interpret_project_formula meets {m} (J E Domains F i x j y) ↔ Meets
+  closed_with [ProjectSyntax.freeClosed, atStage_freeClosed, transition_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    atStage_semantics hM, transition_semantics hM]
 
 end PPAC.Migration.ConstructionDirectedSystem

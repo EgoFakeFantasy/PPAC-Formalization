@@ -2,25 +2,19 @@
 contract_one/contract_contract:323-373. The contracted ideal is the literal
 right quotient of the given bounded ideal, constructed by native Separation.
 Reuse original left-multiplication divisibility and cone-join transport. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionIdealProbes
 import PPAC.Migration.ConstructionProbeConditionalJoins
 
 namespace PPAC.Migration.ConstructionIdealContraction
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ConstructionBaseMonoid (Divides)
-open ConstructionProbeCones (JoinProperty)
 open ConstructionIdealProbes (ConeIdeal)
 open ConstructionProbeSharedIntersections (ConditionalJoins)
 open ConstructionProbeConditionalJoins (left_mul_dvd_iff translate_cone_intersection)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Exact right quotient, quantified over every object; no independently chosen ideal. -/
 def Contract (D mul n U V : M.Carrier .set) : Prop := ∀ x,
@@ -35,20 +29,11 @@ def contract {m : Nat} (D mul n U V : Fin m) : Project.Formula 1 m :=
         (ForcingDiagramOrder.product mul.succ.succ n.succ.succ 1 0))
         (.mem (.bound 0) (.bound U.succ.succ))))))
 
-theorem contract_freeClosed {m : Nat} (D mul n U V : Fin m) :
-    (contract D mul n U V).FreeClosed := by
-  simp -implicitDefEqProofs [contract,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem contract_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul n U V : Fin m) :
-    Project.Formula.satisfies env (contract D mul n U V) ↔
-      Contract (env.bound D) (env.bound mul) (env.bound n) (env.bound U) (env.bound V) := by
-  simp only [contract,Contract,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_mem_iff,
+interpret_project_formula contract {m} (D mul n U V) ↔ Contract
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
     GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M),Project.Term.eval_bound]
-  rfl
+    ForcingDiagramOrder.product_semantics (M := M)]
 
 theorem exists_contract (hM : FirstOrder.Theory.Models M nativeZF)
     (D mul n U : M.Carrier .set) : ∃ V, Contract D mul n U V := by
@@ -94,27 +79,6 @@ theorem contract_ideal {D mul e a U n c V : M.Carrier .set}
     have hTranslated := translate_cone_intersection hm hnD hxD hyD hjD
       (hU.1 nx hnxU) (hU.1 ny hnyU) hnx hny hnj hJoin
     exact (hV j).mpr ⟨hjD,nj,hnj,hU.2.2.2.2.2 nx ny nj hnxU hnyU hnjD hTranslated⟩
-
-theorem exists_contract_ideal (hM : FirstOrder.Theory.Models M nativeZF)
-    {D mul e a U n c : M.Carrier .set} (hm : LeftCancelMonoid D mul e)
-    (hU : ConeIdeal D mul a U) (hn : (Project.FirstOrderSemantics.reduct M).mem n U)
-    (hc : (Project.FirstOrderSemantics.reduct M).mem c D) (hnc : Product mul n c a) :
-    ∃ V, Contract D mul n U V ∧ ConeIdeal D mul c V := by
-  obtain ⟨V,hV⟩ := exists_contract hM D mul n U
-  exact ⟨V,hV,contract_ideal hm hU hn hc hnc hV⟩
-
-/-- The literal contracted set at the unit is the original set. -/
-theorem contract_one (hM : FirstOrder.Theory.Models M nativeZF)
-    {D mul e a U V : M.Carrier .set} (hm : LeftCancelMonoid D mul e)
-    (hU : ConeIdeal D mul a U) (hV : Contract D mul e U V) : V = U := by
-  apply (ModelTransfer.extensionality hM).eq_of_same_members
-  intro x
-  constructor
-  · intro hx
-    obtain ⟨hxD,ex,hex,hexU⟩ := (hV x).mp hx
-    exact (hm.1.2 x hxD ex).1.mp hex ▸ hexU
-  · intro hx
-    exact (hV x).mpr ⟨hU.1 x hx,x,(hm.1.2 x (hU.1 x hx) x).1.mpr rfl,hx⟩
 
 /-- Two actual contractions are literally contraction by the specified product. -/
 theorem contract_comp {D mul e U V W n m nm : M.Carrier .set}

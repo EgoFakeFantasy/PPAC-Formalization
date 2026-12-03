@@ -30,31 +30,11 @@ theorem js_l_value_up_l (hM : M.Models KPi) {a U R : (l_model_l hM).Domain}
   obtain ⟨p, hp, hpair⟩ := h
   exact ⟨p.val, js_l_state_up_l hM hp, (l_kpair_iff_l hM p U R).mp hpair⟩
 
-theorem js_l_value_iff_l (hM : M.Models KPi) (a U R : (l_model_l hM).Domain) :
-    Js_value_d (M := l_model_l hM) a U R ↔ Js_value_d (M := M) a.val U.val R.val := by
-  refine ⟨js_l_value_up_l hM, fun h => ?_⟩
-  obtain ⟨V, S, hv⟩ := js_value_exists_l (l_model_kpi_l hM) a
-  obtain ⟨hu, hr⟩ := js_value_unique_l hM h (js_l_value_up_l hM hv)
-  have hu : U = V := Subtype.ext hu
-  have hr : R = S := Subtype.ext hr
-  subst U; subst R
-  exact hv
-
 theorem js_value_constructible_l (hM : M.Models KPi) {a U R : M.Domain}
     (ha : M.IsOrdinal a) (h : Js_value_d a U R) : L_d U ∧ L_d R := by
   let b : (l_model_l hM).Domain := ⟨a, l_ordinal_l hM ha⟩
   obtain ⟨V, S, hv⟩ := js_value_exists_l (l_model_kpi_l hM) b
   obtain ⟨hu, hr⟩ := js_value_unique_l hM (js_l_value_up_l hM hv) h
   exact ⟨hu ▸ V.property, hr ▸ S.property⟩
-
-/-- 有序微层的并类恰是原 J 并类。 -/
-theorem js_covered_iff_l (hM : M.Models KPi) (x : M.Domain) :
-    (∃ a U R, M.IsOrdinal a ∧ Js_value_d a U R ∧ M.mem x U) ↔ L_d x := by
-  constructor
-  · rintro ⟨a, U, R, ha, hu, hx⟩
-    exact l_transitive_l hM (js_value_constructible_l hM ha hu).1 hx
-  · rintro ⟨a, U, ha, hx⟩
-    obtain ⟨b, R, hb, hr⟩ := jh_order_rep_l hM ha.1 ha.2
-    exact ⟨b, U, R, hb, hr, hx⟩
 
 end YesMetaZFC.SetTheory.InnerModel

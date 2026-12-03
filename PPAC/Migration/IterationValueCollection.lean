@@ -9,15 +9,9 @@ theorem fiber_at {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (n z a
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hn : Derives Γ (.mem n w)) :
     Derives Γ (valueFiber n z a) := by
   have he := IterationValueExistence.exists_at hA n z a w hw hz hn
-  let R := value n.castSucc z.castSucc a.castSucc (Fin.last m)
-  let Γr := Context.add R (Context.image Formula.raise Γ)
-  change Derives Γ (.ex R) at he
-  apply Derives.exE (p := R) he
+  obtain_object [change] R := value n.castSucc z.castSucc a.castSucc (Fin.last m) from he in Γr : Γ
   have hAR := IterationContext.under hA R
-  have hwR : Derives Γr (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw R
-  have hzR : Derives Γr (empty z.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using under hz R
+  move_facts (under · R) with [hw => hwR, hz => hzR : empty_rename]
   have hnR : Derives Γr (.mem n.castSucc w.castSucc) := under hn R
   have hR : Derives Γr R := .hyp (Or.inl rfl)
   have hu := IterationValueUniqueness.unique_formula hAR n.castSucc z.castSucc a.castSucc w.castSucc (Fin.last m) hwR hzR hnR hR

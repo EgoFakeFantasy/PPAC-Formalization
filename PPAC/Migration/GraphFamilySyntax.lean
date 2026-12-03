@@ -4,10 +4,6 @@ import PPAC.Migration.GraphDomainAlgebra
 namespace PPAC.Migration.GraphFamilySyntax
 open Source SourceAlgebra GraphSyntax InsertSyntax GraphDomainSyntax
 
-def isGraph {m} (f : Fin m) : Formula m := .ex (functionOn f.castSucc (Fin.last m))
-
-def graphs {m} (f : Fin m) : Formula m := .all ((Formula.mem (Fin.last m) f.castSucc).imp (isGraph (Fin.last m)))
-
 def agrees {m} (f h : Fin m) : Formula m :=
   .all (.all (.all ((edge f.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc).imp
     ((edge h.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2))).imp
@@ -20,52 +16,14 @@ def compatible {m} (f : Fin m) : Formula m :=
 def memberEdge {m} (f x y : Fin m) : Formula m :=
   .ex ((Formula.mem (Fin.last m) f.castSucc).conj (edge (Fin.last m) x.castSucc y.castSucc))
 
-def edgeLaw {m} (g f : Fin m) : Formula m :=
-  .all (.all ((edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-    (memberEdge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))))
+derive_rename agrees {m k} (f h) with r using
+  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def witness {m} (g d f : Fin m) : Formula m :=
-  (unionOf g f).conj ((domain d g).conj ((functionOn g d).conj (edgeLaw g f)))
+derive_rename compatible {m k} (f) with r using
+  [Formula.rename, agrees_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-def existsUnion {m} (f : Fin m) : Formula m :=
-  .ex (.ex (witness (Fin.last m).castSucc (Fin.last (m+1)) f.castSucc.castSucc))
-
-theorem isGraph_rename {m k} (f : Fin m) (r : Fin m → Fin k) :
-    (isGraph f).rename r = isGraph (r f) := by
-  simp only [isGraph, Formula.rename, functionOn_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem graphs_rename {m k} (f : Fin m) (r : Fin m → Fin k) :
-    (graphs f).rename r = graphs (r f) := by
-  simp only [graphs, Formula.rename, isGraph_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem agrees_rename {m k} (f h : Fin m) (r : Fin m → Fin k) :
-    (agrees f h).rename r = agrees (r f) (r h) := by
-  simp only [agrees, Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem compatible_rename {m k} (f : Fin m) (r : Fin m → Fin k) :
-    (compatible f).rename r = compatible (r f) := by
-  simp only [compatible, Formula.rename, agrees_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem memberEdge_rename {m k} (f x y : Fin m) (r : Fin m → Fin k) :
-    (memberEdge f x y).rename r = memberEdge (r f) (r x) (r y) := by
-  simp only [memberEdge, Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem edgeLaw_rename {m k} (g f : Fin m) (r : Fin m → Fin k) :
-    (edgeLaw g f).rename r = edgeLaw (r g) (r f) := by
-  simp only [edgeLaw, Formula.iff, Formula.rename, edge_rename, memberEdge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem witness_rename {m k} (g d f : Fin m) (r : Fin m → Fin k) :
-    (witness g d f).rename r = witness (r g) (r d) (r f) := by
-  simp only [witness, Formula.rename, unionOf_rename, domain_rename, functionOn_rename, edgeLaw_rename]
-
-theorem existsUnion_rename {m k} (f : Fin m) (r : Fin m → Fin k) :
-    (existsUnion f).rename r = existsUnion (r f) := by
-  simp only [existsUnion, Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem graphs_at {m} {Γ : Context m} (f h : Fin m) (hf : Derives Γ (graphs f)) :
-    Derives Γ ((Formula.mem h f).imp (isGraph h)) := by
-  have hi := Derives.allE h hf
-  simpa only [Formula.instantiate, Formula.rename, isGraph_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
+derive_rename memberEdge {m k} (f x y) with r using
+  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem compatible_at {m} {Γ : Context m} (f h k : Fin m) (hf : Derives Γ (compatible f)) :
     Derives Γ ((Formula.mem h f).imp ((Formula.mem k f).imp (agrees h k))) := by

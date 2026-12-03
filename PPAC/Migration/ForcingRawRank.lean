@@ -5,16 +5,10 @@ import PPAC.Migration.ObjectRankCover
 import PPAC.Migration.ForcingNameInduction
 
 namespace PPAC.Migration.ForcingRawRank
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args2)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The existing source ordinal formula, including internal well-foundedness. -/
 def Ordinal (a : M.Carrier .set) : Prop :=
@@ -150,19 +144,5 @@ theorem child_rank_lt (hM : FirstOrder.Theory.Models M nativeZF) {x y a b c : M.
   have hsa := member_rank_lt hM hx hs hEdge
   have hba := ordinal_transitive (rank_spec.mp hx).1.1 s hsa r hrs
   exact ordinal_transitive (rank_spec.mp hx).1.1 r hba b hbr
-
-def descentSentence : Source.Sentence := ((LayerRankSyntax.rank (0 : Fin 5) 2).imp
-  ((LayerRankSyntax.rank 1 3).imp ((Source.SetLanguage.edge 0 1 4).imp (.mem 3 2)))).close
-
-theorem descent_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence descentSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hx hy hc
-  exact child_rank_lt hM ((rank_semantics (M := M) env 0 2).mp hx)
-    ((rank_semantics (M := M) env 1 3).mp hy) ((KuratowskiZF.source_edge env 0 1 4).mp hc)
-
-theorem descent_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence descentSentence) :=
-  ModelTransfer.derives (fun _ hM => descent_models hM)
 
 end PPAC.Migration.ForcingRawRank

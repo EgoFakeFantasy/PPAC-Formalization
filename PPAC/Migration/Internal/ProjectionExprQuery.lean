@@ -16,19 +16,16 @@ def premises {m a} : List (Expr a) → Fin m → (Fin a → Fin m) → Formula m
   | .nil, _, _ => HornRuleSyntax.truth
   | e :: es, w, env => (query e w env).conj (premises es w env)
 
-theorem premises_rename {m a l} (es : List (Expr a)) (w : Fin m) (env : Fin a → Fin m) (ρ : Fin m → Fin l) :
-    (premises es w env).rename ρ = premises es (ρ w) (fun i => ρ (env i)) := by
+derive_rename premises {m a l} (es : List (Expr a)) (w : Fin m) (env : Fin a → Fin m) (ρ : Fin m → Fin l) by
   induction es with
   | nil => rfl
   | cons e es ih => simp only [premises, Formula.rename, query, graph_rename, ProjectionTraceSyntax.condition_rename,
       Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, ih]
 
-theorem query_rename {m a l} (e : Expr a) (w : Fin m) (env : Fin a → Fin m) (ρ : Fin m → Fin l) :
-    (query e w env).rename ρ = query e (ρ w) (fun i => ρ (env i)) := by
+derive_rename query {m a l} (e : Expr a) (w : Fin m) (env : Fin a → Fin m) (ρ : Fin m → Fin l) by
   simp only [query, Formula.rename, graph_rename, ProjectionTraceSyntax.condition_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem rowQuery_rename {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (ρ : Fin m → Fin l) :
-    (rowQuery k tag w xs).rename ρ = rowQuery k tag (ρ w) (fun i => ρ (xs i)) := by
+derive_rename rowQuery {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (ρ : Fin m → Fin l) by
   simp only [rowQuery, Formula.rename, SyntaxNodeSyntax.constructor_rename, ProjectionTraceSyntax.condition_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem constructor_query_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag : Nat) (es : Fin k → Expr a)
@@ -43,8 +40,7 @@ theorem constructor_query_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename a w env Fin.castSucc) (lift hn)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hs1 (i : Fin k) := of_eq (graph_rename (es i) w (xs i) env Fin.castSucc) (lift (hs i))
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hc := Derives.impE (.conjL (HornExprConstructor.constructor_iff (ZFContext.under (ZFContext.add hZ E) B) k tag es w.castSucc (Fin.last m) (fun i => (env i).castSucc) (fun i => (xs i).castSucc) hw1 hn1 hs1)) (.conjL hB)
@@ -58,8 +54,7 @@ theorem constructor_query_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename a w env Fin.castSucc) (lift hn)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hs1 (i : Fin k) := of_eq (graph_rename (es i) w (xs i) env Fin.castSucc) (lift (hs i))
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hg := Derives.impE (.conjR (HornExprConstructor.constructor_iff (ZFContext.under (ZFContext.add hZ E) B) k tag es w.castSucc (Fin.last m) (fun i => (env i).castSucc) (fun i => (xs i).castSucc) hw1 hn1 hs1)) (.conjL hB)

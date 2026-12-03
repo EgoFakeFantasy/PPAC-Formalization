@@ -36,14 +36,4 @@ theorem property_of_atomic {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
     apply Derives.disjE (.hyp (Or.inl rfl) : Derives (Context.add C Γ) C)
     · exact membership_property (ZFContext.add (ZFContext.add hZ C) _) w a b n (add (add hw C) _) (.hyp (Or.inl rfl))
     · exact equality_property (ZFContext.add (ZFContext.add hZ C) _) w a b n (add (add hw C) _) (.hyp (Or.inl rfl))
-
-theorem actual_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d n : Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (input w R S a b c d n))
-    (ha : Derives Γ (SyntaxAtomSyntax.atomic w a b n)) : Derives Γ (fiber w R S a b c d n) :=
-  .impE (property_at w n R S a b c d (property_of_atomic hZ w a b n hw ha)) hi
-
-theorem actual_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d n : Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (input w R S a b c d n))
-    (ha : Derives Γ (SyntaxAtomSyntax.atomic w a b n)) : Derives Γ (existsOutput w R S a b c d n) :=
-  SyntaxMixedFormulaOutput.exists_of_fiber w R S a b c d n (actual_fiber hZ w R S a b c d n hw hi ha)
 end PPAC.Migration.Internal.SyntaxMixedFormulaAtomicBase

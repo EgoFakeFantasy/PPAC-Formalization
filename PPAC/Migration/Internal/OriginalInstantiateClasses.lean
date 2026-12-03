@@ -45,10 +45,6 @@ theorem classified (rule : Rule) (hr : rule ∈ rules) :
   · exact Or.inl ⟨3, payload (unary 9 true).head, by decide, rfl⟩
   · exact Or.inl ⟨3, payload (unary 10 true).head, by decide, rfl⟩
 
-theorem selected_mem (rule : Rule) (hr : rule ∈ selected) : rule ∈ rules := by
-  simp only [selected, List.mem_cons, List.not_mem_nil, or_false] at hr
-  rcases hr with rfl | rfl | rfl | rfl | rfl <;> simp [rules]
-
 def variableSelected (bound : Bool) : List Rule :=
   if bound then [boundIdentity 2 true, boundPoint, boundPredecessor] else [freeIdentity]
 

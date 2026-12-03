@@ -3,7 +3,6 @@ import PPAC.Migration.Internal.TermImageReading
 /-! 实际混合binder的零、旧bound后继和旧free字段与原项quotation逐项精确对应。 -/
 namespace PPAC.Migration.Internal.TermQuotationBinderFields
 open Source SourceAlgebra SourceLogic OmegaSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.NatPacket (Tree leaf)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 

@@ -16,9 +16,7 @@ theorem zero_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)
   have hZ' := ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc
-  have hw' : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hb' : Derives Δ (successor b.castSucc.castSucc a.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hb
-  have hn' : Derives Δ (empty n.castSucc.castSucc) := by simpa only [Formula.raise, empty_rename] using lift hn
+  move_facts lift with [hw => hw', hb => hb' : successor_rename, hn => hn' : empty_rename]
   apply Derives.impI
   apply Derives.impI
   exact NaturalMultiplicationShiftStep.zero_point (ZFContext.add (ZFContext.add hZ' _) _) _ _ _ _ _ _ (add (add hw' _) _) (add (add (lift ha) _) _)
@@ -32,10 +30,8 @@ theorem step_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)
   have hZ' := ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc
-  have hw' : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hb' : Derives Δ (successor b.castSucc.castSucc a.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hb
-  have hi' : Derives Δ (property w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, property_rename] using lift hi
-  have hs' : Derives Δ (successor s.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
+  move_facts lift with [hw => hw', hb => hb' : successor_rename, hi => hi' : property_rename,
+    hs => hs' : successor_rename]
   apply Derives.impI
   apply Derives.impI
   exact NaturalMultiplicationShiftStep.step_point (ZFContext.add (ZFContext.add hZ' _) _) _ _ _ _ _ _ _ (add (add hw' _) _) (add (add (lift ha) _) _)
@@ -60,8 +56,7 @@ theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m)
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)
   have hZ' := ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc
-  have hw' : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hb' : Derives Δ (successor b.castSucc.castSucc a.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hb
+  move_facts lift with [hw => hw', hb => hb' : successor_rename]
   apply Derives.impI
   apply Derives.impI
   apply Derives.impI
@@ -81,33 +76,4 @@ theorem shift_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n p r 
   have hi' : Derives Γ ((Formula.mem n w).imp (property w a b n)) := by
     simpa only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
   exact property_at w a b n p r (.impE hi' hn) hp hr
-
-theorem shift_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n p r : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (successor b a)) (hn : Derives Γ (.mem n w))
-    (hp : Derives Γ (product w a n p)) (hr : Derives Γ (product w b n r)) : Derives Γ (sum w p n r) := by
-  have hpW := mul_range hZ _ _ _ _ hw hp
-  have ht := add_exists hZ w p n hw hpW hn
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc p.castSucc n.castSucc (Fin.last m))
-  let Ξ := Context.add T (Context.image Formula.raise Γ)
-  change Derives Γ (.ex T) at ht
-  apply Derives.exE (p := T) ht
-  have hZT : ZFContext.Evidence Ξ := ZFContext.under hZ T
-  have hwT : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw T
-  have hbT : Derives Ξ (successor b.castSucc a.castSucc) := by simpa only [Formula.raise, successor_rename] using under hb T
-  have hpT : Derives Ξ (product w.castSucc a.castSucc n.castSucc p.castSucc) := by simpa only [Formula.raise, product_rename] using under hp T
-  have hrT : Derives Ξ (product w.castSucc b.castSucc n.castSucc r.castSucc) := by simpa only [Formula.raise, product_rename] using under hr T
-  have hT : Derives Ξ T := .hyp (Or.inl rfl)
-  have hm := shift_at hZT _ _ _ _ _ _ hwT (under ha T) hbT (under hn T) hpT (.conjR hT)
-  have hbW := OmegaStructureAlgebra.successor_member _ _ _ (ZFContext.arithmetic hZT).base.extensionality hwT (under ha T) hbT
-  have heq := mul_unique hZT _ _ _ _ _ hwT hbW (under hn T) hm hrT
-  simpa only [Formula.raise, sum_rename] using NaturalAdditionSyntax.output_subst _ _ _ _ _ heq (.conjR hT)
-
-theorem shift_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n p r : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (successor b a)) (hn : Derives Γ (.mem n w))
-    (hp : Derives Γ (product w a n p)) : Derives Γ ((product w b n r).iff (sum w p n r)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact shift_backward (ZFContext.add hZ _) _ _ _ _ _ _ (add hw _) (add ha _) (add hb _) (add hn _) (add hp _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact shift_at (ZFContext.add hZ _) _ _ _ _ _ _ (add hw _) (add ha _) (add hb _) (add hn _) (add hp _) (.hyp (Or.inl rfl))
 end PPAC.Migration.Internal.NaturalMultiplicationShift

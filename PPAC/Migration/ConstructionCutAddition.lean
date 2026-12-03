@@ -1,19 +1,14 @@
 /- The bounded cut addition consumed by pinned ProbeMargins cost estimates.
 Reuse existing fraction Sum/order and cut Separation. Zero is the empty cut;
 the two operand branches retain the exact zero-addition cases. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionFractionAddition
 
 namespace PPAC.Migration.ConstructionCutAddition
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity ConstructionRealCuts
 open ConstructionFractionAddition (Sum sum sum_freeClosed sum_semantics)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def SumMember (hM : FirstOrder.Theory.Models M nativeZF) (w a b p : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem p a ∨ (Project.FirstOrderSemantics.reduct M).mem p b ∨
@@ -33,46 +28,17 @@ def sumMember {m : Nat} (w a b p : Fin m) : Project.Formula 1 m :=
       (.conj (.mem (.bound 1) (.bound b.succ.succ.succ))
         (.conj (sum w.succ.succ.succ 2 1 0) (le w.succ.succ.succ p.succ.succ.succ 0))))))))
 
-theorem sumMember_freeClosed {m : Nat} (w a b p : Fin m) : (sumMember w a b p).FreeClosed := by
-  simp -implicitDefEqProofs [sumMember,Definitional.Formula.FreeClosed,sum_freeClosed,le_freeClosed]
-
-theorem sumMember_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w a b p : Fin m) :
-    Project.Formula.satisfies env (sumMember w a b p) ↔
-      SumMember hM (env.bound w) (env.bound a) (env.bound b) (env.bound p) := by
-  simp only [sumMember,SumMember,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Term.eval_bound,
-    sum_semantics hM,le_semantics hM]
-  rfl
+interpret_project_formula sumMember {m} (w a b p) ↔ SumMember hM
+  closed_with [sum_freeClosed, le_freeClosed]
+  interpreted_with [sum_semantics hM, le_semantics hM]
 
 def sumCut {m : Nat} (w Q a b c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound Q.succ)) (sumMember w.succ a.succ b.succ 0)))
 
-theorem sumCut_freeClosed {m : Nat} (w Q a b c : Fin m) : (sumCut w Q a b c).FreeClosed := by
-  simp -implicitDefEqProofs [sumCut,Definitional.Formula.FreeClosed,sumMember_freeClosed]
-
-theorem sumCut_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q a b c : Fin m) :
-    Project.Formula.satisfies env (sumCut w Q a b c) ↔
-      SumCut hM (env.bound w) (env.bound Q) (env.bound a) (env.bound b) (env.bound c) := by
-  simp only [sumCut,SumCut,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_conj_iff,Project.Term.eval_bound,sumMember_semantics hM]
-  rfl
-
-def addBound {m : Nat} (w a b upper : Fin m) : Project.Formula 1 m :=
-  .forallE (.imp (sumMember w.succ a.succ b.succ 0) (.mem (.bound 0) (.bound upper.succ)))
-
-theorem addBound_freeClosed {m : Nat} (w a b upper : Fin m) : (addBound w a b upper).FreeClosed := by
-  simp -implicitDefEqProofs [addBound,Definitional.Formula.FreeClosed,sumMember_freeClosed]
-
-theorem addBound_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w a b upper : Fin m) :
-    Project.Formula.satisfies env (addBound w a b upper) ↔
-      AddBound hM (env.bound w) (env.bound a) (env.bound b) (env.bound upper) := by
-  simp only [addBound,AddBound,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,sumMember_semantics hM]
-  rfl
+interpret_project_formula sumCut {m} (w Q a b c) ↔ SumCut hM
+  closed_with [sumMember_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, sumMember_semantics hM]
 
 theorem sumMember_carrier {hM : FirstOrder.Theory.Models M nativeZF} {w Q a b p : M.Carrier .set}
     (hQ : Carrier w Q) (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hp : SumMember hM w a b p) :

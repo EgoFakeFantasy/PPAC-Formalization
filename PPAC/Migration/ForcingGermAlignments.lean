@@ -2,12 +2,11 @@
    (218-299), consumed by ConcreteQuotients.countable_quotient_of_cells.
    All indices are internal naturals and all arrows use the existing vertex
    carrier. No external sequence, chosen representative or new geometry. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingTailGroup
 
 namespace PPAC.Migration.ForcingGermAlignments
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionComponentCarrier (Code EncodedVertex Carrier)
 open ConstructionComponentCofinal (Chain EncodedArrow EncodedCommon)
 open ForcingComponentMove (Move)
@@ -16,12 +15,8 @@ open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingDiagramOrder (Product)
 open ConstructionFractionOrder (NatLe)
 open ConstructionBaseMonoid (Divides)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Index (D I mul q root chain i n : M.Carrier .set) : Prop :=
   ∃ v, PureKuratowski.PairMember M i v chain ∧ EncodedArrow D I mul q root v n
@@ -171,24 +166,6 @@ theorem alignment_replacement_typed (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨j,d,b,nj,arrow_index_mem hd,⟨t,T,hjt,hT,hRootT⟩,hij,hb,index_transition hm hC hi hnj hiv hjt hd,
     hnj,gf,arrow_index_mem hNtoT,he ▸ hb'⟩
 
-theorem alignment_replacement (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D I mul e q zero root vertices chain pi rootT i a N ni nN : M.Carrier .set}
-    (hm : LeftCancelMonoid D mul e)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hX : Carrier D I mul q vertices) (hC : Chain w D I mul q zero root vertices chain)
-    (hq : ForcingSupportSize.Injection D I q)
-    (hp : Permutation I pi) (hFix : CompositionGraph D pi q q)
-    (hMove : Move D I mul q pi root rootT) (hCommon : EncodedCommon D I mul q root rootT)
-    (ha : Alignment D I mul q root chain pi i a)
-    (hi : Index D I mul q root chain i ni) (hN : Index D I mul q root chain N nN) :
-    ∃ j d b nj, Alignment D I mul q root chain pi j b ∧ NatLe i j ∧
-      Product mul a d b ∧ Product mul ni d nj ∧ Index D I mul q root chain j nj ∧
-        Divides D mul nN b := by
-  obtain ⟨j,d,b,nj,_,h⟩ := alignment_replacement_typed hM hm hJ hw hz hX hC hq hp hFix hMove hCommon ha hi hN
-  exact ⟨j,d,b,nj,h⟩
-
 /-- Source coset_eq_of_alignment, in the original equivalence relation:
     inverse(pi) * sigma fixes an actual tail of the same internal chain. -/
 theorem same_alignment_tail (hM : FirstOrder.Theory.Models M nativeZF)
@@ -237,50 +214,19 @@ def Indices (w D I mul q root chain graph : M.Carrier .set) : Prop :=
 def index {m : Nat} (D I mul q root chain i n : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge chain.succ i.succ 0)) (ConstructionComponentCofinal.encodedArrow D.succ I.succ mul.succ q.succ root.succ 0 n.succ)))
 
-theorem index_freeClosed {m : Nat} (D I mul q root chain i n : Fin m) :
-    (index D I mul q root chain i n).FreeClosed := by
-  simp -implicitDefEqProofs [index,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionComponentCofinal.encodedArrow_freeClosed]
-
-theorem index_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q root chain i n : Fin m) :
-    Project.Formula.satisfies env (index D I mul q root chain i n) ↔ Index (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound root) (env.bound chain) (env.bound i) (env.bound n) := by
-  simp only [index,Index,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
+interpret_project_formula index {m} (D I mul q root chain i n) ↔ Index
+  closed_with [ProjectSyntax.freeClosed, ConstructionComponentCofinal.encodedArrow_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
     ConstructionComponentCofinal.encodedArrow_semantics hM]
-  rfl
 
 def alignment {m : Nat} (D I mul q root chain pi i n : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge chain.succ.succ i.succ.succ 1)) (.conj (ForcingComponentMove.move D.succ.succ I.succ.succ mul.succ.succ q.succ.succ pi.succ.succ 1 0) (ConstructionComponentCofinal.encodedArrow D.succ.succ I.succ.succ mul.succ.succ q.succ.succ root.succ.succ 0 n.succ.succ)))))
 
-theorem alignment_freeClosed {m : Nat} (D I mul q root chain pi i n : Fin m) :
-    (alignment D I mul q root chain pi i n).FreeClosed := by
-  simp -implicitDefEqProofs [alignment,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ForcingComponentMove.move_freeClosed,ConstructionComponentCofinal.encodedArrow_freeClosed]
-
-theorem alignment_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q root chain pi i n : Fin m) :
-    Project.Formula.satisfies env (alignment D I mul q root chain pi i n) ↔ Alignment (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound root) (env.bound chain) (env.bound pi) (env.bound i) (env.bound n) := by
-  simp only [alignment,Alignment,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingComponentMove.move_semantics hM,ConstructionComponentCofinal.encodedArrow_semantics hM]
-  rfl
-
-def indices {m : Nat} (w D I mul q root chain graph : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo graph w D)) (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge graph.succ.succ 1 0)) (index D.succ.succ I.succ.succ mul.succ.succ q.succ.succ root.succ.succ chain.succ.succ 1 0)))))
-
-theorem indices_freeClosed {m : Nat} (w D I mul q root chain graph : Fin m) :
-    (indices w D I mul q root chain graph).FreeClosed := by
-  simp -implicitDefEqProofs [indices,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,index_freeClosed]
-
-theorem indices_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D I mul q root chain graph : Fin m) :
-    Project.Formula.satisfies env (indices w D I mul q root chain graph) ↔ Indices (env.bound w) (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound root) (env.bound chain) (env.bound graph) := by
-  simp only [indices,Indices,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M),index_semantics hM]
-  rfl
+interpret_project_formula alignment {m} (D I mul q root chain pi i n) ↔ Alignment
+  closed_with [ProjectSyntax.freeClosed, ForcingComponentMove.move_freeClosed,
+    ConstructionComponentCofinal.encodedArrow_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingComponentMove.move_semantics hM, ConstructionComponentCofinal.encodedArrow_semantics hM]
 
 theorem exists_indices (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul e q zero root vertices chain : M.Carrier .set}
@@ -318,94 +264,5 @@ theorem exists_indices (hM : FirstOrder.Theory.Models M nativeZF)
       obtain ⟨v,hiv,_⟩ := h
       exact ForcingConditionGraphs.function_input hC.1.1 hiv
     exact (hEquation i n).mpr ⟨hi,(he i n).mpr h⟩
-
-def Laws (w D I mul q root chain pi : M.Carrier .set) : Prop :=
-  (∃ i n, Alignment D I mul q root chain pi i n) ∧
-  (∀ i a, Alignment D I mul q root chain pi i a →
-    ∃ N n, Index D I mul q root chain N n ∧ Divides D mul a n) ∧
-  (∀ i a N ni nN, Alignment D I mul q root chain pi i a →
-    Index D I mul q root chain i ni → Index D I mul q root chain N nN →
-    ∃ j d b nj, Alignment D I mul q root chain pi j b ∧ NatLe i j ∧
-      Product mul a d b ∧ Product mul ni d nj ∧ Index D I mul q root chain j nj ∧
-        Divides D mul nN b) ∧
-  (∀ sigma inv diff i n, InverseGraph pi inv → CompositionGraph I inv sigma diff →
-    Alignment D I mul q root chain pi i n → Alignment D I mul q root chain sigma i n →
-      ForcingTailCovariance.TailFixes w D diff chain)
-
-def laws {m : Nat} (w D I mul q root chain pi : Fin m) : Project.Formula 1 m :=
-  (.conj (.existsE (.existsE (alignment D.succ.succ I.succ.succ mul.succ.succ q.succ.succ root.succ.succ chain.succ.succ pi.succ.succ 1 0))) (.conj (.forallE (.forallE (.imp (alignment D.succ.succ I.succ.succ mul.succ.succ q.succ.succ root.succ.succ chain.succ.succ pi.succ.succ 1 0) (.existsE (.existsE (.conj (index D.succ.succ.succ.succ I.succ.succ.succ.succ mul.succ.succ.succ.succ q.succ.succ.succ.succ root.succ.succ.succ.succ chain.succ.succ.succ.succ 1 0) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ.succ.succ.succ mul.succ.succ.succ.succ 2 0)))))))) (.conj (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (alignment D.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ root.succ.succ.succ.succ.succ chain.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ 4 3) (.imp (index D.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ root.succ.succ.succ.succ.succ chain.succ.succ.succ.succ.succ 4 1) (.imp (index D.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ root.succ.succ.succ.succ.succ chain.succ.succ.succ.succ.succ 2 0) (.existsE (.existsE (.existsE (.existsE (.conj (alignment D.succ.succ.succ.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ.succ.succ.succ root.succ.succ.succ.succ.succ.succ.succ.succ.succ chain.succ.succ.succ.succ.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ.succ.succ.succ.succ 3 1) (.conj (.disj (Project.Formula.extensionalEq (.bound 8) (.bound 3)) (.mem (.bound 8) (.bound 3))) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product mul.succ.succ.succ.succ.succ.succ.succ.succ.succ 7 2 1)) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product mul.succ.succ.succ.succ.succ.succ.succ.succ.succ 5 2 0)) (.conj (index D.succ.succ.succ.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ.succ.succ.succ root.succ.succ.succ.succ.succ.succ.succ.succ.succ chain.succ.succ.succ.succ.succ.succ.succ.succ.succ 3 0) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ 4 1))))))))))))))))))) (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.inverseGraph pi.succ.succ.succ.succ.succ 3)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph I.succ.succ.succ.succ.succ 3 4 2)) (.imp (alignment D.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ root.succ.succ.succ.succ.succ chain.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ 1 0) (.imp (alignment D.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ root.succ.succ.succ.succ.succ chain.succ.succ.succ.succ.succ 4 1 0) (ForcingTailCovariance.tailFixes w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ 2 chain.succ.succ.succ.succ.succ)))))))))))))
-
-theorem laws_freeClosed {m : Nat} (w D I mul q root chain pi : Fin m) :
-    (laws w D I mul q root chain pi).FreeClosed := by
-  simp -implicitDefEqProofs [laws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    Project.Formula.extensionalEq,index_freeClosed,alignment_freeClosed,ForcingTailCovariance.tailFixes_freeClosed]
-
-theorem laws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D I mul q root chain pi : Fin m) :
-    Project.Formula.satisfies env (laws w D I mul q root chain pi) ↔
-      Laws (env.bound w) (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound root) (env.bound chain) (env.bound pi) := by
-  simp only [laws,Laws,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_disj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    index_semantics hM,alignment_semantics hM,ConstructionBaseMonoid.divides_semantics (M := M),
-    ForcingDiagramOrder.product_semantics (M := M),ForcingConditionGraphs.inverseGraph_semantics (M := M),
-    ForcingConditionGraphs.compositionGraph_semantics (M := M),ForcingTailCovariance.tailFixes_semantics hM]
-  rfl
-
-theorem source_construct (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D I mul e q zero root vertices chain pi rootT : M.Carrier .set}
-    (hm : LeftCancelMonoid D mul e)
-    (hJ : ConstructionProbeSharedIntersections.ConditionalJoins D mul)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hX : Carrier D I mul q vertices) (hC : Chain w D I mul q zero root vertices chain)
-    (hq : ForcingSupportSize.Injection D I q)
-    (hp : Permutation I pi) (hFix : CompositionGraph D pi q q)
-    (hMove : Move D I mul q pi root rootT) (hCommon : EncodedCommon D I mul q root rootT) :
-    ∃ graph, Indices w D I mul q root chain graph ∧ PureKuratowski.PairMember M zero e graph ∧
-      Laws w D I mul q root chain pi := by
-  obtain ⟨graph,hGraph⟩ := exists_indices hM hm hw hz hC
-  have hzero : Index D I mul q root chain zero e :=
-    ⟨root,hC.2.1,ForcingComponentMatches.arrow_id hm (ForcingComponentMove.source_vertex hMove)⟩
-  refine ⟨graph,hGraph,(hGraph.2 zero e).mpr hzero,?_,?_,?_,?_⟩
-  · exact alignment_nonempty hM hX hC hq hp hFix hMove hCommon
-  · intro i a ha
-    exact alignment_bounded hm hX hC ha
-  · intro i a N ni nN ha hi hN
-    exact alignment_replacement hM hm hJ hw hz hX hC hq hp hFix hMove hCommon ha hi hN
-  · intro sigma inv diff i n hi hc hpi hsigma
-    exact same_alignment_tail hM hC hp hi hc hpi hsigma
-
-def sourceSentence {m : Nat} (w D I mul e q zero root vertices chain pi rootT : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul e)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins D mul) (.imp (Project.Formula.isOmega (.bound w)) (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty zero)) (.imp (ConstructionComponentCarrier.carrier D I mul q vertices) (.imp (ConstructionComponentCofinal.chain w D I mul q zero root vertices chain) (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q D I)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I pi)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph D pi q q)) (.imp (ForcingComponentMove.move D I mul q pi root rootT) (.imp (ConstructionComponentCofinal.encodedCommon D I mul q root rootT) (.existsE (.conj (indices w.succ D.succ I.succ mul.succ q.succ root.succ chain.succ 0) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge 0 zero.succ e.succ)) (laws w.succ D.succ I.succ mul.succ q.succ root.succ chain.succ pi.succ)))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionComponentCarrier.carrier_freeClosed,
-      ConstructionComponentCofinal.chain_freeClosed,ForcingComponentMove.move_freeClosed,
-      ConstructionComponentCofinal.encodedCommon_freeClosed,indices_freeClosed,laws_freeClosed]
-
-theorem source_models {m : Nat} (w D I mul e q zero root vertices chain pi rootT : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (sourceSentence w D I mul e q zero root vertices chain pi rootT)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (sourceSentence w D I mul e q zero root vertices chain pi rootT)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ForcingWithTopCarrier.empty_semantics (M := M),ConstructionComponentCarrier.carrier_semantics hM,
-    ConstructionComponentCofinal.chain_semantics hM,ForcingSupportSize.injection_semantics (M := M),
-    ForcingConditionGraphs.permutation_semantics (M := M),ForcingConditionGraphs.compositionGraph_semantics (M := M),
-    ForcingComponentMove.move_semantics hM,ConstructionComponentCofinal.encodedCommon_semantics hM,
-    indices_semantics hM,laws_semantics hM]
-  exact source_construct hM
-
-theorem source_kernel_certificate {m : Nat} (w D I mul e q zero root vertices chain pi rootT : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (sourceSentence w D I mul e q zero root vertices chain pi rootT)) :=
-  ModelTransfer.derives (fun _ hM => source_models w D I mul e q zero root vertices chain pi rootT hM)
 
 end PPAC.Migration.ForcingGermAlignments

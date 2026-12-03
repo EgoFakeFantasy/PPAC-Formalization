@@ -4,17 +4,13 @@ import PPAC.Migration.Internal.GodelPairBands
 namespace PPAC.Migration.Internal.GodelPairBandUnique
 open Source SourceAlgebra SourceLogic OmegaSyntax ZFArithmetic GodelPairBandSyntax GodelPairArithmetic
 open NaturalMultiplicationSyntax (product product_rename)
-open NaturalAdditionBounds (below below_rename)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem not_lt {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hp : Derives Γ (.mem p w))
     (hA : Derives Γ (band w a p)) (hB : Derives Γ (band w b p)) (hab : Derives Γ (.mem a b)) : Derives Γ .bot := by
   have hs := Derives.impE (step_at w a (.conjL hw)) ha
-  let S := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) a.castSucc)
-  let Ξ := Context.add S (Context.image Formula.raise Γ)
-  change Derives Γ (.ex S) at hs
-  apply Derives.exE (p := S) hs
+  obtain_object [change] S := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) a.castSucc) from hs in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ S
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw S
   have hS : Derives Ξ S := .hyp (Or.inl rfl)
@@ -43,8 +39,7 @@ theorem not_lt {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p : Fin 
       (product w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc)) := by
     simpa only [V, Formula.raise, Formula.rename, product_rename] using under hV Q
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
-  have hA3 : Derives Δ (band w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc p.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, band_rename] using lift hA
-  have hB3 : Derives Δ (band w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc p.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, band_rename] using lift hB
+  move_facts lift with [hA => hA3 : band_rename, hB => hB3 : band_rename]
   have hsb := successor_below hZ3 _ _ _ _ hw3 (lift ha) (lift hb) (.conjR hS3) (lift hab)
   have hvq := square_monotone hZ3 _ _ _ _ _ hw3 (.conjL hS3) (lift hb) (.conjR hV3) (.conjR hQ) hsb
   have hqp := floor_at _ _ _ _ hB3 (.conjR hQ)

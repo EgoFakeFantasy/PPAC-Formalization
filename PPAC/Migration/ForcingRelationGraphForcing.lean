@@ -106,16 +106,6 @@ def monotone {n m : Nat} (R A : Formula (n+2)) (Q : Formula (n+3))
     ((relation Q (fun j => (base j).castSucc.castSucc.castSucc.castSucc) (Fin.last (m+0)).castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3))).imp
     (relation Q (fun j => (base j).castSucc.castSucc.castSucc.castSucc) (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)))))))))))))
 
-theorem monotone_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
-    (R A : Formula (n+2)) (Q : Formula (n+3)) (base : Fin n → Fin m) (P G F : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (monotone R A Q base P G F) ↔
-      Monotone R A Q (fun j => v (base j)) (v P) (v G) (v F) := by
-  simp only [monotone,Monotone,Holds,Formula.Realize,
-    ForcingMapConditions.rel_semantics (M := M),ForcingHS.hs_semantics (M := M),
-    
-    relation_semantics (M := M),Nat.add_zero,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
 def congruent {n m : Nat} (R A : Formula (n+2)) (Q : Formula (n+3))
     (base : Fin n → Fin m) (P G F : Fin m) : Formula m :=
   (Formula.all (Formula.all (Formula.all (Formula.all (Formula.all ((ForcingHS.hs A (fun j => (base j).castSucc.castSucc.castSucc.castSucc.castSucc) (G).castSucc.castSucc.castSucc.castSucc.castSucc (P).castSucc.castSucc.castSucc.castSucc.castSucc (F).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc).imp
@@ -126,90 +116,6 @@ def congruent {n m : Nat} (R A : Formula (n+2)) (Q : Formula (n+3))
     ((forces true R (fun j => (base j).castSucc.castSucc.castSucc.castSucc.castSucc) (P).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc (Fin.last (m+4)) (Fin.last (m+0)).castSucc.castSucc.castSucc.castSucc).imp
     ((relation Q (fun j => (base j).castSucc.castSucc.castSucc.castSucc.castSucc) (Fin.last (m+0)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc).iff
     (relation Q (fun j => (base j).castSucc.castSucc.castSucc.castSucc.castSucc) (Fin.last (m+0)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc (Fin.last (m+4)))))))))))))))
-
-theorem congruent_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
-    (R A : Formula (n+2)) (Q : Formula (n+3)) (base : Fin n → Fin m) (P G F : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (congruent R A Q base P G F) ↔
-      Congruent R A Q (fun j => v (base j)) (v P) (v G) (v F) := by
-  simp only [congruent,Congruent,Holds,Source.Formula.iff,Formula.Realize,
-    ForcingHS.hs_semantics (M := M),
-    ForcingAtomicRelations.forces_semantics (M := M),
-    relation_semantics (M := M),Nat.add_zero,Fin.lastCases_last,Fin.lastCases_castSucc]
-  constructor
-  · intro h p x y x' y' hx hy hx' hy' he hf
-    exact ⟨(h p x y x' y' hx hy hx' hy' he hf).1,(h p x y x' y' hx hy hx' hy' he hf).2⟩
-  · intro h p x y x' y' hx hy hx' hy' he hf
-    exact ⟨(h p x y x' y' hx hy hx' hy' he hf).mp,(h p x y x' y' hx hy hx' hy' he hf).mpr⟩
-
-def densePairs {n m : Nat} (R A : Formula (n+2)) (Q : Formula (n+3))
-    (base : Fin n → Fin m) (P G F t X Y nu p : Fin m) : Formula m :=
-  (Formula.all ((Formula.mem (Fin.last (m+0)) (P).castSucc).imp
-    ((ReplacementPredicates.rel R (fun j => (base j).castSucc) (Fin.last (m+0)) (p).castSucc).imp
-    (Formula.ex ((Formula.mem (Fin.last (m+1)) (P).castSucc.castSucc).conj
-    ((ReplacementPredicates.rel R (fun j => (base j).castSucc.castSucc) (Fin.last (m+1)) (Fin.last (m+0)).castSucc).conj
-    (Formula.ex (Formula.ex (Formula.ex ((ForcingHS.hs A (fun j => (base j).castSucc.castSucc.castSucc.castSucc.castSucc) (G).castSucc.castSucc.castSucc.castSucc.castSucc (P).castSucc.castSucc.castSucc.castSucc.castSucc (F).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc).conj
-    ((ForcingHS.hs A (fun j => (base j).castSucc.castSucc.castSucc.castSucc.castSucc) (G).castSucc.castSucc.castSucc.castSucc.castSucc (P).castSucc.castSucc.castSucc.castSucc.castSucc (F).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc).conj
-    ((ForcingOrderedPairName.orderedPairName (t).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc (Fin.last (m+3)).castSucc (Fin.last (m+4))).conj
-    ((forces false R (fun j => (base j).castSucc.castSucc.castSucc.castSucc.castSucc) (P).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc (X).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc).conj
-    ((forces false R (fun j => (base j).castSucc.castSucc.castSucc.castSucc.castSucc) (P).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc (Y).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc).conj
-    ((relation Q (fun j => (base j).castSucc.castSucc.castSucc.castSucc.castSucc) (Fin.last (m+1)).castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc (Fin.last (m+3)).castSucc).conj
-    (forces true R (fun j => (base j).castSucc.castSucc.castSucc.castSucc.castSucc) (P).castSucc.castSucc.castSucc.castSucc.castSucc (nu).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+4)) (Fin.last (m+1)).castSucc.castSucc.castSucc))))))))))))))))
-
-theorem densePairs_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
-    (R A : Formula (n+2)) (Q : Formula (n+3)) (base : Fin n → Fin m) (P G F t X Y nu p : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (densePairs R A Q base P G F t X Y nu p) ↔
-      DensePairs R A Q (fun j => v (base j)) (v P) (v G) (v F) (v t) (v X) (v Y) (v nu) (v p) := by
-  simp only [densePairs,DensePairs,Holds,Formula.Realize,
-    ForcingMapConditions.rel_semantics (M := M),ForcingHS.hs_semantics (M := M),
-    ForcingOrderedPairName.orderedPairName_semantics (M := M),ForcingAtomicRelations.forces_semantics (M := M),
-    relation_semantics (M := M),Nat.add_zero,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def membershipSentence {n : Nat} (R A : Formula (n+2)) (Q : Formula (n+3))
-    (P G F t X Y name nu p : Fin n) : Source.Sentence :=
-  ((ForcingAtomicBasic.preorder R id P).imp ((Formula.mem t P).imp
-    ((Formula.all ((Formula.mem (Fin.last n) P.castSucc).imp
-      (ReplacementPredicates.rel R (ReplacementPredicates.paramsUp id) (Fin.last n) t.castSucc))).imp
-    ((ForcingHS.hs A id G P F X).imp ((ForcingHS.hs A id G P F Y).imp
-    ((monotone R A Q id P G F).imp ((congruent R A Q id P G F).imp
-    ((ForcingRelationGraph.graph R Q id P t X Y name).imp ((Formula.mem p P).imp
-    ((forces false R id P nu name p).iff (densePairs R A Q id P G F t X Y nu p))))))))))).close
-
-theorem membership_models {n : Nat} (R A : Formula (n+2)) (Q : Formula (n+3))
-    (P G F t X Y name nu p : Fin n) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (membershipSentence R A Q P G F t X Y name nu p)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hpre ht htop hX hY hmono hcongr hgraph hp
-  have htop' : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r (env P) → MapRel R env r (env t) := by
-    intro r hr
-    let v : Fin (n+1) → M.Carrier .set := Fin.lastCases r env
-    have hr' : Formula.Realize (fun a b => M.relInterp .membership (.cons a (.cons b .nil)))
-        v (.mem (Fin.last n) P.castSucc) := by
-      simpa only [v,Formula.Realize,Fin.lastCases_last,Fin.lastCases_castSucc,
-        Definitional.Project.FirstOrderSemantics.reduct] using hr
-    have hrel := (ForcingMapConditions.rel_semantics (M := M) v R
-      (ReplacementPredicates.paramsUp (id : Fin n → Fin n)) (Fin.last n) t.castSucc).mp (htop r hr')
-    simpa only [v,ReplacementPredicates.paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc,id_eq] using hrel
-  have h := mem_graph hM R A Q env P G F t X Y
-    ((ForcingAtomicBasic.preorder_semantics (M := M) env R id P).mp hpre) ht htop'
-    ((ForcingHS.hs_semantics (M := M) env A id G P F X).mp hX)
-    ((ForcingHS.hs_semantics (M := M) env A id G P F Y).mp hY)
-    ((monotone_semantics (M := M) env R A Q id P G F).mp hmono)
-    ((congruent_semantics (M := M) env R A Q id P G F).mp hcongr)
-    ((ForcingRelationGraph.graph_semantics (M := M) env R Q id P t X Y name).mp hgraph) hp (nu := env nu)
-  constructor
-  · intro hm
-    exact (densePairs_semantics (M := M) env R A Q id P G F t X Y nu p).mpr
-      (h.mp ((ForcingAtomicRelations.forces_semantics (M := M) env false R id P nu name p).mp hm))
-  · intro hd
-    exact (ForcingAtomicRelations.forces_semantics (M := M) env false R id P nu name p).mpr
-      (h.mpr ((densePairs_semantics (M := M) env R A Q id P G F t X Y nu p).mp hd))
-
-theorem membership_kernel_certificate {n : Nat} (R A : Formula (n+2)) (Q : Formula (n+3))
-    (P G F t X Y name nu p : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (membershipSentence R A Q P G F t X Y name nu p)) :=
-  ModelTransfer.derives (fun _ hM => membership_models R A Q P G F t X Y name nu p hM)
 
 def Regular {n : Nat} (R A : Formula (n+2)) (Q : Formula (n+3))
     (env : Fin n → M.Carrier .set) (P G F : M.Carrier .set) : Prop :=
@@ -275,71 +181,5 @@ def regular {n m : Nat} (R A : Formula (n+2)) (Q : Formula (n+3))
     ((ReplacementPredicates.rel R (fun j => (base j).castSucc.castSucc.castSucc.castSucc.castSucc) (Fin.last (m+4)) (Fin.last (m+3)).castSucc).conj
     (relation Q (fun j => (base j).castSucc.castSucc.castSucc.castSucc.castSucc) (Fin.last (m+4)) (Fin.last (m+1)).castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc))))))).imp
     (relation Q (fun j => (base j).castSucc.castSucc.castSucc) (Fin.last (m+0)).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2))))))))))
-
-theorem regular_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
-    (R A : Formula (n+2)) (Q : Formula (n+3)) (base : Fin n → Fin m) (P G F : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (regular R A Q base P G F) ↔
-      Regular R A Q (fun j => v (base j)) (v P) (v G) (v F) := by
-  simp only [regular,Regular,Holds,Formula.Realize,
-    ForcingMapConditions.rel_semantics (M := M),ForcingHS.hs_semantics (M := M),
-    relation_semantics (M := M),Nat.add_zero,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def pairMembershipSentence {n : Nat} (R A : Formula (n+2)) (Q : Formula (n+3))
-    (P G F t X Y name x y a p : Fin n) : Source.Sentence :=
-  ((ForcingAtomicBasic.preorder R id P).imp ((Formula.mem t P).imp
-    ((Formula.all ((Formula.mem (Fin.last n) P.castSucc).imp
-      (ReplacementPredicates.rel R (ReplacementPredicates.paramsUp id) (Fin.last n) t.castSucc))).imp
-    ((ForcingHS.hs A id G P F X).imp ((ForcingHS.hs A id G P F Y).imp
-    ((monotone R A Q id P G F).imp ((congruent R A Q id P G F).imp ((regular R A Q id P G F).imp
-    ((ForcingRelationGraph.graph R Q id P t X Y name).imp
-    ((ForcingHS.hs A id G P F x).imp ((ForcingHS.hs A id G P F y).imp
-    ((ForcingOrderedPairName.orderedPairName t x y a).imp ((Formula.mem p P).imp
-    ((forces false R id P a name p).iff ((forces false R id P x X p).conj
-      ((forces false R id P y Y p).conj (relation Q id p x y))))))))))))))) )).close
-
-theorem pairMembership_models {n : Nat} (R A : Formula (n+2)) (Q : Formula (n+3))
-    (P G F t X Y name x y a p : Fin n) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (pairMembershipSentence R A Q P G F t X Y name x y a p)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hpre ht htop hX hY hmono hcongr hregular hgraph hx hy ha hp
-  have htop' : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r (env P) → MapRel R env r (env t) := by
-    intro r hr
-    let v : Fin (n+1) → M.Carrier .set := Fin.lastCases r env
-    have hr' : Formula.Realize (fun a b => M.relInterp .membership (.cons a (.cons b .nil)))
-        v (.mem (Fin.last n) P.castSucc) := by
-      simpa only [v,Formula.Realize,Fin.lastCases_last,Fin.lastCases_castSucc,
-        Definitional.Project.FirstOrderSemantics.reduct] using hr
-    have hrel := (ForcingMapConditions.rel_semantics (M := M) v R
-      (ReplacementPredicates.paramsUp (id : Fin n → Fin n)) (Fin.last n) t.castSucc).mp (htop r hr')
-    simpa only [v,ReplacementPredicates.paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc,id_eq] using hrel
-  have h := pair_mem_graph hM R A Q env P G F t X Y
-    ((ForcingAtomicBasic.preorder_semantics (M := M) env R id P).mp hpre) ht htop'
-    ((ForcingHS.hs_semantics (M := M) env A id G P F X).mp hX)
-    ((ForcingHS.hs_semantics (M := M) env A id G P F Y).mp hY)
-    ((monotone_semantics (M := M) env R A Q id P G F).mp hmono)
-    ((congruent_semantics (M := M) env R A Q id P G F).mp hcongr)
-    ((regular_semantics (M := M) env R A Q id P G F).mp hregular)
-    ((ForcingRelationGraph.graph_semantics (M := M) env R Q id P t X Y name).mp hgraph)
-    ((ForcingHS.hs_semantics (M := M) env A id G P F x).mp hx)
-    ((ForcingHS.hs_semantics (M := M) env A id G P F y).mp hy)
-    ((ForcingOrderedPairName.orderedPairName_semantics (M := M) env t x y a).mp ha) hp
-  constructor
-  · intro hm
-    obtain ⟨hx,hy,hQ⟩ := h.mp ((ForcingAtomicRelations.forces_semantics (M := M) env false R id P a name p).mp hm)
-    exact ⟨(ForcingAtomicRelations.forces_semantics (M := M) env false R id P x X p).mpr hx,
-      (ForcingAtomicRelations.forces_semantics (M := M) env false R id P y Y p).mpr hy,
-      (relation_semantics (M := M) env Q id p x y).mpr hQ⟩
-  · rintro ⟨hx,hy,hQ⟩
-    exact (ForcingAtomicRelations.forces_semantics (M := M) env false R id P a name p).mpr
-      (h.mpr ⟨(ForcingAtomicRelations.forces_semantics (M := M) env false R id P x X p).mp hx,
-        (ForcingAtomicRelations.forces_semantics (M := M) env false R id P y Y p).mp hy,
-        (relation_semantics (M := M) env Q id p x y).mp hQ⟩)
-
-theorem pairMembership_kernel_certificate {n : Nat} (R A : Formula (n+2)) (Q : Formula (n+3))
-    (P G F t X Y name x y a p : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (pairMembershipSentence R A Q P G F t X Y name x y a p)) :=
-  ModelTransfer.derives (fun _ hM => pairMembership_models R A Q P G F t X Y name x y a p hM)
 
 end PPAC.Migration.ForcingRelationGraphForcing

@@ -16,156 +16,6 @@ open SyntaxCodedMixedTermSyntax (substituted substituted_rename)
 set_option maxRecDepth 32768
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-private abbrev test : Formula 1 := OriginalAxiomCodeTest.test false
-
-theorem lift_proved {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z b G F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hG : Derives Γ (formulaCode w G z b)) (hF : Derives Γ (formulaCode w F z b))
-    (hp : Derives Γ (proved test w z b F)) : Derives Γ (implication test w z b G F) := by
-  let E := (Formula.mem (Fin.last m) w.castSucc).conj
-    (SyntaxLogicalSyntax.binaryCode 2 w.castSucc G.castSucc F.castSucc (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) (SyntaxConstructors.exists_constructor hZ 2 7 w (SyntaxAtomSyntax.two G F) hw
-    (.conjI (.conjL (FormulaCodeProperties.guards w G z b hG))
-      (.conjI (.conjL (FormulaCodeProperties.guards w F z b hF)) (.eqRefl w))))
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have h := InternalProofImplication.weaken_proof (ZFContext.under hZ E) test w.castSucc z.castSucc b.castSucc
-    G.castSucc F.castSucc (Fin.last m) (of_eq (omega_rename w Fin.castSucc) (under hw E))
-    (of_eq (empty_rename z Fin.castSucc) (under hz E))
-    (of_eq (formulaCode_rename w G z b Fin.castSucc) (under hG E))
-    (of_eq (formulaCode_rename w F z b Fin.castSucc) (under hF E)) (.conjR hE)
-    (of_eq (proved_rename test w z b F Fin.castSucc) (under hp E))
-  apply of_eq (implication_rename test w z b G F Fin.castSucc).symm
-  apply Derives.exI (Fin.last m)
-  exact of_eq (by simp only [Formula.instantiate, Formula.rename, SyntaxNodeSyntax.constructor_rename,
-    SyntaxAtomSyntax.two_map, proved_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]; rfl)
-    (.conjI (.conjR hE) h)
-
-private theorem discharge_chain {m k} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z b G : Fin m) (heads : Fin k → Fin m) (tails : Fin (k+1) → Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hG : Derives Γ (formulaCode w G z b)) (ht : Derives Γ (formulaCode w (tails 0) z b))
-    (hCtor : ∀ i : Fin k, Derives Γ (SyntaxLogicalSyntax.binaryCode 2 w (heads i) (tails i.succ) (tails i.castSucc)))
-    (hGuards : ∀ i : Fin k, Derives Γ (implication test w z b G (heads i)))
-    (hp : Derives Γ (proved test w z b (tails 0))) :
-    Derives Γ (implication test w z b G (tails (Fin.last k))) := by
-  have replay (n : Nat) (left : Fin n → Fin m) (right : Fin (n+1) → Fin m)
-      (typed : Derives Γ (formulaCode w (right 0) z b))
-      (proof : Derives Γ (implication test w z b G (right 0)))
-      (nodes : ∀ i : Fin n, Derives Γ (SyntaxLogicalSyntax.binaryCode 2 w (left i) (right i.succ) (right i.castSucc)))
-      (premises : ∀ i, Derives Γ (implication test w z b G (left i))) :
-      Derives Γ (implication test w z b G (right (Fin.last n))) := by
-    induction n with
-    | zero => exact proof
-    | succ n ih =>
-      have node := nodes 0
-      have next : Derives Γ (formulaCode w (right (0 : Fin (n+1)).succ) z b) := .conjR (.conjR (.impE (.conjL (FormulaCodeKnownLogical.binary2_iff hZ w z b
-        (left 0) (right (0 : Fin (n+1)).succ) (right 0) hw node)) typed))
-      have provedNext := ForcingNegMemberProof.discharge hZ test w z b G
-        (left 0) (right (0 : Fin (n+1)).succ) (right 0) hw hz hG typed node (premises 0) proof
-      have last : (Fin.last n).succ = Fin.last (n+1) := Fin.ext rfl
-      simpa only [last] using
-        ih (fun i => left i.succ) (fun i => right i.succ) next provedNext
-          (fun i => nodes i.succ) (fun i => premises i.succ)
-  exact replay k heads tails ht (lift_proved hZ w z b G (tails 0) hw hz hG ht hp) hCtor hGuards
-
-/-- Replay a quoted native proof whose instantiated implication chain uses
-the actual premise queries in the supplied background. -/
-theorem at_shared_proof {m k} {Γ : Context m} {free : PureSyntaxQuotation.Ctx} {φ : PureSyntaxQuotation.Fm [] free}
-    (hZ : ZFContext.Evidence Γ) (hProof : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] φ)
-    (w z a b B L N G : Fin m) (heads : Fin k → Fin m) (tails : Fin (k+1) → Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral free.length a))
-    (hN : Derives Γ (PureQuotationSyntax.formula φ w N))
-    (hF : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w B L z a z b N (tails 0)))
-    (hG : Derives Γ (formulaCode w G z b))
-    (hCtor : ∀ i : Fin k, Derives Γ (SyntaxLogicalSyntax.binaryCode 2 w (heads i) (tails i.succ) (tails i.castSucc)))
-    (hGuards : ∀ i : Fin k, Derives Γ (implication test w z b G (heads i))) :
-    Derives Γ (implication test w z b G (tails (Fin.last k))) := by
-  have typed := SyntaxMixedFormulaJudgment.target_type w B L z a z b N (tails 0) hF
-  have proven := NativeProofQuotation.instantiate_derives hZ hProof w z a b B L N (tails 0) hw hz ha hN hF
-  exact discharge_chain hZ w z b G heads tails hw hz hG typed hCtor hGuards proven
-
-def heads {m} (Pre Fp : Fin m) (H : Fin 6 → Fin m) : Fin 4 → Fin m :=
-  Fin.cases Pre (Fin.cases (H 1) (Fin.cases (H 4) (fun _ => Fp)))
-
-/-- Project the actual preorder and the selected membership/order leaves from
-the canonical forcing background, producing proof codes under that background. -/
-theorem layout_proofs_with_current_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z b Extra Pre : Fin m) (H layout : Fin 6 → Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hExtra : Derives Γ (formulaCode w Extra z b))
-    (hLayout : Derives Γ (ForcingProofContext.layoutData w z b Extra Pre H layout)) :
-    Derives Γ (((implication test w z b (layout 3) Pre).conj
-      ((implication test w z b (layout 3) (H 1)).conj
-        (implication test w z b (layout 3) (H 4)))).conj
-      (implication test w z b (layout 3) (H 2))) := by
-  have l0 := Derives.conjL hLayout
-  have l1 := Derives.conjL (.conjR hLayout)
-  have l2 := Derives.conjL (.conjR (.conjR hLayout))
-  have l3 := Derives.conjL (.conjR (.conjR (.conjR hLayout)))
-  have t0 := Derives.conjR l0
-  have t1 := Derives.conjR l1
-  have t2 := Derives.conjR l2
-  have t3 := Derives.conjR l3
-  have pairTypes (A B C : Fin m) (h : Derives Γ (SyntaxLogicalSyntax.binaryCode 0 w A B C))
-      (ht : Derives Γ (formulaCode w C z b)) :
-      Derives Γ ((formulaCode w A z b).conj (formulaCode w B z b)) :=
-    .conjR (.impE (.conjL (FormulaCodeKnownLogical.binary0_iff hZ w z b A B C hw h)) ht)
-  have hPre := Derives.conjL (pairTypes Pre (layout 1) (layout 2) (.conjL l2) t2)
-  have hH1 := Derives.conjL (pairTypes (H 1) (layout 0) (layout 1) (.conjL l1) t1)
-  have lastTypes := pairTypes (H 2) (H 4) (layout 0) (.conjL l0) t0
-  have tH2 := Derives.conjL lastTypes
-  have hH4 := Derives.conjR lastTypes
-  have to2 := ForcingRelationGuardProof.project hZ test true w z b Extra (layout 2) (layout 3) hw hz hExtra t2 t3 (.conjL l3)
-  have toPre := ForcingRelationGuardProof.project hZ test false w z b Pre (layout 1) (layout 2) hw hz hPre t1 t2 (.conjL l2)
-  have to1 := ForcingRelationGuardProof.project hZ test true w z b Pre (layout 1) (layout 2) hw hz hPre t1 t2 (.conjL l2)
-  have from1 := ForcingRelationGuardProof.chain hZ test w z b (layout 3) (layout 2) (layout 1) hw hz t3 t2 t1 to2 to1
-  have toMem := ForcingRelationGuardProof.project hZ test false w z b (H 1) (layout 0) (layout 1) hw hz hH1 t0 t1 (.conjL l1)
-  have to0 := ForcingRelationGuardProof.project hZ test true w z b (H 1) (layout 0) (layout 1) hw hz hH1 t0 t1 (.conjL l1)
-  have from0 := ForcingRelationGuardProof.chain hZ test w z b (layout 3) (layout 1) (layout 0) hw hz t3 t1 t0 from1 to0
-  have toCurrent := ForcingRelationGuardProof.project hZ test false w z b (H 2) (H 4) (layout 0) hw hz tH2 hH4 t0 (.conjL l0)
-  have toOrder := ForcingRelationGuardProof.project hZ test true w z b (H 2) (H 4) (layout 0) hw hz tH2 hH4 t0 (.conjL l0)
-  have pPre := ForcingRelationGuardProof.chain hZ test w z b (layout 3) (layout 2) Pre hw hz t3 t2 hPre to2 toPre
-  have pMem := ForcingRelationGuardProof.chain hZ test w z b (layout 3) (layout 1) (H 1) hw hz t3 t1 hH1 from1 toMem
-  have pOrder := ForcingRelationGuardProof.chain hZ test w z b (layout 3) (layout 0) (H 4) hw hz t3 t0 hH4 from0 toOrder
-  have pCurrent := ForcingRelationGuardProof.chain hZ test w z b (layout 3) (layout 0) (H 2)
-    hw hz t3 t0 tH2 from0 toCurrent
-  exact .conjI (.conjI pPre (.conjI pMem pOrder)) pCurrent
-
-theorem layout_proofs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z b Extra Pre : Fin m) (H layout : Fin 6 → Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hExtra : Derives Γ (formulaCode w Extra z b))
-    (hLayout : Derives Γ (ForcingProofContext.layoutData w z b Extra Pre H layout)) :
-    Derives Γ ((implication test w z b (layout 3) Pre).conj
-      ((implication test w z b (layout 3) (H 1)).conj
-        (implication test w z b (layout 3) (H 4)))) :=
-  .conjL (layout_proofs_with_current_member hZ w z b Extra Pre H layout hw hz hExtra hLayout)
-
-/-- Use the existing canonical context to eliminate the actual preorder,
-q-membership and q≤p guards of the instantiated source proof. The two atomic
-conclusions must be the actual fields of its four implications. -/
-theorem at_instance {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx} {φ : PureSyntaxQuotation.Fm [] free}
-    (hZ : ZFContext.Evidence Γ) (hProof : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] φ)
-    (w z a b B L N Extra Pre Fp : Fin m) (H layout : Fin 6 → Fin m) (tails : Fin 5 → Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral free.length a))
-    (hN : Derives Γ (PureQuotationSyntax.formula φ w N))
-    (hF : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w B L z a z b N (tails 0)))
-    (hCtor : ∀ i : Fin 4, Derives Γ (SyntaxLogicalSyntax.binaryCode 2 w (heads Pre Fp H i) (tails i.succ) (tails i.castSucc)))
-    (hExtra : Derives Γ (formulaCode w Extra z b))
-    (hLayout : Derives Γ (ForcingProofContext.layoutData w z b Extra Pre H layout))
-    (hp : Derives Γ (implication (OriginalAxiomCodeTest.test false) w z b (layout 3) Fp)) :
-    Derives Γ (implication (OriginalAxiomCodeTest.test false) w z b (layout 3) (tails 4)) := by
-  have hGuards := layout_proofs hZ w z b Extra Pre H layout hw hz hExtra hLayout
-  have pPre := Derives.conjL hGuards
-  have pMem := Derives.conjL (.conjR hGuards)
-  have pOrder := Derives.conjR (.conjR hGuards)
-  have t3 := Derives.conjR (.conjL (.conjR (.conjR (.conjR hLayout))))
-  exact at_shared_proof hZ hProof w z a b B L N (layout 3) (heads Pre Fp H) tails hw hz ha hN hF t3 hCtor
-    (fun i => Fin.cases pPre (Fin.cases pMem (Fin.cases pOrder (fun _ => hp))) i)
-
 private structure PairImages {m} (Γ : Context m) (w t a f z b B I D S V : Fin m)
     (xs ys : Fin 2 → Fin m) : Prop where
   omega : Derives Γ (omega w)
@@ -214,10 +64,7 @@ private theorem pair_at_variable {m} {Γ : Context m} (hZ : ZFContext.Evidence �
     apply Derives.impE (SyntaxPositionSyntax.below_imp 2 i (.equal y o) ?_)
       (.impE (.conjL (SyntaxNumeralMembers.member_iff hZ 2 t i h.width)) hi)
     intro j
-    apply Derives.impI
-    let E := SyntaxNumeralSyntax.numeral j.val i
-    let Δ := Context.add E Γ
-    have hj : Derives Δ E := .hyp (Or.inl rfl)
+    assume_object E : SyntaxNumeralSyntax.numeral j.val i in_context Δ := Γ with_fact hj
     have hw := SourceLogic.add h.omega E
     have hZ1 := ZFContext.add hZ E
     have hu := Derives.impE (.conjL (SyntaxForestFieldValues.field_at hZ1 2 w xs B j i u hw
@@ -305,16 +152,12 @@ theorem with_identity_images {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       Derives Δ (SyntaxIdentityMapSyntax.identityCode (r w) (r f) If) →
       Derives Δ (IndexTermImageCodeSyntax.environment (r w) It If R S (r t) (r f) (r t) (r f)) →
       Derives Δ (out.rename r)) : Derives Γ out := by
-  let E := SyntaxIdentityMapSyntax.identityCode w.castSucc t.castSucc (Fin.last m)
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) (SyntaxIdentityCode.exists_code hZ w t hw htn)
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := SyntaxIdentityMapSyntax.identityCode w.castSucc t.castSucc (Fin.last m)
+    from (SyntaxIdentityCode.exists_code hZ w t hw htn) in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw E)
   have hZ1 := ZFContext.under hZ E
-  let F := SyntaxIdentityMapSyntax.identityCode w.castSucc.castSucc f.castSucc.castSucc (Fin.last (m+1))
-  let Ξ := Context.add F (Context.image Formula.raise Δ)
-  apply Derives.exE (p := F) (SyntaxIdentityCode.exists_code hZ1 w.castSucc f.castSucc hw1 (under hfn E))
-  have hF : Derives Ξ F := .hyp (Or.inl rfl)
+  obtain_object hF : F := SyntaxIdentityMapSyntax.identityCode w.castSucc.castSucc f.castSucc.castSucc (Fin.last (m+1))
+    from (SyntaxIdentityCode.exists_code hZ1 w.castSucc f.castSucc hw1 (under hfn E)) in Ξ : Δ
   have lift2 {p : Formula m} (proof : Derives Γ p) : Derives Ξ (p.rename (old 2)) :=
     of_eq (rename_comp p Fin.castSucc Fin.castSucc) (under (under proof E) F)
   have hw2 := of_eq (omega_rename w (old 2)) (lift2 hw)
@@ -389,10 +232,8 @@ theorem compare_compiled {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ (.equal F O) := by
   apply ForcingAtomicCode.eliminate_compiled hZ equality Reln w a x y C hc (.equal F O)
   intro l Δ r v hZ1 lift h2 hK hQ hB hI hRun
-  have hw1 := of_eq (omega_rename w r) (lift hw)
-  have ht1 := of_eq (SyntaxNumeralSyntax.numeral_rename 2 t r) (lift ht)
-  have hf1 := of_eq (SyntaxNumeralSyntax.numeral_rename (k+2) f r) (lift hf)
-  have hn1 := of_eq (PureQuotationSyntax.formula_rename (ForcingAtomicCode.template equality Reln) w N r) (lift hn)
+  move_facts lift with [hw => hw1, ht => ht1 : SyntaxNumeralSyntax.numeral_rename,
+    hf => hf1 : SyntaxNumeralSyntax.numeral_rename, hn => hn1 : PureQuotationSyntax.formula_rename]
   have e0 := SyntaxNumerals.unique hZ1 2 (v 0) (r t) h2 ht1
   have e1 := SyntaxNumerals.unique hZ1 (k+2) (v 1) (r f) hK hf1
   have e2 := OriginalTreeQuotationUnique.tree_unique hZ1
@@ -479,10 +320,7 @@ def directData {k m} (equality : Bool) (Reln : Formula (k+2)) (w a f z b D S x y
           ((SyntaxForestSyntax.forest 2 w (SetLanguage.args2 (v 3) (v 2)) (v 4)).conj
             (SyntaxMixedFormulaJudgmentSyntax.substituted w (v 4) S (v 0) f z b (v 1) F)))))
 
-theorem directData_rename {k m l} (equality : Bool) (Reln : Formula (k+2)) (w a f z b D S x y F : Fin m)
-    (v : Fin 5 → Fin m) (r : Fin m → Fin l) :
-    (directData equality Reln w a f z b D S x y F v).rename r =
-      directData equality Reln (r w) (r a) (r f) (r z) (r b) (r D) (r S) (r x) (r y) (r F) (fun i => r (v i)) := by
+derive_rename directData {k m l} (equality : Bool) (Reln : Formula (k+2)) (w a f z b D S x y F : Fin m) (v : Fin 5 → Fin m) (r : Fin m → Fin l) by
   simp only [directData, Formula.rename, SyntaxNumeralSyntax.numeral_rename, PureQuotationSyntax.formula_rename,
     substituted_rename, SyntaxForestSyntax.forest_rename, ProofTreeEntryFacts.args2_map,
     SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
@@ -491,10 +329,7 @@ def direct {k m} (equality : Bool) (Reln : Formula (k+2)) (w a f z b D S x y F :
   existsMany 5 (directData equality Reln (old 5 w) (old 5 a) (old 5 f) (old 5 z) (old 5 b)
     (old 5 D) (old 5 S) (old 5 x) (old 5 y) (old 5 F) (slot 5))
 
-theorem direct_rename {k m l} (equality : Bool) (Reln : Formula (k+2))
-    (w a f z b D S x y F : Fin m) (r : Fin m → Fin l) :
-    (direct equality Reln w a f z b D S x y F).rename r =
-      direct equality Reln (r w) (r a) (r f) (r z) (r b) (r D) (r S) (r x) (r y) (r F) := by
+derive_rename direct {k m l} (equality : Bool) (Reln : Formula (k+2)) (w a f z b D S x y F : Fin m) (r : Fin m → Fin l) by
   simp only [direct, existsMany_rename, directData_rename, lift_old, lift_slot]
 
 private theorem with_pair_outputs {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -514,11 +349,8 @@ private theorem with_pair_outputs {k m} {Γ : Context m} (hZ : ZFContext.Evidenc
     (SyntaxForestSyntax.forest 2 (r w) (SetLanguage.args2 (r Y) (r X)) (xs 0))) he
     (direct equality Reln w a f z b D S x y F)
   intro l Δ r xs hZ1 lift h
-  have hw1 := of_eq (omega_rename w r) (lift hw)
-  have ht1 := of_eq (SyntaxNumeralSyntax.numeral_rename 2 t r) (lift ht)
-  have hn1 := of_eq (PureQuotationSyntax.formula_rename (ForcingAtomicCode.template equality Reln) w N r) (lift hn)
-  have hx1 := of_eq (substituted_rename w D S a f z b x X r) (lift hx)
-  have hy1 := of_eq (substituted_rename w D S a f z b y Y r) (lift hy)
+  move_facts lift with [hw => hw1, ht => ht1 : SyntaxNumeralSyntax.numeral_rename,
+    hn => hn1 : PureQuotationSyntax.formula_rename, hx => hx1 : substituted_rename, hy => hy1 : substituted_rename]
   have hDirect := direct_at_pair hZ1 equality Reln (r w) (r t) (r a) (r f) (r z) (r b) (r D) (r S) (xs 0)
     (r x) (r y) (r X) (r Y) (r C) (r N) (r F) hw1 ht1
     (of_eq (SyntaxNumeralSyntax.numeral_rename (k+2) f r) (lift hf))
@@ -603,76 +435,5 @@ theorem direct_from_compiled {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   exact direct_from_typed_compiled hZ equality Reln w a f z b D S x y C F hw hf hc
     (ForcingAtomicCode.closed_term_target w a z f x hz contexts hx)
     (ForcingAtomicCode.closed_term_target w a z f y hz contexts hy) hF
-
-/-- The actual atomic query under a bound-only change is itself an atomic
-compilation at the new bound scope. The name codes are the query's actual images. -/
-theorem compile_identity_query {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (equality : Bool) (Reln : Formula (k+2)) (w a f A D S x y F : Fin m)
-    (v : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f))
-    (hS : Derives Γ (ForcingAtomicCode.identityImages w A f S))
-    (h : Derives Γ (directData equality Reln w a f A f D S x y F v)) :
-    Derives Γ (ForcingAtomicCode.compiled equality Reln w A (v 2) (v 3) F) := by
-  have ht := Derives.conjL h
-  have hQuote := Derives.conjL (.conjR h)
-  have hx := Derives.conjL (.conjR (.conjR h))
-  have hy := Derives.conjL (.conjR (.conjR (.conjR h)))
-  have hForest := Derives.conjL (.conjR (.conjR (.conjR (.conjR h))))
-  have hRun := Derives.conjR (.conjR (.conjR (.conjR (.conjR h))))
-  have hX := SyntaxCodedMixedTermTyping.target_type w D S a f A f x (v 2) hx
-  have hY := SyntaxCodedMixedTermTyping.target_type w D S a f A f y (v 3) hy
-  let template := ForcingAtomicCode.template equality Reln
-  have hType := PureQuotationFormulaTyping.formula_type hZ template w (v 0) f (v 1) hw
-    (by
-      change Derives Γ (SyntaxNumeralSyntax.numeral (List.replicate 2 YesMetaZFC.SetTheory.SetSort.set).length (v 0))
-      simpa only [List.length_replicate] using ht)
-    (by
-      change Derives Γ (SyntaxNumeralSyntax.numeral (List.replicate (k+2) YesMetaZFC.SetTheory.SetSort.set).length f)
-      simpa only [List.length_replicate] using hf) hQuote
-  have hBound := ForcingAtomicCode.bound_forest_typed hZ w (v 0) A f (v 4)
-    (SetLanguage.args2 (v 3) (v 2)) hw ht (.conjL hX)
-    (Fin.cases hY (Fin.cases hX (fun i => Fin.elim0 i))) hForest
-  exact ForcingAtomicCode.intro_compiled equality Reln w A (v 2) (v 3) F (v 0) f (v 1) (v 4) S
-    ht hf (.conjI hQuote hType) hForest hBound hS hRun
-
-/-- A source atom term has empty free scope. The two actual condition
-overwrites therefore read the same bound-table field for that term. -/
-theorem closed_image_agreement_at_scopes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w a f z d e b D S T x X Y : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hx : Derives Γ (SyntaxTermSyntax.term w a z x))
-    (hX : Derives Γ (substituted w D S a f d b x X))
-    (hY : Derives Γ (substituted w D T a f e b x Y)) : Derives Γ (.equal X Y) := by
-  apply OriginalTermScopeElimination.eliminate w a z x (.equal X Y) hx
-  intro bound
-  cases bound with
-  | false =>
-    let E := SyntaxTermSyntax.branchWitness false w z x
-    have hE : Derives (Context.add E (Context.image Formula.raise Γ)) E := .hyp (Or.inl rfl)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (under hz E)
-    exact .botE (.impE (empty_at z.castSucc (Fin.last m) hz1) (.conjL hE))
-  | true =>
-    let E := SyntaxTermSyntax.branchWitness true w a x
-    let Δ := Context.add E (Context.image Formula.raise Γ)
-    have hE : Derives Δ E := .hyp (Or.inl rfl)
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw E)
-    have left := of_eq (substituted_rename w D S a f d b x X Fin.castSucc) (under hX E)
-    have right := of_eq (substituted_rename w D T a f e b x Y Fin.castSucc) (under hY E)
-    have hZ1 := ZFContext.under hZ E
-    have read (L scope U : Fin (m+1))
-        (h : Derives Δ (substituted w.castSucc D.castSucc L a.castSucc f.castSucc scope b.castSucc x.castSucc U)) :
-        Derives Δ (StructuralListFieldSyntax.field w.castSucc D.castSucc (Fin.last m) U) :=
-      .conjR (.impE (.conjL (SyntaxCodedMixedTermFields.at_field hZ1 true w.castSucc D.castSucc L
-        a.castSucc f.castSucc scope b.castSucc x.castSucc U (Fin.last m) hw1
-        (.conjL (SyntaxCodedMixedTermTyping.input_of_substituted _ _ _ _ _ _ _ _ _ h)) (.conjR hE))) h)
-    exact StructuralListFieldValues.unique hZ1 w.castSucc D.castSucc (Fin.last m) X.castSucc Y.castSucc hw1
-      (SyntaxVariableDecode.index_natural true w.castSucc (Fin.last m) x.castSucc (.conjR hE))
-      (read S.castSucc d.castSucc X.castSucc left) (read T.castSucc e.castSucc Y.castSucc right)
-
-theorem closed_image_agreement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w a f z b D S T x X Y : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hx : Derives Γ (SyntaxTermSyntax.term w a z x))
-    (hX : Derives Γ (substituted w D S a f z b x X))
-    (hY : Derives Γ (substituted w D T a f z b x Y)) : Derives Γ (.equal X Y) :=
-  closed_image_agreement_at_scopes hZ w a f z z z b D S T x X Y hw hz hx hX hY
 
 end PPAC.Migration.ForcingAtomicMono

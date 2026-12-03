@@ -4,9 +4,7 @@ conditions; their filter is upward closed for the forcing order. -/
 import PPAC.Migration.ForcingLocalNameDescent
 
 namespace PPAC.Migration.ForcingLocalAtomic
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingPowerName (Subset)
 open ForcingProductFamily (Presentation)
@@ -14,12 +12,8 @@ open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ForcingSupportingRoot (Code code_mem exists_code code_le)
 open ForcingAtomicRelations (Forces)
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Source GenericFilter = order ideal of the opposite forcing order.
 No dense-set meeting assumption is needed for the local quotient laws. -/
@@ -44,13 +38,6 @@ def cohenFilter {k : Nat} (X g : Fin k) : Formula k :=
             (.ex ((Formula.mem (Fin.last (k+2)) g.castSucc.castSucc.castSucc).conj
               ((Source.SetLanguage.subset (Fin.last k).castSucc.castSucc (Fin.last (k+2))).conj
                 (Source.SetLanguage.subset (Fin.last (k+1)).castSucc (Fin.last (k+2))))))))))))
-
-theorem cohenFilter_semantics {k : Nat} (env : Fin k → M.Carrier .set) (X g : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (cohenFilter X g) ↔
-      CohenFilter (env X) (env g) := by
-  simp only [cohenFilter,CohenFilter,Formula.Realize,ForcingLabelPermutations.subset_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
 
 /-- Actual local equality at the fixed ground diagram, with a Cohen witness
 in the supplied filter and the actual Product/WithTop condition code. -/

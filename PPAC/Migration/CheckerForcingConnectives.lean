@@ -9,7 +9,6 @@ open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.SetTheory
 open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
 open SetTheory.Definitional Internal Source HornBinderSyntax HenkinAtoms HenkinAssignment
 open CheckerRelocatedQuery (Compiled compiled_at)
-open SyntaxRenameQuerySyntax (of_eq)
 attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
 set_option maxRecDepth 16384
 set_option maxHeartbeats 1200000

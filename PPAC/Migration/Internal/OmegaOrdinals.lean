@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectCheckedSequences
+import PPAC.Migration.Internal.CheckedSequence
 import PPAC.Migration.ObjectOrdinalBasic
 
 /-! 全部内部ω成员满足原完整序数定义；用于已证对象超限递归的自然数实例。 -/
@@ -49,33 +49,4 @@ theorem at_member {m} {Γ : Context m} (w x : Fin m)
     simpa only [Formula.instantiate, Formula.rename, ordinal_rename,
       Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
   exact .impE hi' hx
-
-def assumptions : Theory := fun q => q = Source.SetLanguage.foundation ∨ q = Source.SetLanguage.separation matrix
-
-def sentence : Source.Sentence := ((omega (0 : Fin 1)).imp
-  (.all ((Formula.mem (Fin.last 1) (0 : Fin 1).castSucc).imp (ordinal (Fin.last 1))))).close
-
-theorem source_proof : Derives (assumptions.at 0) sentence := by
-  apply close_derives
-  apply Derives.impI
-  have hf : Derives (assumptions.at 1) (Source.SetLanguage.foundation.rename Fin.elim0) := .hyp ⟨_, Or.inl rfl, rfl⟩
-  have hs : Derives (assumptions.at 1) ((Source.SetLanguage.separation matrix).rename Fin.elim0) := .hyp ⟨_, Or.inr rfl, rfl⟩
-  exact elements 0 (add hf _) (add hs _) (.hyp (Or.inl rfl))
-
-theorem source_ZF_proof : Derives (Source.SetLanguage.ZF.at 0) sentence := by
-  refine Derives.weaken ?_ source_proof
-  rintro q ⟨s, hs, rfl⟩
-  rcases hs with rfl | rfl
-  · exact ⟨_, Source.SetLanguage.IsZFAxiom.foundation, rfl⟩
-  · exact ⟨_, Source.SetLanguage.IsZFAxiom.separation matrix, rfl⟩
-
-theorem kernel_certificate : YesMetaZFC.Logic.FirstOrder.Derives (TheoryTransport.theory assumptions) []
-    (Translation.sentence sentence) := TheoryTransport.sentence source_proof
-
-theorem native_proof : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence sentence) := by
-  apply YesMetaZFC.Logic.FirstOrder.Derives.theory_cut (hFormula := kernel_certificate)
-  rintro q ⟨s, hs, rfl⟩
-  rcases hs with rfl | rfl
-  · exact ZFEquivalence.source_foundation
-  · exact SeparationSyntax.source_separation matrix
 end PPAC.Migration.Internal.OmegaOrdinals

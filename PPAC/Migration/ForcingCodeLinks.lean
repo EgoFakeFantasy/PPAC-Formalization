@@ -5,9 +5,7 @@ import PPAC.Migration.ForcingPersistentCodes
 import PPAC.Migration.ForcingOrdinalRoot
 
 namespace PPAC.Migration.ForcingCodeLinks
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingSupportSize (MapsTo Injection Small)
 open ForcingProductFamily (Presentation)
@@ -18,12 +16,8 @@ open ConstructionComponentVertices (Vertex Arrow)
 open ConstructionFractionOrder (NatLe)
 open ForcingPrincipalFilter (EqF)
 open ForcingPersistentCodes (Same)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Links {k : Nat} (R : Formula (k+2)) (env : Fin k → M.Carrier .set)
     (W w D I mul q chain d vertex tau a : M.Carrier .set) : Prop :=
@@ -110,19 +104,6 @@ theorem links_common
   obtain ⟨rr,idx,UR,s',b',V',hcr,hcs,hroot,_,ham⟩ := hb
   obtain ⟨rfl,rfl,rfl⟩ := ConstructionComponentCarrier.code_injective hs hcs
   exact ⟨rr,idx,UR,r,index,U,hcr,hc,hroot,hr,s,b,V,m,n,hv',ham,han⟩
-
-include hM hm hp in
-theorem links_congr {r index U : M.Carrier .set}
-    (hd : (Project.FirstOrderSemantics.reduct M).mem d (env (rho 3))) (hc : Code vertex r index U)
-    (h : Links (orderFormula (rho 0) mul) env (env (rho 6)) w (env (rho 0)) I (env mul) q chain d vertex tau a)
-    (he : EqF (orderFormula (rho 0) mul) env (env (rho 6)) d r tau sigma) :
-    Links (orderFormula (rho 0) mul) env (env (rho 6)) w (env (rho 0)) I (env mul) q chain d vertex sigma a := by
-  obtain ⟨N,hN,h⟩ := at_code hc h
-  refine ⟨r,index,U,hc,N,hN,?_⟩
-  intro i hi hNi
-  obtain ⟨target,name,n,hv,hn,ha,hf⟩ := h i hi hNi
-  obtain ⟨s,b,V,_,hr,_,_⟩ := arrow_data hc ha
-  exact ⟨target,name,n,hv,hn,ha,ForcingPrincipalFilter.eqF_trans hM env rho mul hm hp hd hr.1 hf he⟩
 
 include hM hm hp hw hChain in
 theorem links_same
@@ -271,91 +252,6 @@ theorem links_eq_iff_same {q zero root vertices chain names d vertex r index U b
     exact ForcingPrincipalFilter.eqF_trans hM env rho mul hm hpres hd hr.1
       (ForcingPrincipalFilter.eqF_symm hM hfa) hfb
 end Reflection
-
-def lawsSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w mul one q zero root vertices chain names d e vertex vertexT n r index U tau sigma a b : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one)) (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6))) (.imp (Project.Formula.isOmega (.bound w)) (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo a w names)) (.imp (.mem (.bound d) (.bound (rho 3))) (.imp (.mem (.bound e) (.bound (rho 3))) (.imp (Project.Formula.subset (.bound d) (.bound e)) (.imp (ConstructionComponentCarrier.code vertex r index U) (.imp (links (orderFormula (rho 0) mul) id (rho 6) w (rho 0) I mul q chain d vertex tau a) (.conj (ConstructionComponentCofinal.encodedCommon (rho 0) I mul q root vertex) (.conj (links (orderFormula (rho 0) mul) id (rho 6) w (rho 0) I mul q chain e vertex tau a) (.conj (.imp (ForcingPrincipalFilter.eqF (orderFormula (rho 0) mul) id (rho 6) d r tau sigma) (links (orderFormula (rho 0) mul) id (rho 6) w (rho 0) I mul q chain d vertex sigma a)) (.conj (.imp (ForcingPersistentCodes.same (orderFormula (rho 0) mul) id (rho 6) w chain d a b) (links (orderFormula (rho 0) mul) id (rho 6) w (rho 0) I mul q chain d vertex tau b)) (.imp (ConstructionComponentCofinal.encodedArrow (rho 0) I mul q vertexT vertex n) (links (orderFormula (rho 0) mul) id (rho 6) w (rho 0) I mul q chain d vertexT tau a))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega_freeClosed,
-      ConstructionComponentCofinal.chain_freeClosed,ConstructionComponentCarrier.code_freeClosed,links_freeClosed,
-      ConstructionComponentCofinal.encodedCommon_freeClosed,ConstructionComponentCofinal.encodedArrow_freeClosed,
-      ForcingPrincipalFilter.eqF_freeClosed,ForcingPersistentCodes.same_freeClosed]
-
-theorem laws_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w mul one q zero root vertices chain names d e vertex vertexT n r index U tau sigma a b : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (lawsSentence rho I K B w mul one q zero root vertices chain names d e vertex vertexT n r index U tau sigma a b)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_subset_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ConstructionComponentCofinal.chain_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M),
-    ConstructionComponentCarrier.code_semantics hM,links_semantics hM,
-    ConstructionComponentCofinal.encodedCommon_semantics hM,ConstructionComponentCofinal.encodedArrow_semantics hM,
-    ForcingPrincipalFilter.eqF_semantics hM,ForcingPersistentCodes.same_semantics hM]
-  intro hm hp hw hChain ha hd he hde hc hl
-  exact ⟨links_common hM env rho mul hw hChain hl,links_mono hM env rho mul hm hp he hde hl,
-    fun hf => links_congr hM env rho mul hm hp hd hc hl hf,
-    fun hs => links_same hM env rho mul hm hp hw hChain hd ha hl hs,
-    fun hf => links_restrict hM env rho mul hm hp hd hf hl⟩
-
-theorem laws_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w mul one q zero root vertices chain names d e vertex vertexT n r index U tau sigma a b : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (lawsSentence rho I K B w mul one q zero root vertices chain names d e vertex vertexT n r index U tau sigma a b)) :=
-  ModelTransfer.derives (fun _ hM => laws_models rho I K B w mul one q zero root vertices chain names d e vertex vertexT n r index U tau sigma a b hM)
-
-def equalitySentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q zero root vertices chain names bound d vertex r index U tau sigma a b : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu)) (.imp (ConstructionSaturationIndex.hartogs mu I) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu)) (.imp (ConstructionSaturationMergers.allMergers w history kappa) (.imp (ConstructionTowerHistory.row history kappa (rho 0) mul one mark H C incoming base kappa) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one)) (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6))) (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G)) (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F)) (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain) (.imp (.mem (.bound d) (.bound (rho 3))) (.imp (ConstructionComponentCarrier.code vertex r index U) (.imp (ForcingTailCodes.chainCode rho G F bound w names chain a) (.imp (ForcingTailCodes.chainCode rho G F bound w names chain b) (.imp (links (orderFormula (rho 0) mul) id (rho 6) w (rho 0) I mul q chain d vertex tau a) (.imp (links (orderFormula (rho 0) mul) id (rho 6) w (rho 0) I mul q chain d vertex sigma b) (.iff (ForcingPrincipalFilter.eqF (orderFormula (rho 0) mul) id (rho 6) d r tau sigma) (ForcingPersistentCodes.same (orderFormula (rho 0) mul) id (rho 6) w chain d a b)))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega_freeClosed,
-      Project.Formula.isInfiniteCardinal,ConstructionSaturationIndex.hartogs_freeClosed,
-      ConstructionSaturationMergers.allMergers_freeClosed,ConstructionTowerHistory.row_freeClosed,
-      ConstructionComponentCofinal.chain_freeClosed,ConstructionComponentCarrier.code_freeClosed,links_freeClosed,
-      ForcingTailCodes.chainCode_freeClosed,ForcingPrincipalFilter.eqF_freeClosed,ForcingPersistentCodes.same_freeClosed]
-
-theorem equality_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q zero root vertices chain names bound d vertex r index U tau sigma a b : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (equalitySentence rho I K B w G F mul one mu history kappa mark H C incoming base q zero root vertices chain names bound d vertex r index U tau sigma a b)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM,ForcingSupportSize.small_semantics (M := M),
-    ConstructionSaturationMergers.allMergers_semantics hM,ConstructionTowerHistory.row_semantics hM,
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLabelPermutations.carrier_semantics (M := M),ForcingSupportFilter.filter_semantics (M := M),
-    ConstructionComponentCofinal.chain_semantics hM,ConstructionComponentCarrier.code_semantics hM,
-    ForcingTailCodes.chainCode_semantics hM,links_semantics hM,
-    ForcingPrincipalFilter.eqF_semantics hM,ForcingPersistentCodes.same_semantics hM]
-  intro hw hMu hI hD hMergers hRow hm hp hG hF hChain hd hc ha hb hA hB
-  exact links_eq_iff_same hM hChoice env rho G F mul hw hMu hI hD hMergers hRow hm hp hG hF
-    hChain hd hc ha hb hA hB
-
-theorem equality_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q zero root vertices chain names bound d vertex r index U tau sigma a b : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (equalitySentence rho I K B w G F mul one mu history kappa mark H C incoming base q zero root vertices chain names bound d vertex r index U tau sigma a b))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let witness := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => witness }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (equalitySentence rho I K B w G F mul one mu history kappa mark H C incoming base q zero root vertices chain names bound d vertex r index U tau sigma a b)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (equalitySentence rho I K B w G F mul one mu history kappa mark H C incoming base q zero root vertices chain names bound d vertex r index U tau sigma a b)).mp
-      (equality_models rho I K B w G F mul one mu history kappa mark H C incoming base q zero root vertices chain names bound d vertex r index U tau sigma a b hL hChoice)
 
 
 end PPAC.Migration.ForcingCodeLinks

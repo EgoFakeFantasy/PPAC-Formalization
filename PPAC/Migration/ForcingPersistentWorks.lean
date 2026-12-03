@@ -4,18 +4,12 @@ principal condition. No new family or quotient backend is introduced. -/
 import PPAC.Migration.ForcingPersistentCodes
 
 namespace PPAC.Migration.ForcingPersistentWorks
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingSupportSize (MapsTo)
 open ForcingProductSymmetry (orderFormula)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Bundle {k : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
     (env : Fin k → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
@@ -86,43 +80,12 @@ theorem assemble_at_filter (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env (rho 0)) (env I) (env mul) (env q) objects maps P
   exact ⟨objImage,objects,S,mapImage,maps,P,Q,gluePr,hObjMap,hObj,hS,hMap,hMaps,hP,hpr,hQ,hProjection⟩
 
-
-theorem assemble (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
-    (I K B w one G F mul g q bound labels E root : Fin k)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) (env g)) :
-    ∃ objImage objects S mapImage maps P Q gluePr,
-      Bundle (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun j => env (rho j))
-        (env I) (env G) (env F) (env mul) (env g) (env q) (env bound) (env labels) (env E) (env root)
-        objImage objects S mapImage maps P Q gluePr := by
-  exact assemble_at_filter hM env rho I K B w one G F mul q bound labels E root (env g) hm hp hg
-
 def constructionSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w one G F mul g q bound labels E root : Fin k) : Project.Sentence where
   formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
     (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
     (.imp (ProjectSyntax.encode id (ForcingLocalAtomic.cohenFilter (rho 3) g))
     (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (bundle (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) (fun j => j.succ.succ.succ.succ.succ.succ.succ.succ) (fun j => (rho j).succ.succ.succ.succ.succ.succ.succ.succ) I.succ.succ.succ.succ.succ.succ.succ.succ G.succ.succ.succ.succ.succ.succ.succ.succ F.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ g.succ.succ.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ.succ.succ bound.succ.succ.succ.succ.succ.succ.succ.succ labels.succ.succ.succ.succ.succ.succ.succ.succ E.succ.succ.succ.succ.succ.succ.succ.succ root.succ.succ.succ.succ.succ.succ.succ.succ 7 6 5 4 3 2 1 0))))))))))))
   freeClosed := by simp [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,bundle_freeClosed]
-
-theorem construction_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w one G F mul g q bound labels E root : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence rho I K B w one G F mul g q bound labels E root)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLocalAtomic.cohenFilter_semantics (M := M),bundle_semantics hM]
-  exact assemble hM env rho I K B w one G F mul g q bound labels E root
-
-theorem construction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w one G F mul g q bound labels E root : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence rho I K B w one G F mul g q bound labels E root)) :=
-  ModelTransfer.derives (fun _ hM => construction_models rho I K B w one G F mul g q bound labels E root hM)
 
 /-- PersistentCodes.works_covariance uses this presentation at every stronger
 condition. Only the filter varies; R, Hdom and their ambient parameters stay fixed. -/
@@ -159,27 +122,6 @@ def principalSentence {k : Nat} (rho : Fin 7 → Fin k)
   freeClosed := by
     simp [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
       ForcingPrincipalFilter.principal_freeClosed,bundle_freeClosed]
-
-theorem principal_models {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w one G F mul q bound labels E root d : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (principalSentence rho I K B w one G F mul q bound labels E root d)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ForcingPrincipalFilter.principal_semantics (M := M),bundle_semantics hM]
-  exact assemble_principal hM env rho I K B w one G F mul q bound labels E root
-
-theorem principal_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w one G F mul q bound labels E root d : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (principalSentence rho I K B w one G F mul q bound labels E root d)) :=
-  ModelTransfer.derives (fun _ hM => principal_models rho I K B w one G F mul q bound labels E root d hM)
 
 def Represented {k : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
     (env : Fin k → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
@@ -300,35 +242,6 @@ theorem represented_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   · rintro ⟨b,hb,ha⟩
     exact ⟨g,oi,objects,S,mi,maps,P,Q,pr,b,hg,hB,hb,ha⟩
 
-
-def representationSentence {k : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1)) (rho : Fin 7 → Fin k)
-    (I G F mul q bound labels E root w chain d a g oi objects S mi maps P Q pr : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (ForcingPrincipalFilter.principal (rho 3) d g)
-      (.imp (bundle R Hdom id rho I G F mul g q bound labels E root oi objects S mi maps P Q pr)
-        (.iff (represented R Hdom id rho I G F mul q bound labels E root w chain d a) (.existsE (.conj (.mem (.bound 0) (.bound Q.succ)) (ForcingTailCodes.represents R Hdom (fun j => j.succ) (fun j => (rho j).succ) I.succ G.succ F.succ mul.succ g.succ q.succ bound.succ labels.succ E.succ objects.succ maps.succ root.succ pr.succ w.succ chain.succ a.succ 0))))))
-  freeClosed := by simp [Definitional.Formula.FreeClosed,ForcingPrincipalFilter.principal_freeClosed,
-    bundle_freeClosed,represented_freeClosed,ForcingTailCodes.represents_freeClosed]
-
-theorem representation_models {k : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1)) (rho : Fin 7 → Fin k)
-    (I G F mul q bound labels E root w chain d a g oi objects S mi maps P Q pr : Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (representationSentence R Hdom rho I G F mul q bound labels E root w chain d a g oi objects S mi maps P Q pr)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,ForcingPrincipalFilter.principal_semantics,bundle_semantics hM,
-    represented_semantics hM,ForcingTailCodes.represents_semantics hM]
-  intro hg hB
-  exact represented_iff hM hg hB
-
-theorem representation_kernel_certificate {k : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1)) (rho : Fin 7 → Fin k)
-    (I G F mul q bound labels E root w chain d a g oi objects S mi maps P Q pr : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (representationSentence R Hdom rho I G F mul q bound labels E root w chain d a g oi objects S mi maps P Q pr)) :=
-  ModelTransfer.derives (fun _ hM => representation_models R Hdom rho I G F mul q bound labels E root w chain d a g oi objects S mi maps P Q pr hM)
-
 def lower {k : Nat} : Project.Formula 1 (k+2) := Project.Formula.subset (.bound 1) (.bound 0)
 
 def working {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain : Fin k) : Project.Formula 1 (k+2) :=
@@ -427,9 +340,5 @@ theorem selection_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w one G F mul 
   simp only [Project.Formula.satisfies_imp_iff,
     Project.Formula.satisfies_isSetCodedWellOrder_iff (KuratowskiZF.interpretation hM),Project.Term.eval_bound] at supplied
   exact supplied hWO hLaws
-
-theorem selection_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w one G F mul q bound labels E root zero vertices chain names codes order : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (selectionSentence rho I K B w one G F mul q bound labels E root zero vertices chain names codes order)) :=
-  ModelTransfer.derives (fun _ hM => selection_models rho I K B w one G F mul q bound labels E root zero vertices chain names codes order hM)
 
 end PPAC.Migration.ForcingPersistentWorks

@@ -6,19 +6,13 @@ import PPAC.Migration.ForcingAssignedCompatibility
 import PPAC.Migration.ForcingLabelNames
 
 namespace PPAC.Migration.ForcingAssignedGraph
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingAssigned (Assigned assigned)
 open ForcingAtomicRelations (Forces)
 open ForcingMapConditions (MapRel)
 open ForcingProductSymmetry (orderFormula)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 1000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Witness (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit : Fin k)
@@ -209,54 +203,5 @@ theorem holds_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     exact ⟨t,htr,witness_congr hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit one families hm hp
       (ForcingAtomicBasic.eq_mono hM hpre htW htp hxu) (ForcingAtomicBasic.eq_mono hM hpre htW htp hyv) ht⟩
   exact ⟨step hxu hyv,step (ForcingAtomicBasic.eq_symm hM hxu) (ForcingAtomicBasic.eq_symm hM hyv)⟩
-
-def lawsSentence {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit one p r x y u v : Fin k) (families : Fin 16 → Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-    (.conj (.imp (witness rho I G F mul q bound labels E w top K B zero Q labelMap bit families id p x y)
-    (.mem (.bound p) (.bound (rho 6))))
-    (.conj (.imp (.mem (.bound r) (.bound (rho 6)))
-    (.imp (ProjectSyntax.encode id (ReplacementPredicates.rel (orderFormula (rho 0) mul) id r p))
-    (.imp (witness rho I G F mul q bound labels E w top K B zero Q labelMap bit families id p x y)
-    (witness rho I G F mul q bound labels E w top K B zero Q labelMap bit families id r x y))))
-    (.conj (.imp (.mem (.bound r) (.bound (rho 6)))
-    (.imp (ProjectSyntax.encode id (ReplacementPredicates.rel (orderFormula (rho 0) mul) id r p))
-    (.imp (holds rho I G F mul q bound labels E w top K B zero Q labelMap bit families id p x y)
-    (holds rho I G F mul q bound labels E w top K B zero Q labelMap bit families id r x y))))
-    (.conj (.imp (witness rho I G F mul q bound labels E w top K B zero Q labelMap bit families id p x y)
-    (holds rho I G F mul q bound labels E w top K B zero Q labelMap bit families id p x y))
-    (.conj (.imp (.mem (.bound p) (.bound (rho 6)))
-    (.imp (.forallE (.imp (.mem (.bound 0) (.bound (rho 6).succ))
-    (.imp (ProjectSyntax.encode id (ReplacementPredicates.rel (orderFormula (rho 0) mul) Fin.succ 0 p.succ))
-    (.existsE (.conj (ProjectSyntax.encode id (ReplacementPredicates.rel (orderFormula (rho 0) mul) (fun i => i.succ.succ) 0 1))
-    (holds rho I G F mul q bound labels E w top K B zero Q labelMap bit families (fun i => i.succ.succ) 0 x.succ.succ y.succ.succ))))))
-    (holds rho I G F mul q bound labels E w top K B zero Q labelMap bit families id p x y)))
-    (.imp (ProjectSyntax.encode id (ForcingAtomicRelations.forces true (orderFormula (rho 0) mul) id (rho 6) x u p))
-    (.imp (ProjectSyntax.encode id (ForcingAtomicRelations.forces true (orderFormula (rho 0) mul) id (rho 6) y v p))
-    (.iff (holds rho I G F mul q bound labels E w top K B zero Q labelMap bit families id p x y) (holds rho I G F mul q bound labels E w top K B zero Q labelMap bit families id p u v)))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,witness_freeClosed,holds_freeClosed]
-
-theorem laws_models {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit one p r x y u v : Fin k) (families : Fin 16 → Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (lawsSentence rho I G F mul q bound labels E w top K B zero Q labelMap bit one p r x y u v families)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_iff_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),ForcingMapConditions.rel_semantics (M := M),ForcingAtomicRelations.forces_semantics (M := M),witness_semantics hM,holds_semantics hM]
-  intro hm hp
-  refine ⟨?_,?_,?_,?_,?_,?_⟩
-  · exact witness_condition hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families
-  · exact witness_mono hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit one families hm hp
-  · exact holds_mono hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit one families hm hp
-  · exact witness_holds hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit one families hm hp
-  · exact holds_regular hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit one families hm hp
-  · exact holds_congr hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit one families hm hp
-
-theorem laws_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E w top K B zero Q labelMap bit one p r x y u v : Fin k) (families : Fin 16 → Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (lawsSentence rho I G F mul q bound labels E w top K B zero Q labelMap bit one p r x y u v families)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact laws_models rho I G F mul q bound labels E w top K B zero Q labelMap bit one p r x y u v families hM
 
 end PPAC.Migration.ForcingAssignedGraph

@@ -12,15 +12,12 @@ theorem matrix_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n 
     Derives Γ (LookupTableExecutionSyntax.executed w n i y) := by
   have hc := StructuralConsCore.exists_cons hZ w (env 0) (env 1) hw
     (HornExprSyntax.environmentNat_at w env hn 0) (HornExprSyntax.environmentNat_at w env hn 1)
-  let N := (Formula.mem (Fin.last m) w.castSucc).conj (StructuralListSyntax.consCode w.castSucc (env 0).castSucc (env 1).castSucc (Fin.last m))
-  let Δ := Context.add N (Context.image Formula.raise Γ)
-  apply Derives.exE (p := N) hc
+  obtain_object N := (Formula.mem (Fin.last m) w.castSucc).conj (StructuralListSyntax.consCode w.castSucc (env 0).castSucc (env 1).castSucc (Fin.last m))
+    from hc in Δ : Γ
   have hZ1 := ZFContext.under hZ N
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw N)
   have hx := InsertExistence.exists_insert (env 2).castSucc (env 2).castSucc (ZFContext.arithmetic hZ1).base.pairing (ZFContext.arithmetic hZ1).base.union
-  let S := successor (Fin.last (m+1)) (env 2).castSucc.castSucc
-  let Ξ := Context.add S (Context.image Formula.raise Δ)
-  apply Derives.exE (p := S) hx
+  obtain_object S := successor (Fin.last (m+1)) (env 2).castSucc.castSucc from hx in Ξ : Δ
   have hZ2 := ZFContext.under hZ1 S
   have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 S)
   have hn2 : Derives Ξ (HornExprSyntax.environmentNat 4 w.castSucc.castSucc (fun j => (env j).castSucc.castSucc)) := of_eq
@@ -44,15 +41,8 @@ theorem matrix_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n 
   let Ω := Context.add K (Context.image Formula.raise Ξ)
   apply Derives.exE (p := K) (.conjR hCode)
   have hZ3 := ZFContext.under hZ2 K
-  have hw3 : Derives Ω (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 K)
-  have hn3 : Derives Ω (HornExprSyntax.environmentNat 4 w.castSucc.castSucc.castSucc (fun j => (env j).castSucc.castSucc.castSucc)) := of_eq
-    (HornExprSyntax.environmentNat_rename _ _ _ Fin.castSucc) (under hn2 K)
-  have he3 : Derives Ω (earlier w.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc) := of_eq
-    (earlier_rename _ _ _ Fin.castSucc) (under he2 K)
-  have hC3 : Derives Ω (StructuralListSyntax.consCode w.castSucc.castSucc.castSucc (env 0).castSucc.castSucc.castSucc (env 1).castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc) := of_eq
-    (StructuralListSyntax.consCode_rename _ _ _ _ Fin.castSucc) (under hC0 K)
-  have hs3 : Derives Ω (successor i.castSucc.castSucc.castSucc (env 2).castSucc.castSucc.castSucc) := of_eq
-    (successor_rename _ _ Fin.castSucc) (under hs0 K)
+  move_facts (under · K) with [hw2 => hw3, hn2 => hn3 : HornExprSyntax.environmentNat_rename,
+    he2 => he3 : earlier_rename, hC0 => hC3, hs0 => hs3 : successor_rename]
   have hy3 : Derives Ω (.equal y.castSucc.castSucc.castSucc (env 3).castSucc.castSucc.castSucc) := under (.conjR (.conjR hf)) K
   have hK : Derives Ω K := .hyp (Or.inl rfl)
   have hTail := Derives.conjR (StructuralConsCore.components hZ3 _ _ _ _ hw3
@@ -72,11 +62,7 @@ theorem application_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
   let Δ := Context.add B (HornBinderSyntax.raisedContext 4 Γ)
   apply HornApplicationRules.eliminate_application lookupTail w r R _ ha
   have hZ4 := HornBinderRules.zf_body 4 hZ B
-  have hw4 : Derives Δ (omega (HornBinderSyntax.old 4 w)) := of_eq (omega_rename w (HornBinderSyntax.old 4)) (HornBinderRules.under_body 4 hw B)
-  have hr4 : Derives Δ (row (HornBinderSyntax.old 4 w) (HornBinderSyntax.old 4 n) (HornBinderSyntax.old 4 i) (HornBinderSyntax.old 4 y) (HornBinderSyntax.old 4 r)) := of_eq
-    (row_rename _ _ _ _ _ (HornBinderSyntax.old 4)) (HornBinderRules.under_body 4 hr B)
-  have he4 : Derives Δ (earlier (HornBinderSyntax.old 4 w) (HornBinderSyntax.old 4 R) (HornBinderSyntax.old 4 n)) := of_eq
-    (earlier_rename _ _ _ (HornBinderSyntax.old 4)) (HornBinderRules.under_body 4 he B)
+  move_facts (HornBinderRules.under_body 4 · B) with [hw => hw4, hr => hr4 : row_rename, he => he4 : earlier_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := matrix_execution hZ4 _ _ _ _ _ _ (HornBinderSyntax.slot 4) hw4 hr4 he4 (.conjL hB) (.conjR (.conjR hB))
   exact of_eq (LookupTableExecutionSyntax.executed_rename w n i y (HornBinderSyntax.old 4)).symm ho

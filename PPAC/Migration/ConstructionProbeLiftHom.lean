@@ -4,9 +4,7 @@ import PPAC.Migration.ConstructionProbeHomEvaluationSyntax
 import PPAC.Migration.ConstructionProbeGenerator
 
 namespace PPAC.Migration.ConstructionProbeLiftHom
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw ConstructionProbeRawAction ConstructionProbeHomEvaluation
 open ConstructionProbeHomEvaluationSyntax (LiftGraph)
 open ConstructionProbeWord (WordCarrier word_raw)
@@ -15,11 +13,7 @@ open ConstructionProbeAction (projected)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (Unit Associative)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def PreservesProducts (mul mulN F : M.Carrier .set) : Prop := ∀ x y z fx fy fz,
   Product mul x y z → PureKuratowski.PairMember M x fx F → PureKuratowski.PairMember M y fy F →

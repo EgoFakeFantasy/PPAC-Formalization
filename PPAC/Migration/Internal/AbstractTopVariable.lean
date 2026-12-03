@@ -13,12 +13,9 @@ theorem numeric_field_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bou
       (StructuralListFieldSyntax.field w (SyntaxIndexMapSyntax.selectMap bound R S) i q)) := by
   cases bound with
   | true =>
-    let D := successor (Fin.last m) i.castSucc
-    let Δ := Context.add D (Context.image Formula.raise Γ)
-    apply Derives.exE (p := D) (InsertExistence.exists_insert i i (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union)
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw D)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (under hz D)
-    have he1 := of_eq (SyntaxTopCodedEnvironmentSyntax.abstractCoded_rename w a b A B R S Fin.castSucc) (under he D)
+    obtain_object D := successor (Fin.last m) i.castSucc
+      from (InsertExistence.exists_insert i i (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
+    move_facts (under · D) with [hw => hw1, hz => hz1 : empty_rename, he => he1]
     have hi1 : Derives Δ (.mem i.castSucc a.castSucc) := under hi D
     have hD : Derives Δ D := .hyp (Or.inl rfl)
     have ho := AbstractTopVariablePoint.bound_at_successor (ZFContext.under hZ D)
@@ -43,18 +40,5 @@ theorem numeric_field_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bou
       have ho := AbstractTopVariablePoint.free_at_successor (ZFContext.under (ZFContext.add hZ E) D)
         w.castSucc z.castSucc a.castSucc b.castSucc A.castSucc B.castSucc R.castSucc S.castSucc i.castSucc (Fin.last m) q.castSucc hw1 he1 hi1 (.conjR hD)
       exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, valueSpec, Bool.false_eq_true, ite_false, freeValue_rename, StructuralListFieldSyntax.field_rename, SyntaxIndexMapSyntax.selectMap]) ho
-
-theorem program_at_variable {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool)
-    (w mode z P a b A B R S n q i : Fin m)
-    (hw : Derives Γ (omega w)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 1 mode))
-    (hd : Derives Γ (OriginalTermTraceSyntax.metadata w z P)) (hz : Derives Γ (empty z))
-    (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.abstractCoded w a b A B R S))
-    (hi : Derives Γ (.mem i (SyntaxTermSyntax.limit bound a B))) (hv : Derives Γ (SyntaxVariableSyntax.code bound w i n)) :
-    Derives Γ ((OriginalTransformRowSyntax.run 1 w mode z P n q).iff
-      (TermTransformProgramSyntax.run TermTransformProgramSyntax.termProgram w R S n q)) := by
-  have hr := AbstractVariableRun.run_iff hZ bound w mode z P n i q hw hm hd hv
-  have hf := numeric_field_iff hZ bound w z a b A B R S i n q hw hz he hi
-  have hp := TermTransformProgramVariable.at_variable hZ bound w R S n q i hw hv
-  exact SyntaxTypeLocalTransfer.iff_trans hr (SyntaxTypeLocalTransfer.iff_trans hf (.conjI (.conjR hp) (.conjL hp)))
 
 end PPAC.Migration.Internal.AbstractTopVariable

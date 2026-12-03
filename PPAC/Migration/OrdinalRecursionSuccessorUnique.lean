@@ -15,13 +15,11 @@ def uniqueFiber {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d : Fin m) : F
 def successorMatrix {n} (p : Formula (n+3)) : Formula (n+2) :=
   successorGraph p (fun i => i.castSucc.castSucc) (Fin.last n).castSucc (Fin.last (n+1))
 
-theorem uniqueAt_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d g : Fin m) (r : Fin m → Fin k) :
-    (uniqueAt p ρ d g).rename r = uniqueAt p (fun i => r (ρ i)) (r d) (r g) := by
+derive_rename uniqueAt {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d g : Fin m) (r : Fin m → Fin k) by
   simp only [uniqueAt, Formula.rename, successorGraph_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem uniqueFiber_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d : Fin m) (r : Fin m → Fin k) :
-    (uniqueFiber p ρ d).rename r = uniqueFiber p (fun i => r (ρ i)) (r d) := by
+derive_rename uniqueFiber {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d : Fin m) (r : Fin m → Fin k) by
   simp only [uniqueFiber, Formula.rename, successorGraph_rename, uniqueAt_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
@@ -51,38 +49,19 @@ theorem graphs_unique {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n →
     (hsep : Derives Γ ((Source.SetLanguage.separation IterationSyntax.agreementMatrix.neg).rename Fin.elim0))
     (hdet : Derives Γ (deterministic p ρ)) (hd : Derives Γ (ordinal d))
     (hg : Derives Γ (successorGraph p ρ d g)) (hh : Derives Γ (successorGraph p ρ d h)) : Derives Γ (.equal g h) := by
-  let S := (OmegaSyntax.successor (Fin.last m) d.castSucc).conj (recursor p (paramsUp ρ) g.castSucc (Fin.last m))
-  let Ξ := Context.add S (Context.image Formula.raise Γ)
-  change Derives Γ (.ex S) at hg
-  apply Derives.exE (p := S) hg
-  have he1 : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he S
-  have hfoundation1 : Derives Ξ (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hfoundation S
-  have hsep1 : Derives Ξ ((Source.SetLanguage.separation IterationSyntax.agreementMatrix.neg).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hsep S
-  have hdet1 : Derives Ξ (deterministic p (paramsUp ρ)) := by
-    simpa only [Formula.raise, deterministic_rename] using under hdet S
-  have hd1 : Derives Ξ (ordinal d.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under hd S
-  have hh1 : Derives Ξ (successorGraph p (paramsUp ρ) d.castSucc h.castSucc) := by
-    simpa only [Formula.raise, successorGraph_rename] using under hh S
+  obtain_object [change] S := (OmegaSyntax.successor (Fin.last m) d.castSucc).conj (recursor p (paramsUp ρ) g.castSucc (Fin.last m))
+    from hg in Ξ : Γ
+  move_facts (under · S) with [he => he1 : closed_rename, hfoundation => hfoundation1 : closed_rename,
+    hsep => hsep1 : closed_rename, hdet => hdet1 : deterministic_rename, hd => hd1 : ordinal_rename,
+    hh => hh1 : successorGraph_rename]
   have hS : Derives Ξ S := .hyp (Or.inl rfl)
   let T := (OmegaSyntax.successor (Fin.last (m+1)) d.castSucc.castSucc).conj
     (recursor p (paramsUp (paramsUp ρ)) h.castSucc.castSucc (Fin.last (m+1)))
   let Ψ := Context.add T (Context.image Formula.raise Ξ)
   change Derives Ξ (.ex T) at hh1
   apply Derives.exE (p := T) hh1
-  have he2 : Derives Ψ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he1 T
-  have hfoundation2 : Derives Ψ (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hfoundation1 T
-  have hsep2 : Derives Ψ ((Source.SetLanguage.separation IterationSyntax.agreementMatrix.neg).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hsep1 T
-  have hdet2 : Derives Ψ (deterministic p (paramsUp (paramsUp ρ))) := by
-    simpa only [Formula.raise, deterministic_rename] using under hdet1 T
-  have hd2 : Derives Ψ (ordinal d.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under hd1 T
+  move_facts (under · T) with [he1 => he2 : closed_rename, hfoundation1 => hfoundation2 : closed_rename,
+    hsep1 => hsep2 : closed_rename, hdet1 => hdet2 : deterministic_rename, hd1 => hd2 : ordinal_rename]
   have hS2 : Derives Ψ ((OmegaSyntax.successor (Fin.last m).castSucc d.castSucc.castSucc).conj
       (recursor p (paramsUp (paramsUp ρ)) g.castSucc.castSucc (Fin.last m).castSucc)) := by
     simpa only [Formula.raise, S, Formula.rename, OmegaSyntax.successor_rename, recursor_rename] using under hS T
@@ -125,20 +104,9 @@ theorem fiber_of_exists {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n �
     (hsep : Derives Γ ((Source.SetLanguage.separation IterationSyntax.agreementMatrix.neg).rename Fin.elim0))
     (hdet : Derives Γ (deterministic p ρ)) (hd : Derives Γ (ordinal d))
     (hx : Derives Γ (successorExists p ρ d)) : Derives Γ (uniqueFiber p ρ d) := by
-  let G := successorGraph p (paramsUp ρ) d.castSucc (Fin.last m)
-  let Ξ := Context.add G (Context.image Formula.raise Γ)
-  change Derives Γ (.ex G) at hx
-  apply Derives.exE (p := G) hx
-  have he' : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he G
-  have hfoundation' : Derives Ξ (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hfoundation G
-  have hsep' : Derives Ξ ((Source.SetLanguage.separation IterationSyntax.agreementMatrix.neg).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hsep G
-  have hdet' : Derives Ξ (deterministic p (paramsUp ρ)) := by
-    simpa only [Formula.raise, deterministic_rename] using under hdet G
-  have hd' : Derives Ξ (ordinal d.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under hd G
+  obtain_object [change] G := successorGraph p (paramsUp ρ) d.castSucc (Fin.last m) from hx in Ξ : Γ
+  move_facts (under · G) with [he => he' : closed_rename, hfoundation => hfoundation' : closed_rename,
+    hsep => hsep' : closed_rename, hdet => hdet' : deterministic_rename, hd => hd' : ordinal_rename]
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
   have huniq := unique_from_graph p (paramsUp ρ) d.castSucc (Fin.last m) he' hfoundation' hsep' hdet' hd' hG
   have hr : Derives Ξ (uniqueFiber p (paramsUp ρ) d.castSucc) := by

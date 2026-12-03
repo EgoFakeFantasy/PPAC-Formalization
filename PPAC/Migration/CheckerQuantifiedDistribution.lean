@@ -3,7 +3,6 @@ import PPAC.Migration.CheckerQuantifiedRows
 namespace PPAC.Migration.CheckerLogicalBinding
 open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.SetTheory YesMetaZFC.Automation
 open SetTheory.Definitional Internal HenkinAtoms CheckerOpenTruth CheckerOpenRules CheckerLogicalValues CheckerTreeBranches
-open ObjectHorn (Expr)
 attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
 set_option maxRecDepth 16384
 set_option maxHeartbeats 1600000

@@ -16,22 +16,15 @@ def step {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (w : Fin m) : Formula 
 def holds {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (w : Fin m) : Formula m :=
   .all ((Formula.mem (Fin.last m) w.castSucc).imp (pred p (paramsUp ρ) (Fin.last m)))
 
-def sentence {n} (p : Formula (n+1)) : Source.Sentence :=
-  (Formula.all ((omega (Fin.last n)).imp ((base p Fin.castSucc).imp
-    ((step p Fin.castSucc (Fin.last n)).imp (holds p Fin.castSucc (Fin.last n)))))).close
-
-theorem base_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) :
-    (base p ρ).rename r = base p (fun i => r (ρ i)) := by
+derive_rename base {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
   simp only [base, Formula.rename, empty_rename, pred_rename, paramsUp, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem step_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (w : Fin m) (r : Fin m → Fin k) :
-    (step p ρ w).rename r = step p (fun i => r (ρ i)) (r w) := by
+derive_rename step {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (w : Fin m) (r : Fin m → Fin k) by
   simp only [step, Formula.rename, successor_rename, pred_rename, paramsUp, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem holds_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (w : Fin m) (r : Fin m → Fin k) :
-    (holds p ρ w).rename r = holds p (fun i => r (ρ i)) (r w) := by
+derive_rename holds {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (w : Fin m) (r : Fin m → Fin k) by
   simp only [holds, Formula.rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem base_at {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (z : Fin m)

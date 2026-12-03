@@ -21,8 +21,7 @@ theorem fiber_unique {m} {Γ : Context m} (w r s a b c d n q v : Fin m)
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) hf
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hq1 : Derives Δ (renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc q.castSucc) := of_eq (renamed_rename w r s a b c d n q Fin.castSucc) (under hq B)
-  have hv1 : Derives Δ (renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc v.castSucc) := of_eq (renamed_rename w r s a b c d n v Fin.castSucc) (under hv B)
+  move_facts (under · B) with [hq => hq1 : renamed_rename, hv => hv1 : renamed_rename]
   exact eq_trans (at_unique _ _ _ _ _ _ _ _ _ _ (.conjR hB) hq1) (eq_symm (at_unique _ _ _ _ _ _ _ _ _ _ (.conjR hB) hv1))
 
 theorem property_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c d n q v : Fin m)

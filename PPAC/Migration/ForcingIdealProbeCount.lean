@@ -5,20 +5,13 @@ import PPAC.Migration.ConstructionIdealProbes
 import PPAC.Migration.ForcingLocalList
 
 namespace PPAC.Migration.ForcingIdealProbeCount
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingProductSymmetry (orderFormula)
 open ForcingSupportSize (MapsTo Injection)
-open ForcingPrincipalFilter (EqF)
 open ConstructionComponentCofinal (Chain)
 open ConstructionComponentCarrier (Code)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Reindex the existing internal ideal probes by the actual square of mu.
 The native composition graph preserves the edges needed by outsideClass_copies. -/
@@ -197,157 +190,5 @@ theorem source_construct (hM : FirstOrder.Theory.Models M nativeZF)
   exact ForcingConcreteOrdinalCount.count_with_family hM hChoice env rho
     w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq r a U p mark b t Ap Hp XP ordinal enum list Ap delta zero root vertices chain names Ar Hr codes order ranks selection group mu P Power continuum coordS localS labelSet targets copies multipliers
     hw hMu hI hSmall hMergers hRow hm hp hG hF hLabelMap hTop hLabels hLabelBound hq hAq hHq hE hrI hpI hAp hHp hXP ha hmark hb hae hSuba hSubp hEnum hList hJ hzero hNames hChain hRoot hAr hHr hCarrier hOrder hRanks hSelection hFamily hIncl hTwo hP hA hCopies hTargets hMultipliers hProducts hGeometry hIndependent hAp hVertices hCard hmark hEHS hCoord hLocal hK hParameters ⟨id,hId⟩ hLabelCard
-
-def sourceSentence {k : Nat} (rho : Fin 7 → Fin k) (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq r a U p b t Ap Hp XP ordinal enum list delta zero root vertices chain names Ar Hr codes order ranks selection group P Power continuum coordS localS labelSet s j sigma d z : Fin k) : Project.Sentence where
-  formula :=
-    let R := ForcingCodeSelection.relation rho I G F mul q bound labels E root w chain codes order
-    let L := ForcingCohenSelection.liftRelation R id (rho 0) I (rho 2) w
-    Project.Formula.forallClosure k
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-    (.imp (ConstructionSaturationIndex.hartogs mu I)
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu))
-    (.imp (ConstructionSaturationMergers.allMergers w history kappa)
-    (.imp (ConstructionTowerHistory.row history kappa (rho 0) mul one mark H C incoming base kappa)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G))
-    (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn labelMap K))
-    (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty top))
-    (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K labelMap top bit labels))
-    (.imp (ProjectSyntax.encode id (ForcingLabelBound.labelBound (rho 6) I K labelMap top bit bound))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) q Aq))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G Aq Hq))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho Hq E))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection r (rho 0) I))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection p (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) p Ap))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G Ap Hp))
-    (.imp (ProjectSyntax.encode id (ForcingLocalNames.carrier rho G F bound Hp XP))
-    (.imp (.mem (.bound a) (.bound (rho 0)))
-    (.imp (.mem (.bound b) (.bound (rho 0)))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product mul a mark t))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.sub (rho 0) mul r a q))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.sub (rho 0) mul r t p))
-    (.imp (Project.Formula.isBijectionFromTo PureKuratowskiProject.convention (.bound enum) (.bound ordinal) (.bound XP))
-    (.imp (ProjectSyntax.encode id (ForcingCollectedName.collected ForcingPowerName.trueTest Fin.elim0 ordinal enum (rho 6) list))
-    (.imp (ConstructionProbeSharedIntersections.conditionalJoins (rho 0) mul)
-    (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty zero))
-    (.imp (ForcingTailCodes.candidates rho G F bound names)
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain)
-    (.imp (ConstructionComponentCarrier.code root r a U)
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) r Ar))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G Ar Hr))
-    (.imp (ForcingTailCodes.carrier rho G F bound w names chain codes)
-    (.imp (Project.Formula.isSetCodedWellOrder PureKuratowskiProject.convention (.bound order) (.bound codes))
-    (.imp (ProjectSyntax.encode id (ForcingOrdinalRanks.ranks L id codes order (rho 6) ranks))
-    (.imp (ProjectSyntax.encode id (ForcingCollectedName.collected L id codes ranks (rho 6) selection))
-    (.imp (ProjectSyntax.encode id (ForcingOrdinalFixed.fixedFamily rho G F group codes ranks))
-    (.imp (Project.Formula.subset (.bound Hr) (.bound group))
-    (.imp (ForcingProductParameters.two B)
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian mu mu P))
-    (.imp (ConstructionComponentCarrier.carrier (rho 0) I mul q vertices)
-    (.imp (ConstructionSaturationCardinals.cardinalsF (rho 0) mul mark mu)
-    (.imp (.mem (.bound mark) (.bound (rho 0)))
-    (.imp (ProjectSyntax.encode id (ForcingHS.hs ForcingProductFamily.actionFormula rho G (rho 6) F E))
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (rho 0) K coordS))
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian coordS B localS))
-    (.imp (Project.Formula.cardinalLessOrEqual PureKuratowskiProject.convention (.bound K) (.bound mu))
-    (.imp (ConstructionConcreteCardinals.parameters w Power continuum mu)
-    (.imp (Project.Formula.equinumerous PureKuratowskiProject.convention (.bound labelSet) (.bound mu))
-    (.imp (ConstructionIdealProbes.allIdeals mu history kappa)
-    (.imp (.neg (Project.Formula.extensionalEq (.bound b) (.bound one)))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho Hp E))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection s (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.sub (rho 0) mul s b p))
-    (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition (rho 2) w d))
-    (.imp (ForcingLocalRecordPullback.supported (rho 0) s d)
-    (.imp (ConstructionCohenCompatibility.restricted Ap d delta)
-    (.imp (ProjectSyntax.encode id (ForcingSupportingRoot.code z d s))
-    (.imp (ConstructionPlacementTriple.imageAt s (rho 0) j)
-    (.imp (ProjectSyntax.encode id (ForcingRelationClassMove.value (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id rho G F I K labelMap top bit labels E j sigma))
-    (.imp (ProjectSyntax.encode id (ForcingOutsideLocal.outside (orderFormula (rho 0) mul) id (rho 6) z sigma list))
-    (ForcingGermDensity.ordinalCount rho mul w top selection r labelSet id delta)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionSaturationIndex.hartogs_freeClosed,ConstructionSaturationMergers.allMergers_freeClosed,
-      ConstructionTowerHistory.row_freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,
-      ForcingTailCodes.candidates_freeClosed,ConstructionComponentCofinal.chain_freeClosed,
-      ConstructionComponentCarrier.code_freeClosed,
-      ForcingTailCodes.carrier_freeClosed,Project.Formula.isSetCodedWellOrder_freeClosed,
-      
-      ForcingProductParameters.two_freeClosed,
-      ConstructionComponentCarrier.carrier_freeClosed,ConstructionSaturationCardinals.cardinalsF_freeClosed,
-      ConstructionConcreteCardinals.parameters_freeClosed,ForcingGermDensity.ordinalCount_freeClosed,ConstructionIdealProbes.allIdeals_freeClosed,
-      Project.Formula.extensionalEq,ForcingLocalRecordPullback.supported_freeClosed,
-      ConstructionCohenCompatibility.restricted_freeClosed,ConstructionPlacementTriple.imageAt_freeClosed]
-
-theorem source_models {k : Nat} (rho : Fin 7 → Fin k) (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq r a U p b t Ap Hp XP ordinal enum list delta zero root vertices chain names Ar Hr codes order ranks selection group P Power continuum coordS localS labelSet s j sigma d z : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (sourceSentence rho w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq r a U p b t Ap Hp XP ordinal enum list delta zero root vertices chain names Ar Hr codes order ranks selection group P Power continuum coordS localS labelSet s j sigma d z)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_subset_iff,Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM,ForcingSupportSize.small_semantics (M := M),
-    ConstructionSaturationMergers.allMergers_semantics hM,ConstructionTowerHistory.row_semantics hM,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ForcingProductFamily.presentation_semantics (M := M),ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingSupportFilter.filter_semantics (M := M),ForcingConditionGraphs.functionOn_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M),ForcingLabelSet.labelSet_semantics (M := M),
-    ForcingLabelBound.labelBound_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ForcingSupportedNames.range_semantics (M := M),ForcingLabelPermutations.fixing_semantics (M := M),
-    ForcingSupportedNames.supported_semantics (M := M),ForcingTailCodes.candidates_semantics hM,
-    ConstructionComponentCofinal.chain_semantics hM,ConstructionComponentCarrier.code_semantics hM,
-    ForcingLocalNames.carrier_semantics (M := M),
-    ForcingDiagramOrder.product_semantics (M := M),ForcingDiagramOrder.sub_semantics (M := M),
-    Project.Formula.satisfies_isBijectionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ForcingCollectedName.collected_semantics (M := M),
-    ForcingTailCodes.carrier_semantics hM,Project.Formula.satisfies_isSetCodedWellOrder_iff (KuratowskiZF.interpretation hM),
-    ForcingOrdinalRanks.ranks_semantics (M := M),ForcingOrdinalFixed.fixedFamily_semantics (M := M),
-    
-    ForcingCohenCoordinates.cartesian_semantics (M := M),
-    ForcingProductParameters.two_semantics (M := M),
-    ConstructionComponentCarrier.carrier_semantics hM,ConstructionSaturationCardinals.cardinalsF_semantics hM,
-    ForcingHS.hs_semantics (M := M),ConstructionConcreteCardinals.parameters_semantics hM,
-    Project.Formula.satisfies_cardinalLessOrEqual_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_equinumerous_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ForcingGermDensity.ordinalCount_semantics hM,
-    ConstructionIdealProbes.allIdeals_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ForcingCohenConditions.condition_semantics (M := M),ForcingLocalRecordPullback.supported_semantics hM,
-    ConstructionCohenCompatibility.restricted_semantics hM,ForcingSupportingRoot.code_semantics (M := M),
-    ConstructionPlacementTriple.imageAt_semantics hM,ForcingRelationClassMove.value_semantics (M := M),
-    ForcingOutsideLocal.outside_semantics (M := M)]
-  exact source_construct hM hChoice env rho w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq r a U p b t Ap Hp XP ordinal enum list delta zero root vertices chain names Ar Hr codes order ranks selection group P Power continuum coordS localS labelSet s j sigma d z
-
-theorem source_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq r a U p b t Ap Hp XP ordinal enum list delta zero root vertices chain names Ar Hr codes order ranks selection group P Power continuum coordS localS labelSet s j sigma d z : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (sourceSentence rho w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq r a U p b t Ap Hp XP ordinal enum list delta zero root vertices chain names Ar Hr codes order ranks selection group P Power continuum coordS localS labelSet s j sigma d z))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let witness := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    {bound := Fin.elim0,free := fun _ => witness}
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (sourceSentence rho w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq r a U p b t Ap Hp XP ordinal enum list delta zero root vertices chain names Ar Hr codes order ranks selection group P Power continuum coordS localS labelSet s j sigma d z)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (sourceSentence rho w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq r a U p b t Ap Hp XP ordinal enum list delta zero root vertices chain names Ar Hr codes order ranks selection group P Power continuum coordS localS labelSet s j sigma d z)).mp
-      (source_models rho w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq r a U p b t Ap Hp XP ordinal enum list delta zero root vertices chain names Ar Hr codes order ranks selection group P Power continuum coordS localS labelSet s j sigma d z hL hChoice)
 
 end PPAC.Migration.ForcingIdealProbeCount

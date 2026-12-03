@@ -11,15 +11,12 @@ def existsOperation {m} (a h : Fin m) : Formula m := .ex (operation a.castSucc h
 
 def matrix : Formula 3 := operation 0 1 2
 
-theorem operation_rename {m k} (a h y : Fin m) (r : Fin m → Fin k) :
-    (operation a h y).rename r = operation (r a) (r h) (r y) := by
-  simp only [operation, Formula.rename, PowerValueSyntax.range_rename, unionOf_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename operation {m k} (a h y) with r using
+  [Formula.rename, PowerValueSyntax.range_rename, unionOf_rename, Formula.liftRen, Fin.lastCases_last,
+   Fin.lastCases_castSucc]
 
-theorem existsOperation_rename {m k} (a h : Fin m) (r : Fin m → Fin k) :
-    (existsOperation a h).rename r = existsOperation (r a) (r h) := by
-  simp only [existsOperation, Formula.rename, operation_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsOperation {m k} (a h) with r using
+  [Formula.rename, operation_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_operator {m} (ρ : Fin 0 → Fin m) (a h y : Fin m) :
     OrdinalRecursionSyntax.operator matrix ρ a h y = operation a h y := by

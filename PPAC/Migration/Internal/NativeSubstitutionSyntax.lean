@@ -15,24 +15,10 @@ def existsEnvironment {m} {sb sf tb tf : PureSyntaxQuotation.Ctx} (σ : Mapping 
     (w a b c d : Fin m) : Formula m :=
   TermQuotationEnvironmentSyntax.existsEnvironment (NativeSubstitutionImages.images sb σ) (NativeSubstitutionImages.images sf τ) w a b c d
 
-def fiber {m} {sb sf tb tf : PureSyntaxQuotation.Ctx} (σ : Mapping sb tb tf) (τ : Mapping sf tb tf)
-    (w a b c d : Fin m) : Formula m :=
-  TermQuotationEnvironmentSyntax.fiber (NativeSubstitutionImages.images sb σ) (NativeSubstitutionImages.images sf τ) w a b c d
-
 theorem environment_rename {m k} {sb sf tb tf : PureSyntaxQuotation.Ctx} (σ : Mapping sb tb tf) (τ : Mapping sf tb tf)
     (w a b c d R S : Fin m) (ρ : Fin m → Fin k) :
     (environment σ τ w a b c d R S).rename ρ = environment σ τ (ρ w) (ρ a) (ρ b) (ρ c) (ρ d) (ρ R) (ρ S) :=
   TermQuotationEnvironmentSyntax.environment_rename _ _ w a b c d R S ρ
-
-theorem existsEnvironment_rename {m k} {sb sf tb tf : PureSyntaxQuotation.Ctx} (σ : Mapping sb tb tf) (τ : Mapping sf tb tf)
-    (w a b c d : Fin m) (ρ : Fin m → Fin k) :
-    (existsEnvironment σ τ w a b c d).rename ρ = existsEnvironment σ τ (ρ w) (ρ a) (ρ b) (ρ c) (ρ d) :=
-  TermQuotationEnvironmentSyntax.existsEnvironment_rename _ _ w a b c d ρ
-
-theorem fiber_rename {m k} {sb sf tb tf : PureSyntaxQuotation.Ctx} (σ : Mapping sb tb tf) (τ : Mapping sf tb tf)
-    (w a b c d : Fin m) (ρ : Fin m → Fin k) :
-    (fiber σ τ w a b c d).rename ρ = fiber σ τ (ρ w) (ρ a) (ρ b) (ρ c) (ρ d) :=
-  TermQuotationEnvironmentSyntax.fiber_rename _ _ w a b c d ρ
 
 theorem environment_lift {m} {sb sf tb tf : PureSyntaxQuotation.Ctx} (σ : Mapping sb tb tf) (τ : Mapping sf tb tf)
     (w A b C d K H : Fin m) :

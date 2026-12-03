@@ -7,9 +7,8 @@ open Source SourceAlgebra SourceLogic OmegaSyntax RawCodeProjectionSyntax RawCod
 
 theorem zero_forward {m} {Γ : Context m} (w x z y : Fin m)
     (hz : Derives Γ (empty z)) (hy : Derives Γ (get w x z y)) : Derives Γ (step true w x y) := by
-  let B := (iteration false w.castSucc x.castSucc z.castSucc (Fin.last m)).conj (step true w.castSucc (Fin.last m) y.castSucc)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hy
+  obtain_object B := (iteration false w.castSucc x.castSucc z.castSucc (Fin.last m)).conj (step true w.castSucc (Fin.last m) y.castSucc)
+    from hy in Δ : Γ
   have hz1 : Derives Δ (empty z.castSucc) := by simpa only [Formula.raise, empty_rename] using under hz B
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have he := RawCodeProjectionRecursion.iteration_zero false _ _ _ _ hz1 (.conjL hB)
@@ -28,13 +27,10 @@ theorem zero_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x z y : Fi
 theorem successor_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x t r s y : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (ht : Derives Γ (step false w x t)) (hy : Derives Γ (get w x s y)) : Derives Γ (get w t r y) := by
-  let B := (iteration false w.castSucc x.castSucc s.castSucc (Fin.last m)).conj (step true w.castSucc (Fin.last m) y.castSucc)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hy
+  obtain_object B := (iteration false w.castSucc x.castSucc s.castSucc (Fin.last m)).conj (step true w.castSucc (Fin.last m) y.castSucc)
+    from hy in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw B
-  have hs1 : Derives Δ (successor s.castSucc r.castSucc) := by simpa only [Formula.raise, successor_rename] using under hs B
-  have ht1 : Derives Δ (step false w.castSucc x.castSucc t.castSucc) := by simpa only [Formula.raise, step_rename] using under ht B
+  move_facts (under · B) with [hw => hw1, hs => hs1 : successor_rename, ht => ht1 : step_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have htail := RawCodeShift.shift_forward hZ1 false _ _ _ _ _ _ hw1 (under hr B) hs1 ht1 (.conjL hB)
   have hout := intro_get _ _ _ _ _ htail (.conjR hB)
@@ -43,13 +39,10 @@ theorem successor_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x
 theorem successor_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x t r s y : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (ht : Derives Γ (step false w x t)) (hy : Derives Γ (get w t r y)) : Derives Γ (get w x s y) := by
-  let B := (iteration false w.castSucc t.castSucc r.castSucc (Fin.last m)).conj (step true w.castSucc (Fin.last m) y.castSucc)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hy
+  obtain_object B := (iteration false w.castSucc t.castSucc r.castSucc (Fin.last m)).conj (step true w.castSucc (Fin.last m) y.castSucc)
+    from hy in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw B
-  have hs1 : Derives Δ (successor s.castSucc r.castSucc) := by simpa only [Formula.raise, successor_rename] using under hs B
-  have ht1 : Derives Δ (step false w.castSucc x.castSucc t.castSucc) := by simpa only [Formula.raise, step_rename] using under ht B
+  move_facts (under · B) with [hw => hw1, hs => hs1 : successor_rename, ht => ht1 : step_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have htail := RawCodeShift.shift_backward hZ1 false _ _ _ _ _ _ hw1 (under hr B) hs1 ht1 (.conjL hB)
   have hout := intro_get _ _ _ _ _ htail (.conjR hB)

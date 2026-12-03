@@ -13,9 +13,7 @@ theorem at_index {m} {Γ : Context m} (bound : Bool) (w r s a b c d n i : Fin m)
   let l := SyntaxTermSyntax.limit bound a b
   have hf := SyntaxTermImageSyntax.selected bound w r s a b c d hm
   have he := GraphProperties.output_exists f l i (SyntaxTermImageSyntax.image_function _ _ _ _ _ hf) hi
-  let Q := edge f.castSucc i.castSucc (Fin.last m)
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  apply Derives.exE (p := Q) he
+  obtain_object Q := edge f.castSucc i.castSucc (Fin.last m) from he in Δ : Γ
   have hm1 : Derives Δ (maps w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc) :=
     of_eq (maps_rename w r s a b c d Fin.castSucc) (under hm Q)
   have hi1 : Derives Δ (.mem i.castSucc (SyntaxTermSyntax.limit bound a.castSucc b.castSucc)) :=

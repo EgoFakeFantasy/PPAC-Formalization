@@ -14,15 +14,12 @@ def curried {m} (w n : Fin m) : Formula m := .all
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) x := by
   simp only [matrix, MinimalPredicates.pred, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem curried_rename {m k} (w n : Fin m) (ρ : Fin m → Fin k) :
-    (curried w n).rename ρ = curried (ρ w) (ρ n) := by
-  simp only [curried, Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename curried {m k} (w n) with ρ using
+  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem earlier_of_curried {m} {Γ : Context m} (w n : Fin m) (hc : Derives Γ (curried w n)) : Derives Γ (earlier w n) := by
-  apply Derives.allI
-  apply Derives.impI
-  let C := (Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)
-  let Δ := Context.add C (Context.image Formula.raise Γ)
+  assume_object [1] C : (Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)
+    in_context Δ := (Context.image Formula.raise Γ)
   have hc1 : Derives Δ (curried w.castSucc n.castSucc) := of_eq (curried_rename w n Fin.castSucc) (under hc C)
   have hh : Derives Δ ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp (property w.castSucc (Fin.last m)))) :=
     of_eq (by simp only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (Derives.allE (Fin.last m) hc1)
@@ -32,12 +29,8 @@ theorem earlier_of_curried {m} {Γ : Context m} (w n : Fin m) (hc : Derives Γ (
 theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (BoundedInduction.progressive matrix (fun _ : Fin 1 => w) w) := by
   simp only [BoundedInduction.progressive, BoundedInduction.below, matrix_pred, paramsUp]
-  apply Derives.allI
-  apply Derives.impI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) w.castSucc
-  let I := curried w.castSucc (Fin.last m)
-  let Δ := Context.add I (Context.add M (Context.image Formula.raise Γ))
+  assume_object [1] M : Formula.mem (Fin.last m) w.castSucc
+  assume_object I : curried w.castSucc (Fin.last m) in_context Δ := (Context.add M (Context.image Formula.raise Γ))
   have hZ1 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename hZ Fin.castSucc) M) I
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (add (add (Derives.rename Fin.castSucc hw) M) I)
   have he := earlier_of_curried w.castSucc (Fin.last m) (Derives.hyp (Or.inl rfl) : Derives Δ I)
@@ -68,21 +61,5 @@ theorem identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b n 
     (hq : Derives Γ (SyntaxRenameJudgmentSyntax.renamed w R S a b a b n q)) : Derives Γ (.equal n q) := by
   have hi := SyntaxRenameOutput.input_of_renamed hZ w R S a b a b n q hw hq
   exact SyntaxRenameOutputInduction.unique hZ w R S a b a b n n q hw (reflexive hZ w R S a b n hw hr hs (.conjL hi)) hq
-
-theorem identity_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b n q : Fin m)
-    (hw : Derives Γ (omega w)) (hr : Derives Γ (SyntaxIdentityMapSyntax.identityCode w a R))
-    (hs : Derives Γ (SyntaxIdentityMapSyntax.identityCode w b S)) :
-    Derives Γ ((SyntaxRenameJudgmentSyntax.renamed w R S a b a b n q).iff ((FormulaCodeSyntax.formulaCode w n a b).conj (.equal n q))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let Q := SyntaxRenameJudgmentSyntax.renamed w R S a b a b n q
-    have hQ : Derives (Context.add Q Γ) Q := .hyp (Or.inl rfl)
-    have hi := SyntaxRenameOutput.input_of_renamed (ZFContext.add hZ Q) w R S a b a b n q (add hw Q) hQ
-    exact .conjI (.conjL hi) (identity (ZFContext.add hZ Q) w R S a b n q (add hw Q) (add hr Q) (add hs Q) hQ)
-  · apply Derives.impI
-    let P := (FormulaCodeSyntax.formulaCode w n a b).conj (.equal n q)
-    have hP : Derives (Context.add P Γ) P := .hyp (Or.inl rfl)
-    have hn := reflexive (ZFContext.add hZ P) w R S a b n (add hw P) (add hr P) (add hs P) (.conjL hP)
-    exact SyntaxRenameJudgmentSubst.subst_q w R S a b a b n n q (.conjR hP) hn
 
 end PPAC.Migration.Internal.SyntaxIdentityInduction

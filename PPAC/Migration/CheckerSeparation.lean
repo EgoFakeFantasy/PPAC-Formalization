@@ -194,7 +194,7 @@ theorem separation_from_entries {g : GroundData (V).Domain} {w z b n Q B c E T Y
   constructor
   · intro hit
     obtain ⟨child,p,edge,gp,eq⟩ := (member name).mp hit
-    obtain ⟨⟨old,entry⟩,atom,state,change,yes⟩ := (point child p gp).mp edge
+    obtain ⟨⟨old,entry⟩,atom,state,substitution,yes⟩ := (point child p gp).mp edge
     obtain ⟨C,xc⟩ := named.classes x
     obtain ⟨D,cd⟩ := named.classes child.val
     have sc := childHS entry
@@ -203,7 +203,7 @@ theorem separation_from_entries {g : GroundData (V).Domain} {w z b n Q B c E T Y
     have memberC := (named.atoms child.val child.property sc parent.val parent.property hp C A cd par).2.mpr
       ⟨p.val,gp,p.property,atom⟩
     exact ⟨(named.atoms x hx sx parent.val parent.property hp C A xc par).2.mp memberC,
-      (sameTest a child sx sc eq).mpr ⟨state,change,p.val,gp,yes⟩⟩
+      (sameTest a child sx sc eq).mpr ⟨state,substitution,p.val,gp,yes⟩⟩
   · rintro ⟨oldMember,yes⟩
     obtain ⟨child,old,edge,go,eq⟩ := (member parent).mp oldMember
     obtain ⟨state,upd,p,gp,hit⟩ := (sameTest a child sx (childHS edge) eq).mp yes
@@ -3186,34 +3186,6 @@ private theorem trace_algebra (s : CheckerUnaryQuery.Frame (V).Domain) {F P X R 
     obtain ⟨U,bound⟩ := (sets A).2
     exact ⟨U,fun x xa yes => bound x xa ⟨x.property,yes⟩⟩
 
-/-- For the assignment quantifier, the bounded graph in the projection rule
-comes from the child cut and the ordinary update relation of L. -/
-theorem PredicateProjections.assignment {w z E H T K B L J n one two pred f}
-    (projections : PredicateProjections hM w z E H T K B L J)
-    (nw : (V).mem n w) (s₁ : (V).SuccessorOf one n) (s₂ : (V).SuccessorOf two one)
-    (typed : HenkinRebase.Typed (M := M) w two z pred) (fn : (V).IsSetFunctionFromTo I f w K)
-    (A length : {t // (V).mem t L})
-    (zf : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM L J ⟨A.val,A.property⟩) nativeZF)
-    (child : (V).Domain → Prop) :
-    let N := CodedConstructibleGround.onCode hM L J ⟨A.val,A.property⟩
-    let H₀ := Project.FirstOrderSemantics.reduct N
-    let next := fun (t y : (V).Domain) => ∃ (ht : (V).mem t L) (hy : (V).mem y L) (x : N.Carrier .set),
-      SetTheory.Internal.Senv_update_d (KuratowskiZF.interpretation zf) ⟨t,ht⟩ length x ⟨y,hy⟩
-    NamedRelation hM w z E H T K n two pred f (fun t y => (V).mem y L ∧ next t y ∧ child y) →
-    (∀ U : N.Carrier .set, ∃ C : N.Carrier .set, ∀ y : N.Carrier .set, H₀.mem y C ↔ H₀.mem y U ∧ child y.val) →
-    ∃ D, (V).mem D L ∧ ∀ t, (V).mem t K → ((V).PairMember I t D B ↔
-      (V).PairMember I t A.val B ∧ ∃ y, (V).mem y L ∧ next t y ∧ child y) := by
-  dsimp only
-  intro named cuts
-  obtain ⟨D,dl,yes,_⟩ := projections nw s₁ s₂ typed fn A _ named (by
-    dsimp only
-    intro U
-    obtain ⟨C,cut⟩ := cuts U
-    obtain ⟨F,graph⟩ := ConstructibleAssignmentCode.transition_graph zf length A U C (fun y => child y.val) cut
-    refine ⟨F,fun t y ta yu => (graph t y ta yu).trans (and_congr ?_ Iff.rfl)⟩
-    exact ⟨fun ⟨x,h⟩ => ⟨t.property,y.property,x,h⟩,fun ⟨_,_,x,h⟩ => ⟨x,h⟩⟩)
-  exact ⟨D,dl,yes⟩
-
 def ForcingRows (w z c E A Q S P R : (V).Domain) (g : GroundData (V).Domain) :=
   ∃ ok : ∀ i, (V).mem (g.params i) g.carrier, ∃ zf : FirstOrder.Theory.Models (codedGround hM g ⟨g.params 1,ok 1⟩) nativeZF,
     ForcingConcreteSystem.Core zf (groundParameters g ok) ∧ Poset hM g P R ∧
@@ -3340,126 +3312,6 @@ theorem from_con (v : Fin 2 → (V).Domain) (con : Source.Formula.Realize (V).me
     (ew.symm ▸ qf) (ze.symm ▸ initial) (ze.symm ▸ label) ((pres.1 _).mp product.property).1
   refine ⟨e,keep,row,?_⟩
   simpa only [ground,CheckerGroundInstance.instanceOf,CheckerGroundInstance.Input.map,keep,hw,hz] using filtered
-
-def GroundPoints (w z H T E K stage W : (V).Domain) (xs : Fin 3 → (V).Domain) :=
-  ∃ member product point one,
-  Value (M := M) (ForcingCollectionPoint.leftOf pointEquation) w xs member ∧
-  Value (M := M) (ForcingCollectionPoint.leftOf (ForcingCollectionPoint.rightOf pointEquation)) w xs product ∧
-  HenkinExistential.Quantified (M := M) true w point W ∧ (V).SuccessorOf one z ∧
-  ∀ candidate, (V).mem candidate K → ∃ B t U instanceCode, Reached hM H B ∧
-    (V).PairMember I candidate candidate E ∧ NameTerm (M := M) w candidate B t ∧
-    HenkinRebase.Rebased hM w one stage point B U ∧ Inst (M := M) w z B one t U instanceCode ∧
-    (V).PairMember I B instanceCode T ∧ ∃ ops left parent pred both,
-      CheckerPointOpening.run hM w ops member left ∧ CheckerPointOpening.run hM w ops product parent ∧
-      CheckerPointOpening.run hM w ops (xs 0) pred ∧
-      HenkinBinary.Head (M := M) 3 w left both instanceCode ∧ HenkinBinary.Head (M := M) 0 w parent pred both ∧
-      ((V).PairMember I B left T ↔ (V).PairMember I B parent T ∧ (V).PairMember I B pred T)
-
-private theorem ground_points {w z F H P T X E R K B b stage equation child one term U W}
-    (d : Data hM w z F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) w F) (rs : Reached hM H stage)
-    {A f C g S₁ S₂ xs} (nat : ∀ i, (V).mem (xs i) w) (graph : Value (M := M) filteredEquation w xs equation)
-    (mixed : HenkinAssignment.Mixed (M := M) w S₁ S₂ A f C g equation child)
-    (ty : HenkinRebase.Typed (M := M) w one b child) (su : (V).SuccessorOf one z)
-    (reb : HenkinRebase.Rebased hM w one b child stage U) (inst : Inst (M := M) w z stage one term U W)
-    (hit : (V).PairMember I stage W T) : GroundPoints hM w z H T E K stage W xs := by
-  obtain ⟨point,head,gp⟩ := equation_point hM d.omega nat graph
-  obtain ⟨member,product,both,hi,ha,gm,gprod⟩ := source_point hM d.omega nat gp
-  obtain ⟨x,A₁,C₁,L₁,R₁,hx,_,m₁⟩ := HenkinMixedHeads.universal hM d.omega head mixed
-  obtain ⟨two,st⟩ := KP.exists_successor (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) one
-  have tx := HenkinQuotientTruth.quantified_body_type hM true d.omega st hx ty
-  obtain ⟨u,r₂,hu⟩ := HenkinQuantifier.rebase_quantifier hM true d.omega st tx ty hx reb
-  obtain ⟨_,_,_,_,mx⟩ := HenkinOpeningFrame.root hM d.omega d.zero inst
-  obtain ⟨p,A₃,C₃,L₃,R₃,hp,_,m₃⟩ := HenkinMixedHeads.universal hM d.omega hu mx
-  have tw := HenkinMixedHeads.typed mx
-  have tp := HenkinQuotientTruth.quantified_body_type hM true d.omega su hp tw
-  refine ⟨member,product,p,one,gm,gprod,hp,su,?_⟩
-  intro candidate hc
-  obtain ⟨B',t,u',out,rb,rc,nt,r₄,ins,atOut⟩ := HenkinQuotientTruth.universal_at_element hM d quot qf rs su tp tw hp hit hc
-  obtain ⟨_,L₅,R₅,_,m₅⟩ := HenkinOpeningFrame.root hM d.omega d.zero ins
-  let ops : List (Operation (V).Domain) := [.mixed L₁ R₁ A₁ f C₁ g,.rebase two b stage,
-    .mixed L₃ R₃ A₃ stage C₃ stage,.rebase one stage B',.mixed L₅ R₅ one B' z B']
-  have path : CheckerPointOpening.run hM w ops point out := ⟨x,m₁,u,r₂,p,m₃,u',r₄,out,m₅,rfl⟩
-  obtain ⟨left,both',root,leftPath,bothPath⟩ := CheckerPointOpening.binary hM 3 d.omega d.zero hi ops path
-  obtain ⟨parent,pred,conj,prodPath,predPath⟩ := CheckerPointOpening.binary hM 0 d.omega d.zero ha ops bothPath
-  have to_ := HenkinMixedHeads.typed m₅
-  obtain ⟨tl,tb⟩ := binary_types hM 3 d.omega root to_
-  obtain ⟨ta,tpr⟩ := binary_types hM 0 d.omega conj tb
-  exact ⟨B',t,u',out,rb,rc,nt,r₄,ins,atOut,ops,left,parent,pred,both',leftPath,prodPath,predPath,root,conj,
-    membership_equation hM d rb tl ta tpr tb to_ conj root atOut⟩
-
-/-- The actual checked Separation application at the product yields an element
-of the Henkin ground. Its witnessed equation has the very substituted matrix
-of this application, including for internally nonstandard parameters. -/
-theorem filtered_ground_witness {m} (v : Fin m → (V).Domain)
-    {w z j b nil args raw q guard count pred full D groundNil : Fin m} {scopes form}
-    (p : ProductApplication (SourceInterpretation.valuation (V).mem v)
-      w z j b nil args raw q guard count pred full D groundNil scopes form)
-    {F H P T X E R K B base seed}
-    (d : Data hM (v w) (v z) F H P T X E R) (quot : HenkinQuotient.Presentation hM X E R K B)
-    (qf : HenkinTrajectory.QuotedFalse (M := M) (v w) F)
-    (initial : (V).PairMember I (v z) base H) (label : HenkinTrajectory.Label (M := M) base (v z) (v z) seed) :
-    ∃ equation child one C name stage term U W,
-      let e := Fin.lastCases (motive := fun _ => (V).Domain) equation v
-      let u := Fin.lastCases (motive := fun _ => (V).Domain) child e
-      Source.Formula.Realize (V).mem e (HornExprSyntax.graph filteredEquation w.castSucc
-        (fun i => (ForcingSchemaSeparation.ParentInputs p.ground.matrix p.ground.copy i).castSucc) (Fin.last m)) ∧
-      Source.Formula.Realize (V).mem u (SyntaxMixedFormulaRecursiveSyntax.check true w.castSucc.castSucc
-        (Fin.last m).castSucc p.table.castSucc.castSucc (p.groundImages 9).castSucc.castSucc
-        p.arity.castSucc.castSucc z.castSucc.castSucc z.castSucc.castSucc p.scope.castSucc.castSucc (Fin.last (m+1))) ∧
-      (V).SuccessorOf one (v z) ∧ (V).mem C K ∧ (V).PairMember I name C E ∧ Reached hM H stage ∧
-      NameTerm (M := M) (v w) name stage term ∧ HenkinRebase.Rebased hM (v w) one (v p.scope) child stage U ∧
-      Inst (M := M) (v w) (v z) stage one term U W ∧ (V).PairMember I stage W T ∧
-      GroundPoints hM (v w) (v z) H T E K stage W (v ∘ ForcingSchemaSeparation.ParentInputs p.ground.matrix p.ground.copy) := by
-  let zf := SourceInterpretation.zf hM v
-  have omega := (ConstructibleParameters.omega_at _ v w).mpr d.omega
-  let slots := ForcingSchemaSeparation.ParentInputs p.ground.matrix p.ground.copy
-  obtain ⟨equation,_,graph⟩ := SourceInterpretation.read v
-    (HornExprExistence.exists_value zf filteredEquation w slots (.hyp omega) p.equation_inputs)
-  let e := Fin.lastCases (motive := fun _ => (V).Domain) equation v
-  let zf₁ := SourceInterpretation.zf hM e
-  have move {A : Source.Formula m} (h : Source.Derives (SourceInterpretation.valuation (V).mem v) A) :
-      Source.Derives (SourceInterpretation.valuation (V).mem e) (A.rename Fin.castSucc) := by
-    apply Source.Derives.hyp
-    simpa only [DefinableMinimaChoice.realize_rename,e,Fin.lastCases_castSucc] using SourceInterpretation.read v h
-  have env := SyntaxRenameQuerySyntax.of_eq (HornExprSyntax.environmentNat_rename _ _ _ Fin.castSucc) (move p.equation_inputs)
-  have parent := SyntaxRenameQuerySyntax.of_eq (HornExprSyntax.graph_rename _ _ _ _ Fin.castSucc) (move p.template)
-  have shape : ForcingSchemaSeparation.separationParentBody = .node (.literal 10) [filteredEquation] := rfl
-  rw [shape] at parent
-  have hw := SyntaxRenameQuerySyntax.of_eq (OmegaSyntax.omega_rename w Fin.castSucc)
-    (move (Source.Derives.hyp omega))
-  have head := Source.Derives.impE (Source.Derives.conjL (HornExprConstructor.constructor_iff zf₁ 1 10
-    (fun _ => filteredEquation) w.castSucc p.body.castSucc (Fin.castSucc ∘ slots) (fun _ => Fin.last m)
-    hw env (fun _ => .hyp graph))) parent
-  have query := SyntaxRenameQuerySyntax.of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename _ _ _ _ _ _ _ _ _ Fin.castSucc) (move p.query)
-  obtain ⟨child,atChild,actual⟩ := SourceInterpretation.read e
-    (ForcingMixedUnary.single_output zf₁ 10 true (Or.inr (Or.inr ⟨rfl,rfl⟩)) _ _ _ _ _ _ _ _ _ _ hw head query)
-  let u := Fin.lastCases (motive := fun _ => (V).Domain) child e
-  have binder : HenkinExistential.Head (M := M) (v w) child (v p.result) := by
-    simpa only [u,e,Fin.lastCases_last,Fin.lastCases_castSucc] using
-      (HenkinExistential.head_at u w.castSucc.castSucc (Fin.last (m+1)) p.result.castSucc.castSucc).mp atChild
-  have typed := (HenkinRebase.typed_at v w z p.scope p.result).mp
-    (SourceInterpretation.read v (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ p.query))
-  have reach := HenkinGroundTruth.all_scopes hM d qf initial label (v p.scope) (HenkinRebase.natural_fields hM typed).1
-  have hit := provable hM d reach typed ((HenkinAssignment.proven_at v w z p.scope p.result).mp (SourceInterpretation.read v p.proof))
-  obtain ⟨one,succ⟩ := KP.exists_successor (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) (v z)
-  have ct := HenkinQuotientTruth.quantified_body_type hM false d.omega succ binder typed
-  obtain ⟨name,stage,term,U,W,hn,rs,nt,reb,ins,yes⟩ := (iff_named hM d qf reach succ ct typed binder).mp hit
-  obtain ⟨C,hC,edge,minimal⟩ := HenkinQuotient.minimum hM d hn
-  refine ⟨equation,child,one,C,name,stage,term,U,W,graph,actual,succ,(quot.names C).mpr ⟨hC,minimal⟩,
-    edge,rs,nt,reb,ins,yes,?_⟩
-  have nat (i : Fin 3) : (V).mem (v (slots i)) (v w) :=
-    SourceInterpretation.read v (HornExprSyntax.environmentNat_at w slots p.equation_inputs i)
-  have gval := (CheckerPointOpening.value_at e filteredEquation w.castSucc (Fin.castSucc ∘ slots) (Fin.last m)).mp graph
-  have same : e ∘ (Fin.castSucc ∘ slots) = v ∘ slots := by
-    funext i
-    simp only [e,Function.comp_apply,Fin.lastCases_castSucc]
-  rw [same] at gval
-  obtain ⟨_,_,_,_,_,mx⟩ := (HenkinMixedHeads.advanced_at u w.castSucc.castSucc (Fin.last m).castSucc
-    p.table.castSucc.castSucc (p.groundImages 9).castSucc.castSucc p.arity.castSucc.castSucc z.castSucc.castSucc
-    z.castSucc.castSucc p.scope.castSucc.castSucc (Fin.last (m+1))).mp actual
-  simp only [u,e,Fin.lastCases_last,Fin.lastCases_castSucc] at gval mx
-  exact ground_points hM d quot qf rs nat gval mx ct succ reb ins yes
 
 end GroundWitness
 end PPAC.Migration.CheckerSeparation

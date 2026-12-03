@@ -30,13 +30,9 @@ theorem bound_read {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r f g a 
   let Δ := Context.add T (Context.image Formula.raise Γ)
   apply Derives.exE hx
   have hZ1 := ZFContext.under hZ T
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw T)
-  have hm1 : Derives Δ (SyntaxVariableImageSyntax.mapped true w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc f.castSucc) := of_eq (SyntaxVariableImageSyntax.mapped_rename true w r a c d f Fin.castSucc) (under hm T)
-  have hl1 : Derives Δ (SyntaxMixedImageLiftSyntax.lifted w.castSucc U.castSucc V.castSucc f.castSucc g.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc n.castSucc k.castSucc h.castSucc) := of_eq (SyntaxMixedImageLiftSyntax.lifted_rename w U V f g a b c d A C n k h Fin.castSucc) (under hl T)
-  have he1 : Derives Δ (edge r.castSucc p.castSucc l.castSucc) := of_eq (edge_rename r p l Fin.castSucc) (under he T)
-  have hi1 : Derives Δ (successor i.castSucc p.castSucc) := of_eq (successor_rename i p Fin.castSucc) (under hi T)
-  have hMaps1 : Derives Δ (SyntaxIndexMapSyntax.maps w.castSucc U.castSucc V.castSucc c.castSucc d.castSucc C.castSucc d.castSucc) := of_eq (SyntaxIndexMapSyntax.maps_rename w U V c d C d Fin.castSucc) (under hMaps T)
-  have hShift1 : Derives Δ (edge U.castSucc l.castSucc j.castSucc) := of_eq (edge_rename U l j Fin.castSucc) (under hShift T)
+  move_facts (under · T) with [hw => hw1, hm => hm1 : SyntaxVariableImageSyntax.mapped_rename,
+    hl => hl1 : SyntaxMixedImageLiftSyntax.lifted_rename, he => he1 : edge_rename, hi => hi1 : successor_rename,
+    hMaps => hMaps1 : SyntaxIndexMapSyntax.maps_rename, hShift => hShift1 : edge_rename]
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hCode := Derives.impE (.conjL (SyntaxVariableImageFields.at_index hZ1 true w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc f.castSucc p.castSucc l.castSucc (Fin.last m) hm1 he1)) hT
   have hNew := SyntaxMixedImageLiftFields.bound_iff hZ1 w.castSucc U.castSucc V.castSucc f.castSucc g.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc n.castSucc k.castSucc h.castSucc i.castSucc p.castSucc (Fin.last m) q.castSucc hl1 hw1 (under hp T) hi1 hT
@@ -57,12 +53,9 @@ theorem free_read {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w s f g a b
   let Δ := Context.add T (Context.image Formula.raise Γ)
   apply Derives.exE hx
   have hZ1 := ZFContext.under hZ T
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw T)
-  have hm1 : Derives Δ (SyntaxVariableImageSyntax.mapped false w.castSucc s.castSucc b.castSucc c.castSucc d.castSucc g.castSucc) := of_eq (SyntaxVariableImageSyntax.mapped_rename false w s b c d g Fin.castSucc) (under hm T)
-  have hl1 : Derives Δ (SyntaxMixedImageLiftSyntax.lifted w.castSucc U.castSucc V.castSucc f.castSucc g.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc n.castSucc k.castSucc h.castSucc) := of_eq (SyntaxMixedImageLiftSyntax.lifted_rename w U V f g a b c d A C n k h Fin.castSucc) (under hl T)
-  have he1 : Derives Δ (edge s.castSucc i.castSucc j.castSucc) := of_eq (edge_rename s i j Fin.castSucc) (under he T)
-  have hMaps1 : Derives Δ (SyntaxIndexMapSyntax.maps w.castSucc U.castSucc V.castSucc c.castSucc d.castSucc C.castSucc d.castSucc) := of_eq (SyntaxIndexMapSyntax.maps_rename w U V c d C d Fin.castSucc) (under hMaps T)
-  have hId1 : Derives Δ (edge V.castSucc j.castSucc j.castSucc) := of_eq (edge_rename V j j Fin.castSucc) (under hId T)
+  move_facts (under · T) with [hw => hw1, hm => hm1 : SyntaxVariableImageSyntax.mapped_rename,
+    hl => hl1 : SyntaxMixedImageLiftSyntax.lifted_rename, he => he1 : edge_rename,
+    hMaps => hMaps1 : SyntaxIndexMapSyntax.maps_rename, hId => hId1 : edge_rename]
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hCode := Derives.impE (.conjL (SyntaxVariableImageFields.at_index hZ1 false w.castSucc s.castSucc b.castSucc c.castSucc d.castSucc g.castSucc i.castSucc j.castSucc (Fin.last m) hm1 he1)) hT
   have hNew := SyntaxMixedImageLiftFields.free_iff hZ1 w.castSucc U.castSucc V.castSucc f.castSucc g.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc n.castSucc k.castSucc h.castSucc i.castSucc (Fin.last m) q.castSucc hl1 hT

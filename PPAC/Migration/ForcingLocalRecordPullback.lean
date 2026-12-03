@@ -2,6 +2,7 @@
 permute_eq_of_pullback_eq:35-58. Actual consumer: LocalWitness.equal_of_record_eq,
 then CodeCardinals.ordinalType_cardinal_le.single. Reuse native definable
 functions, Separation, existing coordinate graphs and Entry/Moved/extensionality. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingCohenCounting
 
 namespace PPAC.Migration.ForcingLocalRecordPullback
@@ -126,16 +127,11 @@ def pullback {m : Nat} (A r p q : Fin m) : Project.Formula 1 m :=
       (.existsE (.conj (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 3) .newest (.bound r.succ.succ.succ.succ))
         (ConstructionCohenCompatibility.entry p.succ.succ.succ.succ 0 2 1)))))))
 
-theorem pullback_freeClosed {m : Nat} (A r p q : Fin m) : (pullback A r p q).FreeClosed := by
-  simp -implicitDefEqProofs [pullback,Definitional.Formula.FreeClosed,ConstructionCohenCompatibility.entry_freeClosed]
-
-theorem pullback_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) m) (A r p q : Fin m) :
-    Project.Formula.satisfies env (pullback A r p q) ↔ Pullback (env.bound A) (env.bound r) (env.bound p) (env.bound q) := by
-  simp only [pullback,Pullback,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),ConstructionCohenCompatibility.entry_semantics hM]
-  rfl
+interpret_project_formula pullback {m} (A r p q) ↔ Pullback
+  closed_with [ConstructionCohenCompatibility.entry_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),
+    ConstructionCohenCompatibility.entry_semantics hM]
 
 theorem preimage_pullback (hM : FirstOrder.Theory.Models M nativeZF) {A I K B C S D T w r f g p q : M.Carrier .set}
     (hC : Cartesian A K C) (hS : Cartesian C B S) (hD : Cartesian I K D) (hT : Cartesian D B T)
@@ -181,16 +177,10 @@ def supported {m : Nat} (A r p : Fin m) : Project.Formula 1 m :=
     (.existsE (.conj (.mem .newest (.bound A.succ.succ.succ.succ))
       (Project.Formula.orderedPairMem PureKuratowskiProject.convention .newest (.bound 3) (.bound r.succ.succ.succ.succ)))))))
 
-theorem supported_freeClosed {m : Nat} (A r p : Fin m) : (supported A r p).FreeClosed := by
-  simp -implicitDefEqProofs [supported,Definitional.Formula.FreeClosed,ConstructionCohenCompatibility.entry_freeClosed]
-
-theorem supported_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) m) (A r p : Fin m) :
-    Project.Formula.satisfies env (supported A r p) ↔ Supported (env.bound A) (env.bound r) (env.bound p) := by
-  simp only [supported,Supported,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),ConstructionCohenCompatibility.entry_semantics hM]
-  rfl
+interpret_project_formula supported {m} (A r p) ↔ Supported
+  closed_with [ConstructionCohenCompatibility.entry_freeClosed]
+  interpreted_with [Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),
+    ConstructionCohenCompatibility.entry_semantics hM]
 
 theorem supported_iff {A r p H : M.Carrier .set} (hH : ConstructionCohenCompatibility.Support p H) :
     Supported A r p ↔ ∀ i, (Project.FirstOrderSemantics.reduct M).mem i H →
@@ -198,11 +188,6 @@ theorem supported_iff {A r p H : M.Carrier .set} (hH : ConstructionCohenCompatib
   constructor
   · intro h i hi; obtain ⟨k,b,he⟩ := (hH i).mp hi; exact h i k b he
   · intro h i k b he; exact h i ((hH i).mpr ⟨k,b,he⟩)
-
-theorem pullback_unique (hM : FirstOrder.Theory.Models M nativeZF) {A K C B S w r p q t : M.Carrier .set}
-    (hC : Cartesian A K C) (hS : Cartesian C B S) (hq : Condition S w q) (ht : Condition S w t)
-    (hqpb : Pullback A r p q) (htpb : Pullback A r p t) : q = t :=
-  ConstructionCohenCompatibility.entries_ext hM hC hS hq ht (fun a k b => (hqpb a k b).trans (htpb a k b).symm)
 
 /-- Exact source record comparison before applying the existing coordinate action. -/
 theorem moved_of_equal_pullbacks {A r s pi p q pb : M.Carrier .set}
@@ -237,72 +222,5 @@ theorem transport (hM : FirstOrder.Theory.Models M nativeZF) {A I K B C S w r s 
   have he : t = q := ConstructionCohenCompatibility.entries_ext hM hC hS ht hq
     (fun i k b => (hmt i k b).trans (hm i k b).symm)
   exact ⟨f,g,hf,hfg,hg,hgg,he ▸ him,hm⟩
-
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 11 (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (0 : Fin 11) 2 4))
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (4 : Fin 11) 3 5))
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (1 : Fin 11) 2 6))
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (6 : Fin 11) 3 7))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection (9 : Fin 11) 0 1))
-    (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition (7 : Fin 11) 8 10))
-    (.existsE (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition (6 : Fin 12) 9 0)) (pullback (1 : Fin 12) 10 11 0)))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,pullback_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.FirstOrderSemantics.reduct M).SatisfiesSentence constructionSentence := by
-  apply (Structure.satisfiesSentence_iff _ _).mpr
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ForcingCohenConditions.condition_semantics (M := M),Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    pullback_semantics hM]
-  exact fun hC hS hD hT hr hp => exists_pullback hM hC hS hD hT hr hp
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF [] (Project.fo_sentence constructionSentence) := by
-  apply ModelTransfer.derives
-  intro N hN
-  exact (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hN) constructionSentence).mpr (construction_models hN)
-
-def transportSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 13 (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (1 : Fin 13) 2 4))
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (4 : Fin 13) 3 5))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection (7 : Fin 13) 0 1))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection (8 : Fin 13) 0 1))
-    (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.permutation (1 : Fin 13) 9))
-    (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph (0 : Fin 13) 9 7 8))
-    (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition (5 : Fin 13) 6 10))
-    (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition (5 : Fin 13) 6 11))
-    (.imp (supported (0 : Fin 13) 7 10)
-    (.imp (supported (0 : Fin 13) 8 11)
-    (.imp (pullback (0 : Fin 13) 7 10 12)
-    (.imp (pullback (0 : Fin 13) 8 11 12)
-    (.existsE (.existsE (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation (6 : Fin 15) 1))
-      (.conj (ProjectSyntax.encode id (ForcingCohenCoordinates.graph (6 : Fin 15) 11 1))
-      (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation (7 : Fin 15) 0))
-      (.conj (ProjectSyntax.encode id (ForcingCohenCoordinates.graph (7 : Fin 15) 1 0))
-      (.conj (ProjectSyntax.encode id (ForcingStabilizerTransport.image (0 : Fin 15) 12 13))
-      (ConstructionCohenCompatibility.moved (11 : Fin 15) 12 13))))))))))))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,pullback_freeClosed,supported_freeClosed,ConstructionCohenCompatibility.moved_freeClosed]
-
-theorem transport_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.FirstOrderSemantics.reduct M).SatisfiesSentence transportSentence := by
-  apply (Structure.satisfiesSentence_iff _ _).mpr
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ForcingConditionGraphs.permutation_semantics (M := M),ForcingConditionGraphs.compositionGraph_semantics (M := M),
-    ForcingCohenConditions.condition_semantics (M := M),supported_semantics hM,pullback_semantics hM,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,ForcingCohenCoordinates.graph_semantics (M := M),
-    ForcingStabilizerTransport.image_semantics (M := M),ConstructionCohenCompatibility.moved_semantics hM]
-  exact fun hC hS hr hs hpi hm hp hq hps hqs hpr hqr => transport hM hC hS hr hs hpi hm hp hq hps hqs hpr hqr
-
-theorem transport_kernel_certificate : FirstOrder.Derives nativeZF [] (Project.fo_sentence transportSentence) := by
-  apply ModelTransfer.derives
-  intro N hN
-  exact (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hN) transportSentence).mpr (transport_models hN)
 
 end PPAC.Migration.ForcingLocalRecordPullback

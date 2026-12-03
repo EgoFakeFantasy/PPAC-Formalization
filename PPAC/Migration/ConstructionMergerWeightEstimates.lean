@@ -6,20 +6,14 @@ fold/sequence/recursion backend. Full uniform margin is a later obligation. -/
 import PPAC.Migration.ConstructionMergerFiniteWeights
 
 namespace PPAC.Migration.ConstructionMergerWeightEstimates
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts (Subset CutCarrier)
 open ConstructionProbeLetters (Representatives)
 open ConstructionProbeHomEvaluation (Eval)
 open ConstructionMergerFiniteWeights (CoordinateEval HeightValue CostValue)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def productBoundsAt {m : Nat} (w R op Id seed q : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (PureKuratowskiProject.code (.bound q.succ.succ) (.bound 1) (.bound seed.succ.succ))

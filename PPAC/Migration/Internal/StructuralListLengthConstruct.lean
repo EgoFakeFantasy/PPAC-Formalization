@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectStructuralListFields
+import PPAC.Migration.Internal.StructuralListFieldDecode
 
 /-! 原Nil/Cons在指定实际长度上的构造；长度替换只用原对象等词规则。 -/
 namespace PPAC.Migration.Internal.StructuralListLengthConstruct
@@ -16,14 +16,10 @@ theorem nil_length {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n z : Fi
     (hw : Derives Γ (omega w)) (hn : Derives Γ (nilCode w n)) (hz : Derives Γ (empty z)) : Derives Γ (hasLength w n z) := by
   have hv := StructuralListTraceBase.valid_nil hZ w n hw hn
   have hl := StructuralListLengthBasic.exists_length w n hv
-  let L := (Formula.mem (Fin.last m) w.castSucc).conj (hasLength w.castSucc n.castSucc (Fin.last m))
-  let Δ := Context.add L (Context.image Formula.raise Γ)
-  change Derives Γ (.ex L) at hl
-  apply Derives.exE (p := L) hl
+  obtain_object [change] L := (Formula.mem (Fin.last m) w.castSucc).conj (hasLength w.castSucc n.castSucc (Fin.last m))
+    from hl in Δ : Γ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ L
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw L
-  have hn1 : Derives Δ (nilCode w.castSucc n.castSucc) := by simpa only [Formula.raise, nilCode_rename] using under hn L
-  have hz1 : Derives Δ (empty z.castSucc) := by simpa only [Formula.raise, empty_rename] using under hz L
+  move_facts (under · L) with [hw => hw1, hn => hn1, hz => hz1 : empty_rename]
   have hL : Derives Δ L := .hyp (Or.inl rfl)
   have he := StructuralListLengthRules.nil_empty hZ1 _ _ _ hw1 hn1 (.conjR hL)
   have heq := OmegaUniversal.empty_unique _ _ (ZFContext.arithmetic hZ1).base.extensionality he hz1
@@ -35,14 +31,10 @@ theorem cons_length {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n r
     (hr : Derives Γ (hasLength w t r)) (hs : Derives Γ (successor s r)) : Derives Γ (hasLength w n s) := by
   have hv := StructuralListValidity.cons_valid hZ w h t n hw hh (StructuralListLengthBasic.valid_of_length w t r hr) hc
   have hl := StructuralListLengthBasic.exists_length w n hv
-  let L := (Formula.mem (Fin.last m) w.castSucc).conj (hasLength w.castSucc n.castSucc (Fin.last m))
-  let Ξ := Context.add L (Context.image Formula.raise Γ)
-  change Derives Γ (.ex L) at hl
-  apply Derives.exE (p := L) hl
+  obtain_object [change] L := (Formula.mem (Fin.last m) w.castSucc).conj (hasLength w.castSucc n.castSucc (Fin.last m))
+    from hl in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ L
-  have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw L
-  have hc1 : Derives Ξ (consCode w.castSucc h.castSucc t.castSucc n.castSucc) := by simpa only [Formula.raise, consCode_rename] using under hc L
-  have hr1 : Derives Ξ (hasLength w.castSucc t.castSucc r.castSucc) := by simpa only [Formula.raise, hasLength_rename] using under hr L
+  move_facts (under · L) with [hw => hw1, hc => hc1, hr => hr1]
   have hL : Derives Ξ L := .hyp (Or.inl rfl)
   have ht1 := StructuralListLengthBasic.code_member _ _ _ hr1
   have hp := StructuralListLengthRules.cons_predecessor hZ1 _ _ _ _ _ hw1 (under hh L) ht1 hc1 (.conjR hL)
@@ -52,8 +44,7 @@ theorem cons_length {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n r
   change Derives Ξ (.ex P) at hp
   apply Derives.exE (p := P) hp
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 P
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 P
-  have hr2 : Derives Δ (hasLength w.castSucc.castSucc t.castSucc.castSucc r.castSucc.castSucc) := by simpa only [Formula.raise, hasLength_rename] using under hr1 P
+  move_facts (under · P) with [hw1 => hw2, hr1 => hr2]
   have hs2 : Derives Δ (successor s.castSucc.castSucc r.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using under (under hs L) P
   have hL2 : Derives Δ (hasLength w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc) := by simpa only [Formula.raise, hasLength_rename] using under (.conjR hL) P
   have hP : Derives Δ P := .hyp (Or.inl rfl)

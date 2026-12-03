@@ -3,7 +3,6 @@ import PPAC.Migration.Internal.FormulaQuotationAtomicSteps
 /-! 原逻辑构造quotation与实际子混合判断组合；量词要求真实原双表提升而非宿主替换等式。 -/
 namespace PPAC.Migration.Internal.FormulaQuotationLogicalSteps
 open Source SourceAlgebra SourceLogic OmegaSyntax OriginalTreeQuotationSyntax OriginalQuotationFieldSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.NatPacket (Tree)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 

@@ -244,59 +244,6 @@ theorem ordered_table {w L R seed e f n} (ow : (V).IsOmega w) (hs : (V).mem seed
   · rintro ⟨i,hi,ij,ix⟩
     exact (cut.2 j x).mpr ⟨((idx.2.1 n nw l atLen).2 j.val j.property).mpr ⟨i,hi,ij⟩,all i hi hi j x ij ix⟩
 
-/-- The fields of the ground sequence in ambient index order. -/
-def Prefix {L R : (V).Domain} {ne : ∃ u, (V).mem u L} (e n f : (V).Domain)
-    (tab : (CodedConstructibleGround.onCode hM L R ne).Carrier .set) :=
-  let N := CodedConstructibleGround.onCode hM L R ne
-  ∀ j x : N.Carrier .set, PureKuratowski.PairMember N j x tab ↔
-    ∃ i, (V).mem i n ∧ (V).PairMember I i j.val e ∧ (V).PairMember I i x.val f
-
-/-- Opening one binder updates the ground sequence at the image of its
-old length. Every ground update at that index is the same sequence. -/
-theorem extend_table {w L R seed e f n k} (ow : (V).IsOmega w) (hs : (V).mem seed L)
-    (zfL : FirstOrder.Theory.Models (CodedConstructibleGround.onCode hM L R ⟨seed,hs⟩) nativeZF)
-    (fn : (V).IsSetFunctionFromTo I f w L) (nw : (V).mem n w) (sk : (V).SuccessorOf k n) :
-    let N := CodedConstructibleGround.onCode hM L R ⟨seed,hs⟩
-    let H := Project.FirstOrderSemantics.reduct N
-    let J := KuratowskiZF.interpretation zfL
-    ∀ W length tab : N.Carrier .set, H.IsOmega W → Index hM w L R W.val e →
-      (V).PairMember I n length.val e → Prefix hM (R := R) (ne := ⟨seed,hs⟩) e n f tab →
-      ∀ x : N.Carrier .set, ∃ u, SetTheory.Internal.Senv_update_d I f n x.val u ∧ (V).IsSetFunctionFromTo I u w L ∧
-      ∃ len next : N.Carrier .set, (V).PairMember I k len.val e ∧ H.IsSequenceOfLength J next len ∧
-        Prefix hM (R := R) (ne := ⟨seed,hs⟩) e k u next ∧
-        ∀ other : N.Carrier .set, SetTheory.Internal.Senv_update_d J tab length x other ↔ other = next := by
-  let N := CodedConstructibleGround.onCode hM L R ⟨seed,hs⟩
-  let H := Project.FirstOrderSemantics.reduct N
-  let J := KuratowskiZF.interpretation zfL
-  let zf := ModelTransfer.project_models_iff.mp hM
-  dsimp only
-  intro W length tab wn idx atLen prior x
-  obtain ⟨s,atS,sw⟩ := ow.1.2 n nw
-  have ks := zf.1.eq_of_same_members k s (fun i => (sk i).trans (atS i).symm)
-  have kw : (V).mem k w := ks.symm ▸ sw
-  obtain ⟨u,update,uf⟩ := SetTheory.Internal.senv_update_exists_l I zf fn nw x.property
-  obtain ⟨len,next,atNext,seq,full⟩ := ordered_table hM ow hs zfL uf kw W wn idx
-  refine ⟨u,update,uf,len,next,atNext,seq,full,?_⟩
-  have pushed : SetTheory.Internal.Senv_update_d J tab length x next := by
-    refine ⟨seq.2.1.1,?_⟩
-    intro j y
-    change PureKuratowski.PairMember N j y next ↔ (j = length ∧ y = x) ∨ (j ≠ length ∧ PureKuratowski.PairMember N j y tab)
-    constructor
-    · intro edge
-      obtain ⟨i,ik,ij,iy⟩ := (full j y).mp edge
-      rcases (update.2 i y.val).mp iy with ⟨same,v⟩ | ⟨neq,old⟩
-      · exact Or.inl ⟨Subtype.ext (idx.1.1.2 n _ _ (same ▸ ij) atLen),Subtype.ext v⟩
-      · have before : (V).mem i n := (sk i).mp ik |>.resolve_right (fun same => neq (zf.1.eq_of_same_members i n same))
-        exact Or.inr ⟨fun eq => neq (idx.2.2 i n length.val ((congrArg Subtype.val eq) ▸ ij) atLen),
-          (prior j y).mpr ⟨i,before,ij,old⟩⟩
-    · rintro (⟨rfl,rfl⟩ | ⟨unequal,edge⟩)
-      · exact (full j y).mpr ⟨n,sk.predecessor_mem,atLen,(update.2 n y.val).mpr (Or.inl ⟨rfl,rfl⟩)⟩
-      · obtain ⟨i,inside,ij,iy⟩ := (prior j y).mp edge
-        have ne : i ≠ n := fun eq => unequal (Subtype.ext (idx.1.1.2 n _ _ (eq ▸ ij) atLen))
-        exact (full j y).mpr ⟨i,(sk i).mpr (Or.inl inside),ij,(update.2 i y.val).mpr (Or.inr ⟨ne,iy⟩)⟩
-  exact fun other => ⟨fun h => SetTheory.Internal.senv_update_unique_l J (ModelTransfer.extensionality zfL) h pushed,
-    fun eq => eq.symm ▸ pushed⟩
-
 /-- The ground assignment agrees on the canonical copy of the ambient omega. -/
 def Tracks {L R : (V).Domain} {ne : ∃ u, (V).mem u L} (w e f : (V).Domain)
     (tab : (CodedConstructibleGround.onCode hM L R ne).Carrier .set) :=
@@ -387,12 +334,6 @@ theorem tracks_update {w L R seed e f W u} (hs : (V).mem seed L)
   have val : y = x ↔ y.val = x.val := ⟨congrArg Subtype.val,Subtype.ext⟩
   exact (updated.2 l y).trans ((or_congr (and_congr same val) (and_congr (not_congr same) (prior k kw l y right))).trans (moved.2 k y.val).symm)
 
-private def tableStep : Project.BinarySchema 1 := ⟨.existsE
-  (SetTheory.Internal.senv_update_m (𝒞 := PureKuratowskiProject.convention) (.bound 2) (.bound 3) .newest (.bound 1)),
-  by
-    simp only [Definitional.Formula.FreeClosed]
-    apply SetTheory.Internal.senv_update_m_freeClosed <;> rfl⟩
-
 /-- Restrict a definable ground relation to a rectangle and the child's
 bounded truth set. Both coordinates may range over arbitrary ground sets. -/
 theorem restricted_graph {N : FirstOrder.Structure.{0,0,0,0} ℒ} (zf : FirstOrder.Theory.Models N nativeZF)
@@ -419,21 +360,5 @@ theorem restricted_graph {N : FirstOrder.Structure.{0,0,0,0} ℒ} (zf : FirstOrd
     obtain ⟨p,code⟩ := KuratowskiZF.exists_code zf t v
     refine ⟨p,code,(select p).mpr ⟨(entries p).mpr ⟨t,ta,v,(cut v).mpr ⟨vu,ok⟩,code⟩,?_⟩⟩
     exact (Project.Formula.satisfies_relationMember_iff J rel env p).mpr ⟨t,v,code,update⟩
-
-theorem transition_graph {N : FirstOrder.Structure.{0,0,0,0} ℒ} (zf : FirstOrder.Theory.Models N nativeZF)
-    (length A U C : N.Carrier .set) (child : N.Carrier .set → Prop)
-    (cut : ∀ v, (Project.FirstOrderSemantics.reduct N).mem v C ↔ (Project.FirstOrderSemantics.reduct N).mem v U ∧ child v) :
-    ∃ F : N.Carrier .set, ∀ t v : N.Carrier .set, (Project.FirstOrderSemantics.reduct N).mem t A →
-      (Project.FirstOrderSemantics.reduct N).mem v U → (PureKuratowski.PairMember N t v F ↔
-        (∃ x : N.Carrier .set, SetTheory.Internal.Senv_update_d (KuratowskiZF.interpretation zf) t length x v) ∧ child v) := by
-  let H := Project.FirstOrderSemantics.reduct N
-  let J := KuratowskiZF.interpretation zf
-  let env : Env H 1 := ⟨fun _ => length,fun _ => length⟩
-  have step (t v : N.Carrier .set) : tableStep.denote env t v ↔ ∃ x : N.Carrier .set, SetTheory.Internal.Senv_update_d J t length x v := by
-    simp only [tableStep,Project.BinarySchema.denote,Project.Formula.satisfies_exists_iff,
-      SetTheory.Internal.senv_update_sat_l J (ModelTransfer.extensionality zf)]
-    rfl
-  obtain ⟨F,graph⟩ := restricted_graph zf tableStep env A U C child cut
-  exact ⟨F,fun t v ta vu => (graph t v ta vu).trans (and_congr (step t v) Iff.rfl)⟩
 
 end PPAC.Migration.ConstructibleAssignmentCode

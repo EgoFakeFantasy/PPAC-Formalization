@@ -47,13 +47,4 @@ theorem smdl_exists_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M 
   obtain ⟨c, hc⟩ := I.total X R
   exact ⟨c, R, ⟨hc, hX, hR⟩, hr⟩
 
-/-- 任意非空模型内集合的诱导隶属结构，直接作为编码设施的实际实例。 -/
-theorem smdl_membership_l (hZF : M.Models ZF) {X} (hX : ∃ x, M.mem x X) :
-    ∃ c R, Smdl_d I c X R ∧ ∀ x y,
-      M.PairMember I x y R ↔ M.mem x X ∧ M.mem y X ∧ M.mem x y := by
-  let φ : BinarySchema 0 := { body := .mem (.bound 1) .newest }
-  simpa only [BinarySchema.denote, φ, Formula.satisfies_mem_iff,
-    Definitional.Term.eval_newest, Term.eval_bound_one_push, Term.eval_bound_zero_push] using
-    smdl_exists_l I hZF φ ⟨Fin.elim0, fun _ => X⟩ hX
-
 end YesMetaZFC.SetTheory.Internal

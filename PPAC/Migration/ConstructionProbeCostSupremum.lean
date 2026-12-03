@@ -1,20 +1,15 @@
 /- The exact old missed-cost supremum used by source HeightCost.uniform_margin.
 Reuse native Separation and the accepted bounded union of internal cuts.
 This canonicalizes the old bound for heightIntervals without object Choice. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeIntervalsSyntax
 
 namespace PPAC.Migration.ConstructionProbeCostSupremum
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts ConstructionProbeIntervals ConstructionProbeLetterIntervals
 open ConstructionBaseMonoid (Divides)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def CostMember (D mul C x y cd : M.Carrier .set) : Prop :=
   ∃ d, (Project.FirstOrderSemantics.reduct M).mem d D ∧ PureKuratowski.PairMember M d cd C ∧
@@ -32,46 +27,24 @@ def costMember {m : Nat} (D mul C x y cd : Fin m) : Project.Formula 1 m :=
       (.conj (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ mul.succ 0 y.succ))
         (.neg (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ mul.succ 0 x.succ))))))
 
-theorem costMember_freeClosed {m : Nat} (D mul C x y cd : Fin m) : (costMember D mul C x y cd).FreeClosed := by
-  simp -implicitDefEqProofs [costMember,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem costMember_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul C x y cd : Fin m) :
-    Project.Formula.satisfies env (costMember D mul C x y cd) ↔
-      CostMember (env.bound D) (env.bound mul) (env.bound C) (env.bound x) (env.bound y) (env.bound cd) := by
-  simp only [costMember,CostMember,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionBaseMonoid.divides_semantics (M := M),Project.Formula.satisfies_neg_iff]
-  rfl
+interpret_project_formula costMember {m} (D mul C x y cd) ↔ CostMember
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionBaseMonoid.divides_semantics (M := M)]
 
 def family {m : Nat} (D mul C x y f : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound f.succ)) (costMember D.succ mul.succ C.succ x.succ y.succ 0))
 
-theorem family_freeClosed {m : Nat} (D mul C x y f : Fin m) : (family D mul C x y f).FreeClosed := by
-  simp -implicitDefEqProofs [family,Definitional.Formula.FreeClosed,costMember_freeClosed]
-
-theorem family_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul C x y f : Fin m) :
-    Project.Formula.satisfies env (family D mul C x y f) ↔
-      Family (env.bound D) (env.bound mul) (env.bound C) (env.bound x) (env.bound y) (env.bound f) := by
-  simp only [family,Family,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,costMember_semantics hM]
-  rfl
+interpret_project_formula family {m} (D mul C x y f) ↔ Family
+  closed_with [costMember_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, costMember_semantics hM]
 
 def cap {m : Nat} (D mul C x y c : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (family D.succ mul.succ C.succ x.succ y.succ 0) (ConstructionRealCuts.supremum 0 c.succ))
 
-theorem cap_freeClosed {m : Nat} (D mul C x y c : Fin m) : (cap D mul C x y c).FreeClosed := by
-  simp -implicitDefEqProofs [cap,Definitional.Formula.FreeClosed,family_freeClosed,ConstructionRealCuts.supremum_freeClosed]
-
-theorem cap_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul C x y c : Fin m) :
-    Project.Formula.satisfies env (cap D mul C x y c) ↔
-      Cap (env.bound D) (env.bound mul) (env.bound C) (env.bound x) (env.bound y) (env.bound c) := by
-  simp only [cap,Cap,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    family_semantics hM,ConstructionRealCuts.supremum_semantics]
-  rfl
+interpret_project_formula cap {m} (D mul C x y c) ↔ Cap
+  closed_with [family_freeClosed, ConstructionRealCuts.supremum_freeClosed]
+  interpreted_with [family_semantics hM, ConstructionRealCuts.supremum_semantics]
 
 theorem family_unique (hM : FirstOrder.Theory.Models M nativeZF) {D mul C x y f g : M.Carrier .set}
     (hf : Family D mul C x y f) (hg : Family D mul C x y g) : f = g :=

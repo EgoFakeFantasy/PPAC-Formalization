@@ -3,7 +3,6 @@ import PPAC.Migration.Internal.MemberProgramSyntax
 /-! 两参数原Run₂与独立程序的全内部比较前提；随后由具体mode0／3原核证明消去。 -/
 namespace PPAC.Migration.Internal.MemberPairAgreementSyntax
 open Source SourceAlgebra SourceLogic
-open SyntaxRenameQuerySyntax (of_eq)
 
 def agreement {m} (w mode depth parameter R S c d x y : Fin m) : Formula m := .all (.all
   ((SyntaxForestSyntax.forest 2 w.castSucc.castSucc (SyntaxAtomSyntax.two x.castSucc.castSucc y.castSucc.castSucc) (Fin.last m).castSucc).imp

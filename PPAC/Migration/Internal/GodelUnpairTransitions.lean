@@ -3,8 +3,6 @@ import PPAC.Migration.Internal.GodelUnpairArithmetic
 /-! 固定原配数枚举的四种后继转移；每次转移返回实际原关系证书。 -/
 namespace PPAC.Migration.Internal.GodelUnpairTransitions
 open Source SourceAlgebra SourceLogic OmegaSyntax ZFArithmetic GodelPairSyntax GodelUnpairArithmetic
-open NaturalAdditionSyntax (sum sum_rename)
-open NaturalMultiplicationSyntax (product product_rename)
 open NaturalAdditionBounds (below below_rename)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
@@ -23,9 +21,7 @@ theorem lower_inner {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b t p
   let Δ := Context.add L (Context.image Formula.raise Γ)
   apply eliminate_lower w a b p _ hp
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ L
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw L
-  have ht1 : Derives Δ (successor t.castSucc a.castSucc) := by simpa only [Formula.raise, successor_rename] using under ht L
-  have hr1 : Derives Δ (successor r.castSucc p.castSucc) := by simpa only [Formula.raise, successor_rename] using under hr L
+  move_facts (under · L) with [hw => hw1, ht => ht1 : successor_rename, hr => hr1 : successor_rename]
   have hL : Derives Δ L := .hyp (Or.inl rfl)
   have hqW := mul_range hZ1 _ _ _ _ hw1 (.conjL hL)
   have hs := add_succ_backward hZ1 _ _ _ _ _ _ hw1 hqW (under ha L) ht1 (.conjR hL) hr1
@@ -40,10 +36,8 @@ theorem lower_turn {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b z p 
   let Δ := Context.add L (Context.image Formula.raise Γ)
   apply eliminate_lower w a b p _ hp
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ L
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw L
-  have hb1 : Derives Δ (successor b.castSucc a.castSucc) := by simpa only [Formula.raise, successor_rename] using under hb L
-  have hr1 : Derives Δ (successor r.castSucc p.castSucc) := by simpa only [Formula.raise, successor_rename] using under hr L
-  have hz1 : Derives Δ (empty z.castSucc) := by simpa only [Formula.raise, empty_rename] using under hz L
+  move_facts (under · L) with [hw => hw1, hb => hb1 : successor_rename, hr => hr1 : successor_rename,
+    hz => hz1 : empty_rename]
   have hL : Derives Δ L := .hyp (Or.inl rfl)
   have hqW := mul_range hZ1 _ _ _ _ hw1 (.conjL hL)
   have hs := add_succ_backward hZ1 _ _ _ _ _ _ hw1 hqW (under ha L) hb1 (.conjR hL) hr1
@@ -62,10 +56,8 @@ theorem upper_inner {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b t p
   apply eliminate_upper w a b p _ hp
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ U
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := OrderedPairElimination.under_two h U
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have ht2 : Derives Δ (successor t.castSucc.castSucc b.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift ht
-  have hr2 : Derives Δ (successor r.castSucc.castSucc p.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hr
-  have hta2 : Derives Δ (below t.castSucc.castSucc a.castSucc.castSucc) := by simpa only [Formula.raise, below_rename] using lift hta
+  move_facts lift with [hw => hw2, ht => ht2 : successor_rename, hr => hr2 : successor_rename,
+    hta => hta2 : below_rename]
   have hU : Derives Δ U := .hyp (Or.inl rfl)
   have hqW := mul_range hZ2 _ _ _ _ hw2 (.conjL hU)
   have huW := add_range hZ2 _ _ _ _ hw2 hqW (.conjL (.conjR hU))
@@ -85,10 +77,8 @@ theorem upper_turn {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a z s p 
   apply eliminate_upper w a a p _ hp
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ U
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := OrderedPairElimination.under_two h U
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hs2 : Derives Δ (successor s.castSucc.castSucc a.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
-  have hr2 : Derives Δ (successor r.castSucc.castSucc p.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hr
-  have hz2 : Derives Δ (empty z.castSucc.castSucc) := by simpa only [Formula.raise, empty_rename] using lift hz
+  move_facts lift with [hw => hw2, hs => hs2 : successor_rename, hr => hr2 : successor_rename,
+    hz => hz2 : empty_rename]
   have hU : Derives Δ U := .hyp (Or.inl rfl)
   have hsq := square_advance hZ2 _ _ _ _ _ _ _ hw2 (lift ha) hs2 (.conjL hU) (.conjL (.conjR hU)) (.conjR (.conjR hU)) hr2
   have hrW := mul_range hZ2 _ _ _ _ hw2 hsq

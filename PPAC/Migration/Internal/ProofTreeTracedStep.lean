@@ -28,34 +28,28 @@ def step {m} (test : Formula 1) : List Rule → Fin m → Fin m → Formula m
   | .nil, _, _ => .bot
   | .cons rule rules, w, r => (application test rule w r).disj (step test rules w r)
 
-theorem premise_rename {m n l} (test : Formula 1) (e : Expr n) (w : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin l) :
-    (premise test e w env).rename ρ = premise test e (ρ w) (fun i => ρ (env i)) := by
+derive_rename premise {m n l} (test : Formula 1) (e : Expr n) (w : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin l) by
   simp only [premise, Formula.rename, graph_rename, ProofTreeTraceSyntax.condition_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem premises_rename {m n l} (test : Formula 1) (es : List (Expr n)) (w : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin l) :
-    (premises test es w env).rename ρ = premises test es (ρ w) (fun i => ρ (env i)) := by
+derive_rename premises {m n l} (test : Formula 1) (es : List (Expr n)) (w : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin l) by
   induction es with
   | nil => rfl
   | cons e es ih => simp only [premises, Formula.rename, premise_rename, ih]
 
-theorem matrix_rename {m l} (test : Formula 1) (rule : Rule) (w r : Fin m) (env : Fin rule.arity → Fin m) (ρ : Fin m → Fin l) :
-    (matrix test rule w r env).rename ρ = matrix test rule (ρ w) (ρ r) (fun i => ρ (env i)) := by
+derive_rename matrix {m l} (test : Formula 1) (rule : Rule) (w r : Fin m) (env : Fin rule.arity → Fin m) (ρ : Fin m → Fin l) by
   simp only [matrix, Formula.rename, graph_rename, HornRuleSyntax.guards_rename, premises_rename]
 
-theorem boundedMatrix_rename {m l} (test : Formula 1) (rule : Rule) (w r : Fin m) (env : Fin rule.arity → Fin m) (ρ : Fin m → Fin l) :
-    (boundedMatrix test rule w r env).rename ρ = boundedMatrix test rule (ρ w) (ρ r) (fun i => ρ (env i)) := by
+derive_rename boundedMatrix {m l} (test : Formula 1) (rule : Rule) (w r : Fin m) (env : Fin rule.arity → Fin m) (ρ : Fin m → Fin l) by
   simp only [boundedMatrix, Formula.rename, environmentNat_rename, HornExprBounds.environmentBound_rename, matrix_rename]
 
 theorem body_lift {m l} (test : Formula 1) (rule : Rule) (w r : Fin m) (ρ : Fin m → Fin l) :
     (body test rule w r).rename (lift rule.arity ρ) = body test rule (ρ w) (ρ r) := by
   simp only [body, boundedMatrix_rename, lift_old, lift_slot]
 
-theorem application_rename {m l} (test : Formula 1) (rule : Rule) (w r : Fin m) (ρ : Fin m → Fin l) :
-    (application test rule w r).rename ρ = application test rule (ρ w) (ρ r) := by
+derive_rename application {m l} (test : Formula 1) (rule : Rule) (w r : Fin m) (ρ : Fin m → Fin l) by
   simp only [application, existsMany_rename, body_lift]
 
-theorem step_rename {m l} (test : Formula 1) (rules : List Rule) (w r : Fin m) (ρ : Fin m → Fin l) :
-    (step test rules w r).rename ρ = step test rules (ρ w) (ρ r) := by
+derive_rename step {m l} (test : Formula 1) (rules : List Rule) (w r : Fin m) (ρ : Fin m → Fin l) by
   induction rules with
   | nil => rfl
   | cons rule rules ih => simp only [step, Formula.rename, application_rename, ih]

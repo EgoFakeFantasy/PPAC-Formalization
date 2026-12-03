@@ -64,17 +64,12 @@ theorem condition_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
     (hq : Derives Γ (PureSyntaxTrace.argumentRow w (env 0) (env 1) (env 2) (env 4) q))
     (hcp : Derives Γ (PureSyntaxTrace.condition w p)) (hcq : Derives Γ (PureSyntaxTrace.condition w q)) :
     Derives Γ (PureSyntaxTrace.condition w r) := by
-  let B := PureSyntaxTraceMerge.pairWitness w.castSucc p.castSucc q.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (PureSyntaxTraceMerge.two_conditions hZ w p q hcp hcq)
+  obtain_object B := PureSyntaxTraceMerge.pairWitness w.castSucc p.castSucc q.castSucc (Fin.last m)
+    from (PureSyntaxTraceMerge.two_conditions hZ w p q hcp hcq) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hn1 : Derives Δ (environmentNat 5 w.castSucc (fun i => (env i).castSucc)) := of_eq (environmentNat_rename 5 w env Fin.castSucc) (under hn B)
-  have hk1 : Derives Δ (successor k.castSucc (env 2).castSucc) := of_eq (successor_rename _ _ Fin.castSucc) (under hk B)
-  have hc1 : Derives Δ (StructuralListSyntax.consCode w.castSucc (env 3).castSucc (env 4).castSucc n.castSucc) := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ Fin.castSucc) (under hc B)
-  have hr1 : Derives Δ (PureSyntaxTrace.argumentRow w.castSucc (env 0).castSucc (env 1).castSucc k.castSucc n.castSucc r.castSucc) := of_eq (PureSyntaxTrace.argumentRow_rename _ _ _ _ _ _ Fin.castSucc) (under hr B)
-  have hp1 : Derives Δ (PureSyntaxTrace.termRow w.castSucc (env 0).castSucc (env 1).castSucc (env 3).castSucc p.castSucc) := of_eq (PureSyntaxTrace.termRow_rename _ _ _ _ _ Fin.castSucc) (under hp B)
-  have hq1 : Derives Δ (PureSyntaxTrace.argumentRow w.castSucc (env 0).castSucc (env 1).castSucc (env 2).castSucc (env 4).castSucc q.castSucc) := of_eq (PureSyntaxTrace.argumentRow_rename _ _ _ _ _ _ Fin.castSucc) (under hq B)
+  move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename, hk => hk1 : successor_rename, hc => hc1,
+    hr => hr1 : PureSyntaxTrace.argumentRow_rename, hp => hp1 : PureSyntaxTrace.termRow_rename,
+    hq => hq1 : PureSyntaxTrace.argumentRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hm := matrix_complete hZ1 _ _ _ _ _ _ _ _ hw1 hn1 hk1 hc1 hr1 hp1 hq1 (.conjL (.conjR (.conjR hB))) (.conjR (.conjR (.conjR hB)))
   have ha := application_complete hZ1 _ _ _ _ _ _ _ _ hw1 hn1 hk1 hc1 hr1 hp1 hq1 (.conjL (.conjR (.conjR hB))) (.conjR (.conjR (.conjR hB)))

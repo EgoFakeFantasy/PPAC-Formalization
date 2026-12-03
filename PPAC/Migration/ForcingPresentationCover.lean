@@ -5,10 +5,7 @@ import PPAC.Migration.ForcingPresentationFamily
 import PPAC.Migration.ForcingActualOrdinalChoice
 
 namespace PPAC.Migration.ForcingPresentationCover
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
-open Source (Formula)
+ppac_model M in_universe u
 open Source.SetLanguage (args3)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
 open ForcingMapConditions (MapRel)
@@ -17,15 +14,10 @@ open ForcingPairUnion (domain domain_semantics)
 open ForcingSupportSize (Small Injection)
 open ForcingHS (HS)
 open ForcingSupportedNames (Supported)
-open ForcingFormula (Force)
 open ForcingAtomicRelations (Forces)
 open ForcingPresentationFamily (Family Record)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Every member, at EVERY stronger condition, is reached by one of the
 actual family values. The supporting diagram is constructed below the witness
@@ -236,101 +228,5 @@ theorem ordinal_presentation (hM : FirstOrder.Theory.Models M nativeZF)
   · intro j fi _hj hjf
     obtain ⟨i,hi,hif⟩ := hForward j fi hjf
     exact (ForcingCompletionGraph.partialUnique_congr hR hH W fi).mp (hLaws.2.2 i fi hi hif)
-
-
-/-- Object formula for the actual ground ordinal, check/domain/graph construction
-and full forced surjection. Ground-family witnesses remain internal sets. -/
-def presentation {k : Nat} (rho : Fin 7 → Fin k) (I G F mul top labels X x0 p : Fin k) : Project.Formula 1 k :=
-  .existsE (.existsE (.conj (Project.Formula.isOrdinal (.bound 1))
-    (ProjectSyntax.encode id (ForcingCompletionGraph.construction (fun j => (rho j).succ.succ)
-      I.succ.succ G.succ.succ F.succ.succ mul.succ.succ top.succ.succ 1
-      labels.succ.succ X.succ.succ x0.succ.succ p.succ.succ))))
-
-theorem presentation_freeClosed {k : Nat} (rho : Fin 7 → Fin k) (I G F mul top labels X x0 p : Fin k) :
-    (presentation rho I G F mul top labels X x0 p).FreeClosed := by
-  simp -implicitDefEqProofs [presentation,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOrdinal]
-
-theorem presentation_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) k) (rho : Fin 7 → Fin k) (I G F mul top labels X x0 p : Fin k) :
-    Project.Formula.satisfies env (presentation rho I G F mul top labels X x0 p) ↔
-      Presented env.bound rho I G F mul top labels X x0 (env.bound p) := by
-  simp only [presentation,Presented,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_isOrdinal_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingCompletionGraph.construction_semantics,
-    SetTheory.Env.push,Fin.cases_succ,id_eq]
-  rfl
-
-def sentence {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu I K B G F mul one mark top values c lo hi X x0 labels p : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    ([Project.Formula.isOmega (.bound w),
-      Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu),
-      ConstructionSaturationIndex.hartogs mu I,
-      ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu),
-      ConstructionSaturationCardinals.cardinalsF (rho 0) mul mark mu,
-      ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one),
-      .mem (.bound mark) (.bound (rho 0)),
-      ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)),
-      ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G),
-      ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F),
-      .neg (ProjectSyntax.encode id (ForcingSupportSize.small K w)),
-      ProjectSyntax.encode id (Source.SetLanguage.injection c K values),
-      ProjectSyntax.encode id (ForcingWithTopCarrier.empty top),
-      .mem (.bound lo) (.bound B),.mem (.bound hi) (.bound B),
-      .neg (Project.Formula.extensionalEq (.bound lo) (.bound hi)),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F X),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F x0),
-      ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K c top hi labels),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F labels),
-      .mem (.bound p) (.bound (rho 6)),
-      ProjectSyntax.encode id (ForcingAtomicRelations.forces false (orderFormula (rho 0) mul) id (rho 6) x0 X p)].foldr Definitional.Formula.imp (presentation rho I G F mul top labels X x0 p))
-  freeClosed := by
-    simp -implicitDefEqProofs [List.foldr,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,Project.Formula.isInfiniteCardinal,ConstructionSaturationIndex.hartogs_freeClosed,
-      ConstructionSaturationCardinals.cardinalsF_freeClosed,Project.Formula.extensionalEq,presentation_freeClosed]
-
-theorem models {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu I K B G F mul one mark top values c lo hi X x0 labels p : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (sentence rho w mu I K B G F mul one mark top values c lo hi X x0 labels p)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [List.foldr,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM,ConstructionSaturationCardinals.cardinalsF_semantics hM,
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.small_semantics (M := M),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLabelPermutations.carrier_semantics (M := M),ForcingSupportFilter.filter_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M),ForcingWithTopCarrier.empty_semantics (M := M),
-    ForcingHS.hs_semantics (M := M),ForcingLabelSet.labelSet_semantics (M := M),ForcingAtomicRelations.forces_semantics (M := M),
-    presentation_semantics hM,id_eq]
-  exact ordinal_presentation hM hChoice env rho w mu I K B G F mul one mark top values c lo hi X x0 labels
-
-/-- Original nativeZF proof kernel. The ALREADY COMPLETED internal L model
-supplies the source ground Choice. No new interpretation or Choice assumption
-is introduced; all original source mathematical guards remain explicit. -/
-theorem kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu I K B G F mul one mark top values c lo hi X x0 labels p : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (ConstructibleGround.relative
-      (sentence rho w mu I K B G F mul one mark top values c lo hi X x0 labels p))) := by
-  apply ModelTransfer.derives
-  intro N hN
-  have hL := ConstructibleSource.model_zf hN
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hN)
-  obtain ⟨witness,_⟩ := ZF.exists_omega (ModelTransfer.project_models_iff.mp hL)
-  let env : Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hN)) 0 := ⟨Fin.elim0,fun _ => witness⟩
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hN
-  exact (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hL) _).mp
-    (models rho w mu I K B G F mul one mark top values c lo hi X x0 labels p hL hChoice)
 
 end PPAC.Migration.ForcingPresentationCover

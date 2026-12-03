@@ -30,9 +30,8 @@ theorem at_fields {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx} (zf : ZF
   let trees : Fin 2 → Tree := Fin.cases (treeVar x.index) (fun _ => treeVar y.index)
   refine ProjectCompilerQuotation.eliminate_quotations zf 2 trees w ow _ ?_
   intro l Δ r terms zf₁ move qt
-  have wt := of_eq (omega_rename _ r) (move ow)
-  have ts := of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ r) (move tables)
-  have qs := of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (move raw)
+  move_facts move with [ow => wt, tables => ts : SyntaxMixedImageCodeSyntax.termLists_rename,
+    raw => qs : PureQuotationSyntax.formula_rename]
   have tp := PureQuotationFormulaTyping.formula_type zf₁ (formula member x y) _ _ _ _ wt
     (of_eq (empty_rename _ r) (move zero)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move na)) qs
   have vx := OriginalQuotationVariableFields.variable_of_tree zf₁ false x.index (r w) (r i) (terms 0) wt

@@ -5,16 +5,10 @@ external least-number search or an external well-foundedness assumption. -/
 import PPAC.Migration.ConstructionCutAssociativity
 
 namespace PPAC.Migration.ConstructionCutLocatedness
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity ConstructionRealCuts
 open ConstructionFractionAddition (Sum)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- A zero numerator represents a least fraction for any positive denominator. -/
 theorem empty_le (hM : FirstOrder.Theory.Models M nativeZF) {w z q a b : M.Carrier .set}

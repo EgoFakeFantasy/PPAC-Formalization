@@ -10,12 +10,9 @@ def equalOperands {m} (w r s a b c d x y X Y : Fin m) : Formula m :=
 def memberOperands {m} (w r s a b c d z Z x y X Y : Fin m) : Formula m :=
   (SyntaxAtomSyntax.zeroScalar w z).conj ((Formula.equal z Z).conj (equalOperands w r s a b c d x y X Y))
 
-theorem equalOperands_rename {m k} (w r s a b c d x y X Y : Fin m) (ρ : Fin m → Fin k) :
-    (equalOperands w r s a b c d x y X Y).rename ρ = equalOperands (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ x) (ρ y) (ρ X) (ρ Y) := by
-  simp only [equalOperands, Formula.rename, SyntaxCodedMixedTermSyntax.substituted_rename]
+derive_rename equalOperands {m k} (w r s a b c d x y X Y) with ρ using [Formula.rename, SyntaxCodedMixedTermSyntax.substituted_rename]
 
-theorem memberOperands_rename {m k} (w r s a b c d z Z x y X Y : Fin m) (ρ : Fin m → Fin k) :
-    (memberOperands w r s a b c d z Z x y X Y).rename ρ = memberOperands (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ z) (ρ Z) (ρ x) (ρ y) (ρ X) (ρ Y) := by
-  simp only [memberOperands, Formula.rename, SyntaxAtomSyntax.zeroScalar_rename, equalOperands_rename]
+derive_rename memberOperands {m k} (w r s a b c d z Z x y X Y) with ρ using
+  [Formula.rename, SyntaxAtomSyntax.zeroScalar_rename, equalOperands_rename]
 
 end PPAC.Migration.Internal.SyntaxMixedFormulaKnownFieldsSyntax

@@ -7,16 +7,10 @@ import PPAC.Migration.ConstructionProbeCardinality
 import PPAC.Migration.ConstructionProbeWord
 
 namespace PPAC.Migration.ConstructionProbeWordCardinality
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (Small MapsTo)
 open ConstructionProbeRaw ConstructionProbeWord ConstructionProbeLetters
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The source Raw.code bound, using the existing internal code representation. -/
 theorem raw_cardinal_le (hM : FirstOrder.Theory.Models M nativeZF)
@@ -62,62 +56,5 @@ theorem extension_cardinal_le (hM : FirstOrder.Theory.Models M nativeZF)
     (hW : WordCarrier w D S mul A b W) : Small W mu :=
   word_cardinal_le hM hw hmu hD
     (ConstructionProbeCardinality.letters_cardinal_le hM hw hmu hD hC hS hp hProjection) hW
-
-def rawBoundSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 5
-    (.imp (Project.Formula.isOmega (.bound 0))
-      (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound 0) (.bound 4))
-        (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (1 : Fin 5) 4))
-          (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (2 : Fin 5) 4))
-            (.imp (carrier (0 : Fin 5) 1 2 3)
-              (ProjectSyntax.encode id (ForcingSupportSize.small (3 : Fin 5) 4)))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-    ProjectSyntax.freeClosed, carrier_freeClosed]
-
-theorem raw_bound_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence rawBoundSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) rawBoundSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff, Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Term.eval_bound, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M), carrier_semantics hM]
-  exact fun hw hmu hD hS hR => raw_cardinal_le hM hw hmu hD hS hR
-
-theorem raw_bound_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence rawBoundSentence) := ModelTransfer.derives (fun _ hM => raw_bound_models hM)
-
-def extensionBoundSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 11
-    (.imp (Project.Formula.isOmega (.bound 0))
-      (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound 0) (.bound 10))
-        (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (1 : Fin 11) 10))
-          (.imp (representatives (0 : Fin 11) 1 4)
-            (.imp (letters (0 : Fin 11) 1 2 3 4 5)
-              (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (6 : Fin 11) 4 5))
-                (.imp (projectionGraph (0 : Fin 11) 1 2 3 4 6)
-                  (.imp (wordCarrier (0 : Fin 11) 1 5 2 7 8 9)
-                    (ProjectSyntax.encode id (ForcingSupportSize.small (9 : Fin 11) 10))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-    ProjectSyntax.freeClosed, representatives_freeClosed, letters_freeClosed,
-    projectionGraph_freeClosed, wordCarrier_freeClosed]
-
-theorem extension_bound_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence extensionBoundSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) extensionBoundSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff, Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Term.eval_bound, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M), representatives_semantics hM, letters_semantics hM,
-    ForcingSupportSize.mapsTo_semantics (M := M), projectionGraph_semantics hM, wordCarrier_semantics hM]
-  exact fun hw hmu hD hC hS hp hProjection hW => extension_cardinal_le hM hw hmu hD hC hS hp hProjection hW
-
-theorem extension_bound_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence extensionBoundSentence) := ModelTransfer.derives (fun _ hM => extension_bound_models hM)
 
 end PPAC.Migration.ConstructionProbeWordCardinality

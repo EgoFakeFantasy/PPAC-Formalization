@@ -1,12 +1,11 @@
 /- Pinned CellCuts.Square.intermediate and apex_eq_sup; consumed by
 CellReorder.future_cut's selected successor. Reuse the actual Cell.map,
 full pushout pasting/comparison, ordinary comap and exact range object. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCellBaseChange
 
 namespace PPAC.Migration.ConstructionIntermediate
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionCellRestriction (Cell Attachment)
 open ConstructionProbePushout (Hom IsPushout composition_value)
 open ConstructionProbeConservative (Conservative)
@@ -18,17 +17,12 @@ open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ForcingSupportSize (MapsTo Injection)
 open ForcingConditionGraphs (IdentityGraph InverseGraph function_input function_unique)
 open ConstructionAttachmentCoefficients (OldFixed)
-open ForcingSupportedNames (Range)
 open ConstructionSelectedCellRestriction (Base)
 open ConstructionUnionPushout (Square base_inclusion)
 open ConstructionRealCuts (Subset)
 open ConstructionCellGeneration (Submonoid Generated)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The existing RoundFields.map_comp conservative proof, with unrelated
 height/profile fields removed from the interface. Its proof body is retained. -/
@@ -273,54 +267,8 @@ def sup {m : Nat} (V GV e B E F : Fin m) : Project.Formula 1 m :=
             (.imp (Project.Formula.subset (.bound E.succ) (.bound 0))
               (Project.Formula.subset (.bound F.succ) (.bound 0))))))))
 
-theorem sup_freeClosed {m : Nat} (V GV e B E F : Fin m) : (sup V GV e B E F).FreeClosed := by
-  simp -implicitDefEqProofs [sup,Definitional.Formula.FreeClosed,ConstructionCellGeneration.submonoid_freeClosed,Project.Formula.subset]
-
-theorem sup_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (V GV e B E F : Fin m) :
-    Project.Formula.satisfies env (sup V GV e B E F) ↔
-      Sup (env.bound V) (env.bound GV) (env.bound e) (env.bound B) (env.bound E) (env.bound F) := by
-  simp only [sup,Sup,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    ConstructionCellGeneration.submonoid_semantics hM]
-  rfl
-
-def apexSupSentence {m : Nat} (V GV e A B E F PB PE PF GA GB GE GF ia ib ie iF : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ConstructionSelectedCellRestriction.baseFormula V GV e B PB GB ib) (.imp (ConstructionSelectedCellRestriction.baseFormula V GV e E PE GE ie) (.imp (ConstructionSelectedCellRestriction.baseFormula V GV e F PF GF iF) (.imp (ConstructionUnionPushout.square A B E F GA GB GE GF e ia ib ie) (sup V GV e B E F)))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ConstructionSelectedCellRestriction.baseFormula_freeClosed,ConstructionUnionPushout.square_freeClosed,sup_freeClosed]
-
-theorem apexSup_models {m : Nat} (V GV e A B E F PB PE PF GA GB GE GF ia ib ie iF : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (apexSupSentence V GV e A B E F PB PE PF GA GB GE GF ia ib ie iF)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (apexSupSentence V GV e A B E F PB PE PF GA GB GE GF ia ib ie iF)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,ConstructionSelectedCellRestriction.baseFormula_semantics hM,ConstructionUnionPushout.square_semantics hM,sup_semantics hM]
-  exact apex_sup hM
-
-theorem apexSup_kernel_certificate {m : Nat} (V GV e A B E F PB PE PF GA GB GE GF ia ib ie iF : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (apexSupSentence V GV e A B E F PB PE PF GA GB GE GF ia ib ie iF)) :=
-  ModelTransfer.derives (fun _ hM => apexSup_models V GV e A B E F PB PE PF GA GB GE GF ia ib ie iF hM)
-
-def intermediateSentence {m : Nat} (w zero V GV e A B C D E PA PB PC PD PE GA GB GC GD GE ia ib ic idD ie : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero)) (.imp (.mem (.bound zero) (.bound w)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid V GV e)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.conical V GV e)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins V GV) (.imp (ConstructionSelectedCellRestriction.baseFormula V GV e A PA GA ia) (.imp (ConstructionSelectedCellRestriction.baseFormula V GV e B PB GB ib) (.imp (ConstructionSelectedCellRestriction.baseFormula V GV e C PC GC ic) (.imp (ConstructionSelectedCellRestriction.baseFormula V GV e D PD GD idD) (.imp (ConstructionSelectedCellRestriction.baseFormula V GV e E PE GE ie) (.imp (ConstructionUnionPushout.square A B C D GA GB GC GD e ia ib ic) (.imp (ConstructionCellRestriction.attachmentFormula w zero A GA e B GB) (.imp (Project.Formula.subset (.bound A) (.bound E)) (.imp (Project.Formula.subset (.bound E) (.bound C)) (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionSelectedCellRestriction.baseFormula V.succ.succ.succ.succ GV.succ.succ.succ.succ e.succ.succ.succ.succ 3 2 1 0) (.conj (sup V.succ.succ.succ.succ GV.succ.succ.succ.succ e.succ.succ.succ.succ B.succ.succ.succ.succ E.succ.succ.succ.succ 3) (.conj (Project.Formula.subset (.bound 3) (.bound D.succ.succ.succ.succ)) (.conj (ConstructionCellRestriction.attachmentFormula w.succ.succ.succ.succ zero.succ.succ.succ.succ E.succ.succ.succ.succ GE.succ.succ.succ.succ e.succ.succ.succ.succ 3 1) (ConstructionUnionPushout.square A.succ.succ.succ.succ B.succ.succ.succ.succ E.succ.succ.succ.succ 3 GA.succ.succ.succ.succ GB.succ.succ.succ.succ GE.succ.succ.succ.succ 1 e.succ.succ.succ.succ ia.succ.succ.succ.succ ib.succ.succ.succ.succ ie.succ.succ.succ.succ))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega,Project.Formula.isEmpty,Project.Formula.subset,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionSelectedCellRestriction.baseFormula_freeClosed,ConstructionUnionPushout.square_freeClosed,ConstructionCellRestriction.attachmentFormula_freeClosed,sup_freeClosed]
-
-theorem intermediate_models {m : Nat} (w zero V GV e A B C D E PA PB PC PD PE GA GB GC GD GE ia ib ic idD ie : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (intermediateSentence w zero V GV e A B C D E PA PB PC PD PE GA GB GC GD GE ia ib ic idD ie)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (intermediateSentence w zero V GV e A B C D E PA PB PC PD PE GA GB GC GD GE ia ib ic idD ie)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isEmpty_iff,ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ConstructionSelectedCellRestriction.baseFormula_semantics hM,ConstructionUnionPushout.square_semantics hM,ConstructionCellRestriction.attachmentFormula_semantics hM,sup_semantics hM]
-  exact intermediate hM
-
-theorem intermediate_kernel_certificate {m : Nat} (w zero V GV e A B C D E PA PB PC PD PE GA GB GC GD GE ia ib ic idD ie : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (intermediateSentence w zero V GV e A B C D E PA PB PC PD PE GA GB GC GD GE ia ib ic idD ie)) :=
-  ModelTransfer.derives (fun _ hM => intermediate_models w zero V GV e A B C D E PA PB PC PD PE GA GB GC GD GE ia ib ic idD ie hM)
+interpret_project_formula sup {m} (V GV e B E F) ↔ Sup
+  closed_with [ConstructionCellGeneration.submonoid_freeClosed, Project.Formula.subset]
+  interpreted_with [Project.Formula.satisfies_subset_iff, ConstructionCellGeneration.submonoid_semantics hM]
 
 end PPAC.Migration.ConstructionIntermediate

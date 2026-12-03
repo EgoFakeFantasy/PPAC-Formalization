@@ -2,23 +2,18 @@
 Collect the SAME actual block ranges with the existing native function graph
 constructor. The empty cut maps to the SAME final V, not a replacement model.
 Consumers: flattened Timeline, block boundary/continuity and stepCell. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionBlockBoundary
 import PPAC.Migration.ConstructionCutLimits
 
 namespace PPAC.Migration.ConstructionFlatStages
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionBlockCuts (Cut)
 open ConstructionBlockBoundary (Realized)
 open ForcingConditionGraphs (FunctionOn function_unique function_input)
 open ForcingWithTopCarrier (Empty)
 open ConstructionRealCuts (Subset)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- A range of the actual selected round, keeping its original terminal leg. -/
 def Value (history outerF kappa V zero traces i j A : M.Carrier .set) : Prop :=
@@ -162,15 +157,10 @@ def value {m : Nat} (history outerF kappa V zero traces i j A : Fin m) : Project
   j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
   A.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)))))))))))))))))
 
-theorem value_freeClosed {m : Nat} (history outerF kappa V zero traces i j A : Fin m) :
-    (value history outerF kappa V zero traces i j A).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionBlockBoundary.realized_freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (history outerF kappa V zero traces i j A : Fin m) :
-    Project.Formula.satisfies env (value history outerF kappa V zero traces i j A) ↔ Value (env.bound history) (env.bound outerF) (env.bound kappa) (env.bound V) (env.bound zero) (env.bound traces) (env.bound i) (env.bound j) (env.bound A) := by
-  simp only [value,Value,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionBlockBoundary.realized_semantics hM]
-  rfl
+interpret_project_formula value {m} (history outerF kappa V zero traces i j A) ↔ Value
+  closed_with [ProjectSyntax.freeClosed, ConstructionBlockBoundary.realized_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionBlockBoundary.realized_semantics hM]
 
 def flatValue {m : Nat} (history outerF kappa V zero traces c A : Fin m) : Project.Formula 1 m :=
   (.disj (.conj (ProjectSyntax.encode id (ForcingWithTopCarrier.empty c)) (Project.Formula.extensionalEq
@@ -178,31 +168,12 @@ def flatValue {m : Nat} (history outerF kappa V zero traces c A : Fin m) : Proje
   history.succ.succ outerF.succ.succ kappa.succ.succ V.succ.succ zero.succ.succ traces.succ.succ 1 0
   A.succ.succ)))))
 
-theorem flatValue_freeClosed {m : Nat} (history outerF kappa V zero traces c A : Fin m) :
-    (flatValue history outerF kappa V zero traces c A).FreeClosed := by
-  simp -implicitDefEqProofs [flatValue,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq,ConstructionBlockCuts.cut_freeClosed,value_freeClosed]
-
-theorem flatValue_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (history outerF kappa V zero traces c A : Fin m) :
-    Project.Formula.satisfies env (flatValue history outerF kappa V zero traces c A) ↔ FlatValue (env.bound history) (env.bound outerF) (env.bound kappa) (env.bound V) (env.bound zero) (env.bound traces) (env.bound c) (env.bound A) := by
-  simp only [flatValue,FlatValue,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingWithTopCarrier.empty_semantics (M := M),ConstructionBlockCuts.cut_semantics hM,value_semantics hM]
-  rfl
-
-def graph {m : Nat} (history outerF kappa V zero traces I S : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn S I)) (.forallE (.forallE (.iff
-  (ProjectSyntax.encode id (Source.SetLanguage.edge S.succ.succ 1 0)) (.conj (.mem (.bound 1) (.bound
-  I.succ.succ)) (flatValue history.succ.succ outerF.succ.succ kappa.succ.succ V.succ.succ zero.succ.succ
-  traces.succ.succ 1 0))))))
-
-theorem graph_freeClosed {m : Nat} (history outerF kappa V zero traces I S : Fin m) :
-    (graph history outerF kappa V zero traces I S).FreeClosed := by
-  simp -implicitDefEqProofs [graph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,flatValue_freeClosed]
-
-theorem graph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (history outerF kappa V zero traces I S : Fin m) :
-    Project.Formula.satisfies env (graph history outerF kappa V zero traces I S) ↔ Graph (env.bound history) (env.bound outerF) (env.bound kappa) (env.bound V) (env.bound zero) (env.bound traces) (env.bound I) (env.bound S) := by
-  simp only [graph,Graph,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingConditionGraphs.functionOn_semantics (M := M),flatValue_semantics hM]
-  rfl
+interpret_project_formula flatValue {m} (history outerF kappa V zero traces c A) ↔ FlatValue
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, ConstructionBlockCuts.cut_freeClosed,
+    value_freeClosed]
+  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingWithTopCarrier.empty_semantics (M := M), ConstructionBlockCuts.cut_semantics hM, value_semantics hM]
 
 /-- Reuse the native internal functional-image and function constructors. -/
 theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
@@ -314,76 +285,5 @@ theorem realized_at (hM : FirstOrder.Theory.Models M nativeZF)
   · rintro ⟨image,himage,hx⟩
     exact ⟨image,(graph_cut hg hc hcI).mpr
       ⟨code,next,N,W,fromBase,after,J,Domains,E,F,L,Out,Images,hcode,hr,himage⟩,hx⟩
-
-def result {m : Nat} (history outerF kappa V zero traces I S : Fin m) : Project.Formula 1 m :=
-  (.conj (graph history outerF kappa V zero traces I S) (.conj (ConstructionBlockStages.bounded V S) (.conj
-  (.forallE (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty 0)) (ProjectSyntax.encode id
-  (Source.SetLanguage.edge S.succ 0 V.succ)))) (.forallE (.imp (.mem (.bound 0) (.bound V.succ)) (.existsE
-  (.conj (.mem (.bound 0) (.bound I.succ.succ)) (ConstructionFirstAppearance.atStage S.succ.succ 0 1))))))))
-
-theorem result_freeClosed {m : Nat} (history outerF kappa V zero traces I S : Fin m) :
-    (result history outerF kappa V zero traces I S).FreeClosed := by
-  simp -implicitDefEqProofs [result,Definitional.Formula.FreeClosed,graph_freeClosed,ConstructionBlockStages.bounded_freeClosed,ProjectSyntax.freeClosed,ConstructionFirstAppearance.atStage_freeClosed]
-
-theorem result_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (history outerF kappa V zero traces I S : Fin m) :
-    Project.Formula.satisfies env (result history outerF kappa V zero traces I S) ↔ Result (env.bound history) (env.bound outerF) (env.bound kappa) (env.bound V) (env.bound zero) (env.bound traces) (env.bound I) (env.bound S) := by
-  simp only [result,Result,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,graph_semantics hM,ConstructionBlockStages.bounded_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingWithTopCarrier.empty_semantics (M := M),ConstructionFirstAppearance.atStage_semantics hM]
-  rfl
-
-def constructionSentence {m : Nat} (w Q values top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ConstructionTowerValidity.valid w Q values top D mul e mark H C B history) (.imp
-    (Project.Formula.isSuccessor (.bound B) (.bound kappa)) (.imp (ConstructionTowerTransitions.matrix B
-    history zero P outerF) (.imp (ConstructionTowerHistory.row history kappa V mulV unitV markV HV CV
-    terminalLegs baseV kappa) (.imp (ConstructionBlockTraces.family w Q values top zero one K mu history
-    outerF kappa traces) (.imp (ConstructionBlockIndex.data kappa traces Indices A r I R) (.existsE (result
-    history.succ outerF.succ kappa.succ V.succ zero.succ traces.succ I.succ 0))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ConstructionTowerValidity.valid_freeClosed,Project.Formula.isSuccessor,ConstructionTowerTransitions.matrix_freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionBlockTraces.family_freeClosed,ConstructionBlockIndex.data_freeClosed,result_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (w Q values top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R : Fin m) : (Project.fo_sentence (constructionSentence w Q values top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (constructionSentence w Q values top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_isSuccessor_iff,Project.Term.eval_bound,ConstructionTowerValidity.valid_semantics hM,ConstructionTowerTransitions.matrix_semantics hM,ConstructionTowerHistory.row_semantics hM,ConstructionBlockTraces.family_semantics hM,ConstructionBlockIndex.data_semantics hM,result_semantics hM]
-  exact construction hM
-
-theorem construction_kernel_certificate {m : Nat} (w Q values top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (constructionSentence w Q values top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact construction_models hM w Q values top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R
-
-def transportSentence {m : Nat} (P history outerF kappa V zero traces I S i j c code next N W fromBase after J Domains E F L Out Images x : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn traces kappa)) (.imp (ProjectSyntax.encode
-    id (Source.SetLanguage.functionOn outerF P)) (.imp (graph history outerF kappa V zero traces I S) (.imp
-    (ConstructionBlockCuts.cut i j c) (.imp (.mem (.bound c) (.bound I)) (.imp (ProjectSyntax.encode id
-    (Source.SetLanguage.edge traces i code)) (.imp (ConstructionBlockBoundary.realized history outerF kappa
-    V zero i code next N W fromBase after J Domains E F L Out Images) (.imp (.mem (.bound j) (.bound J))
-    (.iff (ConstructionFirstAppearance.atStage S c x) (ConstructionFirstAppearance.atStage Images j
-    x))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,graph_freeClosed,ConstructionBlockCuts.cut_freeClosed,ConstructionBlockBoundary.realized_freeClosed,ConstructionFirstAppearance.atStage_freeClosed]
-
-theorem transport_models (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (P history outerF kappa V zero traces I S i j c code next N W fromBase after J Domains E F L Out Images x : Fin m) : (Project.fo_sentence (transportSentence P history outerF kappa V zero traces I S i j c code next N W fromBase after J Domains E F L Out Images x)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (transportSentence P history outerF kappa V zero traces I S i j c code next N W fromBase after J Domains E F L Out Images x)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingConditionGraphs.functionOn_semantics (M := M),graph_semantics hM,ConstructionBlockCuts.cut_semantics hM,ConstructionBlockBoundary.realized_semantics hM,ConstructionFirstAppearance.atStage_semantics hM]
-  exact realized_at hM
-
-theorem transport_kernel_certificate {m : Nat} (P history outerF kappa V zero traces I S i j c code next N W fromBase after J Domains E F L Out Images x : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (transportSentence P history outerF kappa V zero traces I S i j c code next N W fromBase after J Domains E F L Out Images x)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact transport_models hM P history outerF kappa V zero traces I S i j c code next N W fromBase after J Domains E F L Out Images x
 
 end PPAC.Migration.ConstructionFlatStages

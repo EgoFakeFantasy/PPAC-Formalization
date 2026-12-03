@@ -21,9 +21,7 @@ theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have he := OriginalFormulaTraceEquation.at_row (ZFContext.under (ZFContext.add hZ E) B) three _ _ _ _ _ _ _ hw1 hm1 (.conjL hB)
     exact of_eq (outcomes_rename w mode depth parameter input output Fin.castSucc).symm (.impE (.conjL he) (.conjR hB))
-  · apply Derives.impI
-    let E := outcomes w mode depth parameter input output
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : outcomes w mode depth parameter input output with_fact hE
     have hZ0 := ZFContext.add hZ E
     have hnq := OriginalFormulaOutcomesNaturality.outcomes_natural hZ0 w mode depth parameter input output (add hw E) hE
     have hmNat := SyntaxNumerals.range hZ0 (OriginalScalarClasses.mode three) w mode (add hw E) (add hm E)

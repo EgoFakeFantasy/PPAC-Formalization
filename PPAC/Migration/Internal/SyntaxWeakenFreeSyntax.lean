@@ -26,37 +26,14 @@ def uniqueOutput {m} (w a b B n q : Fin m) : Formula m := .all
   ((weakened w.castSucc a.castSucc b.castSucc B.castSucc n.castSucc (Fin.last m)).imp
     (.equal (Fin.last m) q.castSucc))
 
-def fiber {m} (w a b B n : Fin m) : Formula m := .ex
-  ((weakened w.castSucc a.castSucc b.castSucc B.castSucc n.castSucc (Fin.last m)).conj
-    (uniqueOutput w.castSucc a.castSucc b.castSucc B.castSucc n.castSucc (Fin.last m)))
-
-def actualState {m} (w a b n : Fin m) : Formula m := .ex
-  ((successor (Fin.last m) b.castSucc).conj
-    (fiber w.castSucc a.castSucc b.castSucc (Fin.last m) n.castSucc))
-
 theorem weakened_rename {m k} (w a b B n q : Fin m) (ρ : Fin m → Fin k) :
     (weakened w a b B n q).rename ρ = weakened (ρ w) (ρ a) (ρ b) (ρ B) (ρ n) (ρ q) := by
   simp only [weakened, body, Formula.rename, identityCode_rename, shiftCode_rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem input_rename {m k} (w a b B n : Fin m) (ρ : Fin m → Fin k) :
-    (input w a b B n).rename ρ = input (ρ w) (ρ a) (ρ b) (ρ B) (ρ n) := by
-  simp only [input, Formula.rename, FormulaCodeSyntax.formulaCode_rename, successor_rename]
+derive_rename input {m k} (w a b B n) with ρ using [Formula.rename, FormulaCodeSyntax.formulaCode_rename, successor_rename]
 
-theorem existsOutput_rename {m k} (w a b B n : Fin m) (ρ : Fin m → Fin k) :
-    (existsOutput w a b B n).rename ρ = existsOutput (ρ w) (ρ a) (ρ b) (ρ B) (ρ n) := by
-  simp only [existsOutput, Formula.rename, weakened_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem uniqueOutput_rename {m k} (w a b B n q : Fin m) (ρ : Fin m → Fin k) :
-    (uniqueOutput w a b B n q).rename ρ = uniqueOutput (ρ w) (ρ a) (ρ b) (ρ B) (ρ n) (ρ q) := by
-  simp only [uniqueOutput, Formula.rename, weakened_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem fiber_rename {m k} (w a b B n : Fin m) (ρ : Fin m → Fin k) :
-    (fiber w a b B n).rename ρ = fiber (ρ w) (ρ a) (ρ b) (ρ B) (ρ n) := by
-  simp only [fiber, Formula.rename, weakened_rename, uniqueOutput_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem actualState_rename {m k} (w a b n : Fin m) (ρ : Fin m → Fin k) :
-    (actualState w a b n).rename ρ = actualState (ρ w) (ρ a) (ρ b) (ρ n) := by
-  simp only [actualState, Formula.rename, successor_rename, fiber_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsOutput {m k} (w a b B n) with ρ using
+  [Formula.rename, weakened_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_weakened {m} {Γ : Context m} (w a b B n q R S : Fin m)
     (hr : Derives Γ (identityCode w a R)) (hs : Derives Γ (shiftCode w b B S))
@@ -83,19 +60,6 @@ theorem intro_exists {m} {Γ : Context m} (w a b B n q : Fin m)
   apply Derives.exI q
   exact of_eq (by simp only [Formula.instantiate, weakened_rename,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hq
-
-theorem intro_fiber {m} {Γ : Context m} (w a b B n q : Fin m)
-    (hq : Derives Γ (weakened w a b B n q)) (hu : Derives Γ (uniqueOutput w a b B n q)) :
-    Derives Γ (fiber w a b B n) := by
-  apply Derives.exI q
-  exact of_eq (by simp only [Formula.instantiate, Formula.rename, weakened_rename, uniqueOutput_rename,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI hq hu)
-
-theorem unique_at {m} {Γ : Context m} (w a b B n q v : Fin m)
-    (hu : Derives Γ (uniqueOutput w a b B n q)) :
-    Derives Γ ((weakened w a b B n v).imp (.equal v q)) :=
-  of_eq (by simp only [Formula.instantiate, Formula.rename, weakened_rename,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (Derives.allE v hu)
 
 theorem subst_q {m} {Γ : Context m} (w a b B n q v : Fin m)
     (he : Derives Γ (.equal q v)) (hq : Derives Γ (weakened w a b B n q)) :

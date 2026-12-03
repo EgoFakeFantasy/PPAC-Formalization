@@ -1,18 +1,13 @@
 /- The fraction multiplication consumed by the pinned rawHeight/rawCost
 formulas. Reuse native internal-natural multiplication and its laws;
 fraction codes are not quotiented or assumed to be antisymmetric. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionFractionDifference
 
 namespace PPAC.Migration.ConstructionFractionProduct
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Product (hM : FirstOrder.Theory.Models M nativeZF) (w q r s : M.Carrier .set) : Prop :=
   ∃ a b c d n den, Coordinates w q a b ∧ Coordinates w r c d ∧
@@ -33,18 +28,6 @@ theorem product_range {hM : FirstOrder.Theory.Models M nativeZF} {w q r s : M.Ca
     (hs : Product hM w q r s) : Fraction w s := by
   obtain ⟨a,b,c,d,n,den,_,_,hs,_,_⟩ := hs
   exact ⟨n,den,hs⟩
-
-theorem product_unique (hM : FirstOrder.Theory.Models M nativeZF) {w q r s t : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hs : Product hM w q r s) (ht : Product hM w q r t) : s = t := by
-  obtain ⟨a,b,c,d,n,den,hq,hr,hs,hn,hd⟩ := hs
-  obtain ⟨a',b',c',d',n',den',hq',hr',ht,hn',hd'⟩ := ht
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hq.2.2.2 hq'.2.2.2
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hr.2.2.2 hr'.2.2.2
-  have en := mul_unique hM hw hr.1 hn hn'
-  have ed := mul_unique hM hw hr.2.1 hd hd'
-  subst n'; subst den'
-  exact KuratowskiZF.code_unique hM hs.2.2.2 ht.2.2.2
 
 theorem product_comm (hM : FirstOrder.Theory.Models M nativeZF) {w q r s : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
@@ -175,16 +158,9 @@ def product {m : Nat} (w q r s : Fin m) : Project.Formula 1 m :=
           (.conj (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention (.bound 1) (.bound 5) (.bound 3))
             (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention (.bound 0) (.bound 4) (.bound 2)))))))))))
 
-theorem product_freeClosed {m : Nat} (w q r s : Fin m) : (product w q r s).FreeClosed := by
-  simp -implicitDefEqProofs [product,Definitional.Formula.FreeClosed,coordinates_freeClosed]
-
-theorem product_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w q r s : Fin m) :
-    Project.Formula.satisfies env (product w q r s) ↔
-      Product hM (env.bound w) (env.bound q) (env.bound r) (env.bound s) := by
-  simp only [product,Product,ConstructionFractionOrder.Mul,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    coordinates_semantics hM,Project.Formula.satisfies_isOrdinalMultiplication_iff
-      (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),Project.Term.eval_bound]
-  rfl
+interpret_project_formula product {m} (w q r s) ↔ Product hM
+  closed_with [coordinates_freeClosed]
+  interpreted_with [ConstructionFractionOrder.Mul, coordinates_semantics hM,
+    Project.Formula.satisfies_isOrdinalMultiplication_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)]
 
 end PPAC.Migration.ConstructionFractionProduct

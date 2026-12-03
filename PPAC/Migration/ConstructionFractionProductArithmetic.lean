@@ -6,16 +6,10 @@ import PPAC.Migration.ConstructionFractionScaling
 import PPAC.Migration.ConstructionCutAssociativity
 
 namespace PPAC.Migration.ConstructionFractionProductArithmetic
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity ConstructionFractionProduct
 open ConstructionFractionAddition (Sum)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Factor c/d is reduced to the EXISTING positive natural scalings c and d. -/
 theorem positive_product_le_iff (hM : FirstOrder.Theory.Models M nativeZF)

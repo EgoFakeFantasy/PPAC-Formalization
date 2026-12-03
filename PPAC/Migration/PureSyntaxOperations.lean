@@ -68,41 +68,4 @@ theorem formula_substitute {sb sf tb tf : Ctx} (b f : Nat → Original.Tree)
     · intro sort entry
       exact (congrArg SyntaxSubstitution.shift (hf entry)).trans (shift_encoding (fs entry))
 
-/-- 固定原formula变换的首bound槽实例；原始树操作保持两类像的原递归约定。 -/
-def instantiateTree (replacement input : Original.Tree) : Original.Tree :=
-  SyntaxSubstitution.formula (fun i => match i with | 0 => replacement | j+1 => SyntaxSubstitution.bvar j)
-    SyntaxSubstitution.fvar input
-
-theorem instantiate_encoding {bound free : Ctx} (input : Fm (SetSort.set :: bound) free)
-    (replacement : Tm bound free) :
-    instantiateTree (termTree replacement) (formulaTree input) = formulaTree (input.instantiateTop replacement) := by
-  unfold instantiateTree Formula.instantiateTop Formula.substitute Substitution.instantiateTop
-  apply formula_substitute
-  · intro sort entry
-    cases entry <;> rfl
-  · intro sort entry
-    rfl
-
-theorem abstract_encoding {bound free : Ctx} (input : Fm bound (SetSort.set :: free)) :
-    SyntaxSubstitution.abstractTop (formulaTree input) = formulaTree input.abstractFreeTop := by
-  unfold SyntaxSubstitution.abstractTop Formula.abstractFreeTop Formula.substitute Substitution.abstractFreeTop
-  apply formula_substitute
-  · intro sort entry
-    rfl
-  · intro sort entry
-    cases entry <;> rfl
-
-theorem source_instantiate {n} {bound free : Ctx} (ρ : Fin n → Tm bound free)
-    (input : Source.Formula (n+1)) (replacement : Fin n) :
-    instantiateTree (termTree (ρ replacement)) (formulaTree (Syntax.formula (Syntax.lift ρ) input)) =
-      formulaTree (Syntax.formula ρ (input.instantiate replacement)) :=
-  (instantiate_encoding (Syntax.formula (Syntax.lift ρ) input) (ρ replacement)).trans
-    (congrArg formulaTree (Syntax.instantiate ρ input replacement).symm)
-
-theorem source_fresh_abstract {n} {free : Ctx} (ρ : Fin n → Tm [] free) (input : Source.Formula (n+1)) :
-    SyntaxSubstitution.abstractTop (formulaTree (Syntax.formula (Syntax.fresh ρ) input)) =
-      formulaTree (Syntax.formula (Syntax.lift ρ) input) :=
-  (abstract_encoding (Syntax.formula (Syntax.fresh ρ) input)).trans
-    (congrArg formulaTree (Syntax.fresh_abstract ρ input))
-
 end PPAC.Migration.PureSyntaxOperations

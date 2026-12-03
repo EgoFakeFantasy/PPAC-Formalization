@@ -68,15 +68,4 @@ theorem cons_matrix_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n q
     (FormulaCodeCongruence.conj_congr (OriginalArgumentsExpr.cons_head_iff hZ w n q r env hw hn hN hQ)
       (FormulaCodeCongruence.conj_congr (head_child_iff hZ w env hw hn) (tail_child_iff hZ w env hw hn)))
 
-theorem original_cons_matrix_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w V n q r : Fin m) (env : Fin 7 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 7 w env))
-    (hv : Derives Γ (HornUniversalTraceSyntax.value w V))
-    (hN : Derives Γ (StructuralListSyntax.consCode w (env 3) (env 4) n))
-    (hQ : Derives Γ (StructuralListSyntax.consCode w (env 5) (env 6) q)) :
-    Derives Γ ((HornRuleSyntax.matrix consArguments w r V env).iff
-      ((OriginalTransformRowSyntax.row 2 w (env 0) (env 1) (env 2) n q r).conj
-        ((OriginalTransformRowSyntax.run 1 w (env 0) (env 1) (env 2) (env 3) (env 5)).conj
-          (OriginalTransformRowSyntax.run 2 w (env 0) (env 1) (env 2) (env 4) (env 6))))) :=
-  SyntaxTypeLocalTransfer.iff_trans (HornUniversalTraceRules.matrix_iff consArguments w V r env hv) (cons_matrix_iff hZ w n q r env hw hn hN hQ)
-
 end PPAC.Migration.Internal.OriginalArgumentsRuleMatrix

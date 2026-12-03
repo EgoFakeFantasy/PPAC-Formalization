@@ -12,9 +12,6 @@ def formulaProjection : Expr 6 := (ObjectProofNode.substitutionShape.queries[3])
 
 def freeFields : Fin 3 → Expr 6 := ProjectionTracePremises.three (.var 4) (.literal 0) (.var 2)
 def formulaFields : Fin 3 → Expr 6 := ProjectionTracePremises.three (.var 4) (.literal 1) (.var 5)
-
-theorem actual_free : ObjectProofNode.substitutionShape.queries[2] = ObjectProofNode.projection (.var 4) 0 (.var 2) := rfl
-theorem actual_formula : ObjectProofNode.substitutionShape.queries[3] = ObjectProofNode.projection (.var 4) 1 (.var 5) := rfl
 theorem free_expr : freeProjection = Expr.node (.literal 2) (List.ofFn freeFields) := rfl
 theorem formula_expr : formulaProjection = Expr.node (.literal 2) (List.ofFn formulaFields) := rfl
 
@@ -27,17 +24,11 @@ def projections {m} (w : Fin m) (env : Fin 6 → Fin m) : Formula m :=
 def metadata {m} (w z : Fin m) (env : Fin 6 → Fin m) : Formula m :=
   (RawCodeFieldSyntax.field w (env 4) z (env 2)).conj (atOne w (env 4) (env 5))
 
-theorem atOne_rename {m l} (w p y : Fin m) (ρ : Fin m → Fin l) :
-    (atOne w p y).rename ρ = atOne (ρ w) (ρ p) (ρ y) := by
-  simp only [atOne, Formula.rename, SyntaxNumeralSyntax.numeral_rename, RawCodeFieldSyntax.field_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename atOne {m l} (w p y) with ρ using
+  [Formula.rename, SyntaxNumeralSyntax.numeral_rename, RawCodeFieldSyntax.field_rename, Formula.liftRen,
+   Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem projections_rename {m l} (w : Fin m) (env : Fin 6 → Fin m) (ρ : Fin m → Fin l) :
-    (projections w env).rename ρ = projections (ρ w) (fun j => ρ (env j)) := by
-  simp only [projections, Formula.rename, ProjectionExprQuery.query_rename]
-
-theorem metadata_rename {m l} (w z : Fin m) (env : Fin 6 → Fin m) (ρ : Fin m → Fin l) :
-    (metadata w z env).rename ρ = metadata (ρ w) (ρ z) (fun j => ρ (env j)) := by
+derive_rename metadata {m l} (w z : Fin m) (env : Fin 6 → Fin m) (ρ : Fin m → Fin l) by
   simp only [metadata, Formula.rename, RawCodeFieldSyntax.field_rename, atOne_rename]
 
 theorem intro_atOne {m} {Γ : Context m} (w p y one : Fin m)

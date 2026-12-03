@@ -2,20 +2,15 @@
 construct ALL internal-index transitions from the actual incoming row of
 the target record. Function graphs are set-coded on J x J; unrelated pairs
 have one explicit default. No ambient ordinal recursion or choice. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionTowerHistory
 
 namespace PPAC.Migration.ConstructionTowerTransitions
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerHistory (Records Field)
 open ForcingConditionGraphs (FunctionOn function_unique)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Before (i j : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem i j ∨ i = j
@@ -93,37 +88,9 @@ theorem value_unique {J S zero p f g : M.Carrier .set}
 def before {m : Nat} (i j : Fin m) : Project.Formula 1 m :=
   (.disj (.mem (.bound i) (.bound j)) (Project.Formula.extensionalEq (.bound i) (.bound j)))
 
-theorem before_freeClosed {m : Nat} (i j : Fin m) :
-    (before i j).FreeClosed := by
-  simp -implicitDefEqProofs [before,Definitional.Formula.FreeClosed,Project.Formula.extensionalEq]
-
-theorem before_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (i j : Fin m) :
-    Project.Formula.satisfies env (before i j) ↔ Before (env.bound i) (env.bound j) := by
-  simp only [before,Before,
-    
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-
-
-def incomingRows {m : Nat} (J S : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.imp (.mem (.bound (1 : Fin (m+2))) (.bound J.succ.succ)) (.imp
-  (ConstructionTowerHistory.field 6 S.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2))) (.existsE (.conj
-  (Project.Formula.isSuccessor (.bound (0 : Fin (m+3))) (.bound (2 : Fin (m+3)))) (ProjectSyntax.encode id
-  (Source.SetLanguage.functionOn (1 : Fin (m+3)) (0 : Fin (m+3))))))))))
-
-theorem incomingRows_freeClosed {m : Nat} (J S : Fin m) :
-    (incomingRows J S).FreeClosed := by
-  simp -implicitDefEqProofs [incomingRows,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionTowerHistory.field_freeClosed,Project.Formula.isSuccessor]
-
-theorem incomingRows_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J S : Fin m) :
-    Project.Formula.satisfies env (incomingRows J S) ↔ IncomingRows (env.bound J) (env.bound S) := by
-  simp only [incomingRows,IncomingRows,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionTowerHistory.field_semantics hM,Project.Formula.satisfies_isSuccessor_iff,ForcingConditionGraphs.functionOn_semantics (M := M)]
-  rfl
+interpret_project_formula before {m} (i j) ↔ Before
+  closed_with [Project.Formula.extensionalEq]
+  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
 
 
 def leg {m : Nat} (S zero i j f : Fin m) : Project.Formula 1 m :=
@@ -131,18 +98,12 @@ def leg {m : Nat} (S zero i j f : Fin m) : Project.Formula 1 m :=
   (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+1)) i.succ f.succ))))) (.conj (.neg (before
   i j)) (Project.Formula.extensionalEq (.bound f) (.bound zero))))
 
-theorem leg_freeClosed {m : Nat} (S zero i j f : Fin m) :
-    (leg S zero i j f).FreeClosed := by
-  simp -implicitDefEqProofs [leg,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,before_freeClosed,ConstructionTowerHistory.field_freeClosed,Project.Formula.extensionalEq]
-
-theorem leg_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (S zero i j f : Fin m) :
-    Project.Formula.satisfies env (leg S zero i j f) ↔ Leg (env.bound S) (env.bound zero) (env.bound i) (env.bound j) (env.bound f) := by
-  simp only [leg,Leg,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,Project.Formula.satisfies_disj_iff,before_semantics hM,ConstructionTowerHistory.field_semantics hM,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-  rfl
+interpret_project_formula leg {m} (S zero i j f) ↔ Leg
+  closed_with [ProjectSyntax.freeClosed, before_freeClosed, ConstructionTowerHistory.field_freeClosed,
+    Project.Formula.extensionalEq]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    before_semantics hM, ConstructionTowerHistory.field_semantics hM,
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
 
 
 def value {m : Nat} (J S zero pair f : Fin m) : Project.Formula 1 m :=
@@ -151,18 +112,9 @@ def value {m : Nat} (J S zero pair f : Fin m) : Project.Formula 1 m :=
   (0 : Fin (m+2))) (.bound J.succ.succ)) (leg S.succ.succ zero.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2))
   f.succ.succ))))))
 
-theorem value_freeClosed {m : Nat} (J S zero pair f : Fin m) :
-    (value J S zero pair f).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,leg_freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J S zero pair f : Fin m) :
-    Project.Formula.satisfies env (value J S zero pair f) ↔ Value (env.bound J) (env.bound S) (env.bound zero) (env.bound pair) (env.bound f) := by
-  simp only [value,Value,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    KuratowskiZF.code_correct hM,leg_semantics hM]
-  rfl
+interpret_project_formula value {m} (J S zero pair f) ↔ Value
+  closed_with [PureKuratowskiProject.code, leg_freeClosed]
+  interpreted_with [KuratowskiZF.code_correct hM, leg_semantics hM]
 
 
 def matrix {m : Nat} (J S zero P F : Fin m) : Project.Formula 1 m :=
@@ -173,18 +125,12 @@ def matrix {m : Nat} (J S zero P F : Fin m) : Project.Formula 1 m :=
   J.succ.succ.succ)) (leg S.succ.succ.succ zero.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3)) (0 : Fin
   (m+3)))))))))))
 
-theorem matrix_freeClosed {m : Nat} (J S zero P F : Fin m) :
-    (matrix J S zero P F).FreeClosed := by
-  simp -implicitDefEqProofs [matrix,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeLetters.representatives_freeClosed,leg_freeClosed]
-
-theorem matrix_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J S zero P F : Fin m) :
-    Project.Formula.satisfies env (matrix J S zero P F) ↔ Matrix (env.bound J) (env.bound S) (env.bound zero) (env.bound P) (env.bound F) := by
-  simp only [matrix,Matrix,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionProbeLetters.representatives_semantics hM,ForcingConditionGraphs.functionOn_semantics (M := M),ForcingDiagramOrder.product_semantics (M := M),leg_semantics hM]
-  rfl
+interpret_project_formula matrix {m} (J S zero P F) ↔ Matrix
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbeLetters.representatives_freeClosed, leg_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ConstructionProbeLetters.representatives_semantics hM, ForcingConditionGraphs.functionOn_semantics (M := M),
+    ForcingDiagramOrder.product_semantics (M := M), leg_semantics hM]
 
 
 def order {m : Nat} (J E : Fin m) : Project.Formula 1 m :=
@@ -194,18 +140,11 @@ def order {m : Nat} (J E : Fin m) : Project.Formula 1 m :=
   Fin (m+2)) (0 : Fin (m+2)))) (.conj (.mem (.bound (1 : Fin (m+2))) (.bound J.succ.succ)) (.conj (.mem
   (.bound (0 : Fin (m+2))) (.bound J.succ.succ)) (before (1 : Fin (m+2)) (0 : Fin (m+2)))))))))
 
-theorem order_freeClosed {m : Nat} (J E : Fin m) :
-    (order J E).FreeClosed := by
-  simp -implicitDefEqProofs [order,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,PureKuratowskiProject.code,before_freeClosed]
-
-theorem order_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E : Fin m) :
-    Project.Formula.satisfies env (order J E) ↔ Order (env.bound J) (env.bound E) := by
-  simp only [order,Order,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,KuratowskiZF.code_correct hM,before_semantics hM]
-  rfl
+interpret_project_formula order {m} (J E) ↔ Order
+  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code, before_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    KuratowskiZF.code_correct hM, before_semantics hM]
 
 
 theorem exists_order (hM : FirstOrder.Theory.Models M nativeZF) (J : M.Carrier .set) :
@@ -361,40 +300,5 @@ theorem exists_tables (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨P,F,hF⟩ := exists_matrix hM zero hS hK
   exact ⟨Domains,Muls,Units,Marks,Heights,Costs,Incoming,Origins,Times,E,P,F,
     hCharts,hTime,hE,hF,fun hJ => order_index_laws hM hJ hE⟩
-
-def constructionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 3 (.imp (ConstructionTowerHistory.records (0 : Fin 3) (1 : Fin 3)) (.imp
-    (incomingRows (0 : Fin 3) (1 : Fin 3)) (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionTowerHistory.charts
-    (12 : Fin 15) (13 : Fin 15) (11 : Fin 15) (10 : Fin 15) (9 : Fin 15) (8 : Fin 15) (7 : Fin 15) (6 :
-    Fin 15) (5 : Fin 15) (4 : Fin 15) (3 : Fin 15)) (.conj (ProjectSyntax.encode id
-    (ForcingConditionGraphs.identityGraph (12 : Fin 15) (3 : Fin 15))) (.conj (order (12 : Fin 15) (2 :
-    Fin 15)) (.conj (matrix (12 : Fin 15) (13 : Fin 15) (14 : Fin 15) (1 : Fin 15) (0 : Fin 15)) (.imp
-    (Project.Formula.isOrdinal (.bound (12 : Fin 15))) (ConstructionDirectedSystem.indexLaws (12 : Fin
-    15) (2 : Fin 15))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionTowerHistory.records_freeClosed,incomingRows_freeClosed,
-      ConstructionTowerHistory.charts_freeClosed,order_freeClosed,matrix_freeClosed,
-      Project.Formula.isOrdinal,ConstructionDirectedSystem.indexLaws_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,ConstructionTowerHistory.records_semantics hM,
-    incomingRows_semantics hM,order_semantics hM,matrix_semantics hM,
-    ConstructionTowerHistory.charts_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.identityGraph_semantics (M := M),
-    Project.Formula.satisfies_isOrdinal_iff,Project.Term.eval_bound,
-    ConstructionDirectedSystem.indexLaws_semantics hM]
-  exact fun hS hK => exists_tables hM (bound 2) hS hK
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
 
 end PPAC.Migration.ConstructionTowerTransitions

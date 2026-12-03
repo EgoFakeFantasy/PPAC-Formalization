@@ -28,28 +28,22 @@ def uniqueLeast {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) : F
 def fiber {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) : Formula m := .ex
   ((least p (paramsUp ρ) (Fin.last m)).conj (uniqueLeast p (paramsUp ρ) (Fin.last m)))
 
-theorem property_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) :
-    (property p ρ a).rename r = property p (fun i => r (ρ i)) (r a) := by
+derive_rename property {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
   simp only [property, Formula.rename, ordinal_rename, pred_rename]
 
-theorem has_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) :
-    (has p ρ).rename r = has p (fun i => r (ρ i)) := by
+derive_rename has {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
   simp only [has, Formula.rename, property_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem least_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) :
-    (least p ρ a).rename r = least p (fun i => r (ρ i)) (r a) := by
+derive_rename least {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
   simp only [least, Formula.rename, property_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem leastExists_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) :
-    (leastExists p ρ).rename r = leastExists p (fun i => r (ρ i)) := by
+derive_rename leastExists {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
   simp only [leastExists, Formula.rename, least_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem uniqueLeast_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) :
-    (uniqueLeast p ρ a).rename r = uniqueLeast p (fun i => r (ρ i)) (r a) := by
+derive_rename uniqueLeast {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
   simp only [uniqueLeast, Formula.rename, least_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem fiber_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) :
-    (fiber p ρ).rename r = fiber p (fun i => r (ρ i)) := by
+derive_rename fiber {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
   simp only [fiber, Formula.rename, least_rename, uniqueLeast_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) :

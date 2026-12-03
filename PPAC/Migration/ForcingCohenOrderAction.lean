@@ -97,117 +97,11 @@ def OrderPreserving (a : M.Carrier .set) : Prop :=
     (∀ z, (Definitional.Project.FirstOrderSemantics.reduct M).mem z q →
       (Definitional.Project.FirstOrderSemantics.reduct M).mem z p))
 
-def orderPreserving {m : Nat} (a : Fin m) : Formula m :=
-  let up : Fin m → Fin (m+4) := fun i => i.castSucc.castSucc.castSucc.castSucc
-  let p := (Fin.last m).castSucc.castSucc.castSucc
-  let q := (Fin.last (m+1)).castSucc.castSucc
-  let P := (Fin.last (m+2)).castSucc
-  let Q := Fin.last (m+3)
-  .all (.all (.all (.all ((Source.SetLanguage.edge (up a) p P).imp
-    ((Source.SetLanguage.edge (up a) q Q).imp
-      ((Source.SetLanguage.subset Q P).iff (Source.SetLanguage.subset q p)))))))
-
-theorem orderPreserving_semantics {m : Nat} (env : Fin m → M.Carrier .set) (a : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (orderPreserving a) ↔
-      OrderPreserving (env a) := by
-  simp only [orderPreserving, OrderPreserving, Source.Formula.iff, Formula.Realize, KuratowskiZF.source_edge,
-    ForcingLabelPermutations.subset_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
-  exact ⟨fun h p q P Q hp hq => ⟨(h p q P Q hp hq).1, (h p q P Q hp hq).2⟩,
-    fun h p q P Q hp hq => ⟨(h p q P Q hp hq).mp, (h p q P Q hp hq).mpr⟩⟩
-
 theorem graph_order {S w X g a : M.Carrier .set} (hX : Carrier S w X) (hg : Permutation S g)
     (hga : ActionGraph X g a) : OrderPreserving a := by
   intro p q P Q hp hq
   obtain ⟨_, _, hP⟩ := (hga p P).mp hp
   obtain ⟨hq, _, hQ⟩ := (hga q Q).mp hq
   exact ForcingCohenConditions.image_subset_iff hg ((hX q).mp hq).1 hQ hP
-
-def constructionSentence : Source.Sentence :=
-  ((cartesian (0 : Fin 7) 1 2).imp ((carrier 2 3 4).imp ((permutation 0 5).imp
-    ((permutation 2 6).imp ((graph 2 5 6).imp (.ex
-      ((permutation (4 : Fin 7).castSucc (Fin.last 7)).conj
-        ((actionGraph (4 : Fin 7).castSucc (6 : Fin 7).castSucc (Fin.last 7)).conj
-          (orderPreserving (Fin.last 7)))))))))).close
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence constructionSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hS hX hf hg hgraph
-  have hX' := (ForcingCohenConditions.carrier_semantics (M := M) env 2 3 4).mp hX
-  have hg' := (permutation_semantics (M := M) env 2 6).mp hg
-  obtain ⟨a, ha, hga⟩ := exists_action hM ((ForcingCohenCoordinates.cartesian_semantics (M := M) env 0 1 2).mp hS)
-    hX' ((permutation_semantics (M := M) env 0 5).mp hf) hg'
-    ((ForcingCohenCoordinates.graph_semantics (M := M) env 2 5 6).mp hgraph)
-  have ho := graph_order hX' hg' hga
-  refine ⟨a, ?_, ?_, ?_⟩
-  · apply (permutation_semantics (M := M) (Fin.lastCases a env) (4 : Fin 7).castSucc (Fin.last 7)).mpr
-    simpa only [Fin.lastCases_last, Fin.lastCases_castSucc] using ha
-  · apply (actionGraph_semantics (M := M) (Fin.lastCases a env)
-      (4 : Fin 7).castSucc (6 : Fin 7).castSucc (Fin.last 7)).mpr
-    simpa only [Fin.lastCases_last, Fin.lastCases_castSucc] using hga
-  · apply (orderPreserving_semantics (M := M) (Fin.lastCases a env) (Fin.last 7)).mpr
-    simpa only [Fin.lastCases_last] using ho
-
-theorem construction_kernel_certificate :
-    FirstOrder.Derives nativeZF [] (Translation.sentence constructionSentence) :=
-  ModelTransfer.derives (fun _ hM => construction_models hM)
-
-/-- Discharge the product, carrier and coordinate-graph premises by their actual constructors. -/
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF) (I K B w : M.Carrier .set)
-    {pi : M.Carrier .set} (hp : Permutation I pi) :
-    ∃ C S X f g a, Cartesian I K C ∧ Cartesian C B S ∧ Carrier S w X ∧
-      Permutation C f ∧ Graph C pi f ∧ Permutation S g ∧ Graph S f g ∧
-      Permutation X a ∧ ActionGraph X g a ∧ OrderPreserving a := by
-  obtain ⟨C, S, f, g, hC, hS, hf, hfg, hg, hgg⟩ := ForcingCohenCoordinates.exists_coordinates hM I K B hp
-  obtain ⟨X, hX⟩ := ForcingCohenConditions.exists_carrier hM S w
-  obtain ⟨a, ha, hga⟩ := exists_action hM hS hX hf hg hgg
-  exact ⟨C, S, X, f, g, a, hC, hS, hX, hf, hfg, hg, hgg, ha, hga, graph_order hX hg hga⟩
-
-def assemblySentence : Source.Sentence :=
-  ((permutation (0 : Fin 5) 4).imp (.ex (.ex (.ex (.ex (.ex (.ex ((cartesian (0 : Fin 5).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (1 : Fin 5).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last 5).castSucc.castSucc.castSucc.castSucc.castSucc).conj
-      ((cartesian (Fin.last 5).castSucc.castSucc.castSucc.castSucc.castSucc (2 : Fin 5).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last 6).castSucc.castSucc.castSucc.castSucc).conj
-      ((carrier (Fin.last 6).castSucc.castSucc.castSucc.castSucc (3 : Fin 5).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last 7).castSucc.castSucc.castSucc).conj
-      ((permutation (Fin.last 5).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last 8).castSucc.castSucc).conj
-      ((graph (Fin.last 5).castSucc.castSucc.castSucc.castSucc.castSucc (4 : Fin 5).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last 8).castSucc.castSucc).conj
-      ((permutation (Fin.last 6).castSucc.castSucc.castSucc.castSucc (Fin.last 9).castSucc).conj
-      ((graph (Fin.last 6).castSucc.castSucc.castSucc.castSucc (Fin.last 8).castSucc.castSucc (Fin.last 9).castSucc).conj
-      ((permutation (Fin.last 7).castSucc.castSucc.castSucc (Fin.last 10)).conj
-      ((actionGraph (Fin.last 7).castSucc.castSucc.castSucc (Fin.last 9).castSucc (Fin.last 10)).conj
-      (orderPreserving (Fin.last 10)))))))))))))))))).close
-
-theorem assembly_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence assemblySentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp
-  obtain ⟨C, S, X, f, g, a, hC, hS, hX, hf, hfg, hg, hgg, ha, hga, ho⟩ :=
-    exists_system hM (env 0) (env 1) (env 2) (env 3) ((permutation_semantics (M := M) env 0 4).mp hp)
-  let v : Fin 11 → M.Carrier .set := Fin.lastCases a (Fin.lastCases g (Fin.lastCases f
-    (Fin.lastCases X (Fin.lastCases S (Fin.lastCases C env)))))
-  refine ⟨C, S, X, f, g, a, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · apply (ForcingCohenCoordinates.cartesian_semantics (M := M) v (0 : Fin 5).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (1 : Fin 5).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last 5).castSucc.castSucc.castSucc.castSucc.castSucc).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hC
-  · apply (ForcingCohenCoordinates.cartesian_semantics (M := M) v (Fin.last 5).castSucc.castSucc.castSucc.castSucc.castSucc (2 : Fin 5).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last 6).castSucc.castSucc.castSucc.castSucc).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hS
-  · apply (ForcingCohenConditions.carrier_semantics (M := M) v (Fin.last 6).castSucc.castSucc.castSucc.castSucc (3 : Fin 5).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last 7).castSucc.castSucc.castSucc).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hX
-  · apply (permutation_semantics (M := M) v (Fin.last 5).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last 8).castSucc.castSucc).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hf
-  · apply (ForcingCohenCoordinates.graph_semantics (M := M) v (Fin.last 5).castSucc.castSucc.castSucc.castSucc.castSucc (4 : Fin 5).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last 8).castSucc.castSucc).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hfg
-  · apply (permutation_semantics (M := M) v (Fin.last 6).castSucc.castSucc.castSucc.castSucc (Fin.last 9).castSucc).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hg
-  · apply (ForcingCohenCoordinates.graph_semantics (M := M) v (Fin.last 6).castSucc.castSucc.castSucc.castSucc (Fin.last 8).castSucc.castSucc (Fin.last 9).castSucc).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hgg
-  · apply (permutation_semantics (M := M) v (Fin.last 7).castSucc.castSucc.castSucc (Fin.last 10)).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using ha
-  · apply (actionGraph_semantics (M := M) v (Fin.last 7).castSucc.castSucc.castSucc (Fin.last 9).castSucc (Fin.last 10)).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hga
-  · apply (orderPreserving_semantics (M := M) v (Fin.last 10)).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using ho
-
-theorem assembly_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence assemblySentence) :=
-  ModelTransfer.derives (fun _ hM => assembly_models hM)
 
 end PPAC.Migration.ForcingCohenOrderAction

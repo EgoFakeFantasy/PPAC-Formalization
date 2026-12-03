@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectStructuralList
+import PPAC.Migration.Internal.StructuralConsUnique
 import PPAC.Migration.Internal.CheckedSequence
 
 /-! 内部有限列表构造轨迹；长度、完整序列图、索引和值均是对象变量。 -/
@@ -32,15 +32,11 @@ theorem row_rename {m k} (w f i : Fin m) (r : Fin m → Fin k) : (row w f i).ren
   simp only [row, rowWitness, Formula.rename, successor_rename, edge_rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 theorem links_rename {m k} (w l f : Fin m) (r : Fin m → Fin k) : (links w l f).rename r = links (r w) (r l) (r f) := by
   simp only [links, Formula.rename, row_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem frame_rename {m k} (w z e l d f : Fin m) (r : Fin m → Fin k) :
-    (frame w z e l d f).rename r = frame (r w) (r z) (r e) (r l) (r d) (r f) := by
-  simp only [frame, Formula.rename, empty_rename, nilCode_rename, successor_rename, sequence_rename, edge_rename, links_rename]
-theorem trace_rename {m k} (w z e l d f n : Fin m) (r : Fin m → Fin k) :
-    (trace w z e l d f n).rename r = trace (r w) (r z) (r e) (r l) (r d) (r f) (r n) := by
-  simp only [trace, Formula.rename, frame_rename, edge_rename]
-theorem existsTrace_rename {m k} (w z e l d n : Fin m) (r : Fin m → Fin k) :
-    (existsTrace w z e l d n).rename r = existsTrace (r w) (r z) (r e) (r l) (r d) (r n) := by
-  simp only [existsTrace, Formula.rename, trace_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename frame {m k} (w z e l d f) with r using
+  [Formula.rename, empty_rename, nilCode_rename, successor_rename, sequence_rename, edge_rename, links_rename]
+derive_rename trace {m k} (w z e l d f n) with r using [Formula.rename, frame_rename, edge_rename]
+derive_rename existsTrace {m k} (w z e l d n) with r using
+  [Formula.rename, trace_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 theorem valid_rename {m k} (w n : Fin m) (r : Fin m → Fin k) : (valid w n).rename r = valid (r w) (r n) := by
   simp only [valid, validBody, Formula.rename, trace_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 

@@ -5,9 +5,7 @@ import PPAC.Migration.ForcingRelationClass
 import PPAC.Migration.ForcingLocalRecordEquality
 
 namespace PPAC.Migration.ForcingRelationClassMove
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args2 args3)
 open ForcingMapConditions (MapRel)
@@ -21,12 +19,8 @@ open ForcingHS (HS)
 open ForcingAtomicRelations (Forces)
 open ForcingFormula (Force)
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 3000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Source separate_move, using the existing name-edge equation and full
 forcing symmetry. No new collected-name or recursion implementation. -/
@@ -243,182 +237,6 @@ theorem covariance (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     ((hG pi).mp ((hFix pi).mp hpi).1) hAction (hE pi hpi a hAction) hij
     ((family_semantics env rho G F mul I K c t b labels E i ni).mp hi)
     ((family_semantics env rho G F mul I K c t b labels E j nj).mp hj)
-
-/-- Total, single-valued and covariant on the actual internal index set. -/
-def systemResult {k : Nat} (rho : Fin 7 → Fin k) (G F mul I K c t b labels E fixing : Fin k) : Project.Formula 1 k :=
-  let f := family rho G F mul I K c t b labels E
-  .conj (.forallE (.imp (.mem (.bound 0) (.bound I.succ))
-    (.existsE (ProjectSyntax.encode id (ReplacementPredicates.rel f (fun j => j.succ.succ) 1 0)))))
-    (.conj (.forallE (.forallE (.forallE
-      (.imp (ProjectSyntax.encode id (ReplacementPredicates.rel f (fun j => j.succ.succ.succ) 2 1))
-        (.imp (ProjectSyntax.encode id (ReplacementPredicates.rel f (fun j => j.succ.succ.succ) 2 0))
-          (Project.Formula.extensionalEq (.bound 1) (.bound 0)))))))
-      (ForcingLocalRecordEquality.covariant f id rho fixing))
-
-theorem systemResult_freeClosed {k : Nat} (rho : Fin 7 → Fin k) (G F mul I K c t b labels E fixing : Fin k) :
-    (systemResult rho G F mul I K c t b labels E fixing).FreeClosed := by
-  simp -implicitDefEqProofs [systemResult,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ForcingLocalRecordEquality.covariant_freeClosed]
-
-theorem systemResult_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (rho : Fin 7 → Fin k) (G F mul I K c t b labels E fixing : Fin k)
-    (env : Env (Project.FirstOrderSemantics.reduct M) k) :
-    Project.Formula.satisfies env (systemResult rho G F mul I K c t b labels E fixing) ↔
-      (∀ i, (Project.FirstOrderSemantics.reduct M).mem i (env.bound I) →
-        ∃ name, MapRel (family rho G F mul I K c t b labels E) env.bound i name) ∧
-      (∀ i name name', MapRel (family rho G F mul I K c t b labels E) env.bound i name →
-        MapRel (family rho G F mul I K c t b labels E) env.bound i name' → name = name') ∧
-      ForcingLocalRecordEquality.Covariant (family rho G F mul I K c t b labels E) env.bound
-        (fun j => env.bound (rho j)) (env.bound fixing) := by
-  simp only [systemResult,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_exists_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingMapConditions.rel_semantics (M := M),
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ForcingLocalRecordEquality.covariant_semantics hM]
-  rfl
-
-def systemSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w mu c t b labels E J fixing G F mul : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (Project.Formula.isOmega (.bound w))
-      (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-      (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-      (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G))
-      (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn c K))
-      (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty t))
-      (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K c t b labels))
-      (.imp (ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F E))
-      (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G J fixing))
-      (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho fixing E))
-      (systemResult rho G F mul I K c t b labels E fixing))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,
-      Project.Formula.isInfiniteCardinal,ProjectSyntax.freeClosed,systemResult_freeClosed]
-
-theorem system_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w mu c t b labels E J fixing G F mul : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (systemSentence rho I K B w mu c t b labels E J fixing G F mul)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (systemSentence rho I K B w mu c t b labels E J fixing G F mul)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingProductFamily.presentation_semantics (M := M),ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingSupportFilter.filter_semantics (M := M),ForcingConditionGraphs.functionOn_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M),ForcingLabelSet.labelSet_semantics (M := M),
-    ForcingHS.hs_semantics (M := M),ForcingLabelPermutations.fixing_semantics (M := M),
-    ForcingSupportedNames.supported_semantics (M := M),systemResult_semantics hM]
-  intro hw hMu hp hG hF hc ht hLabels hE hFix hEf
-  refine ⟨?_,?_,covariance hM env rho G F mul I K c t b labels E hp hG hF hw hMu hc ht hLabels hFix hEf⟩
-  · intro i hi
-    obtain ⟨name,hn⟩ := value_exists hM env rho G F mul hp hG hF hw hMu hc ht hLabels hE hi
-    exact ⟨name,(family_semantics env rho G F mul I K c t b labels E i name).mpr hn⟩
-  · intro i name name' hn hn'
-    exact value_unique hM ((family_semantics env rho G F mul I K c t b labels E i name).mp hn)
-      ((family_semantics env rho G F mul I K c t b labels E i name').mp hn')
-
-theorem system_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w mu c t b labels E J fixing G F mul : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (systemSentence rho I K B w mu c t b labels E J fixing G F mul)) :=
-  ModelTransfer.derives (fun _ hM => system_models rho I K B w mu c t b labels E J fixing G F mul hM)
-
-/- Instantiate the already proved same-record quotient endpoint with this exact
-family; covariance is now derived from concrete label data and E support. -/
-def recordSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa e mark H C incoming base I K B G F mul root s t b x i j A fixing d0 d1 pb z0 z1 sigma tau ni nj g X pr alpha beta c top bit labels E : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-    (.imp (ConstructionSaturationIndex.hartogs mu I)
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu))
-    (.imp (ConstructionSaturationMergers.allMergers w history kappa)
-    (.imp (ConstructionTowerHistory.row history kappa (rho 0) mul e mark H C incoming base kappa)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul e))
-    (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G))
-    (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection root (rho 0) I))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection s (rho 0) I))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection t (rho 0) I))
-    (.imp (.mem (.bound b) (.bound (rho 0)))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.sub (rho 0) mul s b root))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.sub (rho 0) mul t b root))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge s x i))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge t x j))
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) root A))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G A fixing))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho fixing sigma))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho fixing tau))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn c K))
-    (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty top))
-    (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K c top bit labels))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho fixing E))
-    (.imp (ProjectSyntax.encode id (ReplacementPredicates.rel (family rho G F mul I K c top bit labels E) id i ni))
-    (.imp (ProjectSyntax.encode id (ReplacementPredicates.rel (family rho G F mul I K c top bit labels E) id j nj))
-    (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition (rho 2) w d0))
-    (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition (rho 2) w d1))
-    (.imp (ForcingLocalRecordPullback.supported (rho 0) s d0)
-    (.imp (ForcingLocalRecordPullback.supported (rho 0) t d1)
-    (.imp (ForcingLocalRecordPullback.pullback (rho 0) s d0 pb)
-    (.imp (ForcingLocalRecordPullback.pullback (rho 0) t d1 pb)
-    (.imp (ProjectSyntax.encode id (ForcingSupportingRoot.code z0 d0 s))
-    (.imp (ProjectSyntax.encode id (ForcingSupportingRoot.code z1 d1 t))
-    (.imp (ProjectSyntax.encode id (ForcingAtomicRelations.forces true (orderFormula (rho 0) mul) id (rho 6) sigma ni z0))
-    (.imp (ProjectSyntax.encode id (ForcingAtomicRelations.forces true (orderFormula (rho 0) mul) id (rho 6) tau nj z1))
-    (.imp (ProjectSyntax.encode id (ForcingLocalAtomic.cohenFilter (rho 3) g))
-    (.imp (.mem (.bound d1) (.bound g))
-    (.imp (ProjectSyntax.encode id (ForcingLocalQuotient.projection (orderFormula (rho 0) mul) id (rho 6) g root X pr))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge pr sigma alpha))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge pr tau beta))
-    (Project.Formula.extensionalEq (.bound alpha) (.bound beta)))))))))))))))))))))))))))))))))))))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega,
-    Project.Formula.isInfiniteCardinal,ConstructionSaturationIndex.hartogs_freeClosed,
-    ConstructionSaturationMergers.allMergers_freeClosed,ConstructionTowerHistory.row_freeClosed,
-    ForcingLocalRecordPullback.supported_freeClosed,ForcingLocalRecordPullback.pullback_freeClosed]
-
-theorem record_models {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa e mark H C incoming base I K B G F mul root s t b x i j A fixing d0 d1 pb z0 z1 sigma tau ni nj g X pr alpha beta c top bit labels E : Fin k) (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.FirstOrderSemantics.reduct M).SatisfiesSentence (recordSentence rho w mu history kappa e mark H C incoming base I K B G F mul root s t b x i j A fixing d0 d1 pb z0 z1 sigma tau ni nj g X pr alpha beta c top bit labels E) := by
-  apply (Structure.satisfiesSentence_iff _ _).mpr
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),ConstructionSaturationMergers.allMergers_semantics hM,
-    ConstructionTowerHistory.row_semantics hM,ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingProductFamily.presentation_semantics (M := M),ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingSupportFilter.filter_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ForcingDiagramOrder.sub_semantics (M := M),KuratowskiZF.source_edge,ForcingSupportedNames.range_semantics (M := M),
-    ForcingLabelPermutations.fixing_semantics (M := M),ForcingSupportedNames.supported_semantics (M := M),
-    ForcingConditionGraphs.functionOn_semantics (M := M),ForcingWithTopCarrier.empty_semantics (M := M),
-    ForcingLabelSet.labelSet_semantics (M := M),ForcingMapConditions.rel_semantics (M := M),ForcingCohenConditions.condition_semantics (M := M),
-    ForcingLocalRecordPullback.supported_semantics hM,ForcingLocalRecordPullback.pullback_semantics hM,
-    ForcingSupportingRoot.code_semantics (M := M),ForcingAtomicRelations.forces_semantics (M := M),ForcingLocalAtomic.cohenFilter_semantics (M := M),ForcingLocalQuotient.projection_semantics (M := M),Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-  intro hw hMu hI hD hMergers hRow hm hpres hG hFilter hroot hs ht hb hsroot htroot hxi hxj hRange hFix hSigma hTau hc htop hLabels hEf hni hnj hd0 hd1 hds hdt hpb0 hpb1 hz0 hz1 he0 he1 hg hd1g hPr hAlpha hBeta
-  have hCov := covariance hM bound rho G F mul I K c top bit labels E hpres hG hFilter hw hMu hc htop hLabels hFix hEf
-  exact ForcingLocalRecordEquality.quotient_equal hM hChoice (family rho G F mul I K c top bit labels E) bound rho G F mul hw hMu hI hD hMergers hRow hm hpres hG hFilter hroot hs ht hb hsroot htroot hxi hxj hRange hFix hSigma hTau hCov hni hnj hd0 hd1 hds hdt hpb0 hpb1 hz0 hz1 he0 he1 hg hd1g hPr hAlpha hBeta
-
-theorem record_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa e mark H C incoming base I K B G F mul root s t b x i j A fixing d0 d1 pb z0 z1 sigma tau ni nj g X pr alpha beta c top bit labels E : Fin k) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative (recordSentence rho w mu history kappa e mark H C incoming base I K B G F mul root s t b x i j A fixing d0 d1 pb z0 z1 sigma tau ni nj g X pr alpha beta c top bit labels E))) := by
-  apply ModelTransfer.derives
-  intro N hN
-  have hL := ConstructibleSource.model_zf hN
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hN)
-  let zero := Classical.choice ((ConstructibleSource.model hN).nonempty .set)
-  let env : Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hN)) 0 := ⟨Fin.elim0,fun _ => zero⟩
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hN
-  exact record_models rho w mu history kappa e mark H C incoming base I K B G F mul root s t b x i j A fixing d0 d1 pb z0 z1 sigma tau ni nj g X pr alpha beta c top bit labels E hL hChoice
 
 
 end PPAC.Migration.ForcingRelationClassMove

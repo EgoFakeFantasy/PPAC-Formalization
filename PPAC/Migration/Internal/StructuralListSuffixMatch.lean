@@ -40,12 +40,8 @@ theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l k j r s h
     apply Derives.exE (p := Q) hqEx
     have hZ1 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.add hZ P) Q
     have lift {a : Formula m} (ha : Derives Γ a) : Derives Δ a.raise := under (add ha P) Q
-    have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-    have hs1 : Derives Δ (successor s.castSucc r.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
-    have hj1 : Derives Δ (successor j.castSucc k.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hj
-    have hc1 : Derives Δ (consCode w.castSucc h.castSucc t.castSucc n.castSucc) := by simpa only [Formula.raise, consCode_rename] using lift hc
-    have ha1 : Derives Δ (aligned w.castSucc f.castSucc j.castSucc r.castSucc t.castSucc) := by simpa only [Formula.raise, aligned_rename] using lift ha
-    have hq1 : Derives Δ (sum w.castSucc k.castSucc i.castSucc q.castSucc) := by simpa only [Formula.raise, sum_rename] using lift hq
+    move_facts lift with [hw => hw1, hs => hs1 : successor_rename, hj => hj1 : successor_rename, hc => hc1,
+      ha => ha1 : aligned_rename, hq => hq1 : sum_rename]
     have hQ : Derives Δ Q := .hyp (Or.inl rfl)
     have hpr := StructuralListSuffixArithmetic.predecessor_inside hZ1 _ _ _ _ _ hw1 (lift hr) hs1 (.conjR hQ) (lift hm)
     have hoff := StructuralListSuffixArithmetic.offset_successor hZ1 _ _ _ _ _ _ hw1 (lift hk) (.conjL hQ) hj1 (.conjR hQ) hq1
@@ -58,22 +54,13 @@ theorem aligned_cons {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l k 
     (hw : Derives Γ (omega w)) (hf : Derives Γ (sequence f l w)) (hr : Derives Γ (.mem r w)) (hk : Derives Γ (.mem k w))
     (hs : Derives Γ (successor s r)) (hj : Derives Γ (successor j k)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
     (hc : Derives Γ (consCode w h t n)) (he : Derives Γ (edge f k h)) (ha : Derives Γ (aligned w f j r t)) : Derives Γ (aligned w f k s n) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let A := (Formula.mem (Fin.last m).castSucc.castSucc s.castSucc.castSucc.castSucc).conj
+  assume_object [3] A : (Formula.mem (Fin.last m).castSucc.castSucc s.castSucc.castSucc.castSucc).conj
     (sum w.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc)
-  let Δ := Context.add A (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
   have hZ3 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc) A
   have lift {a : Formula m} (ha : Derives Γ a) : Derives Δ a.raise.raise.raise := add (OrdinalRestriction.raise_three ha) A
-  have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hf3 : Derives Δ (sequence f.castSucc.castSucc.castSucc l.castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, sequence_rename] using lift hf
-  have hs3 : Derives Δ (successor s.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
-  have hj3 : Derives Δ (successor j.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hj
-  have hc3 : Derives Δ (consCode w.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc t.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, consCode_rename] using lift hc
-  have he3 : Derives Δ (edge f.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc h.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, edge_rename] using lift he
-  have ha3 : Derives Δ (aligned w.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc j.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc t.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, aligned_rename] using lift ha
+  move_facts lift with [hw => hw3, hf => hf3 : sequence_rename, hs => hs3 : successor_rename,
+    hj => hj3 : successor_rename, hc => hc3, he => he3 : edge_rename, ha => ha3 : aligned_rename]
   have hA : Derives Δ A := .hyp (Or.inl rfl)
   exact point hZ3 _ _ _ _ _ _ _ _ _ _ _ _ _ hw3 hf3 (lift hr) (lift hk) hs3 hj3 (lift hh) (lift ht) hc3 he3 ha3 (.conjL hA) (.conjR hA)
 end PPAC.Migration.Internal.StructuralListSuffixMatch

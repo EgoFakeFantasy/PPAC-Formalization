@@ -6,22 +6,15 @@ import PPAC.Migration.ConstructionProbeHeightFold
 import PPAC.Migration.ConstructionProbeLetterIntervals
 
 namespace PPAC.Migration.ConstructionProbeCostMargins
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts (Subset)
 open ConstructionBaseMonoid (Divides)
-open ConstructionProbeRaw (Old)
 open ConstructionProbeWord (WordCarrier)
 open ConstructionProbeGates (Gate HeadSome)
 open ConstructionProbeOldCostFactors (Reflection cost_le_minimum cost_old_factor)
 open ConstructionProbeLetterIntervals (UniformAt UniformMargins)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The already proved literal Gate profile is exactly OldMinimum. -/
 theorem minimum_of_gate {w D S zero mul A W G Emb q s g : M.Carrier .set}

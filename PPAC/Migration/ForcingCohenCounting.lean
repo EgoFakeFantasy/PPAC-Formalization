@@ -137,47 +137,6 @@ theorem coordinates_bound (hM : FirstOrder.Theory.Models M nativeZF) {w mu X K B
   have hCmu := ExistingCardinalBounds.infinite_product_l I hZF hw hmu hX hK hCoord
   exact ExistingCardinalBounds.infinite_product_l I hZF hw hmu hCmu hBmu hS
 
-def boundSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 8 (.imp (Project.Formula.isOmega (.bound 0))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound 0) (.bound 1))
-    (.imp (Project.Formula.isCardinalExponentiation PureKuratowskiProject.convention (.bound 1) (.bound 1) (.bound 0))
-    (.imp (Project.Formula.cardinalLessOrEqual PureKuratowskiProject.convention (.bound 2) (.bound 1))
-    (.imp (Project.Formula.cardinalLessOrEqual PureKuratowskiProject.convention (.bound 3) (.bound 1))
-    (.imp (ForcingProductParameters.two (4 : Fin 8))
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (2 : Fin 8) 3 5))
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (5 : Fin 8) 4 6))
-    (.imp (ProjectSyntax.encode id (ForcingCohenConditions.carrier (6 : Fin 8) 0 7))
-      (Project.Formula.cardinalLessOrEqual PureKuratowskiProject.convention (.bound 7) (.bound 1)))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isInfiniteCardinal,
-    Project.Formula.isCardinalExponentiation,Project.Formula.isFunctionSpace,ProjectSyntax.freeClosed,ForcingProductParameters.two_freeClosed]
-
-theorem bound_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hZFC : (Project.FirstOrderSemantics.reduct M).Models SetTheory.ZFC) :
-    (Project.FirstOrderSemantics.reduct M).SatisfiesSentence boundSentence := by
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  let I := KuratowskiZF.interpretation hM
-  apply (Structure.satisfiesSentence_iff _ _).mpr
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff I hZF.1,Project.Formula.satisfies_isCardinalExponentiation_iff I hZF.1,
-    Project.Formula.satisfies_cardinalLessOrEqual_iff I hZF.1,ForcingProductParameters.two_semantics,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingCohenConditions.carrier_semantics (M := M)]
-  intro hw hmu hpow hX hK hTwo hC hS hP
-  obtain ⟨Power,hPower⟩ := ZF.exists_functionSpace hZF I (bound 0) (bound 1)
-  obtain ⟨Pmu,hPmu⟩ := (ConstructionConcreteCardinals.normalize_power hM hpow hPower).2.symm hZF I
-  exact carrier_bound hM hZFC hw hmu hPower ⟨Pmu,hPmu.1⟩ (coordinates_bound hM hw hmu hX hK hTwo hC hS) hP
-
-theorem bound_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative boundSentence)) := by
-  apply ModelTransfer.derives
-  intro N hN
-  apply ConstructibleGround.relative_models hN
-  exact bound_models (ConstructibleSource.model_zf hN)
-    (InnerModel.l_model_zfc_l (ModelTransfer.project_models_iff.mp hN))
-
 
 /-- CodeCardinals.ordinalType_cardinal_le, hrec: construct the literal M x (M x Condition M kappa). -/
 theorem records_bound (hM : FirstOrder.Theory.Models M nativeZF)
@@ -201,49 +160,5 @@ theorem records_bound (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨Records,hRecords⟩ := ZF.exists_cartesianProduct hZF I X Inner
   have hInnerMu := ExistingCardinalBounds.infinite_product_l I hZF hw hmu hX hPmu hInner
   exact ⟨Inner,Records,hInner,hRecords,ExistingCardinalBounds.infinite_product_l I hZF hw hmu hX hInnerMu hRecords⟩
-
-def recordsSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 8 (.imp (Project.Formula.isOmega (.bound 0))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound 0) (.bound 1))
-    (.imp (Project.Formula.isCardinalExponentiation PureKuratowskiProject.convention (.bound 1) (.bound 1) (.bound 0))
-    (.imp (Project.Formula.cardinalLessOrEqual PureKuratowskiProject.convention (.bound 2) (.bound 1))
-    (.imp (Project.Formula.cardinalLessOrEqual PureKuratowskiProject.convention (.bound 3) (.bound 1))
-    (.imp (ForcingProductParameters.two (4 : Fin 8))
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (2 : Fin 8) 3 5))
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (5 : Fin 8) 4 6))
-    (.imp (ProjectSyntax.encode id (ForcingCohenConditions.carrier (6 : Fin 8) 0 7))
-      (.existsE (.existsE (.conj
-        (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (4 : Fin 10) 9 1))
-        (.conj (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (4 : Fin 10) 1 0))
-          (Project.Formula.cardinalLessOrEqual PureKuratowskiProject.convention .newest (.bound 3)))))))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isInfiniteCardinal,
-    Project.Formula.isCardinalExponentiation,Project.Formula.isFunctionSpace,ProjectSyntax.freeClosed,ForcingProductParameters.two_freeClosed]
-
-theorem records_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hZFC : (Project.FirstOrderSemantics.reduct M).Models SetTheory.ZFC) :
-    (Project.FirstOrderSemantics.reduct M).SatisfiesSentence recordsSentence := by
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  let I := KuratowskiZF.interpretation hM
-  apply (Structure.satisfiesSentence_iff _ _).mpr
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff I hZF.1,Project.Formula.satisfies_isCardinalExponentiation_iff I hZF.1,
-    Project.Formula.satisfies_cardinalLessOrEqual_iff I hZF.1,ForcingProductParameters.two_semantics,
-    GodelDefRecursion.encode_semantics hZF.1,ForcingCohenCoordinates.cartesian_semantics (M := M),
-    ForcingCohenConditions.carrier_semantics (M := M),Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff]
-  intro hw hmu hpow hX hK hTwo hC hS hP
-  obtain ⟨Power,hPower⟩ := ZF.exists_functionSpace hZF I (bound 0) (bound 1)
-  obtain ⟨Pmu,hPmu⟩ := (ConstructionConcreteCardinals.normalize_power hM hpow hPower).2.symm hZF I
-  exact records_bound hM hZFC hw hmu hPower ⟨Pmu,hPmu.1⟩ hX hK hTwo hC hS hP
-
-theorem records_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative recordsSentence)) := by
-  apply ModelTransfer.derives
-  intro N hN
-  apply ConstructibleGround.relative_models hN
-  exact records_models (ConstructibleSource.model_zf hN)
-    (InnerModel.l_model_zfc_l (ModelTransfer.project_models_iff.mp hN))
 
 end PPAC.Migration.ForcingCohenCounting

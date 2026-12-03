@@ -98,14 +98,6 @@ theorem covered_semantics {n} (ρ : Env M n) (T R F a : Term n) :
     Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
   rfl
 
-theorem agree_semantics {n} (ρ : Env M n) (T R F G a : Term n) :
-    Formula.satisfies ρ (agree (𝒞 := 𝒞) T R F G a) ↔
-      Agree I (T.eval ρ) (R.eval ρ) (F.eval ρ) (G.eval ρ) (a.eval ρ) := by
-  simp only [agree, Agree, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
-
 theorem partial_semantics (hE : Extensional M) {n} (ρ : Env M n) (T R X O F : Term n) :
     Formula.satisfies ρ (partialEval (𝒞 := 𝒞) T R X O F) ↔
       Partial I (T.eval ρ) (R.eval ρ) (X.eval ρ) (O.eval ρ) (F.eval ρ) := by
@@ -342,75 +334,6 @@ def evaluation {n} (T R X O F : Term n) : Formula 1 n :=
   .conj (Formula.isFunctionFromTo 𝒞 F T X) (partialEval (𝒞 := 𝒞) T R X O F)
 derive_free_closed evaluation
 
-theorem localOperator_semantics (hE : Extensional M) {n} (ρ : Env M n) (T R X O : Term n) :
-    Formula.satisfies ρ (localOperator (𝒞 := 𝒞) T R X O) ↔
-      Local I (T.eval ρ) (R.eval ρ) (X.eval ρ) (O.eval ρ) := by
-  simp only [localOperator, Local, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, bounded_semantics I hE,
-    agree_semantics I, ForcingChainBound.rel_semantics I,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
-
-theorem totalOperator_semantics (hE : Extensional M) {n} (ρ : Env M n) (T R X O : Term n) :
-    Formula.satisfies ρ (totalOperator (𝒞 := 𝒞) T R X O) ↔
-      Total I (T.eval ρ) (R.eval ρ) (X.eval ρ) (O.eval ρ) := by
-  simp only [totalOperator, Total, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    bounded_semantics I hE, covered_semantics I, ForcingChainBound.rel_semantics I,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
-
-theorem singleOperator_semantics (hE : Extensional M) {n} (ρ : Env M n) (O : Term n) :
-    Formula.satisfies ρ (singleOperator (𝒞 := 𝒞) O) ↔ Single I (O.eval ρ) := by
-  simp only [singleOperator, Single, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, ForcingChainBound.rel_semantics I,
-    Definitional.Term.eval_weaken]
-  rfl
-
-theorem evaluation_semantics (hE : Extensional M) {n} (ρ : Env M n) (T R X O F : Term n) :
-    Formula.satisfies ρ (evaluation (𝒞 := 𝒞) T R X O F) ↔
-      M.IsSetFunctionFromTo I (F.eval ρ) (T.eval ρ) (X.eval ρ) ∧
-        Partial I (T.eval ρ) (R.eval ρ) (X.eval ρ) (O.eval ρ) (F.eval ρ) := by
-  simp only [evaluation, Formula.satisfies_conj_iff, Formula.satisfies_isFunctionFromTo_iff I hE,
-    partial_semantics I hE]
-
-/-- All internal relation/node/value/operator sets; unique total evaluation. -/
-def evaluationSentence (𝒞 : OrderedPairConvention) : Sentence where
-  formula := Formula.forallClosure 4
-    (.imp (wellFounded (𝒞 := 𝒞) (.bound 0) (.bound 1))
-      (.imp (localOperator (𝒞 := 𝒞) (.bound 0) (.bound 1) (.bound 2) (.bound 3))
-        (.imp (totalOperator (𝒞 := 𝒞) (.bound 0) (.bound 1) (.bound 2) (.bound 3))
-          (.imp (singleOperator (𝒞 := 𝒞) (.bound 3))
-            (.existsE (.conj (evaluation (𝒞 := 𝒞) (.bound 1) (.bound 2) (.bound 3) (.bound 4) .newest)
-              (.forallE (.imp (evaluation (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 4) (.bound 5) .newest)
-                (Formula.extensionalEq .newest (.bound 1))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-
-include I in
-/-- Same universe, arbitrary possibly externally ill-founded models. -/
-theorem evaluation_models (hZF : M.Models ZF) : M.SatisfiesSentence (evaluationSentence 𝒞) := by
-  apply (Structure.satisfiesSentence_iff M _).mpr
-  intro free
-  apply (Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Formula.satisfies_imp_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1,
-    wellFounded_semantics I, localOperator_semantics I hZF.1, totalOperator_semantics I hZF.1,
-    singleOperator_semantics I hZF.1, evaluation_semantics I hZF.1]
-  intro hw hl ht hu
-  obtain ⟨F, hf, hF⟩ := evaluation_exists I hZF hw hl ht hu
-  exact ⟨F, ⟨hf, hF⟩, fun G hG => evaluation_unique I hZF hw hl hu hG.1 hf hG.2 hF⟩
-
-open YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
 attribute [local implicit_reducible] SetTheory.signature FirstOrderSemantics.reduct
-
-/-- Ordinary nativeZF original-kernel certificate, with no object Choice. -/
-theorem evaluation_kernel_certificate : FirstOrder.Derives nativeZF []
-    (fo_sentence (evaluationSentence PureKuratowskiProject.convention)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact (FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) _).mpr
-    (evaluation_models (KuratowskiZF.interpretation hM) (ModelTransfer.project_models_iff.mp hM))
 
 end PPAC.Migration.ForcingCountableTreeEvaluation

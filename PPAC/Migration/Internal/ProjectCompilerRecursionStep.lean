@@ -1,6 +1,6 @@
 import PPAC.Migration.Internal.ProjectCompilerRecursionSyntax
 
-/-! Actual compiler set recursion or guarded output relation; output correctness and functionality remain unproved. -/
+/-! Totality and determinism of the object-language matrix for one compiler step. -/
 namespace PPAC.Migration.Internal.ProjectCompilerRecursionStep
 open Source SourceAlgebra SourceLogic GraphSyntax ProjectCompilerStateSyntax ProjectCompilerRecursionSyntax
 open ReplacementPredicates (paramsUp)

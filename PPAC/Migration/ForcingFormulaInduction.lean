@@ -1,6 +1,6 @@
 import PPAC.Migration.ForcingFormulaAtoms
 import PPAC.Migration.ForcingFormulaLifts
-import PPAC.Migration.Internal.SyntaxFormulaComposeInduction
+import PPAC.Migration.Internal.SyntaxRenameTargetFields
 
 /-! Full INTERNAL formula-code induction for the four actual substitution
 paths. All sixteen changing table/scope slots and four output candidates are
@@ -35,10 +35,9 @@ private def propertyBody {m} (w n : Fin m) : Formula (m+16) :=
 /-- Every changing runtime parameter is quantified INSIDE the object theory. -/
 def property {m} (w n : Fin m) : Formula m := OriginalUniversalBlock.allMany 16 (propertyBody w n)
 
-theorem property_rename {m l} (w n : Fin m) (r : Fin m → Fin l) :
-    (property w n).rename r = property (r w) (r n) := by
-  simp only [property, OriginalUniversalBlock.allMany_rename, propertyBody, Formula.rename,
-    input_rename, atSource_rename, four_map, lift_old, lift_slot]
+derive_rename property {m l} (w n) with r using
+  [OriginalUniversalBlock.allMany_rename, propertyBody, Formula.rename, input_rename, atSource_rename, four_map,
+   lift_old, lift_slot]
 
 theorem property_at {m} {Γ : Context m} (w n : Fin m) (a b R S : Fin 4 → Fin m)
     (hp : Derives Γ (property w n)) (hi : Derives Γ (input w a b R S)) : Derives Γ (atSource w a b R S n) := by
@@ -56,9 +55,8 @@ theorem property_at {m} {Γ : Context m} (w n : Fin m) (a b R S : Fin 4 → Fin 
 def earlier {m} (w n : Fin m) : Formula m := .all
   (((Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)).imp (property w.castSucc (Fin.last m)))
 
-theorem earlier_rename {m l} (w n : Fin m) (r : Fin m → Fin l) :
-    (earlier w n).rename r = earlier (r w) (r n) := by
-  simp only [earlier, Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename earlier {m l} (w n) with r using
+  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 private theorem earlier_at {m} {Γ : Context m} (w n x : Fin m) (he : Derives Γ (earlier w n))
     (hxw : Derives Γ (.mem x w)) (hxn : Derives Γ (.mem x n)) : Derives Γ (property w x) := by
@@ -78,12 +76,10 @@ private theorem quantified {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (un
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (he : Derives Γ (earlier w n))
     (hx : Derives Γ (.mem x n)) (hi : Derives Γ (input w a b R S))
     (hc : Derives Γ (SyntaxLogicalSyntax.singleCode (SyntaxLogicalSyntax.quantifierTag universal) w x n)) : Derives Γ (atSource w a b R S n) := by
-  let B := ForcingFormulaLifts.frameBody w a b R S
-  let Δ := Context.add B (raisedContext 12 Γ)
-  apply HornBinderRules.eliminate_many 12 B _ (ForcingFormulaLifts.exists_frame hZ w a b R S hw hi)
+  obtain_objects 12, B := ForcingFormulaLifts.frameBody w a b R S
+    from (ForcingFormulaLifts.exists_frame hZ w a b R S hw hi) in Δ : Γ
   have hZ12 := HornBinderRules.zf_body 12 hZ B
-  have hw12 := of_eq (omega_rename w (old 12)) (HornBinderRules.under_body 12 hw B)
-  have he12 := of_eq (earlier_rename w n (old 12)) (HornBinderRules.under_body 12 he B)
+  move_facts (HornBinderRules.under_body 12 · B) with [hw => hw12, he => he12 : earlier_rename]
   have hn12 : Derives Δ (.mem (old 12 n) (old 12 w)) := HornBinderRules.under_body 12 hn B
   have hx12 : Derives Δ (.mem (old 12 x) (old 12 n)) := HornBinderRules.under_body 12 hx B
   have hc12 := of_eq (SyntaxLogicalSyntax.singleCode_rename (SyntaxLogicalSyntax.quantifierTag universal) w x n (old 12)) (HornBinderRules.under_body 12 hc B)
@@ -107,9 +103,7 @@ private theorem single_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (t
   let Δ := Context.add B (raisedContext 1 Γ)
   apply FormulaCodeRecursiveSyntax.eliminate_single tag advance w (a 0) (b 0) n _ hc
   have hZk := HornBinderRules.zf_body 1 hZ B
-  have hwk := of_eq (omega_rename w (old 1)) (HornBinderRules.under_body 1 hw B)
-  have hek := of_eq (earlier_rename w n (old 1)) (HornBinderRules.under_body 1 he B)
-  have hik := of_eq (input_rename w a b R S (old 1)) (HornBinderRules.under_body 1 hi B)
+  move_facts (HornBinderRules.under_body 1 · B) with [hw => hwk, he => hek : earlier_rename, hi => hik : input_rename]
   have hnk : Derives Δ (.mem (old 1 n) (old 1 w)) := HornBinderRules.under_body 1 hn B
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hp : Derives Δ (atSource (old 1 w) (fun i => old 1 (a i)) (fun i => old 1 (b i)) (fun i => old 1 (R i)) (fun i => old 1 (S i)) (old 1 n)) := by
@@ -128,9 +122,7 @@ private theorem binary_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k
   let Δ := Context.add B (raisedContext 2 Γ)
   apply FormulaCodeRecursiveSyntax.eliminate_binary kind w (a 0) (b 0) n _ hc
   have hZk := HornBinderRules.zf_body 2 hZ B
-  have hwk := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw B)
-  have hek := of_eq (earlier_rename w n (old 2)) (HornBinderRules.under_body 2 he B)
-  have hik := of_eq (input_rename w a b R S (old 2)) (HornBinderRules.under_body 2 hi B)
+  move_facts (HornBinderRules.under_body 2 · B) with [hw => hwk, he => hek : earlier_rename, hi => hik : input_rename]
   have hnk : Derives Δ (.mem (old 2 n) (old 2 w)) := HornBinderRules.under_body 2 hn B
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hx := child hZk (old 2 w) (old 2 n) (slot 2 0) (fun i => old 2 (a i)) (fun i => old 2 (b i)) (fun i => old 2 (R i)) (fun i => old 2 (S i)) hwk hnk hek (.conjL (.conjR hB)) hik
@@ -168,13 +160,10 @@ private def path {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (n u t y o : Fin m)
 private theorem from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (a b R S : Fin 4 → Fin m) (n : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (earlier w n)) (hi : Derives Γ (input w a b R S)) : Derives Γ (atSource w a b R S n) := by
   apply OriginalUniversalBlock.intro_many 4
-  apply Derives.impI
-  let B := path (old 4 w) (fun i => old 4 (a i)) (fun i => old 4 (b i)) (fun i => old 4 (R i)) (fun i => old 4 (S i)) (old 4 n) (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3)
-  let Δ := Context.add B (raisedContext 4 Γ)
+  assume_object B : path (old 4 w) (fun i => old 4 (a i)) (fun i => old 4 (b i)) (fun i => old 4 (R i)) (fun i => old 4 (S i)) (old 4 n) (slot 4 0) (slot 4 1) (slot 4 2) (slot 4 3)
+    in_context Δ := (raisedContext 4 Γ)
   have hZ4 := HornBinderRules.zf_body 4 hZ B
-  have hw4 := of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 hw B)
-  have he4 := of_eq (earlier_rename w n (old 4)) (HornBinderRules.under_body 4 he B)
-  have hi4 := of_eq (input_rename w a b R S (old 4)) (HornBinderRules.under_body 4 hi B)
+  move_facts (HornBinderRules.under_body 4 · B) with [hw => hw4, he => he4 : earlier_rename, hi => hi4 : input_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hc := Derives.conjL (SyntaxMixedFormulaOutput.input_of_substituted hZ4 (old 4 w) (old 4 (R 0)) (old 4 (S 0)) (old 4 (a 0)) (old 4 (b 0)) (old 4 (a 1)) (old 4 (b 1)) (old 4 n) (slot 4 0) hw4 (.conjL hB))
   have hp := from_code hZ4 (old 4 w) (fun i => old 4 (a i)) (fun i => old 4 (b i)) (fun i => old 4 (R i)) (fun i => old 4 (S i)) (old 4 n) hw4 he4 hi4 hc
@@ -203,15 +192,12 @@ def curried {m} (w n : Fin m) : Formula m := .all
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) x := by
   simp only [matrix, MinimalPredicates.pred, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem curried_rename {m k} (w n : Fin m) (ρ : Fin m → Fin k) :
-    (curried w n).rename ρ = curried (ρ w) (ρ n) := by
-  simp only [curried, Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename curried {m k} (w n) with ρ using
+  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem earlier_of_curried {m} {Γ : Context m} (w n : Fin m) (hc : Derives Γ (curried w n)) : Derives Γ (earlier w n) := by
-  apply Derives.allI
-  apply Derives.impI
-  let C := (Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)
-  let Δ := Context.add C (Context.image Formula.raise Γ)
+  assume_object [1] C : (Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)
+    in_context Δ := (Context.image Formula.raise Γ)
   have hc1 : Derives Δ (curried w.castSucc n.castSucc) := of_eq (curried_rename w n Fin.castSucc) (under hc C)
   have hh : Derives Δ ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp (property w.castSucc (Fin.last m)))) :=
     of_eq (by simp only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (Derives.allE (Fin.last m) hc1)
@@ -221,12 +207,8 @@ theorem earlier_of_curried {m} {Γ : Context m} (w n : Fin m) (hc : Derives Γ (
 theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (BoundedInduction.progressive matrix (fun _ : Fin 1 => w) w) := by
   simp only [BoundedInduction.progressive, BoundedInduction.below, matrix_pred, paramsUp]
-  apply Derives.allI
-  apply Derives.impI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) w.castSucc
-  let I := curried w.castSucc (Fin.last m)
-  let Δ := Context.add I (Context.add M (Context.image Formula.raise Γ))
+  assume_object [1] M : Formula.mem (Fin.last m) w.castSucc
+  assume_object I : curried w.castSucc (Fin.last m) in_context Δ := (Context.add M (Context.image Formula.raise Γ))
   have hZ1 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename hZ Fin.castSucc) M) I
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (add (add (Derives.rename Fin.castSucc hw) M) I)
   have he := earlier_of_curried w.castSucc (Fin.last m) (Derives.hyp (Or.inl rfl) : Derives Δ I)
@@ -251,20 +233,6 @@ theorem at_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m) 
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (hi : Derives Γ (input w a b R S)) : Derives Γ (atSource w a b R S n) :=
   property_at w n a b R S (at_natural hZ w n hw hn) hi
 
-def sentence {m} (w n : Fin m) (a b R S : Fin 4 → Fin m) : Source.Sentence :=
-  (((omega w).conj ((Formula.mem n w).conj (input w a b R S))).imp (atSource w a b R S n)).close
-
-theorem kernel_certificate {m} (w n : Fin m) (a b R S : Fin 4 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence w n a b R S)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := (omega w).conj ((Formula.mem n w).conj (input w a b R S))
-  let Γ := Context.add E (Source.SetLanguage.ZF.at m)
-  have h : Derives Γ E := .hyp (Or.inl rfl)
-  exact at_code (ZFContext.add (ZFContext.source_ZF m) E) w n a b R S (.conjL h) (.conjL (.conjR h)) (.conjR (.conjR h))
-
 /-- Cancellation at the ACTUAL four formula judgments. All list typings
 and source-code naturality are recovered internally, not theorem premises. -/
 theorem cancel {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (a b R S : Fin 4 → Fin m) (n u t y o : Fin m)
@@ -278,23 +246,5 @@ theorem cancel {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (a 
   have hi : Derives Γ (input w a b R S) := .conjI hd (.conjI (.conjR i0) (.conjI (.conjR i1) (.conjI (.conjR i2) (.conjR i3))))
   have hn := SyntaxMixedFormulaOutput.input_natural w (R 0) (S 0) (a 0) (b 0) (a 1) (b 1) n i0
   exact apply_atSource w a b R S n u t y o (at_code hZ w n a b R S hw hn hi) h0 h1 h2 h3
-
-def cancelInput {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (n u t y o : Fin m) : Formula m :=
-  (omega w).conj ((ForcingTermDiagram.diagram w a b R S).conj (path w a b R S n u t y o))
-def cancelSentence {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (n u t y o : Fin m) : Source.Sentence :=
-  ((cancelInput w a b R S n u t y o).imp (.equal y o)).close
-
-theorem cancel_kernel_certificate {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (n u t y o : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (cancelSentence w a b R S n u t y o)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := cancelInput w a b R S n u t y o
-  let Γ := Context.add E (Source.SetLanguage.ZF.at m)
-  have h : Derives Γ E := .hyp (Or.inl rfl)
-  have hp := Derives.conjR (.conjR h)
-  exact cancel (ZFContext.add (ZFContext.source_ZF m) E) w a b R S n u t y o
-    (.conjL h) (.conjL (.conjR h)) (.conjL hp) (.conjL (.conjR hp)) (.conjL (.conjR (.conjR hp))) (.conjR (.conjR (.conjR hp)))
 
 end PPAC.Migration.ForcingFormulaInduction

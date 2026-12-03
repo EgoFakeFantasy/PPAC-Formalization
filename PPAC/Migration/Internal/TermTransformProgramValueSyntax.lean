@@ -14,17 +14,14 @@ def value {m} (w R S a b c d n q : Fin m) : Formula m :=
 def fiber {m} (w R S a b c d n : Fin m) : Formula m := .ex
   (value w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m))
 
-theorem uniqueOutput_rename {m k} (w R S a b c d n q : Fin m) (ρ : Fin m → Fin k) :
-    (uniqueOutput w R S a b c d n q).rename ρ = uniqueOutput (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
-  simp only [uniqueOutput, Formula.rename, checked_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename uniqueOutput {m k} (w R S a b c d n q) with ρ using
+  [Formula.rename, checked_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem value_rename {m k} (w R S a b c d n q : Fin m) (ρ : Fin m → Fin k) :
-    (value w R S a b c d n q).rename ρ = value (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
-  simp only [value, Formula.rename, checked_rename, SyntaxTermSyntax.term_rename, uniqueOutput_rename]
+derive_rename value {m k} (w R S a b c d n q) with ρ using
+  [Formula.rename, checked_rename, SyntaxTermSyntax.term_rename, uniqueOutput_rename]
 
-theorem fiber_rename {m k} (w R S a b c d n : Fin m) (ρ : Fin m → Fin k) :
-    (fiber w R S a b c d n).rename ρ = fiber (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
-  simp only [fiber, Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename fiber {m k} (w R S a b c d n) with ρ using
+  [Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_fiber {m} {Γ : Context m} (w R S a b c d n q : Fin m) (hq : Derives Γ (value w R S a b c d n q)) :
     Derives Γ (fiber w R S a b c d n) := by

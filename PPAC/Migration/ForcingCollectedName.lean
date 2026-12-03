@@ -122,22 +122,4 @@ theorem isName (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   obtain ⟨child,p,⟨hp,i,hi,hic,hR⟩,hc⟩ := (hn z).mp hz
   exact ⟨child,p,hc,hp,hf i child hi hic⟩
 
-def existenceSentence {n : Nat} (R : Formula (n+2)) (J f P : Fin n) : Source.Sentence :=
-  (Formula.ex (collected R (paramsUp id) J.castSucc f.castSucc P.castSucc (Fin.last n))).close
-
-theorem existence_models {n : Nat} (R : Formula (n+2)) (J f P : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence (existenceSentence R J f P)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env
-  obtain ⟨name,hn⟩ := exists_collected hM R env (env J) (env f) (env P)
-  refine ⟨name,?_⟩
-  apply (collected_semantics (M := M) (Fin.lastCases name env) R (paramsUp id)
-    J.castSucc f.castSucc P.castSucc (Fin.last n)).mpr
-  simpa only [paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc,id_eq] using hn
-
-theorem existence_kernel_certificate {n : Nat} (R : Formula (n+2)) (J f P : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (existenceSentence R J f P)) :=
-  ModelTransfer.derives (fun _ hM => existence_models R J f P hM)
-
 end PPAC.Migration.ForcingCollectedName

@@ -31,12 +31,8 @@ theorem row_map {m} {Γ : Context m} (w f g i : Fin m) (hi : Derives Γ (edgeInc
   simpa only [Formula.raise, row_rename] using hout
 
 theorem links_map {m} {Γ : Context m} (w l f g : Fin m) (hl : Derives Γ (links w l f)) (hi : Derives Γ (edgeIncluded f g)) : Derives Γ (links w l g) := by
-  apply Derives.allI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) l.castSucc
-  let Δ := Context.add M (Context.image Formula.raise Γ)
-  have hl1 : Derives Δ (links w.castSucc l.castSucc f.castSucc) := by simpa only [Formula.raise, links_rename] using under hl M
-  have hi1 : Derives Δ (edgeIncluded f.castSucc g.castSucc) := by simpa only [Formula.raise, edgeIncluded_rename] using under hi M
+  assume_object [1] M : Formula.mem (Fin.last m) l.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  move_facts (under · M) with [hl => hl1 : links_rename, hi => hi1 : edgeIncluded_rename]
   exact row_map _ _ _ _ hi1 (StructuralListTraceSyntax.links_at _ _ _ _ hl1 (.hyp (Or.inl rfl)))
 
 theorem row_index_subst {m} {Γ : Context m} (w f i j : Fin m) (he : Derives Γ (.equal i j)) (hr : Derives Γ (row w f i)) : Derives Γ (row w f j) := by
@@ -48,13 +44,8 @@ theorem row_index_subst {m} {Γ : Context m} (w f i j : Fin m) (he : Derives Γ 
 theorem append_links {m} {Γ : Context m} (w l d f g : Fin m) (hd : Derives Γ (successor d l))
     (hl : Derives Γ (links w l f)) (hi : Derives Γ (edgeIncluded f g)) (hnew : Derives Γ (row w g l)) : Derives Γ (links w d g) := by
   have hmap := links_map w l f g hl hi
-  apply Derives.allI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) d.castSucc
-  let Δ := Context.add M (Context.image Formula.raise Γ)
-  have hd1 : Derives Δ (successor d.castSucc l.castSucc) := by simpa only [Formula.raise, successor_rename] using under hd M
-  have hm1 : Derives Δ (links w.castSucc l.castSucc g.castSucc) := by simpa only [Formula.raise, links_rename] using under hmap M
-  have hn1 : Derives Δ (row w.castSucc g.castSucc l.castSucc) := by simpa only [Formula.raise, row_rename] using under hnew M
+  assume_object [1] M : Formula.mem (Fin.last m) d.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  move_facts (under · M) with [hd => hd1 : successor_rename, hmap => hm1 : links_rename, hnew => hn1 : row_rename]
   apply Derives.disjE (InsertLogic.member_cases _ _ _ _ hd1 (.hyp (Or.inl rfl)))
   · exact StructuralListTraceSyntax.links_at _ _ _ _ (add hm1 _) (.hyp (Or.inl rfl))
   · exact row_index_subst _ _ _ _ (eq_symm (.hyp (Or.inl rfl))) (add hn1 _)

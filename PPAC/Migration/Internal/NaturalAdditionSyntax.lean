@@ -13,16 +13,13 @@ def fiber {m} (w a n : Fin m) : Formula m := .ex
     ((sum w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))).imp
       (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
 
-theorem sum_rename {m k} (w a n y : Fin m) (r : Fin m → Fin k) :
-    (sum w a n y).rename r = sum (r w) (r a) (r n) (r y) := by
+derive_rename sum {m k} (w a n y : Fin m) (r : Fin m → Fin k) by
   simp only [sum, NaturalEvaluationSyntax.evaluation_rename]
   rfl
-theorem existsSum_rename {m k} (w a n : Fin m) (r : Fin m → Fin k) :
-    (existsSum w a n).rename r = existsSum (r w) (r a) (r n) := by
-  simp only [existsSum, Formula.rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem fiber_rename {m k} (w a n : Fin m) (r : Fin m → Fin k) :
-    (fiber w a n).rename r = fiber (r w) (r a) (r n) := by
-  simp only [fiber, Formula.rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsSum {m k} (w a n) with r using
+  [Formula.rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename fiber {m k} (w a n) with r using
+  [Formula.rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem output_subst {m} {Γ : Context m} (w a n y z : Fin m)
     (he : Derives Γ (.equal y z)) (hy : Derives Γ (sum w a n y)) : Derives Γ (sum w a n z) := by

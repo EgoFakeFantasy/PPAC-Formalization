@@ -194,8 +194,4 @@ theorem closed_fromSentence {free : Ctx} (ρ : Fin 0 → Tm [] free) (p : Source
       rfl
   | cons head tail =>
       exact h.symm
-
-def variables : {n : Nat} → Fin n → Tm [] (List.replicate n SetSort.set)
-  | 0, i => Fin.elim0 i
-  | _+1, i => fresh variables i
 end PPAC.Migration.Syntax

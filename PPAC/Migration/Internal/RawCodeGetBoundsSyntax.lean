@@ -13,13 +13,10 @@ def correct {m} (w i : Fin m) : Formula m := .all (.all
 
 def matrix : Formula 2 := correct 0 1
 
-theorem point_rename {m l} (w x i y : Fin m) (ρ : Fin m → Fin l) :
-    (point w x i y).rename ρ = point (ρ w) (ρ x) (ρ i) (ρ y) := by
-  simp only [point, Formula.rename, RawCodeGetSyntax.get_rename, NaturalAdditionBounds.below_rename]
+derive_rename point {m l} (w x i y) with ρ using [Formula.rename, RawCodeGetSyntax.get_rename, NaturalAdditionBounds.below_rename]
 
-theorem correct_rename {m l} (w i : Fin m) (ρ : Fin m → Fin l) :
-    (correct w i).rename ρ = correct (ρ w) (ρ i) := by
-  simp only [correct, Formula.rename, point_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename correct {m l} (w i) with ρ using
+  [Formula.rename, point_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (i : Fin m) : MinimalPredicates.pred matrix ρ i = correct (ρ 0) i := by
   have h0 : Fin.lastCases i ρ (0 : Fin 2) = ρ 0 := by
@@ -35,12 +32,5 @@ theorem at_value {m} {Γ : Context m} (w i x y : Fin m) (hc : Derives Γ (correc
   have h1 := Derives.allE y h0
   simpa only [correct, Formula.instantiate, Formula.rename, point_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h1
-
-theorem index_subst {m} {Γ : Context m} (w i j : Fin m) (he : Derives Γ (.equal i j))
-    (hi : Derives Γ (correct w i)) : Derives Γ (correct w j) := by
-  have hin : Derives Γ ((correct w.castSucc (Fin.last m)).instantiate i) := by
-    simpa only [Formula.instantiate, correct_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
-  have ho := Derives.eqSubst (correct w.castSucc (Fin.last m)) he hin
-  simpa only [Formula.instantiate, correct_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
 
 end PPAC.Migration.Internal.RawCodeGetBoundsSyntax

@@ -18,46 +18,18 @@ theorem history_outputs {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n �
   let Ξ := Context.add H (Context.image Formula.raise Γ)
   change Derives Γ (.ex H) at hu
   apply Derives.exE (p := H) hu
-  have he1 : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he H
-  have hdet1 : Derives Ξ (deterministic p (paramsUp ρ)) := by
-    simpa only [Formula.raise, deterministic_rename] using under hdet H
-  have ho1 : Derives Ξ (ordinal x.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under ho H
-  have hd1 : Derives Ξ (subset x.castSucc d.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using under hd H
-  have hc1 : Derives Ξ (subset x.castSucc e.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using under hc H
-  have hf1 : Derives Ξ (functionOn f.castSucc d.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using under hf H
-  have hg1 : Derives Ξ (functionOn g.castSucc e.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using under hg H
-  have hb1 : Derives Ξ (belowAgreement f.castSucc g.castSucc d.castSucc e.castSucc x.castSucc) := by
-    simpa only [Formula.raise, belowAgreement_rename] using under hb H
-  have hv1 : Derives Ξ (history p (paramsUp ρ) g.castSucc x.castSucc v.castSucc) := by
-    simpa only [Formula.raise, history_rename] using under hv H
+  move_facts (under · H) with [he => he1 : closed_rename, hdet => hdet1 : deterministic_rename,
+    ho => ho1 : ordinal_rename, hd => hd1 : subset_rename, hc => hc1 : subset_rename, hf => hf1 : functionOn_rename,
+    hg => hg1 : functionOn_rename, hb => hb1 : belowAgreement_rename, hv => hv1 : history_rename]
   have hH : Derives Ξ H := .hyp (Or.inl rfl)
   let K := (restrict (Fin.last (m+1)) g.castSucc.castSucc x.castSucc.castSucc).conj
     (operator p (paramsUp (paramsUp ρ)) x.castSucc.castSucc (Fin.last (m+1)) v.castSucc.castSucc)
   let Ψ := Context.add K (Context.image Formula.raise Ξ)
   change Derives Ξ (.ex K) at hv1
   apply Derives.exE (p := K) hv1
-  have he2 : Derives Ψ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he1 K
-  have hdet2 : Derives Ψ (deterministic p (paramsUp (paramsUp ρ))) := by
-    simpa only [Formula.raise, deterministic_rename] using under hdet1 K
-  have ho2 : Derives Ψ (ordinal x.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under ho1 K
-  have hd2 : Derives Ψ (subset x.castSucc.castSucc d.castSucc.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using under hd1 K
-  have hc2 : Derives Ψ (subset x.castSucc.castSucc e.castSucc.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using under hc1 K
-  have hf2 : Derives Ψ (functionOn f.castSucc.castSucc d.castSucc.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using under hf1 K
-  have hg2 : Derives Ψ (functionOn g.castSucc.castSucc e.castSucc.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using under hg1 K
-  have hb2 : Derives Ψ (belowAgreement f.castSucc.castSucc g.castSucc.castSucc d.castSucc.castSucc e.castSucc.castSucc x.castSucc.castSucc) := by
-    simpa only [Formula.raise, belowAgreement_rename] using under hb1 K
+  move_facts (under · K) with [he1 => he2 : closed_rename, hdet1 => hdet2 : deterministic_rename,
+    ho1 => ho2 : ordinal_rename, hd1 => hd2 : subset_rename, hc1 => hc2 : subset_rename,
+    hf1 => hf2 : functionOn_rename, hg1 => hg2 : functionOn_rename, hb1 => hb2 : belowAgreement_rename]
   have hH2 : Derives Ψ ((restrict (Fin.last m).castSucc f.castSucc.castSucc x.castSucc.castSucc).conj
       (operator p (paramsUp (paramsUp ρ)) x.castSucc.castSucc (Fin.last m).castSucc u.castSucc.castSucc)) := by
     simpa only [Formula.raise, H, Formula.rename, restrict_rename, operator_rename] using under hH K

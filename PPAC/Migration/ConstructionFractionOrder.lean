@@ -2,18 +2,13 @@
 height/cost. All arithmetic is the existing native arithmetic on internal
 omega. Pair codes form a total preorder, not an antisymmetric order: equal
 fractions may have distinct codes. No real-field completion is asserted. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionBaseWeights
 import YesMetaZFC.SetTheory.Ord.NaturalPrime
 
 namespace PPAC.Migration.ConstructionFractionOrder
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
+ppac_model M in_universe u
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 abbrev Mul (hM : FirstOrder.Theory.Models M nativeZF) (a b p : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).IsOrdinalMultiplication (KuratowskiZF.interpretation hM) p a b
@@ -185,28 +180,16 @@ def coordinates {m : Nat} (w q a b : Fin m) : Project.Formula 1 m :=
     (.conj (.existsE (.mem (.bound 0) (.bound b.succ)))
       (PureKuratowskiProject.code (.bound q) (.bound a) (.bound b))))
 
-theorem coordinates_freeClosed {m : Nat} (w q a b : Fin m) : (coordinates w q a b).FreeClosed := by
-  simp -implicitDefEqProofs [coordinates,Definitional.Formula.FreeClosed,PureKuratowskiProject.code]
-
-theorem coordinates_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w q a b : Fin m) :
-    Project.Formula.satisfies env (coordinates w q a b) ↔
-      Coordinates (env.bound w) (env.bound q) (env.bound a) (env.bound b) := by
-  simp only [coordinates,Coordinates,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_exists_iff,KuratowskiZF.code_correct hM,Project.Term.eval_bound]
-  rfl
+interpret_project_formula coordinates {m} (w q a b) ↔ Coordinates
+  closed_with [PureKuratowskiProject.code]
+  interpreted_with [KuratowskiZF.code_correct hM]
 
 def fraction {m : Nat} (w q : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (coordinates w.succ.succ q.succ.succ 1 0))
 
-theorem fraction_freeClosed {m : Nat} (w q : Fin m) : (fraction w q).FreeClosed := by
-  simp -implicitDefEqProofs [fraction,Definitional.Formula.FreeClosed,coordinates_freeClosed]
-
-theorem fraction_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w q : Fin m) :
-    Project.Formula.satisfies env (fraction w q) ↔ Fraction (env.bound w) (env.bound q) := by
-  simp only [fraction,Fraction,Project.Formula.satisfies_exists_iff,coordinates_semantics hM]
-  rfl
+interpret_project_formula fraction {m} (w q) ↔ Fraction
+  closed_with [coordinates_freeClosed]
+  interpreted_with [coordinates_semantics hM]
 
 def cross {m : Nat} (a b c d : Fin m) : Project.Formula 1 m := .existsE (.existsE
   (.conj (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention
@@ -215,32 +198,19 @@ def cross {m : Nat} (a b c d : Fin m) : Project.Formula 1 m := .existsE (.exists
       (.bound 0) (.bound c.succ.succ) (.bound b.succ.succ))
       (.disj (Project.Formula.extensionalEq (.bound 1) (.bound 0)) (.mem (.bound 1) (.bound 0))))))
 
-theorem cross_freeClosed {m : Nat} (a b c d : Fin m) : (cross a b c d).FreeClosed := by
-  simp -implicitDefEqProofs [cross,Definitional.Formula.FreeClosed]
-
-theorem cross_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (a b c d : Fin m) :
-    Project.Formula.satisfies env (cross a b c d) ↔ Cross hM (env.bound a) (env.bound b) (env.bound c) (env.bound d) := by
-  simp only [cross,Cross,Mul,NatLe,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_isOrdinalMultiplication_iff
-      (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),Project.Term.eval_bound]
-  rfl
+interpret_project_formula cross {m} (a b c d) ↔ Cross hM
+  closed_with []
+  interpreted_with [Mul, NatLe, Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    Project.Formula.satisfies_isOrdinalMultiplication_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)]
 
 def le {m : Nat} (w q r : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.existsE (.existsE
     (.conj (coordinates w.succ.succ.succ.succ q.succ.succ.succ.succ 3 2)
       (.conj (coordinates w.succ.succ.succ.succ r.succ.succ.succ.succ 1 0) (cross (3 : Fin (m+4)) 2 1 0))))))
 
-theorem le_freeClosed {m : Nat} (w q r : Fin m) : (le w q r).FreeClosed := by
-  simp -implicitDefEqProofs [le,Definitional.Formula.FreeClosed,coordinates_freeClosed,cross_freeClosed]
-
-theorem le_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w q r : Fin m) :
-    Project.Formula.satisfies env (le w q r) ↔ Le hM (env.bound w) (env.bound q) (env.bound r) := by
-  simp only [le,Le,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    coordinates_semantics hM,cross_semantics hM]
-  rfl
+interpret_project_formula le {m} (w q r) ↔ Le hM
+  closed_with [coordinates_freeClosed, cross_freeClosed]
+  interpreted_with [coordinates_semantics hM, cross_semantics hM]
 
 def Carrier (w Q : M.Carrier .set) : Prop :=
   ∀ q, (Project.FirstOrderSemantics.reduct M).mem q Q ↔ Fraction w q
@@ -248,15 +218,9 @@ def Carrier (w Q : M.Carrier .set) : Prop :=
 def carrier {m : Nat} (w Q : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound Q.succ)) (fraction w.succ 0))
 
-theorem carrier_freeClosed {m : Nat} (w Q : Fin m) : (carrier w Q).FreeClosed := by
-  simp -implicitDefEqProofs [carrier,Definitional.Formula.FreeClosed,fraction_freeClosed]
-
-theorem carrier_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q : Fin m) :
-    Project.Formula.satisfies env (carrier w Q) ↔ Carrier (env.bound w) (env.bound Q) := by
-  simp only [carrier,Carrier,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,fraction_semantics hM,Project.Term.eval_bound]
-  rfl
+interpret_project_formula carrier {m} (w Q) ↔ Carrier
+  closed_with [fraction_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, fraction_semantics hM]
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (w : M.Carrier .set) : ∃ Q, Carrier w Q := by
   have hZF := ModelTransfer.project_models_iff.mp hM
@@ -272,36 +236,6 @@ theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (w : M.Carrier
   · intro hq
     obtain ⟨a,b,ha,hb,hbn,hc⟩ := hq
     exact (hQ q).mpr ⟨(hpairs q).mpr ⟨a,ha,b,hb,hc⟩,(he q).mpr ⟨a,b,ha,hb,hbn,hc⟩⟩
-
-def TotalPreorder (hM : FirstOrder.Theory.Models M nativeZF) (w Q : M.Carrier .set) : Prop :=
-  (∀ q, (Project.FirstOrderSemantics.reduct M).mem q Q → Le hM w q q) ∧
-  (∀ q r s, Le hM w q r → Le hM w r s → Le hM w q s) ∧
-  (∀ q r, (Project.FirstOrderSemantics.reduct M).mem q Q →
-    (Project.FirstOrderSemantics.reduct M).mem r Q → Le hM w q r ∨ Le hM w r q)
-
-def totalPreorder {m : Nat} (w Q : Fin m) : Project.Formula 1 m :=
-  .conj (.forallE (.imp (.mem (.bound 0) (.bound Q.succ)) (le w.succ 0 0)))
-    (.conj (.forallE (.forallE (.forallE (.imp (le w.succ.succ.succ 2 1)
-      (.imp (le w.succ.succ.succ 1 0) (le w.succ.succ.succ 2 0))))))
-      (.forallE (.forallE (.imp (.mem (.bound 1) (.bound Q.succ.succ))
-        (.imp (.mem (.bound 0) (.bound Q.succ.succ))
-          (.disj (le w.succ.succ 1 0) (le w.succ.succ 0 1)))))))
-
-theorem totalPreorder_freeClosed {m : Nat} (w Q : Fin m) : (totalPreorder w Q).FreeClosed := by
-  simp -implicitDefEqProofs [totalPreorder,Definitional.Formula.FreeClosed,le_freeClosed]
-
-theorem totalPreorder_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q : Fin m) :
-    Project.Formula.satisfies env (totalPreorder w Q) ↔ TotalPreorder hM (env.bound w) (env.bound Q) := by
-  simp only [totalPreorder,TotalPreorder,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_mem_iff,
-    le_semantics hM,Project.Term.eval_bound]
-  rfl
-
-theorem total_preorder (hM : FirstOrder.Theory.Models M nativeZF) {w Q : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q) : TotalPreorder hM w Q :=
-  ⟨fun q hq => le_refl hM hw ((hQ q).mp hq),fun _ _ _ => le_trans hM hw,
-    fun q r hq hr => le_total hM hw ((hQ q).mp hq) ((hQ r).mp hr)⟩
 
 /-- The previously constructed source weight values lie in this exact carrier. -/
 theorem proper_in_carrier {w Q q : M.Carrier .set} (hQ : Carrier w Q)
@@ -344,55 +278,5 @@ theorem unit_fraction_order (hM : FirstOrder.Theory.Models M nativeZF) {w one p 
     have ev := mul_unique hM hw hq.2.1 hv hp
     exact eu ▸ ev ▸ h
   · exact fun h => ⟨t,p,ht,hp,h⟩
-
-def unitOrderSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 6 (.imp (Project.Formula.isOmega (.bound 0))
-    (.imp (Project.Formula.isOrdinalOne (.bound 1))
-      (.imp (coordinates (0 : Fin 6) 4 1 2) (.imp (coordinates (0 : Fin 6) 5 1 3)
-        (.iff (le (0 : Fin 6) 4 5)
-          (.disj (Project.Formula.extensionalEq (.bound 3) (.bound 2)) (.mem (.bound 3) (.bound 2))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,coordinates_freeClosed,le_freeClosed]
-
-theorem unitOrder_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence unitOrderSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) unitOrderSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isOrdinalOne_iff,coordinates_semantics hM,
-    Project.Formula.satisfies_iff_iff,le_semantics hM,Project.Formula.satisfies_disj_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound]
-  exact fun hw hone hq hr => unit_fraction_order hM hw hone hq hr
-
-theorem unitOrder_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence unitOrderSentence) := ModelTransfer.derives (fun _ hM => unitOrder_models hM)
-
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 1 (.imp (Project.Formula.isOmega (.bound 0))
-    (.existsE (.conj (carrier (1 : Fin 2) 0)
-      (.conj (totalPreorder (1 : Fin 2) 0)
-        (.forallE (.imp (ConstructionBaseWeights.properFraction (2 : Fin 3) 0) (.mem (.bound 0) (.bound 1))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,carrier_freeClosed,
-    totalPreorder_freeClosed,ConstructionBaseWeights.properFraction_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound]
-  intro hw
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    carrier_semantics hM,totalPreorder_semantics hM,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,ConstructionBaseWeights.properFraction_semantics hM,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound]
-  obtain ⟨Q,hQ⟩ := exists_carrier hM (bound 0)
-  exact ⟨Q,hQ,total_preorder hM hw hQ,fun _ => proper_in_carrier hQ⟩
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
 
 end PPAC.Migration.ConstructionFractionOrder

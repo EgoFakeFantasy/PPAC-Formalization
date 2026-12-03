@@ -18,14 +18,9 @@ theorem value_from_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n 
     (hi : Derives Γ (.mem i l)) (hy : Derives Γ (field w n i y)) : Derives Γ (valueAt g i y) := by
   have he := StructuralListFieldGraphEdges.build_edge hZ _ _ _ _ _ _ hg hi hy
   apply Derives.conjI he
-  apply Derives.allI
-  apply Derives.impI
-  let M := edge g.castSucc i.castSucc (Fin.last m)
-  let Δ := Context.add M (Context.image Formula.raise Γ)
+  assume_object [1] M : edge g.castSucc i.castSucc (Fin.last m) in_context Δ := (Context.image Formula.raise Γ)
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ M
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw M
-  have hg1 : Derives Δ (graph w.castSucc n.castSucc l.castSucc g.castSucc) := by simpa only [Formula.raise, graph_rename] using under hg M
-  have he1 : Derives Δ (edge g.castSucc i.castSucc y.castSucc) := by simpa only [Formula.raise, edge_rename] using under he M
+  move_facts (under · M) with [hw => hw1, hg => hg1 : graph_rename, he => he1 : edge_rename]
   exact single_valued hZ1 _ _ _ _ _ _ _ hw1 (under hl M) hg1 (.hyp (Or.inl rfl)) he1
 
 theorem value_for_input {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l g i : Fin m)
@@ -33,13 +28,10 @@ theorem value_for_input {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l
     (hi : Derives Γ (.mem i l)) : Derives Γ (valueExists g i) := by
   have hiW := StructuralListTraceOrder.member_member hZ w i l hw hl hi
   have hy := StructuralListFieldValues.exists_value hZ w n i hw hiW
-  let Y := (Formula.mem (Fin.last m) w.castSucc).conj (field w.castSucc n.castSucc i.castSucc (Fin.last m))
-  let Δ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hy
-  apply Derives.exE (p := Y) hy
+  obtain_object [change] Y := (Formula.mem (Fin.last m) w.castSucc).conj (field w.castSucc n.castSucc i.castSucc (Fin.last m))
+    from hy in Δ : Γ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ Y
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Y
-  have hg1 : Derives Δ (graph w.castSucc n.castSucc l.castSucc g.castSucc) := by simpa only [Formula.raise, graph_rename] using under hg Y
+  move_facts (under · Y) with [hw => hw1, hg => hg1 : graph_rename]
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
   have hv := value_from_field hZ1 _ _ _ _ _ _ hw1 (under hl Y) hg1 (under hi Y) (.conjR hY)
   have hout := GraphLogic.value_exists _ _ _ hv
@@ -48,13 +40,9 @@ theorem value_for_input {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l
 theorem function_on {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l g : Fin m)
     (hw : Derives Γ (omega w)) (hl : Derives Γ (.mem l w)) (hg : Derives Γ (graph w n l g)) : Derives Γ (functionOn g l) := by
   apply Derives.conjI (StructuralListFieldGraphEntries.entries w n l g hg)
-  apply Derives.allI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) l.castSucc
-  let Δ := Context.add M (Context.image Formula.raise Γ)
+  assume_object [1] M : Formula.mem (Fin.last m) l.castSucc in_context Δ := (Context.image Formula.raise Γ)
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ M
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw M
-  have hg1 : Derives Δ (graph w.castSucc n.castSucc l.castSucc g.castSucc) := by simpa only [Formula.raise, graph_rename] using under hg M
+  move_facts (under · M) with [hw => hw1, hg => hg1 : graph_rename]
   exact value_for_input hZ1 _ _ _ _ _ hw1 (under hl M) hg1 (.hyp (Or.inl rfl))
 
 theorem sequence {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l g : Fin m)

@@ -25,10 +25,9 @@ theorem chain {m} {Γ : Context m} (c : Fin m) (hc : Derives Γ (ordinals c)) :
   apply Derives.impI
   apply Derives.impI
   apply Derives.impI
-  apply Derives.impI
-  let K := (Formula.mem (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc).conj
+  assume_object K : (Formula.mem (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc).conj
     (.mem (Fin.last (m+1)).castSucc (Fin.last (m+2)))
-  let Ξ := Context.add K (Context.add (.mem (Fin.last (m+2)) c.castSucc.castSucc.castSucc)
+    in_context Ξ := (Context.add (.mem (Fin.last (m+2)) c.castSucc.castSucc.castSucc)
     (Context.add (.mem (Fin.last (m+1)).castSucc c.castSucc.castSucc.castSucc)
       (Context.add (.mem (Fin.last m).castSucc.castSucc c.castSucc.castSucc.castSucc) Δ)))
   have hz : Derives Ξ (ordinal (Fin.last (m+2))) := .impE

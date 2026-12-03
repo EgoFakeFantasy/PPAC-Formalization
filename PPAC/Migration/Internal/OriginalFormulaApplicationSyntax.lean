@@ -20,9 +20,7 @@ theorem body_lift {m j} (w symbol args n : Fin m) (ρ : Fin m → Fin j) :
     (body w symbol args n).rename (lift 3 ρ) = body (ρ w) (ρ symbol) (ρ args) (ρ n) := by
   simp only [body, Formula.rename, SyntaxNodeSyntax.scalar_rename, StructuralListSyntax.consCode_rename, SyntaxNumeralSyntax.numeral_rename, StructuralNodeSyntax.raw_rename, lift_old, lift_slot]
 
-theorem application_rename {m j} (w symbol args n : Fin m) (ρ : Fin m → Fin j) :
-    (application w symbol args n).rename ρ = application (ρ w) (ρ symbol) (ρ args) (ρ n) := by
-  simp only [application, existsMany_rename, body_lift]
+derive_rename application {m j} (w symbol args n) with ρ using [existsMany_rename, body_lift]
 
 theorem intro_application {m} {Γ : Context m} (w symbol args n s p two : Fin m)
     (hs : Derives Γ (SyntaxNodeSyntax.scalar w symbol s))

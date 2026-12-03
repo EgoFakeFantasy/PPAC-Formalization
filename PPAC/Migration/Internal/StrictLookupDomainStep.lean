@@ -41,9 +41,7 @@ theorem cons_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s h t 
     apply Derives.conjI
     · apply Derives.impI
       exact .conjI (add hBound _) (returned_field w n i y (.hyp (Or.inl rfl)))
-    · apply Derives.impI
-      let P := (Formula.mem i s).conj (StructuralListFieldSyntax.field w n i y)
-      have hP : Derives (Context.add P (Context.add Z Γ)) P := .hyp (Or.inl rfl)
+    · assume_object P : (Formula.mem i s).conj (StructuralListFieldSyntax.field w n i y) with_fact hP
       have hEq := StructuralListFieldCons.zero_point (ZFContext.add (ZFContext.add hZ Z) P) w h t n i y
         (add (add hw Z) P) (add (add hh Z) P) (add (add ht Z) P) (add (add hc Z) P) (add hz P) (.conjR hP)
       exact returned_output_subst w n i h y (eq_symm hEq)
@@ -58,11 +56,7 @@ theorem cons_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s h t 
     apply Derives.exE (p := J) hx
     have hZ1 := ZFContext.under (ZFContext.add hZ Z) J
     have lift {p : Formula m} (hh : Derives Γ p) : Derives Δ p.raise := under (add hh Z) J
-    have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hs1 : Derives Δ (successor s.castSucc r.castSucc) := of_eq (successor_rename s r Fin.castSucc) (lift hs)
-    have hc1 : Derives Δ (consCode w.castSucc h.castSucc t.castSucc n.castSucc) := of_eq (consCode_rename w h t n Fin.castSucc) (lift hc)
-    have hl1 : Derives Δ (hasLength w.castSucc t.castSucc r.castSucc) := of_eq (hasLength_rename w t r Fin.castSucc) (lift hl)
-    have hp1 : Derives Δ (property w.castSucc r.castSucc) := of_eq (property_rename w r Fin.castSucc) (lift hp)
+    move_facts lift with [hw => hw1, hs => hs1 : successor_rename, hc => hc1, hl => hl1, hp => hp1 : property_rename]
     have hJ : Derives Δ J := .hyp (Or.inl rfl)
     have ho := cons_successor hZ1 w.castSucc r.castSucc s.castSucc h.castSucc t.castSucc n.castSucc (Fin.last m) i.castSucc y.castSucc hw1 (lift hr) hs1 (lift hh) (lift ht) hc1 hl1 hp1 (.conjL hJ) (.conjR hJ)
     exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, returned_rename, StructuralListFieldSyntax.field_rename]) ho

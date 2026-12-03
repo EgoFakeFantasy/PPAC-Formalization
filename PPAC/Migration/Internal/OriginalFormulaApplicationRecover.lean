@@ -32,8 +32,7 @@ theorem recover_at_node {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : N
   apply Derives.exE (p := C) hForest
   have hZ2 := ZFContext.under hZ1 C
   have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise.raise := under (under h N) C
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (lift hw)
-  have hc2 : Derives Δ (StructuralListSyntax.consCode w.castSucc.castSucc a.castSucc.castSucc args.castSucc.castSucc payload.castSucc.castSucc) := of_eq (by simp only [Formula.raise, StructuralListSyntax.consCode_rename]) (lift hc)
+  move_facts lift with [hw => hw2, hc => hc2]
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   have he := StructuralConsUnique.injective hZ2 _ _ _ _ _ _ hw2 (lift ha) (lift hargs) (.conjL hC) (SyntaxForests.range hZ2 k _ _ _ hw2 (.conjL (.conjR hC))) hc2 (.conjR (.conjR hC))
   have ho := Derives.conjI (.conjL he) (SyntaxForestInjective.output_subst k _ _ _ _ (eq_symm (.conjR he)) (.conjL (.conjR hC)))
@@ -50,9 +49,7 @@ theorem recover_at_constructor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply eliminate_constructor (k+1) 2 w (prepend k s xs) n _ hn
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hc1 : Derives Δ (StructuralListSyntax.consCode w.castSucc a.castSucc args.castSucc payload.castSucc) := of_eq (StructuralListSyntax.consCode_rename w a args payload Fin.castSucc) (under hc B)
-  have hr1 : Derives Δ (StructuralNodeSyntax.raw w.castSucc two.castSucc payload.castSucc n.castSucc) := of_eq (StructuralNodeSyntax.raw_rename w two payload n Fin.castSucc) (under hr B)
+  move_facts (under · B) with [hw => hw1, hc => hc1, hr => hr1 : StructuralNodeSyntax.raw_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := recover_at_node hZ1 k w.castSucc s.castSucc args.castSucc a.castSucc payload.castSucc two.castSucc (Fin.last m) n.castSucc (fun i => (xs i).castSucc) hw1 (under ha B) (under hargs B) (under htwo B) hc1 hr1 (.conjR hB)
   simpa only [Formula.raise, Formula.rename, forest_rename] using ho
@@ -62,9 +59,7 @@ theorem recover_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k
     (hargs : Derives Γ (.mem args w)) (hn : Derives Γ (constructor (k+1) 2 w (prepend k s xs) n))
     (ha : Derives Γ (OriginalFormulaApplicationSyntax.application w symbol args n)) :
     Derives Γ ((scalar w symbol s).conj (forest k w xs args)) := by
-  let B := OriginalFormulaApplicationSyntax.body w symbol args n
-  let Δ := Context.add B (raisedContext 3 Γ)
-  apply HornBinderRules.eliminate_many 3 B _ ha
+  obtain_objects 3, B := OriginalFormulaApplicationSyntax.body w symbol args n from ha in Δ : Γ
   have hZ1 := HornBinderRules.zf_body 3 hZ B
   have lift {p : Formula m} (h : Derives Γ p) : Derives Δ (p.rename (old 3)) := HornBinderRules.under_body 3 h B
   have hw1 : Derives Δ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (lift hw)

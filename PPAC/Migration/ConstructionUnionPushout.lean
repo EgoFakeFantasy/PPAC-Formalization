@@ -2,12 +2,11 @@
 pushout lifts by the existing native functional-image/function constructors,
 then consume the SAME actual-union lift. All target monoids remain internal
 and arbitrary. Consumer: future_cut's limit branch. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionSubobjectUnion
 
 namespace PPAC.Migration.ConstructionUnionPushout
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbePushout (Hom SquareComm IsPushout)
 open ConstructionProbeMappedPath (NodeMap)
 open ConstructionConservativeHull (Closure ProductGraph)
@@ -17,18 +16,13 @@ open ConstructionSelectedCellRestriction (Base)
 open ConstructionRealCuts (Subset)
 open ConstructionDirectedSystem (IndexLaws)
 open ConstructionBlockStages (MonotoneImages)
-open ConstructionDirectedWeightData (WeightFamily)
 open ForcingConditionGraphs (FunctionOn IdentityGraph function_input function_unique)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramPoset (LeftCancelMonoid Conical Unit Associative)
 open ConstructionProbeLetters (Representatives)
 open ConstructionProbeConservative (Conservative)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 6000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Equality of graph values on the actual subobject. -/
 def Agree (D f g : M.Carrier .set) : Prop := ∀ x y,
@@ -150,34 +144,20 @@ theorem local_unique {K Bs Ds BMs DMs C e Q GQ uQ b c i l r : M.Carrier .set}
 def agree {m : Nat} (D f g : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (.mem (.bound 1) (.bound D.succ.succ)) (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ 1 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge g.succ.succ 1 0))))))
 
-theorem agree_freeClosed {m : Nat} (D f g : Fin m) : (agree D f g).FreeClosed := by
-  simp -implicitDefEqProofs [agree,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem agree_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D f g : Fin m) :
-    Project.Formula.satisfies env (agree D f g) ↔ Agree (env.bound D) (env.bound f) (env.bound g) := by
-  simp only [agree,Agree,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_iff_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula agree {m} (D f g) ↔ Agree
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
 
 def localLift {m : Nat} (Bs Ds BMs DMs C e Q GQ uQ b c i lift : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Bs.succ.succ.succ.succ i.succ.succ.succ.succ 3)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Ds.succ.succ.succ.succ i.succ.succ.succ.succ 2)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge BMs.succ.succ.succ.succ i.succ.succ.succ.succ 1)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge DMs.succ.succ.succ.succ i.succ.succ.succ.succ 0)) (.conj (ConstructionProbePushoutSyntax.hom 2 Q.succ.succ.succ.succ 0 GQ.succ.succ.succ.succ e.succ.succ.succ.succ uQ.succ.succ.succ.succ lift.succ.succ.succ.succ) (.conj (agree 3 lift.succ.succ.succ.succ b.succ.succ.succ.succ) (.conj (agree C.succ.succ.succ.succ lift.succ.succ.succ.succ c.succ.succ.succ.succ) (.forallE (.imp (ConstructionProbePushoutSyntax.hom 3 Q.succ.succ.succ.succ.succ 1 GQ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ uQ.succ.succ.succ.succ.succ 0) (.imp (agree 4 0 b.succ.succ.succ.succ.succ) (.imp (agree C.succ.succ.succ.succ.succ 0 c.succ.succ.succ.succ.succ) (Project.Formula.extensionalEq (.bound 0) (.bound lift.succ.succ.succ.succ.succ)))))))))))))))))
 
-theorem localLift_freeClosed {m : Nat} (Bs Ds BMs DMs C e Q GQ uQ b c i lift : Fin m) :
-    (localLift Bs Ds BMs DMs C e Q GQ uQ b c i lift).FreeClosed := by
-  simp -implicitDefEqProofs [localLift,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionProbePushoutSyntax.hom_freeClosed,agree_freeClosed,Project.Formula.extensionalEq]
-
-theorem localLift_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (Bs Ds BMs DMs C e Q GQ uQ b c i lift : Fin m) :
-    Project.Formula.satisfies env (localLift Bs Ds BMs DMs C e Q GQ uQ b c i lift) ↔ LocalLift (env.bound Bs) (env.bound Ds) (env.bound BMs) (env.bound DMs) (env.bound C) (env.bound e) (env.bound Q) (env.bound GQ) (env.bound uQ) (env.bound b) (env.bound c) (env.bound i) (env.bound lift) := by
-  simp only [localLift,LocalLift,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionProbePushoutSyntax.hom_semantics hM,agree_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound]
-  rfl
+interpret_project_formula localLift {m} (Bs Ds BMs DMs C e Q GQ uQ b c i lift) ↔ LocalLift
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbePushoutSyntax.hom_freeClosed, agree_freeClosed,
+    Project.Formula.extensionalEq]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionProbePushoutSyntax.hom_semantics hM, agree_semantics hM,
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
 
 def LiftFamily (K Bs Ds BMs DMs C e Q GQ uQ b c Legs : M.Carrier .set) : Prop :=
   FunctionOn K Legs ∧ ∀ i lift, PureKuratowski.PairMember M i lift Legs ↔
@@ -399,34 +379,6 @@ theorem union_square (hM : FirstOrder.Theory.Models M nativeZF)
   exact union_pushout hM hE hne hF hBs hDs hBM hDM hB hD
     hBaseB.2.2.2.1 hBaseD.2.2.2.1 hBaseA.2.2.2.2.2.2.1 hBaseB.2.2.2.2.2.2.1 hBaseC.2.2.2.2.2.2.1
 
-def family {m : Nat} (K Bs Ds BMs DMs A C GC GV e ia ic : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn Bs K)) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.functionOn Ds K)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn BMs K)) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.functionOn DMs K)) (.conj (Project.Formula.subset (.bound A) (.bound
-  C)) (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 4) (.bound K.succ.succ.succ.succ.succ))
-  (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Bs.succ.succ.succ.succ.succ 4 3)) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge Ds.succ.succ.succ.succ.succ 4 2)) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge BMs.succ.succ.succ.succ.succ 4 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  DMs.succ.succ.succ.succ.succ 4 0)) (.conj (Project.Formula.subset (.bound A.succ.succ.succ.succ.succ) (.bound 3))
-  (.conj (Project.Formula.subset (.bound 3) (.bound 2)) (.conj (Project.Formula.subset (.bound
-  C.succ.succ.succ.succ.succ) (.bound 2)) (.conj (ConstructionConservativeHull.productGraph 3
-  GV.succ.succ.succ.succ.succ 1) (.conj (ConstructionConservativeHull.productGraph 2 GV.succ.succ.succ.succ.succ 0)
-  (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn 0 4)) (.conj (ProjectSyntax.encode id
-  (ForcingConditionGraphs.identityGraph 4 0)) (ConstructionProbePushoutSyntax.isPushout
-  C.succ.succ.succ.succ.succ.succ 4 3 GC.succ.succ.succ.succ.succ.succ 2 1 e.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ.succ ia.succ.succ.succ.succ.succ.succ
-  ia.succ.succ.succ.succ.succ.succ 0 ic.succ.succ.succ.succ.succ.succ))))))))))))))))))))))))
-
-theorem family_freeClosed {m : Nat} (K Bs Ds BMs DMs A C GC GV e ia ic : Fin m) :
-    (family K Bs Ds BMs DMs A C GC GV e ia ic).FreeClosed := by
-  simp -implicitDefEqProofs [family,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.subset,ConstructionConservativeHull.productGraph_freeClosed,ConstructionProbePushoutSyntax.isPushout_freeClosed]
-
-theorem family_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (K Bs Ds BMs DMs A C GC GV e ia ic : Fin m) :
-    Project.Formula.satisfies env (family K Bs Ds BMs DMs A C GC GV e ia ic) ↔ Family (env.bound K) (env.bound Bs) (env.bound Ds) (env.bound BMs) (env.bound DMs) (env.bound A) (env.bound C) (env.bound GC) (env.bound GV) (env.bound e) (env.bound ia) (env.bound ic) := by
-  simp only [family,Family,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingConditionGraphs.functionOn_semantics (M := M),ForcingConditionGraphs.identityGraph_semantics (M := M),KuratowskiZF.source_edge,ConstructionConservativeHull.productGraph_semantics hM,ConstructionProbePushoutSyntax.isPushout_semantics hM]
-  rfl
-
 def square {m : Nat} (A B C D GA GB GC GD e ia ib ic : Fin m) : Project.Formula 1 m :=
   (.conj (Project.Formula.subset (.bound A) (.bound B)) (.conj (Project.Formula.subset (.bound A) (.bound C)) (.conj
   (Project.Formula.subset (.bound B) (.bound D)) (.conj (Project.Formula.subset (.bound C) (.bound D)) (.conj
@@ -437,43 +389,11 @@ def square {m : Nat} (A B C D GA GB GC GD e ia ib ic : Fin m) : Project.Formula 
   (ConstructionProbePushoutSyntax.hom C D GC GD e e ic) (.conj (ConstructionProbeConservativeSyntax.conservative C D
   GC GD ic) (ConstructionProbePushoutSyntax.isPushout C B D GC GB GD e e e ia ia ib ic)))))))))))))
 
-theorem square_freeClosed {m : Nat} (A B C D GA GB GC GD e ia ib ic : Fin m) :
-    (square A B C D GA GB GC GD e ia ib ic).FreeClosed := by
-  simp -implicitDefEqProofs [square,Definitional.Formula.FreeClosed,Project.Formula.subset,ConstructionProbePushoutSyntax.hom_freeClosed,ConstructionProbeConservativeSyntax.conservative_freeClosed,ConstructionProbePushoutSyntax.isPushout_freeClosed]
-
-theorem square_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (A B C D GA GB GC GD e ia ib ic : Fin m) :
-    Project.Formula.satisfies env (square A B C D GA GB GC GD e ia ib ic) ↔ Square (env.bound A) (env.bound B) (env.bound C) (env.bound D) (env.bound GA) (env.bound GB) (env.bound GC) (env.bound GD) (env.bound e) (env.bound ia) (env.bound ib) (env.bound ic) := by
-  simp only [square,Square,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,ConstructionProbePushoutSyntax.hom_semantics hM,ConstructionProbeConservativeSyntax.conservative_semantics hM,ConstructionProbePushoutSyntax.isPushout_semantics hM]
-
-/-- Native pure-set sentence for the pinned Square.union, with every source edge. -/
-def unionSentence {m : Nat} (V GV e K E Bs Ds BMs DMs A B C D PA PB PC PD GA GB GC GD ia ib ic idD : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid V GV e)) (.imp (ProjectSyntax.encode id
-    (ForcingDiagramPoset.conical V GV e)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins V GV) (.imp
-    (ConstructionDirectedSystem.indexLaws K E) (.imp (.existsE (.mem (.bound 0) (.bound K.succ))) (.imp (family K Bs Ds
-    BMs DMs A C GC GV e ia ic) (.imp (ConstructionCellRestriction.stages V GV e Bs) (.imp
-    (ConstructionCellRestriction.stages V GV e Ds) (.imp (ConstructionBlockStages.monotoneImages K E Bs) (.imp
-    (ConstructionBlockStages.monotoneImages K E Ds) (.imp (ConstructionSubobjectUnion.unionFormula K Bs B) (.imp
-    (ConstructionSubobjectUnion.unionFormula K Ds D) (.imp (ConstructionSelectedCellRestriction.baseFormula V GV e A PA
-    GA ia) (.imp (ConstructionSelectedCellRestriction.baseFormula V GV e B PB GB ib) (.imp
-    (ConstructionSelectedCellRestriction.baseFormula V GV e C PC GC ic) (.imp
-    (ConstructionSelectedCellRestriction.baseFormula V GV e D PD GD idD) (square A B C D GA GB GC GD e ia ib
-    ic)))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionDirectedSystem.indexLaws_freeClosed,family_freeClosed,ConstructionCellRestriction.stages_freeClosed,ConstructionBlockStages.monotoneImages_freeClosed,ConstructionSubobjectUnion.unionFormula_freeClosed,ConstructionSelectedCellRestriction.baseFormula_freeClosed,square_freeClosed]
-
-theorem union_models {m : Nat} (V GV e K E Bs Ds BMs DMs A B C D PA PB PC PD GA GB GC GD ia ib ic idD : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (unionSentence V GV e K E Bs Ds BMs DMs A B C D PA PB PC PD GA GB GC GD ia ib ic idD)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (unionSentence V GV e K E Bs Ds BMs DMs A B C D PA PB PC PD GA GB GC GD ia ib ic idD)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ConstructionDirectedSystem.indexLaws_semantics hM,family_semantics hM,ConstructionCellRestriction.stages_semantics hM,ConstructionBlockStages.monotoneImages_semantics hM,ConstructionSubobjectUnion.unionFormula_semantics hM,ConstructionSelectedCellRestriction.baseFormula_semantics hM,square_semantics hM]
-  exact union_square hM
-
-theorem union_kernel_certificate {m : Nat} (V GV e K E Bs Ds BMs DMs A B C D PA PB PC PD GA GB GC GD ia ib ic idD : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (unionSentence V GV e K E Bs Ds BMs DMs A B C D PA PB PC PD GA GB GC GD ia ib ic idD)) :=
-  ModelTransfer.derives (fun _ hM => union_models V GV e K E Bs Ds BMs DMs A B C D PA PB PC PD GA GB GC GD ia ib ic idD hM)
+interpret_project_formula square {m} (A B C D GA GB GC GD e ia ib ic) ↔ Square
+  closed_with [Project.Formula.subset, ConstructionProbePushoutSyntax.hom_freeClosed,
+    ConstructionProbeConservativeSyntax.conservative_freeClosed, ConstructionProbePushoutSyntax.isPushout_freeClosed]
+  interpreted_with [Project.Formula.satisfies_subset_iff, ConstructionProbePushoutSyntax.hom_semantics hM,
+    ConstructionProbeConservativeSyntax.conservative_semantics hM,
+    ConstructionProbePushoutSyntax.isPushout_semantics hM]
 
 end PPAC.Migration.ConstructionUnionPushout

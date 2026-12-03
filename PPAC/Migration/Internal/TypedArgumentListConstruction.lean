@@ -14,11 +14,8 @@ theorem term_output_subst {m} {Γ : Context m} (w a b x y : Fin m) (he : Derives
 
 theorem nil_typed_fields {m} {Γ : Context m} (w z a b n : Fin m) (hz : Derives Γ (empty z)) :
     Derives Γ (SyntaxMixedImageCodeSyntax.typedFields w z a b n) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let A := (Formula.mem (Fin.last m).castSucc z.castSucc.castSucc).conj (StructuralListFieldSyntax.field w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-  let Δ := Context.add A (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] A : (Formula.mem (Fin.last m).castSucc z.castSucc.castSucc).conj (StructuralListFieldSyntax.field w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hz2 : Derives Δ (empty z.castSucc.castSucc) := of_eq (by simp only [Formula.raise, empty_rename]) (OrderedPairElimination.under_two hz A)
   exact .botE (.impE (empty_at _ _ hz2) (.conjL (.hyp (Or.inl rfl))))
 
@@ -36,18 +33,12 @@ theorem cons_typed_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w e
   have hhN := SyntaxTerms.range hZ w a b h hw hh
   have htN : Derives Γ (.mem t w) := .conjL (.conjL (.conjR (.conjR hT)))
   have hkN := OmegaStructureAlgebra.successor_member w k ell (ZFContext.arithmetic hZ).base.extensionality hw (.conjL hT) hs
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let A := (Formula.mem (Fin.last m).castSucc k.castSucc.castSucc).conj (StructuralListFieldSyntax.field w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-  let Δ := Context.add A (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] A : (Formula.mem (Fin.last m).castSucc k.castSucc.castSucc).conj (StructuralListFieldSyntax.field w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 := ZFContext.under_two hZ A
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ p.raise.raise := OrderedPairElimination.under_two hp A
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (lift hw)
-  have hh2 : Derives Δ (SyntaxTermSyntax.term w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc h.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxTermSyntax.term_rename]) (lift hh)
-  have hT2 : Derives Δ (SyntaxMixedImageCodeSyntax.termList w.castSucc.castSucc ell.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc t.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termList_rename]) (lift hT)
-  have hc2 : Derives Δ (StructuralListSyntax.consCode w.castSucc.castSucc h.castSucc.castSucc t.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, StructuralListSyntax.consCode_rename]) (lift hc)
-  have hs2 : Derives Δ (successor k.castSucc.castSucc ell.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (lift hs)
+  move_facts lift with [hw => hw2, hh => hh2 : SyntaxTermSyntax.term_rename,
+    hT => hT2 : SyntaxMixedImageCodeSyntax.termList_rename, hc => hc2, hs => hs2 : successor_rename]
   have hA : Derives Δ A := .hyp (Or.inl rfl)
   have hi := StructuralListTraceOrder.member_member hZ2 w.castSucc.castSucc (Fin.last m).castSucc k.castSucc.castSucc hw2 (lift hkN) (.conjL hA)
   have hcases := OmegaStructureAlgebra.decomposition_at w.castSucc.castSucc (Fin.last m).castSucc

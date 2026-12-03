@@ -15,19 +15,11 @@ def code {m} (bound : Bool) (w i n : Fin m) : Formula m := .ex (codeBody bound w
 def existsCode {m} (bound : Bool) (w i : Fin m) : Formula m := .ex
   ((Formula.mem (Fin.last m) w.castSucc).conj (code bound w.castSucc i.castSucc (Fin.last m)))
 
-def fiber {m} (bound : Bool) (w i : Fin m) : Formula m := .ex
-  (((Formula.mem (Fin.last m) w.castSucc).conj (code bound w.castSucc i.castSucc (Fin.last m))).conj
-    (.all ((code bound w.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
-
 theorem code_rename {m l} (bound : Bool) (w i n : Fin m) (s : Fin m → Fin l) : (code bound w i n).rename s = code bound (s w) (s i) (s n) := by
   simp only [code, codeBody, Formula.rename, scalar_rename, constructor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem existsCode_rename {m l} (bound : Bool) (w i : Fin m) (s : Fin m → Fin l) : (existsCode bound w i).rename s = existsCode bound (s w) (s i) := by
   simp only [existsCode, Formula.rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem fiber_rename {m l} (bound : Bool) (w i : Fin m) (s : Fin m → Fin l) : (fiber bound w i).rename s = fiber bound (s w) (s i) := by
-  simp only [fiber, Formula.rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_code {m} {Γ : Context m} (bound : Bool) (w i n s : Fin m)
     (hs : Derives Γ (scalar w i s)) (hn : Derives Γ (constructor 1 (tag bound) w (fun _ => s) n)) : Derives Γ (code bound w i n) := by

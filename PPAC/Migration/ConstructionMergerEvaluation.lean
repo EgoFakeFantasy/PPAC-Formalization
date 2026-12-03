@@ -6,9 +6,7 @@ import PPAC.Migration.ConstructionMergerWordMonoid
 import PPAC.Migration.ConstructionProbePushoutSyntax
 
 namespace PPAC.Migration.ConstructionMergerEvaluation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw (Raw Carrier Old Cons)
 open ConstructionProbeLetters (Representatives)
 open ConstructionProbeAction (projected projected_range projected_indices)
@@ -19,12 +17,8 @@ open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (function_input function_unique)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (Unit Associative)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Adapt the existing generic binary fold to snoc: the step graph receives
 (letter value, accumulator), and returns accumulator * letter value. -/
@@ -320,119 +314,5 @@ theorem existsUnique_lift (hM : FirstOrder.Theory.Models M nativeZF)
   intro K hK hBK
   exact evaluation_unique hM hw hz hzw hW hMul hf.1 hg hK.1 hF
     (hom_recurrence hM hw hW hUW hProduct hMul hg hK hBK) hL
-
-def equivariant {m : Nat} (A f g mulN : Fin m) : Project.Formula 1 m :=
-    (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id
-    (ForcingDiagramOrder.product A.succ.succ.succ.succ.succ.succ 5 4 3)) (.imp (ProjectSyntax.encode id
-    (Source.SetLanguage.edge g.succ.succ.succ.succ.succ.succ 5 2)) (.imp (ProjectSyntax.encode id
-    (Source.SetLanguage.edge f.succ.succ.succ.succ.succ.succ 4 1)) (.imp (ProjectSyntax.encode id
-    (Source.SetLanguage.edge g.succ.succ.succ.succ.succ.succ 3 0)) (ProjectSyntax.encode id
-    (ForcingDiagramOrder.product mulN.succ.succ.succ.succ.succ.succ 2 1 0))))))))))))
-
-theorem equivariant_freeClosed {m : Nat} (A f g mulN : Fin m) : (equivariant A f g mulN).FreeClosed := by
-  simp -implicitDefEqProofs [equivariant,Definitional.Formula.FreeClosed,
-    ProjectSyntax.freeClosed]
-
-theorem equivariant_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (A f g mulN : Fin m) :
-    Project.Formula.satisfies env (equivariant A f g mulN) ↔ Equivariant (env.bound A) (env.bound f) (env.bound g) (env.bound mulN) := by
-  simp only [equivariant,Equivariant,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
-
-def boundary {m : Nat} (w D S zero unit f g F : Fin m) : Project.Formula 1 m :=
-    (.conj (.forallE (.forallE (.forallE (.imp (ConstructionProbeRaw.old zero.succ.succ.succ D.succ.succ.succ
-    2 1) (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ 1 0)) (ProjectSyntax.encode
-    id (Source.SetLanguage.edge f.succ.succ.succ 2 0))))))) (.forallE (.forallE (.forallE (.imp
-    (ConstructionProbeRaw.cons w.succ.succ.succ D.succ.succ.succ S.succ.succ.succ 2 unit.succ.succ.succ 1)
-    (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ 1 0)) (ProjectSyntax.encode id
-    (Source.SetLanguage.edge g.succ.succ.succ 2 0))))))))
-
-theorem boundary_freeClosed {m : Nat} (w D S zero unit f g F : Fin m) : (boundary w D S zero unit f g F).FreeClosed := by
-  simp -implicitDefEqProofs [boundary,Definitional.Formula.FreeClosed,
-    ProjectSyntax.freeClosed,
-    ConstructionProbeRaw.old_freeClosed,
-    ConstructionProbeRaw.cons_freeClosed]
-
-theorem boundary_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D S zero unit f g F : Fin m) :
-    Project.Formula.satisfies env (boundary w D S zero unit f g F) ↔ Boundary (env.bound w) (env.bound D) (env.bound S) (env.bound zero) (env.bound unit) (env.bound f) (env.bound g) (env.bound F) := by
-  simp only [boundary,Boundary,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_iff_iff,
-    ConstructionProbeRaw.old_semantics hM,
-    ConstructionProbeRaw.cons_semantics hM]
-  rfl
-
-def sourceSentence {m : Nat} (w D S zero mul A e W T H unit N J mulN eN f g : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero)) (.imp (.mem
-    (.bound zero) (.bound w)) (.imp (ConstructionProbeRaw.carrier w D S W) (.imp (ConstructionProbeRaw.old
-    zero D e unit) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.unit W H unit)) (.imp
-    (ConstructionMergerWordAction.actionTable w D S zero mul A T) (.imp (ConstructionMergerWordProduct.laws w
-    D S zero T H) (.imp (ConstructionProbeLetters.representatives N N J) (.imp (ProjectSyntax.encode id
-    (Source.SetLanguage.mapsTo mulN J N)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.unit N mulN eN))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.associative N mulN)) (.imp
-    (ConstructionProbePushoutSyntax.hom D N mul mulN e eN f) (.imp (ProjectSyntax.encode id
-    (Source.SetLanguage.mapsTo g S N)) (.imp (equivariant A f g mulN) (.existsE (.conj
-    (ConstructionProbePushoutSyntax.hom W.succ N.succ H.succ mulN.succ unit.succ eN.succ 0) (.conj (boundary
-    w.succ D.succ S.succ zero.succ unit.succ f.succ g.succ 0) (.forallE (.imp
-    (ConstructionProbePushoutSyntax.hom W.succ.succ N.succ.succ H.succ.succ mulN.succ.succ unit.succ.succ
-    eN.succ.succ 0) (.imp (boundary w.succ.succ D.succ.succ S.succ.succ zero.succ.succ unit.succ.succ
-    f.succ.succ g.succ.succ 0) (Project.Formula.extensionalEq (.bound 0) (.bound 1)))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [
-      Definitional.Formula.FreeClosed,
-      ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,
-      Project.Formula.isEmpty,
-      ConstructionProbeRaw.carrier_freeClosed,
-      ConstructionProbeRaw.old_freeClosed,
-      ConstructionMergerWordAction.actionTable_freeClosed,
-      ConstructionMergerWordProduct.laws_freeClosed,
-      ConstructionProbeLetters.representatives_freeClosed,
-      ConstructionProbePushoutSyntax.hom_freeClosed,
-      equivariant_freeClosed,
-      boundary_freeClosed,
-      Project.Formula.extensionalEq]
-
-theorem source_models {m : Nat} (w D S zero mul A e W T H unit N J mulN eN f g : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (sourceSentence w D S zero mul A e W T H unit N J mulN eN f g)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (sourceSentence w D S zero mul A e W T H unit N J mulN eN f g)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,
-    Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionProbeRaw.carrier_semantics hM,
-    ConstructionProbeRaw.old_semantics hM,
-    ConstructionMergerWordAction.actionTable_semantics hM,
-    ConstructionMergerWordProduct.laws_semantics hM,
-    ConstructionProbeLetters.representatives_semantics hM,
-    ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingDiagramPoset.unit_semantics (M := M),
-    ForcingDiagramPoset.associative_semantics (M := M),
-    ConstructionProbePushoutSyntax.hom_semantics hM,
-    equivariant_semantics hM,
-    boundary_semantics hM]
-  exact existsUnique_lift hM
-
-theorem source_kernel_certificate {m : Nat} (w D S zero mul A e W T H unit N J mulN eN f g : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (sourceSentence w D S zero mul A e W T H unit N J mulN eN f g)) :=
-  ModelTransfer.derives (fun _ hM => source_models w D S zero mul A e W T H unit N J mulN eN f g hM)
 
 end PPAC.Migration.ConstructionMergerEvaluation

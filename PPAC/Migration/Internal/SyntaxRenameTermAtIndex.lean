@@ -42,9 +42,7 @@ theorem renamed_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bo
     · exact .conjL (.conjR (.conjL hm))
   have hb := branch_at hZ bound w (selectMap bound r s) (SyntaxTermSyntax.limit bound a b) n q i j hw hr hi he hn
   apply Derives.conjI
-  · apply Derives.impI
-    let E := renamed w r s a b c d n q
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : renamed w r s a b c d n q with_fact hE
     cases bound
     · apply Derives.disjE (.conjR hE)
       · exact .botE (SyntaxTermBranches.opposite (ZFContext.add (ZFContext.add hZ E) _) false w a n i

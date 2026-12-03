@@ -8,8 +8,7 @@ open SyntaxRenameQuerySyntax (of_eq)
 def someCheck {m} (advance : Bool) (w n x b : Fin m) : Formula m := .ex
   (check advance codeMatrix (parameters w.castSucc) n.castSucc x.castSucc b.castSucc (Fin.last m))
 
-theorem someCheck_rename {m j} (advance : Bool) (w n x b : Fin m) (σ : Fin m → Fin j) :
-    (someCheck advance w n x b).rename σ = someCheck advance (σ w) (σ n) (σ x) (σ b) := by
+derive_rename someCheck {m j} (advance : Bool) (w n x b : Fin m) (σ : Fin m → Fin j) by
   simp only [someCheck, Formula.rename, check_rename, parameters_map, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_someCheck {m} {Γ : Context m} (advance : Bool) (w n x b q : Fin m)

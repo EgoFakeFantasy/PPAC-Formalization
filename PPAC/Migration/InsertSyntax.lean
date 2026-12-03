@@ -18,27 +18,19 @@ def insert {m} (b a x : Fin m) : Formula m :=
 
 def insertExists {m} (a x : Fin m) : Formula m := .ex (insert (Fin.last m) a.castSucc x.castSucc)
 
-theorem unionFiber_rename {m k} (a z : Fin m) (r : Fin m → Fin k) :
-    (unionFiber a z).rename r = unionFiber (r a) (r z) := by
-  simp only [unionFiber, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename unionFiber {m k} (a z) with r using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem unionOf_rename {m k} (u a : Fin m) (r : Fin m → Fin k) :
-    (unionOf u a).rename r = unionOf (r u) (r a) := by
-  simp only [unionOf, Formula.iff, Formula.rename, unionFiber_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename unionOf {m k} (u a) with r using
+  [Formula.iff, Formula.rename, unionFiber_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem unionExists_rename {m k} (a : Fin m) (r : Fin m → Fin k) :
-    (unionExists a).rename r = unionExists (r a) := by
-  simp only [unionExists, Formula.rename, unionOf_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename unionExists {m k} (a) with r using
+  [Formula.rename, unionOf_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem insert_rename {m k} (b a x : Fin m) (r : Fin m → Fin k) :
-    (insert b a x).rename r = insert (r b) (r a) (r x) := by
-  simp only [insert, Formula.iff, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename insert {m k} (b a x) with r using
+  [Formula.iff, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem insertExists_rename {m k} (a x : Fin m) (r : Fin m → Fin k) :
-    (insertExists a x).rename r = insertExists (r a) (r x) := by
-  simp only [insertExists, Formula.rename, insert_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem successor_original {m} (b a : Fin m) : Source.SetLanguage.successor b a = insert b a a := rfl
+derive_rename insertExists {m k} (a x) with r using
+  [Formula.rename, insert_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem union_core : Source.SetLanguage.union = (unionExists (0 : Fin 1)).close := rfl
 

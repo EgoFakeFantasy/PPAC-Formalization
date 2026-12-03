@@ -2,13 +2,12 @@
 LeftCancelMonoid:32 and IsConical:44, on SAME actual quotient/multiplication.
 Source common-stage induction and later equality witnesses are used; NO
 injectivity of transition maps is assumed. Source Conical is conditional. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionDirectedProduct
 import PPAC.Migration.ConstructionProbeLiftHom
 
 namespace PPAC.Migration.ConstructionDirectedMonoid
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ConstructionDirectedMonoidData (Family ProductAt UnitAt HomLaws ConicalFamily)
 open ConstructionDirectedLimitCarrier (Representatives Carrier Projection EqualityLaw)
@@ -16,11 +15,7 @@ open ConstructionDirectedProduct (Value Graph)
 open ForcingSupportSize (MapsTo Injection)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 variable {J E Domains F Muls Units C L projection B G unit : M.Carrier .set}
 
 def UnitImage (J Domains Units projection unit : M.Carrier .set) : Prop :=
@@ -214,18 +209,9 @@ def unitImage {m : Nat} (J Domains Units projection unit : Fin m) : Project.Form
     (ConstructionDirectedMonoidData.unitAt J.succ.succ Domains.succ.succ Units.succ.succ 1 0)
     (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ 1 0 unit.succ.succ))))
 
-theorem unitImage_freeClosed {m : Nat} (J Domains Units projection unit : Fin m) :
-    (unitImage J Domains Units projection unit).FreeClosed := by
-  simp -implicitDefEqProofs [unitImage,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionDirectedMonoidData.unitAt_freeClosed]
-
-theorem unitImage_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains Units projection unit : Fin m) :
-    Project.Formula.satisfies env (unitImage J Domains Units projection unit) ↔
-      UnitImage (env.bound J) (env.bound Domains) (env.bound Units) (env.bound projection) (env.bound unit) := by
-  simp only [unitImage,UnitImage,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramOrder.product_semantics (M := M),
-    ConstructionDirectedMonoidData.unitAt_semantics hM]
-  rfl
+interpret_project_formula unitImage {m} (J Domains Units projection unit) ↔ UnitImage
+  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedMonoidData.unitAt_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M), ConstructionDirectedMonoidData.unitAt_semantics hM]
 
 end PPAC.Migration.ConstructionDirectedMonoid

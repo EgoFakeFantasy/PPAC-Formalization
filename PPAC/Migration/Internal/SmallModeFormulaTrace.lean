@@ -22,12 +22,10 @@ theorem at_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeIndex : Na
     (hm : Derives Γ (SyntaxNumeralSyntax.numeral modeIndex mode))
     (hc : Derives Γ (OriginalTransformRowSyntax.row 3 w mode depth parameter input output r)) :
     Derives Γ ((HornLookupConditionSyntax.condition w r).iff (outcomes w mode depth parameter input output)) := by
-  let B := HornUniversalTraceSyntax.value w.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (HornUniversalTraceValue.exists_value hZ w)
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hm1 : Derives Δ (SyntaxNumeralSyntax.numeral modeIndex mode.castSucc) := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ Fin.castSucc) (under hm B)
-  have hc1 : Derives Δ (OriginalTransformRowSyntax.row 3 w.castSucc mode.castSucc depth.castSucc parameter.castSucc input.castSucc output.castSucc r.castSucc) := of_eq (OriginalTransformRowSyntax.row_rename 3 _ _ _ _ _ _ _ Fin.castSucc) (under hc B)
+  obtain_object B := HornUniversalTraceSyntax.value w.castSucc (Fin.last m)
+    from (HornUniversalTraceValue.exists_value hZ w) in Δ : Γ
+  move_facts (under · B) with [hw => hw1, hm => hm1 : SyntaxNumeralSyntax.numeral_rename,
+    hc => hc1 : OriginalTransformRowSyntax.row_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := at_row_value (ZFContext.under hZ B) modeIndex hSmall _ _ _ _ _ _ _ _ hw1 hm1 hc1 hB
   simpa only [Formula.raise, Formula.iff, Formula.rename, HornLookupConditionSyntax.condition_rename, outcomes_rename] using ho

@@ -26,14 +26,11 @@ theorem readMatrix_at {m} (ρ : Fin 1 → Fin m) (x b q : Fin m) :
 
 theorem one_map {m l} (h : Fin m) (σ : Fin m → Fin l) : (fun i => σ (one h i)) = one (σ h) := rfl
 
-theorem casesAt_rename {m l} (w b q h n z : Fin m) (σ : Fin m → Fin l) :
-    (casesAt w b q h n z).rename σ = casesAt (σ w) (σ b) (σ q) (σ h) (σ n) (σ z) := by
-  simp only [casesAt, ProjectCompilerCaseSyntax.cases_rename, one_map]
+derive_rename casesAt {m l} (w b q h n z) with σ using [ProjectCompilerCaseSyntax.cases_rename, one_map]
 
-theorem localStep_rename {m l} (w b q h n : Fin m) (σ : Fin m → Fin l) :
-    (localStep w b q h n).rename σ = localStep (σ w) (σ b) (σ q) (σ h) (σ n) := by
-  simp only [localStep, localBody, Formula.rename, SyntaxTermSyntax.contexts_rename, empty_rename, casesAt_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename localStep {m l} (w b q h n) with σ using
+  [localBody, Formula.rename, SyntaxTermSyntax.contexts_rename, empty_rename, casesAt_rename, Formula.liftRen,
+   Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem subst_bound {m} {Γ : Context m} (w b B q h n : Fin m) (he : Derives Γ (.equal b B))
     (hs : Derives Γ (localStep w b q h n)) : Derives Γ (localStep w B q h n) := by

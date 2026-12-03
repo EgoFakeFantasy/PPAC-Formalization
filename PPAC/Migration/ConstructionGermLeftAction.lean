@@ -1,22 +1,17 @@
 /- Pinned GermSelectors.pattern_covariance uses left multiplication on the
 whole germ quotient. Descend the existing permutation composition through
 Same; construct its actual bijection graph without choosing representatives. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionGermRowCovariance
 
 namespace PPAC.Migration.ConstructionGermLeftAction
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo Injection)
 open ForcingConditionGraphs (Permutation CompositionGraph InverseGraph function_input function_unique)
 open ConstructionGermCosets (Agree Same Class Classes Carrier)
 open ConstructionComponentCofinal (Chain)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem agree_left_iff {I A pi g h pg ph : M.Carrier .set}
     (hAI : (Project.FirstOrderSemantics.reduct M).MemberSubset A I)
@@ -61,18 +56,11 @@ def atFormula {m : Nat} (w D I chain H pi C E : Fin m) : Project.Formula 1 m :=
         (.conj (ConstructionGermCosets.eqClass w.succ.succ D.succ.succ chain.succ.succ H.succ.succ 0 E.succ.succ)
           (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph I.succ.succ pi.succ.succ 1 0)))))))
 
-theorem atFormula_freeClosed {m : Nat} (w D I chain H pi C E : Fin m) :
-    (atFormula w D I chain H pi C E).FreeClosed := by
-  simp -implicitDefEqProofs [atFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionGermCosets.eqClass_freeClosed]
-
-theorem atFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D I chain H pi C E : Fin m) :
-    Project.Formula.satisfies env (atFormula w D I chain H pi C E) ↔
-      At (env.bound w) (env.bound D) (env.bound I) (env.bound chain) (env.bound H) (env.bound pi) (env.bound C) (env.bound E) := by
-  simp only [atFormula,At,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,ConstructionGermCosets.eqClass_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingConditionGraphs.compositionGraph_semantics (M := M)]
-  rfl
+interpret_project_formula atFormula {m} (w D I chain H pi C E) ↔ At
+  closed_with [ProjectSyntax.freeClosed, ConstructionGermCosets.eqClass_freeClosed]
+  interpreted_with [ConstructionGermCosets.eqClass_semantics hM,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingConditionGraphs.compositionGraph_semantics (M := M)]
 
 theorem at_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul q zero root vertices chain H pi C E F : M.Carrier .set}
@@ -140,24 +128,6 @@ theorem at_surjective (hM : FirstOrder.Theory.Models M nativeZF)
 def Action (w D I chain H G pi f : M.Carrier .set) : Prop := Permutation G f ∧ ∀ C E,
   PureKuratowski.PairMember M C E f ↔ (Project.FirstOrderSemantics.reduct M).mem C G ∧ At w D I chain H pi C E
 
-def action {m : Nat} (w D I chain H G pi f : Fin m) : Project.Formula 1 m :=
-  .conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation G f))
-    (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ 1 0))
-      (.conj (.mem (.bound 1) (.bound G.succ.succ))
-        (atFormula w.succ.succ D.succ.succ I.succ.succ chain.succ.succ H.succ.succ pi.succ.succ 1 0)))))
-
-theorem action_freeClosed {m : Nat} (w D I chain H G pi f : Fin m) : (action w D I chain H G pi f).FreeClosed := by
-  simp -implicitDefEqProofs [action,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,atFormula_freeClosed]
-
-theorem action_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D I chain H G pi f : Fin m) :
-    Project.Formula.satisfies env (action w D I chain H G pi f) ↔
-      Action (env.bound w) (env.bound D) (env.bound I) (env.bound chain) (env.bound H) (env.bound G) (env.bound pi) (env.bound f) := by
-  simp only [action,Action,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,atFormula_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingConditionGraphs.permutation_semantics (M := M),KuratowskiZF.source_edge]
-  rfl
-
 theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul unit q zero root vertices chain H G pi : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
@@ -191,30 +161,5 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨g,_,hg,_,hClass,_,_⟩ := hAtCopy
     have hC := (hG C).mpr ⟨g,hg,hClass⟩
     exact ⟨C,hC,(hEdge' C E).mpr ⟨hC,hAt⟩⟩
-
-def constructionSentence {m : Nat} (w D I mul unit q zero root vertices chain H G pi : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul unit)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins D mul) (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q D I)) (.imp (ConstructionComponentCofinal.chain w D I mul q zero root vertices chain) (.imp (ConstructionGermCosets.carrier D I mul q root H) (.imp (ConstructionGermCosets.classes w D chain H G) (.imp (.mem (.bound pi) (.bound H)) (.existsE (action w.succ D.succ I.succ chain.succ H.succ G.succ pi.succ 0))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,ProjectSyntax.freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionComponentCofinal.chain_freeClosed,
-      ConstructionGermCosets.carrier_freeClosed,ConstructionGermCosets.classes_freeClosed,action_freeClosed]
-
-theorem construction_models {m : Nat} (w D I mul unit q zero root vertices chain H G pi : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence w D I mul unit q zero root vertices chain H G pi)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence w D I mul unit q zero root vertices chain H G pi)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_isOmega_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ForcingSupportSize.injection_semantics (M := M),ConstructionComponentCofinal.chain_semantics hM,
-    ConstructionGermCosets.carrier_semantics hM,ConstructionGermCosets.classes_semantics hM,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,action_semantics hM]
-  exact construction hM
-
-theorem construction_kernel_certificate {m : Nat} (w D I mul unit q zero root vertices chain H G pi : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence w D I mul unit q zero root vertices chain H G pi)) :=
-  ModelTransfer.derives (fun _ hM => construction_models w D I mul unit q zero root vertices chain H G pi hM)
 
 end PPAC.Migration.ConstructionGermLeftAction

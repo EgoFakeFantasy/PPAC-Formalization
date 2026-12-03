@@ -1,13 +1,12 @@
 /- Pinned ConservativeExtensions.OverlapPrescription.map/rel_map_iff/
 valid_map_iff:121-255, consumed by MonoidRounds.MergerData.map:31.
 Actual one-step start graph, never a transitive closure. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerRelations
 import PPAC.Migration.ConstructionProbeSharedIntersections
 
 namespace PPAC.Migration.ConstructionMergerPrescriptionMap
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionMergerRelations
 open ConstructionProbeConservative (Conservative)
 open ConstructionProbeLiftHom (PreservesProducts)
@@ -17,11 +16,7 @@ open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingConditionGraphs (function_input function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Entry (P f q : M.Carrier .set) : Prop :=
   ∃ i j a b fa fb ij ab, PureKuratowski.Code M ij i j ∧ PureKuratowski.Code M ab fa fb ∧
@@ -46,18 +41,10 @@ def entry {m : Nat} (P f q : Fin m) : Project.Formula 1 m :=
   Fin (m+8)) (3 : Fin (m+8)))) (ProjectSyntax.encode id (Source.SetLanguage.edge
   f.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin (m+8)) (2 : Fin (m+8)))))))))))))))))
 
-theorem entry_freeClosed {m : Nat} (P f q : Fin m) :
-    (entry P f q).FreeClosed := by
-  simp -implicitDefEqProofs [entry,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,PureKuratowskiProject.code,ConstructionMergerRelations.start_freeClosed]
-
-theorem entry_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (P f q : Fin m) :
-    Project.Formula.satisfies env (entry P f q) ↔ Entry (env.bound P) (env.bound f) (env.bound q) := by
-  simp only [entry,Entry,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,KuratowskiZF.code_correct hM,ConstructionMergerRelations.start_semantics hM]
-  rfl
+interpret_project_formula entry {m} (P f q) ↔ Entry
+  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code, ConstructionMergerRelations.start_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    KuratowskiZF.code_correct hM, ConstructionMergerRelations.start_semantics hM]
 
 
 theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)

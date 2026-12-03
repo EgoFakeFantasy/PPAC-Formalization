@@ -5,9 +5,7 @@ import PPAC.Migration.ForcingSlicePresentation
 import PPAC.Migration.ForcingPresentationCover
 
 namespace PPAC.Migration.ForcingReverseInjection
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args2 args3)
 open ForcingMapConditions (MapRel)
@@ -21,12 +19,8 @@ open ForcingHS (HS)
 open ForcingSupportedNames (Supported)
 open ForcingConcreteSystem (forcingRho)
 open ForcingNonwellorderableImage (force_reindex pre_reindex)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 400000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 private abbrev coreRho {k : Nat} (root : Fin 40 → Fin k) : Fin 7 → Fin k := fun j => root (forcingRho j)
 
@@ -349,79 +343,5 @@ theorem forces_PP (hM : FirstOrder.Theory.Models M nativeZF)
     simpa only [rootNew,coreRho,he] using hJ
   · apply (force_reindex env e up he (coreRho root) (root 34) (root 35) (root 18) (Source.SetLanguage.injection 0 1 2) (args3 J Y X) r).mpr
     simpa only [rootNew,coreRho,he,ex,ey] using hForce
-
-private theorem core_renamed_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) k) (root : Fin 40 → Fin k) :
-    Project.Formula.satisfies env (ForcingConcreteSystem.coreFormula.rename root) ↔
-      ForcingConcreteSystem.Core hM (fun j => env.bound (root j)) := by
-  rw [Project.Formula.satisfies_rename]
-  exact ForcingConcreteSystem.coreFormula_semantics hM _
-
-private theorem args3_map {k : Nat} (env : Fin k → M.Carrier .set) (f X Y : Fin k) :
-    (fun j => env (args3 f X Y j)) = args3 (env f) (env X) (env Y) := by
-  funext j
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun t => Fin.elim0 t))) j
-
-/-- Same actual Core proves PP at every condition, without assuming the
-existence of a surjection. The second conjunct records full all-set density. -/
-def sentence {k : Nat} (root : Fin 40 → Fin k) (f X Y p : Fin k) : Project.Sentence where
-  formula :=
-    let rho := coreRho root
-    Project.Formula.forallClosure k
-      ((ForcingConcreteSystem.coreFormula.rename root).imp
-        ((Definitional.Formula.mem (.bound p) (.bound (rho 6))).imp
-          (.conj
-            (ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) (root 18)) (domain rho (root 34) (root 35)) id
-              Fin.elim0 (rho 6) p Source.SetLanguage.PP))
-            ([ProjectSyntax.encode id (ForcingHS.hs actionFormula rho (root 34) (rho 6) (root 35) f),
-              ProjectSyntax.encode id (ForcingHS.hs actionFormula rho (root 34) (rho 6) (root 35) X),
-              ProjectSyntax.encode id (ForcingHS.hs actionFormula rho (root 34) (rho 6) (root 35) Y),
-              ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) (root 18)) (domain rho (root 34) (root 35)) id
-                (args3 f X Y) (rho 6) p (Source.SetLanguage.surjection 0 1 2))].foldr Definitional.Formula.imp
-              (ProjectSyntax.encode id (ForcingWellorderedTarget.resultFormula rho (root 34) (root 35) (root 18) X Y p))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [List.foldr,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Definitional.Formula.freeClosed_rename,ForcingConcreteSystem.coreFormula_freeClosed]
-
-theorem models {k : Nat} (root : Fin 40 → Fin k) (f X Y p : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (sentence root f X Y p)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [List.foldr,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,core_renamed_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingHS.hs_semantics,
-    ForcingFormula.formula_semantics,ForcingWellorderedTarget.resultFormula_semantics,id_eq,args3_map]
-  intro hCore hp
-  constructor
-  · exact forces_PP hM hOrder hChoice env root hCore hp
-  · intro hfHS hXHS hYHS hf
-    exact reverse_injection_dense hM hOrder hChoice env root f X Y hCore hfHS hXHS hYHS hp hf
-
-/-- Ordinary nativeZF original-kernel derivation. The SAME completed L
-interpretation discharges both background Choice and the L-order; neither
-is an added external assumption of this object theorem. -/
-theorem kernel_certificate {k : Nat} (root : Fin 40 → Fin k) (f X Y p : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (ConstructibleGround.relative
-      (sentence root f X Y p))) := by
-  apply ModelTransfer.derives
-  intro N hN
-  have hL := ConstructibleSource.model_zf hN
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hN)
-  obtain ⟨witness,_⟩ := ZF.exists_omega (ModelTransfer.project_models_iff.mp hL)
-  let env : Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hN)) 0 := ⟨Fin.elim0,fun _ => witness⟩
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hN
-  exact (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hL) _).mp
-    (models root f X Y p hL (ConstructionRoundSelection.l_order hN) hChoice)
 
 end PPAC.Migration.ForcingReverseInjection

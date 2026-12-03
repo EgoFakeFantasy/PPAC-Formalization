@@ -2,13 +2,12 @@
 interpretedCopy_act/presentedLift/existsUnique_presentedHom.
 Consumer: mergerSimulation_pushout and ConservativeCells.Merger.
 Use the actual existing Copies quotient, root graph and internal word fold. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerEvaluation
 import PPAC.Migration.ConstructionMergerRoots
 
 namespace PPAC.Migration.ConstructionMergerPresentedLift
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeLetters (Representatives)
 open ConstructionProbeAction (projected projected_indices projected_range)
 open ConstructionProbeHomEvaluation (product_unique)
@@ -19,12 +18,8 @@ open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (function_unique function_input)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (Unit Associative LeftCancelMonoid)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The literal source value p i * f x, represented by internal graphs. -/
 def Value (f p mulN i x v : M.Carrier .set) : Prop :=
@@ -97,50 +92,18 @@ def CopyEvaluation (projection f p mulN g : M.Carrier .set) : Prop :=
 def value {m : Nat} (f p mulN i x v : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge p.succ.succ i.succ.succ 1)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ x.succ.succ 0)) (ProjectSyntax.encode id (ForcingDiagramOrder.product mulN.succ.succ 1 0 v.succ.succ)))))
 
-theorem value_freeClosed {m : Nat} (f p mulN i x v : Fin m) : (value f p mulN i x v).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (f p mulN i x v : Fin m) :
-    Project.Formula.satisfies env (value f p mulN i x v) ↔ Value (env.bound f) (env.bound p) (env.bound mulN) (env.bound i) (env.bound x) (env.bound v) := by
-  simp only [value,Value,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramOrder.product_semantics (M := M),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula value {m} (f p mulN i x v) ↔ Value
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M), KuratowskiZF.source_edge]
 
 def copyValue {m : Nat} (projection f p mulN c v : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ 1 0 c.succ.succ)) (value f.succ.succ p.succ.succ mulN.succ.succ 1 0 v.succ.succ)))
 
-theorem copyValue_freeClosed {m : Nat} (projection f p mulN c v : Fin m) : (copyValue projection f p mulN c v).FreeClosed := by
-  simp -implicitDefEqProofs [copyValue,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed ,value_freeClosed]
-
-theorem copyValue_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (projection f p mulN c v : Fin m) :
-    Project.Formula.satisfies env (copyValue projection f p mulN c v) ↔ CopyValue (env.bound projection) (env.bound f) (env.bound p) (env.bound mulN) (env.bound c) (env.bound v) := by
-  simp only [copyValue,CopyValue,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramOrder.product_semantics (M := M),value_semantics hM]
-  rfl
-
-def satisfies {m : Nat} (P f p mulN : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.forallE (.forallE (.forallE (.forallE ((.imp (.neg (Project.Formula.extensionalEq (.bound 5) (.bound 4))) (.imp (ConstructionMergerRelations.start P.succ.succ.succ.succ.succ.succ 5 4 3 2) (.imp (value f.succ.succ.succ.succ.succ.succ p.succ.succ.succ.succ.succ.succ mulN.succ.succ.succ.succ.succ.succ 5 3 1) (.imp (value f.succ.succ.succ.succ.succ.succ p.succ.succ.succ.succ.succ.succ mulN.succ.succ.succ.succ.succ.succ 4 2 0) (Project.Formula.extensionalEq (.bound 1) (.bound 0))))))))))))
-
-theorem satisfies_freeClosed {m : Nat} (P f p mulN : Fin m) : (satisfies P f p mulN).FreeClosed := by
-  simp -implicitDefEqProofs [satisfies,Definitional.Formula.FreeClosed,value_freeClosed ,Project.Formula.extensionalEq,ConstructionMergerRelations.start_freeClosed]
-
-theorem satisfies_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (P f p mulN : Fin m) :
-    Project.Formula.satisfies env (satisfies P f p mulN) ↔ Satisfies (env.bound P) (env.bound f) (env.bound p) (env.bound mulN) := by
-  simp only [satisfies,Satisfies,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),value_semantics hM,ConstructionMergerRelations.start_semantics hM]
-  rfl
-
-def copyEvaluation {m : Nat} (projection f p mulN g : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.forallE (.forallE ((.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ.succ.succ 3 2 1)) (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge g.succ.succ.succ.succ 1 0)) (value f.succ.succ.succ.succ p.succ.succ.succ.succ mulN.succ.succ.succ.succ 3 2 0)))))))
-
-theorem copyEvaluation_freeClosed {m : Nat} (projection f p mulN g : Fin m) : (copyEvaluation projection f p mulN g).FreeClosed := by
-  simp -implicitDefEqProofs [copyEvaluation,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed ,value_freeClosed]
-
-theorem copyEvaluation_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (projection f p mulN g : Fin m) :
-    Project.Formula.satisfies env (copyEvaluation projection f p mulN g) ↔ CopyEvaluation (env.bound projection) (env.bound f) (env.bound p) (env.bound mulN) (env.bound g) := by
-  simp only [copyEvaluation,CopyEvaluation,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramOrder.product_semantics (M := M),KuratowskiZF.source_edge,value_semantics hM]
-  rfl
+interpret_project_formula copyValue {m} (projection f p mulN c v) ↔ CopyValue
+  closed_with [ProjectSyntax.freeClosed, value_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M), value_semantics hM]
 
 /-- Construct the interpretation of the actual quotient; no representatives
 are chosen and no external quotient or choice function is introduced. -/
@@ -301,108 +264,5 @@ theorem existsUnique_presentedHom (hM : FirstOrder.Theory.Models M nativeZF)
   intro K hK hBK
   exact hUnique K hK (word_boundary hM hw hz hW hm hC hL hProjection hCopy hTable hProduct
     hRootsMap hRoots hf.1 hp hg hMul hG hK hBK)
-
-def presentedBoundary {m : Nat} (zero D roots f p F : Fin m) : Project.Formula 1 m :=
-  (.conj (.forallE (.forallE (.forallE (.imp (ConstructionProbeRaw.old zero.succ.succ.succ D.succ.succ.succ 2 1) (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ 1 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ.succ 2 0))))))) (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge roots.succ.succ.succ 2 1)) (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ 1 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge p.succ.succ.succ 2 0))))))))
-
-theorem presentedBoundary_freeClosed {m : Nat} (zero D roots f p F : Fin m) :
-    (presentedBoundary zero D roots f p F).FreeClosed := by
-  simp -implicitDefEqProofs [presentedBoundary,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeRaw.old_freeClosed]
-
-theorem presentedBoundary_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (zero D roots f p F : Fin m) :
-    Project.Formula.satisfies env (presentedBoundary zero D roots f p F) ↔ PresentedBoundary (env.bound zero) (env.bound D) (env.bound roots) (env.bound f) (env.bound p) (env.bound F) := by
-  simp only [presentedBoundary,PresentedBoundary,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionProbeRaw.old_semantics hM]
-  rfl
-
-def sourceSentence {m : Nat} (w n D L zero mul A e C P W T H projection unit roots N J mulN eN f p : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero)) (.imp (.mem
-    (.bound zero) (.bound w)) (.imp (ConstructionProbeRaw.carrier w D L W) (.imp (ProjectSyntax.encode id
-    (ForcingDiagramPoset.leftCancelMonoid D mul e)) (.imp (ConstructionProbeLetters.representatives n D C)
-    (.imp (ConstructionMergerCopies.copies n D mul P C L) (.imp (ConstructionMergerCopies.projectionGraph n D
-    mul P C projection) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo projection C L)) (.imp
-    (ConstructionMergerCopies.equalityLaw n D mul P projection) (.imp
-    (ConstructionMergerRelations.prescription n D P) (.imp (ConstructionMergerAction.copyLaw D mul projection
-    A) (.imp (ConstructionMergerAction.actionTable D mul projection A) (.imp
-    (ConstructionMergerWordAction.actionTable w D L zero mul A T) (.imp (ConstructionMergerWordProduct.laws w
-    D L zero T H) (.imp (ConstructionProbeRaw.old zero D e unit) (.imp (ProjectSyntax.encode id
-    (ForcingDiagramPoset.unit W H unit)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo roots n W))
-    (.imp (ConstructionMergerRoots.rootGraph w D L e projection unit roots) (.imp
-    (ConstructionProbeLetters.representatives N N J) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo
-    mulN J N)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.unit N mulN eN)) (.imp
-    (ProjectSyntax.encode id (ForcingDiagramPoset.associative N mulN)) (.imp
-    (ConstructionProbePushoutSyntax.hom D N mul mulN e eN f) (.imp (ProjectSyntax.encode id
-    (Source.SetLanguage.mapsTo p n N)) (.imp (satisfies P f p mulN) (.existsE (.conj
-    (ConstructionProbePushoutSyntax.hom W.succ N.succ H.succ mulN.succ unit.succ eN.succ 0) (.conj
-    (presentedBoundary zero.succ D.succ roots.succ f.succ p.succ 0) (.forallE (.imp
-    (ConstructionProbePushoutSyntax.hom W.succ.succ N.succ.succ H.succ.succ mulN.succ.succ unit.succ.succ
-    eN.succ.succ 0) (.imp (presentedBoundary zero.succ.succ D.succ.succ roots.succ.succ f.succ.succ
-    p.succ.succ 0) (Project.Formula.extensionalEq (.bound 0) (.bound 1))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-      ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,
-      Project.Formula.isEmpty,
-      Project.Formula.extensionalEq,
-      ConstructionProbeRaw.carrier_freeClosed,
-      ConstructionProbeLetters.representatives_freeClosed,
-      ConstructionMergerCopies.copies_freeClosed,
-      ConstructionMergerCopies.projectionGraph_freeClosed,
-      ConstructionMergerCopies.equalityLaw_freeClosed,
-      ConstructionMergerRelations.prescription_freeClosed,
-      ConstructionMergerAction.copyLaw_freeClosed,
-      ConstructionMergerAction.actionTable_freeClosed,
-      ConstructionMergerWordAction.actionTable_freeClosed,
-      ConstructionMergerWordProduct.laws_freeClosed,
-      ConstructionProbeRaw.old_freeClosed,
-      ConstructionMergerRoots.rootGraph_freeClosed,
-      ConstructionProbePushoutSyntax.hom_freeClosed,
-      satisfies_freeClosed,
-      presentedBoundary_freeClosed]
-
-theorem source_models {m : Nat} (w n D L zero mul A e C P W T H projection unit roots N J mulN eN f p : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (sourceSentence w n D L zero mul A e C P W T H projection unit roots N J mulN eN f p)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (sourceSentence w n D L zero mul A e C P W T H projection unit roots N J mulN eN f p)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,
-    Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionProbeRaw.carrier_semantics hM,
-    ConstructionProbeLetters.representatives_semantics hM,
-    ConstructionMergerCopies.copies_semantics hM,
-    ConstructionMergerCopies.projectionGraph_semantics hM,
-    ConstructionMergerCopies.equalityLaw_semantics hM,
-    ConstructionMergerRelations.prescription_semantics hM,
-    ConstructionMergerAction.copyLaw_semantics hM,
-    ConstructionMergerAction.actionTable_semantics hM,
-    ConstructionMergerWordAction.actionTable_semantics hM,
-    ConstructionMergerWordProduct.laws_semantics hM,
-    ConstructionProbeRaw.old_semantics hM,
-    ConstructionMergerRoots.rootGraph_semantics hM,
-    ConstructionProbePushoutSyntax.hom_semantics hM,
-    satisfies_semantics hM,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingDiagramPoset.unit_semantics (M := M),
-    ForcingDiagramPoset.associative_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M),
-    presentedBoundary_semantics hM]
-  exact existsUnique_presentedHom hM
-
-theorem source_kernel_certificate {m : Nat} (w n D L zero mul A e C P W T H projection unit roots N J mulN eN f p : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (sourceSentence w n D L zero mul A e C P W T H projection unit roots N J mulN eN f p)) :=
-  ModelTransfer.derives (fun _ hM => source_models w n D L zero mul A e C P W T H projection unit roots N J mulN eN f p hM)
 
 end PPAC.Migration.ConstructionMergerPresentedLift

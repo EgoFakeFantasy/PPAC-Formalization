@@ -105,14 +105,6 @@ def entry {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (P J f a z : F
     (edgeEntry R (paramsUp (paramsUp rho)) P.castSucc.castSucc J.castSucc.castSucc
       f.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))))
 
-theorem entry_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
-    (R : Formula (n+2)) (rho : Fin n → Fin m) (P J f a z : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (entry R rho P J f a z) ↔
-      Entry R (fun j => v (rho j)) (v P) (v J) (v f) (v a) (v z) := by
-  simp only [entry,Entry,Formula.Realize,KuratowskiZF.source_code,edgeEntry_semantics (M := M),
-    paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
 def Mix {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set)
     (P J f a name : M.Carrier .set) : Prop :=
   ∀ z, (Definitional.Project.FirstOrderSemantics.reduct M).mem z name ↔ Entry R env P J f a z
@@ -120,14 +112,6 @@ def Mix {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set)
 def mix {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (P J f a name : Fin m) : Formula m :=
   .all ((Formula.mem (Fin.last m) name.castSucc).iff
     (entry R (paramsUp rho) P.castSucc J.castSucc f.castSucc a.castSucc (Fin.last m)))
-
-theorem mix_semantics {n m : Nat} (v : Fin m → M.Carrier .set)
-    (R : Formula (n+2)) (rho : Fin n → Fin m) (P J f a name : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (mix R rho P J f a name) ↔
-      Mix R (fun j => v (rho j)) (v P) (v J) (v f) (v a) (v name) := by
-  simp only [mix,Mix,Source.Formula.iff,Formula.Realize,entry_semantics (M := M),
-    paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact forall_congr' (fun _ => ⟨fun h => ⟨h.1,h.2⟩,fun h => ⟨h.mp,h.mpr⟩⟩)
 
 def inputs {n : Nat} (env : Fin n → M.Carrier .set) (P J f a : M.Carrier .set) :
     Fin (n+4) → M.Carrier .set :=
@@ -192,11 +176,6 @@ theorem exists_mix (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   obtain ⟨name,hn⟩ := ForcingCollectedName.exists_collected hM (test R) (inputs env P J f a) C idC P
   exact ⟨name,(collected_iff hC hid).mp hn⟩
 
-theorem unique (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P J f a x y : M.Carrier .set}
-    (hx : Mix R env P J f a x) (hy : Mix R env P J f a y) : x = y :=
-  (ModelTransfer.extensionality hM).eq_of_same_members x y (fun z => (hx z).trans (hy z).symm)
-
 theorem edge_mix (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P J f a name : M.Carrier .set}
     (hn : Mix R env P J f a name) (child p : M.Carrier .set) :
@@ -209,34 +188,5 @@ theorem edge_mix (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   · intro he
     obtain ⟨z,hz⟩ := KuratowskiZF.exists_code hM child p
     exact ⟨z,hz,(hn z).mpr ⟨child,p,hz,he⟩⟩
-
-theorem isName (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {env : Fin n → M.Carrier .set} {P J f a name : M.Carrier .set}
-    (hn : Mix R env P J f a name)
-    (hf : ∀ i sigma, (Definitional.Project.FirstOrderSemantics.reduct M).mem i J →
-      PureKuratowski.PairMember M i sigma f → ForcingNames.IsName P sigma) : ForcingNames.IsName P name := by
-  apply ForcingNames.intro_name hM P name
-  intro z hz
-  obtain ⟨child,p,hz,hp,i,sigma,t,c,hi,hf',_,hc,_,_⟩ := (hn z).mp hz
-  exact ⟨child,p,hz,hp,(ForcingNames.child_condition (hf i sigma hi hf') hc).2⟩
-
-def existenceSentence {n : Nat} (R : Formula (n+2)) (P J f a : Fin n) : Source.Sentence :=
-  (Formula.ex (mix R (paramsUp id) P.castSucc J.castSucc f.castSucc a.castSucc (Fin.last n))).close
-
-theorem existence_models {n : Nat} (R : Formula (n+2)) (P J f a : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (existenceSentence R P J f a)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env
-  obtain ⟨name,hn⟩ := exists_mix hM R env (env P) (env J) (env f) (env a)
-  refine ⟨name,?_⟩
-  apply (mix_semantics (M := M) (Fin.lastCases name env) R (paramsUp id)
-    P.castSucc J.castSucc f.castSucc a.castSucc (Fin.last n)).mpr
-  simpa only [paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc,id_eq] using hn
-
-theorem existence_kernel_certificate {n : Nat} (R : Formula (n+2)) (P J f a : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (existenceSentence R P J f a)) :=
-  ModelTransfer.derives (fun _ hM => existence_models R P J f a hM)
 
 end PPAC.Migration.ForcingMixName

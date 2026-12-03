@@ -67,9 +67,7 @@ theorem characterization_bundle {m} {Γ : Context m} (p q x y a b s t u v : Fin 
   apply Derives.conjI
   · apply Derives.impI
     exact components_bundle p q x y a b s t u v (add he _) (add hp _) (add hq _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    let E := (Formula.equal x a).conj (.equal y b)
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : (Formula.equal x a).conj (.equal y b) with_fact hE
     have hqx := subst_bundle_left q a b u v x (eq_symm (.conjL hE)) (add hq E)
     have hqxy := subst_bundle_right q x b u v y (eq_symm (.conjR hE)) hqx
     exact unique_bundle p q x y s t u v (add he E) (add hp E) hqxy

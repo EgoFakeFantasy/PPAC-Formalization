@@ -1,21 +1,15 @@
 /- Pinned ProbePresentations.Word.simulated_old_intersection.
 The two uses of Conservative.comp are expanded through existing common and
 intersection fields. The same original base join is used in both extensions. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeConservativeSyntax
 
 namespace PPAC.Migration.ConstructionProbeSharedIntersections
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeConservative (Conservative)
-open ConstructionProbeConservativeSyntax (conservative conservative_freeClosed conservative_semantics)
 open ConstructionProbeCones (JoinProperty joinProperty joinProperty_freeClosed joinProperty_semantics)
 open ConstructionBaseMonoid (Divides Joins)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The cone-join formulation of the source HasConditionalJoins premise. -/
 def ConditionalJoins (D mul : M.Carrier .set) : Prop := ∀ x y m,
@@ -59,78 +53,9 @@ def conditionalJoins {m : Nat} (D mul : Fin m) : Project.Formula 1 m :=
   (ConstructionBaseMonoid.divides D.succ.succ.succ mul.succ.succ.succ 1 0)) (.existsE (.conj (.mem (.bound 0)
   (.bound D.succ.succ.succ.succ)) (joinProperty D.succ.succ.succ.succ mul.succ.succ.succ.succ 3 2 0)))))))))))
 
-def sharedIntersections {m : Nat} (D W WN G GN f H HN : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 6)) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ.succ.succ.succ.succ.succ.succ.succ 7 5)) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge H.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 4)) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge H.succ.succ.succ.succ.succ.succ.succ.succ.succ 7 3)) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge HN.succ.succ.succ.succ.succ.succ.succ.succ.succ 6 2))
-  (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge HN.succ.succ.succ.succ.succ.succ.succ.succ.succ 5
-  1)) (.imp (.mem (.bound 0) (.bound WN.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp
-  (ProjectSyntax.encode id (ConstructionBaseMonoid.divides WN.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  GN.succ.succ.succ.succ.succ.succ.succ.succ.succ 2 0)) (.imp (ProjectSyntax.encode id
-  (ConstructionBaseMonoid.divides WN.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  GN.succ.succ.succ.succ.succ.succ.succ.succ.succ 1 0)) (.existsE (.existsE (.existsE (.existsE (.conj (.mem
-  (.bound 3) (.bound D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.edge
-  f.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 3 2)) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 3 1)) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.edge
-  HN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 2 0)) (.conj (joinProperty
-  W.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  G.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 7 1) (joinProperty
-  WN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  GN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 6 5 0))))))))))))))))))))))))))))
-
-theorem conditionalJoins_freeClosed {m : Nat} (D mul : Fin m) : (conditionalJoins D mul).FreeClosed := by
-  simp -implicitDefEqProofs [conditionalJoins,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,joinProperty_freeClosed]
-
-theorem conditionalJoins_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul : Fin m) :
-    Project.Formula.satisfies env (conditionalJoins D mul) ↔
-      ConditionalJoins (env.bound D) (env.bound mul) := by
-  simp only [conditionalJoins,ConditionalJoins,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionBaseMonoid.divides_semantics (M := M),joinProperty_semantics hM]
-  rfl
-
-theorem sharedIntersections_freeClosed {m : Nat} (D W WN G GN f H HN : Fin m) : (sharedIntersections D W WN G GN f H HN).FreeClosed := by
-  simp -implicitDefEqProofs [sharedIntersections,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,joinProperty_freeClosed]
-
-theorem sharedIntersections_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D W WN G GN f H HN : Fin m) :
-    Project.Formula.satisfies env (sharedIntersections D W WN G GN f H HN) ↔
-      SharedIntersections (env.bound D) (env.bound W) (env.bound WN) (env.bound G) (env.bound GN) (env.bound f) (env.bound H) (env.bound HN) := by
-  simp only [sharedIntersections,SharedIntersections,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionBaseMonoid.divides_semantics (M := M),joinProperty_semantics hM,KuratowskiZF.source_edge]
-  rfl
-
-def sharedSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 11
-    (.imp (conditionalJoins (0 : Fin 11) (4 : Fin 11)) (.imp (conservative (0 : Fin 11) (1 : Fin 11) (4 : Fin
-    11) (5 : Fin 11) (8 : Fin 11)) (.imp (conservative (0 : Fin 11) (2 : Fin 11) (4 : Fin 11) (6 : Fin 11) (9
-    : Fin 11)) (.imp (conservative (1 : Fin 11) (3 : Fin 11) (5 : Fin 11) (7 : Fin 11) (10 : Fin 11))
-    (sharedIntersections (0 : Fin 11) (2 : Fin 11) (3 : Fin 11) (6 : Fin 11) (7 : Fin 11) (8 : Fin 11) (9 :
-    Fin 11) (10 : Fin 11))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,conditionalJoins_freeClosed,
-      conservative_freeClosed,sharedIntersections_freeClosed]
-
-theorem shared_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence sharedSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) sharedSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,conditionalJoins_semantics hM,
-    conservative_semantics hM,sharedIntersections_semantics hM]
-  exact fun hJ hf hA hC => shared_intersections hJ hf hA hC
-
-theorem shared_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence sharedSentence) := ModelTransfer.derives (fun _ hM => shared_models hM)
+interpret_project_formula conditionalJoins {m} (D mul) ↔ ConditionalJoins
+  closed_with [ProjectSyntax.freeClosed, joinProperty_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ConstructionBaseMonoid.divides_semantics (M := M), joinProperty_semantics hM]
 
 end PPAC.Migration.ConstructionProbeSharedIntersections

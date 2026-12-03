@@ -25,13 +25,10 @@ theorem codeMatrix_at {m} (ρ : Fin 1 → Fin m) (x b q : Fin m) :
 
 theorem parameters_map {m l} (w : Fin m) (ρ : Fin m → Fin l) : (fun i => ρ (parameters w i)) = parameters (ρ w) := rfl
 
-theorem casesAt_rename {m l} (w b z n q : Fin m) (ρ : Fin m → Fin l) :
-    (casesAt w b z n q).rename ρ = casesAt (ρ w) (ρ b) (ρ z) (ρ n) (ρ q) := by
-  simp only [casesAt, ProjectCompilerCaseSyntax.cases_rename, parameters_map]
+derive_rename casesAt {m l} (w b z n q) with ρ using [ProjectCompilerCaseSyntax.cases_rename, parameters_map]
 
-theorem criterion_rename {m l} (w n b q : Fin m) (ρ : Fin m → Fin l) :
-    (criterion w n b q).rename ρ = criterion (ρ w) (ρ n) (ρ b) (ρ q) := by
-  simp only [criterion, body, Formula.rename, SyntaxTermSyntax.contexts_rename, empty_rename, casesAt_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename criterion {m l} (w n b q) with ρ using
+  [body, Formula.rename, SyntaxTermSyntax.contexts_rename, empty_rename, casesAt_rename, Formula.liftRen,
+   Fin.lastCases_last, Fin.lastCases_castSucc]
 
 end PPAC.Migration.Internal.ProjectCompilerRecursiveSyntax

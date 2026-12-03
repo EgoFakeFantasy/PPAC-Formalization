@@ -9,16 +9,12 @@ theorem matrix_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z row : 
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) :
     Derives Γ ((boundedMatrix w row env).iff (specificationMatrix w z row env)) := by
   apply Derives.conjI
-  · apply Derives.impI
-    let E := boundedMatrix w row env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : boundedMatrix w row env with_fact hE
     have hn := Derives.conjL hE
     have hm := Derives.conjR (.conjR hE)
     have hs := Derives.impE (.conjL (ProofStrengtheningAllQueries.bundle_iff (ZFContext.add hZ E) w z env (add hw E) hn (add hz E))) (.conjR hm)
     exact .conjI hn (.conjI (.conjL hm) hs)
-  · apply Derives.impI
-    let E := specificationMatrix w z row env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : specificationMatrix w z row env with_fact hE
     have hn := Derives.conjL hE
     have hh := Derives.conjL (.conjR hE)
     have hb := Derives.impE (.conjR (ProofStrengtheningAllQueries.bundle_iff (ZFContext.add hZ E) w z env (add hw E) hn (add hz E))) (.conjR (.conjR hE))

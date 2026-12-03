@@ -13,8 +13,7 @@ theorem node_one {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.Evidenc
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply SyntaxNodeSyntax.eliminate_node k w tag xs r _ hr
   have hZ1 := ZFContext.under hZ B
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have ht1 := of_eq (SyntaxNumeralSyntax.numeral_rename 1 tag Fin.castSucc) (under ht B)
+  move_facts (under · B) with [hw => hw1, ht => ht1 : SyntaxNumeralSyntax.numeral_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hp := SyntaxForests.range hZ1 k w.castSucc (fun i => (xs i).castSucc) (Fin.last m) hw1 (.conjL (.conjR hB))
   have hs := PairingProjection.selected_code true true w.castSucc tag.castSucc (Fin.last m) r.castSucc (.conjL hB) hp (.conjR (.conjR hB))

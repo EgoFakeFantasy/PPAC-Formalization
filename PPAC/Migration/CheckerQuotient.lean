@@ -79,20 +79,6 @@ theorem matrix_entry {w z b n Q B c t₀} (ow : ConstructibleParameters.omegaVal
     exact same ▸ edge
   · exact fun edge => ⟨Y,atY,edge⟩
 
-/-- A single forcing table and a single set of assignment-condition pairs for
-an arbitrary original matrix, before specializing to any candidate name. -/
-theorem matrix_row {w z b n Q B c t₀} (ow : ConstructibleParameters.omegaValue (V).mem w)
-    (ez : ∀ u, ¬ (V).mem u z) (typed : HenkinRebase.Typed (M := M) w b z n)
-    (g : GroundData (V).Domain) {P R E pairs T} (model : SetTheory.Internal.Smdl_d I c Q B)
-    (assignments : (V).IsFunctionSpace I T w Q) (_seed : (V).mem t₀ T)
-    (codes : AllCodes hM g w P R E pairs c T) :
-    ∃ a len F i H Y, SetTheory.Internal.Sformula_d I w a len F i ∧ History hM g P R F pairs len H ∧
-      (V).PairMember I i Y H ∧ ∀ f, (V).mem f E → Eventually I w f (g.params 1) →
-        ∀ t, (V).mem t T → AssignmentReps hM g f t →
-          (Read (M := M) true w z b z n c t ↔ ∃ p, (V).mem p g.filter ∧ (V).PairMember I f p Y) := by
-  obtain ⟨_,_,_,_,_,_,H,Y,prog,tab,atY,read⟩ := matrix_entry hM ow ez typed g model assignments _seed codes
-  exact ⟨_,_,_,_,H,Y,prog,tab,atY,read⟩
-
 /-- Keep the original checked code and its forcing history together so that the
 root truth set can be read at each condition, before taking the generic union. -/
 def MatrixHistory (g : GroundData (V).Domain) (w z b n E P R Y : (V).Domain) :=
@@ -326,32 +312,6 @@ theorem atom_at_conditions {g w z b n E P R Y tx ty}
   obtain rfl := fn.1.2 _ _ _ ux ix
   obtain rfl := fn.1.2 _ _ _ vy iy
   exact hit
-
-/-- The original consistency assumption supplies a single symmetric model
-and a common generic. Each internal matrix gets its own set of pairs in that
-forcing construction, uniformly for every represented assignment. -/
-theorem from_con (v : Fin 2 → (V).Domain)
-    (con : Source.Formula.Realize (V).mem v (InternalConsistency.con false))
-    (ow : ConstructibleParameters.omegaValue (V).mem (v 0)) (ez : ∀ u, ¬ (V).mem u (v 1)) :
-    ∃ X S, HenkinGroundTruth.Presented hM (v 0) (v 1) X S ∧
-    ∃ g : GroundData (V).Domain, ∃ P R E Q B c T f₀ t₀,
-      CodedConstructibleGround.Presentation hM X S g.carrier g.relation ∧
-      GenericThrough.GroundFilter I g.carrier P R g.relation (g.params 1) g.filter ∧
-      NamedQuotient hM g Q B ∧ (V).IsFunctionSpace I E (v 0) g.carrier ∧
-      SetTheory.Internal.Smdl_d I c Q B ∧ (V).IsFunctionSpace I T (v 0) Q ∧
-      (V).mem f₀ E ∧ Eventually I (v 0) f₀ (g.params 1) ∧ (V).mem t₀ T ∧ AssignmentReps hM g f₀ t₀ ∧
-      (∀ φ : Source.Sentence, Source.SetLanguage.targetTheory φ →
-        groundValue (fun x => (V).mem x Q) (fun x y => (V).PairMember I x y B) Fin.elim0 φ) ∧
-      ∀ b n, HenkinRebase.Typed (M := M) (v 0) b (v 1) n →
-        ∃ Y, ∀ f, (V).mem f E → Eventually I (v 0) f (g.params 1) →
-          ∀ t, (V).mem t T → AssignmentReps hM g f t →
-            (Read (M := M) true (v 0) (v 1) b (v 1) n c t ↔ ∃ p, (V).mem p g.filter ∧ (V).PairMember I f p Y) := by
-  obtain ⟨X,S,_,_,_,_,henkin,g,P,R,E,pairs,Q,B,c,T,f₀,t₀,constructible,_,generic,space,_,model,fn,hf,tail,ht,reps,names,sat,codes⟩ :=
-    HenkinForcingModel.from_con hM v con ow ez
-  refine ⟨X,S,henkin,g,P,R,E,Q,B,c,T,f₀,t₀,constructible,generic,names,space,model,fn,hf,tail,ht,reps,sat,?_⟩
-  intro b n typed
-  obtain ⟨_,_,_,_,_,Y,_,_,_,atY⟩ := matrix_row hM ow ez typed g model fn ht codes
-  exact ⟨Y,atY⟩
 
 /-- Read a binary matrix in this quotient using both genuine source
 children on exactly the same modeled assignment. -/

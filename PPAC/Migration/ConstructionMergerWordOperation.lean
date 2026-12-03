@@ -2,25 +2,20 @@
 Reuse Raw.Cons and the native function constructor, as in the accepted height
 operation; default branches only close the EXISTING evalHom's auxiliary algebra.
 Consumer: actual Merger Word.product, not an assumed multiplication graph. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerWordAction
 import PPAC.Migration.ConstructionProbeHomEvaluationSyntax
 import PPAC.Migration.ConstructionProbeHeightFold
 
 namespace PPAC.Migration.ConstructionMergerWordOperation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw (Raw Carrier Old Cons)
 open ConstructionProbeLetters (Representatives exists_representatives)
 open ConstructionProbeHomEvaluation (Prepend Eval)
 open ConstructionRealCuts (Subset)
 open ForcingDiagramOrder (Product product product_semantics)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Case (w D L W default s v y : M.Carrier .set) : Prop :=
   (((Project.FirstOrderSemantics.reduct M).mem s L ∧ (Project.FirstOrderSemantics.reduct M).mem v W) ∧ Cons w D L s v y) ∨
@@ -59,14 +54,10 @@ def operationCase {m0 : Nat} (w D L W default s v y : Fin m0) : Project.Formula 
   w D L s v y)) (.conj (.neg (.conj (.mem (.bound s) (.bound L)) (.mem (.bound v) (.bound W))))
   (Project.Formula.extensionalEq (.bound y) (.bound default))))
 
-theorem operationCase_freeClosed {m0 : Nat} (w D L W default s v y : Fin m0) : (operationCase w D L W default s v y).FreeClosed := by
-  simp -implicitDefEqProofs [operationCase,Definitional.Formula.FreeClosed,ConstructionProbeRaw.cons_freeClosed,Project.Formula.extensionalEq]
-
-theorem operationCase_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (w D L W default s v y : Fin m0) :
-    Project.Formula.satisfies env (operationCase w D L W default s v y) ↔ Case (env.bound w) (env.bound D) (env.bound L) (env.bound W) (env.bound default) (env.bound s) (env.bound v) (env.bound y) := by
-  simp only [operationCase,Case,
-    Project.Formula.satisfies_conj_iff,Project.Term.eval_bound,ConstructionProbeRaw.cons_semantics hM,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
+interpret_project_formula operationCase {m0} (w D L W default s v y) ↔ Case
+  closed_with [ConstructionProbeRaw.cons_freeClosed, Project.Formula.extensionalEq]
+  interpreted_with [ConstructionProbeRaw.cons_semantics hM,
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
 
 def pairCase {m0 : Nat} (w D L W default p y : Fin m0) : Project.Formula 1 m0 :=
   (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0))
@@ -147,16 +138,11 @@ def initial {m0 : Nat} (D T left F : Fin m0) : Project.Formula 1 m0 :=
   (.bound 1) (.bound D.succ.succ)) (ProjectSyntax.encode id (ForcingDiagramOrder.product T.succ.succ
   left.succ.succ 1 0))))))
 
-theorem initial_freeClosed {m0 : Nat} (D T left F : Fin m0) : (initial D T left F).FreeClosed := by
-  simp -implicitDefEqProofs [initial,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem initial_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (D T left F : Fin m0) :
-    Project.Formula.satisfies env (initial D T left F) ↔ Initial (env.bound D) (env.bound T) (env.bound left) (env.bound F) := by
-  simp only [initial,Initial,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,product_semantics (M := M)]
-  rfl
+interpret_project_formula initial {m0} (D T left F) ↔ Initial
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    product_semantics (M := M)]
 
 theorem exists_initial (hM : FirstOrder.Theory.Models M nativeZF)
     {W D I T left : M.Carrier .set} (hI : Representatives W D I) (hT : MapsTo I W T)

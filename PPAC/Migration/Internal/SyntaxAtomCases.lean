@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.SyntaxAtomDecode
+import PPAC.Migration.Internal.SyntaxAtomUnique
 
 /-! 原子类型的范围、四分支精确性及错误构造标签排除。 -/
 namespace PPAC.Migration.Internal.SyntaxAtomCases
@@ -25,15 +25,6 @@ theorem nullary_atomic_iff {m} {Γ : Context m} (truth : Bool) (w b f n : Fin m)
     | false => exact .disjL (.disjL hn)
     | true => exact .disjL (.disjR hn)
 
-theorem member_range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f n : Fin m)
-    (hw : Derives Γ (omega w)) (hm : Derives Γ (membership w b f n)) : Derives Γ (.mem n w) := by
-  let C := memberBody w b f n
-  let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
-  apply eliminate_member w b f n _ hm
-  have hw1 : Derives Δ (omega w.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under_three hw C
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
-  exact SyntaxNodeInjective.constructor_range (zf_under_three hZ C) 3 2 _ _ _ hw1 (.conjR hC)
-
 theorem member_conflict {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k label : Nat) (hlabel : label ≠ 2)
     (w b f n : Fin m) (xs : Fin k → Fin m) (hw : Derives Γ (omega w))
     (hc : Derives Γ (constructor k label w xs n)) (hm : Derives Γ (membership w b f n)) : Derives Γ .bot := by
@@ -46,36 +37,15 @@ theorem member_conflict {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k lab
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   exact SyntaxConstructors.disjoint (zf_under_three hZ C) k 3 label 2 hlabel _ _ _ _ hw1 hc1 (.conjR hC)
 
-theorem equal_range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f n : Fin m)
-    (hw : Derives Γ (omega w)) (hm : Derives Γ (equality w b f n)) : Derives Γ (.mem n w) := by
-  let C := equalBody w b f n
-  let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_equality w b f n _ hm
-  have hw1 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw C
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
-  exact SyntaxNodeInjective.constructor_range (ZFContext.under_two hZ C) 2 3 _ _ _ hw1 (.conjR hC)
-
 theorem equal_conflict {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k label : Nat) (hlabel : label ≠ 3)
     (w b f n : Fin m) (xs : Fin k → Fin m) (hw : Derives Γ (omega w))
     (hc : Derives Γ (constructor k label w xs n)) (hm : Derives Γ (equality w b f n)) : Derives Γ .bot := by
   let C := equalBody w b f n
   let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_equality w b f n _ hm
-  have hw1 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw C
-  have hc1 : Derives Δ (constructor k label w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) n.castSucc.castSucc) := by
-    simpa only [Formula.raise, constructor_rename] using OrderedPairElimination.under_two hc C
+  move_facts (OrderedPairElimination.under_two · C) with [hw => hw1, hc => hc1 : constructor_rename]
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   exact SyntaxConstructors.disjoint (ZFContext.under_two hZ C) k 2 label 3 hlabel _ _ _ _ hw1 hc1 (.conjR hC)
-
-theorem range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f n : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (atomic w b f n)) : Derives Γ (.mem n w) := by
-  apply Derives.disjE ha
-  · apply Derives.disjE (.hyp (Or.inl rfl))
-    · exact SyntaxNodeInjective.constructor_range (ZFContext.add (ZFContext.add hZ _) _) 0 0 _ Fin.elim0 _ (add (add hw _) _) (.conjR (.hyp (Or.inl rfl)))
-    · exact SyntaxNodeInjective.constructor_range (ZFContext.add (ZFContext.add hZ _) _) 0 1 _ Fin.elim0 _ (add (add hw _) _) (.conjR (.hyp (Or.inl rfl)))
-  · apply Derives.disjE (.hyp (Or.inl rfl))
-    · exact member_range (ZFContext.add (ZFContext.add hZ _) _) _ _ _ _ (add (add hw _) _) (.hyp (Or.inl rfl))
-    · exact equal_range (ZFContext.add (ZFContext.add hZ _) _) _ _ _ _ (add (add hw _) _) (.hyp (Or.inl rfl))
 
 theorem member_atomic_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f s x y n : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (memberCode w s x y n)) : Derives Γ ((atomic w b f n).iff (memberTypes w b f s x y)) := by

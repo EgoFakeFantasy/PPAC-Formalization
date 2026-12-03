@@ -26,36 +26,22 @@ def constructorFiber {m} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) : Form
     (.all ((constructor k tag w.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) (Fin.last (m+1))).imp
       (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
 
-def nodeFiber {m} (k : Nat) (w tag : Fin m) (xs : Fin k → Fin m) : Formula m := .ex
-  (((Formula.mem (Fin.last m) w.castSucc).conj (node k w.castSucc tag.castSucc (fun i => (xs i).castSucc) (Fin.last m))).conj
-    (.all ((node k w.castSucc.castSucc tag.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
-
 def scalar {m} (w i n : Fin m) : Formula m := node 0 w i Fin.elim0 n
 
-theorem node_rename {m l} (k : Nat) (w tag : Fin m) (xs : Fin k → Fin m) (n : Fin m) (s : Fin m → Fin l) :
-    (node k w tag xs n).rename s = node k (s w) (s tag) (fun i => s (xs i)) (s n) := by
+derive_rename node {m l} (k : Nat) (w tag : Fin m) (xs : Fin k → Fin m) (n : Fin m) (s : Fin m → Fin l) by
   simp only [node, nodeBody, Formula.rename, forest_rename, raw_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsNode_rename {m l} (k : Nat) (w tag : Fin m) (xs : Fin k → Fin m) (s : Fin m → Fin l) :
-    (existsNode k w tag xs).rename s = existsNode k (s w) (s tag) (fun i => s (xs i)) := by
+derive_rename existsNode {m l} (k : Nat) (w tag : Fin m) (xs : Fin k → Fin m) (s : Fin m → Fin l) by
   simp only [existsNode, Formula.rename, node_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem constructor_rename {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (n : Fin m) (s : Fin m → Fin l) :
-    (constructor k tag w xs n).rename s = constructor k tag (s w) (fun i => s (xs i)) (s n) := by
+derive_rename constructor {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (n : Fin m) (s : Fin m → Fin l) by
   simp only [constructor, constructorBody, Formula.rename, numeral_rename, node_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsConstructor_rename {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (s : Fin m → Fin l) :
-    (existsConstructor k tag w xs).rename s = existsConstructor k tag (s w) (fun i => s (xs i)) := by
+derive_rename existsConstructor {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (s : Fin m → Fin l) by
   simp only [existsConstructor, Formula.rename, constructor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem constructorFiber_rename {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (s : Fin m → Fin l) :
-    (constructorFiber k tag w xs).rename s = constructorFiber k tag (s w) (fun i => s (xs i)) := by
+derive_rename constructorFiber {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (s : Fin m → Fin l) by
   simp only [constructorFiber, Formula.rename, constructor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem nodeFiber_rename {m l} (k : Nat) (w tag : Fin m) (xs : Fin k → Fin m) (s : Fin m → Fin l) :
-    (nodeFiber k w tag xs).rename s = nodeFiber k (s w) (s tag) (fun i => s (xs i)) := by
-  simp only [nodeFiber, Formula.rename, node_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem scalar_rename {m l} (w i n : Fin m) (s : Fin m → Fin l) : (scalar w i n).rename s = scalar (s w) (s i) (s n) := by
   simp only [scalar, node, nodeBody, forest, Formula.rename, StructuralListSyntax.nilCode_rename, raw_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]

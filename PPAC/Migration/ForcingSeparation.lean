@@ -450,42 +450,4 @@ theorem separated_semantics {k n m : Nat} (env : Fin m → M.Carrier .set)
   exact ⟨fun h child p => ⟨(h child p).1,(h child p).2⟩,
     fun h child p => ⟨(h child p).mp,(h child p).mpr⟩⟩
 
-def sentence {k n : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul sigma : Fin k)
-    (v : Fin n → Fin k) (phi : Formula (n+1)) : Source.Sentence :=
-  let R := ForcingProductSymmetry.orderFormula (rho 0) mul
-  let H := ForcingPairUnion.domain rho G F
-  ((ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).imp
-    ((ForcingLabelPermutations.carrier I G).imp ((ForcingNormalFilter.normal I G F).imp
-      ((ForcingHS.hs actionFormula rho G (rho 6) F sigma).imp
-        ((ForcingTupleStabilizer.tupleHS rho G (rho 6) F v).imp
-          (.ex ((ForcingHS.hs actionFormula (paramsUp rho) G.castSucc (rho 6).castSucc F.castSucc (Fin.last k)).conj
-            (separated R H Fin.castSucc (fun j => (v j).castSucc)
-              (rho 6).castSucc sigma.castSucc (Fin.last k) phi)))))))).close
-
-theorem models {k n : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul sigma : Fin k)
-    (v : Fin n → Fin k) (phi : Formula (n+1)) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (sentence rho I K B w G F mul sigma v phi)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hG hF hs hv
-  obtain ⟨f,name,hf,hn,hname⟩ := exists_separate hM env rho G F mul sigma
-    ((ForcingProductFamily.presentation_semantics (M := M) env (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).mp hp)
-    ((ForcingLabelPermutations.carrier_semantics (M := M) env I G).mp hG)
-    ((ForcingNormalFilter.normal_semantics (M := M) env I G F).mp hF)
-    ((ForcingHS.hs_semantics (M := M) env actionFormula rho G (rho 6) F sigma).mp hs) v
-    ((ForcingTupleStabilizer.tupleHS_semantics (M := M) env rho G (rho 6) F v).mp hv) phi
-  refine ⟨name,?_,?_⟩
-  · apply (ForcingHS.hs_semantics (M := M) (Fin.lastCases name env) actionFormula (paramsUp rho)
-      G.castSucc (rho 6).castSucc F.castSucc (Fin.last k)).mpr
-    simpa only [paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc] using hname
-  · apply (separated_semantics (M := M) (Fin.lastCases name env)
-      (ForcingProductSymmetry.orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) Fin.castSucc
-      (fun j => (v j).castSucc) (rho 6).castSucc sigma.castSucc (Fin.last k) phi).mpr
-    simpa only [Fin.lastCases_last,Fin.lastCases_castSucc,Separated] using edge_separate hM hf hn
-
-theorem kernel_certificate {k n : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul sigma : Fin k)
-    (v : Fin n → Fin k) (phi : Formula (n+1)) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (sentence rho I K B w G F mul sigma v phi)) :=
-  ModelTransfer.derives (fun _ hM => models rho I K B w G F mul sigma v phi hM)
-
 end PPAC.Migration.ForcingSeparation

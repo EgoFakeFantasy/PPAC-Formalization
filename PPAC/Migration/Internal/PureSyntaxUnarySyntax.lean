@@ -15,9 +15,6 @@ def input (kind : Fin 3) : Expr 3 := Expr.node (.literal (tag kind)) [.var 2]
 theorem actual_head (kind : Fin 3) : (ObjectFormulaSyntax.unaryRule (tag kind) (advance kind)).head =
     PureSyntaxFormulaGraph.head (0 : Fin 3) 1 (input kind) := rfl
 
-theorem actual_premises (kind : Fin 3) : (ObjectFormulaSyntax.unaryRule (tag kind) (advance kind)).premises =
-    [PureSyntaxFormulaPremise.head (boundExpr (advance kind)) (1 : Fin 3) 2] := rfl
-
 theorem rule_mem (kind : Fin 3) : ObjectFormulaSyntax.unaryRule (tag kind) (advance kind) ∈ PureSyntaxRules.rules := by
   rcases kind with ⟨k, hk⟩
   have hcases : k = 0 ∨ k = 1 ∨ k = 2 := by omega
@@ -58,18 +55,13 @@ theorem step_from_premise {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (adv
     exact PureSyntaxFormulaPremise.typed_from_induction hZ (.var (0 : Fin 3)) 1 2 w n (env 0) R env hw hn hi hl hb hs hc hp
   | true =>
     let E : Expr 3 := .succ (.var 0)
-    let A := (Formula.mem (Fin.last m) w.castSucc).conj (graph E w.castSucc (fun i => (env i).castSucc) (Fin.last m))
-    let Δ := Context.add A (Context.image Formula.raise Γ)
-    apply Derives.exE (p := A) (HornExprExistence.exists_value hZ E w env hw hn)
+    obtain_object A := (Formula.mem (Fin.last m) w.castSucc).conj (graph E w.castSucc (fun i => (env i).castSucc) (Fin.last m))
+      from (HornExprExistence.exists_value hZ E w env hw hn) in Δ : Γ
     have hZ1 := ZFContext.under hZ A
-    have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw A)
-    have hn1 : Derives Δ (environmentNat 3 w.castSucc (fun i => (env i).castSucc)) := of_eq (environmentNat_rename 3 w env Fin.castSucc) (under hn A)
-    have hi1 : Derives Δ (allIH w.castSucc n.castSucc) := of_eq (allIH_rename w n Fin.castSucc) (under hi A)
+    move_facts (under · A) with [hw => hw1, hn => hn1 : environmentNat_rename, hi => hi1 : allIH_rename]
     have hl1 : Derives Δ (.mem (env 2).castSucc n.castSucc) := under hl A
-    have hs1 : Derives Δ (RestrictionSyntax.subset R.castSucc w.castSucc) := of_eq (RestrictionSyntax.subset_rename R w Fin.castSucc) (under hs A)
-    have hc1 : Derives Δ (PureSyntaxTrace.closed w.castSucc R.castSucc) := of_eq (PureSyntaxTrace.closed_rename w R Fin.castSucc) (under hc A)
-    have hp1 : Derives Δ (HornRuleSyntax.premise (PureSyntaxFormulaPremise.head E 1 2) w.castSucc R.castSucc (fun i => (env i).castSucc)) := of_eq
-      (HornRuleSyntax.premise_rename _ w R env Fin.castSucc) (under hp A)
+    move_facts (under · A) with [hs => hs1 : RestrictionSyntax.subset_rename,
+      hc => hc1 : PureSyntaxTrace.closed_rename, hp => hp1 : HornRuleSyntax.premise_rename]
     have hA : Derives Δ A := .hyp (Or.inl rfl)
     have hb := PureSyntaxArgumentPremises.succ_variable (0 : Fin 3) w.castSucc (Fin.last m) (fun i => (env i).castSucc) (.conjR hA)
     have ht := PureSyntaxFormulaPremise.typed_from_induction hZ1 E 1 2 w.castSucc n.castSucc (Fin.last m) R.castSucc (fun i => (env i).castSucc) hw1 hn1 hi1 hl1 (.conjR hA) hs1 hc1 hp1

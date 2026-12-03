@@ -23,10 +23,7 @@ theorem total_fibers {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Eviden
     simpa only [Formula.raise, ordinal_rename] using Derives.rename Fin.castSucc ha
   have hpred' : Derives Δ (predecessors p (paramsUp ρ) a.castSucc) := by
     simpa only [Formula.raise, predecessors_rename] using Derives.rename Fin.castSucc hpred
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) a.castSucc
-  let Ξ := Context.add M Δ
-  have hx : Derives Ξ M := .hyp (Or.inl rfl)
+  assume_object M : Formula.mem (Fin.last m) a.castSucc in_context Ξ := Δ with_fact hx
   have hAx := OrdinalRecursionContext.add hA' M
   exact OrdinalRecursionSuccessorUnique.exists_unique_successor p (paramsUp ρ) (Fin.last m)
     hAx.extensionality hAx.foundation hAx.pairing hAx.union hAx.agreementSeparation
@@ -51,10 +48,7 @@ theorem coverage_of_total {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n
     simpa only [Formula.raise, ReplacementPredicates.total_rename] using Derives.rename Fin.castSucc ht
   have hr' : Derives Δ (range p (paramsUp ρ) c.castSucc a.castSucc) := by
     simpa only [Formula.raise, range_rename] using Derives.rename Fin.castSucc hr
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) a.castSucc
-  let Γb := Context.add M Δ
-  have hb : Derives Γb M := .hyp (Or.inl rfl)
+  assume_object M : Formula.mem (Fin.last m) a.castSucc in_context Γb := Δ with_fact hb
   have hF : Derives Γb (OrdinalRecursionSuccessorUnique.uniqueFiber p (paramsUp ρ) (Fin.last m)) := by
     simpa only [OrdinalRecursionSuccessorUnique.matrix_fiber] using
       Derives.impE (add (ReplacementPredicates.specialize_total (OrdinalRecursionSuccessorUnique.successorMatrix p)
@@ -83,10 +77,7 @@ theorem exists_family {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evide
     (ha : Derives Γ (ordinal a)) (hpred : Derives Γ (predecessors p ρ a)) : Derives Γ (familyExists p ρ a) := by
   have htotal := total_fibers hA p ρ a ht hdet ha hpred
   have hex := exists_range hA p ρ a hr ht hdet ha hpred
-  let C := range p (paramsUp ρ) (Fin.last m) a.castSucc
-  let Ξ := Context.add C (Context.image Formula.raise Γ)
-  change Derives Γ (.ex C) at hex
-  apply Derives.exE (p := C) hex
+  obtain_object [change] C := range p (paramsUp ρ) (Fin.last m) a.castSucc from hex in Ξ : Γ
   have htC : Derives Ξ (ReplacementPredicates.total (OrdinalRecursionSuccessorUnique.successorMatrix p) (paramsUp ρ) a.castSucc) := by
     simpa only [Formula.raise, ReplacementPredicates.total_rename] using under htotal C
   have hC : Derives Ξ C := .hyp (Or.inl rfl)

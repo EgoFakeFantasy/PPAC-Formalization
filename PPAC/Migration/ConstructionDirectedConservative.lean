@@ -3,9 +3,7 @@ Reuse actual limit monoid and the source conservative transition premise. -/
 import PPAC.Migration.ConstructionDirectedFactors
 
 namespace PPAC.Migration.ConstructionDirectedConservative
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ConstructionDirectedMonoidData (Family ProductAt HomLaws ConicalFamily)
 open ConstructionDirectedConservativeData
@@ -18,11 +16,7 @@ open ForcingSupportSize (MapsTo Injection)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ConstructionProbeAlphabetMap (FactorConservation DivisionReflection)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 variable {J E Domains F Muls Units C L projection B G unit : M.Carrier .set}
 
 /-- Literal common-future reduction in source of_conservative. The comparison

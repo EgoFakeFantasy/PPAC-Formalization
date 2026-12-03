@@ -2,12 +2,11 @@
 canonical stage graphs using existing Replacement and function construction.
 Naturality and all original weighted/pointed/conservative leg fields follow
 for this SAME actual internal family. No object Choice premise. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionDirectedLiftSyntax
 
 namespace PPAC.Migration.ConstructionDirectedCocone
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ConstructionDirectedMonoidData (Family)
 open ConstructionDirectedLimitCarrier (Representatives EqualityLaw)
@@ -15,11 +14,7 @@ open ConstructionDirectedWeightData (WeightFamily Stable)
 open ConstructionDirectedLift (Legs WeightedLegs MarkLegs)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def StageMap (Domains L projection i f : M.Carrier .set) : Prop :=
   ∃ D, PureKuratowski.PairMember M i D Domains ∧ MapsTo D L f ∧
@@ -41,18 +36,11 @@ def stageMap {m : Nat} (Domains L projection i f : Fin m) : Project.Formula 1 m 
   (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ.succ i.succ.succ.succ (1 : Fin
   (m+3)) (0 : Fin (m+3)))))))))))
 
-theorem stageMap_freeClosed {m : Nat} (Domains L projection i f : Fin m) :
-    (stageMap Domains L projection i f).FreeClosed := by
-  simp -implicitDefEqProofs [stageMap,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem stageMap_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (Domains L projection i f : Fin m) :
-    Project.Formula.satisfies env (stageMap Domains L projection i f) ↔ StageMap (env.bound Domains) (env.bound L) (env.bound projection) (env.bound i) (env.bound f) := by
-  simp only [stageMap,StageMap,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingSupportSize.mapsTo_semantics (M := M),ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
+interpret_project_formula stageMap {m} (Domains L projection i f) ↔ StageMap
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingSupportSize.mapsTo_semantics (M := M), ForcingDiagramOrder.product_semantics (M := M)]
 
 
 def cocone {m : Nat} (J E Domains F L projection K : Fin m) : Project.Formula 1 m :=
@@ -66,18 +54,13 @@ def cocone {m : Nat} (J E Domains F L projection K : Fin m) : Project.Formula 1 
   id (ForcingDiagramOrder.product projection.succ.succ.succ.succ.succ (2 : Fin (m+3)).succ.succ (1 : Fin
   (m+5)) (0 : Fin (m+5))))))))))))))))
 
-theorem cocone_freeClosed {m : Nat} (J E Domains F L projection K : Fin m) :
-    (cocone J E Domains F L projection K).FreeClosed := by
-  simp -implicitDefEqProofs [cocone,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedWeightData.weightFamily_freeClosed,ConstructionDirectedWeightData.stable_freeClosed]
-
-theorem cocone_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F L projection K : Fin m) :
-    Project.Formula.satisfies env (cocone J E Domains F L projection K) ↔ Cocone (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound L) (env.bound projection) (env.bound K) := by
-  simp only [cocone,Cocone,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionDirectedWeightData.weightFamily_semantics hM,ConstructionDirectedWeightData.stable_semantics hM,ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
+interpret_project_formula cocone {m} (J E Domains F L projection K) ↔ Cocone
+  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedWeightData.weightFamily_freeClosed,
+    ConstructionDirectedWeightData.stable_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionDirectedWeightData.weightFamily_semantics hM, ConstructionDirectedWeightData.stable_semantics hM,
+    ForcingDiagramOrder.product_semantics (M := M)]
 
 
 theorem stage_map_unique (hM : FirstOrder.Theory.Models M nativeZF)

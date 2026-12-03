@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectProjectCompiler
+import PPAC.Migration.Internal.ProjectCompilerBase
 
 /-! Object ALL3 equivalence for guarded recursive queries; no correctness oracle is introduced. -/
 namespace PPAC.Migration.Internal.ProjectCompilerQuerySyntax
@@ -17,9 +17,7 @@ theorem body_lift {k l m j} (P : Formula (k+3)) (ρ : Fin k → Fin m) (Q : Form
     (body P ρ Q σ n).rename (lift 3 τ) = body P (fun i => τ (ρ i)) Q (fun i => τ (σ i)) (τ n) := by
   simp only [body, Formula.iff, Formula.rename, queried_rename, lift_old, lift_slot]
 
-theorem equivalent_rename {k l m j} (P : Formula (k+3)) (ρ : Fin k → Fin m) (Q : Formula (l+3)) (σ : Fin l → Fin m)
-    (n : Fin m) (τ : Fin m → Fin j) :
-    (equivalent P ρ Q σ n).rename τ = equivalent P (fun i => τ (ρ i)) Q (fun i => τ (σ i)) (τ n) := by
+derive_rename equivalent {k l m j} (P : Formula (k+3)) (ρ : Fin k → Fin m) (Q : Formula (l+3)) (σ : Fin l → Fin m) (n : Fin m) (τ : Fin m → Fin j) by
   simp only [equivalent, OriginalUniversalBlock.allMany_rename, body_lift]
 
 theorem at_queries {k l m} {Γ : Context m} (P : Formula (k+3)) (ρ : Fin k → Fin m) (Q : Formula (l+3)) (σ : Fin l → Fin m)

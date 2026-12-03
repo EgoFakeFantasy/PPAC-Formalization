@@ -1,6 +1,6 @@
 import PPAC.Migration.Internal.ProjectCompilerJudgment
 
-/-! Actual compiler set recursion or guarded output relation; output correctness and functionality remain unproved. -/
+/-! Set-coded carriers and the compiler code relation in the source language. -/
 namespace PPAC.Migration.Internal.ProjectCompilerCodeSyntax
 open Source SourceAlgebra SourceLogic PowerSetSyntax ProjectCompilerJudgmentSyntax
 
@@ -12,12 +12,9 @@ def body {m} (w n b f : Fin m) : Formula (m+2) :=
     (atCarrier w.castSucc.castSucc (Fin.last (m+1)) n.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc)
 def compiled {m} (w n b f : Fin m) : Formula m := .ex (.ex (body w n b f))
 
-theorem carrier_rename {m k} (w a c : Fin m) (r : Fin m → Fin k) :
-    (carrier w a c).rename r = carrier (r w) (r a) (r c) := by
-  simp only [carrier, Formula.rename, powerOf_rename]
-theorem existsCarrier_rename {m k} (w : Fin m) (r : Fin m → Fin k) :
-    (existsCarrier w).rename r = existsCarrier (r w) := by
-  simp only [existsCarrier, Formula.rename, carrier_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename carrier {m k} (w a c) with r using [Formula.rename, powerOf_rename]
+derive_rename existsCarrier {m k} (w) with r using
+  [Formula.rename, carrier_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 theorem compiled_rename {m k} (w n b f : Fin m) (r : Fin m → Fin k) :
     (compiled w n b f).rename r = compiled (r w) (r n) (r b) (r f) := by
   simp only [compiled, body, Formula.rename, carrier_rename, atCarrier_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]

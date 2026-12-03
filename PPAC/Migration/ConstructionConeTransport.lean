@@ -5,9 +5,7 @@ import PPAC.Migration.ConstructionProbeIndependent
 import PPAC.Migration.ConstructionMergerRootSystem
 
 namespace PPAC.Migration.ConstructionConeTransport
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeConservative (Conservative)
 open ConstructionProbeLiftHom (PreservesProducts)
 open ConstructionProbeMappedPath (NodeMap)
@@ -15,13 +13,8 @@ open ConstructionProbeCones (JoinProperty)
 open ConstructionProbeIndependent (Independent)
 open ConstructionMergerRootSystem (RootSystem)
 open ForcingSupportSize (MapsTo)
-open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Transport the SAME probe and old inclusion along an actual conservative leg. -/
 theorem probe_map {D mul a ex W G O gen N GN f ON fgen : M.Carrier .set}
@@ -62,18 +55,6 @@ theorem merger_map {n D P W G unit O roots N GN f ON rootsN : M.Carrier .set}
       hPres ri oa q riN fa fq hProdI hfRi hfa hfq,
       hPres rj ob q rjN fb fq hProdJ hfRj hfb hfq,
       hf.2.2.1 ri rj q riN rjN fq hfRi hfRj hfq hJoin⟩
-
-/-- Actually construct the composed inclusion and image of the SAME probe. -/
-theorem exists_probe_map (hM : FirstOrder.Theory.Models M nativeZF)
-    {D mul a ex W G O gen N GN f : M.Carrier .set}
-    (hO : MapsTo D W O) (hf : Conservative W N G GN f)
-    (hgen : (Project.FirstOrderSemantics.reduct M).mem gen W)
-    (hInd : Independent D mul a ex W G O gen) :
-    ∃ ON fgen, MapsTo D N ON ∧ NodeMap O f ON ∧
-      PureKuratowski.PairMember M gen fgen f ∧ Independent D mul a ex N GN ON fgen := by
-  obtain ⟨ON,hON,hComp⟩ := ConstructionProbeMappedPath.exists_node_map hM hO hf.1.1
-  obtain ⟨fgen,hfgen,_⟩ := hf.1.1.1.2 gen hgen
-  exact ⟨ON,fgen,hON,hComp,hfgen,probe_map hf hComp hfgen hInd⟩
 
 /-- Actually construct both composed graphs, without an image-family input. -/
 theorem exists_merger_map (hM : FirstOrder.Theory.Models M nativeZF)
@@ -162,109 +143,5 @@ theorem merger_after (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨baseV,hBase,hBaseC⟩ := ConstructionProbeMappedPath.exists_node_map hM hOrigin hON
   exact ⟨ON,baseV,rootsV,hON,hBase,hRV,hOC,hRC,hBaseC,
     merger_pullback hM hP hOrigin hGraph hBaseC hRootV⟩
-
-
-def probeAfterSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 20 (.imp (Project.Formula.isOmega (.bound (0 : Fin 20))) (.imp
-    (Project.Formula.isEmpty (.bound (1 : Fin 20))) (.imp (.mem (.bound (1 : Fin 20)) (.bound (0 : Fin 20)))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (4 : Fin 20) (5 : Fin 20) (6 : Fin
-    20))) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.conical (4 : Fin 20) (5 : Fin 20) (6 : Fin
-    20))) (.imp (.mem (.bound (7 : Fin 20)) (.bound (4 : Fin 20))) (.imp (.neg
-    (Project.Formula.extensionalEq (.bound (1 : Fin 20)) (.bound (2 : Fin 20)))) (.imp
-    (ConstructionRequestSchedule.probeCode (1 : Fin 20) (14 : Fin 20) (15 : Fin 20) (16 : Fin 20) (3 : Fin
-    20)) (.imp (ConstructionRoundSource.provenance (0 : Fin 20) (1 : Fin 20) (2 : Fin 20) (3 : Fin 20) (4 :
-    Fin 20) (5 : Fin 20) (6 : Fin 20) (7 : Fin 20) (8 : Fin 20) (9 : Fin 20) (10 : Fin 20) (11 : Fin 20) (12
-    : Fin 20) (13 : Fin 20)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (12 : Fin 20) (4 :
-    Fin 20) (9 : Fin 20))) (.imp (ConstructionProbeConservativeSyntax.conservative (9 : Fin 20) (17 : Fin
-    20) (10 : Fin 20) (18 : Fin 20) (19 : Fin 20)) (.existsE (.existsE (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.mapsTo (1 : Fin 22) (4 : Fin 20).succ.succ (17 : Fin 20).succ.succ)) (.conj
-    (ConstructionProbeMappedPathSyntax.nodeMap (12 : Fin 20).succ.succ (19 : Fin 20).succ.succ (1 : Fin 22))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge (19 : Fin 20).succ.succ (13 : Fin 20).succ.succ
-    (0 : Fin 22))) (ConstructionProbeIndependent.realized (4 : Fin 20).succ.succ (5 : Fin 20).succ.succ (7 :
-    Fin 20).succ.succ (8 : Fin 20).succ.succ (17 : Fin 20).succ.succ (18 : Fin 20).succ.succ (1 : Fin 22) (0
-    : Fin 22) (14 : Fin 20).succ.succ (15 : Fin 20).succ.succ (16 : Fin 20).succ.succ))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,Project.Formula.isEmpty,Project.Formula.extensionalEq,
-      ConstructionRoundSource.provenance_freeClosed,
-      ConstructionProbeConservativeSyntax.conservative_freeClosed,ConstructionRequestSchedule.probeCode_freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,ConstructionProbeIndependent.realized_freeClosed]
-
-theorem probeAfter_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence probeAfterSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) probeAfterSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M),
-    ConstructionRoundSource.provenance_semantics hM,
-    ConstructionProbeConservativeSyntax.conservative_semantics hM,
-    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,ForcingDiagramPoset.conical_semantics (M := M),ConstructionRequestSchedule.probeCode_semantics hM,ConstructionProbeIndependent.realized_semantics hM]
-  exact fun hw hz hzw hm hc hmark hne hCode hSource hO hLeg =>
-    probe_after hM hw hz hzw hm hc hmark hne hCode hSource hO hLeg
-
-theorem probeAfter_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence probeAfterSentence) := ModelTransfer.derives (fun _ hM => probeAfter_models hM)
-
-def mergerAfterSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 20 (.imp (Project.Formula.isOmega (.bound (0 : Fin 20))) (.imp
-    (Project.Formula.isEmpty (.bound (1 : Fin 20))) (.imp (.mem (.bound (1 : Fin 20)) (.bound (0 : Fin 20)))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (5 : Fin 20) (6 : Fin 20) (7 : Fin
-    20))) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (10 : Fin 20) (11 : Fin 20)
-    (12 : Fin 20))) (.imp (.neg (Project.Formula.extensionalEq (.bound (1 : Fin 20)) (.bound (2 : Fin 20))))
-    (.imp (ConstructionRequestSchedule.mergerCode (2 : Fin 20) (15 : Fin 20) (16 : Fin 20) (3 : Fin 20))
-    (.imp (ConstructionRoundSource.provenance (0 : Fin 20) (1 : Fin 20) (2 : Fin 20) (3 : Fin 20) (5 : Fin
-    20) (6 : Fin 20) (7 : Fin 20) (8 : Fin 20) (9 : Fin 20) (10 : Fin 20) (11 : Fin 20) (12 : Fin 20) (13 :
-    Fin 20) (14 : Fin 20)) (.imp (ConstructionMergerRelations.prescription (15 : Fin 20) (4 : Fin 20) (16 :
-    Fin 20)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (9 : Fin 20) (4 : Fin 20) (5 : Fin
-    20))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (13 : Fin 20) (5 : Fin 20) (10 : Fin
-    20))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (14 : Fin 20) (15 : Fin 20) (10 : Fin
-    20))) (.imp (ConstructionProbeConservativeSyntax.conservative (10 : Fin 20) (17 : Fin 20) (11 : Fin 20)
-    (18 : Fin 20) (19 : Fin 20)) (.imp (ConstructionProbeLiftHomSyntax.preservesProducts (11 : Fin 20) (18 :
-    Fin 20) (19 : Fin 20)) (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.mapsTo (2 : Fin 23) (5 : Fin 20).succ.succ.succ (17 : Fin 20).succ.succ.succ))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (1 : Fin 23) (4 : Fin 20).succ.succ.succ (17
-    : Fin 20).succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (0 : Fin 23) (15 :
-    Fin 20).succ.succ.succ (17 : Fin 20).succ.succ.succ)) (.conj (ConstructionProbeMappedPathSyntax.nodeMap
-    (13 : Fin 20).succ.succ.succ (19 : Fin 20).succ.succ.succ (2 : Fin 23)) (.conj
-    (ConstructionProbeMappedPathSyntax.nodeMap (14 : Fin 20).succ.succ.succ (19 : Fin 20).succ.succ.succ (0
-    : Fin 23)) (.conj (ConstructionProbeMappedPathSyntax.nodeMap (9 : Fin 20).succ.succ.succ (2 : Fin 23) (1
-    : Fin 23)) (ConstructionMergerRootSystem.rootSystem (15 : Fin 20).succ.succ.succ (16 : Fin
-    20).succ.succ.succ (17 : Fin 20).succ.succ.succ (18 : Fin 20).succ.succ.succ (1 : Fin 23) (0 : Fin
-    23))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,Project.Formula.isEmpty,Project.Formula.extensionalEq,
-      ConstructionRoundSource.provenance_freeClosed,
-      ConstructionProbeConservativeSyntax.conservative_freeClosed,ConstructionRequestSchedule.mergerCode_freeClosed,ConstructionMergerRelations.prescription_freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,ConstructionProbeLiftHomSyntax.preservesProducts_freeClosed,ConstructionMergerRootSystem.rootSystem_freeClosed]
-
-theorem mergerAfter_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence mergerAfterSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) mergerAfterSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M),
-    ConstructionRoundSource.provenance_semantics hM,
-    ConstructionProbeConservativeSyntax.conservative_semantics hM,
-    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,ConstructionRequestSchedule.mergerCode_semantics hM,ConstructionMergerRelations.prescription_semantics hM,ConstructionProbeLiftHomSyntax.preservesProducts_semantics hM,ConstructionMergerRootSystem.rootSystem_semantics hM]
-  exact fun hw hz hzw hm hmW hne hCode hSource hP hOrigin hO hR hLeg hPres =>
-    merger_after hM hw hz hzw hm hmW hne hCode hSource hP hOrigin hO hR hLeg hPres
-
-theorem mergerAfter_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence mergerAfterSentence) := ModelTransfer.derives (fun _ hM => mergerAfter_models hM)
 
 end PPAC.Migration.ConstructionConeTransport

@@ -25,19 +25,6 @@ def existsMap {m} (w b B : Fin m) : Formula m := .ex
 def existsCode {m} (w b B : Fin m) : Formula m := .ex
   (shiftCode w.castSucc b.castSucc B.castSucc (Fin.last m))
 
-def mapFiber {m} (w b B : Fin m) : Formula m := .ex
-  ((shiftMap w.castSucc b.castSucc B.castSucc (Fin.last m)).conj (.all
-    ((shiftMap w.castSucc.castSucc b.castSucc.castSucc B.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
-
-def codeFiber {m} (w b B : Fin m) : Formula m := .ex
-  ((shiftCode w.castSucc b.castSucc B.castSucc (Fin.last m)).conj (.all
-    ((shiftCode w.castSucc.castSucc b.castSucc.castSucc B.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
-
-def actualState {m} (w b : Fin m) : Formula m := .ex
-  ((successor (Fin.last m) b.castSucc).conj (codeFiber w.castSucc b.castSucc (Fin.last m)))
-
 theorem matrix_rel {m} (ρ : Fin 0 → Fin m) (i j : Fin m) :
     ReplacementPredicates.rel matrix ρ i j = successor j i := by
   have h0 : Fin.lastCases j (Fin.lastCases i ρ) (0 : Fin 2) = i := by
@@ -48,42 +35,20 @@ theorem matrix_rel {m} (ρ : Fin 0 → Fin m) (i j : Fin m) :
     exact Fin.lastCases_last
   simp only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, successor_rename, h0, h1]
 
-theorem law_rename {m k} (b r : Fin m) (ρ : Fin m → Fin k) :
-    (law b r).rename ρ = law (ρ b) (ρ r) := by
-  simp only [law, RelationGraphSyntax.edgeLaw_rename, SyntaxAtomSyntax.zero_map]
+derive_rename law {m k} (b r) with ρ using [RelationGraphSyntax.edgeLaw_rename, SyntaxAtomSyntax.zero_map]
 
-theorem graph_rename {m k} (b r : Fin m) (ρ : Fin m → Fin k) :
-    (graph b r).rename ρ = graph (ρ b) (ρ r) := by
-  simp only [graph, RelationGraphSyntax.functionGraph_rename, SyntaxAtomSyntax.zero_map]
+derive_rename graph {m k} (b r) with ρ using [RelationGraphSyntax.functionGraph_rename, SyntaxAtomSyntax.zero_map]
 
-theorem shiftMap_rename {m k} (w b B r : Fin m) (ρ : Fin m → Fin k) :
-    (shiftMap w b B r).rename ρ = shiftMap (ρ w) (ρ b) (ρ B) (ρ r) := by
-  simp only [shiftMap, Formula.rename, successor_rename, indexMap_rename, law_rename]
+derive_rename shiftMap {m k} (w b B r) with ρ using [Formula.rename, successor_rename, indexMap_rename, law_rename]
 
-theorem shiftCode_rename {m k} (w b B S : Fin m) (ρ : Fin m → Fin k) :
-    (shiftCode w b B S).rename ρ = shiftCode (ρ w) (ρ b) (ρ B) (ρ S) := by
-  simp only [shiftCode, Formula.rename, encoded_rename, shiftMap_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename shiftCode {m k} (w b B S) with ρ using
+  [Formula.rename, encoded_rename, shiftMap_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsMap_rename {m k} (w b B : Fin m) (ρ : Fin m → Fin k) :
-    (existsMap w b B).rename ρ = existsMap (ρ w) (ρ b) (ρ B) := by
-  simp only [existsMap, Formula.rename, shiftMap_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsMap {m k} (w b B) with ρ using
+  [Formula.rename, shiftMap_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsCode_rename {m k} (w b B : Fin m) (ρ : Fin m → Fin k) :
-    (existsCode w b B).rename ρ = existsCode (ρ w) (ρ b) (ρ B) := by
-  simp only [existsCode, Formula.rename, shiftCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem mapFiber_rename {m k} (w b B : Fin m) (ρ : Fin m → Fin k) :
-    (mapFiber w b B).rename ρ = mapFiber (ρ w) (ρ b) (ρ B) := by
-  simp only [mapFiber, Formula.rename, shiftMap_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem codeFiber_rename {m k} (w b B : Fin m) (ρ : Fin m → Fin k) :
-    (codeFiber w b B).rename ρ = codeFiber (ρ w) (ρ b) (ρ B) := by
-  simp only [codeFiber, Formula.rename, shiftCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem actualState_rename {m k} (w b : Fin m) (ρ : Fin m → Fin k) :
-    (actualState w b).rename ρ = actualState (ρ w) (ρ b) := by
-  simp only [actualState, Formula.rename, successor_rename, codeFiber_rename, Formula.liftRen,
-    Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsCode {m k} (w b B) with ρ using
+  [Formula.rename, shiftCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_code {m} {Γ : Context m} (w b B r S : Fin m)
     (he : Derives Γ (encoded w r b B S)) (hm : Derives Γ (shiftMap w b B r)) :

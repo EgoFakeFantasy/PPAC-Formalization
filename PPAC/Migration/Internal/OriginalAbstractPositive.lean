@@ -28,10 +28,8 @@ theorem guarded_leaf_condition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   apply OriginalScalarPositive.from_canonical hZ w r hw (HornExprRange.range hZ _ w r env hw hn hh)
   let V := HornLookupTraceValueSyntax.value w.castSucc (Fin.last m)
   let Δ := Context.add V (Context.image Formula.raise Γ)
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw V)
-  have hn1 := of_eq (environmentNat_rename rule.arity w env Fin.castSucc) (under hn V)
-  have hh1 := of_eq (graph_rename rule.head w r env Fin.castSucc) (under hh V)
-  have hg1 := of_eq (guards_rename rule.guards w env Fin.castSucc) (under hg V)
+  move_facts (under · V) with [hw => hw1, hn => hn1 : environmentNat_rename, hh => hh1 : graph_rename,
+    hg => hg1 : guards_rename]
   exact guarded_leaf_step (ZFContext.under hZ V) rule hm hp hi _ _ _ _ hw1 hn1 hh1 hg1
 
 theorem bound_identity_guard_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (env : Fin 3 → Fin m)

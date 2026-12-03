@@ -73,9 +73,8 @@ theorem coded_lift {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w I J R S 
   let Ξ := Context.add F (Context.image Formula.raise Δ)
   apply Derives.exE (.conjR hCodes)
   have hZ3 := ZFContext.under hZ2 F
-  have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 F)
-  have he3 : Derives Ξ (environment w.castSucc.castSucc.castSucc I.castSucc.castSucc.castSucc J.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc) := of_eq (environment_rename w.castSucc.castSucc I.castSucc.castSucc J.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc Fin.castSucc) (under he2 F)
-  have hn3 : Derives Ξ (SyntaxCodedMixedBinderSyntax.lifted w.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc K.castSucc.castSucc.castSucc H.castSucc.castSucc.castSucc) := of_eq (SyntaxCodedMixedBinderSyntax.lifted_rename w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc A.castSucc.castSucc C.castSucc.castSucc K.castSucc.castSucc H.castSucc.castSucc Fin.castSucc) (under hn2 F)
+  move_facts (under · F) with [hw2 => hw3, he2 => he3 : environment_rename,
+    hn2 => hn3 : SyntaxCodedMixedBinderSyntax.lifted_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hr3 : Derives Ξ (SyntaxMapCodeSyntax.encoded w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc I.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxMapCodeSyntax.encoded_rename]) (under (.conjL hB) F)
   have hL3 : Derives Ξ (SyntaxMapCodeSyntax.encoded w.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc A.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxMapCodeSyntax.encoded_rename]) (under (.conjR (.conjR hB)) F)

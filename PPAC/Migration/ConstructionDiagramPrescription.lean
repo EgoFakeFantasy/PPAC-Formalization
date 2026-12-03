@@ -2,23 +2,18 @@
 The optional table is the ORIGINAL partial graph of (i,j) -> (a,b).
 Reuse existing uniformize_formula_l, native products/Separation and literal
 CopyRel/WellFormed. All indices are internal sets; no standard-n restriction. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionDiagramPlacements
 
 namespace PPAC.Migration.ConstructionDiagramPrescription
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (Injection)
 open ForcingConditionGraphs (FunctionOn)
 open ForcingDiagramOrder (Sub Product)
 open ConstructionDiagramPlacements (ExactOverlap RangeIntersection LabelCones)
 open ConstructionMergerRelations (Start Prescription CopyRel Valid)
 open ConstructionRequestCarrier (WellFormed)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Family (n D I F : M.Carrier .set) : Prop :=
   FunctionOn n F ∧ ∀ i r, PureKuratowski.PairMember M i r F → Injection D I r
@@ -64,20 +59,11 @@ def commonRoot {m : Nat} (D I mul r s a b : Fin m) : Project.Formula 1 m :=
   (ProjectSyntax.encode id (ForcingDiagramOrder.sub D.succ mul.succ r.succ a.succ (0 : Fin (m+1)))) (.conj
   (ProjectSyntax.encode id (ForcingDiagramOrder.sub D.succ mul.succ s.succ b.succ (0 : Fin (m+1))))
   (ConstructionDiagramPlacements.rangeIntersection D.succ r.succ s.succ (0 : Fin (m+1)))))))))
-theorem commonRoot_freeClosed {m : Nat} (D I mul r s a b : Fin m) :
-    (commonRoot D I mul r s a b).FreeClosed := by
-  simp -implicitDefEqProofs [commonRoot,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionDiagramPlacements.rangeIntersection_freeClosed]
-
-theorem commonRoot_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul r s a b : Fin m) :
-    Project.Formula.satisfies env (commonRoot D I mul r s a b) ↔
-      CommonRoot (env.bound D) (env.bound I) (env.bound mul) (env.bound r) (env.bound s) (env.bound a) (env.bound b) := by
-  simp only [commonRoot,CommonRoot,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_exists_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.injection_semantics (M := M),ForcingDiagramOrder.sub_semantics (M := M),
-    ConstructionDiagramPlacements.rangeIntersection_semantics hM,Project.Term.eval_bound]
-  rfl
+interpret_project_formula commonRoot {m} (D I mul r s a b) ↔ CommonRoot
+  closed_with [ProjectSyntax.freeClosed, ConstructionDiagramPlacements.rangeIntersection_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingSupportSize.injection_semantics (M := M), ForcingDiagramOrder.sub_semantics (M := M),
+    ConstructionDiagramPlacements.rangeIntersection_semantics hM]
 
 def candidate {m : Nat} (n D I mul F key ab : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound
@@ -91,21 +77,12 @@ def candidate {m : Nat} (n D I mul F key ab : Fin m) : Project.Formula 1 m :=
   (m+6)) (0 : Fin (m+6)))) (commonRoot D.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ
   mul.succ.succ.succ.succ.succ.succ (1 : Fin (m+6)) (0 : Fin (m+6)) (3 : Fin (m+6)) (2 : Fin
   (m+6))))))))))))))))
-theorem candidate_freeClosed {m : Nat} (n D I mul F key ab : Fin m) :
-    (candidate n D I mul F key ab).FreeClosed := by
-  simp -implicitDefEqProofs [candidate,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,
-    Project.Formula.extensionalEq,ProjectSyntax.freeClosed,commonRoot_freeClosed]
-
-theorem candidate_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (n D I mul F key ab : Fin m) :
-    Project.Formula.satisfies env (candidate n D I mul F key ab) ↔
-      Candidate (env.bound n) (env.bound D) (env.bound I) (env.bound mul) (env.bound F) (env.bound key) (env.bound ab) := by
-  simp only [candidate,Candidate,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    KuratowskiZF.code_correct hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge,commonRoot_semantics hM,Project.Term.eval_bound]
-  rfl
+interpret_project_formula candidate {m} (n D I mul F key ab) ↔ Candidate
+  closed_with [PureKuratowskiProject.code, Project.Formula.extensionalEq, ProjectSyntax.freeClosed,
+    commonRoot_freeClosed]
+  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    KuratowskiZF.source_edge, commonRoot_semantics hM]
 
 theorem exists_selected_table (hM : FirstOrder.Theory.Models M nativeZF)
     (hChoice : ConstructionDirectedCardinality.Choice (M := M)) (n D I mul F : M.Carrier .set) :
@@ -303,166 +280,6 @@ theorem exists_prescription (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨P,table_wellFormed hM hP hSelect,table_prescription hM hP hSelect,
     matches_valid hF hMatch,hMatch,table_noDiagonal hSelect,fun _ _ _ _ hri hsj hDis => no_start_of_disjoint hF hSelect hri hsj hDis⟩
 
-def family {m : Nat} (n D I F : Fin m) : Project.Formula 1 m :=
-  .conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn F n))
-    (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ 1 0))
-      (ProjectSyntax.encode id (Source.SetLanguage.injection (0 : Fin (m+2)) D.succ.succ I.succ.succ)))))
-
-theorem family_freeClosed {m : Nat} (n D I F : Fin m) : (family n D I F).FreeClosed := by
-  simp -implicitDefEqProofs [family,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem family_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (n D I F : Fin m) :
-    Project.Formula.satisfies env (family n D I F) ↔
-      Family (env.bound n) (env.bound D) (env.bound I) (env.bound F) := by
-  simp only [family,Family,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.functionOn_semantics (M := M),KuratowskiZF.source_edge,
-    ForcingSupportSize.injection_semantics (M := M)]
-  rfl
-
-def exactFamily {m : Nat} (n D I mul F : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (3 : Fin (m+4))) (.bound
-  n.succ.succ.succ.succ)) (.imp (.mem (.bound (2 : Fin (m+4))) (.bound n.succ.succ.succ.succ)) (.imp (.neg
-  (Project.Formula.extensionalEq (.bound (3 : Fin (m+4))) (.bound (2 : Fin (m+4))))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ.succ (3 : Fin (m+4)) (1 : Fin (m+4))))
-  (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ.succ (2 : Fin (m+4)) (0 : Fin
-  (m+4)))) (ConstructionDiagramPlacements.exactOverlap D.succ.succ.succ.succ I.succ.succ.succ.succ
-  mul.succ.succ.succ.succ (1 : Fin (m+4)) (0 : Fin (m+4))))))))))))
-theorem exactFamily_freeClosed {m : Nat} (n D I mul F : Fin m) : (exactFamily n D I mul F).FreeClosed := by
-  simp -implicitDefEqProofs [exactFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    Project.Formula.extensionalEq,ConstructionDiagramPlacements.exactOverlap_freeClosed]
-
-theorem exactFamily_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (n D I mul F : Fin m) :
-    Project.Formula.satisfies env (exactFamily n D I mul F) ↔
-      ExactFamily (env.bound n) (env.bound D) (env.bound I) (env.bound mul) (env.bound F) := by
-  simp only [exactFamily,ExactFamily,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge,ConstructionDiagramPlacements.exactOverlap_semantics hM,Project.Term.eval_bound]
-  rfl
-
-def matchesF {m : Nat} (n D mul F P : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (5 : Fin (m+6))) (.bound
-  n.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound (4 : Fin (m+6))) (.bound
-  D.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound (3 : Fin (m+6))) (.bound
-  n.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound (2 : Fin (m+6))) (.bound
-  D.succ.succ.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  F.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (1 : Fin (m+6)))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge F.succ.succ.succ.succ.succ.succ (3 : Fin (m+6)) (0 : Fin (m+6)))) (.iff (.existsE
-  (.conj (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound (5 : Fin (m+7))) (.bound
-  (0 : Fin (m+7))) (.bound (2 : Fin (m+7)))) (Project.Formula.orderedPairMem
-  PureKuratowskiProject.convention (.bound (3 : Fin (m+7))) (.bound (0 : Fin (m+7))) (.bound (1 : Fin
-  (m+7)))))) (ConstructionMergerRelations.rel n.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ P.succ.succ.succ.succ.succ.succ (5 : Fin
-  (m+6)) (4 : Fin (m+6)) (3 : Fin (m+6)) (2 : Fin (m+6))))))))))))))))
-theorem matches_freeClosed {m : Nat} (n D mul F P : Fin m) : (matchesF n D mul F P).FreeClosed := by
-  simp -implicitDefEqProofs [matchesF,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    Project.Formula.orderedPairMem_freeClosed,ConstructionMergerRelations.rel_freeClosed]
-
-theorem matches_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (n D mul F P : Fin m) :
-    Project.Formula.satisfies env (matchesF n D mul F P) ↔
-      Matches (env.bound n) (env.bound D) (env.bound mul) (env.bound F) (env.bound P) := by
-  simp only [matchesF,Matches,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge,Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),
-    ConstructionMergerRelations.rel_semantics hM,Project.Term.eval_bound]
-  rfl
-
-def noDiagonal {m : Nat} (P : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.forallE (.neg (ConstructionMergerRelations.start P.succ.succ.succ 2 2 1 0))))
-
-theorem noDiagonal_freeClosed {m : Nat} (P : Fin m) : (noDiagonal P).FreeClosed := by
-  simp -implicitDefEqProofs [noDiagonal,Definitional.Formula.FreeClosed,ConstructionMergerRelations.start_freeClosed]
-
-theorem noDiagonal_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (P : Fin m) :
-    Project.Formula.satisfies env (noDiagonal P) ↔ NoDiagonal (env.bound P) := by
-  simp only [noDiagonal,NoDiagonal,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_neg_iff,
-    ConstructionMergerRelations.start_semantics hM]
-  rfl
-
-def disjointNone {m : Nat} (D F P : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  F.succ.succ.succ.succ (3 : Fin (m+4)) (1 : Fin (m+4)))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge F.succ.succ.succ.succ (2 : Fin (m+4)) (0 : Fin (m+4)))) (.imp (.forallE (.neg
-  (.conj (ConstructionPlacementTriple.imageAt (2 : Fin (m+5)) D.succ.succ.succ.succ.succ (0 : Fin (m+5)))
-  (ConstructionPlacementTriple.imageAt (1 : Fin (m+5)) D.succ.succ.succ.succ.succ (0 : Fin (m+5))))))
-  (.forallE (.forallE (.neg (ConstructionMergerRelations.start P.succ.succ.succ.succ.succ.succ (5 : Fin
-  (m+6)) (4 : Fin (m+6)) (1 : Fin (m+6)) (0 : Fin (m+6)))))))))))))
-theorem disjointNone_freeClosed {m : Nat} (D F P : Fin m) : (disjointNone D F P).FreeClosed := by
-  simp -implicitDefEqProofs [disjointNone,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionPlacementTriple.imageAt_freeClosed,ConstructionMergerRelations.start_freeClosed]
-
-theorem disjointNone_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D F P : Fin m) :
-    Project.Formula.satisfies env (disjointNone D F P) ↔ DisjointNone (env.bound D) (env.bound F) (env.bound P) := by
-  simp only [disjointNone,DisjointNone,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionPlacementTriple.imageAt_semantics hM,ConstructionMergerRelations.start_semantics hM]
-  rfl
-
-def result {m : Nat} (n D mul F P : Fin m) : Project.Formula 1 m :=
-  .conj (ConstructionRequestCarrier.wellFormed n D P)
-    (.conj (ConstructionMergerRelations.prescription n D P)
-      (.conj (ConstructionMergerRelations.valid n D mul P)
-        (.conj (matchesF n D mul F P) (.conj (noDiagonal P) (disjointNone D F P)))))
-
-theorem result_freeClosed {m : Nat} (n D mul F P : Fin m) : (result n D mul F P).FreeClosed := by
-  simp -implicitDefEqProofs [result,Definitional.Formula.FreeClosed,
-    ConstructionRequestCarrier.wellFormed_freeClosed,ConstructionMergerRelations.prescription_freeClosed,
-    ConstructionMergerRelations.valid_freeClosed,matches_freeClosed,noDiagonal_freeClosed,disjointNone_freeClosed]
-
-theorem result_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (n D mul F P : Fin m) :
-    Project.Formula.satisfies env (result n D mul F P) ↔
-      Result (env.bound n) (env.bound D) (env.bound mul) (env.bound F) (env.bound P) := by
-  simp only [result,Result,Project.Formula.satisfies_conj_iff,
-    ConstructionRequestCarrier.wellFormed_semantics hM,ConstructionMergerRelations.prescription_semantics hM,
-    ConstructionMergerRelations.valid_semantics hM,matches_semantics hM,noDiagonal_semantics hM,disjointNone_semantics hM]
-
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 5
-    (.imp (family 0 1 2 4) (.imp (exactFamily 0 1 2 3 4)
-      (.existsE (result (0 : Fin 5).succ (1 : Fin 5).succ (3 : Fin 5).succ (4 : Fin 5).succ 0))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,family_freeClosed,exactFamily_freeClosed,result_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    family_semantics hM,exactFamily_semantics hM,result_semantics hM]
-  exact fun hF hExact => exists_prescription hM hChoice hF hExact
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative constructionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM constructionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) constructionSentence).mp (construction_models hL hChoice)
-
 /-- Actual consumer of the ALREADY PROVED all-internal finite Merger
 property on the SAME final row; returns actual roots and exact realization
 inside Complete, with the SAME newly constructed literal prescription. -/
@@ -478,50 +295,5 @@ theorem realize_family (hM : FirstOrder.Theory.Models M nativeZF)
   have hComplete := hMergers D mul e mark H C incoming base n P hRow hn
     hResult.1 hResult.2.1 hResult.2.2.1
   exact ⟨P,hResult,hComplete⟩
-
-def realizationSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 14
-    (.imp (ConstructionSaturationMergers.allMergers (0 : Fin 14) 1 2) (.imp (ConstructionTowerHistory.row (1
-    : Fin 14) 2 3 4 5 6 7 8 9 10 2) (.imp (.mem (.bound (11 : Fin 14)) (.bound 0)) (.imp (family (11 : Fin
-    14) 3 12 13) (.imp (exactFamily (11 : Fin 14) 3 12 4 13) (.existsE (.conj (result (11 : Fin 14).succ (3
-    : Fin 14).succ (4 : Fin 14).succ (13 : Fin 14).succ 0) (ConstructionSaturationMergers.complete (11 : Fin
-    14).succ 0 (3 : Fin 14).succ (4 : Fin 14).succ))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-      ConstructionSaturationMergers.allMergers_freeClosed,ConstructionTowerHistory.row_freeClosed,
-      family_freeClosed,exactFamily_freeClosed,result_freeClosed,ConstructionSaturationMergers.complete_freeClosed]
-
-theorem realization_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence realizationSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) realizationSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    ConstructionSaturationMergers.allMergers_semantics hM,ConstructionTowerHistory.row_semantics hM,
-    family_semantics hM,exactFamily_semantics hM,result_semantics hM,
-    ConstructionSaturationMergers.complete_semantics hM,Project.Term.eval_bound]
-  exact fun hMergers hRow hn hF hExact => realize_family hM hChoice hMergers hRow hn hF hExact
-
-theorem realization_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative realizationSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM realizationSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) realizationSentence).mp (realization_models hL hChoice)
 
 end PPAC.Migration.ConstructionDiagramPrescription

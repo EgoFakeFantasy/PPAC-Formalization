@@ -20,8 +20,7 @@ theorem mapped_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply HornBinderRules.eliminate_many 2 B _ he
     have hZ1 := HornBinderRules.zf_body 2 (ZFContext.add hZ E) B
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ (p.rename (old 2)) := HornBinderRules.under_body 2 (add h E) B
-    have hw1 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (lift hw)
-    have hl1 : Derives Δ (SyntaxNumeralSyntax.numeral 2 (old 2 len)) := of_eq (SyntaxNumeralSyntax.numeral_rename 2 len (old 2)) (lift hl)
+    move_facts lift with [hw => hw1, hl => hl1 : SyntaxNumeralSyntax.numeral_rename]
     have hn1 : Derives Δ (SyntaxForestSyntax.forest 2 (old 2 w) (SyntaxAtomSyntax.two (old 2 x) (old 2 y)) (old 2 n)) := of_eq (by simp only [SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map]) (lift hn)
     have hf1 : Derives Δ (ArgumentProgramFieldSyntax.fields (old 2 w) (old 2 R) (old 2 S) (old 2 len) (old 2 n) (old 2 q)) := of_eq (ArgumentProgramFieldSyntax.fields_rename w R S len n q (old 2)) (HornBinderRules.under_body 2 (.conjR hE) B)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -35,8 +34,7 @@ theorem mapped_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply HornBinderRules.eliminate_many 2 B _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 2 (ZFContext.add hZ E) B
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ (p.rename (old 2)) := HornBinderRules.under_body 2 (add h E) B
-    have hw1 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (lift hw)
-    have hl1 : Derives Δ (SyntaxNumeralSyntax.numeral 2 (old 2 len)) := of_eq (SyntaxNumeralSyntax.numeral_rename 2 len (old 2)) (lift hl)
+    move_facts lift with [hw => hw1, hl => hl1 : SyntaxNumeralSyntax.numeral_rename]
     have hn1 : Derives Δ (SyntaxForestSyntax.forest 2 (old 2 w) (SyntaxAtomSyntax.two (old 2 x) (old 2 y)) (old 2 n)) := of_eq (by simp only [SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map]) (lift hn)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hc := Derives.conjL (Derives.conjL (Derives.conjL hB))

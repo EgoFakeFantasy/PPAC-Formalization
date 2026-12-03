@@ -8,10 +8,7 @@ open SyntaxRenameQuerySyntax (of_eq)
 theorem uniform_source_cases {m} {Γ : Context m} (mode : Mode) (w b z n q f : Fin m)
     (hctx : Derives Γ (SyntaxTermSyntax.contexts w b f)) (hg : Derives Γ (goodQueries codeMatrix (parameters w) w n f))
     (hc : Derives Γ (uniformCase mode w b z n q)) : Derives Γ (ProjectSourceCodeRecursiveSyntax.allCases w n b f) := by
-  let B := ProjectCompilerUniqueMatrixSyntax.body mode w b z n q
-  let Δ := Context.add B (raisedContext 4 Γ)
-  apply HornBinderRules.eliminate_many 4 B _ hc
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 4, hB : B := ProjectCompilerUniqueMatrixSyntax.body mode w b z n q from hc in Δ : Γ
   have hctx4 := of_eq (SyntaxTermSyntax.contexts_rename w b f (old 4)) (HornBinderRules.under_body 4 hctx B)
   have hg4 := of_eq (goodQueries_rename codeMatrix (parameters w) w n f (old 4)) (HornBinderRules.under_body 4 hg B)
   have ho := ProjectCompilerSourceMatrix.mode_source_cases mode (old 4 w) (old 4 b) (old 4 z) (old 4 n) (old 4 q) (old 4 f) (slot 4) hctx4 hg4 hB

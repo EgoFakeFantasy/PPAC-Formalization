@@ -52,18 +52,16 @@ theorem equality_exists_at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence 
   have hT := Derives.impE (.conjL (FormulaCodeKnownAtomic.equal_iff hZ w a b x y n hw hc)) (.conjL hi)
   have hm : Derives Γ (SyntaxIndexMapSyntax.maps w r s a b c d) := .conjI (.conjR hr) (.conjR hs)
   have hx := SyntaxRenameTermExistence.for_term hZ w r s a b c d x hw hm (.conjL hT)
-  let X := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxRenameTermSyntax.renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc x.castSucc (Fin.last m))
-  let Ξ := Context.add X (Context.image Formula.raise Γ)
-  apply Derives.exE (p := X) hx
+  obtain_object X := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxRenameTermSyntax.renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc x.castSucc (Fin.last m))
+    from hx in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) :=
     of_eq (by simp only [Formula.raise, omega_rename]) (under (hw) X)
   have hm1 : Derives Ξ (SyntaxIndexMapSyntax.maps w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc) :=
     of_eq (by simp only [Formula.raise, SyntaxIndexMapSyntax.maps_rename]) (under (hm) X)
   have hy1 : Derives Ξ (SyntaxTermSyntax.term w.castSucc a.castSucc b.castSucc y.castSucc) := of_eq (SyntaxTermSyntax.term_rename w a b y Fin.castSucc) (under (.conjR hT) X)
   have heY := SyntaxRenameTermExistence.for_term (ZFContext.under hZ X) w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc y.castSucc hw1 hm1 hy1
-  let Y := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (SyntaxRenameTermSyntax.renamed w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc y.castSucc.castSucc (Fin.last (m+1)))
-  let Δ := Context.add Y (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := Y) heY
+  obtain_object Y := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (SyntaxRenameTermSyntax.renamed w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc y.castSucc.castSucc (Fin.last (m+1)))
+    from heY in Δ : Ξ
   have hZ2 := ZFContext.under (ZFContext.under hZ X) Y
   have hw2 : Derives Δ (omega w.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise, omega_rename]) (under (under (hw) X) Y)
@@ -134,18 +132,16 @@ theorem membership_exists_at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidenc
   have hT := Derives.impE (.conjL (FormulaCodeKnownAtomic.member_iff hZ w a b z x y n hw hc)) (.conjL hi)
   have hm : Derives Γ (SyntaxIndexMapSyntax.maps w r s a b c d) := .conjI (.conjR hr) (.conjR hs)
   have hx := SyntaxRenameTermExistence.for_term hZ w r s a b c d x hw hm (.conjL (.conjR hT))
-  let X := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxRenameTermSyntax.renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc x.castSucc (Fin.last m))
-  let Ξ := Context.add X (Context.image Formula.raise Γ)
-  apply Derives.exE (p := X) hx
+  obtain_object X := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxRenameTermSyntax.renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc x.castSucc (Fin.last m))
+    from hx in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) :=
     of_eq (by simp only [Formula.raise, omega_rename]) (under (hw) X)
   have hm1 : Derives Ξ (SyntaxIndexMapSyntax.maps w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc) :=
     of_eq (by simp only [Formula.raise, SyntaxIndexMapSyntax.maps_rename]) (under (hm) X)
   have hy1 : Derives Ξ (SyntaxTermSyntax.term w.castSucc a.castSucc b.castSucc y.castSucc) := of_eq (SyntaxTermSyntax.term_rename w a b y Fin.castSucc) (under (.conjR (.conjR hT)) X)
   have heY := SyntaxRenameTermExistence.for_term (ZFContext.under hZ X) w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc y.castSucc hw1 hm1 hy1
-  let Y := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (SyntaxRenameTermSyntax.renamed w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc y.castSucc.castSucc (Fin.last (m+1)))
-  let Δ := Context.add Y (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := Y) heY
+  obtain_object Y := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (SyntaxRenameTermSyntax.renamed w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc y.castSucc.castSucc (Fin.last (m+1)))
+    from heY in Δ : Ξ
   have hZ2 := ZFContext.under (ZFContext.under hZ X) Y
   have hw2 : Derives Δ (omega w.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise, omega_rename]) (under (under (hw) X) Y)

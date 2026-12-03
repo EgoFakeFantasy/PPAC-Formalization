@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.SyntaxAtomExistence
+import PPAC.Migration.Internal.SyntaxAtomTyping
 
 /-! 原子码的同输入唯一性和实际解码字段唯一性。 -/
 namespace PPAC.Migration.Internal.SyntaxAtomUnique
@@ -26,14 +26,4 @@ theorem symbol_subst {m} {Γ : Context m} (w s t x y n : Fin m) (he : Derives Γ
     simpa only [Formula.instantiate, memberCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hc
   have ho := Derives.eqSubst (memberCode w.castSucc (Fin.last m) x.castSucc y.castSucc n.castSucc) he hi
   simpa only [Formula.instantiate, memberCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
-
-theorem member_same_inputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f s t x y n r : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (memberAt w b f s x y n)) (hr : Derives Γ (memberAt w b f t x y r)) : Derives Γ (.equal n r) := by
-  have heq := SyntaxZeroScalar.unique hZ w s t hw (.conjL (.conjL hn)) (.conjL (.conjL hr))
-  have hc := symbol_subst w t s x y r (eq_symm heq) (.conjR hr)
-  exact SyntaxConstructors.unique hZ 3 2 w (three s x y) n r hw (.conjR hn) hc
-
-theorem equal_same_inputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y n r : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (equalAt w b f x y n)) (hr : Derives Γ (equalAt w b f x y r)) : Derives Γ (.equal n r) :=
-  SyntaxConstructors.unique hZ 2 3 w (two x y) n r hw (.conjR hn) (.conjR hr)
 end PPAC.Migration.Internal.SyntaxAtomUnique

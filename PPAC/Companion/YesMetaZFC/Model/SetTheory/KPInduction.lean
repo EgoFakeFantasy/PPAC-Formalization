@@ -36,14 +36,6 @@ theorem KPi.models_iff_l : M.Models KPi ↔ M.Models KP ∧ Mem_ind_d M := by
       intro b
       exact (mi_core_sat_l φ ⟨b, f⟩).mpr (hi φ ⟨b, f⟩)
 
-/-- 归纳句作为原 Hilbert 推导核的理论公理使用。 -/
-theorem KPi.induction_d {n} (φ : UnarySchema n) :
-    Definitional.Project.Derives KPi (Axioms.Schema.mi_axiom φ) := by
-  have h := Logic.FirstOrder.Derives.theory_axiom
-    (free := []) (Γ := []) (T := fo_theory KPi)
-    (show fo_theory KPi (fo_sentence (Axioms.Schema.mi_axiom φ)) from ⟨_, .induction φ, rfl⟩)
-  simpa [Logic.FirstOrder.Formula.fromSentence, Logic.FirstOrder.Renaming.emptyFree] using! h
-
 /-- 所有现有 ZF 模型都给出新理论的实际实例，不增加模型存在前提。 -/
 theorem ZF.models_kpi_l (hZF : M.Models ZF) : M.Models KPi := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))

@@ -42,13 +42,6 @@ variable {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set
 variable (hpre : ForcingAtomicBasic.PreorderOn R env P)
 include hM hpre
 
-omit hM in
-theorem noValue_mono {f X a p q : M.Carrier .set}
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p P) (hq : (Project.FirstOrderSemantics.reduct M).mem q P)
-    (hqp : MapRel R env q p) (h : NoValue R H env P f X a p) : NoValue R H env P f X a q := by
-  intro r hr hrq y hy ha hm
-  exact h r hr (hpre.2 r q p hr hq hp hrq hqp) y hy ha hm
-
 /-- Exact source defaultRelation_iff, with arbitrary internal conditions and
 the actual quantifier domain in the fallback exclusion. -/
 theorem default_iff {f X x0 a y p : M.Carrier .set}
@@ -230,116 +223,6 @@ private theorem atFormula_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
       Default R H (fun j => env (base j)) (env P) (env f) (env X) (env x0) (env a) (env y) (env p) := by
   simp only [atFormula,Default,ForcingFormula.formula_semantics,five_map]
 
-def noValue {k m : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m)
-    (P f X a p : Fin m) : Formula m :=
-  let up : Fin m → Fin (m+2) := fun j => j.castSucc.castSucc
-  let rr : Fin k → Fin (m+2) := fun j => up (base j)
-  .all ((Formula.mem (Fin.last m) P.castSucc).imp
-    ((ReplacementPredicates.rel R (fun j => (base j).castSucc) (Fin.last m) p.castSucc).imp
-      (.all ((MinimalPredicates.pred H rr (Fin.last (m+1))).imp
-        ((app R H rr (up P) (up f) (up a) (Fin.last (m+1)) (Fin.last m).castSucc).imp
-          (ForcingAtomicRelations.forces false R rr (up P) (Fin.last (m+1)) (up X) (Fin.last m).castSucc).neg)))))
-
-theorem noValue_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
-    (R : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m) (P f X a p : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (noValue R H base P f X a p) ↔
-      NoValue R H (fun j => env (base j)) (env P) (env f) (env X) (env a) (env p) := by
-  simp only [noValue,NoValue,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
-    ForcingClassEvaluation.predicate_semantics (M := M),app_semantics,ForcingAtomicRelations.forces_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-private def casesFormula {k m : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m)
-    (P f X x0 a y p : Fin m) : Formula m :=
-  let up : Fin m → Fin (m+2) := fun j => j.castSucc.castSucc
-  let rr : Fin k → Fin (m+2) := fun j => up (base j)
-  let r := Fin.last (m+1)
-  .all ((Formula.mem (Fin.last m) P.castSucc).imp
-    ((ReplacementPredicates.rel R (fun j => (base j).castSucc) (Fin.last m) p.castSucc).imp
-      (.ex ((Formula.mem r (up P)).conj
-        ((ReplacementPredicates.rel R rr r (Fin.last m).castSucc).conj
-          (((app R H rr (up P) (up f) (up a) (up y) r).conj
-            (ForcingAtomicRelations.forces false R rr (up P) (up y) (up X) r)).disj
-            ((noValue R H rr (up P) (up f) (up X) (up a) r).conj
-              (ForcingAtomicRelations.forces true R rr (up P) (up y) (up x0) r))))))))
-
-private theorem casesFormula_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
-    (R : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m) (P f X x0 a y p : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (casesFormula R H base P f X x0 a y p) ↔
-      ∀ q, (Project.FirstOrderSemantics.reduct M).mem q (env P) → MapRel R (fun j => env (base j)) q (env p) →
-        ∃ r, (Project.FirstOrderSemantics.reduct M).mem r (env P) ∧ MapRel R (fun j => env (base j)) r q ∧
-          ((Force R H (fun j => env (base j)) (args3 (env f) (env a) (env y)) (env P) r (Source.SetLanguage.edge 0 1 2) ∧
-            Forces false R (fun j => env (base j)) (env P) (env y) (env X) r) ∨
-            (NoValue R H (fun j => env (base j)) (env P) (env f) (env X) (env a) r ∧
-              Forces true R (fun j => env (base j)) (env P) (env y) (env x0) r)) := by
-  simp only [casesFormula,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),app_semantics,
-    noValue_semantics,ForcingAtomicRelations.forces_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-
-def pointFormula {k m : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m)
-    (P f X x0 : Fin m) : Formula m :=
-  let up : Fin m → Fin (m+3) := fun j => j.castSucc.castSucc.castSucc
-  let rr : Fin k → Fin (m+3) := fun j => up (base j)
-  let p := (Fin.last m).castSucc.castSucc
-  let a := (Fin.last (m+1)).castSucc
-  let y := Fin.last (m+2)
-  .all ((Formula.mem (Fin.last m) P.castSucc).imp (.all (.all
-    ((atFormula R H rr (up P) (up f) (up X) (up x0) a y p).iff
-      (casesFormula R H rr (up P) (up f) (up X) (up x0) a y p)))))
-
-theorem pointFormula_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
-    (R : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m) (P f X x0 : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (pointFormula R H base P f X x0) ↔
-      ∀ p, (Project.FirstOrderSemantics.reduct M).mem p (env P) → ∀ a y,
-        (Default R H (fun j => env (base j)) (env P) (env f) (env X) (env x0) a y p ↔
-          ∀ q, (Project.FirstOrderSemantics.reduct M).mem q (env P) → MapRel R (fun j => env (base j)) q p →
-            ∃ r, (Project.FirstOrderSemantics.reduct M).mem r (env P) ∧ MapRel R (fun j => env (base j)) r q ∧
-              ((Force R H (fun j => env (base j)) (args3 (env f) a y) (env P) r (Source.SetLanguage.edge 0 1 2) ∧
-                Forces false R (fun j => env (base j)) (env P) y (env X) r) ∨
-                (NoValue R H (fun j => env (base j)) (env P) (env f) (env X) a r ∧
-                  Forces true R (fun j => env (base j)) (env P) y (env x0) r))) := by
-  simp only [pointFormula,Source.Formula.iff,Formula.Realize,atFormula_semantics,casesFormula_semantics,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  constructor
-  · intro h p hp a y
-    exact ⟨(h p hp a y).1,(h p hp a y).2⟩
-  · intro h p hp a y
-    exact ⟨(h p hp a y).mp,(h p hp a y).mpr⟩
-
-private def totalAt {k m : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m)
-    (P f X x0 a p : Fin m) : Formula m :=
-  let up : Fin m → Fin (m+3) := fun j => j.castSucc.castSucc.castSucc
-  let rr : Fin k → Fin (m+3) := fun j => up (base j)
-  let r := (Fin.last (m+1)).castSucc
-  let y := Fin.last (m+2)
-  .all ((Formula.mem (Fin.last m) P.castSucc).imp
-    ((ReplacementPredicates.rel R (fun j => (base j).castSucc) (Fin.last m) p.castSucc).imp
-      (.ex ((Formula.mem (Fin.last (m+1)) P.castSucc.castSucc).conj
-        ((ReplacementPredicates.rel R (fun j => (base j).castSucc.castSucc) (Fin.last (m+1)) (Fin.last m).castSucc).conj
-          (.ex ((MinimalPredicates.pred H rr y).conj
-            ((ForcingAtomicRelations.forces false R rr (up P) y (up X) r).conj
-              (atFormula R H rr (up P) (up f) (up X) (up x0) (up a) y r)))))))))
-
-def totalFormula {k m : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m)
-    (P f X x0 : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) P.castSucc).imp
-    ((ForcingAtomicRelations.forces false R (fun j => (base j).castSucc) P.castSucc x0.castSucc X.castSucc (Fin.last m)).imp
-      (.all (totalAt R H (fun j => (base j).castSucc.castSucc) P.castSucc.castSucc f.castSucc.castSucc X.castSucc.castSucc
-        x0.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc))))
-
-theorem totalFormula_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
-    (R : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m) (P f X x0 : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (totalFormula R H base P f X x0) ↔
-      ∀ p, (Project.FirstOrderSemantics.reduct M).mem p (env P) →
-        Forces false R (fun j => env (base j)) (env P) (env x0) (env X) p → ∀ a,
-          ∀ q, (Project.FirstOrderSemantics.reduct M).mem q (env P) → MapRel R (fun j => env (base j)) q p →
-            ∃ r, (Project.FirstOrderSemantics.reduct M).mem r (env P) ∧ MapRel R (fun j => env (base j)) r q ∧
-              ∃ y, Predicate H (fun j => env (base j)) y ∧ Forces false R (fun j => env (base j)) (env P) y (env X) r ∧
-                Default R H (fun j => env (base j)) (env P) (env f) (env X) (env x0) a y r := by
-  simp only [totalFormula,totalAt,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
-    ForcingClassEvaluation.predicate_semantics (M := M),ForcingAtomicRelations.forces_semantics (M := M),
-    atFormula_semantics,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
 private def uniqueApp {k m : Nat} (useDefault : Bool) (R : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m)
     (P f X x0 a y p : Fin m) : Formula m :=
   if useDefault then atFormula R H base P f X x0 a y p else app R H base P f a y p
@@ -381,36 +264,5 @@ theorem uniqueFormula_semantics {k m : Nat} (useDefault : Bool) (env : Fin m →
       ForcingAtomicRelations.forces_semantics (M := M),if_true,atFormula_semantics,
       Fin.lastCases_last,Fin.lastCases_castSucc]
     rfl
-
-
-def sentence {k : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (P f X x0 : Fin k) : Source.Sentence :=
-  ((ForcingAtomicBasic.preorder R id P).imp ((MinimalPredicates.pred H id x0).imp
-    ((pointFormula R H id P f X x0).conj ((totalFormula R H id P f X x0).conj
-      ((uniqueFormula false R H id P f X x0).imp (uniqueFormula true R H id P f X x0)))))).close
-
-theorem models {k : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (P f X x0 : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence (sentence R H P f X x0)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hpre hX0
-  have hpre := (ForcingAtomicBasic.preorder_semantics (M := M) env R id P).mp hpre
-  have hX0 := (ForcingClassEvaluation.predicate_semantics (M := M) env H id x0).mp hX0
-  refine ⟨(pointFormula_semantics env R H id P f X x0).mpr ?_,
-    (totalFormula_semantics env R H id P f X x0).mpr ?_,?_⟩
-  · intro p hp a y
-    exact default_iff hM hpre hp
-  · intro p hp hx0 a
-    exact total hM hpre hp hX0 hx0
-  · intro hf
-    apply (uniqueFormula_semantics true env R H id P f X x0).mpr
-    have hf := (uniqueFormula_semantics false env R H id P f X x0).mp hf
-    intro p hp a ha y hy z hz hY hZ
-    exact unique hM hpre hp hf ha hy hz hY hZ
-
-/-- Ordinary ZF in the original pure membership kernel. Full source default
-logic, totality and unique-value preservation; no Choice or L wrapper. -/
-theorem kernel_certificate {k : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (P f X x0 : Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (sentence R H P f X x0)) :=
-  ModelTransfer.derives (fun _ hM => models R H P f X x0 hM)
 
 end PPAC.Migration.ForcingDefaultRelation

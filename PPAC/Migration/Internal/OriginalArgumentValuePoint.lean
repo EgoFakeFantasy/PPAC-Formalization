@@ -19,11 +19,9 @@ theorem cons_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (thr
     (hparts : Derives Γ (TypedArgumentListElimination.consParts w k a b h t))
     : Derives Γ (fiber w mode depth parameter k c d n) := by
   have htn := Derives.conjR (StructuralConsCore.components hZ w h t n hw hhN htN hci)
-  let B := ((Formula.mem (Fin.last m) w.castSucc).conj (successor k.castSucc (Fin.last m))).conj ((SyntaxTermSyntax.term w.castSucc a.castSucc b.castSucc h.castSucc).conj (SyntaxMixedImageCodeSyntax.termList w.castSucc (Fin.last m) a.castSucc b.castSucc t.castSucc))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hparts
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [omega_rename]) (under hw B)
-  have hm1 : Derives Δ (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) mode.castSucc) := of_eq (by simp only [SyntaxNumeralSyntax.numeral_rename]) (under hm B)
+  obtain_object B := ((Formula.mem (Fin.last m) w.castSucc).conj (successor k.castSucc (Fin.last m))).conj ((SyntaxTermSyntax.term w.castSucc a.castSucc b.castSucc h.castSucc).conj (SyntaxMixedImageCodeSyntax.termList w.castSucc (Fin.last m) a.castSucc b.castSucc t.castSucc))
+    from hparts in Δ : Γ
+  move_facts (under · B) with [hw => hw1, hm => hm1 : SyntaxNumeralSyntax.numeral_rename]
   have hd1 : Derives Δ (Formula.mem depth.castSucc w.castSucc) := of_eq (by simp only [Formula.rename]) (under hd B)
   have hp1 : Derives Δ (Formula.mem parameter.castSucc w.castSucc) := of_eq (by simp only [Formula.rename]) (under hp B)
   have hpr1 : Derives Δ (OriginalNumericTermValueSyntax.promise w.castSucc mode.castSucc depth.castSucc parameter.castSucc a.castSucc b.castSucc c.castSucc d.castSucc) := of_eq (by simp only [OriginalNumericTermValueSyntax.promise_rename]) (under hpr B)
@@ -78,12 +76,9 @@ theorem property_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     (hpr : Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth parameter a b c d))
     (he : Derives Γ (OriginalArgumentValueSyntax.earlier w mode depth parameter a b c d n))
     : Derives Γ (property w mode depth parameter a b c d n) := by
-  apply Derives.allI
-  apply Derives.impI
-  let B := SyntaxMixedImageCodeSyntax.termList w.castSucc (Fin.last m) a.castSucc b.castSucc n.castSucc
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [omega_rename]) (under hw B)
-  have hm1 : Derives Δ (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) mode.castSucc) := of_eq (by simp only [SyntaxNumeralSyntax.numeral_rename]) (under hm B)
+  assume_object [1] B : SyntaxMixedImageCodeSyntax.termList w.castSucc (Fin.last m) a.castSucc b.castSucc n.castSucc
+    in_context Δ := (Context.image Formula.raise Γ)
+  move_facts (under · B) with [hw => hw1, hm => hm1 : SyntaxNumeralSyntax.numeral_rename]
   have hd1 : Derives Δ (Formula.mem depth.castSucc w.castSucc) := of_eq (by simp only [Formula.rename]) (under hd B)
   have hp1 : Derives Δ (Formula.mem parameter.castSucc w.castSucc) := of_eq (by simp only [Formula.rename]) (under hp B)
   have hc1 : Derives Δ (SyntaxTermSyntax.contexts w.castSucc c.castSucc d.castSucc) := of_eq (by simp only [SyntaxTermSyntax.contexts_rename]) (under hc B)

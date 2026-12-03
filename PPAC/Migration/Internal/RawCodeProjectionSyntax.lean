@@ -12,16 +12,13 @@ def step {m} (head : Bool) (w x y : Fin m) : Formula m := .ex (body head w.castS
 def hasStep {m} (head : Bool) (w x : Fin m) : Formula m := .ex (step head w.castSucc x.castSucc (Fin.last m))
 def matrix (head : Bool) : Formula 3 := step head 0 1 2
 
-theorem body_rename {m l} (head : Bool) (w x y p : Fin m) (ρ : Fin m → Fin l) :
-    (body head w x y p).rename ρ = body head (ρ w) (ρ x) (ρ y) (ρ p) := by
+derive_rename body {m l} (head : Bool) (w x y p : Fin m) (ρ : Fin m → Fin l) by
   simp only [body, Formula.rename, PairingProjectionSyntax.step_rename]
 
-theorem step_rename {m l} (head : Bool) (w x y : Fin m) (ρ : Fin m → Fin l) :
-    (step head w x y).rename ρ = step head (ρ w) (ρ x) (ρ y) := by
+derive_rename step {m l} (head : Bool) (w x y : Fin m) (ρ : Fin m → Fin l) by
   simp only [step, Formula.rename, body_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem hasStep_rename {m l} (head : Bool) (w x : Fin m) (ρ : Fin m → Fin l) :
-    (hasStep head w x).rename ρ = hasStep head (ρ w) (ρ x) := by
+derive_rename hasStep {m l} (head : Bool) (w x : Fin m) (ρ : Fin m → Fin l) by
   simp only [hasStep, Formula.rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_rel {m} (head : Bool) (ρ : Fin 1 → Fin m) (x y : Fin m) :
@@ -64,21 +61,7 @@ def recursors {m} (head : Bool) (w a : Fin m) : Formula m :=
 def iteration {m} (head : Bool) (w a r y : Fin m) : Formula m :=
   NaturalEvaluationSyntax.evaluation (matrix head) (params w) w a r y
 
-def iterationFiber {m} (head : Bool) (w a r : Fin m) : Formula m :=
-  NaturalEvaluationSyntax.uniqueValue (matrix head) (params w) w a r
-
-theorem recursors_rename {m k} (head : Bool) (w a : Fin m) (s : Fin m → Fin k) :
-    (recursors head w a).rename s = recursors head (s w) (s a) := by
-  simp only [recursors, OrdinalRecursionExistenceSyntax.allUnique_rename, NaturalRecursionSyntax.extend_rename, params]
-  rfl
-
-theorem iteration_rename {m k} (head : Bool) (w a r y : Fin m) (s : Fin m → Fin k) :
-    (iteration head w a r y).rename s = iteration head (s w) (s a) (s r) (s y) := by
+derive_rename iteration {m k} (head : Bool) (w a r y : Fin m) (s : Fin m → Fin k) by
   simp only [iteration, NaturalEvaluationSyntax.evaluation_rename, params]
-  rfl
-
-theorem iterationFiber_rename {m k} (head : Bool) (w a r : Fin m) (s : Fin m → Fin k) :
-    (iterationFiber head w a r).rename s = iterationFiber head (s w) (s a) (s r) := by
-  simp only [iterationFiber, NaturalEvaluationSyntax.uniqueValue_rename, params]
   rfl
 end PPAC.Migration.Internal.RawCodeProjectionSyntax

@@ -5,9 +5,7 @@ import PPAC.Migration.ForcingLeastOccurrence
 import PPAC.Migration.ForcingCheckOrdinal
 
 namespace PPAC.Migration.ForcingOrderedSections
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args3)
 open ForcingMapConditions (MapRel)
@@ -19,12 +17,8 @@ open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingCheckName (Checked)
 open ForcingRawRank (Ordinal)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 100000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- An actual internal ordinal/check/injection witness below q. -/
 def Witness {k : Nat} (L : Formula (k+2)) (H : Formula (k+1)) (env : Fin k → M.Carrier .set)
@@ -76,103 +70,6 @@ theorem wellorderable_check_dense (hM : FirstOrder.Theory.Models M nativeZF) {k 
   exact Fin.cases (ForcingAtomicBasic.eq_refl hM hpre J t ht)
     (Fin.cases (ForcingAtomicBasic.eq_refl hM hpre X t ht)
       (Fin.cases (ForcingAtomicBasic.eq_mono hM hpre ht hts hEq) (fun i => Fin.elim0 i))) j
-
-def witness {k m : Nat} (L : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m)
-    (P top X q : Fin m) : Formula m :=
-  let up : Fin m → Fin (m+4) := fun j => j.castSucc.castSucc.castSucc.castSucc
-  let b : Fin k → Fin (m+4) := fun j => up (base j)
-  let r := (Fin.last m).castSucc.castSucc.castSucc
-  let beta := (Fin.last (m+1)).castSucc.castSucc
-  let checked := (Fin.last (m+2)).castSucc
-  let J := Fin.last (m+3)
-  .ex (.ex (.ex (.ex ((Formula.mem r (up P)).conj
-    ((ReplacementPredicates.rel L b r (up q)).conj
-      ((OrdinalSyntax.ordinal beta).conj ((ForcingCheckName.checkName (up top) beta checked).conj
-        ((MinimalPredicates.pred H b J).conj
-          (ForcingFormula.formula L H b (args3 J (up X) checked) (up P) r (Source.SetLanguage.injection 0 1 2))))))))))
-
-theorem witness_semantics {k m : Nat} (v : Fin m → M.Carrier .set)
-    (L : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m) (P top X q : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem v (witness L H base P top X q) ↔
-      Witness L H (fun j => v (base j)) (v P) (v top) (v X) (v q) := by
-  simp only [witness,Witness,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
-    ForcingRawRank.ordinal_semantics (M := M),ForcingCheckName.checkName_semantics (M := M),
-    ForcingClassEvaluation.predicate_semantics (M := M),ForcingFormula.formula_semantics,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  have hV (r beta checked J : M.Carrier .set) :
-      (fun j => Fin.lastCases J (Fin.lastCases checked (Fin.lastCases beta (Fin.lastCases r v)))
-        (args3 (Fin.last (m+3)) X.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc j)) =
-          args3 J (v X) checked := by
-    funext j
-    refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (fun i => Fin.elim0 i))) j
-    · change Fin.lastCases J (Fin.lastCases checked (Fin.lastCases beta (Fin.lastCases r v)))
-        (Fin.last (m+3)) = J
-      rw [Fin.lastCases_last]
-    · change Fin.lastCases J (Fin.lastCases checked (Fin.lastCases beta (Fin.lastCases r v)))
-        X.castSucc.castSucc.castSucc.castSucc = v X
-      rw [Fin.lastCases_castSucc,Fin.lastCases_castSucc,Fin.lastCases_castSucc,Fin.lastCases_castSucc]
-    · change Fin.lastCases J (Fin.lastCases checked (Fin.lastCases beta (Fin.lastCases r v)))
-        (Fin.last (m+2)).castSucc = checked
-      rw [Fin.lastCases_castSucc,Fin.lastCases_last]
-  constructor
-  · rintro ⟨r,beta,checked,J,hr,hrq,hBeta,hChecked,hJ,hForce⟩
-    rw [hV] at hForce
-    exact ⟨r,hr,hrq,beta,hBeta,checked,hChecked,J,hJ,hForce⟩
-  · rintro ⟨r,hr,hrq,beta,hBeta,checked,hChecked,J,hJ,hForce⟩
-    refine ⟨r,beta,checked,J,hr,hrq,hBeta,hChecked,hJ,?_⟩
-    rw [hV]
-    exact hForce
-
-def denseChecked {k m : Nat} (L : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m)
-    (P top X p : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) P.castSucc).imp
-    ((ReplacementPredicates.rel L (fun j => (base j).castSucc) (Fin.last m) p.castSucc).imp
-      (witness L H (fun j => (base j).castSucc) P.castSucc top.castSucc X.castSucc (Fin.last m))))
-
-theorem denseChecked_semantics {k m : Nat} (v : Fin m → M.Carrier .set)
-    (L : Formula (k+2)) (H : Formula (k+1)) (base : Fin k → Fin m) (P top X p : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem v (denseChecked L H base P top X p) ↔
-      ∀ q, (Project.FirstOrderSemantics.reduct M).mem q (v P) → MapRel L (fun j => v (base j)) q (v p) →
-        Witness L H (fun j => v (base j)) (v P) (v top) (v X) q := by
-  simp only [denseChecked,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),witness_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-
-def sentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul top X p : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    ([ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)),
-      ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G),
-      ProjectSyntax.encode id (ForcingNormalFilter.normal I G F),
-      ProjectSyntax.encode id (ForcingWithTopCarrier.empty top),
-      ProjectSyntax.encode id (ForcingAtomicBasic.preorder (orderFormula (rho 0) mul) id (rho 6)),
-      .mem (.bound p) (.bound (rho 6)),
-      ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) id
-        (args1 X) (rho 6) p (ForcingCheckOrdinal.wellorderable 0))].foldr Definitional.Formula.imp
-          (ProjectSyntax.encode id (denseChecked (orderFormula (rho 0) mul) (domain rho G F) id (rho 6) top X p)))
-  freeClosed := by
-    simp -implicitDefEqProofs [List.foldr,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul top X p : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (sentence rho I K B w G F mul top X p)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [List.foldr,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingProductFamily.presentation_semantics,
-    ForcingLabelPermutations.carrier_semantics,ForcingNormalFilter.normal_semantics,ForcingWithTopCarrier.empty_semantics,
-    ForcingAtomicBasic.preorder_semantics,ForcingFormula.formula_semantics,denseChecked_semantics,id_eq]
-  intro hPres hG hF ht hpre hp hWo
-  have hV : (fun j => env (args1 X j)) = args1 (env X) := by
-    funext j
-    exact Fin.cases rfl (fun i => Fin.elim0 i) j
-  apply wellorderable_check_dense hM env rho I K B w G F mul top hPres hG hF ht hpre hp
-  rw [hV] at hWo
-  exact hWo
-
-theorem kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul top X p : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (sentence rho I K B w G F mul top X p)) :=
-  ModelTransfer.derives (fun _ hM => models rho I K B w G F mul top X p hM)
 
 -- Retain the existing native injection eliminator verbatim; see SOURCE_LOCK.
 private theorem injection_one (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
@@ -293,63 +190,5 @@ theorem indexedSection_exists (hM : FirstOrder.Theory.Models M nativeZF) {k : Na
     intro y hy r hr hrq hMY s hs hsr hJi
     exact (h ⟨s,hs,hpre.2 s r q hs hr hq hsr hrq,y,hy,
       ForcingAtomicBasic.mem_mono hM hpre hs hsr hMY,hJi⟩).elim
-
-/-- Source single-fiber existence in the actual product system. The HS
-empty name is constructed from existing empty/action/normal-filter proofs. -/
-def sectionSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F mul top f X Y J O i p : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    ([ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)),
-      ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G),
-      ProjectSyntax.encode id (ForcingNormalFilter.normal I G F),
-      ProjectSyntax.encode id (ForcingWithTopCarrier.empty top),
-      ProjectSyntax.encode id (ForcingAtomicBasic.preorder (orderFormula (rho 0) mul) id (rho 6)),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F i),
-      .mem (.bound p) (.bound (rho 6)),
-      ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) id
-        (args3 f X Y) (rho 6) p (Source.SetLanguage.surjection 0 1 2)),
-      ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) id
-        (args3 J Y O) (rho 6) p (Source.SetLanguage.injection 0 1 2))].foldr Definitional.Formula.imp
-          (ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) id
-            (ForcingMapCalculus.five f X Y J i) (rho 6) p (.ex indexedSection))))
-  freeClosed := by
-    simp -implicitDefEqProofs [List.foldr,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem section_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul top f X Y J O i p : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (sectionSentence rho I K B w G F mul top f X Y J O i p)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [List.foldr,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingProductFamily.presentation_semantics,
-    ForcingLabelPermutations.carrier_semantics,ForcingNormalFilter.normal_semantics,ForcingWithTopCarrier.empty_semantics,
-    ForcingAtomicBasic.preorder_semantics,ForcingHS.hs_semantics,ForcingFormula.formula_semantics,id_eq]
-  intro hPres hG hF ht hpre hi hp hf hJ
-  have h3 (a b c : Fin k) : (fun j => env (args3 a b c j)) = args3 (env a) (env b) (env c) := by
-    funext j
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun n => Fin.elim0 n))) j
-  have h5 : (fun j => env (ForcingMapCalculus.five f X Y J i j)) =
-      ForcingMapCalculus.five (env f) (env X) (env Y) (env J) (env i) := by
-    funext j
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun n => Fin.elim0 n))))) j
-  rw [h3 f X Y] at hf
-  rw [h3 J Y O] at hJ
-  rw [h5]
-  let v7 : Fin 7 → M.Carrier .set := fun j => env (rho j)
-  have hActions := ForcingProductFamily.family hM v7 hPres hG
-  have hEmpty := ForcingHS.empty_hs hM actionFormula v7 (env G) (env (rho 6)) (env F) (env top) (by
-    intro pi hpi
-    obtain ⟨act,hAct⟩ := hActions.1 pi hpi
-    exact ⟨act,hAct,(hActions.2 pi act hpi hAct).1⟩) hF.1 ht
-  exact indexedSection_exists hM hpre hp (env f) (env X) (env Y) (env J) (env O) (env i) (env top)
-    ((domain_semantics env rho G F (env i)).mpr hi)
-    ((domain_semantics env rho G F (env top)).mpr hEmpty) hf hJ
-
-theorem section_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul top f X Y J O i p : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence
-      (sectionSentence rho I K B w G F mul top f X Y J O i p)) :=
-  ModelTransfer.derives (fun _ hM => section_models rho I K B w G F mul top f X Y J O i p hM)
 
 end PPAC.Migration.ForcingOrderedSections

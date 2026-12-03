@@ -18,9 +18,8 @@ theorem case_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply HornBinderRules.eliminate_many 3 B _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 3 (ZFContext.add hZ E) B
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ (p.rename (old 3)) := HornBinderRules.under_body 3 (add h E) B
-    have hw1 : Derives Δ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (lift hw)
-    have hs1 : Derives Δ (SyntaxAtomSyntax.zeroScalar (old 3 w) (old 3 s)) := of_eq (SyntaxAtomSyntax.zeroScalar_rename w s (old 3)) (lift hs)
-    have hn1 : Derives Δ (SyntaxAtomSyntax.memberCode (old 3 w) (old 3 s) (old 3 x) (old 3 y) (old 3 n)) := of_eq (SyntaxAtomSyntax.memberCode_rename w s x y n (old 3)) (lift hn)
+    move_facts lift with [hw => hw1, hs => hs1 : SyntaxAtomSyntax.zeroScalar_rename,
+      hn => hn1 : SyntaxAtomSyntax.memberCode_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hArgs := OriginalArgumentRunNaturality.input_natural hZ1 2 _ _ _ _ _ _ hw1 (.conjR hB)
     have hRecover := OriginalFormulaMemberApplication.recover_at_member hZ1 (old 3 w) (slot 3 0) (old 3 s) (old 3 x) (old 3 y) (slot 3 1) (old 3 n) hw1 hs1 hn1 hArgs (.conjL (.conjL hB))
@@ -33,9 +32,8 @@ theorem case_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply HornBinderRules.eliminate_many 3 B _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 3 (ZFContext.add hZ E) B
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ (p.rename (old 3)) := HornBinderRules.under_body 3 (add h E) B
-    have hw1 : Derives Δ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (lift hw)
-    have hs1 : Derives Δ (SyntaxAtomSyntax.zeroScalar (old 3 w) (old 3 s)) := of_eq (SyntaxAtomSyntax.zeroScalar_rename w s (old 3)) (lift hs)
-    have hn1 : Derives Δ (SyntaxAtomSyntax.memberCode (old 3 w) (old 3 s) (old 3 x) (old 3 y) (old 3 n)) := of_eq (SyntaxAtomSyntax.memberCode_rename w s x y n (old 3)) (lift hn)
+    move_facts lift with [hw => hw1, hs => hs1 : SyntaxAtomSyntax.zeroScalar_rename,
+      hn => hn1 : SyntaxAtomSyntax.memberCode_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hInput := Derives.impE (.conjR (OriginalFormulaMemberApplication.member_at_forest_iff hZ1 (old 3 w) (slot 3 0) (old 3 s) (old 3 x) (old 3 y) (slot 3 1) (old 3 n) hw1 (.conjL hB) hs1 (.conjL (.conjR hB)))) hn1
     have hData := Derives.conjI (Derives.conjI hInput (.conjL (.conjR (.conjR hB)))) (.conjR (.conjR (.conjR hB)))

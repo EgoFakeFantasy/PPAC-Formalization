@@ -24,11 +24,6 @@ def instructionTree : Instruction → Tree
   | .single tag advance => .node 3 [leaf tag, leaf (if advance then 1 else 0)]
   | .binary kind => .node 4 [leaf kind.val]
 
-def programTree : Program → Tree
-  | .branch instruction => .node 0 [instructionTree instruction]
-  | .either left right => .node 1 [programTree left, programTree right]
-  | .reject => leaf 2
-
 def formulaProgram : Program := .either
   (.either (.branch (.nullary false)) (.branch (.nullary true)))
   (.either (.branch .membership)
@@ -56,8 +51,7 @@ def run {m} : Program → Fin m → Fin m → Fin m → Fin m → Fin m → Fin 
 def step {m} (w R S a b c d h n q : Fin m) : Formula m :=
   (FormulaCodeSyntax.formulaCode w n a b).conj (run formulaProgram w R S a b c d h n q)
 
-theorem compileInstruction_rename {m k} (instruction : Instruction) (w R S a b c d h n q : Fin m) (ρ : Fin m → Fin k) :
-    (compileInstruction instruction w R S a b c d h n q).rename ρ = compileInstruction instruction (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ h) (ρ n) (ρ q) := by
+derive_rename compileInstruction {m k} (instruction : Instruction) (w R S a b c d h n q : Fin m) (ρ : Fin m → Fin k) by
   cases instruction with
   | nullary truth => simp only [compileInstruction, FormulaTransformAtomSyntax.nullary_rename]
   | membership => simp only [compileInstruction, FormulaTransformAtomSyntax.membership_rename]
@@ -65,15 +59,12 @@ theorem compileInstruction_rename {m k} (instruction : Instruction) (w R S a b c
   | single tag advance => simp only [compileInstruction, FormulaTransformLogicalSyntax.single_rename]
   | binary kind => simp only [compileInstruction, FormulaTransformLogicalSyntax.binary_rename]
 
-theorem run_rename {m k} (program : Program) (w R S a b c d h n q : Fin m) (ρ : Fin m → Fin k) :
-    (run program w R S a b c d h n q).rename ρ = run program (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ h) (ρ n) (ρ q) := by
+derive_rename run {m k} (program : Program) (w R S a b c d h n q : Fin m) (ρ : Fin m → Fin k) by
   induction program with
   | branch instruction => exact compileInstruction_rename instruction w R S a b c d h n q ρ
   | either left right hl hr => simp only [run, Formula.rename, hl, hr]
   | reject => rfl
 
-theorem step_rename {m k} (w R S a b c d h n q : Fin m) (ρ : Fin m → Fin k) :
-    (step w R S a b c d h n q).rename ρ = step (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ h) (ρ n) (ρ q) := by
-  simp only [step, Formula.rename, FormulaCodeSyntax.formulaCode_rename, run_rename]
+derive_rename step {m k} (w R S a b c d h n q) with ρ using [Formula.rename, FormulaCodeSyntax.formulaCode_rename, run_rename]
 
 end PPAC.Migration.Internal.FormulaTransformProgramSyntax

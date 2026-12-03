@@ -65,22 +65,6 @@ theorem hs_action (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   intro sigma
   exact (hm sigma).mp (hall sigma)
 
-def sentence {k : Nat} (A : Formula (k+2)) (G P F c r i sigma : Fin k) : Source.Sentence :=
-  ((context A id G P F c r i).imp (preservesAt A id G P F r sigma)).close
-
-theorem models {k : Nat} (A : Formula (k+2)) (G P F c r i sigma : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (sentence A G P F c r i sigma)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hc
-  exact (preservesAt_semantics (M := M) env A id G P F r sigma).mpr
-    (hs_action hM ((ForcingStabilizerTransport.context_semantics (M := M) env A id G P F c r i).mp hc) (env sigma))
-
-theorem kernel_certificate {k : Nat} (A : Formula (k+2)) (G P F c r i sigma : Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (sentence A G P F c r i sigma)) :=
-  ModelTransfer.derives (fun _ hM => models A G P F c r i sigma hM)
-
 /-- Discharge the two name-domain obligations for actual HS, using both source
 normal-filter conjugations and the already constructed inverse name action. -/
 theorem domain_transport_graphs (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
@@ -102,40 +86,5 @@ theorem domain_transport_graphs (hM : FirstOrder.Theory.Models M nativeZF) {k : 
       (ForcingHS.isName hyHS) hx
     exact ⟨x,(ForcingHS.predicate_semantics (M := M) A G P F params x).mpr hxHS,
       (ForcingNameConjugacy.action_iff params P r x y).mpr hback⟩
-
-theorem domain_transport (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (A : Formula (k+2)) (params : Fin k → M.Carrier .set) (G P F c d r i : Fin k)
-    (hf : Context A params (params G) (params P) (params F) (params c) (params r) (params i))
-    (hb : Context A params (params G) (params P) (params F) (params d) (params i) (params r)) :
-    ForcingFormulaSymmetry.DomainTransport (ForcingConditionAction.actFormula P r) (ForcingHS.predicate A G P F) params :=
-  domain_transport_graphs hM A params G P F r i (params c) (params d) hf hb
-
-/-- The original full formula symmetry now uses the actual HS domain; no
-arbitrary H-domain closure or surjectivity premise remains in this sentence. -/
-def formulaSentence {k n : Nat} (A R : Formula (k+2)) (v w : Fin n → Fin k)
-    (G P F c d r i p p' : Fin k) (phi : Formula n) : Source.Sentence :=
-  ((context A id G P F c r i).imp ((context A id G P F d i r).imp
-    ((ForcingAtomicSymmetry.orderOn R P r).imp
-      (ForcingFormulaSymmetry.conclusion (ForcingConditionAction.actFormula P r) R
-        (ForcingHS.predicate A G P F) v w P p p' phi)))).close
-
-theorem formula_models {k n : Nat} (A R : Formula (k+2)) (v w : Fin n → Fin k)
-    (G P F c d r i p p' : Fin k) (phi : Formula n) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (formulaSentence A R v w G P F c d r i p p' phi)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hf hb ho
-  have hf' := (ForcingStabilizerTransport.context_semantics (M := M) env A id G P F c r i).mp hf
-  have hb' := (ForcingStabilizerTransport.context_semantics (M := M) env A id G P F d i r).mp hb
-  exact ForcingFormulaSymmetry.conclusion_models hM (ForcingConditionAction.actFormula P r) R
-    (ForcingHS.predicate A G P F) v w P p p' phi env
-    (ForcingAtomicSymmetry.action_transport R env P r hf'.2.2.1
-      ((ForcingAtomicSymmetry.orderOn_semantics (M := M) env R P r).mp ho))
-    (domain_transport hM A env G P F c d r i hf' hb')
-
-theorem formula_kernel_certificate {k n : Nat} (A R : Formula (k+2)) (v w : Fin n → Fin k)
-    (G P F c d r i p p' : Fin k) (phi : Formula n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (formulaSentence A R v w G P F c d r i p p' phi)) :=
-  ModelTransfer.derives (fun _ hM => formula_models A R v w G P F c d r i p p' phi hM)
 
 end PPAC.Migration.ForcingHSAction

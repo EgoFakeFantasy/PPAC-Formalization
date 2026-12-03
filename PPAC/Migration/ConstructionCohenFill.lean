@@ -5,18 +5,12 @@ ordinal image bounds and the existing compatible-condition union. -/
 import PPAC.Migration.ConstructionCohenCompatibility
 
 namespace PPAC.Migration.ConstructionCohenFill
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingCohenCoordinates (Cartesian)
 open ForcingCohenConditions (Condition)
 open ForcingSupportSize (Small)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Fill (A p bit r : M.Carrier .set) : Prop := ∀ z,
   (Project.FirstOrderSemantics.reduct M).mem z r ↔
@@ -123,42 +117,5 @@ theorem exists_fill (hM : FirstOrder.Theory.Models M nativeZF)
     intro a b c hab hac
     exact False.elim ((hFedge a c hac).2.2 ⟨b,hab⟩))
   exact ⟨r,hr,fun z => (hUnion z).trans (or_congr Iff.rfl (hFmem z))⟩
-
-def fill {m : Nat} (A p bit r : Fin m) : Project.Formula 1 m :=
-  (.forallE (.iff (.mem (.bound 0) (.bound r.succ)) (.disj (.mem (.bound 0) (.bound p.succ)) (.existsE (.conj (.mem (.bound 0) (.bound A.succ.succ)) (.conj (PureKuratowskiProject.code (.bound 1) (.bound 0) (.bound bit.succ.succ)) (.neg (.existsE (ProjectSyntax.encode id (Source.SetLanguage.edge p.succ.succ.succ 1 0))))))))))
-
-theorem fill_freeClosed {m : Nat} (A p bit r : Fin m) : (fill A p bit r).FreeClosed := by
-  simp -implicitDefEqProofs [fill,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,PureKuratowskiProject.code]
-
-theorem fill_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (A p bit r : Fin m) :
-    Project.Formula.satisfies env (fill A p bit r) ↔ Fill (env.bound A) (env.bound p) (env.bound bit) (env.bound r) := by
-  simp only [fill,Fill,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    KuratowskiZF.code_correct hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
-
-def constructionSentence {m : Nat} (w C B S A p bit : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian C B S)) (.imp (Project.Formula.subset (.bound A) (.bound C)) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small A w)) (.imp (.mem (.bound bit) (.bound B)) (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition S w p)) (.existsE (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition S.succ w.succ 0)) (fill A.succ p.succ bit.succ 0)))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega,Project.Formula.subset,fill_freeClosed]
-
-theorem construction_models {m : Nat} (w C B S A p bit : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence w C B S A p bit)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence w C B S A p bit)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_subset_iff,
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingCohenConditions.condition_semantics (M := M),
-    ForcingSupportSize.small_semantics (M := M),fill_semantics hM]
-  exact exists_fill hM
-
-theorem construction_kernel_certificate {m : Nat} (w C B S A p bit : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence w C B S A p bit)) :=
-  ModelTransfer.derives (fun _ hM => construction_models w C B S A p bit hM)
 
 end PPAC.Migration.ConstructionCohenFill

@@ -12,15 +12,9 @@ theorem step_from_predecessors {n m} {Γ : Context m} (hA : OrdinalRecursionCont
     (ht : Derives Γ (total p ρ)) (hdet : Derives Γ (deterministic p ρ))
     (ha : Derives Γ (ordinal a)) (hpred : Derives Γ (predecessors p ρ a)) : Derives Γ (recursorExists p ρ a) := by
   have hex := OrdinalRecursionCollection.exists_family hA p ρ a hr ht hdet ha hpred
-  let C := family p (paramsUp ρ) (Fin.last m) a.castSucc
-  let Ξ := Context.add C (Context.image Formula.raise Γ)
-  change Derives Γ (.ex C) at hex
-  apply Derives.exE (p := C) hex
+  obtain_object [change] C := family p (paramsUp ρ) (Fin.last m) a.castSucc from hex in Ξ : Γ
   have hAC := OrdinalRecursionContext.under hA C
-  have hdetC : Derives Ξ (deterministic p (paramsUp ρ)) := by
-    simpa only [Formula.raise, deterministic_rename] using under hdet C
-  have haC : Derives Ξ (ordinal a.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under ha C
+  move_facts (under · C) with [hdet => hdetC : deterministic_rename, ha => haC : ordinal_rename]
   have hC : Derives Ξ C := .hyp (Or.inl rfl)
   simpa only [Formula.raise, recursorExists_rename] using OrdinalRecursionUnion.exists_union hAC p (paramsUp ρ)
     (Fin.last m) a.castSucc hdetC haC hC
@@ -34,10 +28,7 @@ theorem predecessors_from_below {n m} {Γ : Context m} (p : Formula (n+3)) (ρ :
     simpa only [Formula.raise, ordinal_rename] using Derives.rename Fin.castSucc ha
   have hb' : Derives Δ (SetInductionSyntax.below (existenceMatrix p) (paramsUp ρ) a.castSucc) := by
     simpa only [Formula.raise, SetInductionSyntax.below_rename] using Derives.rename Fin.castSucc hb
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) a.castSucc
-  let Ξ := Context.add M Δ
-  have hx : Derives Ξ M := .hyp (Or.inl rfl)
+  assume_object M : Formula.mem (Fin.last m) a.castSucc in_context Ξ := Δ with_fact hx
   have hpoint : Derives Ξ ((ordinal (Fin.last m)).imp (recursorExists p (paramsUp ρ) (Fin.last m))) := by
     simpa only [existence_pred, existsAt] using Derives.impE
       (add (SetInductionSyntax.below_at (existenceMatrix p) (paramsUp ρ) a.castSucc (Fin.last m) hb') M) hx

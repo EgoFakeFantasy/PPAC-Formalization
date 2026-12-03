@@ -8,14 +8,8 @@ theorem zero_cut {m} {Γ : Context m} (w i : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
     (hi : Derives Γ (isInductive i)) (hc : Derives Γ (cut w i)) : Derives Γ (zeroIn w) := by
   have hz := Derives.conjL hi
-  let Z := (Formula.mem (Fin.last m) i.castSucc).conj (empty (Fin.last m))
-  let Γz := Context.add Z (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Z) at hz
-  apply Derives.exE (p := Z) hz
-  have heZ : Derives Γz (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he Z
-  have hcZ : Derives Γz (cut w.castSucc i.castSucc) := by
-    simpa only [Formula.raise, cut_rename] using under hc Z
+  obtain_object [change] Z := (Formula.mem (Fin.last m) i.castSucc).conj (empty (Fin.last m)) from hz in Γz : Γ
+  move_facts (under · Z) with [he => heZ : closed_rename, hc => hcZ : cut_rename]
   have hZ : Derives Γz Z := .hyp (Or.inl rfl)
   have hu := empty_universal (Fin.last m) heZ (.conjR hZ)
   have hw := Derives.impE (.conjR (cut_at w.castSucc i.castSucc (Fin.last m) hcZ)) (.conjI (.conjL hZ) hu)
@@ -31,14 +25,9 @@ theorem step_cut {m} {Γ : Context m} (w i x : Fin m)
     Derives Γ (stepIn w x) := by
   have hix := Derives.impE (.conjL (cut_at w i x hc)) hx
   have ht := Derives.impE (step_at i x hi) (.conjL hix)
-  let T := (Formula.mem (Fin.last m) i.castSucc).conj (successor (Fin.last m) x.castSucc)
-  let Γt := Context.add T (Context.image Formula.raise Γ)
-  change Derives Γ (.ex T) at ht
-  apply Derives.exE (p := T) ht
-  have heT : Derives Γt (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he T
-  have hcT : Derives Γt (cut w.castSucc i.castSucc) := by
-    simpa only [Formula.raise, cut_rename] using under hc T
+  obtain_object [change] T := (Formula.mem (Fin.last m) i.castSucc).conj (successor (Fin.last m) x.castSucc)
+    from ht in Γt : Γ
+  move_facts (under · T) with [he => heT : closed_rename, hc => hcT : cut_rename]
   have hxT : Derives Γt (universal x.castSucc) := by
     simpa only [Formula.raise, universal_rename] using under (Derives.conjR hix) T
   have hT : Derives Γt T := .hyp (Or.inl rfl)

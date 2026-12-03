@@ -5,9 +5,7 @@ proved transportHom, rather than assuming its conservative simulation. -/
 import PPAC.Migration.ConstructionProbeTransportCommon
 
 namespace PPAC.Migration.ConstructionProbeConservativeSimulation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw ConstructionProbeRawAction ConstructionProbeGates
 open ConstructionProbeWord (WordCarrier word_raw)
 open ConstructionProbeOldEmbedding (OldGraph old_dvd_iff_headDiv)
@@ -18,16 +16,10 @@ open ConstructionProbeConservative (Conservative)
 open ConstructionProbeSharedIntersections (ConditionalJoins)
 open ConstructionProbeLiftHom (PreservesProducts)
 open ConstructionProbeWordTransport (WordGraph)
-open ConstructionBaseMonoid (Divides)
-open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (MapsTo Injection)
 open ForcingConditionGraphs (function_input)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem transport_conservative (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g H W WN E EN e eN I IN G GN unit unitN O ON : M.Carrier .set}
@@ -92,68 +84,5 @@ theorem exists_transport_conservative (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨H,hGraph,hMul,hOneH,transport_conservative hM hw hz hzw hm hmN hAlpha hAlphaN hf hPres hAlphabet hb
     hW hWN hG hGN hUnit hUnitN hH hGraph hMul hO hON hJ hA hC⟩
 
-open ConstructionProbeAlphabet (alphabet alphabet_freeClosed alphabet_semantics)
-open ConstructionProbeAlphabetMapSyntax (alphabetSimulation alphabetSimulation_freeClosed alphabetSimulation_semantics)
-open ConstructionProbeConservativeSyntax (conservative conservative_freeClosed conservative_semantics)
-open ConstructionProbeOldEmbeddingSyntax (oldGraph oldGraph_freeClosed oldGraph_semantics)
-open ConstructionProbeWordMonoidSyntax (multiplicationGraph multiplicationGraph_freeClosed multiplicationGraph_semantics)
-open ConstructionProbeLiftHomSyntax (preservesProducts preservesProducts_freeClosed preservesProducts_semantics)
-open ConstructionProbeWord (wordCarrier wordCarrier_freeClosed wordCarrier_semantics)
-open ConstructionProbeWordTransport (wordGraph wordGraph_freeClosed wordGraph_semantics)
-open ConstructionProbeSharedIntersections (conditionalJoins conditionalJoins_freeClosed conditionalJoins_semantics)
-
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 28
-    (.imp (Project.Formula.isOmega (.bound (0 : Fin 28))) (.imp (Project.Formula.isEmpty (.bound (5 : Fin
-    28))) (.imp (.mem (.bound (5 : Fin 28)) (.bound (0 : Fin 28))) (.imp (ProjectSyntax.encode id
-    (ForcingDiagramPoset.leftCancelMonoid (1 : Fin 28) (6 : Fin 28) (18 : Fin 28))) (.imp
-    (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (2 : Fin 28) (7 : Fin 28) (19 : Fin 28)))
-    (.imp (alphabet (1 : Fin 28) (6 : Fin 28) (18 : Fin 28) (3 : Fin 28) (20 : Fin 28) (8 : Fin 28) (16 : Fin
-    28)) (.imp (alphabet (2 : Fin 28) (7 : Fin 28) (19 : Fin 28) (4 : Fin 28) (21 : Fin 28) (9 : Fin 28) (17 :
-    Fin 28)) (.imp (conservative (1 : Fin 28) (2 : Fin 28) (6 : Fin 28) (7 : Fin 28) (12 : Fin 28)) (.imp
-    (preservesProducts (6 : Fin 28) (7 : Fin 28) (12 : Fin 28)) (.imp (alphabetSimulation (3 : Fin 28) (4 :
-    Fin 28) (8 : Fin 28) (9 : Fin 28) (16 : Fin 28) (17 : Fin 28) (12 : Fin 28) (13 : Fin 28)) (.imp
-    (ProjectSyntax.encode id (Source.SetLanguage.edge (12 : Fin 28) (10 : Fin 28) (11 : Fin 28))) (.imp
-    (ProjectSyntax.encode id (Source.SetLanguage.edge (12 : Fin 28) (18 : Fin 28) (19 : Fin 28))) (.imp
-    (wordCarrier (0 : Fin 28) (1 : Fin 28) (3 : Fin 28) (6 : Fin 28) (8 : Fin 28) (10 : Fin 28) (14 : Fin 28))
-    (.imp (wordCarrier (0 : Fin 28) (2 : Fin 28) (4 : Fin 28) (7 : Fin 28) (9 : Fin 28) (11 : Fin 28) (15 :
-    Fin 28)) (.imp (multiplicationGraph (0 : Fin 28) (1 : Fin 28) (3 : Fin 28) (5 : Fin 28) (6 : Fin 28) (8 :
-    Fin 28) (10 : Fin 28) (14 : Fin 28) (16 : Fin 28) (22 : Fin 28)) (.imp (multiplicationGraph (0 : Fin 28)
-    (2 : Fin 28) (4 : Fin 28) (5 : Fin 28) (7 : Fin 28) (9 : Fin 28) (11 : Fin 28) (15 : Fin 28) (17 : Fin 28)
-    (23 : Fin 28)) (.imp (old (5 : Fin 28) (1 : Fin 28) (18 : Fin 28) (24 : Fin 28)) (.imp (old (5 : Fin 28)
-    (2 : Fin 28) (19 : Fin 28) (25 : Fin 28)) (.imp (oldGraph (5 : Fin 28) (1 : Fin 28) (26 : Fin 28)) (.imp
-    (oldGraph (5 : Fin 28) (2 : Fin 28) (27 : Fin 28)) (.imp (conditionalJoins (1 : Fin 28) (6 : Fin 28))
-    (.imp (conservative (1 : Fin 28) (14 : Fin 28) (6 : Fin 28) (22 : Fin 28) (26 : Fin 28)) (.imp
-    (conservative (2 : Fin 28) (15 : Fin 28) (7 : Fin 28) (23 : Fin 28) (27 : Fin 28)) (.existsE (.conj
-    (wordGraph (0 : Fin 28).succ (1 : Fin 28).succ (3 : Fin 28).succ (4 : Fin 28).succ (12 : Fin 28).succ (13
-    : Fin 28).succ (14 : Fin 28).succ 0) (.conj (preservesProducts (22 : Fin 28).succ (23 : Fin 28).succ 0)
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge 0 (24 : Fin 28).succ (25 : Fin 28).succ))
-    (conservative (14 : Fin 28).succ (15 : Fin 28).succ (22 : Fin 28).succ (23 : Fin 28).succ
-    0))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isEmpty,
-      alphabet_freeClosed,alphabetSimulation_freeClosed,conservative_freeClosed,preservesProducts_freeClosed,
-      wordCarrier_freeClosed,multiplicationGraph_freeClosed,old_freeClosed,wordGraph_freeClosed,oldGraph_freeClosed,
-      conditionalJoins_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isEmpty_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    alphabet_semantics hM,alphabetSimulation_semantics hM,conservative_semantics hM,preservesProducts_semantics hM,
-    wordCarrier_semantics hM,multiplicationGraph_semantics hM,old_semantics hM,wordGraph_semantics hM,
-    oldGraph_semantics hM,conditionalJoins_semantics hM]
-  exact fun hw hz hzw hm hmN hAlpha hAlphaN hf hPres hAlphabet hb hOne hW hWN hG hGN hUnit hUnitN hO hON hJ hA hC =>
-    exists_transport_conservative hM hw hz hzw hm hmN hAlpha hAlphaN hf hPres hAlphabet hb hOne hW hWN hG hGN hUnit hUnitN hO hON hJ hA hC
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
 
 end PPAC.Migration.ConstructionProbeConservativeSimulation

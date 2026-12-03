@@ -11,10 +11,9 @@ def existsTyped {m} (w n b z : Fin m) : Formula m := .ex
   ((ProjectCompilerCodeSyntax.compiled w.castSucc n.castSucc b.castSucc (Fin.last m)).conj
     (FormulaCodeSyntax.formulaCode w.castSucc (Fin.last m) b.castSucc z.castSucc))
 
-theorem existsTyped_rename {m l} (w n b z : Fin m) (ρ : Fin m → Fin l) :
-    (existsTyped w n b z).rename ρ = existsTyped (ρ w) (ρ n) (ρ b) (ρ z) := by
-  simp only [existsTyped, Formula.rename, ProjectCompilerCodeSyntax.compiled_rename, FormulaCodeSyntax.formulaCode_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsTyped {m l} (w n b z) with ρ using
+  [Formula.rename, ProjectCompilerCodeSyntax.compiled_rename, FormulaCodeSyntax.formulaCode_rename,
+   Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem constant_histories {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth : Bool) (w n b z : Fin m)
     (hw : Derives Γ (omega w)) (hb : Derives Γ (.mem b w)) (hz : Derives Γ (empty z))
@@ -43,10 +42,8 @@ theorem constant_compiled {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tru
     (hw : Derives Γ (omega w)) (hb : Derives Γ (.mem b w))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 0 (SyntaxAtomSyntax.nullaryTag truth) w Fin.elim0 n)) :
     Derives Γ (ProjectCompilerCodeSyntax.compiled w n b n) := by
-  let Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
-  let Δ := Context.add Z (Context.image Formula.raise Γ)
-  apply Derives.exE (p := Z) (Derives.conjL (Derives.conjL hw))
-  have hZ0 : Derives Δ Z := .hyp (Or.inl rfl)
+  obtain_object hZ0 : Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
+    from (Derives.conjL (Derives.conjL hw)) in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw Z)
   have hc1 : Derives Δ (SyntaxNodeSyntax.constructor 0 (SyntaxAtomSyntax.nullaryTag truth) w.castSucc Fin.elim0 n.castSucc) := by
     simpa only [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.zero_map] using under hc Z
@@ -85,8 +82,7 @@ theorem atomic_exists_typed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k
   let Δ := Context.add A (Context.image Formula.raise Γ)
   apply Derives.exE (p := A) (ProjectAtomicExistence.exists_unique_typed hZ kind w b z x y n hw hz hi)
   have hA : Derives Δ A := .hyp (Or.inl rfl)
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw A)
-  have hz1 := of_eq (empty_rename z Fin.castSucc) (under hz A)
+  move_facts (under · A) with [hw => hw1, hz => hz1 : empty_rename]
   have hc := atomic_compiled (ZFContext.under hZ A) kind w.castSucc b.castSucc z.castSucc x.castSucc y.castSucc n.castSucc (Fin.last m) hw1 hz1 (.conjR (.conjL (.conjL hA)))
   have ho : Derives Δ (existsTyped w.castSucc n.castSucc b.castSucc z.castSucc) := by
     apply Derives.exI (Fin.last m)

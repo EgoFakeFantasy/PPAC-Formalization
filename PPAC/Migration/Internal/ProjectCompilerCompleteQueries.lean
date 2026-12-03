@@ -12,10 +12,7 @@ theorem child_output {m} {Γ : Context m} (w n x b f z : Fin m)
 
 theorem ordinary_query {m} {Γ : Context m} (w n x b : Fin m) (hx : Derives Γ (.mem x n))
     (he : Derives Γ (existsOutput w x b)) : Derives Γ (someCheck false w n x b) := by
-  let C := ProjectCompilerCodeSyntax.compiled w.castSucc x.castSucc b.castSucc (Fin.last m)
-  let Δ := Context.add C (Context.image Formula.raise Γ)
-  apply Derives.exE (p := C) he
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
+  obtain_object hC : C := ProjectCompilerCodeSyntax.compiled w.castSucc x.castSucc b.castSucc (Fin.last m) from he in Δ : Γ
   have hx1 : Derives Δ (.mem x.castSucc n.castSucc) := under hx C
   have hi := intro_someCheck false w.castSucc n.castSucc x.castSucc b.castSucc (Fin.last m)
     (query_of_output w.castSucc n.castSucc x.castSucc b.castSucc (Fin.last m) hx1 hC)
@@ -32,14 +29,11 @@ theorem source_check_output {m} {Γ : Context m} (advance : Bool) (w n x b f z :
     let Ξ := Context.add K (Context.image Formula.raise Γ)
     apply Derives.exE (p := K) hc
     have hK : Derives Ξ K := .hyp (Or.inl rfl)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (under hz K)
-    have hI1 := of_eq (allIH_rename w n Fin.castSucc) (under hI K)
+    move_facts (under · K) with [hz => hz1 : empty_rename, hI => hI1 : allIH_rename]
     have hx1 : Derives Ξ (.mem x.castSucc n.castSucc) := under hx K
     have he := child_output w.castSucc n.castSucc x.castSucc (Fin.last m) f.castSucc z.castSucc hz1 hI1 hx1 (.conjR hK)
-    let C := ProjectCompilerCodeSyntax.compiled w.castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    let Δ := Context.add C (Context.image Formula.raise Ξ)
-    apply Derives.exE (p := C) he
-    have hC : Derives Δ C := .hyp (Or.inl rfl)
+    obtain_object hC : C := ProjectCompilerCodeSyntax.compiled w.castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+      from he in Δ : Ξ
     have hx2 : Derives Δ (.mem x.castSucc.castSucc n.castSucc.castSucc) := under hx1 C
     have hs2 := of_eq (successor_rename (Fin.last m) b.castSucc Fin.castSucc) (under (.conjL hK) C)
     have hq := query_of_output w.castSucc.castSucc n.castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hx2 hC

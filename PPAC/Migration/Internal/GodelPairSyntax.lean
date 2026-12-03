@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectNaturalNumericBounds
+import PPAC.Migration.Internal.NaturalArithmeticBounds
 
 /-! 固定原Gödel配数：a∈b时b²+a，否则(a²+a)+b；数值全为对象变量。 -/
 namespace PPAC.Migration.Internal.GodelPairSyntax
@@ -22,10 +22,6 @@ def existsUpper {m} (w a b : Fin m) : Formula m := .ex
   ((Formula.mem (Fin.last m) w.castSucc).conj (upper w.castSucc a.castSucc b.castSucc (Fin.last m)))
 def existsCode {m} (w a b : Fin m) : Formula m := .ex
   ((Formula.mem (Fin.last m) w.castSucc).conj (code w.castSucc a.castSucc b.castSucc (Fin.last m)))
-def fiber {m} (w a b : Fin m) : Formula m := .ex
-  (((Formula.mem (Fin.last m) w.castSucc).conj (code w.castSucc a.castSucc b.castSucc (Fin.last m))).conj (.all
-    ((code w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
 
 theorem lower_rename {m k} (w a b p : Fin m) (r : Fin m → Fin k) :
     (lower w a b p).rename r = lower (r w) (r a) (r b) (r p) := by
@@ -33,21 +29,13 @@ theorem lower_rename {m k} (w a b p : Fin m) (r : Fin m → Fin k) :
 theorem upper_rename {m k} (w a b p : Fin m) (r : Fin m → Fin k) :
     (upper w a b p).rename r = upper (r w) (r a) (r b) (r p) := by
   simp only [upper, upperWitness, Formula.rename, sum_rename, product_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem code_rename {m k} (w a b p : Fin m) (r : Fin m → Fin k) :
-    (code w a b p).rename r = code (r w) (r a) (r b) (r p) := by
-  simp only [code, Formula.rename, Formula.neg, lower_rename, upper_rename]
-theorem existsLower_rename {m k} (w a b : Fin m) (r : Fin m → Fin k) :
-    (existsLower w a b).rename r = existsLower (r w) (r a) (r b) := by
-  simp only [existsLower, Formula.rename, lower_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem existsUpper_rename {m k} (w a b : Fin m) (r : Fin m → Fin k) :
-    (existsUpper w a b).rename r = existsUpper (r w) (r a) (r b) := by
-  simp only [existsUpper, Formula.rename, upper_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem existsCode_rename {m k} (w a b : Fin m) (r : Fin m → Fin k) :
-    (existsCode w a b).rename r = existsCode (r w) (r a) (r b) := by
-  simp only [existsCode, Formula.rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem fiber_rename {m k} (w a b : Fin m) (r : Fin m → Fin k) :
-    (fiber w a b).rename r = fiber (r w) (r a) (r b) := by
-  simp only [fiber, Formula.rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename code {m k} (w a b p) with r using [Formula.rename, Formula.neg, lower_rename, upper_rename]
+derive_rename existsLower {m k} (w a b) with r using
+  [Formula.rename, lower_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsUpper {m k} (w a b) with r using
+  [Formula.rename, upper_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsCode {m k} (w a b) with r using
+  [Formula.rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_lower {m} {Γ : Context m} (w a b p q : Fin m) (hq : Derives Γ (product w b b q))
     (hp : Derives Γ (sum w q a p)) : Derives Γ (lower w a b p) := by

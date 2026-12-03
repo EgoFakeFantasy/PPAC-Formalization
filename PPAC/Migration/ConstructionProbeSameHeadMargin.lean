@@ -5,9 +5,7 @@ import PPAC.Migration.ConstructionCutProductArithmetic
 import PPAC.Migration.ConstructionProbeCostMargins
 
 namespace PPAC.Migration.ConstructionProbeSameHeadMargin
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionRealCuts
 open ConstructionBaseMonoid (Divides)
 open ConstructionProbeRaw (Old Cons)
@@ -15,11 +13,7 @@ open ConstructionProbeGates (HeadSome)
 open ConstructionProbeWord (WordCarrier)
 open ConstructionProbeLetterIntervals (UniformAt)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Source cons cancellation, directly from existing generator products. -/
 theorem cons_dvd_cons_iff (hM : FirstOrder.Theory.Models M nativeZF)

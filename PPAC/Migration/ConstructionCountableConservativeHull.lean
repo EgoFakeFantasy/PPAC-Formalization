@@ -2,6 +2,7 @@
 Actual consumers: CellTowers.hull/factors/joins/countable/contains/dependencies_closed
 at 330-348 and ConcreteQuotients.factor_eq at 118. Reuse native internal omega
 closure, actual set functions and the original conservative-inclusion proof. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCountableHull
 import PPAC.Migration.ConstructionConservativeHull
 import PPAC.Migration.ConstructionProbeGateCap
@@ -9,20 +10,14 @@ import PPAC.Migration.ConstructibleSource
 import PPAC.Migration.ConstructionDirectedCardinality
 
 namespace PPAC.Migration.ConstructionCountableConservativeHull
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ForcingSupportSize (MapsTo)
 open ConstructionBaseMonoid (Divides)
 open ConstructionProbeCones (JoinProperty)
 open ConstructionProbeSharedIntersections (ConditionalJoins)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The unique right factor, or the original unit when no factor exists. -/
 def Factor (D mul e x y z : M.Carrier .set) : Prop :=
@@ -63,12 +58,6 @@ theorem factor_unique {D mul e x y z t : M.Carrier .set}
   · rcases ht with ⟨ht,htP⟩ | ⟨_,rfl⟩
     · exact (hn ⟨t,ht,htP⟩).elim
     · rfl
-
-theorem factor_eq {D mul e x y z t : M.Carrier .set}
-    (hm : LeftCancelMonoid D mul e) (hx : (Project.FirstOrderSemantics.reduct M).mem x D)
-    (hz : (Project.FirstOrderSemantics.reduct M).mem z D) (hp : Product mul x z y)
-    (ht : Factor D mul e x y t) : t = z :=
-  factor_unique hm hx ht (Or.inl ⟨hz,hp⟩)
 
 theorem join_exists {D mul e x y : M.Carrier .set} (hm : LeftCancelMonoid D mul e) :
     ∃ j, (Project.FirstOrderSemantics.reduct M).mem j D ∧ Join D mul e x y j := by
@@ -154,15 +143,11 @@ def factor {m : Nat} (D mul e x y z : Fin m) : Project.Formula 1 m :=
   mul x z y))) (.conj (.neg (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D mul x y)))
   (Project.Formula.extensionalEq (.bound z) (.bound e))))
 
-theorem factor_freeClosed {m : Nat} (D mul e x y z : Fin m) :
-    (factor D mul e x y z).FreeClosed := by
-  simp -implicitDefEqProofs [factor,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem factor_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul e x y z : Fin m) :
-    Project.Formula.satisfies env (factor D mul e x y z) ↔ Factor (env.bound D) (env.bound mul) (env.bound e) (env.bound x) (env.bound y) (env.bound z) := by
-  simp only [factor,Factor,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_neg_iff,Project.Term.eval_bound,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramOrder.product_semantics (M := M),ConstructionBaseMonoid.divides_semantics (M := M)]
-  rfl
+interpret_project_formula factor {m} (D mul e x y z) ↔ Factor
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M), ConstructionBaseMonoid.divides_semantics (M := M)]
 
 def join {m : Nat} (D mul e x y j : Fin m) : Project.Formula 1 m :=
   (.disj (.conj (.mem (.bound j) (.bound D)) (ConstructionProbeCones.joinProperty D mul x y j))
@@ -170,15 +155,10 @@ def join {m : Nat} (D mul e x y j : Fin m) : Project.Formula 1 m :=
   (ConstructionProbeCones.joinProperty D.succ mul.succ x.succ y.succ (0 : Fin (m+1))))))
   (Project.Formula.extensionalEq (.bound j) (.bound e))))
 
-theorem join_freeClosed {m : Nat} (D mul e x y j : Fin m) :
-    (join D mul e x y j).FreeClosed := by
-  simp -implicitDefEqProofs [join,Definitional.Formula.FreeClosed,ConstructionProbeCones.joinProperty_freeClosed]
-
-theorem join_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul e x y j : Fin m) :
-    Project.Formula.satisfies env (join D mul e x y j) ↔ Join (env.bound D) (env.bound mul) (env.bound e) (env.bound x) (env.bound y) (env.bound j) := by
-  simp only [join,Join,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_exists_iff,Project.Term.eval_bound,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),ConstructionProbeCones.joinProperty_semantics hM]
-  rfl
+interpret_project_formula join {m} (D mul e x y j) ↔ Join
+  closed_with [ConstructionProbeCones.joinProperty_freeClosed]
+  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    ConstructionProbeCones.joinProperty_semantics hM]
 
 def operation {m : Nat} (D mul e deps x y z : Fin m) : Project.Formula 1 m :=
   (.disj (ProjectSyntax.encode id (ForcingDiagramOrder.product mul x y z)) (.disj (factor D mul e x
@@ -186,29 +166,18 @@ def operation {m : Nat} (D mul e deps x y z : Fin m) : Project.Formula 1 m :=
   (Source.SetLanguage.edge deps.succ x.succ (0 : Fin (m+1)))) (.mem (.bound z.succ) (.bound (0 : Fin
   (m+1)))))))))
 
-theorem operation_freeClosed {m : Nat} (D mul e deps x y z : Fin m) :
-    (operation D mul e deps x y z).FreeClosed := by
-  simp -implicitDefEqProofs [operation,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,factor_freeClosed,join_freeClosed]
-
-theorem operation_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul e deps x y z : Fin m) :
-    Project.Formula.satisfies env (operation D mul e deps x y z) ↔ Operation (env.bound D) (env.bound mul) (env.bound e) (env.bound deps) (env.bound x) (env.bound y) (env.bound z) := by
-  simp only [operation,Operation,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_exists_iff,Project.Term.eval_bound,Project.Formula.satisfies_mem_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingDiagramOrder.product_semantics (M := M),factor_semantics hM,join_semantics hM]
-  rfl
+interpret_project_formula operation {m} (D mul e deps x y z) ↔ Operation
+  closed_with [ProjectSyntax.freeClosed, factor_freeClosed, join_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingDiagramOrder.product_semantics (M := M), factor_semantics hM, join_semantics hM]
 
 def row {m : Nat} (D mul e deps x y Y : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound (0 : Fin (m+1))) (.bound Y.succ)) (operation D.succ mul.succ e.succ
   deps.succ x.succ y.succ (0 : Fin (m+1)))))
 
-theorem row_freeClosed {m : Nat} (D mul e deps x y Y : Fin m) :
-    (row D mul e deps x y Y).FreeClosed := by
-  simp -implicitDefEqProofs [row,Definitional.Formula.FreeClosed,operation_freeClosed]
-
-theorem row_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul e deps x y Y : Fin m) :
-    Project.Formula.satisfies env (row D mul e deps x y Y) ↔ Row (env.bound D) (env.bound mul) (env.bound e) (env.bound deps) (env.bound x) (env.bound y) (env.bound Y) := by
-  simp only [row,Row,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,Project.Term.eval_bound,Project.Formula.satisfies_mem_iff,operation_semantics hM]
-  rfl
+interpret_project_formula row {m} (D mul e deps x y Y) ↔ Row
+  closed_with [operation_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, operation_semantics hM]
 
 def Candidate (D mul e deps q Y : M.Carrier .set) : Prop :=
   ∃ x y, PureKuratowski.Code M q x y ∧ Row D mul e deps x y Y
@@ -218,15 +187,9 @@ def candidate {m : Nat} (D mul e deps q Y : Fin m) : Project.Formula 1 m :=
   (m+2))) (.bound (0 : Fin (m+2)))) (row D.succ.succ mul.succ.succ e.succ.succ deps.succ.succ (1 :
   Fin (m+2)) (0 : Fin (m+2)) Y.succ.succ))))
 
-theorem candidate_freeClosed {m : Nat} (D mul e deps q Y : Fin m) :
-    (candidate D mul e deps q Y).FreeClosed := by
-  simp -implicitDefEqProofs [candidate,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,row_freeClosed]
-
-theorem candidate_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul e deps q Y : Fin m) :
-    Project.Formula.satisfies env (candidate D mul e deps q Y) ↔ Candidate (env.bound D) (env.bound mul) (env.bound e) (env.bound deps) (env.bound q) (env.bound Y) := by
-  simp only [candidate,Candidate,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,KuratowskiZF.code_correct hM,Project.Term.eval_bound,row_semantics hM]
-  rfl
+interpret_project_formula candidate {m} (D mul e deps q Y) ↔ Candidate
+  closed_with [PureKuratowskiProject.code, row_freeClosed]
+  interpreted_with [KuratowskiZF.code_correct hM, row_semantics hM]
 
 theorem exists_operation_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e P deps B : M.Carrier .set}
@@ -364,154 +327,16 @@ theorem exists_countable_conservative (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨_,_,_,_,_,S,B,G,inc,_,hResult⟩ := exists_traced_hull hM hChoice hw hm hc hJ hdeps hA ha
   exact ⟨S,B,G,inc,hResult⟩
 
-def operationGraph {m : Nat} (D mul e deps B F : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ (1 : Fin
-  (m+2)) (0 : Fin (m+2)))) (.conj (.mem (.bound (1 : Fin (m+2))) (.bound B.succ.succ)) (candidate
-  D.succ.succ mul.succ.succ e.succ.succ deps.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)))))))
-
-theorem operationGraph_freeClosed {m : Nat} (D mul e deps B F : Fin m) :
-    (operationGraph D mul e deps B F).FreeClosed := by
-  simp -implicitDefEqProofs [operationGraph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,candidate_freeClosed]
-
-theorem operationGraph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul e deps B F : Fin m) :
-    Project.Formula.satisfies env (operationGraph D mul e deps B F) ↔ OperationGraph (env.bound D) (env.bound mul) (env.bound e) (env.bound deps) (env.bound B) (env.bound F) := by
-  simp only [operationGraph,OperationGraph,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_conj_iff,Project.Term.eval_bound,Project.Formula.satisfies_mem_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,candidate_semantics hM,Candidate]
-  rfl
-
 def dependencies {m : Nat} (w D deps : Fin m) : Project.Formula 1 m :=
   (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn deps D)) (.forallE (.forallE (.imp
   (ProjectSyntax.encode id (Source.SetLanguage.edge deps.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2))))
   (.conj (Project.Formula.subset (.bound (0 : Fin (m+2))) (.bound D.succ.succ))
   (ProjectSyntax.encode id (ForcingSupportSize.small (0 : Fin (m+2)) w.succ.succ)))))))
 
-theorem dependencies_freeClosed {m : Nat} (w D deps : Fin m) :
-    (dependencies w D deps).FreeClosed := by
-  simp -implicitDefEqProofs [dependencies,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem dependencies_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D deps : Fin m) :
-    Project.Formula.satisfies env (dependencies w D deps) ↔ Dependencies (env.bound w) (env.bound D) (env.bound deps) := by
-  simp only [dependencies,Dependencies,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingConditionGraphs.functionOn_semantics (M := M),ForcingSupportSize.small_semantics (M := M)]
-  rfl
-
-def dependenciesClosed {m : Nat} (deps S : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.imp (.mem (.bound (1 : Fin (m+2))) (.bound S.succ.succ)) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge deps.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2))))
-  (Project.Formula.subset (.bound (0 : Fin (m+2))) (.bound S.succ.succ))))))
-
-theorem dependenciesClosed_freeClosed {m : Nat} (deps S : Fin m) :
-    (dependenciesClosed deps S).FreeClosed := by
-  simp -implicitDefEqProofs [dependenciesClosed,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem dependenciesClosed_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (deps S : Fin m) :
-    Project.Formula.satisfies env (dependenciesClosed deps S) ↔ DependenciesClosed (env.bound deps) (env.bound S) := by
-  simp only [dependenciesClosed,DependenciesClosed,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,Project.Formula.satisfies_mem_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
-
-def result {m : Nat} (w D mul e deps A S B G inc : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (ForcingSupportSize.small S w)) (.conj (Project.Formula.subset
-  (.bound A) (.bound S)) (.conj (ConstructionConservativeHull.closure D mul e S) (.conj
-  (ConstructionProbeLetters.representatives S S B) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.mapsTo G B S)) (.conj (ConstructionConservativeHull.productGraph S mul G)
-  (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid S G e)) (.conj
-  (ProjectSyntax.encode id (ForcingDiagramPoset.conical S G e)) (.conj (ProjectSyntax.encode id
-  (ForcingConditionGraphs.identityGraph S inc)) (.conj (ConstructionProbePushoutSyntax.hom S D G mul
-  e e inc) (.conj (ConstructionProbeConservativeSyntax.conservative S D G mul inc) (.conj
-  (ConstructionProbeSharedIntersections.conditionalJoins S G) (dependenciesClosed deps
-  S)))))))))))))
-
-theorem result_freeClosed {m : Nat} (w D mul e deps A S B G inc : Fin m) :
-    (result w D mul e deps A S B G inc).FreeClosed := by
-  simp -implicitDefEqProofs [result,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionConservativeHull.closure_freeClosed,ConstructionProbeLetters.representatives_freeClosed,ConstructionConservativeHull.productGraph_freeClosed,ConstructionProbePushoutSyntax.hom_freeClosed,ConstructionProbeConservativeSyntax.conservative_freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,dependenciesClosed_freeClosed]
-
-theorem result_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul e deps A S B G inc : Fin m) :
-    Project.Formula.satisfies env (result w D mul e deps A S B G inc) ↔ Result (env.bound w) (env.bound D) (env.bound mul) (env.bound e) (env.bound deps) (env.bound A) (env.bound S) (env.bound B) (env.bound G) (env.bound inc) := by
-  simp only [result,Result,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.small_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),ForcingConditionGraphs.identityGraph_semantics (M := M),ConstructionConservativeHull.closure_semantics hM,ConstructionProbeLetters.representatives_semantics hM,ConstructionConservativeHull.productGraph_semantics hM,ConstructionProbePushoutSyntax.hom_semantics hM,ConstructionProbeConservativeSyntax.conservative_semantics hM,ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,dependenciesClosed_semantics hM]
-  rfl
-
-def trace {m : Nat} (w D mul e deps A seed XX P F Q S : Fin m) : Project.Formula 1 m :=
-  (.conj (.forallE (.iff (.mem (.bound (0 : Fin (m+1))) (.bound seed.succ)) (.disj (.mem (.bound (0
-  : Fin (m+1))) (.bound A.succ)) (Project.Formula.extensionalEq (.bound (0 : Fin (m+1))) (.bound
-  e.succ))))) (.conj (Project.Formula.isCartesianProduct PureKuratowskiProject.convention (.bound
-  XX) (.bound D) (.bound D)) (.conj (Project.Formula.isPowerSet (.bound P) (.bound D)) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.mapsTo F XX P)) (.conj (operationGraph D mul e deps
-  XX F) (.conj (ConstructionCountableHull.stages PureKuratowskiProject.convention (.bound w) (.bound
-  P) (.bound F) (.bound seed) (.bound Q)) (cc_union_m PureKuratowskiProject.convention (.bound Q)
-  (.bound S))))))))
-
-theorem trace_freeClosed {m : Nat} (w D mul e deps A seed XX P F Q S : Fin m) :
-    (trace w D mul e deps A seed XX P F Q S).FreeClosed := by
-  simp -implicitDefEqProofs [trace,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isCartesianProduct_freeClosed,Project.Formula.isPowerSet_freeClosed,operationGraph_freeClosed,ConstructionCountableHull.stages_freeClosed,cc_union_m_freeClosed]
-
-theorem trace_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul e deps A seed XX P F Q S : Fin m) :
-    Project.Formula.satisfies env (trace w D mul e deps A seed XX P F Q S) ↔ Trace hM (env.bound w) (env.bound D) (env.bound mul) (env.bound e) (env.bound deps) (env.bound A) (env.bound seed) (env.bound XX) (env.bound P) (env.bound F) (env.bound Q) (env.bound S) := by
-  simp only [trace,Trace,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_disj_iff,Project.Term.eval_bound,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.mapsTo_semantics (M := M),Project.Formula.satisfies_isCartesianProduct_iff (KuratowskiZF.interpretation hM),Project.Formula.satisfies_isPowerSet_iff,operationGraph_semantics hM,ConstructionCountableHull.stages_semantics (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),cc_union_sat_l (KuratowskiZF.interpretation hM)]
-  rfl
-
-def constructionSentence : Project.Sentence where
-  formula :=
-    (Project.Formula.forallClosure 6 (.imp (Project.Formula.isOmega (.bound (0 : Fin 6))) (.imp
-    (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (1 : Fin 6) (2 : Fin 6) (3 : Fin
-    6))) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.conical (1 : Fin 6) (2 : Fin 6) (3 :
-    Fin 6))) (.imp (ConstructionProbeSharedIntersections.conditionalJoins (1 : Fin 6) (2 : Fin 6))
-    (.imp (dependencies (0 : Fin 6) (1 : Fin 6) (4 : Fin 6)) (.imp (Project.Formula.subset (.bound
-    (5 : Fin 6)) (.bound (1 : Fin 6))) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (5 :
-    Fin 6) (0 : Fin 6))) (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.existsE (.existsE (.conj (trace (0 : Fin 6).succ.succ.succ.succ.succ.succ.succ.succ.succ (1 :
-    Fin 6).succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin
-    6).succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin
-    6).succ.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin
-    6).succ.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin
-    6).succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin 15) (7 : Fin 15) (6 : Fin 15) (5 : Fin
-    15) (4 : Fin 15) (3 : Fin 15)) (result (0 : Fin 6).succ.succ.succ.succ.succ.succ.succ.succ.succ
-    (1 : Fin 6).succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin
-    6).succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin
-    6).succ.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin
-    6).succ.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin
-    6).succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin 15) (2 : Fin 15) (1 : Fin 15) (0 : Fin
-    15))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,
-      ProjectSyntax.freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,
-      dependencies_freeClosed,trace_freeClosed,result_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),
-    ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ForcingSupportSize.small_semantics (M := M),
-    dependencies_semantics hM,trace_semantics hM,result_semantics hM]
-  exact fun hw hm hc hJ hDeps hA ha => exists_traced_hull hM hChoice hw hm hc hJ hDeps hA ha
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative constructionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM constructionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) constructionSentence).mp (construction_models hL hChoice)
+interpret_project_formula dependencies {m} (w D deps) ↔ Dependencies
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_subset_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingConditionGraphs.functionOn_semantics (M := M), ForcingSupportSize.small_semantics (M := M)]
 
 end PPAC.Migration.ConstructionCountableConservativeHull

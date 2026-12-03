@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.SyntaxLogicalExistence
+import PPAC.Migration.Internal.SyntaxLogicalSyntax
 
 /-! 逻辑原构造码的全部字段恢复、严格子码界、根范围及同输入码唯一性。 -/
 namespace PPAC.Migration.Internal.SyntaxLogicalFields
@@ -31,22 +31,4 @@ theorem single_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : N
 theorem binary_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w x y n r : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (binaryCode kind w x y n)) (hr : Derives Γ (binaryCode kind w x y r)) : Derives Γ (.equal n r) :=
   SyntaxConstructors.unique hZ 2 (binaryTag kind) w (two x y) n r hw hn hr
-
-theorem single_range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool) (w b f h n : Fin m)
-    (hw : Derives Γ (omega w)) (hs : Derives Γ (single tag advance w b f h n)) : Derives Γ (.mem n w) := by
-  let C := singleBody tag advance w b f h n
-  let Δ := Context.add C (Context.image Formula.raise Γ)
-  apply eliminate_single tag advance w b f h n _ hs
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw C
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
-  exact SyntaxNodeInjective.constructor_range (ZFContext.under hZ C) 1 tag _ _ _ hw1 (.conjL hC)
-
-theorem binary_range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w b f h n : Fin m)
-    (hw : Derives Γ (omega w)) (hs : Derives Γ (binary kind w b f h n)) : Derives Γ (.mem n w) := by
-  let C := binaryBody kind w b f h n
-  let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply eliminate_binary kind w b f h n _ hs
-  have hw1 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw C
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
-  exact SyntaxNodeInjective.constructor_range (ZFContext.under_two hZ C) 2 (binaryTag kind) _ _ _ hw1 (.conjL hC)
 end PPAC.Migration.Internal.SyntaxLogicalFields

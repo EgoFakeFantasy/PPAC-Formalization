@@ -31,14 +31,6 @@ def family {k m : Nat} (A : Formula (k+2)) (rho : Fin k → Fin m) (G P : Fin m)
     ((ReplacementPredicates.rel A (paramsUp (paramsUp rho)) (Fin.last m).castSucc (Fin.last (m+1))).imp
       (ForcingConditionGraphs.permutation P.castSucc.castSucc (Fin.last (m+1)))))))
 
-theorem family_semantics {k m : Nat} (env : Fin m → M.Carrier .set) (A : Formula (k+2))
-    (rho : Fin k → Fin m) (G P : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (family A rho G P) ↔
-      Family A (fun i => env (rho i)) (env G) (env P) := by
-  simp only [family,Family,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
-    ForcingConditionGraphs.permutation_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
 /-- Action-homomorphism conjugacy, stated solely on the actual condition graphs. -/
 def Covariance {k : Nat} (A : Formula (k+2)) (params : Fin k → M.Carrier .set)
     (G P c r i : M.Carrier .set) : Prop :=
@@ -56,14 +48,6 @@ def covariance {k m : Nat} (A : Formula (k+2)) (rho : Fin k → Fin m) (G P c r 
     ((Source.SetLanguage.edge (up c) g h).imp ((ReplacementPredicates.rel A (fun j => up (rho j)) g s).imp
       ((ReplacementPredicates.rel A (fun j => up (rho j)) h t).imp
         (ForcingNameConjugacy.conjugate (up P) (up r) (up i) s t)))))))))
-
-theorem covariance_semantics {k m : Nat} (env : Fin m → M.Carrier .set) (A : Formula (k+2))
-    (rho : Fin k → Fin m) (G P c r i : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (covariance A rho G P c r i) ↔
-      Covariance A (fun j => env (rho j)) (env G) (env P) (env c) (env r) (env i) := by
-  simp only [covariance,Covariance,Formula.Realize,KuratowskiZF.source_edge,ForcingMapConditions.rel_semantics (M := M),
-    ForcingNameConjugacy.conjugate_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
 
 def image {m : Nat} (c S T : Fin m) : Formula m :=
   .all ((Formula.mem (Fin.last m) T.castSucc).iff (.ex
@@ -108,14 +92,6 @@ def context {k m : Nat} (A : Formula (k+2)) (rho : Fin k → Fin m) (G P F c r i
     ((ForcingConditionGraphs.permutation P r).conj ((ForcingConditionGraphs.endomap P i).conj
       ((ForcingConditionGraphs.inverseGraph r i).conj ((covariance A rho G P c r i).conj (normalImage F c))))))
 
-theorem context_semantics {k m : Nat} (env : Fin m → M.Carrier .set) (A : Formula (k+2))
-    (rho : Fin k → Fin m) (G P F c r i : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (context A rho G P F c r i) ↔
-      Context A (fun j => env (rho j)) (env G) (env P) (env F) (env c) (env r) (env i) := by
-  simp only [context,Context,Formula.Realize,family_semantics (M := M),ForcingConditionGraphs.permutation_semantics (M := M),
-    ForcingConditionGraphs.endomap_semantics (M := M),ForcingConditionGraphs.inverseGraph_semantics (M := M),
-    covariance_semantics (M := M),normalImage_semantics (M := M)]
-
 theorem fixed_transport (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     {A : Formula (k+2)} {params : Fin k → M.Carrier .set} {G P c r i sigma out g h : M.Carrier .set}
     (hf : Family A params G P) (hr : Permutation P r) (hi : Endomap P i) (hri : InverseGraph r i)
@@ -156,26 +132,5 @@ theorem symmetric_transport (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   obtain ⟨S,hS,hSF⟩ := hs
   obtain ⟨T,hT⟩ := ForcingStabilizer.exists_stabilizer hM A params G P out
   exact ⟨T,hT,hc.2.2.2.2.2.2 S T hSF (stabilizer_image hM hc hn ha hS hT)⟩
-
-def sentence {k : Nat} (A : Formula (k+2)) (G P F c r i sigma out : Fin k) : Source.Sentence :=
-  ((context A id G P F c r i).imp ((ForcingNames.isName P sigma).imp
-    ((ForcingStabilizer.action P r sigma out).imp ((ForcingStabilizer.symmetric A id G P F sigma).imp
-      (ForcingStabilizer.symmetric A id G P F out))))).close
-
-theorem models {k : Nat} (A : Formula (k+2)) (G P F c r i sigma out : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (sentence A G P F c r i sigma out)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hc hn ha hs
-  exact (ForcingStabilizer.symmetric_semantics (M := M) env A id G P F out).mpr
-    (symmetric_transport hM ((context_semantics (M := M) env A id G P F c r i).mp hc)
-      ((ForcingNames.isName_semantics (M := M) env P sigma).mp hn)
-      ((ForcingStabilizer.action_semantics (M := M) env P r sigma out).mp ha)
-      ((ForcingStabilizer.symmetric_semantics (M := M) env A id G P F sigma).mp hs))
-
-theorem kernel_certificate {k : Nat} (A : Formula (k+2)) (G P F c r i sigma out : Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (sentence A G P F c r i sigma out)) :=
-  ModelTransfer.derives (fun _ hM => models A G P F c r i sigma out hM)
 
 end PPAC.Migration.ForcingStabilizerTransport

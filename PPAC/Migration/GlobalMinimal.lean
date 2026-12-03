@@ -33,29 +33,8 @@ theorem minimal_exists {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n �
   have hp := progressive_negation p ρ hno
   have hall := SetInduction.all_holds p.neg ρ (add hs _) (add hf _) (add hc _) hp
   have hh' : Derives Δ (has p ρ) := add hh _
-  let X := pred p (paramsUp ρ) (Fin.last m)
-  let Γx := Context.add X (Context.image Formula.raise Δ)
-  change Derives Δ (.ex X) at hh'
-  apply Derives.exE (p := X) hh'
+  obtain_object [change] X := pred p (paramsUp ρ) (Fin.last m) from hh' in Γx : Δ
   have hallX : Derives Γx (SetInductionSyntax.holds p.neg (paramsUp ρ)) := by
     simpa only [Formula.raise, SetInductionSyntax.holds_rename] using under hall X
   exact .impE (SetInductionSyntax.holds_at p.neg (paramsUp ρ) (Fin.last m) hallX) (.hyp (Or.inl rfl))
-
-theorem source_minimal {n} (p : Formula (n+1)) : Derives (Source.SetLanguage.ZF.at 0) (sentence p) := by
-  apply close_derives
-  apply Derives.impI
-  have hs : Derives (Source.SetLanguage.ZF.at n) ((Source.SetLanguage.separation p.neg.neg).rename Fin.elim0) :=
-    .hyp ⟨_, Source.SetLanguage.IsZFAxiom.separation p.neg.neg, rfl⟩
-  have hf : Derives (Source.SetLanguage.ZF.at n) (Source.SetLanguage.foundation.rename Fin.elim0) :=
-    .hyp ⟨_, Source.SetLanguage.IsZFAxiom.foundation, rfl⟩
-  have hc := ObjectTransitiveCover.closed_at ObjectTransitiveCover.source_cover n
-  exact minimal_exists p id (add hs _) (add hf _) (add hc _) (.hyp (Or.inl rfl))
-
-theorem kernel_certificate {n} (p : Formula (n+1)) :
-    YesMetaZFC.Logic.FirstOrder.Derives (TheoryTransport.theory Source.SetLanguage.ZF) []
-      (Translation.sentence (sentence p)) := TheoryTransport.sentence (source_minimal p)
-
-theorem native_minimal {n} (p : Formula (n+1)) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence p)) :=
-  ZFReplay.replay (kernel_certificate p)
 end PPAC.Migration.GlobalMinimal

@@ -12,19 +12,6 @@ open SyntaxFreeShiftSyntax (shiftCode)
 open SyntaxLogicalSyntax (singleCode binaryCode quantifierTag)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-theorem negation_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w a b B n q x X R S : Fin m) (hw : Derives Γ (omega w))
-    (hR : Derives Γ (identityCode w a R)) (hS : Derives Γ (shiftCode w b B S))
-    (hn : Derives Γ (singleCode 4 w x n)) (hq : Derives Γ (singleCode 4 w X q)) :
-    Derives Γ ((weakened w a b B n q).iff (weakened w a b B x X)) := by
-  have hp := SyntaxWeakenFreeUnique.at_codes_iff hZ w a b B n q R S hw hR hS
-  have hr := SyntaxRenameCodeFields.single_iff hZ 4 false (Or.inl ⟨rfl, rfl⟩)
-    w R S a b a B n q x X hw (SyntaxIdentityCode.map_code w a R hR)
-      (SyntaxFreeShiftCode.map_code w b B S hS) hn hq
-  have hc := SyntaxWeakenFreeUnique.at_codes_iff hZ w a b B x X R S hw hR hS
-  exact SyntaxTypeLocalTransfer.iff_trans (SyntaxTypeLocalTransfer.iff_trans hp hr)
-    (.conjI (.conjR hc) (.conjL hc))
-
 theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
     (w a b B n q x y X Y R S : Fin m) (hw : Derives Γ (omega w))
     (hR : Derives Γ (identityCode w a R)) (hS : Derives Γ (shiftCode w b B S))
@@ -54,21 +41,5 @@ theorem quantified_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (univer
   have hc := SyntaxWeakenFreeUnique.at_codes_iff hZ w u b B x X L S hw hL hS
   exact SyntaxTypeLocalTransfer.iff_trans (SyntaxTypeLocalTransfer.iff_trans hp hr)
     (.conjI (.conjR hc) (.conjL hc))
-
-theorem forall_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w a b B n q x X R S u L : Fin m) (hw : Derives Γ (omega w))
-    (hR : Derives Γ (identityCode w a R)) (hS : Derives Γ (shiftCode w b B S))
-    (hu : Derives Γ (successor u a)) (hL : Derives Γ (identityCode w u L))
-    (hn : Derives Γ (singleCode 9 w x n)) (hq : Derives Γ (singleCode 9 w X q)) :
-    Derives Γ ((weakened w a b B n q).iff (weakened w u b B x X)) :=
-  quantified_iff hZ true w a b B n q x X R S u L hw hR hS hu hL hn hq
-
-theorem exists_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w a b B n q x X R S u L : Fin m) (hw : Derives Γ (omega w))
-    (hR : Derives Γ (identityCode w a R)) (hS : Derives Γ (shiftCode w b B S))
-    (hu : Derives Γ (successor u a)) (hL : Derives Γ (identityCode w u L))
-    (hn : Derives Γ (singleCode 10 w x n)) (hq : Derives Γ (singleCode 10 w X q)) :
-    Derives Γ ((weakened w a b B n q).iff (weakened w u b B x X)) :=
-  quantified_iff hZ false w a b B n q x X R S u L hw hR hS hu hL hn hq
 
 end PPAC.Migration.Internal.SyntaxWeakenFreeLogical

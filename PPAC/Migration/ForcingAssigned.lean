@@ -3,20 +3,15 @@ The same sixteen actual internal functions fix the per-orbit auxiliary inputs.
 Assigned quantifies the whole orbit quotient and actual fields, then uses the
 existing OrbitAssignment formula. No host choice function defines the assignment.
 Existence of the whole auxiliary family is a separate, still required assembly. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingOrbitIndex
 import PPAC.Migration.ForcingOrbitRepresentativeDensity
 
 namespace PPAC.Migration.ForcingAssigned
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingOrbitAssignment (OrbitAssignment orbitAssignment)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 12000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Fields {k : Nat} (env : Fin k → M.Carrier .set) (families : Fin 16 → Fin k)
     (a root chain codes order ranks selection rankBound labelSet tab r germGroup quotient nonidentity high detector patternOrder : M.Carrier .set) : Prop :=
@@ -205,19 +200,10 @@ def germs {k : Nat} (D I mul q roots germs : Fin k) : Project.Formula 1 k :=
     (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge germs.succ.succ.succ 2 0))
       (ConstructionGermCosets.carrier D.succ.succ.succ I.succ.succ.succ mul.succ.succ.succ q.succ.succ.succ 1 0)))))
 
-theorem germs_freeClosed {k : Nat} (D I mul q roots germFamily : Fin k) :
-    (germs D I mul q roots germFamily).FreeClosed := by
-  simp -implicitDefEqProofs [germs,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionGermCosets.carrier_freeClosed]
-
-theorem germs_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) k) (D I mul q roots germFamily : Fin k) :
-    Project.Formula.satisfies env (germs D I mul q roots germFamily) ↔
-      Germs (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound roots) (env.bound germFamily) := by
-  simp only [germs,Germs,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
+interpret_project_formula germs {k} (D I mul q roots germFamily) ↔ Germs
+  closed_with [ProjectSyntax.freeClosed, ConstructionGermCosets.carrier_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
     ConstructionGermCosets.carrier_semantics hM]
-  rfl
 
 theorem assigned_iff_at (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices Q pr a d vertex label tau : Fin k)
@@ -270,53 +256,5 @@ theorem assigned_iff_at (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   · intro hOrbit
     exact ⟨env a,env root,env chain,env codes,env order,env ranks,env selection,env rankBound,env labelSet,env tab,env r,env germGroup,env quotient,env nonidentity,env high,env detector,env patternOrder,ForcingConditionGraphs.function_input hFunctions.1 hFields.1,hFields,
       (context_orbit hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder a (env d) (env vertex) (env label) (env tau)).mpr hOrbit⟩
-
-def canonicalSentence {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices Q pr a d vertex label tau : Fin k) (families : Fin 16 → Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ConstructionProbeSharedIntersections.conditionalJoins (rho 0) mul)
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-    (.imp (ConstructionComponentCarrier.carrier (rho 0) I mul q vertices)
-    (.imp (ForcingOrbitQuotient.classes (rho 0) I mul q vertices Q)
-    (.imp (ForcingOrbitQuotient.projection (rho 0) I mul q vertices pr)
-    (.imp (ConstructionGermDetectors.representatives vertices Q (families 0))
-    (.imp (ForcingOrbitChains.family w (rho 0) I mul q zero vertices Q (families 0) (families 1))
-    (.imp (functions families Q)
-    (.imp (germs (rho 0) I mul q (families 0) (families 10))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge pr vertex a))
-    (.imp (fields families a root chain codes order ranks selection rankBound labelSet tab r germGroup quotient nonidentity high detector patternOrder)
-      (.iff (assigned rho I G F mul q bound labels E w top K B zero Q families d vertex label tau)
-        (orbitAssignment rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder id d vertex label tau)))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionComponentCarrier.carrier_freeClosed,
-      ForcingOrbitQuotient.classes_freeClosed,ForcingOrbitQuotient.projection_freeClosed,
-      ConstructionGermDetectors.representatives_freeClosed,ForcingOrbitChains.family_freeClosed,
-      functions_freeClosed,germs_freeClosed,fields_freeClosed,assigned_freeClosed,ForcingOrbitAssignment.orbitAssignment_freeClosed]
-
-theorem canonical_models {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices Q pr a d vertex label tau : Fin k) (families : Fin 16 → Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (canonicalSentence rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices Q pr a d vertex label tau families)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ForcingSupportSize.injection_semantics (M := M),ConstructionComponentCarrier.carrier_semantics hM,
-    ForcingOrbitQuotient.classes_semantics hM,ForcingOrbitQuotient.projection_semantics hM,
-    ConstructionGermDetectors.representatives_semantics hM,ForcingOrbitChains.family_semantics hM,
-    functions_semantics hM,germs_semantics hM,KuratowskiZF.source_edge,fields_semantics hM,
-    assigned_semantics hM,ForcingOrbitAssignment.orbitAssignment_semantics hM]
-  exact assigned_iff_at hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices Q pr a d vertex label tau families
-
-theorem canonical_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices Q pr a d vertex label tau : Fin k) (families : Fin 16 → Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (canonicalSentence rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices Q pr a d vertex label tau families)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact canonical_models rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices Q pr a d vertex label tau families hM
 
 end PPAC.Migration.ForcingAssigned

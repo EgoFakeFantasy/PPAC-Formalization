@@ -23,10 +23,7 @@ theorem from_cons {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n l y
   change Derives Γ (.ex P) at hp
   apply Derives.exE (p := P) hp
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ P
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw P
-  have hc1 : Derives Δ (consCode w.castSucc h.castSucc t.castSucc n.castSucc) := by simpa only [Formula.raise, consCode_rename] using under hc P
-  have hy1 : Derives Δ (iteration false w.castSucc n.castSucc l.castSucc y.castSucc) := by simpa only [Formula.raise, iteration_rename] using under hy P
-  have he1 : Derives Δ (ends w.castSucc t.castSucc) := by simpa only [Formula.raise, ends_rename] using under he P
+  move_facts (under · P) with [hw => hw1, hc => hc1, hy => hy1 : iteration_rename, he => he1]
   have hP : Derives Δ P := .hyp (Or.inl rfl)
   have hst : Derives Δ (StructuralListProjectionSyntax.step false w.castSucc n.castSucc t.castSucc) :=
     .disjL (StructuralListProjection.selected_cons false _ _ _ _ (under hh P) (under ht P) hc1)

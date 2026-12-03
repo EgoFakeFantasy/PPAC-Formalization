@@ -51,17 +51,9 @@ theorem proper_member {m} {Γ : Context m} (a b : Fin m)
     (ha : Derives Γ (ordinal a)) (hb : Derives Γ (transitiveSet b))
     (hs : Derives Γ (subset b a)) (hn : Derives Γ (subset a b).neg) : Derives Γ (.mem b a) := by
   have hex := exists_minimal a b hsep hf (has_of_not_subset a b hn)
-  let M := minimal a.castSucc b.castSucc (Fin.last m)
-  let Ξ := Context.add M (Context.image Formula.raise Γ)
-  apply Derives.exE (p := M) hex
-  have he' : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he M
-  have ha' : Derives Ξ (ordinal a.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under ha M
-  have hb' : Derives Ξ (transitiveSet b.castSucc) := by
-    simpa only [Formula.raise, transitiveSet_rename] using under hb M
-  have hs' : Derives Ξ (subset b.castSucc a.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using under hs M
+  obtain_object M := minimal a.castSucc b.castSucc (Fin.last m) from hex in Ξ : Γ
+  move_facts (under · M) with [he => he' : closed_rename, ha => ha' : ordinal_rename,
+    hb => hb' : transitiveSet_rename, hs => hs' : subset_rename]
   have hm : Derives Ξ M := .hyp (Or.inl rfl)
   have heq := equal_minimal a.castSucc b.castSucc (Fin.last m) he' ha' hb' hs' hm
   exact mem_subst (eq_symm heq) (.conjL (.conjL hm))

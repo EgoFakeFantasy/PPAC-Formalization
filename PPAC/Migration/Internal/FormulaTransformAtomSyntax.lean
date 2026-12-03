@@ -7,8 +7,7 @@ open Source SourceAlgebra SourceLogic SyntaxAtomSyntax TermTransformProgramSynta
 def nullary {m} (truth : Bool) (w a b c d n q : Fin m) : Formula m :=
   (SyntaxAtomSyntax.nullary truth w a b n).conj (SyntaxAtomSyntax.nullary truth w c d q)
 
-theorem nullary_rename {m k} (truth : Bool) (w a b c d n q : Fin m) (ρ : Fin m → Fin k) :
-    (nullary truth w a b c d n q).rename ρ = nullary truth (ρ w) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
+derive_rename nullary {m k} (truth : Bool) (w a b c d n q : Fin m) (ρ : Fin m → Fin k) by
   simp only [nullary, Formula.rename, SyntaxAtomSyntax.nullary_rename]
 
 def membershipData {m} (w r s a b c d n q z x y X Y : Fin m) : Formula m :=
@@ -19,9 +18,8 @@ def membershipBody {m} (w r s a b c d n q : Fin m) : Formula (m+5) :=
 
 def membership {m} (w r s a b c d n q : Fin m) : Formula m := .ex (.ex (.ex (.ex (.ex (membershipBody w r s a b c d n q)))))
 
-theorem membershipData_rename {m k} (w r s a b c d n q z x y X Y : Fin m) (ρ : Fin m → Fin k) :
-    (membershipData w r s a b c d n q z x y X Y).rename ρ = membershipData (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) (ρ z) (ρ x) (ρ y) (ρ X) (ρ Y) := by
-  simp only [membershipData, Formula.rename, zeroScalar_rename, memberCode_rename, checked_rename]
+derive_rename membershipData {m k} (w r s a b c d n q z x y X Y) with ρ using
+  [Formula.rename, zeroScalar_rename, memberCode_rename, checked_rename]
 
 theorem membership_rename {m k} (w r s a b c d n q : Fin m) (ρ : Fin m → Fin k) :
     (membership w r s a b c d n q).rename ρ = membership (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
@@ -45,13 +43,10 @@ def equalityBody {m} (w r s a b c d n q : Fin m) : Formula (m+4) :=
 
 def equality {m} (w r s a b c d n q : Fin m) : Formula m := .ex (.ex (.ex (.ex (equalityBody w r s a b c d n q))))
 
-theorem equalityData_rename {m k} (w r s a b c d n q x y X Y : Fin m) (ρ : Fin m → Fin k) :
-    (equalityData w r s a b c d n q x y X Y).rename ρ = equalityData (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) (ρ x) (ρ y) (ρ X) (ρ Y) := by
-  simp only [equalityData, Formula.rename, equalCode_rename, checked_rename]
+derive_rename equalityData {m k} (w r s a b c d n q x y X Y) with ρ using [Formula.rename, equalCode_rename, checked_rename]
 
-theorem equality_rename {m k} (w r s a b c d n q : Fin m) (ρ : Fin m → Fin k) :
-    (equality w r s a b c d n q).rename ρ = equality (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
-  simp only [equality, equalityBody, Formula.rename, equalityData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename equality {m k} (w r s a b c d n q) with ρ using
+  [equalityBody, Formula.rename, equalityData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_equality {m} {Γ : Context m} (w r s a b c d n q x y X Y : Fin m)
     (hd : Derives Γ (equalityData w r s a b c d n q x y X Y)) : Derives Γ (equality w r s a b c d n q) := by

@@ -5,17 +5,11 @@ actual Germs contract follows from the SAME concrete selector record. -/
 import PPAC.Migration.ForcingAssignedParameterFields
 
 namespace PPAC.Migration.ForcingAssignedParameters
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingAssignedParameterFields
 open ForcingConditionGraphs (FunctionOn function_unique function_input)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 500000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def familyEnv (Roots Chains Codes Orders Ranks Selections Bounds Labels Tables Diagrams Germs Quotients Nonidentities Highs Detectors PatternOrders : M.Carrier .set) : Fin 16 → M.Carrier .set := fun j =>
   match j.val with
@@ -53,34 +47,6 @@ def Projections (high Q records Roots Chains Codes Orders Ranks Selections Bound
   Projection 13 high Q records Highs ∧
   Projection 14 high Q records Detectors ∧
   Projection 15 high Q records PatternOrders
-
-def projections {m : Nat} (high Q records Roots Chains Codes Orders Ranks Selections Bounds Labels Tables Diagrams Germs Quotients Nonidentities Highs Detectors PatternOrders : Fin m) : Project.Formula 1 m :=
-  (.conj (projection 0 high Q records Roots)
-    (.conj (projection 1 high Q records Chains)
-    (.conj (projection 2 high Q records Codes)
-    (.conj (projection 3 high Q records Orders)
-    (.conj (projection 4 high Q records Ranks)
-    (.conj (projection 5 high Q records Selections)
-    (.conj (projection 6 high Q records Bounds)
-    (.conj (projection 7 high Q records Labels)
-    (.conj (projection 8 high Q records Tables)
-    (.conj (projection 9 high Q records Diagrams)
-    (.conj (projection 10 high Q records Germs)
-    (.conj (projection 11 high Q records Quotients)
-    (.conj (projection 12 high Q records Nonidentities)
-    (.conj (projection 13 high Q records Highs)
-    (.conj (projection 14 high Q records Detectors)
-    (projection 15 high Q records PatternOrders))))))))))))))))
-
-theorem projections_freeClosed {m : Nat} (high Q records Roots Chains Codes Orders Ranks Selections Bounds Labels Tables Diagrams Germs Quotients Nonidentities Highs Detectors PatternOrders : Fin m) :
-    (projections high Q records Roots Chains Codes Orders Ranks Selections Bounds Labels Tables Diagrams Germs Quotients Nonidentities Highs Detectors PatternOrders).FreeClosed := by
-  simp -implicitDefEqProofs [projections,Definitional.Formula.FreeClosed,projection_freeClosed]
-
-theorem projections_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (high Q records Roots Chains Codes Orders Ranks Selections Bounds Labels Tables Diagrams Germs Quotients Nonidentities Highs Detectors PatternOrders : Fin m) :
-    Project.Formula.satisfies env (projections high Q records Roots Chains Codes Orders Ranks Selections Bounds Labels Tables Diagrams Germs Quotients Nonidentities Highs Detectors PatternOrders) ↔
-      Projections (env.bound high) (env.bound Q) (env.bound records) (env.bound Roots) (env.bound Chains) (env.bound Codes) (env.bound Orders) (env.bound Ranks) (env.bound Selections) (env.bound Bounds) (env.bound Labels) (env.bound Tables) (env.bound Diagrams) (env.bound Germs) (env.bound Quotients) (env.bound Nonidentities) (env.bound Highs) (env.bound Detectors) (env.bound PatternOrders) := by
-  simp only [projections,Projections,Project.Formula.satisfies_conj_iff,projection_semantics hM]
 
 theorem functions {high Q records Roots Chains Codes Orders Ranks Selections Bounds Labels Tables Diagrams Germs Quotients Nonidentities Highs Detectors PatternOrders : M.Carrier .set}
     (h : Projections high Q records Roots Chains Codes Orders Ranks Selections Bounds Labels Tables Diagrams Germs Quotients Nonidentities Highs Detectors PatternOrders) :
@@ -146,36 +112,5 @@ theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   have hProjections : Projections (env high) (env orbitQuotient) records (env reps) (env chains) Codes Orders Ranks Selections Bounds Labels Tables Diagrams Germs Quotients Nonidentities Highs Detectors PatternOrders :=
     ⟨h0,h1,h2,h3,h4,h5,h6,h7,h8,h9,h10,h11,h12,h13,h14,h15⟩
   exact ⟨Codes,Orders,Ranks,Selections,Bounds,Labels,Tables,Diagrams,Germs,Quotients,Nonidentities,Highs,Detectors,PatternOrders,hProjections,germs hM env rho I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient hFamily hProjections⟩
-
-def constructionSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient records : Fin k) : Project.Sentence where
-  formula :=
-    let up : Fin k → Fin (k+14) := fun j => j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    Project.Formula.forallClosure k (.imp (ForcingOrbitParameterFamily.family rho I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient id records)
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn reps orbitQuotient))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn chains orbitQuotient))
-      (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE ((.conj (projections (up high) (up orbitQuotient) (up records) (up reps) (up chains) 13 12 11 10 9 8 7 6 5 4 3 2 1 0)
-    (ForcingAssigned.germs (up (rho 0)) (up I) (up mul) (up q) (up reps) 5))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ForcingOrbitParameterFamily.family_freeClosed,projections_freeClosed,ForcingAssigned.germs_freeClosed]
-
-theorem construction_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient records : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence rho I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient records)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,ForcingOrbitParameterFamily.family_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.functionOn_semantics (M := M),projections_semantics hM,ForcingAssigned.germs_semantics hM]
-  exact construct hM env rho I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient
-
-theorem construction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient records : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence rho I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient records)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact construction_models rho I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient records hM
 
 end PPAC.Migration.ForcingAssignedParameters

@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectStrictLookup
+import PPAC.Migration.Internal.StrictLookupValue
 
 /-! 固定lookup程序按原表码递归；运行时只匹配Cons和读取实际旧历史，不调用旧查表判断。 -/
 namespace PPAC.Migration.Internal.LookupTableProgramSyntax
@@ -60,42 +60,29 @@ def lookupProgram : Program := .either (.branch .returnHead) (.branch .recurseTa
 
 def run {m} (w h n i y : Fin m) : Formula m := compile lookupProgram w h n i y
 
-theorem legal_rename {m k} (w i y : Fin m) (ρ : Fin m → Fin k) :
-    (legal w i y).rename ρ = legal (ρ w) (ρ i) (ρ y) := rfl
+derive_rename legal {m k} (w i y : Fin m) (ρ : Fin m → Fin k) by rfl
 
-theorem state_rename {m k} (w i y p : Fin m) (ρ : Fin m → Fin k) :
-    (state w i y p).rename ρ = state (ρ w) (ρ i) (ρ y) (ρ p) := by
-  simp only [state, Formula.rename, legal_rename, GodelPairSyntax.code_rename]
+derive_rename state {m k} (w i y p) with ρ using [Formula.rename, legal_rename, GodelPairSyntax.code_rename]
 
-theorem contains_rename {m k} (w v i y : Fin m) (ρ : Fin m → Fin k) :
-    (contains w v i y).rename ρ = contains (ρ w) (ρ v) (ρ i) (ρ y) := by
-  simp only [contains, Formula.rename, state_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename contains {m k} (w v i y) with ρ using
+  [Formula.rename, state_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem read_rename {m k} (w h n i y : Fin m) (ρ : Fin m → Fin k) :
-    (read w h n i y).rename ρ = read (ρ w) (ρ h) (ρ n) (ρ i) (ρ y) := by
-  simp only [read, Formula.rename, edge_rename, contains_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename read {m k} (w h n i y) with ρ using
+  [Formula.rename, edge_rename, contains_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem zeroCase_rename {m k} (w n i y : Fin m) (ρ : Fin m → Fin k) :
-    (zeroCase w n i y).rename ρ = zeroCase (ρ w) (ρ n) (ρ i) (ρ y) := by
-  simp only [zeroCase, Formula.rename, empty_rename, StructuralListProjectionSyntax.selected_rename]
+derive_rename zeroCase {m k} (w n i y) with ρ using [Formula.rename, empty_rename, StructuralListProjectionSyntax.selected_rename]
 
 theorem successorCase_rename {m k} (w h n i y : Fin m) (ρ : Fin m → Fin k) :
     (successorCase w h n i y).rename ρ = successorCase (ρ w) (ρ h) (ρ n) (ρ i) (ρ y) := by
   simp only [successorCase, successorBody, Formula.rename, StructuralListProjectionSyntax.selected_rename, successor_rename, read_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem run_rename {m k} (w h n i y : Fin m) (ρ : Fin m → Fin k) :
-    (run w h n i y).rename ρ = run (ρ w) (ρ h) (ρ n) (ρ i) (ρ y) := by
-  simp only [run, lookupProgram, compile, compileInstruction, Formula.rename, zeroCase_rename, successorCase_rename]
+derive_rename run {m k} (w h n i y) with ρ using
+  [lookupProgram, compile, compileInstruction, Formula.rename, zeroCase_rename, successorCase_rename]
 
 theorem intro_contains {m} {Γ : Context m} (w v i y p : Fin m)
     (hp : Derives Γ (.mem p v)) (hs : Derives Γ (state w i y p)) : Derives Γ (contains w v i y) := by
   apply Derives.exI p
   exact of_eq (by simp only [Formula.instantiate, Formula.rename, state_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI hp hs)
-
-theorem intro_read {m} {Γ : Context m} (w h n i y v : Fin m)
-    (he : Derives Γ (edge h n v)) (hc : Derives Γ (contains w v i y)) : Derives Γ (read w h n i y) := by
-  apply Derives.exI v
-  exact of_eq (by simp only [Formula.instantiate, Formula.rename, edge_rename, contains_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI he hc)
 
 theorem intro_successor {m} {Γ : Context m} (w h n i y t j : Fin m)
     (ht : Derives Γ (StructuralListProjectionSyntax.selected false w n t)) (hj : Derives Γ (.mem j w))

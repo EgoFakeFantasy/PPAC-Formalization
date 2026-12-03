@@ -6,10 +6,7 @@ import PPAC.Migration.ForcingTailGroup
 import PPAC.Migration.ForcingLabelSystem
 
 namespace PPAC.Migration.ForcingCodeLinkCovariance
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
-open Source (Formula)
+ppac_model M in_universe u
 open ForcingProductSymmetry (orderFormula)
 open ForcingSupportSize (Injection)
 open ConstructionComponentCarrier (Code)
@@ -17,12 +14,8 @@ open ConstructionComponentCofinal (Chain EncodedArrow)
 open ForcingPrincipalFilter (EqF)
 open ForcingCodeLinks (Links)
 open ConstructionFractionOrder (NatLe)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 private theorem join (hM : FirstOrder.Theory.Models M nativeZF) {w N L : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
@@ -66,25 +59,6 @@ theorem links_permute_over (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   obtain ⟨hp,_,hpi,_,_,_,_,hAct,_,_⟩ := hData
   exact ⟨vi,sigma,n,hvi,hsi,ForcingComponentMove.move_arrow hMove hFixedVertex hArrow,
     (ForcingPersistentCovariance.eqF_transport_iff hM env rho mul act hm hp hpi hAct hc hdd hr.1 hr'.1 hComp hSigma hTau).mpr heq⟩
-
-/-- Retained indexed entry point with unchanged statement. -/
-theorem links_permute (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
-    (I K B w G F mu pi inv c ai one mul act q zero root vertices chain bound names a ac d movedD vertex movedVertex tau movedTau : Fin k)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env act) (env ai))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hChain : Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
-    (ha : ForcingTailCodes.ChainCode (fun j => env (rho j)) (env G) (env F) (env bound) (env w) (env names) (env chain) (env a))
-    (hTail : ForcingTailCovariance.TailFixes (env w) (env (rho 0)) (env pi) (env chain))
-    (hc : ForcingLocalTransport.CohenPart (env (rho 1)) (env (rho 2)) (env (rho 3)) (env pi) (env ac))
-    (hdd : PureKuratowski.PairMember M (env d) (env movedD) (env ac))
-    (hMove : ForcingComponentMove.Move (env (rho 0)) (env I) (env mul) (env q) (env pi) (env vertex) (env movedVertex))
-    (hTau : ForcingStabilizer.Action (env (rho 6)) (env act) (env tau) (env movedTau))
-    (hLinks : Links (orderFormula (rho 0) mul) env (env (rho 6)) (env w) (env (rho 0)) (env I) (env mul) (env q) (env chain) (env d) (env vertex) (env tau) (env a)) :
-    Links (orderFormula (rho 0) mul) env (env (rho 6)) (env w) (env (rho 0)) (env I) (env mul) (env q) (env chain) (env movedD) (env movedVertex) (env movedTau) (env a) :=
-  links_permute_over hM env rho I K B w G F mu pi inv c ai one mul act q zero root vertices chain bound names ac d movedD vertex movedVertex tau movedTau (env a)
-    hm hData hw hChain ha hTail hc hdd hMove hTau hLinks
 
 theorem tail_eq_permute_over (hM : FirstOrder.Theory.Models M nativeZF)
     (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
@@ -156,164 +130,5 @@ theorem tail_eq_permute_over (hM : FirstOrder.Theory.Models M nativeZF)
     (ForcingSupportingRoot.code_mem hp ((hp.2.2.1 (env movedD)).mp hd') hr0.1 hz)
     ((ForcingProductSymmetry.orderFormula_semantics env (rho 0) mul z zJ).mpr ((ForcingSupportingRoot.code_le hz hzJ).mpr
       ⟨fun _ h => h,n,hr0.2.2.1 n hArr.1,hArr.2.1⟩)) heJ⟩
-
-/-- Retained indexed entry point with unchanged statement. -/
-theorem tail_eq_permute (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
-    (w mu history kappa one mark H C incoming base I K B G F mul pi inv c act ai q Aq zero root vertices chain group ac d movedD r idx U tau sigma : Fin k)
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega (env w))
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu))
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) (env I) (env mu))
-    (hSmall : ForcingSupportSize.Small (env (rho 0)) (env mu))
-    (hMergers : ConstructionSaturationMergers.AllMergers (env w) (env history) (env kappa))
-    (hRow : ConstructionTowerHistory.Row (env history) (env kappa) (env (rho 0)) (env mul) (env one) (env mark) (env H) (env C) (env incoming) (env base) (env kappa))
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env one))
-    (hJoins : ConstructionProbeSharedIntersections.ConditionalJoins (env (rho 0)) (env mul))
-    (hData : ForcingProductCovariance.SystemData (fun j => env (rho j)) (env I) (env K) (env B) (env w) (env G) (env F) (env mu) (env pi) (env inv) (env c) (env act) (env ai))
-    (hq : Injection (env (rho 0)) (env I) (env q))
-    (hAq : ForcingSupportedNames.Range (env (rho 0)) (env q) (env Aq))
-    (hChain : Chain (env w) (env (rho 0)) (env I) (env mul) (env q) (env zero) (env root) (env vertices) (env chain))
-    (hGroup : ForcingTailGroup.TailGroup (env w) (env (rho 0)) (env G) (env chain) (env group))
-    (hMember : (Project.FirstOrderSemantics.reduct M).mem (env pi) (env group))
-    (hc : ForcingLocalTransport.CohenPart (env (rho 1)) (env (rho 2)) (env (rho 3)) (env pi) (env ac))
-    (hdd : PureKuratowski.PairMember M (env d) (env movedD) (env ac))
-    (hCode : Code (env root) (env r) (env idx) (env U))
-    (hTau : ForcingSupportedNames.Supported (fun j => env (rho j)) (env group) (env tau))
-    (hSigma : ForcingSupportedNames.Supported (fun j => env (rho j)) (env group) (env sigma))
-    (he : EqF (orderFormula (rho 0) mul) env (env (rho 6)) (env d) (env r) (env tau) (env sigma)) :
-    EqF (orderFormula (rho 0) mul) env (env (rho 6)) (env movedD) (env r) (env tau) (env sigma) :=
-  tail_eq_permute_over hM hChoice env rho w mu history kappa one mark H C incoming base I K B G F mul pi inv c act ai q Aq zero root vertices chain group ac d movedD r idx U (env tau) (env sigma)
-    hw hMu hI hSmall hMergers hRow hm hJoins hData hq hAq hChain hGroup hMember hc hdd hCode hTau hSigma he
-
-def linksSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mu pi inv c ai one mul act q zero root vertices chain bound names a ac d movedD vertex movedVertex tau movedTau : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ProjectSyntax.encode id (ForcingProductCovariance.systemData rho I K B w G F mu pi inv c act ai))
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain)
-    (.imp (ForcingTailCodes.chainCode rho G F bound w names chain a)
-    (.imp (ForcingTailCovariance.tailFixes w (rho 0) pi chain)
-    (.imp (ProjectSyntax.encode id (ForcingLocalTransport.cohenPart (rho 1) (rho 2) (rho 3) pi ac))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge ac d movedD))
-    (.imp (ForcingComponentMove.move (rho 0) I mul q pi vertex movedVertex)
-    (.imp (ProjectSyntax.encode id (ForcingStabilizer.action (rho 6) act tau movedTau))
-    (.imp (ForcingCodeLinks.links (orderFormula (rho 0) mul) id (rho 6) w (rho 0) I mul q chain d vertex tau a)
-    (ForcingCodeLinks.links (orderFormula (rho 0) mul) id (rho 6) w (rho 0) I mul q chain movedD movedVertex movedTau a))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionComponentCofinal.chain_freeClosed,
-      ForcingTailCodes.chainCode_freeClosed,
-      ForcingTailCovariance.tailFixes_freeClosed,
-      ForcingComponentMove.move_freeClosed,
-      ForcingCodeLinks.links_freeClosed]
-
-theorem links_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mu pi inv c ai one mul act q zero root vertices chain bound names a ac d movedD vertex movedVertex tau movedTau : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (linksSentence rho I K B w G F mu pi inv c ai one mul act q zero root vertices chain bound names a ac d movedD vertex movedVertex tau movedTau)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingProductCovariance.systemData_semantics (M := M),
-    ConstructionComponentCofinal.chain_semantics hM,
-    ForcingTailCodes.chainCode_semantics hM,
-    ForcingTailCovariance.tailFixes_semantics hM,
-    ForcingLocalTransport.cohenPart_semantics (M := M),
-    KuratowskiZF.source_edge,
-    ForcingComponentMove.move_semantics hM,
-    ForcingStabilizer.action_semantics (M := M),
-    ForcingCodeLinks.links_semantics hM]
-  exact links_permute hM env rho I K B w G F mu pi inv c ai one mul act q zero root vertices chain bound names a ac d movedD vertex movedVertex tau movedTau
-
-theorem links_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mu pi inv c ai one mul act q zero root vertices chain bound names a ac d movedD vertex movedVertex tau movedTau : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (linksSentence rho I K B w G F mu pi inv c ai one mul act q zero root vertices chain bound names a ac d movedD vertex movedVertex tau movedTau)) :=
-  ModelTransfer.derives (fun _ hM => links_models rho I K B w G F mu pi inv c ai one mul act q zero root vertices chain bound names a ac d movedD vertex movedVertex tau movedTau hM)
-
-
-def equalitySentence {k : Nat} (rho : Fin 7 → Fin k) (w mu history kappa one mark H C incoming base I K B G F mul pi inv c act ai q Aq zero root vertices chain group ac d movedD r idx U tau sigma : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-    (.imp (ConstructionSaturationIndex.hartogs mu I)
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu))
-    (.imp (ConstructionSaturationMergers.allMergers w history kappa)
-    (.imp (ConstructionTowerHistory.row history kappa (rho 0) mul one mark H C incoming base kappa)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ConstructionProbeSharedIntersections.conditionalJoins (rho 0) mul)
-    (.imp (ProjectSyntax.encode id (ForcingProductCovariance.systemData rho I K B w G F mu pi inv c act ai))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) q Aq))
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain)
-    (.imp (ForcingTailGroup.tailGroup w (rho 0) G chain group)
-    (.imp (.mem (.bound pi) (.bound group))
-    (.imp (ProjectSyntax.encode id (ForcingLocalTransport.cohenPart (rho 1) (rho 2) (rho 3) pi ac))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge ac d movedD))
-    (.imp (ConstructionComponentCarrier.code root r idx U)
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho group tau))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho group sigma))
-    (.imp (ForcingPrincipalFilter.eqF (orderFormula (rho 0) mul) id (rho 6) d r tau sigma)
-    (ForcingPrincipalFilter.eqF (orderFormula (rho 0) mul) id (rho 6) movedD r tau sigma)))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionSaturationIndex.hartogs_freeClosed,
-      ConstructionSaturationMergers.allMergers_freeClosed,
-      ConstructionTowerHistory.row_freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,
-      ConstructionComponentCofinal.chain_freeClosed,
-      ForcingTailGroup.tailGroup_freeClosed,
-      ConstructionComponentCarrier.code_freeClosed,
-      ForcingPrincipalFilter.eqF_freeClosed]
-
-theorem equality_models {k : Nat} (rho : Fin 7 → Fin k) (w mu history kappa one mark H C incoming base I K B G F mul pi inv c act ai q Aq zero root vertices chain group ac d movedD r idx U tau sigma : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (equalitySentence rho w mu history kappa one mark H C incoming base I K B G F mul pi inv c act ai q Aq zero root vertices chain group ac d movedD r idx U tau sigma)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM,
-    ForcingSupportSize.small_semantics (M := M),
-    ConstructionSaturationMergers.allMergers_semantics hM,
-    ConstructionTowerHistory.row_semantics hM,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ForcingProductCovariance.systemData_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M),
-    ForcingSupportedNames.range_semantics (M := M),
-    ConstructionComponentCofinal.chain_semantics hM,
-    ForcingTailGroup.tailGroup_semantics hM,
-    Project.Formula.satisfies_mem_iff,
-    ForcingLocalTransport.cohenPart_semantics (M := M),
-    KuratowskiZF.source_edge,
-    ConstructionComponentCarrier.code_semantics hM,
-    ForcingSupportedNames.supported_semantics (M := M),
-    ForcingPrincipalFilter.eqF_semantics hM]
-  exact tail_eq_permute hM hChoice env rho w mu history kappa one mark H C incoming base I K B G F mul pi inv c act ai q Aq zero root vertices chain group ac d movedD r idx U tau sigma
-
-theorem equality_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (w mu history kappa one mark H C incoming base I K B G F mul pi inv c act ai q Aq zero root vertices chain group ac d movedD r idx U tau sigma : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (equalitySentence rho w mu history kappa one mark H C incoming base I K B G F mul pi inv c act ai q Aq zero root vertices chain group ac d movedD r idx U tau sigma))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let witness := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    {bound := Fin.elim0,free := fun _ => witness}
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (equalitySentence rho w mu history kappa one mark H C incoming base I K B G F mul pi inv c act ai q Aq zero root vertices chain group ac d movedD r idx U tau sigma)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (equalitySentence rho w mu history kappa one mark H C incoming base I K B G F mul pi inv c act ai q Aq zero root vertices chain group ac d movedD r idx U tau sigma)).mp
-      (equality_models rho w mu history kappa one mark H C incoming base I K B G F mul pi inv c act ai q Aq zero root vertices chain group ac d movedD r idx U tau sigma hL hChoice)
 
 end PPAC.Migration.ForcingCodeLinkCovariance

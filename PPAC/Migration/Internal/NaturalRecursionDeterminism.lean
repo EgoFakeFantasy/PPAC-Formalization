@@ -29,12 +29,8 @@ theorem step_unique {n m} {Γ : Context m} (hA : SequenceContext.Evidence Γ)
   let Γy := Context.add Y (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_step p ρ w x h y _ hy
   have hAY := SequenceContext.add (SequenceContext.rename (SequenceContext.rename hA Fin.castSucc) Fin.castSucc) Y
-  have hsepY : Derives Γy ((Source.SetLanguage.separation OmegaStructureSyntax.transitiveMatrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using OrderedPairElimination.under_two hsep Y
-  have hwY : Derives Γy (omega w.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw Y
-  have hfY : Derives Γy (functionOn h.castSucc.castSucc x.castSucc.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using OrderedPairElimination.under_two hf Y
+  move_facts (OrderedPairElimination.under_two · Y) with [hsep => hsepY : closed_rename, hw => hwY,
+    hf => hfY : functionOn_rename]
   have hfunY : Derives Γy (relationFunctional p (paramsUp (paramsUp ρ))) := by
     simpa only [Formula.raise, relationFunctional_rename, paramsUp] using OrderedPairElimination.under_two hfun Y
   have hzY : Derives Γy (stepAt p (paramsUp (paramsUp ρ)) w.castSucc.castSucc x.castSucc.castSucc h.castSucc.castSucc z.castSucc.castSucc) := by
@@ -44,12 +40,8 @@ theorem step_unique {n m} {Γ : Context m} (hA : SequenceContext.Evidence Γ)
   let Ξ := Context.add Z (Context.image Formula.raise (Context.image Formula.raise Γy))
   apply eliminate_step p (paramsUp (paramsUp ρ)) w.castSucc.castSucc x.castSucc.castSucc h.castSucc.castSucc z.castSucc.castSucc _ hzY
   have hAZ := SequenceContext.add (SequenceContext.rename (SequenceContext.rename hAY Fin.castSucc) Fin.castSucc) Z
-  have hsepZ : Derives Ξ ((Source.SetLanguage.separation OmegaStructureSyntax.transitiveMatrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using OrderedPairElimination.under_two hsepY Z
-  have hwZ : Derives Ξ (omega w.castSucc.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hwY Z
-  have hfZ : Derives Ξ (functionOn h.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using OrderedPairElimination.under_two hfY Z
+  move_facts (OrderedPairElimination.under_two · Z) with [hsepY => hsepZ : closed_rename, hwY => hwZ,
+    hfY => hfZ : functionOn_rename]
   have hfunZ : Derives Ξ (relationFunctional p (paramsUp (paramsUp (paramsUp (paramsUp ρ))))) := by
     simpa only [Formula.raise, relationFunctional_rename, paramsUp] using OrderedPairElimination.under_two hfunY Z
   have htZ : Derives Ξ (.mem (Fin.last m).castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc.castSucc) :=
@@ -124,9 +116,8 @@ theorem operator_deterministic {n m} {Γ : Context m} (hA : SequenceContext.Evid
     simpa only [Formula.raise, omega_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)
   have hfun' : Derives Δ (relationFunctional p (paramsUp (paramsUp ρ))) := by
     simpa only [Formula.raise, relationFunctional_rename, paramsUp] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hfun)
-  apply Derives.impI
-  let M := (OrdinalSyntax.ordinal (Fin.last m).castSucc).conj (functionOn (Fin.last (m+1)) (Fin.last m).castSucc)
-  have hM : Derives (Context.add M Δ) M := .hyp (Or.inl rfl)
+  assume_object M : (OrdinalSyntax.ordinal (Fin.last m).castSucc).conj (functionOn (Fin.last (m+1)) (Fin.last m).castSucc)
+    with_fact hM
   simpa only [extend_up] using functional_at_history (SequenceContext.add hA' M) p (paramsUp (paramsUp ρ))
     w.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (add hsep' M) (add hw' M) (.conjR hM) (add hfun' M)
 end PPAC.Migration.Internal.NaturalRecursionDeterminism

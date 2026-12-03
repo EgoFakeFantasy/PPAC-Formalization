@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectStructuralNode
+import PPAC.Migration.Internal.StructuralNodeDecodeExistence
 
 /-! 原Nil/Cons的嵌套配数纯公式；零和标签一均为实际对象见证。 -/
 namespace PPAC.Migration.Internal.StructuralListSyntax
@@ -15,17 +15,11 @@ def consUnits {m} (w h t n : Fin m) : Formula (m+2) :=
   (empty (Fin.last m).castSucc).conj ((successor (Fin.last (m+1)) (Fin.last m).castSucc).conj
     (consAt w.castSucc.castSucc (Fin.last (m+1)) h.castSucc.castSucc t.castSucc.castSucc n.castSucc.castSucc))
 def consCode {m} (w h t n : Fin m) : Formula m := .ex (.ex (consUnits w h t n))
-def existsNil {m} (w : Fin m) : Formula m := .ex
-  ((Formula.mem (Fin.last m) w.castSucc).conj (nilCode w.castSucc (Fin.last m)))
 def fiberNil {m} (w : Fin m) : Formula m := .ex
   (((Formula.mem (Fin.last m) w.castSucc).conj (nilCode w.castSucc (Fin.last m))).conj (.all
     ((nilCode w.castSucc.castSucc (Fin.last (m+1))).imp (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
 def existsCons {m} (w h t : Fin m) : Formula m := .ex
   ((Formula.mem (Fin.last m) w.castSucc).conj (consCode w.castSucc h.castSucc t.castSucc (Fin.last m)))
-def fiberCons {m} (w h t : Fin m) : Formula m := .ex
-  (((Formula.mem (Fin.last m) w.castSucc).conj (consCode w.castSucc h.castSucc t.castSucc (Fin.last m))).conj (.all
-    ((consCode w.castSucc.castSucc h.castSucc.castSucc t.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
 def unitWitness (m : Nat) : Formula (m+2) :=
   (empty (Fin.last m).castSucc).conj (successor (Fin.last (m+1)) (Fin.last m).castSucc)
 def units (m : Nat) : Formula m := .ex (.ex (unitWitness m))
@@ -38,16 +32,10 @@ theorem consAt_rename {m k} (w e h t n : Fin m) (r : Fin m → Fin k) :
 theorem consCode_rename {m k} (w h t n : Fin m) (r : Fin m → Fin k) :
     (consCode w h t n).rename r = consCode (r w) (r h) (r t) (r n) := by
   simp only [consCode, consUnits, Formula.rename, empty_rename, successor_rename, consAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem existsNil_rename {m k} (w : Fin m) (r : Fin m → Fin k) : (existsNil w).rename r = existsNil (r w) := by
-  simp only [existsNil, Formula.rename, nilCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 theorem fiberNil_rename {m k} (w : Fin m) (r : Fin m → Fin k) : (fiberNil w).rename r = fiberNil (r w) := by
   simp only [fiberNil, Formula.rename, nilCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem existsCons_rename {m k} (w h t : Fin m) (r : Fin m → Fin k) :
-    (existsCons w h t).rename r = existsCons (r w) (r h) (r t) := by
-  simp only [existsCons, Formula.rename, consCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem fiberCons_rename {m k} (w h t : Fin m) (r : Fin m → Fin k) :
-    (fiberCons w h t).rename r = fiberCons (r w) (r h) (r t) := by
-  simp only [fiberCons, Formula.rename, consCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsCons {m k} (w h t) with r using
+  [Formula.rename, consCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_nil {m} {Γ : Context m} (w n z : Fin m) (hz : Derives Γ (empty z))
     (hn : Derives Γ (raw w z z n)) : Derives Γ (nilCode w n) := by

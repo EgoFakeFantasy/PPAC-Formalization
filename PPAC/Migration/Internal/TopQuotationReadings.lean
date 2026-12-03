@@ -18,11 +18,8 @@ theorem instantiate_bound_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence
   have hDomain : Derives Γ (SyntaxNumeralSyntax.numeral (YesMetaZFC.SetTheory.SetSort.set :: bound).length A) := SyntaxNumeralSyntax.intro_succ bound.length A a ha (.conjR hInput)
   apply intro_rows
   intro j
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let I := SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc
-  let Δ := Context.add I (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] I : SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ I
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw I)
   have ha2 : Derives Δ (SyntaxNumeralSyntax.numeral bound.length a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 ha I)
@@ -46,11 +43,8 @@ theorem instantiate_free_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence 
     Derives Γ (readings (NativeSubstitutionImages.images free (@NativeTopQuotationIndices.identityFree bound free)) w S) := by
   apply intro_rows
   intro j
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let I := SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc
-  let Δ := Context.add I (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] I : SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ I
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw I)
   have hb2 : Derives Δ (SyntaxNumeralSyntax.numeral free.length b.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 hb I)
@@ -72,11 +66,8 @@ theorem abstract_bound_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     Derives Γ (readings (NativeSubstitutionImages.images bound (@NativeTopQuotationIndices.abstractBound bound free)) w R) := by
   apply intro_rows
   intro j
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let I := SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc
-  let Δ := Context.add I (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] I : SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ I
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw I)
   have ha2 : Derives Δ (SyntaxNumeralSyntax.numeral bound.length a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 ha I)
@@ -100,11 +91,8 @@ theorem abstract_free_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hDomain : Derives Γ (SyntaxNumeralSyntax.numeral (YesMetaZFC.SetTheory.SetSort.set :: free).length B) := SyntaxNumeralSyntax.intro_succ free.length B b hb (.conjR (.conjR hInput))
   apply intro_rows
   intro j
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let I := SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc
-  let Δ := Context.add I (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] I : SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ I
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw I)
   have hb2 : Derives Δ (SyntaxNumeralSyntax.numeral free.length b.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 hb I)

@@ -18,14 +18,10 @@ theorem same_fields_point {m} {Γ : Context m} (w r a b f i y : Fin m)
 
 theorem from_common_fields {m} {Γ : Context m} (w r a b f : Fin m)
     (ha : Derives Γ (fields w a r f)) (hb : Derives Γ (fields w b r f)) : Derives Γ (agree w r a b) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m).castSucc r.castSucc.castSucc
-  let Δ := Context.add M (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] M : Formula.mem (Fin.last m).castSucc r.castSucc.castSucc
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ p.raise.raise := add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hp)) M
-  have ha2 : Derives Δ (fields w.castSucc.castSucc a.castSucc.castSucc r.castSucc.castSucc f.castSucc.castSucc) := by simpa only [Formula.raise, fields_rename] using lift ha
-  have hb2 : Derives Δ (fields w.castSucc.castSucc b.castSucc.castSucc r.castSucc.castSucc f.castSucc.castSucc) := by simpa only [Formula.raise, fields_rename] using lift hb
+  move_facts lift with [ha => ha2 : fields_rename, hb => hb2 : fields_rename]
   exact same_fields_point _ _ _ _ _ _ _ ha2 hb2 (.hyp (Or.inl rfl))
 
 theorem same_fields_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a b f : Fin m)

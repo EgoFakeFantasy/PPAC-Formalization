@@ -13,14 +13,10 @@ theorem rename_input_iff {m} {Γ : Context m} (w U V c e C t P q : Fin m)
     Derives Γ ((SyntaxRenameTermSyntax.renamed w U V c e C e t q).iff (SyntaxRenameTermSyntax.renamed w U V c e C e P q)) := by
   let F := SyntaxRenameTermSyntax.renamed w.castSucc U.castSucc V.castSucc c.castSucc e.castSucc C.castSucc e.castSucc (Fin.last m) q.castSucc
   apply Derives.conjI
-  · apply Derives.impI
-    let E := SyntaxRenameTermSyntax.renamed w U V c e C e t q
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : SyntaxRenameTermSyntax.renamed w U V c e C e t q with_fact hE
     have hi : Derives (Context.add E Γ) (F.instantiate t) := of_eq (by simp only [F, E, Formula.instantiate, SyntaxRenameTermSyntax.renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hE
     exact of_eq (by simp only [F, Formula.instantiate, SyntaxRenameTermSyntax.renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (Derives.eqSubst F (add he _) hi)
-  · apply Derives.impI
-    let E := SyntaxRenameTermSyntax.renamed w U V c e C e P q
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : SyntaxRenameTermSyntax.renamed w U V c e C e P q with_fact hE
     have hi : Derives (Context.add E Γ) (F.instantiate P) := of_eq (by simp only [F, E, Formula.instantiate, SyntaxRenameTermSyntax.renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hE
     exact of_eq (by simp only [F, Formula.instantiate, SyntaxRenameTermSyntax.renamed_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (Derives.eqSubst F (add (eq_symm he) _) hi)
 

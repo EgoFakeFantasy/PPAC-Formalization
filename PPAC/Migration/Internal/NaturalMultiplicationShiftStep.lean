@@ -24,19 +24,12 @@ theorem advance {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n s p0 
   have hp0W := mul_range hZ _ _ _ _ hw hp0
   have hr0W := add_range hZ _ _ _ _ hw hp0W hr0
   have hk := add_exists hZ w r0 a hw hr0W ha
-  let K := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc r0.castSucc a.castSucc (Fin.last m))
-  let Ξ := Context.add K (Context.image Formula.raise Γ)
-  change Derives Γ (.ex K) at hk
-  apply Derives.exE (p := K) hk
+  obtain_object [change] K := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc r0.castSucc a.castSucc (Fin.last m))
+    from hk in Ξ : Γ
   have hZK : ZFContext.Evidence Ξ := ZFContext.under hZ K
-  have hwK : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw K
-  have hbK : Derives Ξ (successor b.castSucc a.castSucc) := by simpa only [Formula.raise, successor_rename] using under hb K
-  have hiK : Derives Ξ (property w.castSucc a.castSucc b.castSucc n.castSucc) := by simpa only [Formula.raise, property_rename] using under hi K
-  have hsK : Derives Ξ (successor s.castSucc n.castSucc) := by simpa only [Formula.raise, successor_rename] using under hs K
-  have hp0K : Derives Ξ (product w.castSucc a.castSucc n.castSucc p0.castSucc) := by simpa only [Formula.raise, product_rename] using under hp0 K
-  have hr0K : Derives Ξ (sum w.castSucc p0.castSucc n.castSucc r0.castSucc) := by simpa only [Formula.raise, sum_rename] using under hr0 K
-  have hpK : Derives Ξ (product w.castSucc a.castSucc s.castSucc p.castSucc) := by simpa only [Formula.raise, product_rename] using under hp K
-  have hrK : Derives Ξ (sum w.castSucc p.castSucc s.castSucc r.castSucc) := by simpa only [Formula.raise, sum_rename] using under hr K
+  move_facts (under · K) with [hw => hwK, hb => hbK : successor_rename, hi => hiK : property_rename,
+    hs => hsK : successor_rename, hp0 => hp0K : product_rename, hr0 => hr0K : sum_rename, hp => hpK : product_rename,
+    hr => hrK : sum_rename]
   have hK : Derives Ξ K := .hyp (Or.inl rfl)
   have hpa := mul_succ_forward hZK _ _ _ _ _ _ hwK (under ha K) (under hn K) hsK hp0K hpK
   have hpn := NaturalAdditionReassociation.swap_middle hZK _ _ _ _ _ _ _ hwK (under hp0W K) (under hn K) (under ha K) hr0K hpa (.conjR hK)
@@ -52,26 +45,18 @@ theorem step_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n s 
     (hi : Derives Γ (property w a b n)) (hs : Derives Γ (successor s n))
     (hp : Derives Γ (product w a s p)) (hr : Derives Γ (sum w p s r)) : Derives Γ (product w b s r) := by
   have hp0 := mul_exists hZ w a n hw ha hn
-  let P := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc n.castSucc (Fin.last m))
-  let Ξ := Context.add P (Context.image Formula.raise Γ)
-  change Derives Γ (.ex P) at hp0
-  apply Derives.exE (p := P) hp0
+  obtain_object [change] P := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc n.castSucc (Fin.last m))
+    from hp0 in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ P
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw P
   have hP1 : Derives Ξ P := .hyp (Or.inl rfl)
   have hr0 := add_exists hZ1 w.castSucc (Fin.last m) n.castSucc hw1 (.conjL hP1) (under hn P)
-  let R := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (sum w.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (Fin.last (m+1)))
-  let Δ := Context.add R (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex R) at hr0
-  apply Derives.exE (p := R) hr0
+  obtain_object [change] R := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (sum w.castSucc.castSucc (Fin.last m).castSucc n.castSucc.castSucc (Fin.last (m+1)))
+    from hr0 in Δ : Ξ
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := under (under h P) R
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 R
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hb2 : Derives Δ (successor b.castSucc.castSucc a.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hb
-  have hi2 : Derives Δ (property w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, property_rename] using lift hi
-  have hs2 : Derives Δ (successor s.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
-  have hp2 : Derives Δ (product w.castSucc.castSucc a.castSucc.castSucc s.castSucc.castSucc p.castSucc.castSucc) := by simpa only [Formula.raise, product_rename] using lift hp
-  have hr2 : Derives Δ (sum w.castSucc.castSucc p.castSucc.castSucc s.castSucc.castSucc r.castSucc.castSucc) := by simpa only [Formula.raise, sum_rename] using lift hr
+  move_facts lift with [hw => hw2, hb => hb2 : successor_rename, hi => hi2 : property_rename,
+    hs => hs2 : successor_rename, hp => hp2 : product_rename, hr => hr2 : sum_rename]
   have hP : Derives Δ P.raise := under hP1 R
   have hpOld : Derives Δ (product w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc) := by
     simpa only [P, Formula.raise, Formula.rename, product_rename] using Derives.conjR hP

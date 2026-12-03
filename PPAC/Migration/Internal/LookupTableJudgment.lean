@@ -8,10 +8,7 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem parameters_legal {m} {Γ : Context m} (w n i y : Fin m) (he : Derives Γ (executed w n i y)) :
     Derives Γ (legal w i y) := by
-  let B := LookupTableExecutionSyntax.body w n i y
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (.conjR he)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := LookupTableExecutionSyntax.body w n i y from (.conjR he) in Δ : Γ
   exact of_eq (legal_rename w i y Fin.castSucc).symm (LookupTableState.contains_legal w.castSucc (Fin.last m) i.castSucc y.castSucc (.conjR hB))
 
 theorem at_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y v : Fin m)

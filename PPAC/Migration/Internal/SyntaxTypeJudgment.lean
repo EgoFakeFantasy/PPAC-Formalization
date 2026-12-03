@@ -23,9 +23,7 @@ theorem at_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c n b f v 
     (hn : Derives Γ (ordinal n)) (hw : Derives Γ (.mem n w)) (hv : Derives Γ (evaluation w c n v)) :
     Derives Γ ((typed w c n b f).iff (edge v b f)) := by
   apply Derives.conjI
-  · apply Derives.impI
-    let T := typed w c n b f
-    let Ξ := Context.add T Γ
+  · assume_object T : typed w c n b f in_context Ξ := Γ
     let V := (evaluation w.castSucc c.castSucc n.castSucc (Fin.last m)).conj (edge (Fin.last m) b.castSucc f.castSucc)
     let Δ := Context.add V (Context.image Formula.raise Ξ)
     apply eliminate_typed w c n b f _ (.hyp (Or.inl rfl))
@@ -45,12 +43,9 @@ theorem read_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c h d x b 
     (hg : Derives Γ (graph w c h d)) :
     Derives Γ ((SyntaxContextReadSyntax.read h x b f).iff (typed w c x b f)) := by
   apply Derives.conjI
-  · apply Derives.impI
-    let R := SyntaxContextReadSyntax.read h x b f
-    let Ξ := Context.add R Γ
-    let V := (edge h.castSucc x.castSucc (Fin.last m)).conj (edge (Fin.last m) b.castSucc f.castSucc)
-    let Δ := Context.add V (Context.image Formula.raise Ξ)
-    apply Derives.exE (p := V) (.hyp (Or.inl rfl))
+  · assume_object R : SyntaxContextReadSyntax.read h x b f in_context Ξ := Γ
+    obtain_object V := (edge h.castSucc x.castSucc (Fin.last m)).conj (edge (Fin.last m) b.castSucc f.castSucc)
+      from (.hyp (Or.inl rfl)) in Δ : Ξ
     have hZ1 := ZFContext.under (ZFContext.add hZ R) V
     have hd1 : Derives Δ (ordinal d.castSucc) := by simpa only [Formula.raise, ordinal_rename] using under (add hd R) V
     have hg1 : Derives Δ (graph w.castSucc c.castSucc h.castSucc d.castSucc) := by
@@ -61,9 +56,7 @@ theorem read_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c h d x b 
     have hc := context_of_value_edge hZ1 _ _ _ _ _ _ ho hEval (.conjR hV)
     have hout := intro_typed _ _ _ _ _ (Fin.last m) (under (add hw R) V) hc hEval (.conjR hV)
     simpa only [Formula.raise, typed_rename] using hout
-  · apply Derives.impI
-    let T := typed w c x b f
-    let Ξ := Context.add T Γ
+  · assume_object T : typed w c x b f in_context Ξ := Γ
     let V := (evaluation w.castSucc c.castSucc x.castSucc (Fin.last m)).conj (edge (Fin.last m) b.castSucc f.castSucc)
     let Δ := Context.add V (Context.image Formula.raise Ξ)
     apply eliminate_typed w c x b f _ (.hyp (Or.inl rfl))

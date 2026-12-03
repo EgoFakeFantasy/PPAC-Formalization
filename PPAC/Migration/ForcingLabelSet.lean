@@ -5,21 +5,15 @@ and reuse collected HS/fixation. No supplied label family or rank cutoff. -/
 import PPAC.Migration.ForcingLabelNames
 
 namespace PPAC.Migration.ForcingLabelSet
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args3)
 open ForcingConditionGraphs (FunctionOn)
 open ForcingLabelNames (Label label)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
 open ForcingMapConditions (MapRel)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Family (W I K c t b f : M.Carrier .set) : Prop :=
   FunctionOn I f ∧ ∀ j name, PureKuratowski.PairMember M j name f ↔
@@ -126,10 +120,6 @@ theorem exists_labelSet (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨name,hn⟩ := ForcingCollectedName.exists_collected hM topPredicate (fun _ : Fin 1 => t) I f W
   exact ⟨name,(collected_iff hf ht).mp hn⟩
 
-theorem unique (hM : FirstOrder.Theory.Models M nativeZF)
-    {W I K c t b a n : M.Carrier .set} (ha : LabelSet W I K c t b a) (hn : LabelSet W I K c t b n) : a = n :=
-  (ModelTransfer.extensionality hM).eq_of_same_members a n (fun z => (ha z).trans (hn z).symm)
-
 theorem edge_labelSet (hM : FirstOrder.Theory.Models M nativeZF)
     {W I K c t b name : M.Carrier .set} (hn : LabelSet W I K c t b name) (child p : M.Carrier .set) :
     PureKuratowski.PairMember M child p name ↔ p = t ∧
@@ -180,97 +170,5 @@ theorem HS_and_fixed (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M
     hNormal.1 hFamily hperm hCollected,
     fun g hg A hA => ForcingCollectedHS.fixed hM topPredicate (fun _ : Fin 1 => t) v hp hG hSub
       hFamily hperm hCollected hg hA⟩
-
-def existenceSentence : Source.Sentence :=
-  ((Source.SetLanguage.functionOn (3 : Fin 6) 2).imp
-    ((Formula.mem 4 0).imp (.ex (labelSet 0 1 2 3 4 5 6)))).close
-
-theorem existence_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence existenceSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hc ht
-  obtain ⟨name,hn⟩ := exists_labelSet hM
-    ((ForcingConditionGraphs.functionOn_semantics (M := M) env 2 3).mp hc) ht (env 1) (env 5)
-  refine ⟨name,?_⟩
-  apply (labelSet_semantics (M := M) (Fin.lastCases name env)
-    (0 : Fin 6).castSucc (1 : Fin 6).castSucc (2 : Fin 6).castSucc
-    (3 : Fin 6).castSucc (4 : Fin 6).castSucc (5 : Fin 6).castSucc (Fin.last 6)).mpr
-  simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hn
-
-theorem existence_kernel_certificate :
-    FirstOrder.Derives nativeZF [] (Translation.sentence existenceSentence) :=
-  ModelTransfer.derives (fun _ hM => existence_models hM)
-
-def uniquenessSentence : Source.Sentence :=
-  ((labelSet (0 : Fin 8) 1 2 3 4 5 6).imp
-    ((labelSet 0 1 2 3 4 5 7).imp (.equal 6 7))).close
-
-theorem uniqueness_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence uniquenessSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env ha hb
-  exact unique hM ((labelSet_semantics (M := M) env 0 1 2 3 4 5 6).mp ha)
-    ((labelSet_semantics (M := M) env 0 1 2 3 4 5 7).mp hb)
-
-theorem uniqueness_kernel_certificate :
-    FirstOrder.Derives nativeZF [] (Translation.sentence uniquenessSentence) :=
-  ModelTransfer.derives (fun _ hM => uniqueness_models hM)
-
-def result {k : Nat} (rho : Fin 7 → Fin k) (I K c t b G F : Fin k) : Formula k :=
-  .ex ((labelSet (rho 6).castSucc I.castSucc K.castSucc c.castSucc t.castSucc b.castSucc (Fin.last k)).conj
-    ((ForcingHS.hs actionFormula (fun i => (rho i).castSucc) G.castSucc (rho 6).castSucc F.castSucc (Fin.last k)).conj
-      (ForcingEquivariantMix.fixedAll (fun i => (rho i).castSucc) G.castSucc (Fin.last k))))
-
-theorem result_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
-    (I K c t b G F : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (result rho I K c t b G F) ↔
-      ∃ name, LabelSet (env (rho 6)) (env I) (env K) (env c) (env t) (env b) name ∧
-        ForcingHS.HS actionFormula (fun i => env (rho i)) (env G) (env (rho 6)) (env F) name ∧
-          ForcingSupportedNames.Supported (fun i => env (rho i)) (env G) name := by
-  simp only [result,Formula.Realize,labelSet_semantics (M := M),ForcingHS.hs_semantics (M := M),
-    ForcingSupportedNames.supported_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-/-- Actual set of all labels, with HS and full-group fixation; no given family. -/
-def constructionSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mu G F c t b : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (Project.Formula.isOmega (.bound w))
-      (.imp (ProjectSyntax.encode id (ForcingSupportSize.small w mu))
-        (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-          (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G))
-            (.imp (ProjectSyntax.encode id (ForcingNormalFilter.normal I G F))
-              (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F))
-                (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn c K))
-                  (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty t))
-                    (ProjectSyntax.encode id (result rho I K c t b G F))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,ProjectSyntax.freeClosed]
-
-theorem construction_models {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mu G F c t b : Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence rho I K B w mu G F c t b)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (constructionSentence rho I K B w mu G F c t b)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLabelPermutations.carrier_semantics (M := M),ForcingNormalFilter.normal_semantics (M := M),
-    ForcingSupportFilter.filter_semantics (M := M),ForcingConditionGraphs.functionOn_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M),result_semantics (M := M),Project.Term.eval_bound]
-  intro hw hSmall hp hG hNormal hFilter hc ht
-  have htW := (hp.2.2.2.2.2 (bound t)).mpr (Or.inl ht)
-  obtain ⟨name,hn⟩ := exists_labelSet hM hc htW (bound I) (bound b)
-  exact ⟨name,hn,HS_and_fixed hM (fun i => bound (rho i)) hp hG hNormal hFilter hw hSmall hc ht hn⟩
-
-theorem construction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mu G F c t b : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence rho I K B w mu G F c t b)) :=
-  ModelTransfer.derives (fun _ hM => construction_models rho I K B w mu G F c t b hM)
 
 end PPAC.Migration.ForcingLabelSet

@@ -17,9 +17,7 @@ theorem body_lift {m j} (w mode depth parameter x y q : Fin m) (ρ : Fin m → F
     (body w mode depth parameter x y q).rename (lift 3 ρ) = body (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ x) (ρ y) (ρ q) := by
   simp only [body, Formula.rename, SyntaxNumeralSyntax.numeral_rename, SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map, OriginalFormulaApplicationSyntax.application_rename, OriginalTransformRowSyntax.run_rename, lift_old, lift_slot]
 
-theorem membershipCase_rename {m j} (w mode depth parameter x y q : Fin m) (ρ : Fin m → Fin j) :
-    (membershipCase w mode depth parameter x y q).rename ρ = membershipCase (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ x) (ρ y) (ρ q) := by
-  simp only [membershipCase, existsMany_rename, body_lift]
+derive_rename membershipCase {m j} (w mode depth parameter x y q) with ρ using [existsMany_rename, body_lift]
 
 theorem intro_case {m} {Γ : Context m} (w mode depth parameter x y q zero args newArgs : Fin m)
     (hz : Derives Γ (SyntaxNumeralSyntax.numeral 0 zero))

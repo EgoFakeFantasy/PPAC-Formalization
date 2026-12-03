@@ -4,7 +4,6 @@ import PPAC.Migration.Internal.SyntaxCodedMixedBinderFields
 /-! 实际提升两码表的三个逐点端点：新bound0、旧bound后继、旧free原索引。 -/
 namespace PPAC.Migration.Internal.AbstractFrameLiftPoint
 open Source SourceAlgebra SourceLogic OmegaSyntax AbstractOperationFrameSyntax AbstractVariableValueSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 
 theorem fresh {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w depth D R S a b c e A C K H U V z n i X q : Fin m)
     (hw : Derives Γ (omega w)) (hd : Derives Γ (.mem depth w)) (hD : Derives Γ (successor D depth))

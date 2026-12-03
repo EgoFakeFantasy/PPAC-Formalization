@@ -5,9 +5,7 @@ import PPAC.Migration.ConstructionProbeLettersMapSyntax
 import PPAC.Migration.ConstructionProbeCones
 
 namespace PPAC.Migration.ConstructionProbeAlphabetMap
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbePath ConstructionProbeTransitions ConstructionProbeLetters
 open ConstructionProbeMappedPath ConstructionProbeLettersMap
 open ConstructionProbeLettersMapSyntax (RepresentativeLaw)
@@ -21,11 +19,7 @@ open ForcingSupportSize (MapsTo Injection)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingConditionGraphs (function_input function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The precise factors field of the source Conservative map, on internal carriers.
 The other Conservative fields are not replaced by this weaker component. -/

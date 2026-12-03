@@ -14,14 +14,11 @@ theorem matrix_forward {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.E
     (hm : Derives Γ (ProofTreeTracedStep.matrix test (ObjectProofTree.branch (shape kind) root) w r env)) :
     Derives Γ (ProofTreeNodeSyntax.payloadCases test w code) := by
   let s := shape kind
-  let B := (Formula.mem (Fin.last m) w.castSucc).conj (graph (ObjectProofTree.payload s) w.castSucc (fun i => (env i).castSucc) (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (HornExprExistence.exists_value hZ (ObjectProofTree.payload s) w env hw hn)
+  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (graph (ObjectProofTree.payload s) w.castSucc (fun i => (env i).castSucc) (Fin.last m))
+    from (HornExprExistence.exists_value hZ (ObjectProofTree.payload s) w env hw hn) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hn1 := of_eq (environmentNat_rename (s.extra+2) w env Fin.castSucc) (under hn B)
-  have hr1 := of_eq (SyntaxNodeSyntax.constructor_rename 1 0 w (fun _ => code) r Fin.castSucc) (under hr B)
-  have hm1 := of_eq (ProofTreeTracedStep.matrix_rename test (ObjectProofTree.branch s root) w r env Fin.castSucc) (under hm B)
+  move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
+    hr => hr1 : SyntaxNodeSyntax.constructor_rename, hm => hm1 : ProofTreeTracedStep.matrix_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho : Derives Δ (ProofTreeNodeSyntax.payloadCases test w.castSucc code.castSucc) := by
     cases root

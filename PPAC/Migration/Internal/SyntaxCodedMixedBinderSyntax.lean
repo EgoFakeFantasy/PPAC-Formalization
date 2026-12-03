@@ -23,25 +23,20 @@ def tail {m} (w R S a b c d A C K : Fin m) : Formula m := .ex
 def existsPair {m} (w R S a b c d A C : Fin m) : Formula m := .ex
   (tail w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc (Fin.last m))
 
-theorem state_rename {m j} (w R S a b c d A C K H r s k h : Fin m) (ρ : Fin m → Fin j) :
-    (state w R S a b c d A C K H r s k h).rename ρ = state (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ K) (ρ H) (ρ r) (ρ s) (ρ k) (ρ h) := by
-  simp only [state, Formula.rename, SyntaxMixedImageCodeSyntax.encodings_rename, SyntaxMixedImageBinderSyntax.lifted_rename]
+derive_rename state {m j} (w R S a b c d A C K H r s k h) with ρ using
+  [Formula.rename, SyntaxMixedImageCodeSyntax.encodings_rename, SyntaxMixedImageBinderSyntax.lifted_rename]
 
-theorem lifted_rename {m j} (w R S a b c d A C K H : Fin m) (ρ : Fin m → Fin j) :
-    (lifted w R S a b c d A C K H).rename ρ = lifted (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ K) (ρ H) := by
-  simp only [lifted, body, Formula.rename, state_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename lifted {m j} (w R S a b c d A C K H) with ρ using
+  [body, Formula.rename, state_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem input_rename {m j} (w R S a b c d A C : Fin m) (ρ : Fin m → Fin j) :
-    (input w R S a b c d A C).rename ρ = input (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) := by
-  simp only [input, Formula.rename, SyntaxMixedImageCodeSyntax.termLists_rename, successor_rename]
+derive_rename input {m j} (w R S a b c d A C) with ρ using
+  [Formula.rename, SyntaxMixedImageCodeSyntax.termLists_rename, successor_rename]
 
-theorem tail_rename {m j} (w R S a b c d A C K : Fin m) (ρ : Fin m → Fin j) :
-    (tail w R S a b c d A C K).rename ρ = tail (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ K) := by
-  simp only [tail, Formula.rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename tail {m j} (w R S a b c d A C K) with ρ using
+  [Formula.rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsPair_rename {m j} (w R S a b c d A C : Fin m) (ρ : Fin m → Fin j) :
-    (existsPair w R S a b c d A C).rename ρ = existsPair (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) := by
-  simp only [existsPair, Formula.rename, tail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsPair {m j} (w R S a b c d A C) with ρ using
+  [Formula.rename, tail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_lifted {m} {Γ : Context m} (w R S a b c d A C K H r s k h : Fin m)
     (hb : Derives Γ (state w R S a b c d A C K H r s k h)) : Derives Γ (lifted w R S a b c d A C K H) := by

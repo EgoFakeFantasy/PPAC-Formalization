@@ -335,24 +335,6 @@ theorem actual_program_generic_over {n} (env : Env V n) (s : Frame n) (w pairs :
   · exact ⟨p,hp,Or.inl ((eqAt p).mp yes)⟩
   · exact ⟨p,hp,Or.inr (fun q hq qp y => no q hq qp ((eqAt q).mpr y))⟩
 
-/-- One filter before the universal quantifiers over programs, rows and
-assignments. Every finite update of the constant name assignment is covered. -/
-theorem actual_program_generic {n} (env : Env V n) (s : Frame n) (w pairs : Fin n) {J}
-    (hw : (V).IsOmega (env.bound w))
-    (ground : (V).IsSetInjectionFromTo I₀ J (env.bound s.ground.carrier) (env.bound w))
-    (sub : (V).MemberSubset (env.bound s.conditions) (env.bound s.ground.carrier))
-    (pre : GenericThrough.IsPre I₀ (env.bound s.conditions) (env.bound s.order))
-    (start : (V).mem (env.bound (s.ground.params 1)) (env.bound s.conditions)) :
-    ∃ G, GenericThrough.GroundFilter I₀ (env.bound s.ground.carrier) (env.bound s.conditions)
-      (env.bound s.order) (env.bound s.ground.relation) (env.bound (s.ground.params 1)) G ∧
-      ∀ code len F root H c f,
-        SetTheory.Internal.Sformula_d I₀ (env.bound w) code len F root →
-        History hN (s.ground.map env.bound) (env.bound s.conditions) (env.bound s.order) F (env.bound pairs) len H →
-        (V).PairMember I₀ root c F → (V).IsSetFunctionFromTo I₀ f (env.bound w) (env.bound s.ground.carrier) →
-        Eventually I₀ (env.bound w) f (env.bound (s.ground.params 1)) →
-        Decides I₀ (env.bound s.conditions) (env.bound s.order) G (fun p => LocalQuery hN (s.ground.map env.bound) H f p c) :=
-  actual_program_generic_over hN env s w pairs hw ground (fun _ h => h) sub pre start
-
 
 def eventualAt {n} (w f d : Fin n) : Project.Formula 1 n :=
   Project.Formula.existsMem (.bound w) (Project.Formula.forallMem (.bound w.succ)
@@ -373,14 +355,6 @@ def decidesAt {n} (s : Frame n) (G H f c : Fin n) : Project.Formula 1 n :=
       (.neg (localQuery s.up.up H.succ.succ f.succ.succ 0 c.succ.succ)))))
 derive_free_closed decidesAt
 
-theorem decidesAt_sat {n} (env : Env V n) (s : Frame n) (G H f c : Fin n) :
-    Project.Formula.satisfies env (decidesAt s G H f c) ↔ Decides I₀ (env.bound s.conditions) (env.bound s.order)
-      (env.bound G) (fun p => LocalQuery hN (s.ground.map env.bound) (env.bound H) (env.bound f) p (env.bound c)) := by
-  simp only [decidesAt,Decides,Project.Formula.satisfies_existsMem_iff,Project.Formula.satisfies_forallMem_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_disj_iff,
-    Project.Formula.satisfies_orderedPairMem_iff I₀,localQuery_sat hN]
-  rfl
-
 private def allDecisions {n} (s : Frame n) (w pairs G : Fin n) : Project.Formula 1 n :=
   let up (i : Fin n) := i.succ.succ.succ.succ.succ.succ.succ
   let t : Frame (n+7) := {s.up.up.up.up.up.up.up with program := 4}
@@ -390,39 +364,6 @@ private def allDecisions {n} (s : Frame n) (w pairs G : Fin n) : Project.Formula
       Project.Formula.isFunctionFromTo conv .newest (.bound (up w)) (.bound t.ground.carrier),
       eventualAt (up w) 0 (t.ground.params 1)].foldr (.imp · ·) (decidesAt t (up G) 2 0 1))))))))
 derive_free_closed allDecisions
-
-def genericProgramSentence {n} (s : Frame n) (w pairs J : Fin n) : Project.Sentence where
-  formula := Project.Formula.forallClosure n
-    ([Project.Formula.isOmega (.bound w),Project.Formula.isInjectionFromTo conv (.bound J) (.bound s.ground.carrier) (.bound w),
-      Project.Formula.subset (.bound s.conditions) (.bound s.ground.carrier),GenericThrough.preorder conv s.conditions s.order,
-      .mem (.bound (s.ground.params 1)) (.bound s.conditions)].foldr (.imp · ·)
-        (.existsE (.conj (GenericThrough.genericFilter conv s.up.ground.carrier s.up.ground.relation s.up.conditions s.up.order
-          (s.up.ground.params 1) 0) (allDecisions s.up w.succ pairs.succ 0))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,
-    Project.Formula.isInjectionFromTo,Project.Formula.subset]
-
-theorem program_generic_kernel {n} (s : Frame n) (w pairs J : Fin n) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (genericProgramSentence s w pairs J)) := by
-  apply ModelTransfer.derives
-  intro N hN
-  let I := KuratowskiZF.interpretation hN
-  have zf := ModelTransfer.project_models_iff.mp hN
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hN) (genericProgramSentence s w pairs J)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  let env : Env (Project.FirstOrderSemantics.reduct N) n := ⟨bound,free⟩
-  simp only [List.foldr,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInjectionFromTo_iff I zf.1,Project.Formula.satisfies_subset_iff,
-    GenericThrough.preorder_sat I,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,GenericThrough.genericFilter_sat I]
-  intro hw count sub pre base
-  obtain ⟨G,hG,dec⟩ := actual_program_generic hN env s w pairs hw count sub pre base
-  refine ⟨G,hG,?_⟩
-  simp only [allDecisions,Project.Formula.satisfies_forall_iff,List.foldr,Project.Formula.satisfies_imp_iff,
-    SetTheory.Internal.sformula_sat_l I zf.1,historyAt_sat hN,Project.Formula.satisfies_orderedPairMem_iff I,
-    Project.Formula.satisfies_isFunctionFromTo_iff I zf.1,eventualAt_sat hN,decidesAt_sat hN]
-  exact dec
 
 end ActualRequests
 

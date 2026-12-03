@@ -26,20 +26,6 @@ theorem double_at_source {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n 
   · apply Derives.impI
     exact .impE (add (.conjR he) _) (.conjI (add hi _) (.hyp (Or.inl rfl)))
 
-theorem separation_matrix {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m) (scopes : Fin 4 → Fin m)
-    (g : Fin m) (env : Fin 2 → Fin m) (i I j J : Fin m) (hw : Derives Γ (omega w))
-    (hm : Derives Γ (SchemaIndexSyntax.matrix 0 w n scopes g env)) (hi : Derives Γ (.mem i n))
-    (hI : Derives Γ (successor I i)) (hJ : Derives Γ (successor J j)) :
-    Derives Γ ((edge g I J).iff (SchemaDoubleShiftSyntax.displacement i j)) := by
-  have h0 := SyntaxIndexLiftEdges.successor_iff hZ w (env 0) n (scopes 1) (scopes 0) (scopes 2) g I J i j
-    hw (.conjR (.conjR hm)) hi hI hJ
-  have h1 := double_at_source hZ w n (scopes 0) (scopes 1) (env 0) i j (.conjL hm) hi
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (add (.conjL h1) _) (.impE (add (.conjL h0) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (add (.conjR h0) _) (.impE (add (.conjR h1) _) (.hyp (Or.inl rfl)))
-
 theorem collection_matrix {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (image : Bool) (w n : Fin m)
     (scopes : Fin 4 → Fin m) (g : Fin m) (env : Fin 2 → Fin m) (i u I j v J : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (hc : Derives Γ (chain n scopes))
@@ -69,39 +55,18 @@ theorem collection_matrix {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ima
     · apply Derives.impI
       exact .impE (add (.conjR h0) _) (.impE (add (.conjR h1) _) (.impE (add (.conjR h2) _) (.hyp (Or.inl rfl))))
 
-theorem separation_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m) (scopes : Fin 4 → Fin m)
-    (g i I j J : Fin m) (hw : Derives Γ (omega w)) (hs : Derives Γ (state 0 w n scopes g))
-    (hi : Derives Γ (.mem i n)) (hI : Derives Γ (successor I i)) (hJ : Derives Γ (successor J j)) :
-    Derives Γ ((edge g I J).iff (SchemaDoubleShiftSyntax.displacement i j)) := by
-  let B := body 0 w n scopes g
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 B _ (Derives.conjR hs)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hw2 := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw B)
-  have hi2 : Derives Δ (.mem (old 2 i) (old 2 n)) := HornBinderRules.under_body 2 hi B
-  have hI2 := of_eq (successor_rename I i (old 2)) (HornBinderRules.under_body 2 hI B)
-  have hJ2 := of_eq (successor_rename J j (old 2)) (HornBinderRules.under_body 2 hJ B)
-  have ho := separation_matrix (HornBinderRules.zf_body 2 hZ B) (old 2 w) (old 2 n) (fun k => old 2 (scopes k)) (old 2 g) (slot 2)
-    (old 2 i) (old 2 I) (old 2 j) (old 2 J) hw2 hB hi2 hI2 hJ2
-  exact of_eq (by simp only [Formula.iff, Formula.rename, edge_rename, SchemaDoubleShiftSyntax.displacement_rename]) ho
-
 theorem collection_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (image : Bool) (w n : Fin m)
     (scopes : Fin 4 → Fin m) (g i u I j v J : Fin m) (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w))
     (hs : Derives Γ (state (if image then 2 else 1) w n scopes g)) (hi : Derives Γ (.mem i n))
     (hu : Derives Γ (successor u i)) (hI : Derives Γ (successor I u)) (hv : Derives Γ (successor v j)) (hJ : Derives Γ (successor J v)) :
     Derives Γ ((edge g I J).iff (if image then SchemaDoubleShiftSyntax.displacement i j else successor j i)) := by
-  let B := body (if image then 2 else 1) w n scopes g
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 B _ (Derives.conjR hs)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 2, hB : B := body (if image then 2 else 1) w n scopes g from (Derives.conjR hs) in Δ : Γ
   have hw2 := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw B)
   have hn2 : Derives Δ (.mem (old 2 n) (old 2 w)) := HornBinderRules.under_body 2 hn B
   have hi2 : Derives Δ (.mem (old 2 i) (old 2 n)) := HornBinderRules.under_body 2 hi B
   have hc2 := of_eq (chain_rename n scopes (old 2)) (HornBinderRules.under_body 2 (.conjL hs) B)
-  have hu2 := of_eq (successor_rename u i (old 2)) (HornBinderRules.under_body 2 hu B)
-  have hI2 := of_eq (successor_rename I u (old 2)) (HornBinderRules.under_body 2 hI B)
-  have hv2 := of_eq (successor_rename v j (old 2)) (HornBinderRules.under_body 2 hv B)
-  have hJ2 := of_eq (successor_rename J v (old 2)) (HornBinderRules.under_body 2 hJ B)
+  move_facts (HornBinderRules.under_body 2 · B) with [hu => hu2 : successor_rename, hI => hI2 : successor_rename,
+    hv => hv2 : successor_rename, hJ => hJ2 : successor_rename]
   have ho := collection_matrix (HornBinderRules.zf_body 2 hZ B) image (old 2 w) (old 2 n) (fun k => old 2 (scopes k)) (old 2 g) (slot 2)
     (old 2 i) (old 2 u) (old 2 I) (old 2 j) (old 2 v) (old 2 J) hw2 hn2 hc2 hB hi2 hu2 hI2 hv2 hJ2
   exact of_eq (by

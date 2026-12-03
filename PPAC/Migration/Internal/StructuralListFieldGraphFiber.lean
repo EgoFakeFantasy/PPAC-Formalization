@@ -24,20 +24,15 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l g h : Fi
 theorem exists_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l : Fin m)
     (hw : Derives Γ (omega w)) (hl : Derives Γ (.mem l w)) : Derives Γ (fieldsFiber w n l) := by
   have hg := StructuralListFieldPairs.exists_graph hZ w n l hw hl
-  let G := graph w.castSucc n.castSucc l.castSucc (Fin.last m)
-  let Ξ := Context.add G (Context.image Formula.raise Γ)
-  change Derives Γ (.ex G) at hg
-  apply Derives.exE (p := G) hg
+  obtain_object [change] G := graph w.castSucc n.castSucc l.castSucc (Fin.last m) from hg in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ G
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw G
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
   have hcomplete := StructuralListFieldGraphFunction.complete hZ1 _ _ _ _ hw1 (under hl G) hG
   have hu : Derives Ξ (.all ((graph w.castSucc.castSucc n.castSucc.castSucc l.castSucc.castSucc (Fin.last (m+1))).imp
       (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) := by
-    apply Derives.allI
-    apply Derives.impI
-    let H := graph w.castSucc.castSucc n.castSucc.castSucc l.castSucc.castSucc (Fin.last (m+1))
-    let Δ := Context.add H (Context.image Formula.raise Ξ)
+    assume_object [1] H : graph w.castSucc.castSucc n.castSucc.castSucc l.castSucc.castSucc (Fin.last (m+1))
+      in_context Δ := (Context.image Formula.raise Ξ)
     have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 H
     have hOld : Derives Δ (graph w.castSucc.castSucc n.castSucc.castSucc l.castSucc.castSucc (Fin.last m).castSucc) := by
       simpa only [G, Formula.raise, graph_rename] using under hG H

@@ -7,9 +7,7 @@ open SyntaxRenameQuerySyntax (of_eq)
 
 theorem condition_step {m} {Γ : Context m} (w V r : Fin m) (hv : Derives Γ (value w V))
     (ht : Derives Γ (HornLookupConditionSyntax.condition w r)) : Derives Γ (HornStepSyntax.originalStep w r V) := by
-  let B := HornLookupConditionSyntax.witness w.castSucc r.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) ht
+  obtain_object B := HornLookupConditionSyntax.witness w.castSucc r.castSucc (Fin.last m) from ht in Δ : Γ
   have hv1 : Derives Δ (value w.castSucc V.castSucc) := of_eq (value_rename w V Fin.castSucc) (under hv B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hi := HornUniversalTraceValue.subtrace_included _ _ _ hv1 (.conjL hB) (.conjR (.conjR hB))
@@ -17,10 +15,7 @@ theorem condition_step {m} {Γ : Context m} (w V r : Fin m) (hv : Derives Γ (va
   exact of_eq (HornStepSyntax.originalStep_rename w r V Fin.castSucc).symm (HornTraceMonotone.originalStep _ _ _ _ hi hs)
 
 theorem closed {m} {Γ : Context m} (w V : Fin m) (hv : Derives Γ (value w V)) : Derives Γ (HornLookupSoundSyntax.closed w V) := by
-  apply Derives.allI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) V.castSucc
-  let Δ := Context.add M (Context.image Formula.raise Γ)
+  assume_object [1] M : Formula.mem (Fin.last m) V.castSucc in_context Δ := (Context.image Formula.raise Γ)
   have hv1 : Derives Δ (value w.castSucc V.castSucc) := of_eq (value_rename w V Fin.castSucc) (under hv M)
   exact condition_step _ _ _ hv1 (.impE (.conjL (HornUniversalTraceValue.member_iff _ _ _ hv1)) (.hyp (Or.inl rfl)))
 

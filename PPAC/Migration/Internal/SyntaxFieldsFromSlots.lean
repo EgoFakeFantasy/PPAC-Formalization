@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.FormulaCodeTypedDataForward
+import PPAC.Migration.Internal.SyntaxSlotSyntax
 
 /-! 实际有限槽位恢复全内部图边定律；不从Prop抽取宿主字段数组。 -/
 namespace PPAC.Migration.Internal.SyntaxFieldsFromSlots
@@ -11,8 +11,7 @@ def slots {m} : (k : Nat) → Fin m → (Fin k → Fin m) → Formula m
   | 0, g, _ => .equal g g
   | k+1, g, xs => (slots k g (fun j => xs j.castSucc)).conj (slot g k (xs (Fin.last k)))
 
-theorem slots_rename {m n} (k : Nat) (g : Fin m) (xs : Fin k → Fin m) (r : Fin m → Fin n) :
-    (slots k g xs).rename r = slots k (r g) (fun j => r (xs j)) := by
+derive_rename slots {m n} (k : Nat) (g : Fin m) (xs : Fin k → Fin m) (r : Fin m → Fin n) by
   induction k with
   | zero => rfl
   | succ k ih => simp only [slots, Formula.rename, slot_rename, ih]
@@ -68,18 +67,13 @@ theorem full_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w 
   have hm := SyntaxNumeralMembers.member_iff hZ k l i hl
   have hfun : Derives Γ (functionOn g l) := .conjL (.conjL hf)
   apply Derives.conjI
-  · apply Derives.impI
-    let E := edge g i y
-    let Δ := Context.add E Γ
-    have hE : Derives Δ E := .hyp (Or.inl rfl)
+  · assume_object E : edge g i y in_context Δ := Γ with_fact hE
     have hd := GraphProperties.domain_of_edge g l i y (ZFContext.arithmetic (ZFContext.add hZ E)).base.extensionality (add hfun E) hE
     have hb := Derives.impE (add (.conjL hm) E) hd
     have hh : Derives Δ ((below k i).imp (positions k xs i y)) := by
       apply below_imp k i (positions k xs i y)
       intro j
-      apply Derives.impI
-      let J := numeral j.val i
-      have hJ : Derives (Context.add J Δ) J := .hyp (Or.inl rfl)
+      assume_object J : numeral j.val i with_fact hJ
       have hx := slot_at_index (ZFContext.add (ZFContext.add hZ E) J) g (xs j) i j.val
         (add (add (slots_at k g xs j hs) E) J) hJ
       have he := GraphProperties.single_valued g l i y (xs j)
@@ -89,9 +83,7 @@ theorem full_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w 
     exact .impE hh hb
   · apply positions_imp k xs i y (edge g i y)
     intro j
-    apply Derives.impI
-    let P := (numeral j.val i).conj (.equal y (xs j))
-    have hP : Derives (Context.add P Γ) P := .hyp (Or.inl rfl)
+    assume_object P : (numeral j.val i).conj (.equal y (xs j)) with_fact hP
     have hx := slot_at_index (ZFContext.add hZ P) g (xs j) i j.val (add (slots_at k g xs j hs) P) (.conjL hP)
     exact GraphPointwiseSyntax.edge_subst_output g i (xs j) y (eq_symm (.conjR hP)) hx
 

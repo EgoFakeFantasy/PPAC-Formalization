@@ -38,11 +38,4 @@ theorem l_model_zf_l (hZF : M.Models ZF) : (l_model_l (ZF.models_kpi_l hZF)).Mod
     intro b
     exact (Axioms.Schema.collection_sat_iff_d ⟨b, f⟩ φ).mpr (l_model_full_collection_l hZF φ ⟨b, f⟩)
 
-/-- 模型允许外部非标准、非良基；序数、量词和构造历史仍由各自模型内部解释。 -/
-theorem l_model_zfl_l (hZF : M.Models ZF) : (l_model_l (ZF.models_kpi_l hZF)).Models ZFL := by
-  refine ⟨(l_model_zf_l hZF).1, fun s hs => ?_⟩
-  cases hs with
-  | zf hs => exact (l_model_zf_l hZF).2 s hs
-  | constructible => exact l_model_vl_l (ZF.models_kpi_l hZF)
-
 end YesMetaZFC.SetTheory.InnerModel

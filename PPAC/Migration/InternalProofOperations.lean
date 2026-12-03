@@ -30,23 +30,19 @@ def result {m} (test : Formula 1) (kind : Fin 6) (w z code : Fin m) (env : Fin (
   (Formula.mem code w).conj ((SyntaxNodeSyntax.constructor ((shape kind).extra+2) (shape kind).tag w env code).conj
     ((InternalMPProof.annotated test w z (env 0) (env 1) code).conj
       ((empty (env 0)).imp (ProofTreeEntrySyntax.root test w code (env 1)))))
-theorem result_rename {m l} (test : Formula 1) (kind : Fin 6) (w z code : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) (r : Fin m → Fin l) :
-    (result test kind w z code env).rename r = result test kind (r w) (r z) (r code) (fun i => r (env i)) := by
+derive_rename result {m l} (test : Formula 1) (kind : Fin 6) (w z code : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) (r : Fin m → Fin l) by
   simp only [result, Formula.rename, SyntaxNodeSyntax.constructor_rename, InternalMPProof.annotated_rename, empty_rename, ProofTreeEntryFacts.root_rename]
 def existsResult {m} (test : Formula 1) (kind : Fin 6) (w z : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) : Formula m := .ex
   (result test kind w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc))
-theorem existsResult_rename {m l} (test : Formula 1) (kind : Fin 6) (w z : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) (r : Fin m → Fin l) :
-    (existsResult test kind w z env).rename r = existsResult test kind (r w) (r z) (fun i => r (env i)) := by
+derive_rename existsResult {m l} (test : Formula 1) (kind : Fin 6) (w z : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) (r : Fin m → Fin l) by
   simp only [existsResult, Formula.rename, result_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 private theorem header_one {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 6) (w code : Fin m)
     (env : Fin ((shape kind).extra+2) → Fin m) (hw : Derives Γ (omega w))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor ((shape kind).extra+2) (shape kind).tag w env code)) :
     Derives Γ (ProofSubstitutionProjectionSyntax.atOne w code (env 1)) := by
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 1 (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) (SyntaxNumerals.exists_numeral hZ 1 w hw)
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 1 (Fin.last m))
+    from (SyntaxNumerals.exists_numeral hZ 1 w hw) in Δ : Γ
   have hc1 := of_eq (SyntaxNodeSyntax.constructor_rename ((shape kind).extra+2) (shape kind).tag w env code Fin.castSucc) (under hc T)
   have hf := RawCodeFieldAtConstructor.constructor_at (ZFContext.under hZ T) ((shape kind).extra+2) (shape kind).tag w.castSucc (fun i => (env i).castSucc) code.castSucc 1 (Fin.last m) (env 1).castSucc
     (of_eq (omega_rename w Fin.castSucc) (under hw T)) hc1 (.conjR hT)
@@ -68,9 +64,8 @@ private theorem package {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test 
 
 def logicalInput {m} (w z b F c : Fin m) : Formula m :=
   (formulaCode w F z b).conj ((Formula.mem c w).conj (OriginalLogicalExprQuery.rowQuery 3 0 w (SetLanguage.args3 b c F)))
-theorem logicalInput_rename {m l} (w z b F c : Fin m) (r : Fin m → Fin l) :
-    (logicalInput w z b F c).rename r = logicalInput (r w) (r z) (r b) (r F) (r c) := by
-  simp only [logicalInput, Formula.rename, formulaCode_rename, OriginalLogicalExprQuery.rowQuery_rename, args3_map]
+derive_rename logicalInput {m l} (w z b F c) with r using
+  [Formula.rename, formulaCode_rename, OriginalLogicalExprQuery.rowQuery_rename, args3_map]
 private theorem logical_natural {m} {Γ : Context m} (w z b F c : Fin m) (hi : Derives Γ (logicalInput w z b F c)) :
     Derives Γ (environmentNat 3 w (SetLanguage.args3 b F c)) := by
   have hg := FormulaCodeProperties.guards w F z b (.conjL hi)
@@ -97,8 +92,7 @@ private theorem logical_payload {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
 def strengtheningInput {m} (test : Formula 1) (w z b B F N p : Fin m) : Formula m :=
   (successor B b).conj ((WeakenFreeProgramSyntax.executed w z b B F N).conj
     ((Formula.mem p w).conj (InternalMPProof.annotated test w z B N p)))
-theorem strengtheningInput_rename {m l} (test : Formula 1) (w z b B F N p : Fin m) (r : Fin m → Fin l) :
-    (strengtheningInput test w z b B F N p).rename r = strengtheningInput test (r w) (r z) (r b) (r B) (r F) (r N) (r p) := by
+derive_rename strengtheningInput {m l} (test : Formula 1) (w z b B F N p : Fin m) (r : Fin m → Fin l) by
   simp only [strengtheningInput, Formula.rename, successor_rename, WeakenFreeProgramSyntax.executed_rename, InternalMPProof.annotated_rename]
 private theorem strengthening_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w z b B F N p : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (strengtheningInput test w z b B F N p)) : Derives Γ (environmentNat 3 w (SetLanguage.args3 b F p)) := by
@@ -135,14 +129,10 @@ private theorem strengthening_payload {m} {Γ : Context m} (hZ : ZFContext.Evide
 
 def substitutionInput {m} (test : Formula 1) (w z b a L F N p : Fin m) : Formula m :=
   (FreeSubstProgramSyntax.executed w z a b L N F).conj ((Formula.mem p w).conj (InternalMPProof.annotated test w z a N p))
-theorem substitutionInput_rename {m l} (test : Formula 1) (w z b a L F N p : Fin m) (r : Fin m → Fin l) :
-    (substitutionInput test w z b a L F N p).rename r = substitutionInput test (r w) (r z) (r b) (r a) (r L) (r F) (r N) (r p) := by
+derive_rename substitutionInput {m l} (test : Formula 1) (w z b a L F N p : Fin m) (r : Fin m → Fin l) by
   simp only [substitutionInput, Formula.rename, FreeSubstProgramSyntax.executed_rename, InternalMPProof.annotated_rename]
 private theorem arguments_natural {m} {Γ : Context m} (w a b L : Fin m) (hl : Derives Γ (SyntaxFreeSubstSyntax.termList w a b L)) : Derives Γ (.mem L w) := by
-  let T := SyntaxFreeSubstSyntax.listBody w a b L
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) hl
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := SyntaxFreeSubstSyntax.listBody w a b L from hl in Δ : Γ
   exact .conjL (.conjL (.conjL hT))
 private theorem substitution_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w z b a L F N p : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (substitutionInput test w z b a L F N p)) :
@@ -247,8 +237,7 @@ theorem substitution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : F
 def forallInput {m} (test : Formula 1) (w z b a B F G p : Fin m) : Formula m :=
   (SyntaxTopFormulaSyntax.abstracted w z b a B F G).conj
     ((Formula.mem p w).conj (InternalMPProof.annotated test w z B F p))
-theorem forallInput_rename {m l} (test : Formula 1) (w z b a B F G p : Fin m) (r : Fin m → Fin l) :
-    (forallInput test w z b a B F G p).rename r = forallInput test (r w) (r z) (r b) (r a) (r B) (r F) (r G) (r p) := by
+derive_rename forallInput {m l} (test : Formula 1) (w z b a B F G p : Fin m) (r : Fin m → Fin l) by
   simp only [forallInput, Formula.rename, SyntaxTopFormulaSyntax.abstracted_rename, InternalMPProof.annotated_rename]
 
 private def forallParent {m} (test : Formula 1) (w z b U p : Fin m) : Formula m :=
@@ -261,8 +250,7 @@ private theorem forallParent_rename {m l} (test : Formula 1) (w z b U p : Fin m)
 def forallResult {m} (test : Formula 1) (w z b G p : Fin m) : Formula m := .ex
   ((SyntaxNodeSyntax.constructor 1 9 w.castSucc (fun _ : Fin 1 => G.castSucc) (Fin.last m)).conj
     (forallParent test w.castSucc z.castSucc b.castSucc (Fin.last m) p.castSucc))
-theorem forallResult_rename {m l} (test : Formula 1) (w z b G p : Fin m) (r : Fin m → Fin l) :
-    (forallResult test w z b G p).rename r = forallResult test (r w) (r z) (r b) (r G) (r p) := by
+derive_rename forallResult {m l} (test : Formula 1) (w z b G p : Fin m) (r : Fin m → Fin l) by
   simp only [forallResult, Formula.rename, SyntaxNodeSyntax.constructor_rename, forallParent_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 private theorem forallMatrix_rename {m l} (w z code : Fin m) (env : Fin 4 → Fin m) (r : Fin m → Fin l) :
@@ -349,65 +337,4 @@ theorem forall_produce {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test :
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, SyntaxNodeSyntax.constructor_rename, forallParent_rename,
       Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI (.conjR hT) hp)
   exact of_eq (forallResult_rename test w z b G p Fin.castSucc).symm ho
-
-theorem result_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (kind : Fin 6) (w z r s : Fin m)
-    (env : Fin ((shape kind).extra+2) → Fin m) (hw : Derives Γ (omega w))
-    (hr : Derives Γ (result test kind w z r env)) (hs : Derives Γ (result test kind w z s env)) : Derives Γ (.equal r s) :=
-  SyntaxConstructors.unique hZ ((shape kind).extra+2) (shape kind).tag w env r s hw (.conjL (.conjR hr)) (.conjL (.conjR hs))
-
-def logicalSentence {m} (target : Bool) (w z b F c : Fin m) : Source.Sentence :=
-  ((omega w).imp ((empty z).imp ((logicalInput w z b F c).imp (existsResult (OriginalAxiomCodeTest.test target) 0 w z (SetLanguage.args3 b F c))))).close
-
-theorem logical_kernel_certificate {m} (target : Bool) (w z b F c : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (logicalSentence target w z b F c)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact logical (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) (OriginalAxiomCodeTest.test target) w z b F c
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-def strengtheningSentence {m} (target : Bool) (w z b B F N p : Fin m) : Source.Sentence :=
-  ((omega w).imp ((empty z).imp ((strengtheningInput (OriginalAxiomCodeTest.test target) w z b B F N p).imp (existsResult (OriginalAxiomCodeTest.test target) 4 w z (SetLanguage.args3 b F p))))).close
-
-theorem strengthening_kernel_certificate {m} (target : Bool) (w z b B F N p : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (strengtheningSentence target w z b B F N p)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact strengthening (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) (OriginalAxiomCodeTest.test target) w z b B F N p
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-def substitutionSentence {m} (target : Bool) (w z b a L F N p : Fin m) : Source.Sentence :=
-  ((omega w).imp ((empty z).imp ((substitutionInput (OriginalAxiomCodeTest.test target) w z b a L F N p).imp (existsResult (OriginalAxiomCodeTest.test target) 5 w z (five b F a L p))))).close
-
-theorem substitution_kernel_certificate {m} (target : Bool) (w z b a L F N p : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (substitutionSentence target w z b a L F N p)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact substitution (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) (OriginalAxiomCodeTest.test target) w z b a L F N p
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-def forallSentence {m} (target : Bool) (w z b a B F G p : Fin m) : Source.Sentence :=
-  ((omega w).imp ((empty z).imp ((forallInput (OriginalAxiomCodeTest.test target) w z b a B F G p).imp (forallResult (OriginalAxiomCodeTest.test target) w z b G p)))).close
-
-theorem forall_kernel_certificate {m} (target : Bool) (w z b a B F G p : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (forallSentence target w z b a B F G p)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact forall_produce (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) (OriginalAxiomCodeTest.test target) w z b a B F G p
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 end PPAC.Migration.InternalProofOperations

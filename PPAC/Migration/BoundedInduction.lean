@@ -16,18 +16,15 @@ def progressive {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) : F
 def holds {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) : Formula m :=
   .all ((Formula.mem (Fin.last m) a.castSucc).imp (pred p (paramsUp ρ) (Fin.last m)))
 
-theorem below_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a x : Fin m) (r : Fin m → Fin k) :
-    (below p ρ a x).rename r = below p (fun i => r (ρ i)) (r a) (r x) := by
+derive_rename below {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a x : Fin m) (r : Fin m → Fin k) by
   simp only [below, Formula.rename, pred_rename, paramsUp, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem progressive_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) :
-    (progressive p ρ a).rename r = progressive p (fun i => r (ρ i)) (r a) := by
+derive_rename progressive {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
   simp only [progressive, Formula.rename, below_rename, pred_rename, paramsUp, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem holds_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) :
-    (holds p ρ a).rename r = holds p (fun i => r (ρ i)) (r a) := by
+derive_rename holds {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
   simp only [holds, Formula.rename, pred_rename, paramsUp, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc]
 
@@ -86,49 +83,9 @@ theorem induction_on_set {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n 
       Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hx
   have hm := BoundedMinimal.minimal_exists p.neg (paramsUp ρ) a.castSucc
     (add (add hs' _) _) (add (add hf' _) _) hex
-  let X := minimal p.neg (paramsUp (paramsUp ρ)) a.castSucc.castSucc (Fin.last (m+1))
-  let Δx := Context.add X (Context.image Formula.raise Δ)
-  change Derives Δ (.ex X) at hm
-  apply Derives.exE (p := X) hm
+  obtain_object [change] X := minimal p.neg (paramsUp (paramsUp ρ)) a.castSucc.castSucc (Fin.last (m+1)) from hm in Δx : Δ
   have hp'' : Derives Δx (progressive p (paramsUp (paramsUp ρ)) a.castSucc.castSucc) := by
     simpa only [Formula.raise, progressive_rename] using under (add (add hp' _) _) X
   exact no_minimal_counterexample p (paramsUp (paramsUp ρ)) a.castSucc.castSucc (Fin.last (m+1))
     hp'' (.hyp (Or.inl rfl))
-
-/-- 对每个任意矩阵都构造全参数、全界集合量化的对象句子。 -/
-def sentence {n} (p : Formula (n+1)) : Source.Sentence :=
-  (Formula.all ((progressive p Fin.castSucc (Fin.last n)).imp
-    (holds p Fin.castSucc (Fin.last n)))).close
-
-theorem source_induction {n} (p : Formula (n+1)) :
-    Derives ((BoundedMinimal.assumptions p.neg).at 0) (sentence p) := by
-  apply close_derives
-  apply Derives.allI
-  rw [theory_at_raise]
-  apply Derives.impI
-  have hf : Derives ((BoundedMinimal.assumptions p.neg).at (n+1))
-      (Source.SetLanguage.foundation.rename Fin.elim0) := .hyp ⟨_, Or.inl rfl, rfl⟩
-  have hs : Derives ((BoundedMinimal.assumptions p.neg).at (n+1))
-      ((Source.SetLanguage.separation p.neg).rename Fin.elim0) := .hyp ⟨_, Or.inr rfl, rfl⟩
-  exact induction_on_set p Fin.castSucc (Fin.last n) (add hs _) (add hf _) (.hyp (Or.inl rfl))
-
-theorem kernel_certificate {n} (p : Formula (n+1)) :
-    YesMetaZFC.Logic.FirstOrder.Derives (TheoryTransport.theory (BoundedMinimal.assumptions p.neg)) []
-      (Translation.sentence (sentence p)) := TheoryTransport.sentence (source_induction p)
-
-theorem source_ZF_induction {n} (p : Formula (n+1)) :
-    Derives (Source.SetLanguage.ZF.at 0) (sentence p) := by
-  refine Derives.weaken ?_ (source_induction p)
-  rintro q ⟨r, hr, rfl⟩
-  rcases hr with rfl | rfl
-  · exact ⟨_, Source.SetLanguage.IsZFAxiom.foundation, rfl⟩
-  · exact ⟨_, Source.SetLanguage.IsZFAxiom.separation p.neg, rfl⟩
-
-theorem native_induction {n} (p : Formula (n+1)) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence p)) := by
-  apply YesMetaZFC.Logic.FirstOrder.Derives.theory_cut (hFormula := kernel_certificate p)
-  rintro q ⟨r, hr, rfl⟩
-  rcases hr with rfl | rfl
-  · exact ZFEquivalence.source_foundation
-  · exact SeparationSyntax.source_separation p.neg
 end PPAC.Migration.BoundedInduction

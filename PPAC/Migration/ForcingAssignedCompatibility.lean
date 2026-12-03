@@ -8,20 +8,14 @@ import PPAC.Migration.ForcingAssignedIdeal
 import PPAC.Migration.ForcingForcedAvailabilityCongruence
 
 namespace PPAC.Migration.ForcingAssignedCompatibility
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingAssigned (Assigned assigned Fields Functions Germs fields functions germs assigned_freeClosed functions_freeClosed germs_freeClosed fields_freeClosed assigned_semantics functions_semantics germs_semantics fields_semantics)
 open ConstructionComponentCofinal (Chain)
 open ForcingTailCodes (Entry)
 open ForcingSupportSize (MapsTo Injection)
 open ForcingComponentFibers (VertexFiber)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- An actual arrow transports the original orbit projection; no new field equality premise. -/
 theorem projection_at_arrow (hM : FirstOrder.Theory.Models M nativeZF)
@@ -161,115 +155,6 @@ theorem compatible_one (hM : FirstOrder.Theory.Models M nativeZF)
     hK hResult hm hJ hp hG hF hw hMu hI hSmallD hSmall hMergers hRow hLabelMap hTop hLabels hLabelBound hBound hq hRange hHq hE hChain hCarrier hGroup hRoot hFamily hType hDiagrams hObj hObjects hCommon hRootFiber hSelector hOrder hRanks hTable hCode hSigmaName hVertices hQuotient hProjection hReps hChains hFunctions hGerms hIndexFirst hFields hAssignedFirst hSecondAt
   exact hCompare.mpr rfl
 
-def oneSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond : Fin k) (families : Fin 16 → Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (Project.Formula.isOrdinal (.bound K))
-    (.imp (ConstructionConcreteSelector.resultFormula w (rho 0) I mul q root chain K zero germGroup quotient projection reps nonidentity detectorDomain detector detectorSites high B (rho 1) (rho 2) patternCarrier patternOrder selectorDomain selector)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ConstructionProbeSharedIntersections.conditionalJoins (rho 0) mul)
-    (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G))
-    (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F))
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-    (.imp (ConstructionSaturationIndex.hartogs mu I)
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu))
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small w mu))
-    (.imp (ConstructionSaturationMergers.allMergers w history kappa)
-    (.imp (ConstructionTowerHistory.row history kappa (rho 0) mul one mark H C incoming base kappa)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn labelMap K))
-    (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty top))
-    (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K labelMap top bit labels))
-    (.imp (ProjectSyntax.encode id (ForcingLabelBound.labelBound (rho 6) I K labelMap top bit bound))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho G bound))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) q A))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G A Hq))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho Hq E))
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain)
-    (.imp (ForcingTailCodes.carrier rho G F bound w names chain codes)
-    (.imp (ForcingTailGroup.tailGroup w (rho 0) G chain group)
-    (.imp (ConstructionComponentCarrier.code root r rootIndex rootU)
-    (.imp (ProjectSyntax.encode id (ForcingOrdinalFixed.fixedFamily rho G F group codes ranks))
-    (.imp (ProjectSyntax.encode id (ForcingOrdinalFixed.fixed rho G F group selection))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramCarrier.carrier (rho 0) I diagrams))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo objects diagrams objImage))
-    (.imp (ForcingLabelSystem.objectFamily (rho 0) diagrams objects)
-    (.imp (ForcingConcreteLabels.commonFibers (rho 0) I mul objects maps)
-    (.imp (ForcingComponentFibers.vertexFiber (rho 0) mul objects maps root labelSet)
-    (.imp (ConstructionGermConditionSelector.selector w (rho 0) chain germGroup quotient nonidentity K (rho 1) B zero high detector patternOrder (rho 2) selectorDomain selector)
-    (.imp (Project.Formula.isSetCodedWellOrder PureKuratowskiProject.convention (.bound order) (.bound codes))
-    (.imp (ProjectSyntax.encode id (ForcingOrdinalRanks.ranks (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation rho I G F mul q bound labels E root w chain codes order) id (rho 0) I (rho 2) w) id codes order (rho 6) ranks))
-    (.imp (ForcingOrdinalTable.table labelSet rankBound tab)
-    (.imp (ConstructionComponentCarrier.code targetOne commonRoot commonIndex commonIdeal)
-    (.imp (ProjectSyntax.encode id (ForcingNames.isName (rho 6) sigma))
-    (.imp (ConstructionComponentCarrier.carrier (rho 0) I mul q vertices)
-    (.imp (ForcingOrbitQuotient.classes (rho 0) I mul q vertices Q)
-    (.imp (ForcingOrbitQuotient.projection (rho 0) I mul q vertices pr)
-    (.imp (ConstructionGermDetectors.representatives vertices Q (families 0))
-    (.imp (ForcingOrbitChains.family w (rho 0) I mul q zero vertices Q (families 0) (families 1))
-    (.imp (functions families Q)
-    (.imp (germs (rho 0) I mul q (families 0) (families 10))
-    (.imp (fields families a root chain codes order ranks selection rankBound labelSet tab r germGroup quotient nonidentity high detector patternOrder)
-    (.imp ( .mem (.bound f) (.bound (rho 3)))
-    (.imp (Project.Formula.subset (.bound d) (.bound f))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge pr vertex a))
-    (.imp (assigned rho I G F mul q bound labels E w top K B zero Q families d vertex label tau)
-    (.imp (ProjectSyntax.encode id (ForcingEligibleMapFamily.arrows (rho 0) mul diagrams arrows))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo maps arrows mapImage))
-    (.imp (ForcingLabelSystem.mapFamily objects arrows maps)
-    (.imp (ForcingComponentFibers.vertexFiber (rho 0) mul objects maps vertex vertexLabels)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge objects commonRoot commonObjects))
-    (.imp (ForcingLabelVertices.labelVertex (rho 0) I mul q objects maps commonRoot commonIndex label targetOne)
-    (.imp (ConstructionComponentCarrier.code vertex oldRoot oldIndex oldIdeal)
-    (.imp (ConstructionComponentVertices.vertex (rho 0) I mul q oldRoot oldIndex oldIdeal)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.le (rho 0) mul commonRoot oldRoot))
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero rootSecond vertices chainSecond)
-    (.imp (ConstructionComponentCarrier.code rootSecond rSecond rootIndexSecond rootUSecond)
-    (.imp (ConstructionConcreteSelector.resultFormula w (rho 0) I mul q rootSecond chainSecond K zero germGroupSecond quotientSecond projectionSecond repsSecond nonidentitySecond detectorDomainSecond detectorSecond detectorSitesSecond highSecond B (rho 1) (rho 2) patternCarrierSecond patternOrderSecond selectorDomainSecond selectorSecond)
-    (.imp (Project.Formula.subset (.bound e) (.bound f))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge pr vertexSecond aSecond))
-    (.imp (fields families aSecond rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond)
-    (.imp (assigned rho I G F mul q bound labels E w top K B zero Q families e vertexSecond label sigma)
-    (.imp (ForcingComponentFibers.vertexFiber (rho 0) mul objects maps rootSecond labelSetSecond)
-    (.imp (ForcingComponentFibers.vertexFiber (rho 0) mul objects maps vertexSecond vertexLabelsSecond)
-    (.imp (ForcingLabelVertices.labelVertex (rho 0) I mul q objects maps commonRoot commonIndex label targetTwo)
-    (.imp (ConstructionComponentCarrier.code vertexSecond oldRootSecond oldIndexSecond oldIdealSecond)
-    (.imp (ConstructionComponentVertices.vertex (rho 0) I mul q oldRootSecond oldIndexSecond oldIdealSecond)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.le (rho 0) mul commonRoot oldRootSecond))
-    (ForcingPrincipalFilter.eqF (ForcingProductSymmetry.orderFormula (rho 0) mul) id (rho 6) f commonRoot tau sigma)))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOrdinal,ConstructionConcreteSelector.resultFormula_freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionSaturationIndex.hartogs_freeClosed,ConstructionSaturationMergers.allMergers_freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionComponentCofinal.chain_freeClosed,ForcingTailCodes.carrier_freeClosed,ForcingTailGroup.tailGroup_freeClosed,ConstructionComponentCarrier.code_freeClosed,ForcingLabelSystem.objectFamily_freeClosed,ForcingConcreteLabels.commonFibers_freeClosed,ForcingComponentFibers.vertexFiber_freeClosed,ConstructionGermConditionSelector.selector_freeClosed,ForcingAssigned.assigned_freeClosed,ConstructionComponentCarrier.carrier_freeClosed,ForcingOrbitQuotient.classes_freeClosed,ForcingOrbitQuotient.projection_freeClosed,ConstructionGermDetectors.representatives_freeClosed,ForcingOrbitChains.family_freeClosed,ForcingAssigned.functions_freeClosed,ForcingAssigned.germs_freeClosed,ForcingAssigned.fields_freeClosed,ForcingOrdinalTable.table_freeClosed,ForcingPrincipalFilter.eqF_freeClosed,Project.Formula.subset,assigned_freeClosed,functions_freeClosed,germs_freeClosed,fields_freeClosed,ForcingLabelSystem.mapFamily_freeClosed,ForcingLabelVertices.labelVertex_freeClosed,ConstructionComponentVertices.vertex_freeClosed]
-
-theorem one_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond : Fin k) (families : Fin 16 → Fin k) (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (oneSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond families)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Term.eval_bound,Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isOrdinal_iff,ConstructionConcreteSelector.resultFormula_semantics hM,Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ForcingProductFamily.presentation_semantics (M := M),ForcingLabelPermutations.carrier_semantics (M := M),ForcingSupportFilter.filter_semantics (M := M),ConstructionSaturationIndex.hartogs_semantics hM,ForcingSupportSize.small_semantics (M := M),ConstructionSaturationMergers.allMergers_semantics hM,ConstructionTowerHistory.row_semantics hM,ForcingConditionGraphs.functionOn_semantics (M := M),ForcingWithTopCarrier.empty_semantics (M := M),ForcingLabelSet.labelSet_semantics (M := M),ForcingLabelBound.labelBound_semantics (M := M),ForcingSupportedNames.supported_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),ForcingSupportedNames.range_semantics (M := M),ForcingLabelPermutations.fixing_semantics (M := M),ConstructionComponentCofinal.chain_semantics hM,ForcingTailCodes.carrier_semantics hM,ForcingTailGroup.tailGroup_semantics hM,ConstructionComponentCarrier.code_semantics hM,ForcingOrdinalFixed.fixedFamily_semantics (M := M),ForcingOrdinalFixed.fixed_semantics (M := M),ForcingNames.isName_semantics (M := M),ForcingDiagramCarrier.carrier_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),ForcingLabelSystem.objectFamily_semantics hM,ForcingConcreteLabels.commonFibers_semantics hM,ForcingComponentFibers.vertexFiber_semantics hM,ConstructionGermConditionSelector.selector_semantics hM,ForcingAssigned.assigned_semantics hM,ConstructionComponentCarrier.carrier_semantics hM,ForcingOrbitQuotient.classes_semantics hM,ForcingOrbitQuotient.projection_semantics hM,ConstructionGermDetectors.representatives_semantics hM,ForcingOrbitChains.family_semantics hM,ForcingAssigned.functions_semantics hM,ForcingAssigned.germs_semantics hM,KuratowskiZF.source_edge,ForcingAssigned.fields_semantics hM,Project.Formula.satisfies_isSetCodedWellOrder_iff (KuratowskiZF.interpretation hM),ForcingOrdinalRanks.ranks_semantics (M := M),ForcingOrdinalTable.table_semantics hM,ForcingPrincipalFilter.eqF_semantics hM,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_subset_iff,ForcingEligibleMapFamily.arrows_semantics (M := M),ForcingLabelSystem.mapFamily_semantics hM,ForcingLabelVertices.labelVertex_semantics hM,ConstructionComponentVertices.vertex_semantics hM,ForcingDiagramOrder.le_semantics (M := M)]
-  exact compatible_one hM hChoice env rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond families
-
-theorem one_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond : Fin k) (families : Fin 16 → Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (ConstructibleGround.relative (oneSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond families))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let witness := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    {bound := Fin.elim0,free := fun _ => witness}
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (oneSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond families)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (oneSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond families)).mp
-      (one_models rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond families hL hChoice)
-
 theorem compatible_inj (hM : FirstOrder.Theory.Models M nativeZF)
     (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal otherLabel sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond commonIdealSecond : Fin k) (families : Fin 16 → Fin k)
@@ -388,122 +273,5 @@ theorem compatible_inj (hM : FirstOrder.Theory.Models M nativeZF)
   have hCompare := ForcingAssignedEquality.assigned_eq_iff hM hChoice env rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal otherLabel sigma projection reps detectorDomain detectorSites patternCarrier Q pr a families
     hK hResult hm hJ hp hG hF hw hMu hI hSmallD hSmall hMergers hRow hLabelMap hTop hLabels hLabelBound hBound hq hRange hHq hE hChain hCarrier hGroup hRoot hFamily hType hDiagrams hObj hObjects hCommon hRootFiber hSelector hOrder hRanks hTable hCode hSigmaName hVertices hQuotient hProjection hReps hChains hFunctions hGerms hIndexFirst hFields hAssignedFirst hSecondAt
   exact hCompare.mp hEq
-
-def injSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal otherLabel sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond commonIdealSecond : Fin k) (families : Fin 16 → Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (Project.Formula.isOrdinal (.bound K))
-    (.imp (ConstructionConcreteSelector.resultFormula w (rho 0) I mul q root chain K zero germGroup quotient projection reps nonidentity detectorDomain detector detectorSites high B (rho 1) (rho 2) patternCarrier patternOrder selectorDomain selector)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ConstructionProbeSharedIntersections.conditionalJoins (rho 0) mul)
-    (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G))
-    (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F))
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-    (.imp (ConstructionSaturationIndex.hartogs mu I)
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu))
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small w mu))
-    (.imp (ConstructionSaturationMergers.allMergers w history kappa)
-    (.imp (ConstructionTowerHistory.row history kappa (rho 0) mul one mark H C incoming base kappa)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn labelMap K))
-    (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty top))
-    (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K labelMap top bit labels))
-    (.imp (ProjectSyntax.encode id (ForcingLabelBound.labelBound (rho 6) I K labelMap top bit bound))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho G bound))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) q A))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G A Hq))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho Hq E))
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain)
-    (.imp (ForcingTailCodes.carrier rho G F bound w names chain codes)
-    (.imp (ForcingTailGroup.tailGroup w (rho 0) G chain group)
-    (.imp (ConstructionComponentCarrier.code root r rootIndex rootU)
-    (.imp (ProjectSyntax.encode id (ForcingOrdinalFixed.fixedFamily rho G F group codes ranks))
-    (.imp (ProjectSyntax.encode id (ForcingOrdinalFixed.fixed rho G F group selection))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramCarrier.carrier (rho 0) I diagrams))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo objects diagrams objImage))
-    (.imp (ForcingLabelSystem.objectFamily (rho 0) diagrams objects)
-    (.imp (ForcingConcreteLabels.commonFibers (rho 0) I mul objects maps)
-    (.imp (ForcingComponentFibers.vertexFiber (rho 0) mul objects maps root labelSet)
-    (.imp (ConstructionGermConditionSelector.selector w (rho 0) chain germGroup quotient nonidentity K (rho 1) B zero high detector patternOrder (rho 2) selectorDomain selector)
-    (.imp (Project.Formula.isSetCodedWellOrder PureKuratowskiProject.convention (.bound order) (.bound codes))
-    (.imp (ProjectSyntax.encode id (ForcingOrdinalRanks.ranks (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation rho I G F mul q bound labels E root w chain codes order) id (rho 0) I (rho 2) w) id codes order (rho 6) ranks))
-    (.imp (ForcingOrdinalTable.table labelSet rankBound tab)
-    (.imp (ConstructionComponentCarrier.code targetOne commonRoot commonIndex commonIdeal)
-    (.imp (ProjectSyntax.encode id (ForcingNames.isName (rho 6) sigma))
-    (.imp (ConstructionComponentCarrier.carrier (rho 0) I mul q vertices)
-    (.imp (ForcingOrbitQuotient.classes (rho 0) I mul q vertices Q)
-    (.imp (ForcingOrbitQuotient.projection (rho 0) I mul q vertices pr)
-    (.imp (ConstructionGermDetectors.representatives vertices Q (families 0))
-    (.imp (ForcingOrbitChains.family w (rho 0) I mul q zero vertices Q (families 0) (families 1))
-    (.imp (functions families Q)
-    (.imp (germs (rho 0) I mul q (families 0) (families 10))
-    (.imp (fields families a root chain codes order ranks selection rankBound labelSet tab r germGroup quotient nonidentity high detector patternOrder)
-    (.imp ( .mem (.bound f) (.bound (rho 3)))
-    (.imp (Project.Formula.subset (.bound d) (.bound f))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge pr vertex a))
-    (.imp (assigned rho I G F mul q bound labels E w top K B zero Q families d vertex label tau)
-    (.imp (ProjectSyntax.encode id (ForcingEligibleMapFamily.arrows (rho 0) mul diagrams arrows))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo maps arrows mapImage))
-    (.imp (ForcingLabelSystem.mapFamily objects arrows maps)
-    (.imp (ForcingComponentFibers.vertexFiber (rho 0) mul objects maps vertex vertexLabels)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge objects commonRoot commonObjects))
-    (.imp (ForcingLabelVertices.labelVertex (rho 0) I mul q objects maps commonRoot commonIndex label targetOne)
-    (.imp (ConstructionComponentCarrier.code vertex oldRoot oldIndex oldIdeal)
-    (.imp (ConstructionComponentVertices.vertex (rho 0) I mul q oldRoot oldIndex oldIdeal)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.le (rho 0) mul commonRoot oldRoot))
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero rootSecond vertices chainSecond)
-    (.imp (ConstructionComponentCarrier.code rootSecond rSecond rootIndexSecond rootUSecond)
-    (.imp (ConstructionConcreteSelector.resultFormula w (rho 0) I mul q rootSecond chainSecond K zero germGroupSecond quotientSecond projectionSecond repsSecond nonidentitySecond detectorDomainSecond detectorSecond detectorSitesSecond highSecond B (rho 1) (rho 2) patternCarrierSecond patternOrderSecond selectorDomainSecond selectorSecond)
-    (.imp (Project.Formula.subset (.bound e) (.bound f))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge pr vertexSecond aSecond))
-    (.imp (fields families aSecond rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond)
-    (.imp (assigned rho I G F mul q bound labels E w top K B zero Q families e vertexSecond otherLabel sigma)
-    (.imp (ForcingComponentFibers.vertexFiber (rho 0) mul objects maps rootSecond labelSetSecond)
-    (.imp (ForcingComponentFibers.vertexFiber (rho 0) mul objects maps vertexSecond vertexLabelsSecond)
-    (.imp (ForcingLabelVertices.labelVertex (rho 0) I mul q objects maps commonRoot commonIndex otherLabel targetTwo)
-    (.imp (ConstructionComponentCarrier.code vertexSecond oldRootSecond oldIndexSecond oldIdealSecond)
-    (.imp (ConstructionComponentVertices.vertex (rho 0) I mul q oldRootSecond oldIndexSecond oldIdealSecond)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.le (rho 0) mul commonRoot oldRootSecond))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain)
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero rootSecond vertices chainSecond)
-    (.imp (ForcingTailCodes.carrier rho G F bound w names chainSecond codesSecond)
-    (.imp (ConstructionComponentCarrier.code targetTwo commonRoot commonIndex commonIdealSecond)
-    (.imp (ForcingTailCodes.entry rho G F bound vertex tau)
-    (.imp (ForcingTailCodes.entry rho G F bound vertexSecond sigma)
-    (.imp (ForcingPrincipalFilter.eqF (ForcingProductSymmetry.orderFormula (rho 0) mul) id (rho 6) f commonRoot tau sigma)
-    (Project.Formula.extensionalEq (.bound label) (.bound otherLabel))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOrdinal,ConstructionConcreteSelector.resultFormula_freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionSaturationIndex.hartogs_freeClosed,ConstructionSaturationMergers.allMergers_freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionComponentCofinal.chain_freeClosed,ForcingTailCodes.carrier_freeClosed,ForcingTailGroup.tailGroup_freeClosed,ConstructionComponentCarrier.code_freeClosed,ForcingLabelSystem.objectFamily_freeClosed,ForcingConcreteLabels.commonFibers_freeClosed,ForcingComponentFibers.vertexFiber_freeClosed,ConstructionGermConditionSelector.selector_freeClosed,ForcingAssigned.assigned_freeClosed,ConstructionComponentCarrier.carrier_freeClosed,ForcingOrbitQuotient.classes_freeClosed,ForcingOrbitQuotient.projection_freeClosed,ConstructionGermDetectors.representatives_freeClosed,ForcingOrbitChains.family_freeClosed,ForcingAssigned.functions_freeClosed,ForcingAssigned.germs_freeClosed,ForcingAssigned.fields_freeClosed,ForcingOrdinalTable.table_freeClosed,ForcingPrincipalFilter.eqF_freeClosed,Project.Formula.subset,assigned_freeClosed,functions_freeClosed,germs_freeClosed,fields_freeClosed,ForcingLabelSystem.mapFamily_freeClosed,ForcingLabelVertices.labelVertex_freeClosed,ConstructionComponentVertices.vertex_freeClosed,ForcingTailCodes.entry_freeClosed]
-
-theorem inj_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal otherLabel sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond commonIdealSecond : Fin k) (families : Fin 16 → Fin k) (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (injSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal otherLabel sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond commonIdealSecond families)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Term.eval_bound,Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isOrdinal_iff,ConstructionConcreteSelector.resultFormula_semantics hM,Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ForcingProductFamily.presentation_semantics (M := M),ForcingLabelPermutations.carrier_semantics (M := M),ForcingSupportFilter.filter_semantics (M := M),ConstructionSaturationIndex.hartogs_semantics hM,ForcingSupportSize.small_semantics (M := M),ConstructionSaturationMergers.allMergers_semantics hM,ConstructionTowerHistory.row_semantics hM,ForcingConditionGraphs.functionOn_semantics (M := M),ForcingWithTopCarrier.empty_semantics (M := M),ForcingLabelSet.labelSet_semantics (M := M),ForcingLabelBound.labelBound_semantics (M := M),ForcingSupportedNames.supported_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),ForcingSupportedNames.range_semantics (M := M),ForcingLabelPermutations.fixing_semantics (M := M),ConstructionComponentCofinal.chain_semantics hM,ForcingTailCodes.carrier_semantics hM,ForcingTailGroup.tailGroup_semantics hM,ConstructionComponentCarrier.code_semantics hM,ForcingOrdinalFixed.fixedFamily_semantics (M := M),ForcingOrdinalFixed.fixed_semantics (M := M),ForcingNames.isName_semantics (M := M),ForcingDiagramCarrier.carrier_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),ForcingLabelSystem.objectFamily_semantics hM,ForcingConcreteLabels.commonFibers_semantics hM,ForcingComponentFibers.vertexFiber_semantics hM,ConstructionGermConditionSelector.selector_semantics hM,ForcingAssigned.assigned_semantics hM,ConstructionComponentCarrier.carrier_semantics hM,ForcingOrbitQuotient.classes_semantics hM,ForcingOrbitQuotient.projection_semantics hM,ConstructionGermDetectors.representatives_semantics hM,ForcingOrbitChains.family_semantics hM,ForcingAssigned.functions_semantics hM,ForcingAssigned.germs_semantics hM,KuratowskiZF.source_edge,ForcingAssigned.fields_semantics hM,Project.Formula.satisfies_isSetCodedWellOrder_iff (KuratowskiZF.interpretation hM),ForcingOrdinalRanks.ranks_semantics (M := M),ForcingOrdinalTable.table_semantics hM,ForcingPrincipalFilter.eqF_semantics hM,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_subset_iff,ForcingEligibleMapFamily.arrows_semantics (M := M),ForcingLabelSystem.mapFamily_semantics hM,ForcingLabelVertices.labelVertex_semantics hM,ConstructionComponentVertices.vertex_semantics hM,ForcingDiagramOrder.le_semantics (M := M),ForcingTailCodes.entry_semantics hM]
-  exact compatible_inj hM hChoice env rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal otherLabel sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond commonIdealSecond families
-
-theorem inj_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal otherLabel sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond commonIdealSecond : Fin k) (families : Fin 16 → Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (ConstructibleGround.relative (injSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal otherLabel sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond commonIdealSecond families))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let witness := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    {bound := Fin.elim0,free := fun _ => witness}
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (injSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal otherLabel sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond commonIdealSecond families)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (injSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal otherLabel sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond commonIdealSecond families)).mp
-      (inj_models rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound zero root vertices chain names codes order group r rootIndex rootU ranks selection rankBound labelSet tab f targetOne tau label diagrams objImage objects maps germGroup quotient nonidentity high detector patternOrder selectorDomain selector commonRoot commonIndex commonIdeal otherLabel sigma projection reps detectorDomain detectorSites patternCarrier Q pr a d vertex arrows mapImage vertexLabels commonObjects oldRoot oldIndex oldIdeal rootSecond chainSecond codesSecond orderSecond ranksSecond selectionSecond rankBoundSecond labelSetSecond tabSecond rSecond germGroupSecond quotientSecond nonidentitySecond highSecond detectorSecond patternOrderSecond rootIndexSecond rootUSecond projectionSecond repsSecond detectorDomainSecond detectorSitesSecond patternCarrierSecond selectorDomainSecond selectorSecond e vertexSecond aSecond vertexLabelsSecond targetTwo oldRootSecond oldIndexSecond oldIdealSecond commonIdealSecond families hL hChoice)
 
 end PPAC.Migration.ForcingAssignedCompatibility

@@ -50,9 +50,8 @@ theorem term_reverse {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s f 
   let Δ := Context.add Q (Context.image Formula.raise Γ)
   apply Derives.exE hx
   have hZ1 := ZFContext.under hZ Q
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw Q)
-  have he1 : Derives Δ (realization w.castSucc r.castSucc s.castSucc f.castSucc g.castSucc a.castSucc b.castSucc c.castSucc d.castSucc R.castSucc S.castSucc) := of_eq (realization_rename w r s f g a b c d R S Fin.castSucc) (under he Q)
-  have hq1 : Derives Δ (SyntaxCodedMixedTermSyntax.substituted w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc q.castSucc) := of_eq (SyntaxCodedMixedTermSyntax.substituted_rename w R S a b c d n q Fin.castSucc) (under hq Q)
+  move_facts (under · Q) with [hw => hw1, he => he1 : realization_rename,
+    hq => hq1 : SyntaxCodedMixedTermSyntax.substituted_rename]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hv := term_forward hZ1 w.castSucc r.castSucc s.castSucc f.castSucc g.castSucc a.castSucc b.castSucc c.castSucc d.castSucc R.castSucc S.castSucc n.castSucc (Fin.last m) hw1 he1 (.conjR hQ)
   have hEq := SyntaxCodedMixedTermUnique.unique hZ1 w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m) q.castSucc hw1 hv hq1

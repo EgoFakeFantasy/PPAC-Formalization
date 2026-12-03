@@ -9,11 +9,8 @@ open InternalProofClassical (curry_into with_coded_binary atomTemplate botTempla
   unary_axiom_implication eliminate_coded_double_negation by_coded_contradiction)
 open SyntaxRenameQuerySyntax (of_eq)
 open FormulaCodeSyntax (formulaCode formulaCode_rename)
-open SyntaxLogicalSyntax (binaryCode binaryCode_rename)
 open SyntaxMixedFormulaJudgmentSyntax (substituted substituted_rename)
-open InternalProofBackground (implication implication_rename)
 open NativeProofQuotation (eliminate_objects)
-open FormulaCodeCaseLogic (disj_imp)
 set_option maxRecDepth 16384
 set_option maxHeartbeats 1600000
 attribute [local irreducible] NaturalRecursionSyntax.matrix
@@ -36,11 +33,9 @@ private theorem instantiation_index_bounded {m} {Γ : Context m} (hZ : ZFContext
   let Δ := Context.add E (raisedContext 2 Γ)
   let hz := HornBinderRules.zf_body 2 hZ E
   have carry {F : Formula m} (hF : Derives Γ F) := HornBinderRules.under_body 2 hF E
-  have hw1 := of_eq (omega_rename _ r) (carry hw)
-  have hA1 := of_eq (successor_rename _ _ r) (carry hA)
-  have hTail1 := of_eq (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ r) (carry hTail)
-  have hc1 := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ r) (carry hc)
-  have hf1 := of_eq (StructuralListFieldGraphSyntax.fields_rename _ _ _ _ r) (carry hf)
+  move_facts carry with [hw => hw1, hA => hA1 : successor_rename,
+    hTail => hTail1 : SyntaxMapCodeSyntax.encoded_rename, hc => hc1,
+    hf => hf1 : StructuralListFieldGraphSyntax.fields_rename]
   have hEntry := Derives.impE (.conjL (StructuralListFieldGraphSyntax.law_at (r w) (r M) (r A) (r g) j y
     (.conjR (.conjR hf1)))) (Derives.hyp (Or.inl rfl) : Derives Δ E)
   have ha : Derives Δ (.mem (r a) (r w)) := .conjL (.conjL (.conjR hTail1))
@@ -107,8 +102,7 @@ theorem with_instantiation_index_map {m} {Γ : Context m} (hZ : ZFContext.Eviden
   let e := s ∘ r
   have carry {F : Formula m} (hF : Derives Γ F) : Derives Δ1 (F.rename e) :=
     of_eq (SourceAlgebra.rename_comp F r s) (move (lift hF))
-  have hw2 := of_eq (omega_rename _ e) (carry hw)
-  have hA2 := of_eq (successor_rename _ _ e) (carry hA)
+  move_facts carry with [hw => hw2, hA => hA2 : successor_rename]
   have hTail2 := of_eq (SyntaxMapCodeSyntax.encoded_rename _ _ _ _ _ s) (move (.conjL hIdentity))
   have hLen := StructuralListLengthConstruct.cons_length hZ2 (e w) (e i) (s (v 0)) (x 0) (e a) (e A)
     hw2 (move hi1) (.conjR hCons) (.conjR (.conjL (.conjL hTail2))) hA2
@@ -481,8 +475,7 @@ private theorem lifted_instantiation_reification_at_tables {m} {Γ : Context m} 
       have up {P : Formula l} (hF : Derives Δ P) := move (add hF E)
       have carry {P : Formula m} (hF : Derives Γ P) : Derives Δ1 (P.rename e) :=
         of_eq (SourceAlgebra.rename_comp P r s) (up (lift hF))
-      have hParent1 := of_eq (openReificationData_rename _ _ _ _ _ v e) (carry hParent)
-      have hInst1 := of_eq (openReificationData_rename _ _ _ _ _ d e) (carry hInstance)
+      move_facts carry with [hParent => hParent1, hInstance => hInst1]
       have hInstanceTables := Derives.conjL (.conjR (.conjR hInst1))
       have hBase := Derives.conjL (SyntaxMixedImageCodePairs.term_lists (e w) (e (d 0)) (e (d 1))
         (e z) (e a) (e a) (e z) (e (d 2)) (e (d 3)) hInstanceTables)

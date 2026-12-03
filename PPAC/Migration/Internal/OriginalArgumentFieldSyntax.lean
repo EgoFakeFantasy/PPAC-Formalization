@@ -29,9 +29,8 @@ theorem property_rename {m j} (w mode depth parameter a b n : Fin m) (ρ : Fin m
     (property w mode depth parameter a b n).rename ρ = property (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ a) (ρ b) (ρ n) := by
   simp only [property, Formula.rename, SyntaxMixedImageCodeSyntax.termList_rename, OriginalTransformRowSyntax.run_rename, fields_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem earlier_rename {m j} (w mode depth parameter a b n : Fin m) (ρ : Fin m → Fin j) :
-    (earlier w mode depth parameter a b n).rename ρ = earlier (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ a) (ρ b) (ρ n) := by
-  simp only [earlier, Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename earlier {m j} (w mode depth parameter a b n) with ρ using
+  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem fields_at {m} {Γ : Context m} (w mode depth parameter k n q i x y : Fin m)
     (hf : Derives Γ (fields w mode depth parameter k n q)) (hi : Derives Γ (.mem i k))

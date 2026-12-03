@@ -6,10 +6,8 @@ open Source SourceAlgebra SourceLogic OmegaSyntax FormulaCodeSyntax FormulaCodeR
 
 theorem advanced_natural {m} {Γ : Context m} (w x b f : Fin m)
     (ha : Derives Γ (advancedCode w x b f)) : Derives Γ (.mem x w) := by
-  let K := (successor (Fin.last m) b.castSucc).conj (formulaCode w.castSucc x.castSucc (Fin.last m) f.castSucc)
-  let Δ := Context.add K (Context.image Formula.raise Γ)
-  apply Derives.exE (p := K) ha
-  have hK : Derives Δ K := .hyp (Or.inl rfl)
+  obtain_object hK : K := (successor (Fin.last m) b.castSucc).conj (formulaCode w.castSucc x.castSucc (Fin.last m) f.castSucc)
+    from ha in Δ : Γ
   exact .conjL (FormulaCodeProperties.guards w.castSucc x.castSucc (Fin.last m) f.castSucc (.conjR hK))
 
 theorem step_natural {m} {Γ : Context m} (advance : Bool) (w x b f : Fin m)

@@ -5,20 +5,14 @@ Obj restriction constructors. No external enumeration or choice of maps. -/
 import PPAC.Migration.ForcingEligibleFamily
 
 namespace PPAC.Migration.ForcingEligibleMapFamily
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingSupportSize (MapsTo Injection)
 open ForcingEligibleFamily (Data Row)
 open ForcingProductSymmetry (orderFormula)
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Arrow (D mul diagrams z : M.Carrier .set) : Prop :=
   ∃ r s, (Project.FirstOrderSemantics.reduct M).mem r diagrams ∧
@@ -239,19 +233,6 @@ theorem exists_family_at_filter (hM : FirstOrder.Theory.Models M nativeZF) {k : 
   exact ⟨image,maps,(ForcingSupportSize.native_mapsTo hM S image maps).mpr hMaps,
     fun z a => (hEdge z a).trans (and_congr Iff.rfl (hRel z a))⟩
 
-theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
-    (I K B w e g q nameBound labels E : Fin k) (S : M.Carrier .set)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) (env e))
-    (hp : ForcingProductFamily.Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) (env g))
-    (hS : Arrows (env (rho 0)) (env mul) (env (rho 4)) S) :
-    ∃ image maps, MapsTo S image maps ∧
-      Family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (fun j => env (rho j))
-        (env G) (env F) (env mul) (env g) (env q) (env nameBound) (env labels) (env E) S maps := by
-  exact exists_family_at_filter hM env rho G F mul I K B w e q nameBound labels E (env g) S hm hp hg hS
-
 def Compatible (objects maps : M.Carrier .set) : Prop :=
   ∀ r s Or Os z a, PureKuratowski.PairMember M r Or objects →
     PureKuratowski.PairMember M s Os objects → PureKuratowski.Code M z r s →
@@ -269,13 +250,6 @@ def compatible {m : Nat} (objects maps : Fin m) : Formula m :=
     ((Source.SetLanguage.edge (up objects) s Os).imp ((PairSyntax.ordered z r s).imp
       ((Source.SetLanguage.edge (up maps) z a).imp (Source.SetLanguage.mapsTo a Or Os))))))))))
 
-theorem compatible_semantics {m : Nat} (env : Fin m → M.Carrier .set) (objects maps : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (compatible objects maps) ↔
-      Compatible (env objects) (env maps) := by
-  simp only [compatible,Compatible,Formula.Realize,KuratowskiZF.source_edge,KuratowskiZF.source_code,
-    ForcingSupportSize.mapsTo_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
 theorem compatible_of_families (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
     {v : Fin 7 → M.Carrier .set} {G F mul g q nameBound labels E diagrams objects S maps : M.Carrier .set}
@@ -289,53 +263,5 @@ theorem compatible_of_families (hM : FirstOrder.Theory.Models M nativeZF) {k : N
   have her := ForcingEligibleFamily.row_unique hM hOr ⟨Ar,Hr,Xr,Qr,pr,hDr⟩
   have hes := ForcingEligibleFamily.row_unique hM hOs ⟨As,Hs,Xs,Qs,ps,hDs⟩
   simpa only [her,hes] using hMap
-
-def constructionSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w e G F mul g q nameBound labels E : Fin k) : Source.Sentence :=
-  let up : Fin k → Fin (k+5) := fun i => i.castSucc.castSucc.castSucc.castSucc.castSucc
-  let objImage := (Fin.last k).castSucc.castSucc.castSucc.castSucc
-  let objects := (Fin.last (k+1)).castSucc.castSucc.castSucc
-  let S := (Fin.last (k+2)).castSucc.castSucc
-  let mapImage := (Fin.last (k+3)).castSucc
-  let maps := (Fin.last (k+4))
-  ((ForcingDiagramPoset.leftCancelMonoid (rho 0) mul e).imp ((ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).imp ((ForcingLocalAtomic.cohenFilter (rho 3) g).imp (.ex (.ex (.ex (.ex (.ex ((Source.SetLanguage.mapsTo objects (up (rho 4)) objImage).conj ((ForcingEligibleFamily.family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) up (fun j => up (rho j)) (up G) (up F) (up mul) (up g) (up q) (up nameBound) (up labels) (up E) (up (rho 4)) objects).conj ((arrows (up (rho 0)) (up mul) (up (rho 4)) S).conj ((Source.SetLanguage.mapsTo maps S mapImage).conj ((family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) up (fun j => up (rho j)) (up G) (up F) (up mul) (up g) (up q) (up nameBound) (up labels) (up E) S maps).conj (compatible objects maps)))))))))))))).close
-
-theorem construction_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w e G F mul g q nameBound labels E : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (constructionSentence rho I K B w e G F mul g q nameBound labels E)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hm hp hg
-  have hm := (ForcingDiagramPoset.leftCancelMonoid_semantics (M := M) env (rho 0) mul e).mp hm
-  have hp := (ForcingProductFamily.presentation_semantics (M := M) env (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).mp hp
-  have hg := (ForcingLocalAtomic.cohenFilter_semantics (M := M) env (rho 3) g).mp hg
-  obtain ⟨objImage,objects,hObjMap,hObj⟩ := ForcingEligibleFamily.exists_family hM
-    (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env rho G F mul g q nameBound labels E I (rho 4)
-    hp.2.2.2.1
-  obtain ⟨S,hS⟩ := exists_arrows hM env (rho 0) mul (rho 4)
-  obtain ⟨mapImage,maps,hMap,hMaps⟩ := exists_family hM env rho G F mul I K B w e g q nameBound labels E S hm hp hg hS
-  have hCompatible := compatible_of_families hM hObj hMaps
-  refine ⟨objImage,objects,S,mapImage,maps,?_,?_,?_,?_,?_,?_⟩
-  · apply (ForcingSupportSize.mapsTo_semantics (M := M) (Fin.lastCases maps (Fin.lastCases mapImage (Fin.lastCases S (Fin.lastCases objects (Fin.lastCases objImage env)))))
-      (Fin.last (k+1)).castSucc.castSucc.castSucc (rho 4).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last k).castSucc.castSucc.castSucc.castSucc).mpr
-    simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hObjMap
-  · apply (ForcingEligibleFamily.family_semantics (M := M) (Fin.lastCases maps (Fin.lastCases mapImage (Fin.lastCases S (Fin.lastCases objects (Fin.lastCases objImage env)))))
-      (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) (fun i => i.castSucc.castSucc.castSucc.castSucc.castSucc) (fun j => (rho j).castSucc.castSucc.castSucc.castSucc.castSucc) (G).castSucc.castSucc.castSucc.castSucc.castSucc (F).castSucc.castSucc.castSucc.castSucc.castSucc (mul).castSucc.castSucc.castSucc.castSucc.castSucc (g).castSucc.castSucc.castSucc.castSucc.castSucc (q).castSucc.castSucc.castSucc.castSucc.castSucc (nameBound).castSucc.castSucc.castSucc.castSucc.castSucc (labels).castSucc.castSucc.castSucc.castSucc.castSucc (E).castSucc.castSucc.castSucc.castSucc.castSucc (rho 4).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (k+1)).castSucc.castSucc.castSucc).mpr
-    simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hObj
-  · apply (arrows_semantics (M := M) (Fin.lastCases maps (Fin.lastCases mapImage (Fin.lastCases S (Fin.lastCases objects (Fin.lastCases objImage env)))))
-      (rho 0).castSucc.castSucc.castSucc.castSucc.castSucc (mul).castSucc.castSucc.castSucc.castSucc.castSucc (rho 4).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (k+2)).castSucc.castSucc).mpr
-    simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hS
-  · apply (ForcingSupportSize.mapsTo_semantics (M := M) (Fin.lastCases maps (Fin.lastCases mapImage (Fin.lastCases S (Fin.lastCases objects (Fin.lastCases objImage env)))))
-      (Fin.last (k+4)) (Fin.last (k+2)).castSucc.castSucc (Fin.last (k+3)).castSucc).mpr
-    simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hMap
-  · apply (family_semantics (M := M) (Fin.lastCases maps (Fin.lastCases mapImage (Fin.lastCases S (Fin.lastCases objects (Fin.lastCases objImage env)))))
-      (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) (fun i => i.castSucc.castSucc.castSucc.castSucc.castSucc) (fun j => (rho j).castSucc.castSucc.castSucc.castSucc.castSucc) (G).castSucc.castSucc.castSucc.castSucc.castSucc (F).castSucc.castSucc.castSucc.castSucc.castSucc (mul).castSucc.castSucc.castSucc.castSucc.castSucc (g).castSucc.castSucc.castSucc.castSucc.castSucc (q).castSucc.castSucc.castSucc.castSucc.castSucc (nameBound).castSucc.castSucc.castSucc.castSucc.castSucc (labels).castSucc.castSucc.castSucc.castSucc.castSucc (E).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (k+2)).castSucc.castSucc (Fin.last (k+4))).mpr
-    simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hMaps
-  · apply (compatible_semantics (M := M) (Fin.lastCases maps (Fin.lastCases mapImage (Fin.lastCases S (Fin.lastCases objects (Fin.lastCases objImage env)))))
-      (Fin.last (k+1)).castSucc.castSucc.castSucc (Fin.last (k+4))).mpr
-    simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hCompatible
-
-theorem construction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w e G F mul g q nameBound labels E : Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (constructionSentence rho I K B w e G F mul g q nameBound labels E)) :=
-  ModelTransfer.derives (fun _ hM => construction_models rho I K B w e G F mul g q nameBound labels E hM)
 
 end PPAC.Migration.ForcingEligibleMapFamily

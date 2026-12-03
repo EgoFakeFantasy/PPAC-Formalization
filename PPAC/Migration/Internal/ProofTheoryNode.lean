@@ -10,16 +10,12 @@ theorem matrix_iff {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.Evide
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) :
     Derives Γ ((boundedMatrix test w row env).iff (normalizedMatrix test w z row env)) := by
   apply Derives.conjI
-  · apply Derives.impI
-    let E := boundedMatrix test w row env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : boundedMatrix test w row env with_fact hE
     have hn := Derives.conjL hE
     have hh := Derives.impE (.conjL (ProofTheoryQueries.head_iff (ZFContext.add hZ E) w row env (add hw E) hn)) (.conjL (.conjR (.conjR hE)))
     have hq := Derives.impE (.conjL (ProofTheoryQueries.bundle_iff test (ZFContext.add hZ E) w z env (add hw E) hn (add hz E))) (.conjR (.conjR (.conjR hE)))
     exact .conjI hn (.conjI hh hq)
-  · apply Derives.impI
-    let E := normalizedMatrix test w z row env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : normalizedMatrix test w z row env with_fact hE
     have hn := Derives.conjL hE
     have hh := Derives.impE (.conjR (ProofTheoryQueries.head_iff (ZFContext.add hZ E) w row env (add hw E) hn)) (.conjL (.conjR hE))
     have hb := ProofTheoryQueries.all_assignment_bounds (ZFContext.add hZ E) w row env (add hw E) hn hh

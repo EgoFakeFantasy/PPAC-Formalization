@@ -146,43 +146,6 @@ theorem table_kernel_certificate {n} (s : Frame n) (pairs len : Fin n) :
   exact ok
 
 
-/-- The pair bound is produced in ambient ZF from all assignments of the
-ambient omega into the coded ground and all actual conditions. -/
-def programSentence {n} (s : Frame n) (w code len root : Fin n) : Project.Sentence where
-  formula := Project.Formula.forallClosure n (.imp
-    (SetTheory.Internal.sformula_m (𝒞 := conv) (.bound w) (.bound code) (.bound len) (.bound s.program) (.bound root))
-    (.existsE (.existsE (.conj (Project.Formula.isFunctionSpace conv (.bound 1) (.bound w.succ.succ)
-      (.bound s.up.up.ground.carrier)) (.conj (Project.Formula.isCartesianProduct conv .newest (.bound 1)
-      (.bound s.up.up.conditions)) (tableExists s.up.up 0 len.succ.succ))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isFunctionSpace]
-
-theorem internal_program_kernel {n} (s : Frame n) (w code len root : Fin n) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (programSentence s w code len root)) := by
-  apply ModelTransfer.derives
-  intro N hN
-  let I := KuratowskiZF.interpretation hN
-  have zf := ModelTransfer.project_models_iff.mp hN
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hN) (programSentence s w code len root)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct N) n := ⟨bound,free⟩
-  simp only [Project.Formula.satisfies_imp_iff,SetTheory.Internal.sformula_sat_l I zf.1,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_isFunctionSpace_iff I zf.1,Project.Formula.satisfies_isCartesianProduct_iff I]
-  intro program
-  obtain ⟨assignments,ha⟩ := ZF.exists_functionSpace zf I (bound w) (bound s.ground.carrier)
-  obtain ⟨pairs,hp⟩ := ZF.exists_cartesianProduct zf I assignments (bound s.conditions)
-  refine ⟨assignments,pairs,ha,hp,?_⟩
-  let frame := s.up.up
-  let ρ := (env.push assignments).push pairs
-  let S := tableSentence frame 0 len.succ.succ
-  have certified := (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hN) S).mp
-    ((table_kernel_certificate frame 0 len.succ.succ).semantically_entails N hN)
-  have atBound := (Project.Formula.satisfies_forallClosure_iff free _).mp (certified free) ρ.bound
-  exact (Project.Formula.satisfies_imp_iff ..).mp atBound ((Project.Formula.satisfies_isOrdinal_iff ..).mpr program.2.1.2.1.1)
-
-
 section RowEquations
 universe u
 variable {N : FirstOrder.Structure.{0,0,0,u} ℒ} (hN : FirstOrder.Theory.Models N nativeZF)

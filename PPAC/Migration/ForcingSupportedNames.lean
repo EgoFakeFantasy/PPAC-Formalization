@@ -14,7 +14,6 @@ open ForcingLabelPermutations (Carrier Fixing)
 open ForcingMapConditions (MapRel)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
 open ForcingStabilizer (Action)
-open ReplacementPredicates (paramsUp rel)
 open ConstructionPlacementPasting (AgreesOn)
 attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
 set_option autoImplicit false
@@ -41,19 +40,6 @@ theorem supported_mono {v : Fin 7 → M.Carrier .set} {G J K HJ HK sigma : M.Car
   intro g hg A hA
   obtain ⟨hgG,hfix⟩ := (hK g).mp hg
   exact hs g ((hJ g).mpr ⟨hgG,fun x hx => hfix x (hJK x hx)⟩) A hA
-
-/-- Source-language adapter of the existing exact AgreesOn graph contract. -/
-def agrees {n : Nat} (J pi rho : Fin n) : Formula n :=
-  .all (.all ((Formula.mem (Fin.last n).castSucc J.castSucc.castSucc).imp
-    ((Source.SetLanguage.edge rho.castSucc.castSucc (Fin.last n).castSucc (Fin.last (n+1))).imp
-      (Source.SetLanguage.edge pi.castSucc.castSucc (Fin.last n).castSucc (Fin.last (n+1))))))
-
-theorem agrees_semantics {n : Nat} (env : Fin n → M.Carrier .set) (J pi rho : Fin n) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (agrees J pi rho) ↔
-      AgreesOn (env J) (env pi) (env rho) := by
-  simp only [agrees,AgreesOn,Formula.Realize,KuratowskiZF.source_edge,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
 
 theorem name_eq_of_agree (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G J H sigma pi rho A Bact x y : M.Carrier .set}
@@ -134,44 +120,5 @@ theorem name_eq_of_same_diagram (hM : FirstOrder.Theory.Models M nativeZF) (v : 
     exact hp.1.2 t z htz
   exact name_eq_of_agree hM v hpres hG hH hJI hn hsup hpi hrho
     (agree_of_same_diagram hp hJ hP hR) hA hB hx hy
-
-def sentence {n : Nat} (v : Fin 7 → Fin n) (I K B w G p J H sigma pi rho q A Bact x y : Fin n) : Source.Sentence :=
-  ((ForcingProductFamily.presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)).imp
-    ((ForcingLabelPermutations.carrier I G).imp ((ForcingLabelPermutations.fixing G J H).imp
-      ((Source.SetLanguage.injection p (v 0) I).imp ((range (v 0) p J).imp
-        ((ForcingNames.isName (v 6) sigma).imp ((ForcingEquivariantMix.fixedAll v H sigma).imp
-          ((ForcingConditionGraphs.permutation I pi).imp ((ForcingConditionGraphs.permutation I rho).imp
-            ((ForcingConditionGraphs.compositionGraph (v 0) pi p q).imp
-              ((ForcingConditionGraphs.compositionGraph (v 0) rho p q).imp
-                ((rel actionFormula v pi A).imp ((rel actionFormula v rho Bact).imp
-                  ((ForcingStabilizer.action (v 6) A sigma x).imp
-                    ((ForcingStabilizer.action (v 6) Bact sigma y).imp (.equal x y)))))))))))))))).close
-
-theorem models {n : Nat} (v : Fin 7 → Fin n) (I K B w G p J H sigma pi rho q A Bact x y : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (sentence v I K B w G p J H sigma pi rho q A Bact x y)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hG hH hdiag hJ hn hsup hpi hrho hP hR hA hB hx hy
-  exact name_eq_of_same_diagram hM (fun j => env (v j))
-    ((ForcingProductFamily.presentation_semantics (M := M) env (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6)).mp hp)
-    ((ForcingLabelPermutations.carrier_semantics (M := M) env I G).mp hG)
-    ((ForcingLabelPermutations.fixing_semantics (M := M) env G J H).mp hH)
-    ((ForcingSupportSize.injection_semantics (M := M) env p (v 0) I).mp hdiag)
-    ((range_semantics (M := M) env (v 0) p J).mp hJ)
-    ((ForcingNames.isName_semantics (M := M) env (v 6) sigma).mp hn)
-    ((supported_semantics (M := M) env v H sigma).mp hsup)
-    ((ForcingConditionGraphs.permutation_semantics (M := M) env I pi).mp hpi)
-    ((ForcingConditionGraphs.permutation_semantics (M := M) env I rho).mp hrho)
-    ((ForcingConditionGraphs.compositionGraph_semantics (M := M) env (v 0) pi p q).mp hP)
-    ((ForcingConditionGraphs.compositionGraph_semantics (M := M) env (v 0) rho p q).mp hR)
-    ((ForcingMapConditions.rel_semantics (M := M) env actionFormula v pi A).mp hA)
-    ((ForcingMapConditions.rel_semantics (M := M) env actionFormula v rho Bact).mp hB)
-    ((ForcingStabilizer.action_semantics (M := M) env (v 6) A sigma x).mp hx)
-    ((ForcingStabilizer.action_semantics (M := M) env (v 6) Bact sigma y).mp hy)
-
-theorem kernel_certificate {n : Nat} (v : Fin 7 → Fin n) (I K B w G p J H sigma pi rho q A Bact x y : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (sentence v I K B w G p J H sigma pi rho q A Bact x y)) :=
-  ModelTransfer.derives (fun _ hM => models v I K B w G p J H sigma pi rho q A Bact x y hM)
 
 end PPAC.Migration.ForcingSupportedNames

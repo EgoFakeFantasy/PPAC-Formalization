@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectGodelUnpair
+import PPAC.Migration.Internal.GodelUnpairExistence
 
 /-! 原始结构节点为配数后的实际后继；标签和载荷均为内部自然对象。 -/
 namespace PPAC.Migration.Internal.StructuralNodeSyntax
@@ -9,20 +9,12 @@ def rawWitness {m} (w tag payload n : Fin m) : Formula (m+1) :=
 def raw {m} (w tag payload n : Fin m) : Formula m := .ex (rawWitness w tag payload n)
 def existsRaw {m} (w tag payload : Fin m) : Formula m := .ex
   ((Formula.mem (Fin.last m) w.castSucc).conj (raw w.castSucc tag.castSucc payload.castSucc (Fin.last m)))
-def encodeFiber {m} (w tag payload : Fin m) : Formula m := .ex
-  (((Formula.mem (Fin.last m) w.castSucc).conj (raw w.castSucc tag.castSucc payload.castSucc (Fin.last m))).conj (.all
-    ((raw w.castSucc.castSucc tag.castSucc.castSucc payload.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
 
 theorem raw_rename {m k} (w tag payload n : Fin m) (r : Fin m → Fin k) :
     (raw w tag payload n).rename r = raw (r w) (r tag) (r payload) (r n) := by
   simp only [raw, rawWitness, Formula.rename, GodelPairSyntax.code_rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem existsRaw_rename {m k} (w tag payload : Fin m) (r : Fin m → Fin k) :
-    (existsRaw w tag payload).rename r = existsRaw (r w) (r tag) (r payload) := by
-  simp only [existsRaw, Formula.rename, raw_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem encodeFiber_rename {m k} (w tag payload : Fin m) (r : Fin m → Fin k) :
-    (encodeFiber w tag payload).rename r = encodeFiber (r w) (r tag) (r payload) := by
-  simp only [encodeFiber, Formula.rename, raw_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsRaw {m k} (w tag payload) with r using
+  [Formula.rename, raw_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_raw {m} {Γ : Context m} (w tag payload n q : Fin m)
     (hq : Derives Γ (GodelPairSyntax.code w tag payload q)) (hn : Derives Γ (successor n q)) : Derives Γ (raw w tag payload n) := by

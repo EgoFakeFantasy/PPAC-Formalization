@@ -19,9 +19,8 @@ theorem forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b a c L n q
   have hJ := SyntaxFreeSubstCode.map_of_conversion w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc L.castSucc.castSucc (Fin.last (m+1)) (.conjL (.conjR hB))
   have hc := Derives.conjR (SyntaxMapCodeDecode.contexts w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc (Fin.last (m+1)) hJ)
   have hx := FreeSubstImageCode.identity_image_exists hZ2 w.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc (Fin.last m).castSucc hw2 hc (.conjL hB)
-  let E := IndexTermImageCodeSyntax.converted true w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2)) b.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc
-  let Ξ := Context.add E (Context.image Formula.raise Δ)
-  apply Derives.exE (p := E) hx
+  obtain_object E := IndexTermImageCodeSyntax.converted true w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2)) b.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc
+    from hx in Ξ : Δ
   have hZ3 := ZFContext.under hZ2 E
   have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 E)
   have hB3 : Derives Ξ ((SyntaxIdentityMapSyntax.identityCode w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc).conj ((SyntaxFreeSubstSyntax.codeConversion w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc).conj (SyntaxRenameJudgmentSyntax.renamed w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc b.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc))) := of_eq (by simp only [B, SyntaxFormulaFreeSubstSyntax.body, Formula.rename, SyntaxIdentityMapSyntax.identityCode_rename, SyntaxFreeSubstSyntax.codeConversion_rename, SyntaxRenameJudgmentSyntax.renamed_rename, Formula.raise]) (under hB E)
@@ -46,9 +45,8 @@ theorem reverse {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b a c L n q
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hL2 : Derives Δ (SyntaxFreeSubstSyntax.termList w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc L.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxFreeSubstSyntax.termList_rename]) (SyntaxRenameBinders.under_2 (.conjL hq) B)
   have hx := SyntaxFreeSubstCode.from_list hZ2 w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc L.castSucc.castSucc hw2 hL2
-  let E := SyntaxFreeSubstSyntax.codeConversion w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc (Fin.last (m+2))
-  let Ξ := Context.add E (Context.image Formula.raise Δ)
-  apply Derives.exE (p := E) hx
+  obtain_object E := SyntaxFreeSubstSyntax.codeConversion w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc (Fin.last (m+2))
+    from hx in Ξ : Δ
   have hZ3 := ZFContext.under hZ2 E
   have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 E)
   have hB3 : Derives Ξ (ready w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc L.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc) := of_eq (by simp only [B, FreeSubstProgramSyntax.body, ready_rename, Formula.raise]) (under hB E)

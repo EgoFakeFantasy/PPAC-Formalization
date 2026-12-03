@@ -22,10 +22,7 @@ theorem restricted_total {m} {Γ : Context m} (g f d b x : Fin m)
     (hf : Derives Γ (functionOn f d)) (hr : Derives Γ (restrict g f b))
     (hb : Derives Γ (.mem x b)) (hd : Derives Γ (.mem x d)) : Derives Γ (valueExists g x) := by
   have hv := Derives.impE (total_at f d x (.conjR hf)) hd
-  let V := valueAt f.castSucc x.castSucc (Fin.last m)
-  let Γv := Context.add V (Context.image Formula.raise Γ)
-  change Derives Γ (.ex V) at hv
-  apply Derives.exE (p := V) hv
+  obtain_object [change] V := valueAt f.castSucc x.castSucc (Fin.last m) from hv in Γv : Γ
   have hrV : Derives Γv (restrict g.castSucc f.castSucc b.castSucc) := by
     simpa only [Formula.raise, restrict_rename] using under hr V
   have hbV : Derives Γv (.mem x.castSucc b.castSucc) := under hb V
@@ -50,9 +47,7 @@ theorem function_restrict {m} {Γ : Context m} (g f d b : Fin m)
       simpa only [Formula.raise, subset_rename] using Derives.rename Fin.castSucc hb
     have hr' : Derives (Context.image Formula.raise Γ) (restrict g.castSucc f.castSucc b.castSucc) := by
       simpa only [Formula.raise, restrict_rename] using Derives.rename Fin.castSucc hr
-    apply Derives.impI
-    let M := Formula.mem (Fin.last m) b.castSucc
-    have hx : Derives (Context.add M (Context.image Formula.raise Γ)) M := .hyp (Or.inl rfl)
+    assume_object M : Formula.mem (Fin.last m) b.castSucc with_fact hx
     exact restricted_total g.castSucc f.castSucc d.castSucc b.castSucc (Fin.last m)
       (add hf' M) (add hr' M) hx (.impE (subset_at b.castSucc d.castSucc (Fin.last m) (add hb' M)) hx)
 end PPAC.Migration.RestrictionFunction

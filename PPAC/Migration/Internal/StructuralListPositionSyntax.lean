@@ -58,25 +58,4 @@ theorem params_graph {m} (w l f n : Fin m) : params w l f n 2 = f := by
 theorem params_code {m} (w l f n : Fin m) : params w l f n 3 = n := by
   change Fin.lastCases n (Fin.lastCases f (Source.SetLanguage.args2 w l)) (Fin.last 3) = n
   exact Fin.lastCases_last
-
-def reversedAt {m} (w l f n k r : Fin m) : Formula m :=
-  ((Formula.mem r w).conj (sum w r k l)).conj (.all
-    ((edge f.castSucc k.castSucc (Fin.last m)).iff (iteration false w.castSucc n.castSucc r.castSucc (Fin.last m))))
-
-def reverseExists {m} (w l f n k : Fin m) : Formula m := .ex (reversedAt w.castSucc l.castSucc f.castSucc n.castSucc k.castSucc (Fin.last m))
-
-theorem reversedAt_rename {m k} (w l f n i r : Fin m) (s : Fin m → Fin k) :
-    (reversedAt w l f n i r).rename s = reversedAt (s w) (s l) (s f) (s n) (s i) (s r) := by
-  simp only [reversedAt, Formula.rename, Formula.iff, sum_rename, edge_rename, iteration_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem reverseExists_rename {m k} (w l f n i : Fin m) (s : Fin m → Fin k) :
-    (reverseExists w l f n i).rename s = reverseExists (s w) (s l) (s f) (s n) (s i) := by
-  simp only [reverseExists, Formula.rename, reversedAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem intro_reverse {m} {Γ : Context m} (w l f n k r : Fin m) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (sum w r k l))
-    (he : Derives Γ (.all ((edge f.castSucc k.castSucc (Fin.last m)).iff (iteration false w.castSucc n.castSucc r.castSucc (Fin.last m))))) :
-    Derives Γ (reverseExists w l f n k) := by
-  apply Derives.exI r
-  simp only [Formula.instantiate, reversedAt_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact .conjI (.conjI hr hs) he
 end PPAC.Migration.Internal.StructuralListPositionSyntax

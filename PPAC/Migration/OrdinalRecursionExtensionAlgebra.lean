@@ -28,10 +28,7 @@ theorem lift_history {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → 
   let Ξ := Context.add H (Context.image Formula.raise Γ)
   change Derives Γ (.ex H) at hh
   apply Derives.exE (p := H) hh
-  have hs' : Derives Ξ (subset x.castSucc d.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using under hs H
-  have hr' : Derives Ξ (restrict f.castSucc g.castSucc d.castSucc) := by
-    simpa only [Formula.raise, restrict_rename] using under hr H
+  move_facts (under · H) with [hs => hs' : subset_rename, hr => hr' : restrict_rename]
   have hH : Derives Ξ H := .hyp (Or.inl rfl)
   have hnew := RestrictionAlgebra.compose (Fin.last m) f.castSucc g.castSucc d.castSucc x.castSucc hs' hr' (.conjL hH)
   simpa only [Formula.raise, history_rename] using history_intro p (paramsUp ρ) g.castSucc x.castSucc (Fin.last m) y.castSucc hnew (.conjR hH)

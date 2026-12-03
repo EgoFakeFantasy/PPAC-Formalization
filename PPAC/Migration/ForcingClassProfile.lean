@@ -5,9 +5,7 @@ import PPAC.Migration.ForcingOutsideLocal
 import PPAC.Migration.ForcingSystemAvailability
 
 namespace PPAC.Migration.ForcingClassProfile
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingProductSymmetry (orderFormula)
 open ForcingPowerName (trueTest)
@@ -20,11 +18,7 @@ open ForcingProductFamily (Presentation)
 open ForcingLocalAtomic (EqG)
 open ForcingSupportingRoot (Code exists_code)
 open ConstructionBaseMonoid (Divides)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The exact divisor profile and off-profile common-cone equation from source. -/
 def Geometry (D mul a m t U : M.Carrier .set) : Prop :=
@@ -268,137 +262,5 @@ theorem construct (hM : FirstOrder.Theory.Models M nativeZF)
   have hmI := (hp.2.2.2.1 sm).mp (ForcingConditionGraphs.function_input hObj.1 hSm)
   obtain ⟨xr,hxr,hpr⟩ := classFromLocal hM env rho G F mul hm hp hg hmI hrI ⟨m,hmD,hSubm⟩ ⟨a,ha,hSuba⟩ hDM hDR hn hel
   exact ⟨xr,hxr,hpr,classFromLocal_profile hM hChoice env rho G F mul hw hMu hI hD hMergers hRow hm hp hG hF hc ht hLabels hBound hg hObj hObjFamily hArrows hMaps hMapFamily hSys hr hP hSm hDP hDM hDR hq he hmD hb hae hmb hSuba hSubm hSubp hn hel hEnum hList hd hz hout hGeom hpr⟩
-
-def geometry {k : Nat} (D mul a m t U : Fin k) : Project.Formula 1 k :=
-  let member : Project.Formula 1 (k+1) := .mem (.bound 0) (.bound U.succ)
-  let profile : Project.Formula 1 (k+1) := .conj (.mem (.bound 0) (.bound D.succ))
-    (.conj (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ mul.succ 0 a.succ))
-      (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ mul.succ 0 m.succ)))
-  .conj (.forallE (.conj (.imp member profile) (.imp profile member)))
-    (.forallE (.imp (.mem (.bound 0) (.bound D.succ))
-      (.imp (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ mul.succ 0 a.succ))
-        (.imp (.neg member) (ConstructionDiagramPlacements.coneEquality D.succ mul.succ 0 m.succ t.succ)))))
-
-theorem geometry_freeClosed {k : Nat} (D mul a m t U : Fin k) : (geometry D mul a m t U).FreeClosed := by
-  simp -implicitDefEqProofs [geometry,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDiagramPlacements.coneEquality_freeClosed]
-
-theorem geometry_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) k) (D mul a m t U : Fin k) :
-    Project.Formula.satisfies env (geometry D mul a m t U) ↔
-      Geometry (env.bound D) (env.bound mul) (env.bound a) (env.bound m) (env.bound t) (env.bound U) := by
-  simp only [geometry,Geometry,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionBaseMonoid.divides_semantics (M := M),ConstructionDiagramPlacements.coneEquality_semantics hM]
-  exact ⟨fun ⟨hp,hi⟩ => ⟨fun n => ⟨(hp n).1,(hp n).2⟩,hi⟩,
-    fun ⟨hp,hi⟩ => ⟨fun n => ⟨(hp n).mp,(hp n).mpr⟩,hi⟩⟩
-
-def result {k : Nat} (D mul objects maps r Or sigma prR a U : Fin k) : Project.Formula 1 k :=
-  .existsE (.conj (.mem (.bound 0) (.bound Or.succ))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge prR.succ sigma.succ 0))
-      (ProjectSyntax.encode id (ForcingSystemAvailability.carrier D.succ mul.succ objects.succ maps.succ r.succ 0 a.succ U.succ))))
-
-def constructionSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa one mark H C incoming base I K B G F mul c top bit labels bound g q E oi objects S mi maps r p sm Or OP Om Ap Hp XP QP prP Am Hm XM QM prM Ar Hr XR QR prR ordinal enum list d z sigma a e m b t U : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-    (.imp (ConstructionSaturationIndex.hartogs mu I)
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu))
-    (.imp (ConstructionSaturationMergers.allMergers w history kappa)
-    (.imp (ConstructionTowerHistory.row history kappa (rho 0) mul one mark H C incoming base kappa)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G))
-    (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn c K))
-    (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty top))
-    (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K c top bit labels))
-    (.imp (ProjectSyntax.encode id (ForcingLabelBound.labelBound (rho 6) I K c top bit bound))
-    (.imp (ProjectSyntax.encode id (ForcingLocalAtomic.cohenFilter (rho 3) g))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo objects (rho 4) oi))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleFamily.family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id rho G F mul g q bound labels E (rho 4) objects))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleMapFamily.arrows (rho 0) mul (rho 4) S))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo maps S mi))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleMapFamily.family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id rho G F mul g q bound labels E S maps))
-    (.imp (ForcingEligibleSystem.system (rho 0) objects maps)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge objects r Or))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge objects p OP))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge objects sm Om))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleFamily.data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id rho G F mul g q bound labels E p Ap Hp XP QP prP OP))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleFamily.data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id rho G F mul g q bound labels E sm Am Hm XM QM prM Om))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleFamily.data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id rho G F mul g q bound labels E r Ar Hr XR QR prR Or))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-    (.imp (.mem (.bound a) (.bound (rho 0)))
-    (.imp (.mem (.bound e) (.bound (rho 0)))
-    (.imp (.mem (.bound m) (.bound (rho 0)))
-    (.imp (.mem (.bound b) (.bound (rho 0)))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product mul a e t))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product mul m b t))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.sub (rho 0) mul r a q))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.sub (rho 0) mul r m sm))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.sub (rho 0) mul r t p))
-    (.imp (ProjectSyntax.encode id (ForcingLocalNames.localName rho G F bound Hm sigma))
-    (.imp (ProjectSyntax.encode id (ForcingEligibility.eligibleName (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (rho 6) g sm labels E sigma))
-    (.imp (Project.Formula.isBijectionFromTo PureKuratowskiProject.convention (.bound enum) (.bound ordinal) (.bound XP))
-    (.imp (ProjectSyntax.encode id (ForcingCollectedName.collected trueTest Fin.elim0 ordinal enum (rho 6) list))
-    (.imp (.mem (.bound d) (.bound g))
-    (.imp (ProjectSyntax.encode id (ForcingSupportingRoot.code z d sm))
-    (.imp (ProjectSyntax.encode id (ForcingOutsideLocal.outside (orderFormula (rho 0) mul) id (rho 6) z sigma list))
-    (.imp (geometry (rho 0) mul a m t U)
-      (result (rho 0) mul objects maps r Or sigma prR a U))))))))))))))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [result,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionSaturationIndex.hartogs_freeClosed,ConstructionSaturationMergers.allMergers_freeClosed,
-      ConstructionTowerHistory.row_freeClosed,ForcingEligibleSystem.system_freeClosed,geometry_freeClosed]
-
-theorem construction_models {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa one mark H C incoming base I K B G F mul c top bit labels bound g q E oi objects S mi maps r p sm Or OP Om Ap Hp XP QP prP Am Hm XM QM prM Ar Hr XR QR prR ordinal enum list d z sigma a e m b t U : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (constructionSentence rho w mu history kappa one mark H C incoming base I K B G F mul c top bit labels bound g q E oi objects S mi maps r p sm Or OP Om Ap Hp XP QP prP Am Hm XM QM prM Ar Hr XR QR prR ordinal enum list d z sigma a e m b t U)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Term.eval_bound,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM,ConstructionSaturationMergers.allMergers_semantics hM,ConstructionTowerHistory.row_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.small_semantics (M := M),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLabelPermutations.carrier_semantics (M := M),ForcingSupportFilter.filter_semantics (M := M),
-    ForcingConditionGraphs.functionOn_semantics (M := M),ForcingWithTopCarrier.empty_semantics (M := M),
-    ForcingLabelSet.labelSet_semantics (M := M),ForcingLabelBound.labelBound_semantics (M := M),
-    ForcingLocalAtomic.cohenFilter_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingEligibleFamily.family_semantics (M := M),ForcingEligibleMapFamily.arrows_semantics (M := M),ForcingEligibleMapFamily.family_semantics (M := M),
-    ForcingEligibleSystem.system_semantics hM,KuratowskiZF.source_edge,ForcingEligibleFamily.data_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M),ForcingDiagramOrder.product_semantics (M := M),ForcingDiagramOrder.sub_semantics (M := M),
-    ForcingLocalNames.localName_semantics (M := M),ForcingEligibility.eligibleName_semantics (M := M),
-    Project.Formula.satisfies_isBijectionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ForcingCollectedName.collected_semantics (M := M),ForcingSupportingRoot.code_semantics (M := M),ForcingOutsideLocal.outside_semantics (M := M),geometry_semantics hM]
-  intro hw hMu hI hD hMergers hRow hm hp hG hF hc ht hLabels hBound hg hObj hObjFamily hArrows hMaps hMapFamily hSys hr hP hSm hDP hDM hDR hq ha he hmD hb hae hmb hSuba hSubm hSubp hn hel hEnum hList hd hz hout hGeom
-  simp only [result,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingSystemAvailability.carrier_semantics (M := M)]
-  exact construct hM hChoice env rho G F mul hw hMu hI hD hMergers hRow hm hp hG hF hc ht hLabels hBound hg hObj hObjFamily hArrows hMaps hMapFamily hSys hr hP hSm hDP hDM hDR hq ha he hmD hb hae hmb hSuba hSubm hSubp hn hel hEnum hList hd hz hout hGeom
-
-theorem construction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa one mark H C incoming base I K B G F mul c top bit labels bound g q E oi objects S mi maps r p sm Or OP Om Ap Hp XP QP prP Am Hm XM QM prM Ar Hr XR QR prR ordinal enum list d z sigma a e m b t U : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (ConstructibleGround.relative
-      (constructionSentence rho w mu history kappa one mark H C incoming base I K B G F mul c top bit labels bound g q E oi objects S mi maps r p sm Or OP Om Ap Hp XP QP prP Am Hm XM QM prM Ar Hr XR QR prR ordinal enum list d z sigma a e m b t U))) := by
-  apply ModelTransfer.derives
-  intro N hN
-  have hL := ConstructibleSource.model_zf hN
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hN)
-  let inhabitant := Classical.choice ((ConstructibleSource.model hN).nonempty .set)
-  let env : Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hN)) 0 := ⟨Fin.elim0,fun _ => inhabitant⟩
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hN
-  exact (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hL) _).mp
-    (construction_models rho w mu history kappa one mark H C incoming base I K B G F mul c top bit labels bound g q E oi objects S mi maps r p sm Or OP Om Ap Hp XP QP prP Am Hm XM QM prM Ar Hr XR QR prR ordinal enum list d z sigma a e m b t U hL hChoice)
 
 end PPAC.Migration.ForcingClassProfile

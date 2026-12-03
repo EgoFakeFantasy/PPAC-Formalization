@@ -28,15 +28,11 @@ theorem operator_membership {m} {Γ : Context m} (hA : OrdinalRecursionContext.E
   have hop' : Derives Δ (PowerUnionSyntax.operation a.castSucc h.castSucc y.castSucc) := by
     simpa only [Formula.raise, PowerUnionSyntax.operation_rename] using Derives.rename Fin.castSucc hop
   apply Derives.conjI
-  · apply Derives.impI
-    let M := Formula.mem (Fin.last m) y.castSucc
-    have hm : Derives (Context.add M Δ) M := .hyp (Or.inl rfl)
+  · assume_object M : Formula.mem (Fin.last m) y.castSucc with_fact hm
     have hx := PowerUnionMembership.operation_forward a.castSucc h.castSucc y.castSucc (Fin.last m) (add hop' M) hm
     exact HierarchyMemberTransfer.forward (OrdinalRecursionContext.add hA' M) (add hsep' M)
       a.castSucc h.castSucc (Fin.last m) (add ha' M) (add hh' M) hx
-  · apply Derives.impI
-    let M := layerMember a.castSucc (Fin.last m)
-    have hm : Derives (Context.add M Δ) M := .hyp (Or.inl rfl)
+  · assume_object M : layerMember a.castSucc (Fin.last m) with_fact hm
     have hx := HierarchyMemberTransfer.backward (OrdinalRecursionContext.add hA' M)
       a.castSucc h.castSucc (Fin.last m) (add hd' M) (add ha' M) (add hh' M) hm
     exact PowerUnionMembership.operation_backward a.castSucc h.castSucc y.castSucc (Fin.last m) (add hp' M) (add hop' M) hx
@@ -54,18 +50,10 @@ theorem history_membership {m} {Γ : Context m} (hA : OrdinalRecursionContext.Ev
   change Derives Γ (.ex H) at hh
   apply Derives.exE (p := H) hh
   have hAH := OrdinalRecursionContext.under hA H
-  have hsepH : Derives Ξ ((Source.SetLanguage.separation RestrictionSyntax.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hsep H
-  have hpH : Derives Ξ (Source.SetLanguage.powerSet.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hp H
+  move_facts (under · H) with [hsep => hsepH : closed_rename, hp => hpH : closed_rename]
   have hdH : Derives Ξ (OrdinalRecursionDeterminism.deterministic PowerUnionSyntax.matrix Fin.elim0) := by
     simpa only [Formula.raise, OrdinalRecursionDeterminism.deterministic_rename, empty_parameters] using under hd H
-  have haH : Derives Ξ (ordinal a.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under ha H
-  have hfH : Derives Ξ (graph f.castSucc s.castSucc) := by
-    simpa only [Formula.raise, graph_rename] using under hf H
-  have hsH : Derives Ξ (subset a.castSucc s.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using under hs H
+  move_facts (under · H) with [ha => haH : ordinal_rename, hf => hfH : graph_rename, hs => hsH : subset_rename]
   have hH : Derives Ξ H := .hyp (Or.inl rfl)
   have hg := OrdinalRecursionRestriction.recursor_restrict PowerUnionSyntax.matrix Fin.elim0 (Fin.last m)
     f.castSucc a.castSucc s.castSucc (.conjL haH) hsH (.conjL hH) hfH
@@ -95,10 +83,7 @@ theorem layer_membership {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evid
   let Ξ := Context.add W (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_layer a y _ hy
   have hAW := OrdinalRecursionContext.under_two hA W
-  have hsepW : Derives Ξ ((Source.SetLanguage.separation RestrictionSyntax.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using OrderedPairElimination.under_two hsep W
-  have hpW : Derives Ξ (Source.SetLanguage.powerSet.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using OrderedPairElimination.under_two hp W
+  move_facts (OrderedPairElimination.under_two · W) with [hsep => hsepW : closed_rename, hp => hpW : closed_rename]
   have hdW : Derives Ξ (OrdinalRecursionDeterminism.deterministic PowerUnionSyntax.matrix Fin.elim0) := by
     simpa only [Formula.raise, OrdinalRecursionDeterminism.deterministic_rename, empty_parameters] using OrderedPairElimination.under_two hd W
   have haW : Derives Ξ (ordinal a.castSucc.castSucc) := by

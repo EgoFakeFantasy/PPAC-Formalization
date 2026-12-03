@@ -11,20 +11,11 @@ theorem specialize {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e h t 
   let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_cons w h t n _ hn
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ C
-  have hz2 : Derives Δ (empty z.castSucc.castSucc) := by simpa only [Formula.raise, empty_rename] using OrderedPairElimination.under_two hz C
-  have he2 : Derives Δ (successor e.castSucc.castSucc z.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using OrderedPairElimination.under_two he C
+  move_facts (OrderedPairElimination.under_two · C) with [hz => hz2 : empty_rename, he => he2 : successor_rename]
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   have hef := StructuralListUnits.unique hZ2 _ _ _ _ (.conjL hC) (.conjL (.conjR hC)) hz2 he2
   have hout := consAt_tag_subst _ _ _ _ _ _ hef (.conjR (.conjR hC))
   simpa only [Formula.raise, consAt_rename] using hout
-
-theorem tag_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e h t n : Fin m)
-    (hz : Derives Γ (empty z)) (he : Derives Γ (successor e z)) : Derives Γ ((consCode w h t n).iff (consAt w e h t n)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact specialize (ZFContext.add hZ _) _ _ _ _ _ _ (add hz _) (add he _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact intro_cons _ _ _ _ _ _ (add hz _) (add he _) (.hyp (Or.inl rfl))
 
 theorem range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (consCode w h t n)) : Derives Γ (.mem n w) := by
@@ -67,18 +58,14 @@ theorem exists_with_units {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z
     Derives Γ (existsCons w h t) := by
   have heW := StructuralListUnits.member hZ w z e hw hz he
   have hq := GodelPairCore.exists_code hZ w h t hw hh ht
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj (GodelPairSyntax.code w.castSucc h.castSucc t.castSucc (Fin.last m))
-  let Ξ := Context.add Q (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Q) at hq
-  apply Derives.exE (p := Q) hq
+  obtain_object [change] Q := (Formula.mem (Fin.last m) w.castSucc).conj (GodelPairSyntax.code w.castSucc h.castSucc t.castSucc (Fin.last m))
+    from hq in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ Q
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Q
   have hQ : Derives Ξ Q := .hyp (Or.inl rfl)
   have hn := StructuralNodeExistence.exists_raw hZ1 w.castSucc e.castSucc (Fin.last m) hw1 (under heW Q) (.conjL hQ)
-  let N := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (StructuralNodeSyntax.raw w.castSucc.castSucc e.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-  let Δ := Context.add N (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex N) at hn
-  apply Derives.exE (p := N) hn
+  obtain_object [change] N := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (StructuralNodeSyntax.raw w.castSucc.castSucc e.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
+    from hn in Δ : Ξ
   have hQ2 : Derives Δ ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj
       (GodelPairSyntax.code w.castSucc.castSucc h.castSucc.castSucc t.castSucc.castSucc (Fin.last m).castSucc)) := by
     simpa only [Q, Formula.raise, Formula.rename, GodelPairSyntax.code_rename] using under hQ N

@@ -437,58 +437,6 @@ private theorem solved_cases {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (
         (OriginalAtomicRunDispatch.disj_imp bot (OriginalAtomicRunDispatch.disj_imp top
           (OriginalAtomicRunDispatch.disj_imp (atom false) (OriginalAtomicRunDispatch.disj_imp (atom true) invalid)))))))))
 
-/-- Exactly the other original heads remain. Their step can use the conclusion
-at every smaller code and can specialize it to arbitrary scopes and assignments. -/
-def remaining {m} (v : Fin 5 → Fin m) : Formula m :=
-  .all ((SetInductionSyntax.below matrix (paramsUp v) (Fin.last m)).imp
-    ((handled (v 0).castSucc (v 1).castSucc (Fin.last m)).neg.imp (good (paramsUp v) (Fin.last m))))
-
-private theorem remaining_at {m} {Γ : Context m} (v : Fin 5 → Fin m) (x : Fin m)
-    (h : Derives Γ (remaining v)) : Derives Γ ((SetInductionSyntax.below matrix v x).imp
-      ((handled (v 0) (v 1) x).neg.imp (good v x))) := by
-  simpa only [remaining,Formula.instantiate,Formula.neg,Formula.rename,handled_rename,
-    SetInductionSyntax.below_rename,good_rename,paramsUp,Function.comp_def,Fin.lastCases_last,Fin.lastCases_castSucc,id_eq]
-    using Derives.allE x h
-
-private theorem remaining_move {m l} (v : Fin 5 → Fin m) (r : Fin m → Fin l) :
-    (remaining v).rename r = remaining (r ∘ v) := by
-  simp only [remaining,Formula.neg,Formula.rename,handled_rename,SetInductionSyntax.below_rename,
-    good_rename,paramsUp,Function.comp_def,Formula.liftRen,Fin.lastCases_last,Fin.lastCases_castSucc]
-
-theorem all_codes {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (v : Fin 5 → Fin m)
-    (hw : Derives Γ (omega (v 0))) (other : Derives Γ (remaining v)) :
-    Derives Γ (SetInductionSyntax.holds matrix v) := by
-  apply SetInduction.all_holds matrix v (ZFContext.separation zf matrix.neg)
-    (ZFContext.arithmetic zf).base.foundation (ZFContext.closed zf ObjectTransitiveCover.source_cover)
-  apply Derives.allI
-  apply Derives.impI
-  let r := Fin.castSucc (n := m)
-  let u := paramsUp v
-  let x := Fin.last m
-  let B := SetInductionSyntax.below matrix u x
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  have low : Derives Δ B := .hyp (Or.inl rfl)
-  have ow := of_eq (omega_rename _ r) (under hw B)
-  have rest := of_eq (remaining_move v r) (under other B)
-  have solved := solved_cases (ZFContext.under zf B) u x ow low
-  have unhandled := Derives.impE (remaining_at u x rest) low
-  apply of_eq (pred_good u x).symm
-  apply SourcePropositional.by_cases (handled (u 0) (u 1) x)
-  · exact .impE (add solved _) (.hyp (Or.inl rfl))
-  · exact .impE (add unhandled _) (.hyp (Or.inl rfl))
-
-def uniformLaw : Sentence :=
-  ((omega (0 : Fin 5)).imp ((remaining id).imp (SetInductionSyntax.holds matrix id))).close
-
-theorem uniform_kernel : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence uniformLaw) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  exact all_codes (ZFContext.add (ZFContext.add (ZFContext.source_ZF 5) _) _) id
-    (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
 theorem all_readings {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (v : Fin 5 → Fin m)
     (hw : Derives Γ (omega (v 0))) (hz : Derives Γ (empty (v 1))) :
     Derives Γ (SetInductionSyntax.holds matrix v) := by
@@ -501,8 +449,7 @@ theorem all_readings {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (v : Fin 
   let B := SetInductionSyntax.below matrix u n
   let Δ := Context.add B (Context.image Formula.raise Γ)
   have below : Derives Δ B := .hyp (Or.inl rfl)
-  have ow := of_eq (omega_rename _ Fin.castSucc) (under hw B)
-  have zero := of_eq (empty_rename _ Fin.castSucc) (under hz B)
+  move_facts (under · B) with [hw => ow, hz => zero : empty_rename]
   have base := ZFContext.under zf B
   have splits := dispatch base (u 0) (u 1) n ow zero
   have oldCases := solved_cases base u n ow below
@@ -520,20 +467,6 @@ theorem all_readings {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (v : Fin 
     have inside := SyntaxLogicalFields.single_bound zf₁ 9 _ _ _ nat head
     exact of_eq (good_rename u n r).symm (good_forall zf₁ (r ∘ u) _ _ nat z head (child_good _ _ _ lower inside))
 
-/-- Positive and negative readings of the same native formula code agree on
-every valid assignment, uniformly in the internal code and both scopes. -/
-def allReadingsLaw : Sentence :=
-  ((omega (0 : Fin 5)).imp ((empty 1).imp (SetInductionSyntax.holds matrix id))).close
-
-theorem all_readings_kernel : FirstOrder.Derives nativeZF [] (Translation.sentence allReadingsLaw) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  exact all_readings (ZFContext.add (ZFContext.add (ZFContext.source_ZF 5) _) _) id
-    (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
 theorem at_all_assignments {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (v : Fin 5 → Fin m) (x b f : Fin m)
     (hw : Derives Γ (omega (v 0))) (hz : Derives Γ (empty (v 1)))
     (hb : Derives Γ (.mem b (v 0))) (hf : Derives Γ (.mem f (v 0))) :
@@ -547,23 +480,5 @@ theorem at_assignment {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (v : Fin
     (model : Derives Γ (existsEvaluationInputAt (v 0) (v 2) (v 3) (v 4) t)) :
     Derives Γ (coherent (v 0) (v 1) b f x (v 4) t) := by
   exact at_graph v x b f t (at_all_assignments zf v x b f hw hz hb hf) model
-
-/-- Modus ponens on the original checker's open judgment, after its actual
-free variables have been reified in the common bound scope. -/
-theorem open_modus_ponens {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (v : Fin 5 → Fin m)
-    (b t n x y N X Y : Fin m) (hw : Derives Γ (omega (v 0))) (hz : Derives Γ (empty (v 1)))
-    (hb : Derives Γ (.mem b (v 0)))
-    (head : Derives Γ (SyntaxLogicalSyntax.binaryCode 2 (v 0) x y n))
-    (rn : Derives Γ (ForcingOpenCode.reified (v 0) (v 1) b n N))
-    (rx : Derives Γ (ForcingOpenCode.reified (v 0) (v 1) b x X))
-    (ry : Derives Γ (ForcingOpenCode.reified (v 0) (v 1) b y Y))
-    (model : Derives Γ (existsEvaluationInputAt (v 0) (v 2) (v 3) (v 4) t))
-    (left : Derives Γ (CheckerModel.readAt (v 0) (v 1) b (v 1) X (v 4) t))
-    (imp : Derives Γ (CheckerModel.readAt (v 0) (v 1) b (v 1) N (v 4) t)) :
-    Derives Γ (CheckerModel.readAt (v 0) (v 1) b (v 1) Y (v 4) t) := by
-  have zw := OmegaStructureAlgebra.zero_member (v 0) (v 1) (ZFContext.arithmetic zf).base.extensionality hw hz
-  have same := at_assignment zf v X b (v 1) t hw hz hb zw model
-  have reified := ForcingOpenCode.reified_binary zf 2 (v 0) (v 1) b n x y N X Y hw head rn rx ry
-  exact modus_ponens zf _ _ b _ X Y N _ _ _ t hw reified model same left imp
 
 end PPAC.Migration.CheckerInduction

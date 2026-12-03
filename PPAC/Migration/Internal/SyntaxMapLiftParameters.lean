@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectSyntaxRenameRecursive
+import PPAC.Migration.Internal.SyntaxRenameRecursive
 
 /-! 原自然映射码提升的真实后继恢复与所有候选后继/输出码参数唯一性。 -/
 namespace PPAC.Migration.Internal.SyntaxMapLiftParameters

@@ -1,20 +1,14 @@
 /- SAME completed internal L at the source-language Relativization interface.
 Reuse existing ProjectDecode, normalization derivations, original soundness,
 actual L model, and source/native ZF replay. No new syntax/Sat/kernel backend. -/
-import PPAC.Migration.ConstructibleGround
+import PPAC.Companion.YesMetaZFC.SetTheory.InnerModel.Jensen.ZF.Choice
 import PPAC.Migration.GodelDefRecursion
-import PPAC.Migration.ChoiceNativeBridge
+
 
 namespace PPAC.Migration.ConstructibleSource
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
+ppac_model M in_universe u
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1200000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def domain : Source.Formula 1 := ProjectDecode.reverse (InnerModel.l_m (.bound 0))
   (by simp -implicitDefEqProofs)
@@ -143,75 +137,5 @@ theorem relative_realize (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
       have ht := ih (Fin.lastCases x v)
       rw [val_last v x] at ht
       exact ⟨x.val,x.property,ht.mpr h⟩
-
-theorem relative_sentence_models (hM : FirstOrder.Theory.Models M nativeZF) (p : Source.Sentence)
-    (hp : (Translation.sentence p).TrueIn (model hM)) :
-    (Translation.sentence (Relativization.formula domain p)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  have h := (relative_realize hM p Fin.elim0).mpr ((Translation.realizes_sentence (model hM) p).mp hp)
-  have he : (fun i : Fin 0 => ((Fin.elim0 i : (model hM).Carrier .set)).val) = Fin.elim0 := by
-    funext i
-    exact Fin.elim0 i
-  rw [he] at h
-  exact h
-
-/-- ALL original source axioms, including arbitrary Separation/Replacement. -/
-theorem zf_axiom_kernel {p : Source.Sentence} (hp : Source.SetLanguage.ZF p) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (Relativization.formula domain p)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact relative_sentence_models hM p ((ZFReplay.replay_axiom hp).semantically_entails (model hM) (model_zf hM))
-
-theorem choice_kernel : FirstOrder.Derives nativeZF []
-    (Translation.sentence (Relativization.formula domain Source.SetLanguage.AC)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hc := ChoiceNativeBridge.native_reverse.semantically_entails (model hM) (model_zf hM)
-  exact relative_sentence_models hM _ (hc (model_choice hM))
-
-theorem nonempty_kernel : FirstOrder.Derives nativeZF [] (Translation.sentence (.ex domain)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  apply (Translation.realizes_sentence M (.ex domain)).mpr
-  change ∃ x, Source.Formula.Realize (Project.FirstOrderSemantics.reduct M).mem (Fin.lastCases x Fin.elim0) domain
-  obtain ⟨a⟩ := (model hM).nonempty .set
-  refine ⟨a.val,?_⟩
-  have he : (Fin.lastCases a.val Fin.elim0 : Fin 1 → M.Carrier .set) = (fun _ => a.val) := by
-    funext i
-    exact Fin.lastCases rfl (fun j => Fin.elim0 j) i
-  rw [he]
-  exact (domain_correct hM a.val).mpr a.property
-
-/-- Discharge the ACTUAL interpreted theory consumed by existing InterpretedZF. -/
-theorem replay {free : Syntax.Ctx} {Γ : FirstOrder.Context ℒ free} {p : Syntax.Fm [] free}
-    (h : FirstOrder.Derives (TheoryTransport.theory (Relativization.theory domain Source.SetLanguage.ZF)) Γ p) :
-    FirstOrder.Derives nativeZF Γ p := by
-  apply FirstOrder.Derives.theory_cut (hFormula := h)
-  rintro q ⟨s,⟨p,hp,rfl⟩,rfl⟩
-  exact zf_axiom_kernel hp
-
-theorem native_sentence {p : FirstOrder.Sentence ℒ} (h : FirstOrder.Derives nativeZF [] p) :
-    FirstOrder.Derives nativeZF []
-      (Translation.sentence (Relativization.formula domain (Reverse.sentence p))) :=
-  FirstOrder.Derives.imp_elim (replay (InterpretedZF.native_sentence domain h)) nonempty_kernel
-
-theorem source_sentence {p : Source.Sentence}
-    (h : FirstOrder.Derives nativeZF [] (Translation.sentence p)) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (Relativization.formula domain p)) :=
-  FirstOrder.Derives.imp_elim (replay (InterpretedZF.source_sentence domain h)) nonempty_kernel
-
-theorem collection_kernel {n : Nat} (p : Source.Formula (n+2)) :
-    FirstOrder.Derives nativeZF []
-      (Translation.sentence (Relativization.formula domain (CollectionSyntax.collection p))) :=
-  FirstOrder.Derives.imp_elim (replay (InterpretedZF.collection domain p)) nonempty_kernel
-
-/-- Any actually supplied native ZFC proof of a SOURCE sentence transfers
-through the SAME L domain; not just a list of fixed axiom examples. -/
-theorem source_zfc_sentence {p : Source.Sentence}
-    (h : FirstOrder.Derives (Project.fo_theory SetTheory.ZFC) [] (Translation.sentence p)) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (Relativization.formula domain p)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact relative_sentence_models hM p (h.semantically_entails (model hM) (model_zfc hM))
 
 end PPAC.Migration.ConstructibleSource

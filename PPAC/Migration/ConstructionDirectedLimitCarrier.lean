@@ -5,21 +5,16 @@ functionalImage and native function constructors. Source-specific adaptation
 of accepted MergerCopies proof pattern; NO generic quotient framework,
 chosen representatives, injective-transition premise or omega restriction.
 Consumer: SAME carrier's multiplication and conservative/weighted direct limit. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionDirectedSystem
 import PPAC.Migration.ConstructionProbeHomEvaluation
 
 namespace PPAC.Migration.ConstructionDirectedLimitCarrier
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ForcingSupportSize (MapsTo Injection)
 open ForcingDiagramOrder (Product product product_semantics)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Representatives (J Domains C : M.Carrier .set) : Prop := ∀ p,
   (Project.FirstOrderSemantics.reduct M).mem p C ↔
@@ -30,17 +25,9 @@ def representatives {m : Nat} (J Domains C : Fin m) : Project.Formula 1 m :=
     (.conj (atStage J.succ.succ.succ Domains.succ.succ.succ 1 0)
       (PureKuratowskiProject.code (.bound 2) (.bound 1) (.bound 0))))))
 
-theorem representatives_freeClosed {m : Nat} (J Domains C : Fin m) : (representatives J Domains C).FreeClosed := by
-  simp -implicitDefEqProofs [representatives,Definitional.Formula.FreeClosed,atStage_freeClosed,PureKuratowskiProject.code]
-
-theorem representatives_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains C : Fin m) :
-    Project.Formula.satisfies env (representatives J Domains C) ↔
-      Representatives (env.bound J) (env.bound Domains) (env.bound C) := by
-  simp only [representatives,Representatives,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,atStage_semantics hM,KuratowskiZF.code_correct hM]
-  rfl
+interpret_project_formula representatives {m} (J Domains C) ↔ Representatives
+  closed_with [atStage_freeClosed, PureKuratowskiProject.code]
+  interpreted_with [Project.Formula.satisfies_iff_iff, atStage_semantics hM, KuratowskiZF.code_correct hM]
 
 theorem exists_representatives (hM : FirstOrder.Theory.Models M nativeZF) (J Domains : M.Carrier .set) :
     ∃ C, Representatives J Domains C := by
@@ -95,16 +82,9 @@ def related {m : Nat} (J E Domains F p q : Fin m) : Project.Formula 1 m :=
     (.conj (PureKuratowskiProject.code (.bound q.succ.succ.succ.succ) (.bound 1) (.bound 0))
       (meets J.succ.succ.succ.succ E.succ.succ.succ.succ Domains.succ.succ.succ.succ F.succ.succ.succ.succ 3 2 1 0))))))
 
-theorem related_freeClosed {m : Nat} (J E Domains F p q : Fin m) : (related J E Domains F p q).FreeClosed := by
-  simp -implicitDefEqProofs [related,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,meets_freeClosed]
-
-theorem related_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F p q : Fin m) :
-    Project.Formula.satisfies env (related J E Domains F p q) ↔
-      Related (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound p) (env.bound q) := by
-  simp only [related,Related,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    KuratowskiZF.code_correct hM,Project.Term.eval_bound,meets_semantics hM]
-  rfl
+interpret_project_formula related {m} (J E Domains F p q) ↔ Related
+  closed_with [PureKuratowskiProject.code, meets_freeClosed]
+  interpreted_with [KuratowskiZF.code_correct hM, meets_semantics hM]
 
 def Class (J E Domains F C p c : M.Carrier .set) : Prop := ∀ q,
   (Project.FirstOrderSemantics.reduct M).mem q c ↔
@@ -114,16 +94,9 @@ def eqClass {m : Nat} (J E Domains F C p c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound C.succ)) (related J.succ E.succ Domains.succ F.succ p.succ 0)))
 
-theorem eqClass_freeClosed {m : Nat} (J E Domains F C p c : Fin m) : (eqClass J E Domains F C p c).FreeClosed := by
-  simp -implicitDefEqProofs [eqClass,Definitional.Formula.FreeClosed,related_freeClosed]
-
-theorem eqClass_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F C p c : Fin m) :
-    Project.Formula.satisfies env (eqClass J E Domains F C p c) ↔
-      Class (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound C) (env.bound p) (env.bound c) := by
-  simp only [eqClass,Class,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,related_semantics hM]
-  rfl
+interpret_project_formula eqClass {m} (J E Domains F C p c) ↔ Class
+  closed_with [related_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, related_semantics hM]
 
 theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) (J E Domains F C p : M.Carrier .set) :
     ∃ c, Class J E Domains F C p c := by
@@ -392,53 +365,19 @@ def carrier {m : Nat} (J E Domains F C L : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound L.succ)) (.existsE (.conj (.mem (.bound 0) (.bound C.succ.succ))
     (eqClass J.succ.succ E.succ.succ Domains.succ.succ F.succ.succ C.succ.succ 0 1)))))
 
-theorem carrier_freeClosed {m : Nat} (J E Domains F C L : Fin m) : (carrier J E Domains F C L).FreeClosed := by
-  simp -implicitDefEqProofs [carrier,Definitional.Formula.FreeClosed,eqClass_freeClosed]
-
-theorem carrier_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F C L : Fin m) :
-    Project.Formula.satisfies env (carrier J E Domains F C L) ↔
-      Carrier (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound C) (env.bound L) := by
-  simp only [carrier, Carrier, Project.Formula.satisfies_forall_iff, Project.Formula.satisfies_iff_iff,
-    Project.Term.eval_bound, Project.Formula.satisfies_exists_iff, Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff, eqClass_semantics hM]
-  rfl
+interpret_project_formula carrier {m} (J E Domains F C L) ↔ Carrier
+  closed_with [eqClass_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, eqClass_semantics hM]
 
 def projectionGraph {m : Nat} (J E Domains F C projection : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge projection.succ.succ 1 0)) (.conj
     (.mem (.bound 1) (.bound C.succ.succ)) (eqClass J.succ.succ E.succ.succ Domains.succ.succ F.succ.succ
     C.succ.succ 1 0)))))
 
-theorem projectionGraph_freeClosed {m : Nat} (J E Domains F C projection : Fin m) : (projectionGraph J E Domains F C projection).FreeClosed := by
-  simp -implicitDefEqProofs [projectionGraph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,eqClass_freeClosed]
-
-theorem projectionGraph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F C projection : Fin m) :
-    Project.Formula.satisfies env (projectionGraph J E Domains F C projection) ↔
-      Projection (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound C) (env.bound projection) := by
-  simp only [projectionGraph, Projection, Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff, Project.Term.eval_bound, Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge, eqClass_semantics hM]
-  rfl
-
-def equalityLaw {m : Nat} (J E Domains F projection : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-    projection.succ.succ.succ.succ 3 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-    projection.succ.succ.succ.succ 2 0)) (.iff (Project.Formula.extensionalEq (.bound 1) (.bound 0)) (related J.succ.succ.succ.succ
-    E.succ.succ.succ.succ Domains.succ.succ.succ.succ F.succ.succ.succ.succ 3 2))))))))
-
-theorem equalityLaw_freeClosed {m : Nat} (J E Domains F projection : Fin m) : (equalityLaw J E Domains F projection).FreeClosed := by
-  simp -implicitDefEqProofs [equalityLaw,Project.Formula.extensionalEq,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,related_freeClosed]
-
-theorem equalityLaw_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F projection : Fin m) :
-    Project.Formula.satisfies env (equalityLaw J E Domains F projection) ↔
-      EqualityLaw (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound projection) := by
-  simp only [equalityLaw, EqualityLaw, Project.Formula.satisfies_forall_iff, Project.Formula.satisfies_iff_iff,
-    Project.Term.eval_bound, Project.Formula.satisfies_imp_iff, Project.Formula.satisfies_extensionalEq_iff_eq
-    (ModelTransfer.extensionality hM), GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge, related_semantics hM]
-  rfl
+interpret_project_formula projectionGraph {m} (J E Domains F C projection) ↔ Projection
+  closed_with [ProjectSyntax.freeClosed, eqClass_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    eqClass_semantics hM]
 
 end PPAC.Migration.ConstructionDirectedLimitCarrier

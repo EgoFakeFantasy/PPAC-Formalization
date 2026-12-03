@@ -5,9 +5,7 @@ host Quotient is used for the object collection. -/
 import PPAC.Migration.ForcingLocalAtomic
 
 namespace PPAC.Migration.ForcingLocalQuotient
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args2)
 open ForcingMapConditions (MapRel)
@@ -16,12 +14,8 @@ open ForcingSupportSize (MapsTo)
 open ForcingProductFamily (Presentation)
 open ForcingProductSymmetry (orderFormula)
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Class {k : Nat} (R : Formula (k+2)) (env : Fin k → M.Carrier .set)
     (W g r X sigma cls : M.Carrier .set) : Prop :=
@@ -199,15 +193,6 @@ def equalityLaw {k m : Nat} (R : Formula (k+2)) (rho : Fin k → Fin m)
     ((Source.SetLanguage.edge (up f) tau d).imp
       ((Formula.equal c d).iff (eqG R (fun j => up (rho j)) (up W) (up g) (up r) sigma tau)))))))
 
-theorem equalityLaw_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
-    (R : Formula (k+2)) (rho : Fin k → Fin m) (W g r f : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (equalityLaw R rho W g r f) ↔
-      EqualityLaw R (fun j => env (rho j)) (env W) (env g) (env r) (env f) := by
-  simp only [equalityLaw,EqualityLaw,Source.Formula.iff,Formula.Realize,KuratowskiZF.source_edge,
-    ForcingLocalAtomic.eqG_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h s t c d hc hd => ⟨(h s t c d hc hd).1,(h s t c d hc hd).2⟩,
-    fun h s t c d hc hd => ⟨(h s t c d hc hd).mp,(h s t c d hc hd).mpr⟩⟩
-
 theorem equality_law (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
     {I K B w e g r X f : M.Carrier .set}
@@ -223,25 +208,6 @@ theorem equality_law (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   obtain ⟨ht,hd⟩ := (hf tau d).mp hd
   exact class_eq_iff hM env rho mul hm hp hg hr ht hc hd
 
-
-/-- Construct the actual LocalName carrier, all its EqG classes and the exact
-surjective projection. Equivalence is proved from the concrete atomic laws. -/
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
-    {I K B w e g r G F nameBound H : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
-    (hr : ForcingSupportSize.Injection (env (rho 0)) I r) :
-    ∃ X Q f, ForcingLocalNames.Carrier (fun j => env (rho j)) G F nameBound H X ∧
-      MapsTo X Q f ∧ Classes (orderFormula (rho 0) mul) env (env (rho 6)) g r X Q ∧
-      Projection (orderFormula (rho 0) mul) env (env (rho 6)) g r X f ∧
-      EqualityLaw (orderFormula (rho 0) mul) env (env (rho 6)) g r f := by
-  obtain ⟨X,hX⟩ := ForcingLocalNames.exists_carrier hM (fun j => env (rho j)) G F nameBound H
-  obtain ⟨Q,f,hf,hQ,hProjection⟩ := exists_quotient hM (orderFormula (rho 0) mul) env (env (rho 6)) g r X
-  exact ⟨X,Q,f,hX,hf,hQ,hProjection,equality_law hM env rho mul hm hp hg hr hProjection⟩
-
 def result {k : Nat} (rho : Fin 7 → Fin k) (mul g r G F nameBound H : Fin k) : Formula k :=
   let R := orderFormula (rho 0) mul
   let up : Fin k → Fin (k+3) := fun j => j.castSucc.castSucc.castSucc
@@ -253,47 +219,5 @@ def result {k : Nat} (rho : Fin 7 → Fin k) (mul g r G F nameBound H : Fin k) :
       ((classes R up (up (rho 6)) (up g) (up r) X Q).conj
         ((projection R up (up (rho 6)) (up g) (up r) X f).conj
           (equalityLaw R up (up (rho 6)) (up g) (up r) f)))))))
-
-theorem result_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
-    (mul g r G F nameBound H : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (result rho mul g r G F nameBound H) ↔
-    ∃ X Q f, ForcingLocalNames.Carrier (fun j => env (rho j)) (env G) (env F) (env nameBound) (env H) X ∧
-      MapsTo X Q f ∧ Classes (orderFormula (rho 0) mul) env (env (rho 6)) (env g) (env r) X Q ∧
-      Projection (orderFormula (rho 0) mul) env (env (rho 6)) (env g) (env r) X f ∧
-      EqualityLaw (orderFormula (rho 0) mul) env (env (rho 6)) (env g) (env r) f := by
-  simp only [result,Formula.Realize,ForcingLocalNames.carrier_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M),classes_semantics (M := M),
-    projection_semantics (M := M),equalityLaw_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def constructionSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w e mul g r G F nameBound J H : Fin k) : Source.Sentence :=
-  ((ForcingDiagramPoset.leftCancelMonoid (rho 0) mul e).imp
-    ((ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).imp
-      ((ForcingLocalAtomic.cohenFilter (rho 3) g).imp
-        ((Source.SetLanguage.injection r (rho 0) I).imp
-          ((ForcingSupportedNames.range (rho 0) r J).imp
-            ((ForcingLabelPermutations.fixing G J H).imp
-              (result rho mul g r G F nameBound H))))))).close
-
-theorem construction_models {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w e mul g r G F nameBound J H : Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (constructionSentence rho I K B w e mul g r G F nameBound J H)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hm hp hg hr _hRange _hFix
-  apply (result_semantics (M := M) env rho mul g r G F nameBound H).mpr
-  exact construct hM env rho mul
-    ((ForcingDiagramPoset.leftCancelMonoid_semantics (M := M) env (rho 0) mul e).mp hm)
-    ((ForcingProductFamily.presentation_semantics (M := M) env (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).mp hp)
-    ((ForcingLocalAtomic.cohenFilter_semantics (M := M) env (rho 3) g).mp hg)
-    ((ForcingSupportSize.injection_semantics (M := M) env r (rho 0) I).mp hr)
-
-theorem construction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w e mul g r G F nameBound J H : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Translation.sentence (constructionSentence rho I K B w e mul g r G F nameBound J H)) :=
-  ModelTransfer.derives (fun _ hM => construction_models rho I K B w e mul g r G F nameBound J H hM)
 
 end PPAC.Migration.ForcingLocalQuotient

@@ -11,8 +11,7 @@ def correctAt {m} (three : Bool) (w n mode depth P a b c I J R S q : Fin m) : Fo
       ((OriginalTransformRowSyntax.run 3 w mode depth (OriginalOperationFrameSyntax.parameter three P S) n q).iff
         (FormulaTransformExecutionSyntax.executed w R S a b a c n q)))
 
-theorem correctAt_rename {m j} (three : Bool) (w n mode depth P a b c I J R S q : Fin m) (ρ : Fin m → Fin j) :
-    (correctAt three w n mode depth P a b c I J R S q).rename ρ = correctAt three (ρ w) (ρ n) (ρ mode) (ρ depth) (ρ P) (ρ a) (ρ b) (ρ c) (ρ I) (ρ J) (ρ R) (ρ S) (ρ q) := by
+derive_rename correctAt {m j} (three : Bool) (w n mode depth P a b c I J R S q : Fin m) (ρ : Fin m → Fin j) by
   simp only [correctAt, Formula.rename, Formula.iff, OriginalOperationFrameSyntax.frame_rename, FormulaCodeSyntax.formulaCode_rename, OriginalTransformRowSyntax.run_rename, OriginalOperationFrameSyntax.parameter_map, FormulaTransformExecutionSyntax.executed_rename]
 
 def parameters {m} (mode depth P a b c I J R S q : Fin m) : Fin 11 → Fin m := Fin.cases mode (Fin.cases depth (Fin.cases P (Fin.cases a (Fin.cases b (Fin.cases c (Fin.cases I (Fin.cases J (Fin.cases R (Fin.cases S (Fin.cases q (Fin.elim0)))))))))))
@@ -26,9 +25,7 @@ theorem body_lift {m j} (three : Bool) (w n : Fin m) (ρ : Fin m → Fin j) :
     (body three w n).rename (lift 11 ρ) = body three (ρ w) (ρ n) := by
   simp only [body, correctAt_rename, lift_old, lift_slot]
 
-theorem correct_rename {m j} (three : Bool) (w n : Fin m) (ρ : Fin m → Fin j) :
-    (correct three w n).rename ρ = correct three (ρ w) (ρ n) := by
-  simp only [correct, allMany_rename, body_lift]
+derive_rename correct {m j} (three : Bool) (w n : Fin m) (ρ : Fin m → Fin j) by simp only [correct, allMany_rename, body_lift]
 
 theorem correct_at {m} {Γ : Context m} (three : Bool) (w n mode depth P a b c I J R S q : Fin m)
     (hc : Derives Γ (correct three w n))
@@ -44,8 +41,7 @@ theorem correct_at {m} {Γ : Context m} (three : Bool) (w n mode depth P a b c I
 def allFramesIH {m} (three : Bool) (w n : Fin m) : Formula m := .all
   ((Formula.mem (Fin.last m) n.castSucc).imp (correct three w.castSucc (Fin.last m)))
 
-theorem allFramesIH_rename {m j} (three : Bool) (w n : Fin m) (ρ : Fin m → Fin j) :
-    (allFramesIH three w n).rename ρ = allFramesIH three (ρ w) (ρ n) := by
+derive_rename allFramesIH {m j} (three : Bool) (w n : Fin m) (ρ : Fin m → Fin j) by
   simp only [allFramesIH, Formula.rename, correct_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem allFramesIH_at {m} {Γ : Context m} (three : Bool) (w n x : Fin m)

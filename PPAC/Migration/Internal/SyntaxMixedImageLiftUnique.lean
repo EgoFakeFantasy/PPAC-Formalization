@@ -18,14 +18,11 @@ theorem prefixed_subst_table {m} {Γ : Context m} (w f F a c d z A g : Fin m)
 theorem unique_pair {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a b c d A C n k h K H : Fin m)
     (hl : Derives Γ (lifted w R S r s a b c d A C n k h))
     (hL : Derives Γ (lifted w R S r s a b c d A C n K H)) : Derives Γ ((Formula.equal k K).conj (Formula.equal h H)) := by
-  let B := body w R S r s a b c d A C n k h
-  let Ξ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hl
+  obtain_object B := body w R S r s a b c d A C n k h from hl in Ξ : Γ
   have hL1 : Derives Ξ (lifted w.castSucc R.castSucc S.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc n.castSucc K.castSucc H.castSucc) :=
     of_eq (lifted_rename w R S r s a b c d A C n K H Fin.castSucc) (under hL B)
-  let D := body w.castSucc R.castSucc S.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc n.castSucc K.castSucc H.castSucc
-  let Δ := Context.add D (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := D) hL1
+  obtain_object D := body w.castSucc R.castSucc S.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc n.castSucc K.castSucc H.castSucc
+    from hL1 in Δ : Ξ
   have hZ2 := ZFContext.under (ZFContext.under hZ B) D
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   have hb2 : Derives Δ ((SyntaxTermImagePushBoth.both w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc C.castSucc.castSucc d.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc h.castSucc.castSucc).conj

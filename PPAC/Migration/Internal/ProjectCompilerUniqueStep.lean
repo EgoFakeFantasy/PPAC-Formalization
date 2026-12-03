@@ -11,15 +11,10 @@ theorem outputs_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hr : Derives Γ (ProjectCompilerCodeSyntax.compiled w n b r)) : Derives Γ (.equal q r) := by
   have hqC := Derives.impE (.conjL (ProjectCompilerRecursive.recursive_iff hZ w n b q hw)) hq
   have hrC := Derives.impE (.conjL (ProjectCompilerRecursive.recursive_iff hZ w n b r hw)) hr
-  let S := ProjectCompilerRecursiveSyntax.body w n b q
-  let Ξ := Context.add S (Context.image Formula.raise Γ)
-  apply Derives.exE (p := S) (.conjR (.conjR hqC))
-  have hS : Derives Ξ S := .hyp (Or.inl rfl)
+  obtain_object hS : S := ProjectCompilerRecursiveSyntax.body w n b q from (.conjR (.conjR hqC)) in Ξ : Γ
   have hr1 := of_eq (ProjectCompilerRecursiveSyntax.criterion_rename w n b r Fin.castSucc) (under hrC S)
-  let T := ProjectCompilerRecursiveSyntax.body w.castSucc n.castSucc b.castSucc r.castSucc
-  let Δ := Context.add T (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := T) (.conjR (.conjR hr1))
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := ProjectCompilerRecursiveSyntax.body w.castSucc n.castSucc b.castSucc r.castSucc
+    from (.conjR (.conjR hr1)) in Δ : Ξ
   have hZ2 := ZFContext.under (ZFContext.under hZ S) T
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq
     (by simp only [Formula.raise, omega_rename]) (under (under hw S) T)
@@ -36,14 +31,9 @@ theorem outputs_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 
 theorem from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hI : Derives Γ (allIH w n)) : Derives Γ (functional w n) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  apply Derives.impI
-  let Q := ProjectCompilerCodeSyntax.compiled (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)
-  let R := ProjectCompilerCodeSyntax.compiled (old 3 w) (old 3 n) (slot 3 0) (slot 3 2)
-  let Δ := Context.add R (Context.add Q (raisedContext 3 Γ))
+  assume_object [3] Q : ProjectCompilerCodeSyntax.compiled (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)
+  assume_object R : ProjectCompilerCodeSyntax.compiled (old 3 w) (old 3 n) (slot 3 0) (slot 3 2)
+    in_context Δ := (Context.add Q (raisedContext 3 Γ))
   have hq : Derives Δ Q := .hyp (Or.inr (Or.inl rfl))
   have hr : Derives Δ R := .hyp (Or.inl rfl)
   have hw3 := of_eq (omega_rename w (old 3)) (add (HornBinderRules.under_body 3 hw Q) R)

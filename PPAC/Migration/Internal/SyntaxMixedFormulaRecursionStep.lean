@@ -2,7 +2,6 @@ import PPAC.Migration.Internal.SyntaxMixedFormulaRecursionSyntax
 
 /-! 原Separation和Extensionality消去具体混合替换集合值算子的总单值前提；覆盖全部内部历史。 -/
 namespace PPAC.Migration.Internal.SyntaxMixedFormulaRecursionStep
-open SyntaxRenameQuerySyntax (of_eq)
 open Source SourceAlgebra SourceLogic GraphSyntax SyntaxMixedFormulaOperatorSyntax SyntaxMixedFormulaRecursionSyntax
 open ReplacementPredicates (paramsUp)
 attribute [local irreducible] NaturalRecursionSyntax.matrix

@@ -82,8 +82,7 @@ theorem points_at {m k} {Γ : Context m} (targets : Fin k → Nat) (r : Fin m)
     · exact .conjR h
     · exact ih (fun i => targets i.castSucc) (.conjL h) i
 
-theorem points_rename {m l} (k : Nat) (targets : Fin k → Nat) (r : Fin m) (ρ : Fin m → Fin l) :
-    (points k targets r).rename ρ = points k targets (ρ r) := by
+derive_rename points {m l} (k : Nat) (targets : Fin k → Nat) (r : Fin m) (ρ : Fin m → Fin l) by
   induction k with
   | zero => rfl
   | succ k ih => simp only [points,Formula.rename,ih,SchemaIndexQuotation.value_rename]
@@ -94,53 +93,5 @@ theorem points_intro {m k} {Γ : Context m} (targets : Fin k → Nat) (r : Fin m
   induction k with
   | zero => exact .eqRefl r
   | succ k ih => exact .conjI (ih (fun j => targets j.castSucc) (fun j => h j.castSucc)) (h (Fin.last k))
-
-private def assumptions {m} {sb sf tb tf : PureSyntaxQuotation.Ctx} (input : PureSyntaxQuotation.Fm sb sf)
-    (ρ : ∀ {sort}, YesMetaZFC.Logic.FirstOrder.Variable sb sort → YesMetaZFC.Logic.FirstOrder.Variable tb sort)
-    (τ : ∀ {sort}, YesMetaZFC.Logic.FirstOrder.Variable sf sort → YesMetaZFC.Logic.FirstOrder.Variable tf sort)
-    (w I J a b c d n r s : Fin m) : Source.Formula m :=
-  (omega w).conj
-    (((SyntaxNumeralSyntax.numeral sb.length a).conj ((SyntaxNumeralSyntax.numeral sf.length b).conj
-      ((SyntaxNumeralSyntax.numeral tb.length c).conj (SyntaxNumeralSyntax.numeral tf.length d)))).conj
-      (((SyntaxMapCodeSyntax.encoded w r a c I).conj (SyntaxMapCodeSyntax.encoded w s b d J)).conj
-        (((points sb.length (fun j => (ρ (NativeTopQuotationIndices.entryAt sb j)).index) r).conj
-          (points sf.length (fun j => (τ (NativeTopQuotationIndices.entryAt sf j)).index) s)).conj
-          (PureQuotationSyntax.formula input w n))))
-
-def sentence {m} {sb sf tb tf : PureSyntaxQuotation.Ctx} (input : PureSyntaxQuotation.Fm sb sf)
-    (ρ : ∀ {sort}, YesMetaZFC.Logic.FirstOrder.Variable sb sort → YesMetaZFC.Logic.FirstOrder.Variable tb sort)
-    (τ : ∀ {sort}, YesMetaZFC.Logic.FirstOrder.Variable sf sort → YesMetaZFC.Logic.FirstOrder.Variable tf sort)
-    (w I J a b c d n q r s : Fin m) : Source.Sentence :=
-  ((assumptions input ρ τ w I J a b c d n r s).imp
-    ((SyntaxRenameJudgmentSyntax.renamed w I J a b c d n q).iff
-      (PureQuotationSyntax.formula (input.substituteMapped (fun entry => .bvar (ρ entry)) (fun entry => .fvar (τ entry))) w q))).close
-
-theorem source_certificate {m} {sb sf tb tf : PureSyntaxQuotation.Ctx} (input : PureSyntaxQuotation.Fm sb sf)
-    (ρ : ∀ {sort}, YesMetaZFC.Logic.FirstOrder.Variable sb sort → YesMetaZFC.Logic.FirstOrder.Variable tb sort)
-    (τ : ∀ {sort}, YesMetaZFC.Logic.FirstOrder.Variable sf sort → YesMetaZFC.Logic.FirstOrder.Variable tf sort)
-    (w I J a b c d n q r s : Fin m) :
-    Derives (Source.SetLanguage.ZF.at 0) (sentence input ρ τ w I J a b c d n q r s) := by
-  apply close_derives
-  apply Derives.impI
-  let F := assumptions input ρ τ w I J a b c d n r s
-  let Δ := Context.add F (Source.SetLanguage.ZF.at m)
-  have hF : Derives Δ F := .hyp (Or.inl rfl)
-  have hZ := ZFContext.add (ZFContext.source_ZF m) F
-  have hL := Derives.conjL (.conjR hF)
-  have hG := Derives.conjL (.conjR (.conjR hF))
-  have hRest := Derives.conjR (.conjR (.conjR hF))
-  have hPoints := Derives.conjL hRest
-  exact formula_iff hZ input ρ τ w I J a b c d n q r s (.conjL hF)
-    (.conjL hL) (.conjL (.conjR hL)) (.conjL (.conjR (.conjR hL))) (.conjR (.conjR (.conjR hL)))
-    (.conjL hG) (.conjR hG) (points_at _ r (.conjL hPoints)) (points_at _ s (.conjR hPoints)) (.conjR hRest)
-
-/-- Ordinary original nativeZF endpoint. Syntax and native maps remain external
-scheme indices; all candidate code values are universally closed object variables. -/
-theorem kernel_certificate {m} {sb sf tb tf : PureSyntaxQuotation.Ctx} (input : PureSyntaxQuotation.Fm sb sf)
-    (ρ : ∀ {sort}, YesMetaZFC.Logic.FirstOrder.Variable sb sort → YesMetaZFC.Logic.FirstOrder.Variable tb sort)
-    (τ : ∀ {sort}, YesMetaZFC.Logic.FirstOrder.Variable sf sort → YesMetaZFC.Logic.FirstOrder.Variable tf sort)
-    (w I J a b c d n q r s : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence input ρ τ w I J a b c d n q r s)) :=
-  ZFReplay.replay (TheoryTransport.sentence (source_certificate input ρ τ w I J a b c d n q r s))
 
 end PPAC.Migration.Internal.NativeIndexFormulaQuotation

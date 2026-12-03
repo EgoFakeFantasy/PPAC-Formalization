@@ -9,9 +9,7 @@ import PPAC.Migration.ConstructionPersistentProfiles
 import PPAC.Migration.ConstructionProbeLiftHomSyntax
 
 namespace PPAC.Migration.ConstructionMergerOldEmbedding
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw (Raw Carrier Old)
 open ConstructionProbeLetters (Representatives)
 open ConstructionProbeOldEmbedding (OldGraph)
@@ -22,13 +20,8 @@ open ConstructionProbeLiftHom (PreservesProducts)
 open ConstructionMergerWordAction (ActionTable)
 open ConstructionMergerWordProduct (Laws)
 open ForcingSupportSize (MapsTo Injection)
-open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem exists_old_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero W : M.Carrier .set}

@@ -20,12 +20,9 @@ theorem replace_membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let Δ := Context.add F (raisedContext 3 Γ)
   apply SyntaxAtomLogic.eliminate_member w a b n _ hS
   have hZ1 : ZFContext.Evidence Δ := HornBinderRules.zf_body 3 hZ F
-  have h01 : Derives Δ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (HornBinderRules.under_body 3 h0 F)
-  have h11 : Derives Δ (SyntaxNumeralSyntax.numeral 3 (old 3 mode)) := of_eq (SyntaxNumeralSyntax.numeral_rename 3 mode (old 3)) (HornBinderRules.under_body 3 h1 F)
-  have h21 : Derives Δ (OriginalTermTraceSyntax.metadata (old 3 w) (old 3 depth) (old 3 L)) := of_eq (OriginalTermTraceSyntax.metadata_rename w depth L (old 3)) (HornBinderRules.under_body 3 h2 F)
-  have h31 : Derives Δ (SyntaxIdentityMapSyntax.identityCode (old 3 w) (old 3 a) (old 3 I)) := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w a I (old 3)) (HornBinderRules.under_body 3 h3 F)
-  have h41 : Derives Δ (IndexTermImageCodeSyntax.converted true (old 3 w) (old 3 I) (old 3 R) (old 3 a) (old 3 a) (old 3 c)) := of_eq (IndexTermImageCodeSyntax.converted_rename true w I R a a c (old 3)) (HornBinderRules.under_body 3 h4 F)
-  have h51 : Derives Δ (SyntaxMixedImageCodeSyntax.termList (old 3 w) (old 3 b) (old 3 a) (old 3 c) (old 3 L)) := of_eq (SyntaxMixedImageCodeSyntax.termList_rename w b a c L (old 3)) (HornBinderRules.under_body 3 h5 F)
+  move_facts (HornBinderRules.under_body 3 · F) with [h0 => h01, h1 => h11 : SyntaxNumeralSyntax.numeral_rename,
+    h2 => h21 : OriginalTermTraceSyntax.metadata_rename, h3 => h31 : SyntaxIdentityMapSyntax.identityCode_rename,
+    h4 => h41 : IndexTermImageCodeSyntax.converted_rename, h5 => h51 : SyntaxMixedImageCodeSyntax.termList_rename]
   have hB : Derives Δ F := .hyp (Or.inl rfl)
   have hT : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 (old 3 w) (old 3 a) (old 3 b) (SyntaxAtomSyntax.two (slot 3 1) (slot 3 2))) :=
     .conjI (.conjL (.conjR (.conjL hB))) (.conjI (.conjR (.conjR (.conjL hB))) (.eqRefl (old 3 w)))
@@ -46,12 +43,9 @@ theorem replace_equality_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let Δ := Context.add F (raisedContext 2 Γ)
   apply SyntaxAtomLogic.eliminate_equality w a b n _ hS
   have hZ1 : ZFContext.Evidence Δ := HornBinderRules.zf_body 2 hZ F
-  have h01 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 h0 F)
-  have h11 : Derives Δ (SyntaxNumeralSyntax.numeral 3 (old 2 mode)) := of_eq (SyntaxNumeralSyntax.numeral_rename 3 mode (old 2)) (HornBinderRules.under_body 2 h1 F)
-  have h21 : Derives Δ (OriginalTermTraceSyntax.metadata (old 2 w) (old 2 depth) (old 2 L)) := of_eq (OriginalTermTraceSyntax.metadata_rename w depth L (old 2)) (HornBinderRules.under_body 2 h2 F)
-  have h31 : Derives Δ (SyntaxIdentityMapSyntax.identityCode (old 2 w) (old 2 a) (old 2 I)) := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w a I (old 2)) (HornBinderRules.under_body 2 h3 F)
-  have h41 : Derives Δ (IndexTermImageCodeSyntax.converted true (old 2 w) (old 2 I) (old 2 R) (old 2 a) (old 2 a) (old 2 c)) := of_eq (IndexTermImageCodeSyntax.converted_rename true w I R a a c (old 2)) (HornBinderRules.under_body 2 h4 F)
-  have h51 : Derives Δ (SyntaxMixedImageCodeSyntax.termList (old 2 w) (old 2 b) (old 2 a) (old 2 c) (old 2 L)) := of_eq (SyntaxMixedImageCodeSyntax.termList_rename w b a c L (old 2)) (HornBinderRules.under_body 2 h5 F)
+  move_facts (HornBinderRules.under_body 2 · F) with [h0 => h01, h1 => h11 : SyntaxNumeralSyntax.numeral_rename,
+    h2 => h21 : OriginalTermTraceSyntax.metadata_rename, h3 => h31 : SyntaxIdentityMapSyntax.identityCode_rename,
+    h4 => h41 : IndexTermImageCodeSyntax.converted_rename, h5 => h51 : SyntaxMixedImageCodeSyntax.termList_rename]
   have hB : Derives Δ F := .hyp (Or.inl rfl)
   have hT : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 (old 2 w) (old 2 a) (old 2 b) (SyntaxAtomSyntax.two (slot 2 0) (slot 2 1))) :=
     .conjI (.conjL (.conjL hB)) (.conjI (.conjR (.conjL hB)) (.eqRefl (old 2 w)))
@@ -73,13 +67,10 @@ theorem weaken_membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let Δ := Context.add F (raisedContext 3 Γ)
   apply SyntaxAtomLogic.eliminate_member w a b n _ hS
   have hZ1 : ZFContext.Evidence Δ := HornBinderRules.zf_body 3 hZ F
-  have h01 : Derives Δ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (HornBinderRules.under_body 3 h0 F)
-  have h11 : Derives Δ (SyntaxNumeralSyntax.numeral 0 (old 3 mode)) := of_eq (SyntaxNumeralSyntax.numeral_rename 0 mode (old 3)) (HornBinderRules.under_body 3 h1 F)
-  have h21 : Derives Δ (OriginalTermTraceSyntax.metadata (old 3 w) (old 3 depth) (old 3 parameter)) := of_eq (OriginalTermTraceSyntax.metadata_rename w depth parameter (old 3)) (HornBinderRules.under_body 3 h2 F)
-  have h31 : Derives Δ (SyntaxIdentityMapSyntax.identityCode (old 3 w) (old 3 a) (old 3 I)) := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w a I (old 3)) (HornBinderRules.under_body 3 h3 F)
-  have h41 : Derives Δ (SyntaxFreeShiftSyntax.shiftCode (old 3 w) (old 3 b) (old 3 B) (old 3 J)) := of_eq (SyntaxFreeShiftSyntax.shiftCode_rename w b B J (old 3)) (HornBinderRules.under_body 3 h4 F)
-  have h51 : Derives Δ (IndexTermImageCodeSyntax.converted true (old 3 w) (old 3 I) (old 3 R) (old 3 a) (old 3 a) (old 3 B)) := of_eq (IndexTermImageCodeSyntax.converted_rename true w I R a a B (old 3)) (HornBinderRules.under_body 3 h5 F)
-  have h61 : Derives Δ (IndexTermImageCodeSyntax.converted false (old 3 w) (old 3 J) (old 3 S) (old 3 b) (old 3 a) (old 3 B)) := of_eq (IndexTermImageCodeSyntax.converted_rename false w J S b a B (old 3)) (HornBinderRules.under_body 3 h6 F)
+  move_facts (HornBinderRules.under_body 3 · F) with [h0 => h01, h1 => h11 : SyntaxNumeralSyntax.numeral_rename,
+    h2 => h21 : OriginalTermTraceSyntax.metadata_rename, h3 => h31 : SyntaxIdentityMapSyntax.identityCode_rename,
+    h4 => h41 : SyntaxFreeShiftSyntax.shiftCode_rename, h5 => h51 : IndexTermImageCodeSyntax.converted_rename,
+    h6 => h61 : IndexTermImageCodeSyntax.converted_rename]
   have hB : Derives Δ F := .hyp (Or.inl rfl)
   have hT : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 (old 3 w) (old 3 a) (old 3 b) (SyntaxAtomSyntax.two (slot 3 1) (slot 3 2))) :=
     .conjI (.conjL (.conjR (.conjL hB))) (.conjI (.conjR (.conjR (.conjL hB))) (.eqRefl (old 3 w)))
@@ -101,13 +92,10 @@ theorem weaken_equality_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let Δ := Context.add F (raisedContext 2 Γ)
   apply SyntaxAtomLogic.eliminate_equality w a b n _ hS
   have hZ1 : ZFContext.Evidence Δ := HornBinderRules.zf_body 2 hZ F
-  have h01 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 h0 F)
-  have h11 : Derives Δ (SyntaxNumeralSyntax.numeral 0 (old 2 mode)) := of_eq (SyntaxNumeralSyntax.numeral_rename 0 mode (old 2)) (HornBinderRules.under_body 2 h1 F)
-  have h21 : Derives Δ (OriginalTermTraceSyntax.metadata (old 2 w) (old 2 depth) (old 2 parameter)) := of_eq (OriginalTermTraceSyntax.metadata_rename w depth parameter (old 2)) (HornBinderRules.under_body 2 h2 F)
-  have h31 : Derives Δ (SyntaxIdentityMapSyntax.identityCode (old 2 w) (old 2 a) (old 2 I)) := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w a I (old 2)) (HornBinderRules.under_body 2 h3 F)
-  have h41 : Derives Δ (SyntaxFreeShiftSyntax.shiftCode (old 2 w) (old 2 b) (old 2 B) (old 2 J)) := of_eq (SyntaxFreeShiftSyntax.shiftCode_rename w b B J (old 2)) (HornBinderRules.under_body 2 h4 F)
-  have h51 : Derives Δ (IndexTermImageCodeSyntax.converted true (old 2 w) (old 2 I) (old 2 R) (old 2 a) (old 2 a) (old 2 B)) := of_eq (IndexTermImageCodeSyntax.converted_rename true w I R a a B (old 2)) (HornBinderRules.under_body 2 h5 F)
-  have h61 : Derives Δ (IndexTermImageCodeSyntax.converted false (old 2 w) (old 2 J) (old 2 S) (old 2 b) (old 2 a) (old 2 B)) := of_eq (IndexTermImageCodeSyntax.converted_rename false w J S b a B (old 2)) (HornBinderRules.under_body 2 h6 F)
+  move_facts (HornBinderRules.under_body 2 · F) with [h0 => h01, h1 => h11 : SyntaxNumeralSyntax.numeral_rename,
+    h2 => h21 : OriginalTermTraceSyntax.metadata_rename, h3 => h31 : SyntaxIdentityMapSyntax.identityCode_rename,
+    h4 => h41 : SyntaxFreeShiftSyntax.shiftCode_rename, h5 => h51 : IndexTermImageCodeSyntax.converted_rename,
+    h6 => h61 : IndexTermImageCodeSyntax.converted_rename]
   have hB : Derives Δ F := .hyp (Or.inl rfl)
   have hT : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 (old 2 w) (old 2 a) (old 2 b) (SyntaxAtomSyntax.two (slot 2 0) (slot 2 1))) :=
     .conjI (.conjL (.conjL hB)) (.conjI (.conjR (.conjL hB)) (.eqRefl (old 2 w)))

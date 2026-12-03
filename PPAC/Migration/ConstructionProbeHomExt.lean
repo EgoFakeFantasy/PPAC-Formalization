@@ -1,11 +1,10 @@
 /- Pinned ProbeWords.Word.hom_ext (688-700), consumed by Path.presentedHom_ext.
 Use the existing formula-indexed Raw induction and actual generator product. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeLiftHomSyntax
 
 namespace PPAC.Migration.ConstructionProbeHomExt
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw ConstructionProbeRawAction ConstructionProbeLiftHom
 open ConstructionProbeWord (WordCarrier word_raw)
 open ConstructionProbeAlphabet (Alphabet)
@@ -13,11 +12,7 @@ open ConstructionProbeWordMonoid (MultiplicationGraph)
 open ConstructionProbeGenerator (GeneratorGraph)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def AgreeAt (q F H : M.Carrier .set) : Prop := ∀ y z,
   PureKuratowski.PairMember M q y F → PureKuratowski.PairMember M q z H → y = z
@@ -27,16 +22,10 @@ def agreeAt {m : Nat} (q F H : Fin m) : Project.Formula 1 m :=
     (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge H.succ.succ q.succ.succ 0))
       (Project.Formula.extensionalEq (.bound 1) (.bound 0)))))
 
-theorem agreeAt_freeClosed {m : Nat} (q F H : Fin m) : (agreeAt q F H).FreeClosed := by
-  simp -implicitDefEqProofs [agreeAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq]
-
-theorem agreeAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (q F H : Fin m) :
-    Project.Formula.satisfies env (agreeAt q F H) ↔ AgreeAt (env.bound q) (env.bound F) (env.bound H) := by
-  simp only [agreeAt,AgreeAt,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
+interpret_project_formula agreeAt {m} (q F H) ↔ AgreeAt
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
     Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-  rfl
 
 def agreement {m : Nat} (W F H q : Fin m) : Project.Formula 1 m :=
   .imp (.mem (.bound q) (.bound W)) (agreeAt q F H)
@@ -129,27 +118,5 @@ theorem hom_ext (hM : FirstOrder.Theory.Models M nativeZF)
     have hq := ForcingConditionGraphs.function_input hH.1 hy
     obtain ⟨z,hz',_⟩ := hF.1.2 q hq
     exact (he q hq z y hz' hy) ▸ hz'
-
-/-- Uniqueness for two lifts with the same old and generator values. -/
-theorem lift_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D S zero mul A b W E e I G unit K N J mulN eN F Q L H : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ i, ¬ (Project.FirstOrderSemantics.reduct M).mem i zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : LeftCancelMonoid D mul e) (hAlpha : Alphabet D mul e S I A E)
-    (hW : WordCarrier w D S mul A b W) (hb : (Project.FirstOrderSemantics.reduct M).mem b D)
-    (hUnit : Old zero D e unit) (hG : MultiplicationGraph hM w D S zero mul A b W E G)
-    (hK : MapsTo S W K) (hGen : GeneratorGraph w D S unit K)
-    (hMul : MapsTo J N mulN) (hF : MapsTo D N F) (hQ : MapsTo S N Q)
-    (hL : MapsTo W N L) (hH : MapsTo W N H)
-    (hLL : LiftLaws zero D G mulN unit eN F Q K L)
-    (hHL : LiftLaws zero D G mulN unit eN F Q K H) : L = H := by
-  apply hom_ext hM hw hz hzw hm hAlpha hW hb hUnit hG hK hGen hMul hL hH hLL.1.2.1 hHL.1.2.1
-  · intro x q hx y z hy hz'
-    exact ForcingConditionGraphs.function_unique hF.1
-      ((hLL.1.2.2 x q y hx).mp hy) ((hHL.1.2.2 x q z hx).mp hz')
-  · intro s gen hgen y z hy hz'
-    exact ForcingConditionGraphs.function_unique hQ.1
-      ((hLL.2 s gen y hgen).mp hy) ((hHL.2 s gen z hgen).mp hz')
 
 end PPAC.Migration.ConstructionProbeHomExt

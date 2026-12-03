@@ -5,7 +5,6 @@ namespace PPAC.Migration.Internal.ProofMPQueries
 open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax ProofMPSyntax
 open ProofSubstitutionProjectionSyntax (atOne)
 open SyntaxRenameQuerySyntax (of_eq)
-open YesMetaZFC.Automation.ObjectHorn (Expr)
 
 theorem conclusion_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin m) (env : Fin 5 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 5 w env)) (hz : Derives Γ (empty z)) :
@@ -68,8 +67,7 @@ theorem rightImplication_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) he
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 5 w env Fin.castSucc) (lift hn)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hq : Derives Δ (ProjectionExprQuery.query rightImplicationQuery w.castSucc (fun j => (env j).castSucc)) :=
       of_eq (ProjectionExprQuery.query_rename _ w env Fin.castSucc) (under (Derives.hyp (Γ := Context.add E Γ) (Or.inl rfl)) B)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -83,8 +81,7 @@ theorem rightImplication_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 5 w env Fin.castSucc) (lift hn)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hq := Derives.impE (.conjR (rightImplication_at (ZFContext.under (ZFContext.add hZ E) B) _ _ _ hw1 hn1 (.conjL hB))) (.conjR hB)
     exact of_eq (ProjectionExprQuery.query_rename _ w env Fin.castSucc).symm hq

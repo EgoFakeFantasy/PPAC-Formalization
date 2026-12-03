@@ -22,34 +22,17 @@ def existsRenamed {m} (w r s a b c d n : Fin m) : Formula m := .ex
   ((Formula.mem (Fin.last m) w.castSucc).conj
     (renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)))
 
-def fiber {m} (w r s a b c d n : Fin m) : Formula m := .ex
-  (((Formula.mem (Fin.last m) w.castSucc).conj
-    ((renamed w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)).conj
-      (term w.castSucc c.castSucc d.castSucc (Fin.last m)))).conj
-    (.all ((renamed w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc
-      c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))).imp
-        (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
-
-theorem branch_rename {m k} (bound : Bool) (w r a n q : Fin m) (ρ : Fin m → Fin k) :
-    (branch bound w r a n q).rename ρ = branch bound (ρ w) (ρ r) (ρ a) (ρ n) (ρ q) := by
+derive_rename branch {m k} (bound : Bool) (w r a n q : Fin m) (ρ : Fin m → Fin k) by
   simp only [branch, branchBody, Formula.rename, edge_rename, code_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem renamed_rename {m k} (w r s a b c d n q : Fin m) (ρ : Fin m → Fin k) :
-    (renamed w r s a b c d n q).rename ρ = renamed (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
-  simp only [renamed, Formula.rename, maps_rename, branch_rename]
+derive_rename renamed {m k} (w r s a b c d n q) with ρ using [Formula.rename, maps_rename, branch_rename]
 
-theorem existsBranch_rename {m k} (bound : Bool) (w r a n : Fin m) (ρ : Fin m → Fin k) :
-    (existsBranch bound w r a n).rename ρ = existsBranch bound (ρ w) (ρ r) (ρ a) (ρ n) := by
+derive_rename existsBranch {m k} (bound : Bool) (w r a n : Fin m) (ρ : Fin m → Fin k) by
   simp only [existsBranch, Formula.rename, branch_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsRenamed_rename {m k} (w r s a b c d n : Fin m) (ρ : Fin m → Fin k) :
-    (existsRenamed w r s a b c d n).rename ρ = existsRenamed (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
-  simp only [existsRenamed, Formula.rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem fiber_rename {m k} (w r s a b c d n : Fin m) (ρ : Fin m → Fin k) :
-    (fiber w r s a b c d n).rename ρ = fiber (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
-  simp only [fiber, Formula.rename, renamed_rename, term_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsRenamed {m k} (w r s a b c d n) with ρ using
+  [Formula.rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_branch {m} {Γ : Context m} (bound : Bool) (w r a n q i j : Fin m)
     (hi : Derives Γ (.mem i a)) (he : Derives Γ (edge r i j))

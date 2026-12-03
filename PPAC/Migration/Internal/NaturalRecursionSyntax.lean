@@ -27,24 +27,19 @@ def matrix {n} (p : Formula (n+2)) : Formula (n+5) := operation p
   (Fin.last n).castSucc.castSucc.castSucc.castSucc (Fin.last (n+1)).castSucc.castSucc.castSucc
   (Fin.last (n+2)).castSucc.castSucc (Fin.last (n+3)).castSucc (Fin.last (n+4))
 
-theorem relationTotal_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) :
-    (relationTotal p ρ).rename r = relationTotal p (fun i => r (ρ i)) := by
+derive_rename relationTotal {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
   simp only [relationTotal, Formula.rename, rel_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem relationFunctional_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) :
-    (relationFunctional p ρ).rename r = relationFunctional p (fun i => r (ρ i)) := by
+derive_rename relationFunctional {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
   simp only [relationFunctional, Formula.rename, rel_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 theorem stepWitness_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w x h y : Fin m) (r : Fin m → Fin k) :
     (stepWitness p ρ w x h y).rename (Formula.liftRen (Formula.liftRen r)) = stepWitness p (fun i => r (ρ i)) (r w) (r x) (r h) (r y) := by
   simp only [stepWitness, Formula.rename, successor_rename, edge_rename, rel_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem stepAt_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w x h y : Fin m) (r : Fin m → Fin k) :
-    (stepAt p ρ w x h y).rename r = stepAt p (fun i => r (ρ i)) (r w) (r x) (r h) (r y) := by
+derive_rename stepAt {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w x h y : Fin m) (r : Fin m → Fin k) by
   simp only [stepAt, Formula.rename, stepWitness_rename]
-theorem operation_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a x h y : Fin m) (r : Fin m → Fin k) :
-    (operation p ρ w a x h y).rename r = operation p (fun i => r (ρ i)) (r w) (r a) (r x) (r h) (r y) := by
+derive_rename operation {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a x h y : Fin m) (r : Fin m → Fin k) by
   simp only [operation, Formula.rename, stepAt_rename, OmegaStructureSyntax.predecessor_rename, Formula.neg]
-theorem hasOperation_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a x h : Fin m) (r : Fin m → Fin k) :
-    (hasOperation p ρ w a x h).rename r = hasOperation p (fun i => r (ρ i)) (r w) (r a) (r x) (r h) := by
+derive_rename hasOperation {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a x h : Fin m) (r : Fin m → Fin k) by
   simp only [hasOperation, Formula.rename, operation_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 

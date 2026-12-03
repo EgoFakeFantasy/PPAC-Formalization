@@ -20,8 +20,6 @@ theorem actual_head_expression : lookupHead.head = Expr.node (.literal 0) (List.
 
 theorem actual_tail_expression : lookupTail.head = Expr.node (.literal 0) (List.ofFn tailFields) := rfl
 
-theorem actual_tail_premises : lookupTail.premises = [premiseExpr] := rfl
-
 theorem head_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n z row : Fin m) (env : Fin 2 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 2 w env))
     (hc : Derives Γ (StructuralListSyntax.consCode w (env 0) (env 1) n)) (hz : Derives Γ (empty z)) :

@@ -2,12 +2,11 @@
 root_mul_eq_iff:580 / root_not_old:587. Construct the actual root graph;
 its multiplication realizes exactly the original prescribed relation.
 Consumer: original MergerData.root/realization and ConservativeCells.Merger. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerOldEmbedding
 
 namespace PPAC.Migration.ConstructionMergerRoots
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw (Raw Carrier Old Cons)
 open ConstructionProbeLetters (Representatives)
 open ConstructionProbeAction (projected projected_indices)
@@ -19,11 +18,7 @@ open ConstructionMergerWordProduct (Laws)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product product product_semantics)
 open ForcingDiagramPoset (LeftCancelMonoid)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Root (w D L e projection unit i r : M.Carrier .set) : Prop :=
   ∃ c, Product projection i e c ∧ Cons w D L c unit r
@@ -35,29 +30,19 @@ def root {m0 : Nat} (w D L e projection unit i r : Fin m0) : Project.Formula 1 m
   .existsE (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ i.succ e.succ 0))
     (ConstructionProbeRaw.cons w.succ D.succ L.succ 0 unit.succ r.succ))
 
-theorem root_freeClosed {m0 : Nat} (w D L e projection unit i r : Fin m0) : (root w D L e projection unit i r).FreeClosed := by
-  simp -implicitDefEqProofs [root,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeRaw.cons_freeClosed]
-
-theorem root_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (w D L e projection unit i r : Fin m0) :
-    Project.Formula.satisfies env (root w D L e projection unit i r) ↔ Root (env.bound w) (env.bound D) (env.bound L) (env.bound e) (env.bound projection) (env.bound unit) (env.bound i) (env.bound r) := by
-  simp only [root,Root,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M),ConstructionProbeRaw.cons_semantics hM]
-  rfl
+interpret_project_formula root {m0} (w D L e projection unit i r) ↔ Root
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbeRaw.cons_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M),
+    ConstructionProbeRaw.cons_semantics hM]
 
 def rootGraph {m0 : Nat} (w D L e projection unit F : Fin m0) : Project.Formula 1 m0 :=
   .forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ 1 0))
     (root w.succ.succ D.succ.succ L.succ.succ e.succ.succ projection.succ.succ unit.succ.succ 1 0)))
 
-theorem rootGraph_freeClosed {m0 : Nat} (w D L e projection unit F : Fin m0) : (rootGraph w D L e projection unit F).FreeClosed := by
-  simp -implicitDefEqProofs [rootGraph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,root_freeClosed]
-
-theorem rootGraph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (w D L e projection unit F : Fin m0) :
-    Project.Formula.satisfies env (rootGraph w D L e projection unit F) ↔ RootGraph (env.bound w) (env.bound D) (env.bound L) (env.bound e) (env.bound projection) (env.bound unit) (env.bound F) := by
-  simp only [rootGraph,RootGraph,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,root_semantics hM]
-  rfl
+interpret_project_formula rootGraph {m0} (w D L e projection unit F) ↔ RootGraph
+  closed_with [ProjectSyntax.freeClosed, root_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge, root_semantics hM]
 
 theorem exists_root_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D L zero mul e C W projection unit : M.Carrier .set}
@@ -153,21 +138,13 @@ theorem root_laws (hM : FirstOrder.Theory.Models M nativeZF)
 def rootLaws {m0 : Nat} (w D L n mul P projection unit H O F : Fin m0) : Project.Formula 1 m0 :=
   (.conj (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ.succ.succ 4 3)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ.succ.succ 2 1)) (.iff (ProjectSyntax.encode id (ForcingDiagramOrder.product H.succ.succ.succ.succ.succ 3 1 0)) (.existsE (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ.succ.succ.succ.succ 5 3 0)) (ConstructionProbeRaw.cons w.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ L.succ.succ.succ.succ.succ.succ 0 unit.succ.succ.succ.succ.succ.succ 1))))))))))) (.conj (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9 5)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 4)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 7 3)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 6 2)) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 5 3 1)) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 4 2 0)) (.iff (Project.Formula.extensionalEq (.bound 1) (.bound 0)) (ConstructionMergerRelations.rel n.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ P.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9 7 8 6)))))))))))))))))) (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ 2 1)) (.neg (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ 0 1)))))))))
 
-theorem rootLaws_freeClosed {m0 : Nat} (w D L n mul P projection unit H O F : Fin m0) :
-    (rootLaws w D L n mul P projection unit H O F).FreeClosed := by
-  simp -implicitDefEqProofs [rootLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    Project.Formula.extensionalEq,ConstructionMergerRelations.rel_freeClosed,ConstructionProbeRaw.cons_freeClosed]
-
-theorem rootLaws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (w D L n mul P projection unit H O F : Fin m0) :
-    Project.Formula.satisfies env (rootLaws w D L n mul P projection unit H O F) ↔
-      RootLaws (env.bound w) (env.bound D) (env.bound L) (env.bound n) (env.bound mul) (env.bound P) (env.bound projection) (env.bound unit) (env.bound H) (env.bound O) (env.bound F) := by
-  simp only [rootLaws,RootLaws,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,product_semantics (M := M),
-    ConstructionProbeRaw.cons_semantics hM,ConstructionMergerRelations.rel_semantics hM]
-  rfl
+interpret_project_formula rootLaws {m0} (w D L n mul P projection unit H O F) ↔ RootLaws
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, ConstructionMergerRelations.rel_freeClosed,
+    ConstructionProbeRaw.cons_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    product_semantics (M := M), ConstructionProbeRaw.cons_semantics hM, ConstructionMergerRelations.rel_semantics hM]
 
 theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e P zero : M.Carrier .set}

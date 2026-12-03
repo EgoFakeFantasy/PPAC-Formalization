@@ -179,23 +179,4 @@ theorem separation {E P R Q S c A width n Y} (filtered : (V).Domain) (ps : Fin 4
   exact CheckerSeparation.separation_from_entries hM good zfL core pos generic ow iw named ns cs hf finite ht reps read regular
     parent C hs Cs rep (fun x p inG => edges x p (generic.2.1 p.val inG))
 
-/-- All internal Separation instances hold in the one symmetric quotient
-constructed from the object consistency assumption. -/
-theorem from_con (v : Fin 2 → (V).Domain) (con : Source.Formula.Realize (V).mem v (InternalConsistency.con false))
-    (ow : ConstructibleParameters.omegaValue (V).mem (v 0)) (ez : ∀ a, ¬ (V).mem a (v 1)) :
-    ∃ (g : GroundData (V).Domain) (Q S c E A : (V).Domain), NamedQuotient hM g Q S ∧ SetTheory.Internal.Smdl_d I c Q S ∧
-      (∀ φ : Source.Sentence, Source.SetLanguage.targetTheory φ →
-        groundValue (fun x => (V).mem x Q) (fun x y => (V).PairMember I x y S) Fin.elim0 φ) ∧
-      ∀ width n, HenkinRebase.Typed (M := M) (v 0) width (v 1) n → CheckerSeparation.SeparationAt hM (v 0) (v 1) width n Q S c E A g := by
-  obtain ⟨K,B,Eq,H,T,g,P,R,Q,S,c,E,A,_,_,_,_,generic,named,model,ns,cs,_,_,facts,traces,_⟩ := CheckerSeparation.from_con hM v con ow ez
-  obtain ⟨ok,zf,core,pos,standard,rows⟩ := facts
-  obtain ⟨one,_,hs,alg⟩ := traces
-  let frame : CheckerUnaryQuery.Frame (V).Domain := ⟨v 0,v 1,one,H,T,Eq,K,g.carrier,g.relation⟩
-  let seed : {x // (V).mem x frame.ground} := ⟨g.params 1,hs⟩
-  have hw := ForcingSeparationTrace.source_omega hM v 0 ow
-  refine ⟨g,Q,S,c,E,A,named,model,standard,?_⟩
-  intro width n ty
-  obtain ⟨Y,hist,read⟩ := rows width n ty
-  exact separation hM frame seed zf alg g.filter (groundParameters g ok) core pos generic hw named ns cs hist read
-
 end PPAC.Migration.CheckerGroundCut

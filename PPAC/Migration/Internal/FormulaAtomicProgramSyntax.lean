@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.ObtainObjects
 import PPAC.Migration.Internal.FormulaTransformProgramSyntax
 import PPAC.Migration.Internal.HornBinderRules
 
@@ -27,10 +28,7 @@ theorem run_rename {m j} (w R S a b c d n q : Fin m) (ρ : Fin m → Fin j) :
 theorem membership_source {m} {Γ : Context m} (w R S a b c d n q : Fin m)
     (hr : Derives Γ (FormulaTransformAtomSyntax.membership w R S a b c d n q)) :
     Derives Γ (SyntaxAtomSyntax.membership w a b n) := by
-  let B := FormulaTransformAtomSyntax.membershipBody w R S a b c d n q
-  let Δ := Context.add B (raisedContext 5 Γ)
-  apply HornBinderRules.eliminate_many 5 B _ hr
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 5, hB : B := FormulaTransformAtomSyntax.membershipBody w R S a b c d n q from hr in Δ : Γ
   have hx := Derives.conjR (Derives.conjL (Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR hB)))))
   have hy := Derives.conjR (Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR hB)))))
   have hs := SyntaxAtomLogic.intro_member (old 5 w) (old 5 a) (old 5 b) (slot 5 0) (slot 5 1) (slot 5 2) (old 5 n)
@@ -40,24 +38,11 @@ theorem membership_source {m} {Γ : Context m} (w R S a b c d n q : Fin m)
 theorem equality_source {m} {Γ : Context m} (w R S a b c d n q : Fin m)
     (hr : Derives Γ (FormulaTransformAtomSyntax.equality w R S a b c d n q)) :
     Derives Γ (SyntaxAtomSyntax.equality w a b n) := by
-  let B := FormulaTransformAtomSyntax.equalityBody w R S a b c d n q
-  let Δ := Context.add B (raisedContext 4 Γ)
-  apply HornBinderRules.eliminate_many 4 B _ hr
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 4, hB : B := FormulaTransformAtomSyntax.equalityBody w R S a b c d n q from hr in Δ : Γ
   have hx := Derives.conjR (Derives.conjL (Derives.conjL (Derives.conjR (Derives.conjR hB))))
   have hy := Derives.conjR (Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR hB))))
   have hs := SyntaxAtomLogic.intro_equality (old 4 w) (old 4 a) (old 4 b) (slot 4 0) (slot 4 1) (old 4 n)
     (.conjI (.conjI hx hy) (.conjL hB))
   exact of_eq (SyntaxAtomSyntax.equality_rename w a b n (old 4)).symm hs
-
-theorem source {m} {Γ : Context m} (w R S a b c d n q : Fin m)
-    (hr : Derives Γ (run w R S a b c d n q)) : Derives Γ (SyntaxAtomSyntax.atomic w a b n) := by
-  apply Derives.disjE hr
-  · apply Derives.disjE (.hyp (Or.inl rfl))
-    · exact .disjL (.disjL (.conjL (.hyp (Or.inl rfl))))
-    · exact .disjL (.disjR (.conjL (.hyp (Or.inl rfl))))
-  · apply Derives.disjE (.hyp (Or.inl rfl))
-    · exact .disjR (.disjL (membership_source w R S a b c d n q (.hyp (Or.inl rfl))))
-    · exact .disjR (.disjR (equality_source w R S a b c d n q (.hyp (Or.inl rfl))))
 
 end PPAC.Migration.Internal.FormulaAtomicProgramSyntax

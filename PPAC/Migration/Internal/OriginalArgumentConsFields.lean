@@ -69,12 +69,8 @@ theorem cons_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode de
     (hhead : Derives Γ (OriginalTransformRowSyntax.run 1 w mode depth parameter h H))
     (htail : Derives Γ (OriginalArgumentFieldSyntax.fields w mode depth parameter ell t T))
     : Derives Γ (fields w mode depth parameter k n q) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let A := (Formula.mem (slot 3 0) (old 3 k)).conj ((StructuralListFieldSyntax.field (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)).conj (StructuralListFieldSyntax.field (old 3 w) (old 3 q) (slot 3 0) (slot 3 2)))
-  let Δ := Context.add A (raisedContext 3 Γ)
+  assume_object [3] A : (Formula.mem (slot 3 0) (old 3 k)).conj ((StructuralListFieldSyntax.field (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)).conj (StructuralListFieldSyntax.field (old 3 w) (old 3 q) (slot 3 0) (slot 3 2)))
+    in_context Δ := (raisedContext 3 Γ)
   have hZ3 := HornBinderRules.zf_body 3 hZ A
   have hw3 : Derives Δ (omega (old 3 w)) := of_eq (by simp only [omega_rename]) (HornBinderRules.under_body 3 hw A)
   have hh3 : Derives Δ (Formula.mem (old 3 h) (old 3 w)) := of_eq (by simp only [Formula.rename]) (HornBinderRules.under_body 3 hh A)
@@ -82,11 +78,9 @@ theorem cons_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode de
   have hH3 : Derives Δ (Formula.mem (old 3 H) (old 3 w)) := of_eq (by simp only [Formula.rename]) (HornBinderRules.under_body 3 hH A)
   have hT3 : Derives Δ (Formula.mem (old 3 T) (old 3 w)) := of_eq (by simp only [Formula.rename]) (HornBinderRules.under_body 3 hT A)
   have hell3 : Derives Δ (Formula.mem (old 3 ell) (old 3 w)) := of_eq (by simp only [Formula.rename]) (HornBinderRules.under_body 3 hell A)
-  have hs3 : Derives Δ (successor (old 3 k) (old 3 ell)) := of_eq (by simp only [successor_rename]) (HornBinderRules.under_body 3 hs A)
-  have hci3 : Derives Δ (StructuralListSyntax.consCode (old 3 w) (old 3 h) (old 3 t) (old 3 n)) := of_eq (by simp only [StructuralListSyntax.consCode_rename]) (HornBinderRules.under_body 3 hci A)
-  have hco3 : Derives Δ (StructuralListSyntax.consCode (old 3 w) (old 3 H) (old 3 T) (old 3 q)) := of_eq (by simp only [StructuralListSyntax.consCode_rename]) (HornBinderRules.under_body 3 hco A)
-  have hhead3 : Derives Δ (OriginalTransformRowSyntax.run 1 (old 3 w) (old 3 mode) (old 3 depth) (old 3 parameter) (old 3 h) (old 3 H)) := of_eq (by simp only [OriginalTransformRowSyntax.run_rename]) (HornBinderRules.under_body 3 hhead A)
-  have htail3 : Derives Δ (OriginalArgumentFieldSyntax.fields (old 3 w) (old 3 mode) (old 3 depth) (old 3 parameter) (old 3 ell) (old 3 t) (old 3 T)) := of_eq (by simp only [OriginalArgumentFieldSyntax.fields_rename]) (HornBinderRules.under_body 3 htail A)
+  move_facts (HornBinderRules.under_body 3 · A) with [hs => hs3 : successor_rename, hci => hci3, hco => hco3,
+    hhead => hhead3 : OriginalTransformRowSyntax.run_rename,
+    htail => htail3 : OriginalArgumentFieldSyntax.fields_rename]
   have hA : Derives Δ A := .hyp (Or.inl rfl)
   exact at_index hZ3 (old 3 w) (old 3 mode) (old 3 depth) (old 3 parameter) (old 3 ell) (old 3 k) (old 3 h) (old 3 t) (old 3 H) (old 3 T) (old 3 n) (old 3 q) (slot 3 0) (slot 3 1) (slot 3 2) hw3 hh3 ht3 hH3 hT3 hell3 hs3 hci3 hco3 hhead3 htail3 (.conjL hA) (.conjL (.conjR hA)) (.conjR (.conjR hA))
 

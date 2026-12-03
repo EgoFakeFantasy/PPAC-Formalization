@@ -4,18 +4,12 @@ Reuse the EXISTING Hom, SquareComm, IsPushout and actual graph composition. -/
 import PPAC.Migration.ConstructionProbePushoutSyntax
 
 namespace PPAC.Migration.ConstructionPushoutPasting
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbePushout (Hom SquareComm IsPushout composition_value composition_preserves)
 open ConstructionProbeMappedPath (NodeMap exists_node_map)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Compose the given internal homomorphisms using the existing native constructor. -/
 theorem exists_hom_comp (hM : FirstOrder.Theory.Models M nativeZF)
@@ -197,124 +191,5 @@ theorem of_id (hM : FirstOrder.Theory.Models M nativeZF)
       ((ForcingSupportSize.native_mapsTo hM B Q t).mp ht.1).1.1
     intro x y
     exact (identity_comp hR.1 hIB x y).trans (hRI x y).symm
-
-def flipSentence {m : Nat} (B C D mulB mulC mulD eB eC eD ab ac bd cd : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ConstructionProbePushoutSyntax.isPushout C B D mulC mulB mulD eC eB eD ab ac bd cd) (ConstructionProbePushoutSyntax.isPushout B C D mulB mulC mulD eB eC eD ac ab cd bd))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, 
-      ConstructionProbePushoutSyntax.isPushout_freeClosed
-      
-      
-      ]
-
-theorem flip_models {m : Nat} (B C D mulB mulC mulD eB eC eD ab ac bd cd : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (flipSentence B C D mulB mulC mulD eB eC eD ab ac bd cd)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (flipSentence B C D mulB mulC mulD eB eC eD ab ac bd cd)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    
-    
-    ConstructionProbePushoutSyntax.isPushout_semantics hM
-    
-    
-    ]
-  exact flip
-
-theorem flip_kernel_certificate {m : Nat} (B C D mulB mulC mulD eB eC eD ab ac bd cd : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (flipSentence B C D mulB mulC mulD eB eC eD ab ac bd cd)) :=
-  ModelTransfer.derives (fun _ hM => flip_models B C D mulB mulC mulD eB eC eD ab ac bd cd hM)
-
-def pasteSentence {m : Nat} (A B C D E F mulB mulC mulD mulE mulF eB eC eD eE eF ab ac bd cd be df ef ae cf : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo ab A B)) (.imp (ConstructionProbePushoutSyntax.hom B D mulB mulD eB eD bd) (.imp (ConstructionProbePushoutSyntax.hom C D mulC mulD eC eD cd) (.imp (ConstructionProbePushoutSyntax.hom B E mulB mulE eB eE be) (.imp (ConstructionProbePushoutSyntax.hom D F mulD mulF eD eF df) (.imp (ConstructionProbeMappedPathSyntax.nodeMap ab be ae) (.imp (ConstructionProbeMappedPathSyntax.nodeMap cd df cf) (.imp (ConstructionProbePushoutSyntax.isPushout C B D mulC mulB mulD eC eB eD ab ac bd cd) (.imp (ConstructionProbePushoutSyntax.isPushout D E F mulD mulE mulF eD eE eF be bd ef df) (ConstructionProbePushoutSyntax.isPushout C E F mulC mulE mulF eC eE eF ae ac ef cf))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, ProjectSyntax.freeClosed,
-      ConstructionProbePushoutSyntax.isPushout_freeClosed,
-      ConstructionProbePushoutSyntax.hom_freeClosed,
-      
-      ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-
-theorem paste_models {m : Nat} (A B C D E F mulB mulC mulD mulE mulF eB eC eD eE eF ab ac bd cd be df ef ae cf : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (pasteSentence A B C D E F mulB mulC mulD mulE mulF eB eC eD eE eF ab ac bd cd be df ef ae cf)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (pasteSentence A B C D E F mulB mulC mulD mulE mulF eB eC eD eE eF ab ac bd cd be df ef ae cf)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.mapsTo_semantics (M := M),
-    ConstructionProbePushoutSyntax.isPushout_semantics hM,
-    ConstructionProbePushoutSyntax.hom_semantics hM,
-    
-    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
-  exact paste hM
-
-theorem paste_kernel_certificate {m : Nat} (A B C D E F mulB mulC mulD mulE mulF eB eC eD eE eF ab ac bd cd be df ef ae cf : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (pasteSentence A B C D E F mulB mulC mulD mulE mulF eB eC eD eE eF ab ac bd cd be df ef ae cf)) :=
-  ModelTransfer.derives (fun _ hM => paste_models A B C D E F mulB mulC mulD mulE mulF eB eC eD eE eF ab ac bd cd be df ef ae cf hM)
-
-def cancelSentence {m : Nat} (A B C D E F mulB mulC mulD mulE mulF eB eC eD eE eF ab ac bd cd be df ef ae cf : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo ab A B)) (.imp (ConstructionProbePushoutSyntax.hom B D mulB mulD eB eD bd) (.imp (ConstructionProbePushoutSyntax.hom C D mulC mulD eC eD cd) (.imp (ConstructionProbePushoutSyntax.hom B E mulB mulE eB eE be) (.imp (ConstructionProbePushoutSyntax.hom D F mulD mulF eD eF df) (.imp (ConstructionProbeMappedPathSyntax.nodeMap ab be ae) (.imp (ConstructionProbeMappedPathSyntax.nodeMap cd df cf) (.imp (ConstructionProbePushoutSyntax.isPushout C B D mulC mulB mulD eC eB eD ab ac bd cd) (.imp (ConstructionProbePushoutSyntax.squareComm be bd ef df) (.imp (ConstructionProbePushoutSyntax.isPushout C E F mulC mulE mulF eC eE eF ae ac ef cf) (ConstructionProbePushoutSyntax.isPushout D E F mulD mulE mulF eD eE eF be bd ef df)))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, ProjectSyntax.freeClosed,
-      ConstructionProbePushoutSyntax.isPushout_freeClosed,
-      ConstructionProbePushoutSyntax.hom_freeClosed,
-      ConstructionProbePushoutSyntax.squareComm_freeClosed,
-      ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-
-theorem cancel_models {m : Nat} (A B C D E F mulB mulC mulD mulE mulF eB eC eD eE eF ab ac bd cd be df ef ae cf : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (cancelSentence A B C D E F mulB mulC mulD mulE mulF eB eC eD eE eF ab ac bd cd be df ef ae cf)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (cancelSentence A B C D E F mulB mulC mulD mulE mulF eB eC eD eE eF ab ac bd cd be df ef ae cf)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.mapsTo_semantics (M := M),
-    ConstructionProbePushoutSyntax.isPushout_semantics hM,
-    ConstructionProbePushoutSyntax.hom_semantics hM,
-    ConstructionProbePushoutSyntax.squareComm_semantics hM,
-    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
-  exact cancel_left hM
-
-theorem cancel_kernel_certificate {m : Nat} (A B C D E F mulB mulC mulD mulE mulF eB eC eD eE eF ab ac bd cd be df ef ae cf : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (cancelSentence A B C D E F mulB mulC mulD mulE mulF eB eC eD eE eF ab ac bd cd be df ef ae cf)) :=
-  ModelTransfer.derives (fun _ hM => cancel_models A B C D E F mulB mulC mulD mulE mulF eB eC eD eE eF ab ac bd cd be df ef ae cf hM)
-
-def identitySentence {m : Nat} (A B mulA mulB eA eB f idA idB : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ConstructionProbePushoutSyntax.hom A B mulA mulB eA eB f)
-      (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph A idA))
-        (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph B idB))
-          (ConstructionProbePushoutSyntax.isPushout B A B mulB mulA mulB eB eA eB idA f f idB))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, ProjectSyntax.freeClosed,
-      ConstructionProbePushoutSyntax.hom_freeClosed, ConstructionProbePushoutSyntax.isPushout_freeClosed]
-
-theorem identity_models {m : Nat} (A B mulA mulB eA eB f idA idB : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (identitySentence A B mulA mulB eA eB f idA idB)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (identitySentence A B mulA mulB eA eB f idA idB)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionProbePushoutSyntax.hom_semantics hM,
-    ForcingConditionGraphs.identityGraph_semantics (M := M),
-    ConstructionProbePushoutSyntax.isPushout_semantics hM]
-  exact of_id hM
-
-theorem identity_kernel_certificate {m : Nat} (A B mulA mulB eA eB f idA idB : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (identitySentence A B mulA mulB eA eB f idA idB)) :=
-  ModelTransfer.derives (fun _ hM => identity_models A B mulA mulB eA eB f idA idB hM)
 
 end PPAC.Migration.ConstructionPushoutPasting

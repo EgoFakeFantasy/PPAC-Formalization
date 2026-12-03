@@ -58,9 +58,6 @@ theorem value_renameFor {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.F
   simp only [valueFor, MinimalPredicates.separated_rename, rowParams_map]
 def existsValueFor {k m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n h : Fin m) : Formula m := .ex
   (valueFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc h.castSucc (Fin.last m))
-private theorem existsValue_rename {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n h : Fin m) (r : Fin m → Fin l) :
-    (existsValueFor φ R H w z f j n h).rename r = existsValueFor φ R H (r w) (r z) (r f) (r j) (r n) (r h) := by
-  simp only [existsValueFor, Formula.rename, value_renameFor, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem value_atFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n h v t : Fin m)
     (hv : Derives Γ (valueFor φ R H w z f j n h v)) : Derives Γ ((Formula.mem t v).iff ((Formula.mem t w).conj (rowFor φ R H w z f j n h t))) := by
@@ -201,34 +198,12 @@ def evaluationFor {k m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (
 theorem evaluation_renameFor {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n v : Fin m) (r : Fin m → Fin l) :
     (evaluationFor φ R H w z f j n v).rename r = evaluationFor φ R H (r w) (r z) (r f) (r j) (r n) (r v) := by
   simp only [evaluationFor, Formula.rename, graph_renameFor, value_renameFor, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-def existsEvaluationFor {k m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n : Fin m) : Formula m := .ex
-  (evaluationFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc (Fin.last m))
-private theorem existsEvaluation_rename {k m l} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n : Fin m) (r : Fin m → Fin l) :
-    (existsEvaluationFor φ R H w z f j n).rename r = existsEvaluationFor φ R H (r w) (r z) (r f) (r j) (r n) := by
-  simp only [existsEvaluationFor, Formula.rename, evaluation_renameFor, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_evaluationFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n h v : Fin m)
     (hg : Derives Γ (graphFor φ R H w z f j h n)) (hv : Derives Γ (valueFor φ R H w z f j n h v)) : Derives Γ (evaluationFor φ R H w z f j n v) := by
   apply Derives.exI h
   exact of_eq (by simp only [Formula.instantiate, Formula.rename, graph_renameFor, value_renameFor,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI hg hv)
-
-theorem evaluation_existsFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
-    (w z f j n : Fin m) (hn : Derives Γ (OrdinalSyntax.ordinal n)) : Derives Γ (existsEvaluationFor φ R H w z f j n) := by
-  let G := graphFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) n.castSucc
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  apply Derives.exE (p := G) (exists_graphFor φ hZ R H w z f j n hn)
-  have hG : Derives Δ G := .hyp (Or.inl rfl)
-  let V := valueFor φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Ξ := Context.add V (Context.image Formula.raise Δ)
-  apply Derives.exE (p := V) (exists_valueFor φ (ZFContext.under hZ G) R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc (Fin.last m))
-  have hV : Derives Ξ V := .hyp (Or.inl rfl)
-  have hG2 := of_eq (graph_renameFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) n.castSucc Fin.castSucc) (under hG V)
-  have he := intro_evaluationFor φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hG2 hV
-  have ho : Derives Ξ (existsEvaluationFor φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc n.castSucc.castSucc) := by
-    apply Derives.exI (Fin.last (m+1))
-    exact of_eq (by simp only [Formula.instantiate, evaluation_renameFor, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) he
-  exact of_eq (by simp only [Formula.raise, existsEvaluation_rename]) ho
 
 private theorem value_history_subst {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n h t v : Fin m)
     (he : Derives Γ (.equal h t)) (hv : Derives Γ (valueFor φ R H w z f j n h v)) : Derives Γ (valueFor φ R H w z f j n t v) := by
@@ -239,10 +214,8 @@ private theorem value_history_subst {k m} {Γ : Context m} (φ : ForcingAtomCode
 theorem evaluation_uniqueFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
     (w z f j n v u : Fin m) (hn : Derives Γ (OrdinalSyntax.ordinal n))
     (hv : Derives Γ (evaluationFor φ R H w z f j n v)) (hu : Derives Γ (evaluationFor φ R H w z f j n u)) : Derives Γ (.equal v u) := by
-  let G := (graphFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) n.castSucc).conj (valueFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc (Fin.last m) v.castSucc)
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  apply Derives.exE (p := G) hv
-  have hG : Derives Δ G := .hyp (Or.inl rfl)
+  obtain_object hG : G := (graphFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc (Fin.last m) n.castSucc).conj (valueFor φ R H w.castSucc z.castSucc f.castSucc j.castSucc n.castSucc (Fin.last m) v.castSucc)
+    from hv in Δ : Γ
   have hu1 := of_eq (evaluation_renameFor φ R H w z f j n u Fin.castSucc) (under hu G)
   let T := (graphFor φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc (Fin.last (m+1)) n.castSucc.castSucc).conj
     (valueFor φ R H w.castSucc.castSucc z.castSucc.castSucc f.castSucc.castSucc j.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1)) u.castSucc.castSucc)
@@ -284,10 +257,8 @@ theorem edge_evaluationFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Template
 theorem evaluation_edgeFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
     (w z f j g d n v : Fin m) (hd : Derives Γ (OrdinalSyntax.ordinal d)) (hn : Derives Γ (.mem n d))
     (hg : Derives Γ (graphFor φ R H w z f j g d)) (hv : Derives Γ (evaluationFor φ R H w z f j n v)) : Derives Γ (GraphSyntax.edge g n v) := by
-  let T := GraphSyntax.edge g.castSucc n.castSucc (Fin.last m)
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) (GraphProperties.output_exists g d n (.conjL hg) hn)
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := GraphSyntax.edge g.castSucc n.castSucc (Fin.last m)
+    from (GraphProperties.output_exists g d n (.conjL hg) hn) in Δ : Γ
   have hd1 := of_eq (OrdinalSyntax.ordinal_rename d Fin.castSucc) (under hd T)
   have hg1 := of_eq (graph_renameFor φ R H w z f j g d Fin.castSucc) (under hg T)
   have hv1 := of_eq (evaluation_renameFor φ R H w z f j n v Fin.castSucc) (under hv T)
@@ -344,17 +315,6 @@ theorem compiled_to_readFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templat
     (old 2 g) (old 2 d) (old 2 n) (slot 2 0) hd2 hn2 hg2 (.conjL hT)
   have ho := ForcingCodeStep.intro_read (old 2 w) (old 2 g) (old 2 n) (old 2 a) (old 2 f) (old 2 Q) (slot 2 0) (slot 2 1) he (.conjL (.conjR hT)) (.conjR (.conjR hT))
   exact of_eq (ForcingCodeStep.read_rename w g n a f Q (old 2)).symm ho
-
-/-- The old arbitrary-history read is now identified with the actual
-independently specified recursive interpretation, on every bounded index. -/
-theorem bounded_read_iffFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
-    (w z f j g d a n Q : Fin m) (hd : Derives Γ (OrdinalSyntax.ordinal d)) (hn : Derives Γ (.mem n d))
-    (hg : Derives Γ (graphFor φ R H w z f j g d)) : Derives Γ ((ForcingCodeStep.read w g n a f Q).iff (compiledFor φ R H w z f j a n Q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact read_to_compiledFor φ (ZFContext.add hZ _) R H w z f j g d a n Q (add hd _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact compiled_to_readFor φ (ZFContext.add hZ _) R H w z f j g d a n Q (add hd _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
 
 theorem target_typeFor {k m} {Γ : Context m} (φ : ForcingAtomCode.Templates k) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a n Q : Fin m)
     (hc : Derives Γ (compiledFor φ R H w z f j a n Q)) : Derives Γ (FormulaCodeSyntax.formulaCode w Q a f) := by
@@ -439,16 +399,9 @@ theorem evaluation_rename {k m l} (R : Source.Formula (k+2)) (H : Source.Formula
     (evaluation R H w z f j n v).rename r = evaluation R H (r w) (r z) (r f) (r j) (r n) (r v) :=
   evaluation_renameFor (ForcingAtomCode.originalTemplates R) R H w z f j n v r
 
-abbrev existsEvaluation {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n : Fin m) : Formula m :=
-  existsEvaluationFor (ForcingAtomCode.originalTemplates R) R H w z f j n
-
 theorem intro_evaluation {k m} {Γ : Context m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n h v : Fin m)
     (hg : Derives Γ (graph R H w z f j h n)) (hv : Derives Γ (value R H w z f j n h v)) : Derives Γ (evaluation R H w z f j n v) :=
   intro_evaluationFor (ForcingAtomCode.originalTemplates R) R H w z f j n h v hg hv
-
-theorem evaluation_exists {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
-    (w z f j n : Fin m) (hn : Derives Γ (OrdinalSyntax.ordinal n)) : Derives Γ (existsEvaluation R H w z f j n) :=
-  evaluation_existsFor (ForcingAtomCode.originalTemplates R) hZ R H w z f j n hn
 
 theorem evaluation_unique {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
     (w z f j n v u : Fin m) (hn : Derives Γ (OrdinalSyntax.ordinal n))
@@ -487,66 +440,8 @@ theorem compiled_to_read {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R 
     (hg : Derives Γ (graph R H w z f j g d)) (hc : Derives Γ (compiled R H w z f j a n Q)) : Derives Γ (ForcingCodeStep.read w g n a f Q) :=
   compiled_to_readFor (ForcingAtomCode.originalTemplates R) hZ R H w z f j g d a n Q hd hn hg hc
 
-theorem bounded_read_iff {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (R : Source.Formula (k+2)) (H : Source.Formula (k+1))
-    (w z f j g d a n Q : Fin m) (hd : Derives Γ (OrdinalSyntax.ordinal d)) (hn : Derives Γ (.mem n d))
-    (hg : Derives Γ (graph R H w z f j g d)) : Derives Γ ((ForcingCodeStep.read w g n a f Q).iff (compiled R H w z f j a n Q)) :=
-  bounded_read_iffFor (ForcingAtomCode.originalTemplates R) hZ R H w z f j g d a n Q hd hn hg
-
 theorem target_type {k m} {Γ : Context m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a n Q : Fin m)
     (hc : Derives Γ (compiled R H w z f j a n Q)) : Derives Γ (FormulaCodeSyntax.formulaCode w Q a f) :=
   target_typeFor (ForcingAtomCode.originalTemplates R) R H w z f j a n Q hc
-
-def recursionSentence {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j : Fin m) : Source.Sentence :=
-  (recursors R H w z f j).close
-theorem recursion_kernel_certificate {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (recursionSentence R H w z f j)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  exact all_unique (ZFContext.source_ZF m) R H w z f j
-
-def evaluationSentence {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n : Fin m) : Source.Sentence :=
-  ((OrdinalSyntax.ordinal n).imp (existsEvaluation R H w z f j n)).close
-theorem evaluation_kernel_certificate {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (evaluationSentence R H w z f j n)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  exact evaluation_exists (ZFContext.add (ZFContext.source_ZF m) _) R H w z f j n (.hyp (Or.inl rfl))
-
-def evaluationUniqueSentence {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n v u : Fin m) : Source.Sentence :=
-  ((OrdinalSyntax.ordinal n).imp ((evaluation R H w z f j n v).imp ((evaluation R H w z f j n u).imp (Formula.equal v u)))).close
-theorem evaluationUnique_kernel_certificate {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j n v u : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (evaluationUniqueSentence R H w z f j n v u)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact evaluation_unique (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) R H w z f j n v u (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-def boundedReadSentence {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j g d a n Q : Fin m) : Source.Sentence :=
-  ((OrdinalSyntax.ordinal d).imp ((Formula.mem n d).imp ((graph R H w z f j g d).imp ((ForcingCodeStep.read w g n a f Q).iff (compiled R H w z f j a n Q))))).close
-theorem boundedRead_kernel_certificate {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j g d a n Q : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (boundedReadSentence R H w z f j g d a n Q)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact bounded_read_iff (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) R H w z f j g d a n Q (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-def targetTypeSentence {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a n Q : Fin m) : Source.Sentence :=
-  ((compiled R H w z f j a n Q).imp (FormulaCodeSyntax.formulaCode w Q a f)).close
-theorem targetType_kernel_certificate {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a n Q : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (targetTypeSentence R H w z f j a n Q)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  exact target_type R H w z f j a n Q (.hyp (Or.inl rfl))
 
 end PPAC.Migration.ForcingCodeRecursion

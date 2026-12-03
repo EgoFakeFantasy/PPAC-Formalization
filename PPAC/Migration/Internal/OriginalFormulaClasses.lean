@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectOriginalArgumentFields
+import PPAC.Migration.Internal.OriginalArgumentFullProgramBridge
 
 /-! 原完整28规则表中全部十一kind3公式规则的精确分类；原表保持不变。 -/
 namespace PPAC.Migration.Internal.OriginalFormulaClasses

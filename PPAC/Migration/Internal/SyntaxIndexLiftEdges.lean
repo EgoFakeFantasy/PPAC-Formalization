@@ -9,11 +9,6 @@ def valueLaw {m} (r a g : Fin m) : Formula m := .all (.all
   ((edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
     (value r.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))))
 
-theorem valueLaw_rename {m n} (r a g : Fin m) (ρ : Fin m → Fin n) :
-    (valueLaw r a g).rename ρ = valueLaw (ρ r) (ρ a) (ρ g) := by
-  simp only [valueLaw, Formula.iff, Formula.rename, edge_rename, value_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem all_edges {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c u v g : Fin m)
     (hw : Derives Γ (omega w)) (hh : Derives Γ (lifted w r a c u v g)) : Derives Γ (valueLaw r a g) := by
   apply Derives.allI
@@ -44,9 +39,7 @@ theorem successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c
     Derives Γ ((edge g i j).iff (edge r k l)) := by
   have he := SyntaxIndexLift.edge_iff hZ w r a c u v g i j hw hh
   apply Derives.conjI
-  · apply Derives.impI
-    let E := edge g i j
-    let Ξ := Context.add E Γ
+  · assume_object E : edge g i j in_context Ξ := Γ
     have hv := Derives.impE (add (.conjL he) E) (.hyp (Or.inl rfl))
     have hkNat := StructuralListTraceOrder.member_member (ZFContext.add hZ E) w k a
       (add hw E) (add (.conjL (.conjL (.conjL hh))) E) (add hk E)

@@ -18,14 +18,10 @@ theorem exists_base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e : F
   have heW := StructuralListUnits.member hZ w z e hw hz he
   have hf := SequenceLogic.empty_sequence z w hz
   have hg := SequenceAppend.exists_append (ZFContext.arithmetic hZ).base e z z e w hf heW he
-  let G := SequenceSyntax.append (Fin.last m) e.castSucc z.castSucc z.castSucc e.castSucc w.castSucc
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  change Derives Γ (.ex G) at hg
-  apply Derives.exE (p := G) hg
+  obtain_object [change] G := SequenceSyntax.append (Fin.last m) e.castSucc z.castSucc z.castSucc e.castSucc w.castSucc
+    from hg in Δ : Γ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ G
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw G
-  have hz1 : Derives Δ (empty z.castSucc) := by simpa only [Formula.raise, empty_rename] using under hz G
-  have he1 : Derives Δ (successor e.castSucc z.castSucc) := by simpa only [Formula.raise, successor_rename] using under he G
+  move_facts (under · G) with [hw => hw1, hz => hz1 : empty_rename, he => he1 : successor_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hedge := StructuralListTraceRows.new_edge _ _ _ _ (.conjL (.conjR hG))
   have hnil := StructuralNil.at_unit hZ1 _ _ _ hw1 hz1 he1
@@ -36,11 +32,8 @@ theorem exists_base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e : F
 theorem valid_unit {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (he : Derives Γ (successor e z)) : Derives Γ (valid w e) := by
   have hf := exists_base hZ w z e hw hz he
-  let F := trace w.castSucc z.castSucc e.castSucc z.castSucc e.castSucc (Fin.last m) e.castSucc
-  let Δ := Context.add F (Context.image Formula.raise Γ)
-  change Derives Γ (.ex F) at hf
-  apply Derives.exE (p := F) hf
-  have hF : Derives Δ F := .hyp (Or.inl rfl)
+  obtain_object [change] hF : F := trace w.castSucc z.castSucc e.castSucc z.castSucc e.castSucc (Fin.last m) e.castSucc
+    from hf in Δ : Γ
   have hout := intro_valid _ _ _ _ _ _ _ hF
   simpa only [Formula.raise, valid_rename] using hout
 
@@ -50,8 +43,7 @@ theorem valid_nil {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m
   let Δ := Context.add U (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply StructuralListUnits.with_units w _ hw
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ U
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw U
-  have hn2 : Derives Δ (nilCode w.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, nilCode_rename] using OrderedPairElimination.under_two hn U
+  move_facts (OrderedPairElimination.under_two · U) with [hw => hw2, hn => hn2]
   have hU : Derives Δ U := .hyp (Or.inl rfl)
   have hne := StructuralNil.value hZ2 _ _ _ _ hw2 (.conjL hU) (.conjR hU) hn2
   have hv := valid_unit hZ2 _ _ _ hw2 (.conjL hU) (.conjR hU)

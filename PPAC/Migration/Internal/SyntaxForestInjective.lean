@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectSyntaxConstructors
+import PPAC.Migration.Internal.SyntaxVariables
 
 /-! 同一原森林码反向恢复全部给定字段；不以同输入编码唯一性冒充此方向。 -/
 namespace PPAC.Migration.Internal.SyntaxForestInjective

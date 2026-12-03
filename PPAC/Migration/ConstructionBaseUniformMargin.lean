@@ -5,20 +5,14 @@ import PPAC.Migration.ConstructionPrincipalSumBridge
 import PPAC.Migration.ConstructionProbeLetterIntervals
 
 namespace PPAC.Migration.ConstructionBaseUniformMargin
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionRealCuts
 open ConstructionBaseWeights (Digits)
 open ConstructionBaseMonoid (AdditionGraph Divides)
 open ConstructionProbeLetterIntervals (UniformMargins)
 open ConstructionProbeLetterFloor (HeightOrder)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The source full supremum margin already proved for Base supplies the
 current probe UniformMargins input on the very same height/cost graphs. -/

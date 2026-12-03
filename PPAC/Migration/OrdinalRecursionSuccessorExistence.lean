@@ -14,22 +14,9 @@ theorem exists_extension {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n 
     (ht : Derives Γ (total p ρ)) (hd : Derives Γ (ordinal d)) (hf : Derives Γ (recursor p ρ f d)) :
     Derives Γ (extensionExists p ρ f d) := by
   have hex := evaluate p ρ d f ht hd hf
-  let V := operator p (paramsUp ρ) d.castSucc f.castSucc (Fin.last m)
-  let Ξ := Context.add V (Context.image Formula.raise Γ)
-  change Derives Γ (.ex V) at hex
-  apply Derives.exE (p := V) hex
-  have he' : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he V
-  have hfoundation' : Derives Ξ (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hfoundation V
-  have hp' : Derives Ξ (Source.SetLanguage.pairing.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hp V
-  have hu' : Derives Ξ (Source.SetLanguage.union.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hu V
-  have hd' : Derives Ξ (ordinal d.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under hd V
-  have hf' : Derives Ξ (recursor p (paramsUp ρ) f.castSucc d.castSucc) := by
-    simpa only [Formula.raise, recursor_rename] using under hf V
+  obtain_object [change] V := operator p (paramsUp ρ) d.castSucc f.castSucc (Fin.last m) from hex in Ξ : Γ
+  move_facts (under · V) with [he => he' : closed_rename, hfoundation => hfoundation' : closed_rename,
+    hp => hp' : closed_rename, hu => hu' : closed_rename, hd => hd' : ordinal_rename, hf => hf' : recursor_rename]
   have hV : Derives Ξ V := .hyp (Or.inl rfl)
   have hn := OrdinalEmpty.no_self d.castSucc (.conjL (.conjR hd'))
   have hG := GraphInsertExistence.exists_extension f.castSucc d.castSucc d.castSucc (Fin.last m) hp' hu' he' (.conjL hf') hn
@@ -87,22 +74,9 @@ theorem successor_of_exists {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin
     (hu : Derives Γ (Source.SetLanguage.union.rename Fin.elim0))
     (ht : Derives Γ (total p ρ)) (hd : Derives Γ (ordinal d)) (hf : Derives Γ (recursorExists p ρ d)) :
     Derives Γ (successorExists p ρ d) := by
-  let F := recursor p (paramsUp ρ) (Fin.last m) d.castSucc
-  let Ξ := Context.add F (Context.image Formula.raise Γ)
-  change Derives Γ (.ex F) at hf
-  apply Derives.exE (p := F) hf
-  have he' : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he F
-  have hfoundation' : Derives Ξ (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hfoundation F
-  have hp' : Derives Ξ (Source.SetLanguage.pairing.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hp F
-  have hu' : Derives Ξ (Source.SetLanguage.union.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hu F
-  have ht' : Derives Ξ (total p (paramsUp ρ)) := by
-    simpa only [Formula.raise, total_rename] using under ht F
-  have hd' : Derives Ξ (ordinal d.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under hd F
+  obtain_object [change] F := recursor p (paramsUp ρ) (Fin.last m) d.castSucc from hf in Ξ : Γ
+  move_facts (under · F) with [he => he' : closed_rename, hfoundation => hfoundation' : closed_rename,
+    hp => hp' : closed_rename, hu => hu' : closed_rename, ht => ht' : total_rename, hd => hd' : ordinal_rename]
   have hF : Derives Ξ F := .hyp (Or.inl rfl)
   have hx := exists_extension p (paramsUp ρ) (Fin.last m) d.castSucc he' hfoundation' hp' hu' ht' hd' hF
   simpa only [Formula.raise, successorExists_rename] using successor_from_extension p (paramsUp ρ) (Fin.last m) d.castSucc hx

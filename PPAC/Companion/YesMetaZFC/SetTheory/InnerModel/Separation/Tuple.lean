@@ -29,16 +29,6 @@ theorem rt_tuple_inj_l {n} {e f : Fin (n + 1) → M.Domain} {p : M.Domain}
     obtain ⟨h0, hqr⟩ := kpair_injective_l M hq hr; subst r
     exact funext (Fin.cases h0 (congrFun (ih he hf)))
 
-theorem rt_tuple_unique_l (hE : Extensional M) {n} {e : Fin (n + 1) → M.Domain} {p q : M.Domain}
-    (hp : Rt_tuple_d e p) (hq : Rt_tuple_d e q) : p = q := by
-  induction n generalizing p q with
-  | zero => exact hp.trans hq.symm
-  | succ n ih =>
-    obtain ⟨r, hr, hp⟩ := hp
-    obtain ⟨s, hs, hq⟩ := hq
-    have he := ih hp hq; subst s
-    exact kpair_unique_l M hE hr hs
-
 theorem rt_tuple_exists_l (hKP : M.Models KP) {n} (e : Fin (n + 1) → M.Domain) : ∃ p, Rt_tuple_d e p := by
   induction n with
   | zero => exact ⟨e 0, rfl⟩

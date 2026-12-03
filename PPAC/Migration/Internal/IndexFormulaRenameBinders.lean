@@ -14,13 +14,7 @@ theorem zf_under_three {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (B : Fo
 
 theorem eliminate_three {m} {Γ : Context m} (B : Formula (m+3)) (P : Formula m)
     (he : Derives Γ (.ex (.ex (.ex B))))
-    (hc : Derives (Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))) P.raise.raise.raise) : Derives Γ P := by
-  apply Derives.exE he
-  apply Derives.exE (.hyp (Or.inl rfl))
-  apply Derives.exE (.hyp (Or.inl rfl))
-  refine Derives.weaken ?_ hc
-  rintro p (hp | ⟨s1, ⟨s2, hs, h2⟩, h1⟩)
-  · exact Or.inl hp
-  · exact Or.inr ⟨s1, Or.inr ⟨s2, Or.inr hs, h2⟩, h1⟩
+    (hc : Derives (Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))) P.raise.raise.raise) : Derives Γ P :=
+  IterationExtensionExistence.eliminate_three B P he hc
 
 end PPAC.Migration.Internal.IndexFormulaRenameBinders

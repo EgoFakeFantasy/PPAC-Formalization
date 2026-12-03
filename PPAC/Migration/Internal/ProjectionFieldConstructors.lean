@@ -14,7 +14,6 @@ def positivePremise : Expr 4 := Expr.node (.literal 1) (List.ofFn (ProjectionTra
 
 theorem zero_head : ObjectProjection.fieldZero.head = Expr.node (.literal 2) (List.ofFn ProjectionGetConstructors.zeroFields) := rfl
 theorem positive_head : ObjectProjection.fieldPositive.head = Expr.node (.literal 2) (List.ofFn positiveFields) := rfl
-theorem positive_premises : ObjectProjection.fieldPositive.premises = [positivePremise] := rfl
 
 theorem zero_checked {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) (hx : Derives Γ (empty x)) (hy : Derives Γ (empty y)) :

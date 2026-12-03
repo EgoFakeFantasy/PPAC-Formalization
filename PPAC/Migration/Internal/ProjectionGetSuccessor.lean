@@ -80,9 +80,7 @@ theorem correct_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i
   apply Derives.allI
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
   have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise.raise := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (lift hw)
-  have hs2 : Derives Δ (successor s.castSucc.castSucc i.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (lift hs)
-  have hc2 : Derives Δ (correct w.castSucc.castSucc i.castSucc.castSucc) := of_eq (by simp only [Formula.raise, correct_rename]) (lift hc)
+  move_facts lift with [hw => hw2, hs => hs2 : successor_rename, hc => hc2 : correct_rename]
   exact checked_iff (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) _ (Fin.last m).castSucc _ _ (Fin.last (m+1)) hw2 (lift hi) hs2 hc2
 
 end PPAC.Migration.Internal.ProjectionGetSuccessor

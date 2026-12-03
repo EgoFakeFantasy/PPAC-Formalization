@@ -12,14 +12,10 @@ theorem predecessor_sum {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hk : Derives Γ (.mem k w))
     (hs : Derives Γ (successor s r)) (hl : Derives Γ (sum w s k l)) : Derives Γ (predecessorSum w r k l) := by
   have hq := ZFArithmetic.add_exists hZ w r k hw hr hk
-  let Q := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc r.castSucc k.castSucc (Fin.last m))
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Q) at hq
-  apply Derives.exE (p := Q) hq
+  obtain_object [change] Q := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc r.castSucc k.castSucc (Fin.last m))
+    from hq in Δ : Γ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ Q
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Q
-  have hs1 : Derives Δ (successor s.castSucc r.castSucc) := by simpa only [Formula.raise, successor_rename] using under hs Q
-  have hl1 : Derives Δ (sum w.castSucc s.castSucc k.castSucc l.castSucc) := by simpa only [Formula.raise, sum_rename] using under hl Q
+  move_facts (under · Q) with [hw => hw1, hs => hs1 : successor_rename, hl => hl1 : sum_rename]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hsucc := NaturalAdditionAlgebraLaws.shift_forward (ZFContext.arithmetic hZ1) _ _ _ _ _ _ (ZFContext.recAdd hZ1)
     (ZFContext.separation hZ1 NaturalAdditionShift.matrix) hw1 (under hr Q) hs1 (under hk Q) (.conjR hQ) hl1
@@ -32,10 +28,8 @@ theorem old_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s k l :
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hk : Derives Γ (.mem k w))
     (hs : Derives Γ (successor s r)) (hl : Derives Γ (sum w s k l)) : Derives Γ (.mem k l) := by
   have hp := predecessor_sum hZ w r s k l hw hr hk hs hl
-  let P := ((Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc r.castSucc k.castSucc (Fin.last m))).conj (successor l.castSucc (Fin.last m))
-  let Δ := Context.add P (Context.image Formula.raise Γ)
-  change Derives Γ (.ex P) at hp
-  apply Derives.exE (p := P) hp
+  obtain_object [change] P := ((Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc r.castSucc k.castSucc (Fin.last m))).conj (successor l.castSucc (Fin.last m))
+    from hp in Δ : Γ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ P
   have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw P
   have hP : Derives Δ P := .hyp (Or.inl rfl)
@@ -47,13 +41,10 @@ theorem swap_successors {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s
     (hs : Derives Γ (successor s r)) (hj : Derives Γ (successor j k))
     (hl : Derives Γ (sum w s k l)) : Derives Γ (sum w r j l) := by
   have hp := predecessor_sum hZ w r s k l hw hr hk hs hl
-  let P := ((Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc r.castSucc k.castSucc (Fin.last m))).conj (successor l.castSucc (Fin.last m))
-  let Δ := Context.add P (Context.image Formula.raise Γ)
-  change Derives Γ (.ex P) at hp
-  apply Derives.exE (p := P) hp
+  obtain_object [change] P := ((Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc r.castSucc k.castSucc (Fin.last m))).conj (successor l.castSucc (Fin.last m))
+    from hp in Δ : Γ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ P
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw P
-  have hj1 : Derives Δ (successor j.castSucc k.castSucc) := by simpa only [Formula.raise, successor_rename] using under hj P
+  move_facts (under · P) with [hw => hw1, hj => hj1 : successor_rename]
   have hP : Derives Δ P := .hyp (Or.inl rfl)
   have hout := ZFArithmetic.add_succ_backward hZ1 _ _ _ _ _ _ hw1 (under hr P) (under hk P) hj1 (.conjR (.conjL hP)) (.conjR hP)
   simpa only [Formula.raise, sum_rename] using hout

@@ -5,7 +5,6 @@ namespace PPAC.Migration.Internal.SyntaxMixedFormulaEvaluationSyntax
 open SyntaxRenameQuerySyntax (of_eq)
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax
 open SyntaxMixedFormulaRecursionSyntax
-open SyntaxMixedFormulaRecursionSyntax (one one_map)
 
 def data {m} (w s f n y : Fin m) : Formula m := (successor s n).conj ((graph w f s).conj (edge f n y))
 
@@ -14,26 +13,13 @@ def evaluation {m} (w n y : Fin m) : Formula m := .ex (.ex
 
 def existsValue {m} (w n : Fin m) : Formula m := .ex (evaluation w.castSucc n.castSucc (Fin.last m))
 
-def uniqueValue {m} (w n y : Fin m) : Formula m := .all
-  ((evaluation w.castSucc n.castSucc (Fin.last m)).imp (.equal (Fin.last m) y.castSucc))
-
-def fiber {m} (w n : Fin m) : Formula m := .ex
-  ((evaluation w.castSucc n.castSucc (Fin.last m)).conj (uniqueValue w.castSucc n.castSucc (Fin.last m)))
-
-theorem data_rename {m k} (w d f n y : Fin m) (s : Fin m → Fin k) : (data w d f n y).rename s = data (s w) (s d) (s f) (s n) (s y) := by
-  simp only [data, Formula.rename, successor_rename, graph_rename, edge_rename]
+derive_rename data {m k} (w d f n y) with s using [Formula.rename, successor_rename, graph_rename, edge_rename]
 
 theorem evaluation_rename {m k} (w n y : Fin m) (s : Fin m → Fin k) : (evaluation w n y).rename s = evaluation (s w) (s n) (s y) := by
   simp only [evaluation, Formula.rename, data_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem existsValue_rename {m k} (w n : Fin m) (s : Fin m → Fin k) : (existsValue w n).rename s = existsValue (s w) (s n) := by
   simp only [existsValue, Formula.rename, evaluation_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem uniqueValue_rename {m k} (w n y : Fin m) (s : Fin m → Fin k) : (uniqueValue w n y).rename s = uniqueValue (s w) (s n) (s y) := by
-  simp only [uniqueValue, Formula.rename, evaluation_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem fiber_rename {m k} (w n : Fin m) (s : Fin m → Fin k) : (fiber w n).rename s = fiber (s w) (s n) := by
-  simp only [fiber, Formula.rename, evaluation_rename, uniqueValue_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_value {m} {Γ : Context m} (w s f n y : Fin m) (hs : Derives Γ (successor s n))
     (hf : Derives Γ (graph w f s)) (hy : Derives Γ (edge f n y)) : Derives Γ (evaluation w n y) := by

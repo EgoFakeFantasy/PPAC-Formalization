@@ -74,13 +74,6 @@ def closed {n : Nat} (𝒞 : OrderedPairConvention) (F N : Term n) : Formula 1 n
         (Formula.subset .newest N.weaken.weaken.weaken))))))
 derive_free_closed closed
 
-theorem closed_semantics {n : Nat} (ρ : Env M n) (F N : Term n) :
-    Formula.satisfies ρ (closed 𝒞 F N) ↔ Closed I (F.eval ρ) (N.eval ρ) := by
-  simp only [closed, Closed, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_mem_iff, row_semantics I, Formula.satisfies_subset_iff,
-    Definitional.Term.eval_weaken]
-  rfl
-
 /-- The actual graph of the source stages, indexed by the model's entire omega. -/
 def Stages (ω P F A Q : M.Domain) : Prop :=
   M.IsSetFunctionFromTo I Q ω P ∧
@@ -98,17 +91,6 @@ def stages {n : Nat} (𝒞 : OrderedPairConvention) (ω P F A Q : Term n) : Form
             (.imp (Formula.orderedPairMem 𝒞 (.bound 2) .newest Q.weaken.weaken.weaken.weaken)
               (step 𝒞 F.weaken.weaken.weaken.weaken (.bound 1) .newest)))))))))
 derive_free_closed stages
-
-theorem stages_semantics (hE : Extensional M) {n : Nat} (ρ : Env M n)
-    (ω P F A Q : Term n) :
-    Formula.satisfies ρ (stages 𝒞 ω P F A Q) ↔
-      Stages I (ω.eval ρ) (P.eval ρ) (F.eval ρ) (A.eval ρ) (Q.eval ρ) := by
-  simp only [stages, Stages, Formula.satisfies_conj_iff,
-    Formula.satisfies_isFunctionFromTo_iff I hE, Formula.satisfies_forall_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_isEmpty_iff,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_isSuccessor_iff,
-    step_semantics I, Definitional.Term.eval_weaken]
-  rfl
 
 /-- The original binary step preserves internal countability, including A = empty. -/
 theorem step_countable (hZFC : M.Models ZFC) {ω X XX P F A C : M.Domain}
@@ -259,17 +241,6 @@ def result {n : Nat} (𝒞 : OrderedPairConvention) (ω X P F A Q N : Term n) : 
       (.conj (Formula.cardinalLessOrEqual 𝒞 N ω) (closed 𝒞 F N)))))
 derive_free_closed result
 
-theorem result_semantics (hE : Extensional M) {n : Nat} (ρ : Env M n)
-    (ω X P F A Q N : Term n) :
-    Formula.satisfies ρ (result 𝒞 ω X P F A Q N) ↔
-      Stages I (ω.eval ρ) (P.eval ρ) (F.eval ρ) (A.eval ρ) (Q.eval ρ) ∧
-      Cc_union_d I (Q.eval ρ) (N.eval ρ) ∧
-      M.MemberSubset (A.eval ρ) (N.eval ρ) ∧ M.MemberSubset (N.eval ρ) (X.eval ρ) ∧
-      M.CardinalLessOrEqual I (N.eval ρ) (ω.eval ρ) ∧ Closed I (F.eval ρ) (N.eval ρ) := by
-  simp only [result, Formula.satisfies_conj_iff, stages_semantics I hE, cc_union_sat_l I,
-    Formula.satisfies_subset_iff, Formula.satisfies_cardinalLessOrEqual_iff I hE, closed_semantics I]
-  rfl
-
 end Internal
 
 open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
@@ -282,71 +253,5 @@ def rowsCountable {n : Nat} (ω F : Project.Term n) : Formula 1 n :=
     (Formula.orderedPairMem PureKuratowskiProject.convention (.bound 1) .newest F.weaken.weaken)
     (Formula.cardinalLessOrEqual PureKuratowskiProject.convention .newest ω.weaken.weaken)))
 derive_free_closed rowsCountable
-
-theorem rowsCountable_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (ρ : Env (Project.FirstOrderSemantics.reduct M) n) (ω F : Project.Term n) :
-    Formula.satisfies ρ (rowsCountable ω F) ↔
-      ∀ q Y, (Project.FirstOrderSemantics.reduct M).PairMember (KuratowskiZF.interpretation hM) q Y (F.eval ρ) →
-        (Project.FirstOrderSemantics.reduct M).CardinalLessOrEqual
-          (KuratowskiZF.interpretation hM) Y (ω.eval ρ) := by
-  simp only [rowsCountable, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),
-    Formula.satisfies_cardinalLessOrEqual_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Definitional.Term.eval_weaken]
-  rfl
-
-/-- Parameters: internal omega, ambient set, its square, powerset, given operation, seed. -/
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 6
-    (.imp (Formula.isOmega (.bound 0))
-      (.imp (Formula.isCartesianProduct PureKuratowskiProject.convention (.bound 2) (.bound 1) (.bound 1))
-        (.imp (Formula.isPowerSet (.bound 3) (.bound 1))
-          (.imp (Formula.isFunctionFromTo PureKuratowskiProject.convention (.bound 4) (.bound 2) (.bound 3))
-            (.imp (rowsCountable (.bound 0) (.bound 4))
-              (.imp (Formula.subset (.bound 5) (.bound 1))
-                (.imp (Formula.cardinalLessOrEqual PureKuratowskiProject.convention (.bound 5) (.bound 0))
-                  (.existsE (.existsE (result PureKuratowskiProject.convention
-                    (.bound 2) (.bound 3) (.bound 5) (.bound 6) (.bound 7) (.bound 1) .newest))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, Formula.isOmega,
-      Formula.isCartesianProduct_freeClosed, Formula.isPowerSet_freeClosed,
-      Formula.isFunctionFromTo_freeClosed, rowsCountable_freeClosed,
-      Formula.cardinalLessOrEqual_freeClosed, result_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Formula.satisfies_imp_iff, Formula.satisfies_exists_iff, Formula.satisfies_isOmega_iff,
-    Formula.satisfies_isCartesianProduct_iff (KuratowskiZF.interpretation hM),
-    Formula.satisfies_isPowerSet_iff,
-    Formula.satisfies_isFunctionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    rowsCountable_semantics hM, Formula.satisfies_subset_iff,
-    Formula.satisfies_cardinalLessOrEqual_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    result_semantics (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM), Project.Term.eval_bound]
-  exact fun hω hXX hP hF hval hA ha => exists_hull (KuratowskiZF.interpretation hM)
-    (ConstructionDirectedCardinality.models_zfc hM hChoice) hω hXX hP hF hval hA ha
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative constructionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM constructionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) constructionSentence).mp (construction_models hL hChoice)
 
 end PPAC.Migration.ConstructionCountableHull

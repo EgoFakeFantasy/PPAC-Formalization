@@ -5,7 +5,6 @@ import PPAC.Migration.Internal.ProjectionRuleDispatch
 namespace PPAC.Migration.Internal.ProjectionGetZeroIndex
 open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax HornBinderSyntax
 open SyntaxRenameQuerySyntax (of_eq)
-open YesMetaZFC.Automation.ObjectHorn (Expr)
 open YesMetaZFC.Automation
 
 theorem tail_empty_index_absurd {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y row : Fin m) (env : Fin 5 → Fin m)
@@ -22,9 +21,7 @@ theorem zero_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x 
   let B := HornApplicationSyntax.body ObjectProjection.getZero w row R
   let Δ := Context.add B (raisedContext 1 Γ)
   apply HornApplicationRules.eliminate_application ObjectProjection.getZero w row R _ ha
-  have hw1 : Derives Δ (omega (old 1 w)) := of_eq (omega_rename w (old 1)) (HornBinderRules.under_body 1 hw B)
-  have hr1 : Derives Δ (ProjectionTraceSyntax.getRow (old 1 w) (old 1 x) (old 1 i) (old 1 y) (old 1 row)) :=
-    of_eq (ProjectionTraceSyntax.getRow_rename w x i y row (old 1)) (HornBinderRules.under_body 1 hr B)
+  move_facts (HornBinderRules.under_body 1 · B) with [hw => hw1, hr => hr1 : ProjectionTraceSyntax.getRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := ProjectionGetLocal.zero_sound (HornBinderRules.zf_body 1 hZ B) _ _ _ _ _ _ hw1 (.conjL hB) (.conjL (.conjR (.conjR hB))) hr1
   exact of_eq (RawCodeGetSyntax.get_rename w x i y (old 1)).symm ho
@@ -35,9 +32,7 @@ theorem head_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x 
   let B := HornApplicationSyntax.body ObjectProjection.getHead w row R
   let Δ := Context.add B (raisedContext 3 Γ)
   apply HornApplicationRules.eliminate_application ObjectProjection.getHead w row R _ ha
-  have hw1 : Derives Δ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (HornBinderRules.under_body 3 hw B)
-  have hr1 : Derives Δ (ProjectionTraceSyntax.getRow (old 3 w) (old 3 x) (old 3 i) (old 3 y) (old 3 row)) :=
-    of_eq (ProjectionTraceSyntax.getRow_rename w x i y row (old 3)) (HornBinderRules.under_body 3 hr B)
+  move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hr => hr1 : ProjectionTraceSyntax.getRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := ProjectionGetLocal.head_sound (HornBinderRules.zf_body 3 hZ B) _ _ _ _ _ _ hw1 (.conjL hB) (.conjL (.conjR (.conjR hB))) hr1
   exact of_eq (RawCodeGetSyntax.get_rename w x i y (old 3)).symm ho
@@ -48,9 +43,7 @@ theorem tail_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x 
   let B := HornApplicationSyntax.body ObjectProjection.getTail w row R
   let Δ := Context.add B (raisedContext 5 Γ)
   apply HornApplicationRules.eliminate_application ObjectProjection.getTail w row R _ ha
-  have hw1 : Derives Δ (omega (old 5 w)) := of_eq (omega_rename w (old 5)) (HornBinderRules.under_body 5 hw B)
-  have hr1 : Derives Δ (ProjectionTraceSyntax.getRow (old 5 w) (old 5 x) (old 5 i) (old 5 y) (old 5 row)) :=
-    of_eq (ProjectionTraceSyntax.getRow_rename w x i y row (old 5)) (HornBinderRules.under_body 5 hr B)
+  move_facts (HornBinderRules.under_body 5 · B) with [hw => hw1, hr => hr1 : ProjectionTraceSyntax.getRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hz1 : Derives Δ (empty (old 5 i)) := of_eq (empty_rename i (old 5)) (HornBinderRules.under_body 5 hz B)
   exact tail_empty_index_absurd (HornBinderRules.zf_body 5 hZ B) _ _ _ _ _ _ hw1 (.conjL hB) hz1 (.conjL (.conjR (.conjR hB))) hr1
@@ -75,8 +68,7 @@ theorem checked_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y
     (ProjectionTraceSyntax.condition w.castSucc (Fin.last m))
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) hq
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hz1 := of_eq (empty_rename i Fin.castSucc) (under hz B)
+  move_facts (under · B) with [hw => hw1, hz => hz1 : empty_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := condition_sound (ZFContext.under hZ B) w.castSucc x.castSucc i.castSucc y.castSucc (Fin.last m) hw1 hz1 (.conjL hB) (.conjR hB)
   exact of_eq (RawCodeGetSyntax.get_rename w x i y Fin.castSucc).symm ho

@@ -16,12 +16,9 @@ theorem advanced {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c h n x b 
     (hg : Derives Γ (graph w c h n)) :
     Derives Γ ((SyntaxContextReadSyntax.advanced h x b f).iff (advancedTyped w c x b f)) := by
   apply Derives.conjI
-  · apply Derives.impI
-    let P := SyntaxContextReadSyntax.advanced h x b f
-    let Ξ := Context.add P Γ
-    let K := (successor (Fin.last m) b.castSucc).conj (read h.castSucc x.castSucc (Fin.last m) f.castSucc)
-    let Δ := Context.add K (Context.image Formula.raise Ξ)
-    apply Derives.exE (p := K) (.hyp (Or.inl rfl))
+  · assume_object P : SyntaxContextReadSyntax.advanced h x b f in_context Ξ := Γ
+    obtain_object K := (successor (Fin.last m) b.castSucc).conj (read h.castSucc x.castSucc (Fin.last m) f.castSucc)
+      from (.hyp (Or.inl rfl)) in Δ : Ξ
     have hZ1 := ZFContext.under (ZFContext.add hZ P) K
     have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw P) K
     have hg1 : Derives Δ (graph w.castSucc c.castSucc h.castSucc n.castSucc) := by
@@ -32,12 +29,9 @@ theorem advanced {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w c h n x b 
     have ht := Derives.impE (.conjL hh) (.conjR hK)
     have hout := SyntaxTypeRecursiveSyntax.intro_advanced _ _ _ _ _ (Fin.last m) (.conjL hK) ht
     simpa only [Formula.raise, advancedTyped_rename] using hout
-  · apply Derives.impI
-    let P := advancedTyped w c x b f
-    let Ξ := Context.add P Γ
-    let K := (successor (Fin.last m) b.castSucc).conj (typed w.castSucc c.castSucc x.castSucc (Fin.last m) f.castSucc)
-    let Δ := Context.add K (Context.image Formula.raise Ξ)
-    apply Derives.exE (p := K) (.hyp (Or.inl rfl))
+  · assume_object P : advancedTyped w c x b f in_context Ξ := Γ
+    obtain_object K := (successor (Fin.last m) b.castSucc).conj (typed w.castSucc c.castSucc x.castSucc (Fin.last m) f.castSucc)
+      from (.hyp (Or.inl rfl)) in Δ : Ξ
     have hZ1 := ZFContext.under (ZFContext.add hZ P) K
     have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw P) K
     have hg1 : Derives Δ (graph w.castSucc c.castSucc h.castSucc n.castSucc) := by

@@ -37,11 +37,7 @@ def reads {m : Nat} (bit : Bool) (w z b free root c t : Fin m) : Formula m :=
   existsMany 5 ((record (old 5 w) (old 5 z) (old 5 b) (old 5 free) (old 5 root) (slot 5)).conj
     (signed bit (assignmentRootTruth (old 5 w) (old 5 c) (slot 5 1) (old 5 t))))
 
-theorem reads_pos {m : Nat} (w z b free root c t : Fin m) :
-    reads true w z b free root c t = CheckerModel.readAt w z b free root c t := rfl
-
-theorem reads_rename {m l} (bit : Bool) (w z b free root c t : Fin m) (r : Fin m → Fin l) :
-    (reads bit w z b free root c t).rename r = reads bit (r w) (r z) (r b) (r free) (r root) (r c) (r t) := by
+derive_rename reads {m l} (bit : Bool) (w z b free root c t : Fin m) (r : Fin m → Fin l) by
   have h : HornBinderSyntax.lift 5 r ∘ slot 5 = slot 5 := funext (lift_slot 5 r)
   simp only [reads,existsMany_rename,Formula.rename,record_rename,signed_rename,assignmentRootTruth_rename,lift_old,lift_slot,h]
 
@@ -134,9 +130,7 @@ private theorem read_subst {m} {Γ : Context m} (bit : Bool) (w z b free x y c t
 def coherent {m : Nat} (w z b free x c t : Fin m) : Formula m :=
   (reads true w z b free x c t).imp (reads false w z b free x c t).neg
 
-theorem coherent_rename {m l} (w z b free x c t : Fin m) (s : Fin m → Fin l) :
-    (coherent w z b free x c t).rename s = coherent (s w) (s z) (s b) (s free) (s x) (s c) (s t) := by
-  simp only [coherent,Formula.neg,Formula.rename,reads_rename]
+derive_rename coherent {m l} (w z b free x c t) with s using [Formula.neg, Formula.rename, reads_rename]
 
 theorem value_gives_read {m} {Γ : Context m} (bit : Bool) {H w z b free : Fin m}
     (x c t : Fin m) (p : HistoryProgram Γ H w z b free) (checked : Derives Γ (donorHistoryChecked donorCheckedEntry H))
@@ -177,8 +171,7 @@ theorem binary_read {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (bit : Boo
   let goal := signed bit (assignmentBinary kind (reads true w z b free x c t) (reads true w z b free y c t))
   refine with_read zf bit w z b free root c t rd goal ?_
   intro l Δ r H zf₁ p same move checked value
-  have ow := of_eq (omega_rename _ r) (move hw)
-  have shape := of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ r) (move head)
+  move_facts move with [hw => ow, head => shape : SyntaxLogicalSyntax.binaryCode_rename]
   refine p.with_binary kind zf₁ ow checked (r root) (r x) (r y) same shape (goal.rename r) ?_
   intro k Ξ s zf₂ lift pair left right
   let e := s ∘ r
@@ -211,79 +204,5 @@ theorem binary_coherent {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (kind 
   have step (bit : Bool) := binary_read (ZFContext.add (ZFContext.add zf yes) no) bit kind w z b free x y root U R c t
     (keep hw) (keep head) (keep model) (keep cx) (keep cy)
   exact .impE (step false (.hyp (Or.inl rfl))) (step true (.hyp (Or.inr (Or.inl rfl))))
-
-/-- A positive implication reading always exhibits either a negative reading of
-its exact antecedent or a positive reading of its exact consequent. -/
-theorem implication_alternatives {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
-    (w z b free x y root U R c t : Fin m) (hw : Derives Γ (omega w))
-    (head : Derives Γ (SyntaxLogicalSyntax.binaryCode 2 w x y root))
-    (model : Derives Γ (existsEvaluationInputAt w U R c t))
-    (rd : Derives Γ (reads true w z b free root c t)) :
-    Derives Γ ((reads false w z b free x c t).disj (reads true w z b free y c t)) := by
-  let goal := (reads false w z b free x c t).disj (reads true w z b free y c t)
-  refine with_read zf true w z b free root c t rd goal ?_
-  intro l Δ r H zf₁ p same move checked value
-  refine p.with_binary 2 zf₁ (of_eq (omega_rename w r) (move hw)) checked (r root) (r x) (r y)
-    same (of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ r) (move head)) (goal.rename r) ?_
-  intro k Ξ s zf₂ lift pair left right
-  let e := s ∘ r
-  have assigned := of_eq (existsEvaluationInputAt_rename _ _ _ _ _ e) (of_eq (rename_comp _ r s) (lift (move model)))
-  have check := of_eq (donorHistoryChecked_rename _ H s) (lift checked)
-  let A := assignmentRootTruth (e w) (e c) (pair.left.output 0) (e t)
-  let B := assignmentRootTruth (e w) (e c) (pair.right.output 0) (e t)
-  have refl (P : Formula k) : Derives Ξ (P.iff P) := .conjI (.impI (.hyp (Or.inl rfl))) (.impI (.hyp (Or.inl rfl)))
-  have op := binary_evaluation_at_assignment zf₂ 2 (e w) (e U) (e R) (e c) (e t) _ _ _ A B assigned pair.evaluation (refl A) (refl B)
-  have parent : Derives Ξ (assignmentRootTruth (e w) (e c) (s (p.output 0)) (e t)) :=
-    of_eq (assignmentRootTruth_rename _ _ _ _ s) (lift value)
-  have imp : Derives Ξ (A.imp B) := .impE (.conjL op) parent
-  have xneg := value_gives_read false (e x) (e c) (e t) pair.left check left
-  have ypos := value_gives_read true (e y) (e c) (e t) pair.right check right
-  simp only [goal,Formula.rename,reads_rename]
-  apply SourcePropositional.by_cases A
-  · exact .disjR (.impE (add ypos A) (.impE (add imp A) (.hyp (Or.inl rfl))))
-  · exact .disjL (.impE (add xneg A.neg) (.hyp (Or.inl rfl)))
-
-/-- The only cross-record comparison needed by modus ponens is at A. -/
-theorem modus_ponens {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
-    (w z b free x y root U R c t : Fin m) (hw : Derives Γ (omega w))
-    (head : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two x y) root))
-    (model : Derives Γ (existsEvaluationInputAt w U R c t))
-    (cx : Derives Γ (coherent w z b free x c t)) (hx : Derives Γ (CheckerModel.readAt w z b free x c t))
-    (hi : Derives Γ (CheckerModel.readAt w z b free root c t)) : Derives Γ (CheckerModel.readAt w z b free y c t) := by
-  have cases := implication_alternatives zf w z b free x y root U R c t hw head model hi
-  apply Derives.disjE cases
-  · exact .botE (.impE (add (.impE cx hx) _) (.hyp (Or.inl rfl)))
-  · exact .hyp (Or.inl rfl)
-
-def binaryLaw {m : Nat} (kind : Fin 4) (w z b free x y root U R c t : Fin m) : Sentence :=
-  ((omega w).imp ((SyntaxLogicalSyntax.binaryCode kind w x y root).imp ((existsEvaluationInputAt w U R c t).imp
-    ((coherent w z b free x c t).imp ((coherent w z b free y c t).imp (coherent w z b free root c t)))))).close
-
-theorem binary_kernel {m} (kind : Fin 4) (w z b free x y root U R c t : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (binaryLaw kind w z b free x y root U R c t)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  iterate 5 apply Derives.impI
-  exact binary_coherent (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) _) _)
-    kind w z b free x y root U R c t (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))
-    (.hyp (Or.inr (Or.inr (Or.inr (Or.inl rfl))))) (.hyp (Or.inr (Or.inr (Or.inl rfl))))
-    (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-def mpLaw {m : Nat} (w z b free x y root U R c t : Fin m) : Sentence :=
-  ((omega w).imp ((SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two x y) root).imp ((existsEvaluationInputAt w U R c t).imp
-    ((coherent w z b free x c t).imp ((CheckerModel.readAt w z b free x c t).imp
-      ((CheckerModel.readAt w z b free root c t).imp (CheckerModel.readAt w z b free y c t))))))).close
-
-theorem mp_kernel {m} (w z b free x y root U R c t : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (mpLaw w z b free x y root U R c t)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  repeat apply Derives.impI
-  exact modus_ponens (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) _) _) _)
-    w z b free x y root U R c t (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))))
-    (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))) (.hyp (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.CheckerBinary

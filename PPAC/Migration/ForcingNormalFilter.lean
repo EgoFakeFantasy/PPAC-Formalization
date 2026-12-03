@@ -94,41 +94,4 @@ theorem is_normal (hM : FirstOrder.Theory.Models M nativeZF) {I G w mu F : M.Car
   · exact fun _ _ _ hK hL hH => ForcingSupportIntersection.intersection_mem hM hw hmu hG hF hK hL hH
   · exact fun _ _ _ hr hi hri hc hcg => ForcingSupportFilter.normal_image hM hG hF hr hi hri hc hcg
 
-theorem exists_normal (hM : FirstOrder.Theory.Models M nativeZF) (I : M.Carrier .set) {w mu : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu) :
-    ∃ G F, Carrier I G ∧ Filter I G mu F ∧ Normal I G F := by
-  obtain ⟨G,hG⟩ := ForcingLabelPermutations.exists_carrier hM I
-  obtain ⟨F,hF⟩ := ForcingSupportFilter.exists_filter hM I G mu
-  exact ⟨G,F,hG,hF,is_normal hM hw hmu hG hF⟩
-
-/-- Open parameters: omega, the infinite cardinal bound, the label set. -/
-def conclusion : Formula 3 := .ex (.ex
-  ((carrier (2 : Fin 3).castSucc.castSucc (Fin.last 3).castSucc).conj
-    ((filter (2 : Fin 3).castSucc.castSucc (Fin.last 3).castSucc (1 : Fin 3).castSucc.castSucc (Fin.last 4)).conj
-      (normal (2 : Fin 3).castSucc.castSucc (Fin.last 3).castSucc (Fin.last 4)))))
-
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 3 (.imp (Project.Formula.isOmega (.bound 0))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound 0) (.bound 1))
-      (ProjectSyntax.encode id conclusion)))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),Project.Term.eval_bound]
-  intro hw hmu
-  simp only [conclusion,Formula.Realize,ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingSupportFilter.filter_semantics (M := M),normal_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact exists_normal hM (bound 2) hw hmu
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
-
 end PPAC.Migration.ForcingNormalFilter

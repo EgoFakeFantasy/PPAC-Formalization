@@ -6,19 +6,13 @@ import PPAC.Migration.ConstructionProbeConservativeSyntax
 import PPAC.Migration.ConstructionProbeSharedIntersections
 
 namespace PPAC.Migration.ConstructionDirectedConservativeData
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ConstructionDirectedMonoidData (Family)
 open ConstructionProbeConservative (Conservative)
 open ForcingSupportSize (Injection)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def ConservativeTransitions (J E Domains F Muls : M.Carrier .set) : Prop :=
   ∀ i j D1 D2 m1 m2 f, (Project.FirstOrderSemantics.reduct M).mem i J →
@@ -72,16 +66,6 @@ theorem conservativeTransitions_freeClosed {m : Nat} (J E Domains F Muls : Fin m
   simp -implicitDefEqProofs [conservativeTransitions,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
     ConstructionProbeConservativeSyntax.conservative_freeClosed]
 
-theorem conservativeTransitions_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F Muls : Fin m) :
-    Project.Formula.satisfies env (conservativeTransitions J E Domains F Muls) ↔
-      ConservativeTransitions (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound Muls) := by
-  simp only [conservativeTransitions,ConservativeTransitions,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M),ConstructionProbeConservativeSyntax.conservative_semantics hM]
-  rfl
-
 /-- Original all-stage conditional-join assumption, independent of Conical. -/
 def JoinsFamily (J Domains Muls Units : M.Carrier .set) : Prop :=
   ∀ i D mul e, (Project.FirstOrderSemantics.reduct M).mem i J →
@@ -95,15 +79,5 @@ theorem joinsFamily_freeClosed {m : Nat} (J Domains Muls Units : Fin m) :
     (joinsFamily J Domains Muls Units).FreeClosed := by
   simp -implicitDefEqProofs [joinsFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
     ConstructionProbeSharedIntersections.conditionalJoins_freeClosed]
-
-theorem joinsFamily_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains Muls Units : Fin m) :
-    Project.Formula.satisfies env (joinsFamily J Domains Muls Units) ↔
-      JoinsFamily (env.bound J) (env.bound Domains) (env.bound Muls) (env.bound Units) := by
-  simp only [joinsFamily,JoinsFamily,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionProbeSharedIntersections.conditionalJoins_semantics hM]
-  rfl
 
 end PPAC.Migration.ConstructionDirectedConservativeData

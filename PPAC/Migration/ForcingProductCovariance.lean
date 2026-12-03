@@ -103,19 +103,6 @@ def SystemData (v : Fin 7 → M.Carrier .set) (I K B w G F mu pi inv c r i : M.C
   Action (v 0) (v 1) (v 2) (v 3) (v 4) (v 5) (v 6) inv i ∧
   ForcingSupportFilter.Filter I G mu F
 
-/-- All fields are constructed from the fixed presentation and one label permutation. -/
-theorem exists_data (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
-    {I K B w mu pi : M.Carrier .set}
-    (hp : Presentation (v 0) I K B w (v 1) (v 2) (v 3) (v 4) (v 5) (v 6))
-    (hpi : Permutation I pi) : ∃ G F inv c r i, SystemData v I K B w G F mu pi inv c r i := by
-  obtain ⟨G, hG⟩ := ForcingLabelPermutations.exists_carrier hM I
-  obtain ⟨F, hF⟩ := ForcingSupportFilter.exists_filter hM I G mu
-  obtain ⟨inv, hi, hpii⟩ := exists_inverse hM hpi
-  obtain ⟨c, hc, hcg⟩ := ForcingConjugationGraph.exists_graph hM hG hpi hi hpii
-  obtain ⟨r, hr⟩ := ForcingProductFamily.exists_action hM hp hpi
-  obtain ⟨i, hiA⟩ := ForcingProductFamily.exists_action hM hp hi
-  exact ⟨G, F, inv, c, r, i, hp, hG, hpi, hi, hpii, hc, hcg, hr, hiA, hF⟩
-
 def systemData {m : Nat} (rho : Fin 7 → Fin m) (I K B w G F mu pi inv c r i : Fin m) : Formula m :=
   (presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).conj (
   (ForcingLabelPermutations.carrier I G).conj ((permutation I pi).conj ((permutation I inv).conj (
@@ -149,75 +136,6 @@ theorem hs_action (hM : FirstOrder.Theory.Models M nativeZF) {v : Fin 7 → M.Ca
     ∀ sigma, ForcingHS.HS actionFormula v G (v 6) F sigma → ∀ out,
       ForcingStabilizer.Action (v 6) r sigma out → ForcingHS.HS actionFormula v G (v 6) F out :=
   ForcingHSAction.hs_action hM (context_of_data hM h)
-
-def contextSentence {m : Nat} (rho : Fin 7 → Fin m) (I K B w G F mu pi inv c r i : Fin m) : Source.Sentence :=
-  ((systemData rho I K B w G F mu pi inv c r i).imp
-    (ForcingStabilizerTransport.context actionFormula rho G (rho 6) F c r i)).close
-
-theorem context_models {m : Nat} (rho : Fin 7 → Fin m) (I K B w G F mu pi inv c r i : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (contextSentence rho I K B w G F mu pi inv c r i)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env h
-  exact (ForcingStabilizerTransport.context_semantics (M := M) env actionFormula rho G (rho 6) F c r i).mpr
-    (context_of_data hM ((systemData_semantics env rho I K B w G F mu pi inv c r i).mp h))
-
-theorem context_kernel_certificate {m : Nat} (rho : Fin 7 → Fin m) (I K B w G F mu pi inv c r i : Fin m) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (contextSentence rho I K B w G F mu pi inv c r i)) :=
-  ModelTransfer.derives (fun _ hM => context_models rho I K B w G F mu pi inv c r i hM)
-
-def hsSentence {m : Nat} (rho : Fin 7 → Fin m) (I K B w G F mu pi inv c r i sigma : Fin m) : Source.Sentence :=
-  ((systemData rho I K B w G F mu pi inv c r i).imp
-    (ForcingHSAction.preservesAt actionFormula rho G (rho 6) F r sigma)).close
-
-theorem hs_models {m : Nat} (rho : Fin 7 → Fin m) (I K B w G F mu pi inv c r i sigma : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (hsSentence rho I K B w G F mu pi inv c r i sigma)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env h
-  exact (ForcingHSAction.preservesAt_semantics (M := M) env actionFormula rho G (rho 6) F r sigma).mpr
-    (hs_action hM ((systemData_semantics env rho I K B w G F mu pi inv c r i).mp h) (env sigma))
-
-theorem hs_kernel_certificate {m : Nat} (rho : Fin 7 → Fin m) (I K B w G F mu pi inv c r i sigma : Fin m) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (hsSentence rho I K B w G F mu pi inv c r i sigma)) :=
-  ModelTransfer.derives (fun _ hM => hs_models rho I K B w G F mu pi inv c r i sigma hM)
-
-/-- Existential closure of the concrete data, in the original pure-set language. -/
-def constructionSentence {m : Nat} (rho : Fin 7 → Fin m) (I K B w mu pi : Fin m) : Source.Sentence :=
-  let up : Fin m → Fin (m+6) := fun j => j.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc
-  ((presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).imp
-    ((permutation I pi).imp (.ex (.ex (.ex (.ex (.ex (.ex (
-      systemData (fun j => up (rho j)) (up I) (up K) (up B) (up w)
-        (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc
-        (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc (up mu) (up pi)
-        (Fin.last (m+2)).castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc
-        (Fin.last (m+4)).castSucc (Fin.last (m+5))))))))))).close
-
-theorem construction_models {m : Nat} (rho : Fin 7 → Fin m) (I K B w mu pi : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (constructionSentence rho I K B w mu pi)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hpi
-  obtain ⟨G,F,inv,c,r,i,h⟩ := exists_data hM (fun j => env (rho j)) (mu := env mu)
-    ((presentation_semantics (M := M) env (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).mp hp)
-    ((permutation_semantics (M := M) env I pi).mp hpi)
-  let v : Fin (m+6) → M.Carrier .set := Fin.lastCases i (Fin.lastCases r (Fin.lastCases c
-    (Fin.lastCases inv (Fin.lastCases F (Fin.lastCases G env)))))
-  let up : Fin m → Fin (m+6) := fun j => j.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc
-  refine ⟨G,F,inv,c,r,i,?_⟩
-  apply (systemData_semantics (M := M) v (fun j => up (rho j)) (up I) (up K) (up B) (up w)
-    (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc
-    (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc (up mu) (up pi)
-    (Fin.last (m+2)).castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc
-    (Fin.last (m+4)).castSucc (Fin.last (m+5))).mpr
-  simpa only [v, up, Fin.lastCases_last, Fin.lastCases_castSucc] using h
-
-theorem construction_kernel_certificate {m : Nat} (rho : Fin 7 → Fin m) (I K B w mu pi : Fin m) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (constructionSentence rho I K B w mu pi)) :=
-  ModelTransfer.derives (fun _ hM => construction_models rho I K B w mu pi hM)
 
 end PPAC.Migration.ForcingProductCovariance
 

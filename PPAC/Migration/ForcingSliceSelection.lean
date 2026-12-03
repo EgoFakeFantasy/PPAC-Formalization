@@ -4,9 +4,7 @@ child family and collected-name/HS kernels; no new collection or recursion. -/
 import PPAC.Migration.ForcingWellorderedTarget
 
 namespace PPAC.Migration.ForcingSliceSelection
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args2)
 open ForcingMapConditions (MapRel)
@@ -14,15 +12,10 @@ open ForcingAtomicRelations (Forces)
 open ForcingClassEvaluation (Predicate)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
 open ForcingProductSymmetry (orderFormula)
-open ForcingPairUnion (domain domain_semantics)
 open ForcingHS (HS)
 open ForcingSupportedNames (Supported)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Test {k : Nat} (R Q : Formula (k+2)) (env : Fin k → M.Carrier .set)
     (P X i p : M.Carrier .set) : Prop :=
@@ -212,85 +205,5 @@ theorem selected_semantics {k m : Nat} (v : Fin m → M.Carrier .set) (R Q : For
     ForcingAtomicRelations.forces_semantics,ForcingMapConditions.rel_semantics,
     Fin.lastCases_last,Fin.lastCases_castSucc]
   exact ⟨fun h x p => ⟨(h x p).1,(h x p).2⟩,fun h x p => ⟨(h x p).mp,(h x p).mpr⟩⟩
-
-/-- The existing binary movement formula already quotes unary movement:
-its second name is ignored. No new action or movement syntax is introduced. -/
-theorem lifted_semantics {k : Nat} (env : Fin k → M.Carrier .set) (Q : Formula (k+2))
-    (p x y : M.Carrier .set) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem
-      (Fin.lastCases y (Fin.lastCases x (Fin.lastCases p env))) (Q.rename Fin.castSucc) ↔ MapRel Q env p x := by
-  rw [DefinableMinimaChoice.realize_rename]
-  simp only [Fin.lastCases_castSucc]
-  rfl
-
-theorem construct_from_moves (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (Q : Formula (k+2)) (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
-    (I K B w G F S mul X : Fin k)
-    (hPres : Presentation (env (rho 0)) (env I) (env K) (env B) (env w)
-      (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier (env I) (env G))
-    (hF : ForcingNormalFilter.Normal (env I) (env G) (env F))
-    (hS : ForcingConjugationGraph.Subgroup (env I) (env G) (env S))
-    (hSF : (Project.FirstOrderSemantics.reduct M).mem (env S) (env F))
-    (hX : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env X))
-    (hFixX : Supported (fun j => env (rho j)) (env S) (env X))
-    (hMoves : ForcingRelationGraphSupport.Moves (Q.rename Fin.castSucc) env rho G F S) :
-    ∃ name, HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) name ∧
-      Supported (fun j => env (rho j)) (env S) name ∧
-      Selected (orderFormula (rho 0) mul) Q env (env (rho 6)) (env X) name := by
-  apply construct hM Q env rho I K B w G F S mul X hPres hG hF hS hSF hX hFixX
-  intro pi hpi act hAct p q x x' hp hpq hx hxx hQ
-  exact (lifted_semantics env Q q x' x').mp
-    (hMoves pi hpi act hAct p q x x x' x' hp hpq hx hx hxx hxx
-      ((lifted_semantics env Q p x x).mpr hQ))
-
-def resultFormula {k : Nat} (Q : Formula (k+2)) (rho : Fin 7 → Fin k) (G F S mul X : Fin k) : Formula k :=
-  .ex ((ForcingHS.hs actionFormula (fun j => (rho j).castSucc) G.castSucc (rho 6).castSucc F.castSucc (Fin.last k)).conj
-    ((ForcingEquivariantMix.fixedAll (fun j => (rho j).castSucc) S.castSucc (Fin.last k)).conj
-      (selected (orderFormula (rho 0) mul) Q Fin.castSucc (rho 6).castSucc X.castSucc (Fin.last k))))
-
-theorem resultFormula_semantics {k : Nat} (env : Fin k → M.Carrier .set) (Q : Formula (k+2))
-    (rho : Fin 7 → Fin k) (G F S mul X : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (resultFormula Q rho G F S mul X) ↔
-      ∃ name, HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) name ∧
-        Supported (fun j => env (rho j)) (env S) name ∧
-        Selected (orderFormula (rho 0) mul) Q env (env (rho 6)) (env X) name := by
-  simp only [resultFormula,Formula.Realize,ForcingHS.hs_semantics,ForcingEquivariantMix.fixedAll_semantics,
-    selected_semantics,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def sentence {k : Nat} (Q : Formula (k+2)) (rho : Fin 7 → Fin k)
-    (I K B w G F S mul X : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    ([ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)),
-      ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G),
-      ProjectSyntax.encode id (ForcingNormalFilter.normal I G F),
-      ProjectSyntax.encode id (ForcingConjugationGraph.subgroup I G S),
-      .mem (.bound S) (.bound F),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F X),
-      ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho S X),
-      ProjectSyntax.encode id (ForcingRelationGraphSupport.moves (Q.rename Fin.castSucc) id rho G F S)].foldr
-      Definitional.Formula.imp (ProjectSyntax.encode id (resultFormula Q rho G F S mul X)))
-  freeClosed := by
-    simp -implicitDefEqProofs [List.foldr,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem models {k : Nat} (Q : Formula (k+2)) (rho : Fin 7 → Fin k)
-    (I K B w G F S mul X : Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (sentence Q rho I K B w G F S mul X)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [List.foldr,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingProductFamily.presentation_semantics,
-    ForcingLabelPermutations.carrier_semantics,ForcingNormalFilter.normal_semantics,ForcingConjugationGraph.subgroup_semantics,
-    ForcingHS.hs_semantics,ForcingEquivariantMix.fixedAll_semantics,ForcingRelationGraphSupport.moves_semantics,
-    resultFormula_semantics,id_eq]
-  exact construct_from_moves hM Q env rho I K B w G F S mul X
-
-theorem kernel_certificate {k : Nat} (Q : Formula (k+2)) (rho : Fin 7 → Fin k)
-    (I K B w G F S mul X : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (sentence Q rho I K B w G F S mul X)) :=
-  ModelTransfer.derives (fun _ hM => models Q rho I K B w G F S mul X hM)
 
 end PPAC.Migration.ForcingSliceSelection

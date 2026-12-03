@@ -5,7 +5,7 @@ matrix codes; the full ZF/U certificate test and Con transport remain separate. 
 import PPAC.Migration.Internal.HornExprExistence
 import PPAC.Migration.Internal.HornExprUnique
 import PPAC.Migration.Internal.SyntaxUnaryIterationCore
-import PPAC.Migration.Internal.ObjectSchemaIndex
+import PPAC.Migration.Internal.SchemaIndexHead
 import PPAC.Migration.PureSyntaxQuotation
 import YesMetaZFC.Logic.FirstOrder.FormalSystem.Metatheory.ProofT.ZFC.SchemaTemplate
 
@@ -47,30 +47,13 @@ def existsOutput {m} (collection : Bool) (w count : Fin m) (v : Fin 3 → Fin m)
   ((Source.Formula.mem (Fin.last m) w.castSucc).conj
     (assembled collection w.castSucc count.castSucc (fun i => (v i).castSucc) (Fin.last m)))
 
-def uniqueOutput {m} (collection : Bool) (w count : Fin m) (v : Fin 3 → Fin m) (out : Fin m) : Source.Formula m := .all
-  ((assembled collection w.castSucc count.castSucc (fun i => (v i).castSucc) (Fin.last m)).imp (.equal (Fin.last m) out.castSucc))
-
-def fiber {m} (collection : Bool) (w count : Fin m) (v : Fin 3 → Fin m) : Source.Formula m := .ex
-  (((Source.Formula.mem (Fin.last m) w.castSucc).conj
-    (assembled collection w.castSucc count.castSucc (fun i => (v i).castSucc) (Fin.last m))).conj
-      (uniqueOutput collection w.castSucc count.castSucc (fun i => (v i).castSucc) (Fin.last m)))
-
 theorem assembled_rename {m l} (collection : Bool) (w count out : Fin m) (v : Fin 3 → Fin m) (r : Fin m → Fin l) :
     (assembled collection w count v out).rename r = assembled collection (r w) (r count) (fun i => r (v i)) (r out) := by
   simp only [assembled,Formula.rename,graph_rename,SyntaxUnaryIterationSyntax.forallClosure_rename,
     Formula.liftRen,Fin.lastCases_last,Fin.lastCases_castSucc]
 
-theorem existsOutput_rename {m l} (collection : Bool) (w count : Fin m) (v : Fin 3 → Fin m) (r : Fin m → Fin l) :
-    (existsOutput collection w count v).rename r = existsOutput collection (r w) (r count) (fun i => r (v i)) := by
+derive_rename existsOutput {m l} (collection : Bool) (w count : Fin m) (v : Fin 3 → Fin m) (r : Fin m → Fin l) by
   simp only [existsOutput,Formula.rename,assembled_rename,Formula.liftRen,Fin.lastCases_last,Fin.lastCases_castSucc]
-
-theorem uniqueOutput_rename {m l} (collection : Bool) (w count out : Fin m) (v : Fin 3 → Fin m) (r : Fin m → Fin l) :
-    (uniqueOutput collection w count v out).rename r = uniqueOutput collection (r w) (r count) (fun i => r (v i)) (r out) := by
-  simp only [uniqueOutput,Formula.rename,assembled_rename,Formula.liftRen,Fin.lastCases_last,Fin.lastCases_castSucc]
-
-theorem fiber_rename {m l} (collection : Bool) (w count : Fin m) (v : Fin 3 → Fin m) (r : Fin m → Fin l) :
-    (fiber collection w count v).rename r = fiber collection (r w) (r count) (fun i => r (v i)) := by
-  simp only [fiber,Formula.rename,assembled_rename,uniqueOutput_rename,Formula.liftRen,Fin.lastCases_last,Fin.lastCases_castSucc]
 
 /-- Both actual intermediate code and the whole internal closure are built. -/
 theorem output_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (collection : Bool)
@@ -105,98 +88,6 @@ theorem output_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (collect
     exact of_eq (by simp only [Formula.instantiate,Formula.rename,assembled_rename,
       Fin.lastCases_last,Fin.lastCases_castSucc,id_eq]) (.conjI (.conjL hY) ha)
   exact of_eq (by simp only [Formula.raise,existsOutput_rename]) ho
-
-theorem output_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (collection : Bool)
-    (w count x y : Fin m) (v : Fin 3 → Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (Source.Formula.mem count w)) (hv : Derives Γ (environmentNat 3 w v))
-    (hx : Derives Γ (assembled collection w count v x)) (hy : Derives Γ (assembled collection w count v y)) :
-    Derives Γ (.equal x y) := by
-  let X := (Source.Formula.mem (Fin.last m) w.castSucc).conj
-    ((graph (coreProgram collection) w.castSucc (fun i => (v i).castSucc) (Fin.last m)).conj
-      (SyntaxUnaryIterationSyntax.forallClosure w.castSucc (Fin.last m) count.castSucc x.castSucc))
-  let Δ := Context.add X (Context.image Formula.raise Γ)
-  apply Derives.exE (p := X) hx
-  have hX : Derives Δ X := .hyp (Or.inl rfl)
-  have hy1 := of_eq (assembled_rename collection w count y v Fin.castSucc) (under hy X)
-  let Y := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
-    ((graph (coreProgram collection) w.castSucc.castSucc (fun i => (v i).castSucc.castSucc) (Fin.last (m+1))).conj
-      (SyntaxUnaryIterationSyntax.forallClosure w.castSucc.castSucc (Fin.last (m+1)) count.castSucc.castSucc y.castSucc.castSucc))
-  let Ξ := Context.add Y (Context.image Formula.raise Δ)
-  apply Derives.exE (p := Y) hy1
-  have hY : Derives Ξ Y := .hyp (Or.inl rfl)
-  have hX2 : Derives Ξ ((Source.Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj
-      ((graph (coreProgram collection) w.castSucc.castSucc (fun i => (v i).castSucc.castSucc) (Fin.last m).castSucc).conj
-        (SyntaxUnaryIterationSyntax.forallClosure w.castSucc.castSucc (Fin.last m).castSucc count.castSucc.castSucc x.castSucc.castSucc))) := by
-    simpa only [X,Formula.raise,Formula.rename,graph_rename,SyntaxUnaryIterationSyntax.forallClosure_rename] using under hX Y
-  have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise,omega_rename]) (under (under hw X) Y)
-  have hv2 : Derives Ξ (environmentNat 3 w.castSucc.castSucc (fun i => (v i).castSucc.castSucc)) := of_eq (by simp only [Formula.raise,environmentNat_rename]) (under (under hv X) Y)
-  have hn2 : Derives Ξ (Source.Formula.mem count.castSucc.castSucc w.castSucc.castSucc) := by
-    simpa only [Formula.raise,Formula.rename] using under (under hn X) Y
-  have he := HornExprUnique.unique (ZFContext.under (ZFContext.under hZ X) Y) (coreProgram collection)
-    w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (fun i => (v i).castSucc.castSucc)
-    hw2 hv2 (.conjL (.conjR hX2)) (.conjL (.conjR hY))
-  let P := SyntaxUnaryIterationSyntax.forallClosure w.castSucc.castSucc.castSucc (Fin.last (m+2))
-    count.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc
-  have h0 : P.instantiate (Fin.last m).castSucc =
-      SyntaxUnaryIterationSyntax.forallClosure w.castSucc.castSucc (Fin.last m).castSucc count.castSucc.castSucc x.castSucc.castSucc := by
-    simp only [P,Formula.instantiate,SyntaxUnaryIterationSyntax.forallClosure_rename,Fin.lastCases_last,Fin.lastCases_castSucc,id_eq]
-  have h1 : P.instantiate (Fin.last (m+1)) =
-      SyntaxUnaryIterationSyntax.forallClosure w.castSucc.castSucc (Fin.last (m+1)) count.castSucc.castSucc x.castSucc.castSucc := by
-    simp only [P,Formula.instantiate,SyntaxUnaryIterationSyntax.forallClosure_rename,Fin.lastCases_last,Fin.lastCases_castSucc,id_eq]
-  have hi := of_eq h1 (Derives.eqSubst P he (of_eq h0.symm (.conjR (.conjR hX2))))
-  exact SyntaxUnaryIterationCore.unique (ZFContext.under (ZFContext.under hZ X) Y) 9
-    w.castSucc.castSucc (Fin.last (m+1)) count.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc
-    hw2 hn2 hi (.conjR (.conjR hY))
-
-theorem output_exists_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (collection : Bool)
-    (w count : Fin m) (v : Fin 3 → Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (Source.Formula.mem count w)) (hv : Derives Γ (environmentNat 3 w v)) :
-    Derives Γ (fiber collection w count v) := by
-  let Y := (Source.Formula.mem (Fin.last m) w.castSucc).conj
-    (assembled collection w.castSucc count.castSucc (fun i => (v i).castSucc) (Fin.last m))
-  let Δ := Context.add Y (Context.image Formula.raise Γ)
-  apply Derives.exE (p := Y) (output_exists hZ collection w count v hw hn hv)
-  have hY : Derives Δ Y := .hyp (Or.inl rfl)
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw Y)
-  have hv1 := of_eq (environmentNat_rename 3 w v Fin.castSucc) (under hv Y)
-  have hu : Derives Δ (uniqueOutput collection w.castSucc count.castSucc (fun i => (v i).castSucc) (Fin.last m)) := by
-    apply Derives.allI
-    apply Derives.impI
-    let E := assembled collection w.castSucc.castSucc count.castSucc.castSucc
-      (fun i => (v i).castSucc.castSucc) (Fin.last (m+1))
-    have hx2 := of_eq (assembled_rename collection w.castSucc count.castSucc (Fin.last m)
-      (fun i => (v i).castSucc) Fin.castSucc) (under (.conjR hY) E)
-    exact output_unique (ZFContext.under (ZFContext.under hZ Y) E) collection w.castSucc.castSucc
-      count.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc (fun i => (v i).castSucc.castSucc)
-      (of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 E))
-      (by simpa only [Formula.raise,Formula.rename] using under (under hn Y) E)
-      (of_eq (environmentNat_rename 3 w.castSucc (fun i => (v i).castSucc) Fin.castSucc) (under hv1 E))
-      (.hyp (Or.inl rfl)) hx2
-  have ho : Derives Δ (fiber collection w.castSucc count.castSucc (fun i => (v i).castSucc)) := by
-    apply Derives.exI (Fin.last m)
-    exact of_eq (by simp only [Y,Formula.instantiate,Formula.rename,assembled_rename,uniqueOutput_rename,
-      Fin.lastCases_last,Fin.lastCases_castSucc,id_eq]) (.conjI hY hu)
-  exact of_eq (fiber_rename collection w count v Fin.castSucc).symm ho
-
-/-- The count is an OBJECT natural; the conclusion includes the actual whole
-closure and scalar uniqueness, without a standard-count or trace oracle. -/
-def sentence {m} (collection : Bool) (w count : Fin m) (v : Fin 3 → Fin m) : Source.Sentence :=
-  ((omega w).imp ((Source.Formula.mem count w).imp ((environmentNat 3 w v).imp (fiber collection w count v)))).close
-
-theorem source_certificate {m} (collection : Bool) (w count : Fin m) (v : Fin 3 → Fin m) :
-    Derives (Source.SetLanguage.ZF.at 0) (sentence collection w count v) := by
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  let Δ := Context.add (environmentNat 3 w v) (Context.add (Source.Formula.mem count w) (Context.add (omega w) (Source.SetLanguage.ZF.at m)))
-  have hZ : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _
-  exact output_exists_unique hZ collection w count v (.hyp (Or.inr (Or.inr (Or.inl rfl))))
-    (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-theorem kernel_certificate {m} (collection : Bool) (w count : Fin m) (v : Fin 3 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence collection w count v)) :=
-  ZFReplay.replay (TheoryTransport.sentence (source_certificate collection w count v))
 
 
 private theorem bound_index {n : Nat} (i : Fin n) :

@@ -4,7 +4,6 @@ import PPAC.Migration.SeparationSyntax
 /-! 极小元证明只实例化一个分离实例与原始正则公理。 -/
 namespace PPAC.Migration.MinimalInstances
 open Source SourceAlgebra MinimalPredicates
-open ReplacementPredicates (paramsUp)
 
 theorem foundation_core : Source.SetLanguage.foundation =
     .all ((inhabited (Fin.last 0)).imp (regular (Fin.last 0))) := rfl

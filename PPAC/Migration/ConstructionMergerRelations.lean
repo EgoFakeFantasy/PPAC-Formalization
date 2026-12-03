@@ -2,20 +2,15 @@
 The literal optional start table and pair identifications are internal graphs;
 validity is required for the GIVEN relation, never its transitive closure.
 Consumer: actual quotient Copies and its right free action in MergerWords. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeLetters
 import PPAC.Migration.ConstructionProbeGateCap
 
 namespace PPAC.Migration.ConstructionMergerRelations
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Start (P i j a b : M.Carrier .set) : Prop :=
   ∃ ab, PureKuratowski.Code M ab a b ∧ Product P i j ab
@@ -73,18 +68,10 @@ def start {m : Nat} (P i j a b : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (PureKuratowskiProject.code (.bound 0) (.bound a.succ) (.bound b.succ))
   (ProjectSyntax.encode id (ForcingDiagramOrder.product P.succ i.succ j.succ 0))))
 
-theorem start_freeClosed {m : Nat} (P i j a b : Fin m) : (start P i j a b).FreeClosed := by
-  simp -implicitDefEqProofs [start,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,PureKuratowskiProject.code]
-
-theorem start_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (P i j a b : Fin m) :
-    Project.Formula.satisfies env (start P i j a b) ↔ Start (env.bound P) (env.bound i) (env.bound j) (env.bound a) (env.bound b) := by
-  simp only [start,Start,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    
-    Project.Term.eval_bound,
-    KuratowskiZF.code_correct hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
+interpret_project_formula start {m} (P i j a b) ↔ Start
+  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code]
+  interpreted_with [KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M)]
 
 def prescription {m : Nat} (n D P : Fin m) : Project.Formula 1 m :=
   (.conj (.forallE (.forallE (.forallE (.forallE (.imp (start P.succ.succ.succ.succ 3 2 1 0) (.conj (.mem
@@ -94,18 +81,10 @@ def prescription {m : Nat} (n D P : Fin m) : Project.Formula 1 m :=
   4 3 2) (.imp (start P.succ.succ.succ.succ.succ.succ 5 4 1 0) (.conj (Project.Formula.extensionalEq (.bound
   3) (.bound 1)) (Project.Formula.extensionalEq (.bound 2) (.bound 0))))))))))))
 
-theorem prescription_freeClosed {m : Nat} (n D P : Fin m) : (prescription n D P).FreeClosed := by
-  simp -implicitDefEqProofs [prescription,Definitional.Formula.FreeClosed,Project.Formula.extensionalEq,start_freeClosed]
-
-theorem prescription_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (n D P : Fin m) :
-    Project.Formula.satisfies env (prescription n D P) ↔ Prescription (env.bound n) (env.bound D) (env.bound P) := by
-  simp only [prescription,Prescription,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,
-    
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),start_semantics hM]
-  rfl
+interpret_project_formula prescription {m} (n D P) ↔ Prescription
+  closed_with [Project.Formula.extensionalEq, start_freeClosed]
+  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    start_semantics hM]
 
 def rel {m : Nat} (n D mul P i x j y : Fin m) : Project.Formula 1 m :=
   (.conj (.mem (.bound i) (.bound n)) (.conj (.mem (.bound x) (.bound D)) (.conj (.mem (.bound j) (.bound
@@ -116,18 +95,11 @@ def rel {m : Nat} (n D mul P i x j y : Fin m) : Project.Formula 1 m :=
   (ForcingDiagramOrder.product mul.succ.succ.succ 2 0 x.succ.succ.succ)) (ProjectSyntax.encode id
   (ForcingDiagramOrder.product mul.succ.succ.succ 1 0 y.succ.succ.succ))))))))))))))
 
-theorem rel_freeClosed {m : Nat} (n D mul P i x j y : Fin m) : (rel n D mul P i x j y).FreeClosed := by
-  simp -implicitDefEqProofs [rel,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq,start_freeClosed]
-
-theorem rel_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (n D mul P i x j y : Fin m) :
-    Project.Formula.satisfies env (rel n D mul P i x j y) ↔ CopyRel (env.bound n) (env.bound D) (env.bound mul) (env.bound P) (env.bound i) (env.bound x) (env.bound j) (env.bound y) := by
-  simp only [rel,CopyRel,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),start_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
+interpret_project_formula rel {m} (n D mul P i x j y) ↔ CopyRel
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, start_freeClosed]
+  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    start_semantics hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M)]
 
 def valid {m : Nat} (n D mul P : Fin m) : Project.Formula 1 m :=
   (.conj (.forallE (.forallE (.imp (.mem (.bound 1) (.bound n.succ.succ)) (.imp (.mem (.bound 0) (.bound
@@ -142,17 +114,8 @@ def valid {m : Nat} (n D mul P : Fin m) : Project.Formula 1 m :=
   D.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ P.succ.succ.succ.succ.succ.succ 5 4 1
   0)))))))))))
 
-theorem valid_freeClosed {m : Nat} (n D mul P : Fin m) : (valid n D mul P).FreeClosed := by
-  simp -implicitDefEqProofs [valid,Definitional.Formula.FreeClosed,rel_freeClosed]
-
-theorem valid_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (n D mul P : Fin m) :
-    Project.Formula.satisfies env (valid n D mul P) ↔ Valid (env.bound n) (env.bound D) (env.bound mul) (env.bound P) := by
-  simp only [valid,Valid,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,
-    
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    rel_semantics hM]
-  rfl
+interpret_project_formula valid {m} (n D mul P) ↔ Valid
+  closed_with [rel_freeClosed]
+  interpreted_with [rel_semantics hM]
 
 end PPAC.Migration.ConstructionMergerRelations

@@ -22,10 +22,7 @@ theorem input_in_subset {m} {Γ : Context m} (g f b x y : Fin m)
   let Q := (Formula.mem (Fin.last m) g.castSucc).conj (ordered (Fin.last m) x.castSucc y.castSucc)
   let Γq := Context.add Q (Context.image Formula.raise Γ)
   apply edge_elim g x y _ hxy
-  have heQ : Derives Γq (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he Q
-  have hrQ : Derives Γq (restrict g.castSucc f.castSucc b.castSucc) := by
-    simpa only [Formula.raise, restrict_rename] using under hr Q
+  move_facts (under · Q) with [he => heQ : closed_rename, hr => hrQ : restrict_rename]
   have hQ : Derives Γq Q := .hyp (Or.inl rfl)
   have hc := Derives.impE (.conjL (restrict_at g.castSucc f.castSucc b.castSucc (Fin.last m) hrQ)) (.conjL hQ)
   exact GraphProperties.entry_input b.castSucc (Fin.last m) x.castSucc y.castSucc heQ (.conjR hQ) (.conjR hc)

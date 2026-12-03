@@ -1,13 +1,12 @@
 /- Pinned QuotientTransport.ReindexIso.fiberEquiv_arrow/gluedEquiv/
 gluedEquiv_toGlued:252-293. Actual root-fiber construction and whole-component
 naturality, retaining distinct source and target Systems. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingComponentMove
 import PPAC.Migration.ForcingReindexSystem
 
 namespace PPAC.Migration.ForcingGluedTransport
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo Injection)
 open ForcingConditionGraphs (CompositionGraph Permutation)
 open ConstructionComponentCarrier (Code EncodedVertex)
@@ -16,12 +15,8 @@ open ForcingComponentFibers (VertexFiber ArrowMap)
 open ForcingComponentGluing (ToGlued AllFiberMaps Commuting)
 open ForcingComponentMove (Move)
 open ForcingEligibleRestriction (Restricts)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def FiberMove (D mul pi objects maps targets targetMaps apps v V X Y f : M.Carrier .set) : Prop :=
   ∃ r i U R Or OR a, Code v r i U ∧ Code V R i U ∧ CompositionGraph D pi r R ∧
@@ -84,16 +79,10 @@ def rootMap {m : Nat} (b f c g : Fin m) : Project.Formula 1 m :=
       (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ.succ.succ 1 0))
         (ProjectSyntax.encode id (Source.SetLanguage.edge c.succ.succ.succ.succ 0 2))))))))
 
-theorem rootMap_freeClosed {m : Nat} (b f c g : Fin m) : (rootMap b f c g).FreeClosed := by
-  simp -implicitDefEqProofs [rootMap,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem rootMap_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (b f c g : Fin m) :
-    Project.Formula.satisfies env (rootMap b f c g) ↔ RootMap (env.bound b) (env.bound f) (env.bound c) (env.bound g) := by
-  simp only [rootMap,RootMap,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula rootMap {m} (b f c g) ↔ RootMap
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
 
 theorem exists_rootMap (hM : FirstOrder.Theory.Models M nativeZF)
     {X Y Q Z b f c : M.Carrier .set}
@@ -299,83 +288,35 @@ theorem exists_transport (hM : FirstOrder.Theory.Models M nativeZF)
 def fiberMove {m : Nat} (D mul pi objects maps targets targetMaps apps v V X Y f : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionComponentCarrier.code v.succ.succ.succ.succ.succ.succ.succ 6 5 4) (.conj (ConstructionComponentCarrier.code V.succ.succ.succ.succ.succ.succ.succ 3 5 4) (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph D.succ.succ.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ.succ.succ 6 3)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge objects.succ.succ.succ.succ.succ.succ.succ 6 2)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge targets.succ.succ.succ.succ.succ.succ.succ 3 1)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge apps.succ.succ.succ.succ.succ.succ.succ 6 0)) (.conj (ProjectSyntax.encode id (ForcingSystemFibers.fiber D.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ.succ 6 2 5 4 X.succ.succ.succ.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (ForcingSystemFibers.fiber D.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ targets.succ.succ.succ.succ.succ.succ.succ targetMaps.succ.succ.succ.succ.succ.succ.succ 3 1 5 4 Y.succ.succ.succ.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (RestrictionSyntax.edgeLaw f.succ.succ.succ.succ.succ.succ.succ 0 X.succ.succ.succ.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection f.succ.succ.succ.succ.succ.succ.succ X.succ.succ.succ.succ.succ.succ.succ Y.succ.succ.succ.succ.succ.succ.succ)) (.forallE (.imp (.mem (.bound 0) (.bound Y.succ.succ.succ.succ.succ.succ.succ.succ)) (.existsE (.conj (.mem (.bound 0) (.bound X.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ.succ.succ.succ.succ.succ.succ.succ 0 1)))))))))))))))))))))))
 
-theorem fiberMove_freeClosed {m : Nat} (D mul pi objects maps targets targetMaps apps v V X Y f : Fin m) : (fiberMove D mul pi objects maps targets targetMaps apps v V X Y f).FreeClosed := by
-  simp -implicitDefEqProofs [fiberMove,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionComponentCarrier.code_freeClosed]
-
-theorem fiberMove_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul pi objects maps targets targetMaps apps v V X Y f : Fin m) :
-    Project.Formula.satisfies env (fiberMove D mul pi objects maps targets targetMaps apps v V X Y f) ↔ FiberMove (env.bound D) (env.bound mul) (env.bound pi) (env.bound objects) (env.bound maps) (env.bound targets) (env.bound targetMaps) (env.bound apps) (env.bound v) (env.bound V) (env.bound X) (env.bound Y) (env.bound f) := by
-  simp only [fiberMove,FiberMove,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionComponentCarrier.code_semantics hM,ForcingConditionGraphs.compositionGraph_semantics (M := M),ForcingSystemFibers.fiber_semantics (M := M),ForcingEligibleRestriction.edgeLaw_semantics (M := M),ForcingSupportSize.injection_semantics (M := M)]
-  rfl
+interpret_project_formula fiberMove {m} (D mul pi objects maps targets targetMaps apps v V X Y f) ↔ FiberMove
+  closed_with [ProjectSyntax.freeClosed, ConstructionComponentCarrier.code_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionComponentCarrier.code_semantics hM, ForcingConditionGraphs.compositionGraph_semantics (M := M),
+    ForcingSystemFibers.fiber_semantics (M := M), ForcingEligibleRestriction.edgeLaw_semantics (M := M),
+    ForcingSupportSize.injection_semantics (M := M)]
 
 def gluing {m : Nat} (D I mul q objects maps v P Q pr : Fin m) : Project.Formula 1 m :=
   (.conj (ForcingComponentGluing.component D I mul q objects maps v P) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo pr P Q)) (.conj (ForcingComponentGluing.classes D I mul q objects maps P Q) (.conj (ForcingComponentGluing.projection D I mul q objects maps P pr) (.conj (ForcingComponentGluing.allFiberMaps D I mul q objects maps v Q pr) (ForcingComponentGluing.commuting D I mul q objects maps Q pr))))))
 
-theorem gluing_freeClosed {m : Nat} (D I mul q objects maps v P Q pr : Fin m) : (gluing D I mul q objects maps v P Q pr).FreeClosed := by
-  simp -implicitDefEqProofs [gluing,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ForcingComponentGluing.component_freeClosed,ForcingComponentGluing.classes_freeClosed,ForcingComponentGluing.projection_freeClosed,ForcingComponentGluing.allFiberMaps_freeClosed,ForcingComponentGluing.commuting_freeClosed]
-
-theorem gluing_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q objects maps v P Q pr : Fin m) :
-    Project.Formula.satisfies env (gluing D I mul q objects maps v P Q pr) ↔ Gluing (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound objects) (env.bound maps) (env.bound v) (env.bound P) (env.bound Q) (env.bound pr) := by
-  simp only [gluing,Gluing,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingComponentGluing.component_semantics hM,ForcingComponentGluing.classes_semantics hM,ForcingComponentGluing.projection_semantics hM,ForcingComponentGluing.allFiberMaps_semantics hM,ForcingComponentGluing.commuting_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M)]
-  rfl
+interpret_project_formula gluing {m} (D I mul q objects maps v P Q pr) ↔ Gluing
+  closed_with [ProjectSyntax.freeClosed, ForcingComponentGluing.component_freeClosed,
+    ForcingComponentGluing.classes_freeClosed, ForcingComponentGluing.projection_freeClosed,
+    ForcingComponentGluing.allFiberMaps_freeClosed, ForcingComponentGluing.commuting_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingComponentGluing.component_semantics hM, ForcingComponentGluing.classes_semantics hM,
+    ForcingComponentGluing.projection_semantics hM, ForcingComponentGluing.allFiberMaps_semantics hM,
+    ForcingComponentGluing.commuting_semantics hM, ForcingSupportSize.mapsTo_semantics (M := M)]
 
 def naturality {m : Nat} (D I mul q pi objects maps targets targetMaps apps v Q Z pr prT phi : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ConstructionComponentCofinal.encodedCommon D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ v.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 10) (.imp (ForcingComponentMove.move D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 10 9) (.imp (ForcingComponentFibers.vertexFiber D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 10 8) (.imp (ForcingComponentFibers.vertexFiber D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ targets.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ targetMaps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9 7) (.imp (fiberMove D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ targets.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ targetMaps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ apps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 10 9 8 7 6) (.imp (ForcingComponentGluing.toGlued 10 8 Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ pr.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 5) (.imp (ForcingComponentGluing.toGlued 9 7 Z.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ prT.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 4) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 5 3 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 6 3 2)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 4 2 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge phi.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 1 0)))))))))))))))))))))))
 
-theorem naturality_freeClosed {m : Nat} (D I mul q pi objects maps targets targetMaps apps v Q Z pr prT phi : Fin m) : (naturality D I mul q pi objects maps targets targetMaps apps v Q Z pr prT phi).FreeClosed := by
-  simp -implicitDefEqProofs [naturality,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionComponentCofinal.encodedCommon_freeClosed,ForcingComponentMove.move_freeClosed,ForcingComponentFibers.vertexFiber_freeClosed,fiberMove_freeClosed,ForcingComponentGluing.toGlued_freeClosed]
-
-theorem naturality_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q pi objects maps targets targetMaps apps v Q Z pr prT phi : Fin m) :
-    Project.Formula.satisfies env (naturality D I mul q pi objects maps targets targetMaps apps v Q Z pr prT phi) ↔ Naturality (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound pi) (env.bound objects) (env.bound maps) (env.bound targets) (env.bound targetMaps) (env.bound apps) (env.bound v) (env.bound Q) (env.bound Z) (env.bound pr) (env.bound prT) (env.bound phi) := by
-  simp only [naturality,Naturality,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionComponentCofinal.encodedCommon_semantics hM,ForcingComponentMove.move_semantics hM,ForcingComponentFibers.vertexFiber_semantics hM,fiberMove_semantics hM,ForcingComponentGluing.toGlued_semantics hM]
-  rfl
-
-def transport {m : Nat} (D I mul q pi objects maps targets targetMaps apps v : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ForcingComponentMove.move D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ v.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 12) (.conj (ForcingComponentFibers.vertexFiber D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ v.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 11) (.conj (ForcingComponentFibers.vertexFiber D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ targets.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ targetMaps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 12 10) (.conj (gluing D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ v.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9 8 7) (.conj (gluing D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ targets.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ targetMaps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 12 6 5 4) (.conj (fiberMove D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ targets.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ targetMaps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ apps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ v.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 12 11 10 3) (.conj (ForcingComponentGluing.toGlued v.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 11 8 7 2) (.conj (ForcingComponentGluing.toGlued 12 10 5 4 1) (.conj (rootMap 2 3 1 0) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection 0 8 5)) (.conj (.forallE (.imp (.mem (.bound 0) (.bound 6)) (.existsE (.conj (.mem (.bound 0) (.bound 10)) (ProjectSyntax.encode id (Source.SetLanguage.edge 2 0 1)))))) (naturality D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ targets.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ targetMaps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ apps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ v.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 5 7 4 0)))))))))))))))))))))))))
-
-theorem transport_freeClosed {m : Nat} (D I mul q pi objects maps targets targetMaps apps v : Fin m) : (transport D I mul q pi objects maps targets targetMaps apps v).FreeClosed := by
-  simp -implicitDefEqProofs [transport,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ForcingComponentMove.move_freeClosed,ForcingComponentFibers.vertexFiber_freeClosed,gluing_freeClosed,fiberMove_freeClosed,ForcingComponentGluing.toGlued_freeClosed,rootMap_freeClosed,naturality_freeClosed]
-
-theorem transport_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q pi objects maps targets targetMaps apps v : Fin m) :
-    Project.Formula.satisfies env (transport D I mul q pi objects maps targets targetMaps apps v) ↔ Transport (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound pi) (env.bound objects) (env.bound maps) (env.bound targets) (env.bound targetMaps) (env.bound apps) (env.bound v) := by
-  simp only [transport,Transport,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingComponentMove.move_semantics hM,ForcingComponentFibers.vertexFiber_semantics hM,gluing_semantics hM,fiberMove_semantics hM,ForcingComponentGluing.toGlued_semantics hM,rootMap_semantics hM,ForcingSupportSize.injection_semantics (M := M),naturality_semantics hM]
-  rfl
-
-def constructionSentence {k : Nat} (D I mul e q diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps pi v : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul e)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins D mul) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I pi)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph D pi q q)) (.imp (ProjectSyntax.encode id (ForcingDiagramCarrier.carrier D I diagrams)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo objects diagrams objImage)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo targets diagrams targetImage)) (.imp (ProjectSyntax.encode id (ForcingEligibleMapFamily.arrows D mul diagrams S)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo maps S mapImage)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo targetMaps S targetMapImage)) (.imp (ForcingEligibleSystem.system D objects maps) (.imp (ForcingEligibleSystem.system D targets targetMaps) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo apps diagrams appImage)) (.imp (ForcingReindexSystem.appsF D pi objects targets apps) (.imp (ForcingReindexSystem.natural D pi maps targetMaps apps) (.imp (ConstructionComponentCarrier.encodedVertex D I mul q v) (transport D I mul q pi objects maps targets targetMaps apps v)))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ForcingEligibleSystem.system_freeClosed,
-      ForcingReindexSystem.appsF_freeClosed,ForcingReindexSystem.natural_freeClosed,ConstructionComponentCarrier.encodedVertex_freeClosed,transport_freeClosed]
-
-theorem construction_models {k : Nat} (D I mul e q diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps pi v : Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence D I mul e q diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps pi v)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence D I mul e q diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps pi v)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ForcingConditionGraphs.permutation_semantics (M := M),ForcingConditionGraphs.compositionGraph_semantics (M := M),
-    ForcingDiagramCarrier.carrier_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingEligibleMapFamily.arrows_semantics (M := M),ForcingEligibleSystem.system_semantics hM,
-    ForcingReindexSystem.appsF_semantics hM,ForcingReindexSystem.natural_semantics hM,
-    ConstructionComponentCarrier.encodedVertex_semantics hM,transport_semantics hM]
-  exact exists_transport hM
-
-theorem construction_kernel_certificate {k : Nat} (D I mul e q diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps pi v : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence D I mul e q diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps pi v)) :=
-  ModelTransfer.derives (fun _ hM => construction_models D I mul e q diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps pi v hM)
+interpret_project_formula naturality {m} (D I mul q pi objects maps targets targetMaps apps v Q Z pr prT phi) ↔ Naturality
+  closed_with [ProjectSyntax.freeClosed, ConstructionComponentCofinal.encodedCommon_freeClosed,
+    ForcingComponentMove.move_freeClosed, ForcingComponentFibers.vertexFiber_freeClosed, fiberMove_freeClosed,
+    ForcingComponentGluing.toGlued_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionComponentCofinal.encodedCommon_semantics hM, ForcingComponentMove.move_semantics hM,
+    ForcingComponentFibers.vertexFiber_semantics hM, fiberMove_semantics hM,
+    ForcingComponentGluing.toGlued_semantics hM]
 
 end PPAC.Migration.ForcingGluedTransport

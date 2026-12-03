@@ -73,8 +73,7 @@ theorem raw_tag_eq {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (
   let Δ := Context.add N (Context.image Formula.raise Γ)
   apply eliminate_node k w a xs n _ hn
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ N
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw N
-  have hr1 : Derives Δ (StructuralNodeSyntax.raw w.castSucc b.castSucc p.castSucc n.castSucc) := by simpa only [Formula.raise, StructuralNodeSyntax.raw_rename] using under hr N
+  move_facts (under · N) with [hw => hw1, hr => hr1 : StructuralNodeSyntax.raw_rename]
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   have hq := SyntaxForests.range hZ1 k _ _ _ hw1 (.conjL (.conjR hN))
   exact .conjL (StructuralNodeCore.injective hZ1 _ _ _ _ _ _ hw1 (.conjL hN) hq (under hb N) (under hp N) (.conjR (.conjR hN)) hr1)

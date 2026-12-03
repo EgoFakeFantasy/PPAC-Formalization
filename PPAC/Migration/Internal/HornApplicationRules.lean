@@ -12,20 +12,6 @@ theorem intro_nat {m n} {Γ : Context m} (w : Fin m) (env : Fin n → Fin m)
   | zero => exact truth_proved
   | succ n ih => exact .conjI (hn 0) (ih (fun i => env i.succ) (fun i => hn i.succ))
 
-theorem natural_below {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w row x : Fin m)
-    (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem row w)) (hx : Derives Γ (NaturalAdditionBounds.below x row)) :
-    Derives Γ (.mem x w) := by
-  apply Derives.disjE hx
-  · exact mem_subst (eq_symm (.hyp (Or.inl rfl))) (add hr _)
-  · exact StructuralListTraceOrder.member_member (ZFContext.add hZ _) w x row (add hw _) (add hr _) (.hyp (Or.inl rfl))
-
-theorem natural_environment {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w row : Fin m) (env : Fin n → Fin m)
-    (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem row w)) (hb : Derives Γ (environmentBound n row env)) :
-    Derives Γ (environmentNat n w env) := by
-  induction n with
-  | zero => exact truth_proved
-  | succ n ih => exact .conjI (natural_below hZ w row (env 0) hw hr (.conjL hb)) (ih (fun i => env i.succ) (.conjR hb))
-
 theorem intro_application {m} {Γ : Context m} (rule : Rule) (w row trace : Fin m) (env : Fin rule.arity → Fin m)
     (hn : Derives Γ (environmentNat rule.arity w env)) (hb : Derives Γ (environmentBound rule.arity row env))
     (hm : Derives Γ (matrix rule w row trace env)) : Derives Γ (application rule w row trace) := by
@@ -36,12 +22,6 @@ theorem eliminate_application {m} {Γ : Context m} (rule : Rule) (w row trace : 
     (he : Derives Γ (application rule w row trace))
     (hc : Derives (Context.add (body rule w row trace) (raisedContext rule.arity Γ)) (p.rename (old rule.arity))) :
     Derives Γ p := HornBinderRules.eliminate_many rule.arity (body rule w row trace) p he hc
-
-theorem intro_bounded {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule) (w row trace : Fin m) (env : Fin rule.arity → Fin m)
-    (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem row w))
-    (hb : Derives Γ (environmentBound rule.arity row env)) (hm : Derives Γ (matrix rule w row trace env)) :
-    Derives Γ (application rule w row trace) :=
-  intro_application rule w row trace env (natural_environment hZ w row env hw hr hb) hb hm
 
 theorem lookup_head_intro {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w row trace : Fin m) (env : Fin 2 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 2 w env))

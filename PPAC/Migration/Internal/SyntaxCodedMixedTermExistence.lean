@@ -14,9 +14,8 @@ theorem exists_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
   have hn2 : Derives Ξ (SyntaxTermSyntax.term w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxTermSyntax.term_rename]) (SyntaxRenameBinders.under_2 (.conjR hi) G)
   have hm := SyntaxMixedImageCodePairs.image_maps w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc hG
-  let Q := SyntaxMixedTermSyntax.substituted w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last (m+2))
-  let Δ := Context.add Q (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := Q) (SyntaxMixedTermExistence.exists_output w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc (.conjI hm hn2))
+  obtain_object Q := SyntaxMixedTermSyntax.substituted w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last (m+2))
+    from (SyntaxMixedTermExistence.exists_output w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc (.conjI hm hn2)) in Δ : Ξ
   have hg3 : Derives Δ (SyntaxMixedImageCodeSyntax.encodings w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc) :=
     of_eq (by simp only [G, SyntaxMixedImageCodePairs.graphBody, Formula.raise, SyntaxMixedImageCodeSyntax.encodings_rename]) (under hG Q)
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)

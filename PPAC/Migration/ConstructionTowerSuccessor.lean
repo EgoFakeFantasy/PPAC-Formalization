@@ -3,23 +3,18 @@ successor case of ConstructionIteration. Keep EVERY old stage, its varying
 carrier and full weighted conservative map. Consume the SAME chosen round
 successor; collect the entire family of composites as an internal function.
 This is the actual successor-map update, not the completed ordinal tower. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionRoundSelection
 import PPAC.Migration.ConstructionDirectedCocone
 
 namespace PPAC.Migration.ConstructionTowerSuccessor
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (FunctionOn function_unique)
 open ConstructionProbeMappedPath (NodeMap)
 open ConstructionRoundFields
 open ConstructionDirectedWeightData (WeightFamily Stable)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Value (Domains K O W i out : M.Carrier .set) : Prop :=
   ∃ D ki, PureKuratowski.PairMember M i D Domains ∧ PureKuratowski.PairMember M i ki K ∧
@@ -65,18 +60,10 @@ def value {m : Nat} (Domains K O W i out : Fin m) : Project.Formula 1 m :=
   Fin (m+2)))) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo out.succ.succ (1 : Fin (m+2))
   W.succ.succ)) (ConstructionProbeMappedPathSyntax.nodeMap (0 : Fin (m+2)) O.succ.succ out.succ.succ))))))
 
-theorem value_freeClosed {m : Nat} (Domains K O W i out : Fin m) :
-    (value Domains K O W i out).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (Domains K O W i out : Fin m) :
-    Project.Formula.satisfies env (value Domains K O W i out) ↔ Value (env.bound Domains) (env.bound K) (env.bound O) (env.bound W) (env.bound i) (env.bound out) := by
-  simp only [value,Value,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingSupportSize.mapsTo_semantics (M := M),ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
-  rfl
+interpret_project_formula value {m} (Domains K O W i out) ↔ Value
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingSupportSize.mapsTo_semantics (M := M), ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
 
 
 def graph {m : Nat} (J Domains K O W Out : Fin m) : Project.Formula 1 m :=
@@ -84,18 +71,10 @@ def graph {m : Nat} (J Domains K O W Out : Fin m) : Project.Formula 1 m :=
   : Fin (m+2)))) (.conj (.mem (.bound (1 : Fin (m+2))) (.bound J.succ.succ)) (value Domains.succ.succ
   K.succ.succ O.succ.succ W.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)))))))
 
-theorem graph_freeClosed {m : Nat} (J Domains K O W Out : Fin m) :
-    (graph J Domains K O W Out).FreeClosed := by
-  simp -implicitDefEqProofs [graph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,value_freeClosed]
-
-theorem graph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains K O W Out : Fin m) :
-    Project.Formula.satisfies env (graph J Domains K O W Out) ↔ Graph (env.bound J) (env.bound Domains) (env.bound K) (env.bound O) (env.bound W) (env.bound Out) := by
-  simp only [graph,Graph,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,value_semantics hM]
-  rfl
+interpret_project_formula graph {m} (J Domains K O W Out) ↔ Graph
+  closed_with [ProjectSyntax.freeClosed, value_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge, value_semantics hM]
 
 
 def compositeFamily {m : Nat} (J K O Out : Fin m) : Project.Formula 1 m :=
@@ -104,18 +83,10 @@ def compositeFamily {m : Nat} (J K O Out : Fin m) : Project.Formula 1 m :=
   (ProjectSyntax.encode id (Source.SetLanguage.edge Out.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3))))
   (ConstructionProbeMappedPathSyntax.nodeMap (1 : Fin (m+3)) O.succ.succ.succ (0 : Fin (m+3)))))))))
 
-theorem compositeFamily_freeClosed {m : Nat} (J K O Out : Fin m) :
-    (compositeFamily J K O Out).FreeClosed := by
-  simp -implicitDefEqProofs [compositeFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-
-theorem compositeFamily_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J K O Out : Fin m) :
-    Project.Formula.satisfies env (compositeFamily J K O Out) ↔ CompositeFamily (env.bound J) (env.bound K) (env.bound O) (env.bound Out) := by
-  simp only [compositeFamily,CompositeFamily,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
-  rfl
+interpret_project_formula compositeFamily {m} (J K O Out) ↔ CompositeFamily
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
 
 
 def fullLegs {m : Nat} (w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN : Fin m) : Project.Formula 1 m :=
@@ -143,18 +114,10 @@ def fullLegs {m : Nat} (w Q J Domains Muls Units Marks Heights Costs K N mulN eN
   (2 : Fin (m+8)) (1 : Fin (m+8)) HN.succ.succ.succ.succ.succ.succ.succ.succ
   CN.succ.succ.succ.succ.succ.succ.succ.succ (0 : Fin (m+8)))))))))))))))))))))))))
 
-theorem fullLegs_freeClosed {m : Nat} (w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN : Fin m) :
-    (fullLegs w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN).FreeClosed := by
-  simp -implicitDefEqProofs [fullLegs,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRoundStepSyntax.mapFields_freeClosed]
-
-theorem fullLegs_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN : Fin m) :
-    Project.Formula.satisfies env (fullLegs w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN) ↔ FullLegs hM (env.bound w) (env.bound Q) (env.bound J) (env.bound Domains) (env.bound Muls) (env.bound Units) (env.bound Marks) (env.bound Heights) (env.bound Costs) (env.bound K) (env.bound N) (env.bound mulN) (env.bound eN) (env.bound markN) (env.bound HN) (env.bound CN) := by
-  simp only [fullLegs,FullLegs,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingConditionGraphs.functionOn_semantics (M := M),ConstructionRoundStepSyntax.mapFields_semantics hM]
-  rfl
+interpret_project_formula fullLegs {m} (w Q J Domains Muls Units Marks Heights Costs K N mulN eN markN HN CN) ↔ FullLegs hM
+  closed_with [ProjectSyntax.freeClosed, ConstructionRoundStepSyntax.mapFields_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingConditionGraphs.functionOn_semantics (M := M), ConstructionRoundStepSyntax.mapFields_semantics hM]
 
 
 def profileLegs {m : Nat} (w J Domains Muls K N mulN : Fin m) : Project.Formula 1 m :=
@@ -165,18 +128,10 @@ def profileLegs {m : Nat} (w J Domains Muls K N mulN : Fin m) : Project.Formula 
   : Fin (m+4)) (0 : Fin (m+4)))) (ConstructionRoundStepSyntax.profiles w.succ.succ.succ.succ (2 : Fin (m+4))
   N.succ.succ.succ.succ (1 : Fin (m+4)) mulN.succ.succ.succ.succ (0 : Fin (m+4)))))))))))
 
-theorem profileLegs_freeClosed {m : Nat} (w J Domains Muls K N mulN : Fin m) :
-    (profileLegs w J Domains Muls K N mulN).FreeClosed := by
-  simp -implicitDefEqProofs [profileLegs,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRoundStepSyntax.profiles_freeClosed]
-
-theorem profileLegs_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w J Domains Muls K N mulN : Fin m) :
-    Project.Formula.satisfies env (profileLegs w J Domains Muls K N mulN) ↔ ProfileLegs (env.bound w) (env.bound J) (env.bound Domains) (env.bound Muls) (env.bound K) (env.bound N) (env.bound mulN) := by
-  simp only [profileLegs,ProfileLegs,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionRoundStepSyntax.profiles_semantics hM]
-  rfl
+interpret_project_formula profileLegs {m} (w J Domains Muls K N mulN) ↔ ProfileLegs
+  closed_with [ProjectSyntax.freeClosed, ConstructionRoundStepSyntax.profiles_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionRoundStepSyntax.profiles_semantics hM]
 
 
 def baseNatural {m : Nat} (J Origins K f : Fin m) : Project.Formula 1 m :=
@@ -185,18 +140,10 @@ def baseNatural {m : Nat} (J Origins K f : Fin m) : Project.Formula 1 m :=
   (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3))))
   (ConstructionProbeMappedPathSyntax.nodeMap (1 : Fin (m+3)) (0 : Fin (m+3)) f.succ.succ.succ)))))))
 
-theorem baseNatural_freeClosed {m : Nat} (J Origins K f : Fin m) :
-    (baseNatural J Origins K f).FreeClosed := by
-  simp -implicitDefEqProofs [baseNatural,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-
-theorem baseNatural_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Origins K f : Fin m) :
-    Project.Formula.satisfies env (baseNatural J Origins K f) ↔ BaseNatural (env.bound J) (env.bound Origins) (env.bound K) (env.bound f) := by
-  simp only [baseNatural,BaseNatural,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
-  rfl
+interpret_project_formula baseNatural {m} (J Origins K f) ↔ BaseNatural
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
 
 
 def successorEquation {m : Nat} (J K N O Out : Fin m) : Project.Formula 1 m :=
@@ -206,18 +153,11 @@ def successorEquation {m : Nat} (J K N O Out : Fin m) : Project.Formula 1 m :=
   (ProjectSyntax.encode id (Source.SetLanguage.edge Out.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3))))
   (Project.Formula.extensionalEq (.bound (0 : Fin (m+3))) (.bound O.succ.succ.succ)))))))))
 
-theorem successorEquation_freeClosed {m : Nat} (J K N O Out : Fin m) :
-    (successorEquation J K N O Out).FreeClosed := by
-  simp -implicitDefEqProofs [successorEquation,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq]
-
-theorem successorEquation_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J K N O Out : Fin m) :
-    Project.Formula.satisfies env (successorEquation J K N O Out) ↔ SuccessorEquation (env.bound J) (env.bound K) (env.bound N) (env.bound O) (env.bound Out) := by
-  simp only [successorEquation,SuccessorEquation,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingConditionGraphs.identityGraph_semantics (M := M),Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-  rfl
+interpret_project_formula successorEquation {m} (J K N O Out) ↔ SuccessorEquation
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingConditionGraphs.identityGraph_semantics (M := M),
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
 
 
 theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
@@ -468,18 +408,22 @@ def extended {m : Nat} (w Q R top zero one D mul e mark H C N mulN eN markN HN C
   Fin (m+11))) (Project.Formula.extensionalEq (.bound (0 : Fin (m+11))) (.bound (0 : Fin
   (m+10)).succ))))) (ConstructionRoundSource.provenance w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ request.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ N.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mulN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ eN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ markN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ f.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin (m+10)) (8 : Fin (m+10)) (7 : Fin (m+10)) (3 : Fin (m+10)) (1 : Fin (m+10))))))))))))))))))))))))))
 
-theorem extended_freeClosed {m : Nat} (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins output : Fin m) :
-    (extended w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins output).FreeClosed := by
-  simp -implicitDefEqProofs [extended,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRoundSelection.picked_freeClosed,ConstructionRoundSelection.pack_freeClosed,ConstructionRoundStepSyntax.step_freeClosed,ConstructionRoundSelection.done_freeClosed,graph_freeClosed,ConstructionDirectedWeightData.weightFamily_freeClosed,compositeFamily_freeClosed,ConstructionDirectedWeightData.stable_freeClosed,fullLegs_freeClosed,profileLegs_freeClosed,baseNatural_freeClosed,successorEquation_freeClosed,Project.Formula.extensionalEq,ConstructionRoundSource.provenance_freeClosed]
-
-theorem extended_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins output : Fin m) :
-    Project.Formula.satisfies env (extended w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins output) ↔ Extended hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound zero) (env.bound one) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound N) (env.bound mulN) (env.bound eN) (env.bound markN) (env.bound HN) (env.bound CN) (env.bound f) (env.bound request) (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound Muls) (env.bound Units) (env.bound Marks) (env.bound Heights) (env.bound Costs) (env.bound K) (env.bound Origins) (env.bound output) := by
-  simp only [extended,Extended,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionRoundSelection.picked_semantics hM,ConstructionRoundSelection.pack_semantics hM,ConstructionRoundStepSyntax.step_semantics hM,ConstructionRoundSelection.done_semantics hM,graph_semantics hM,ConstructionDirectedWeightData.weightFamily_semantics hM,compositeFamily_semantics hM,ConstructionDirectedWeightData.stable_semantics hM,fullLegs_semantics hM,profileLegs_semantics hM,baseNatural_semantics hM,successorEquation_semantics hM,ForcingConditionGraphs.functionOn_semantics (M := M),Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),ConstructionRoundSource.provenance_semantics hM]
-  rfl
+interpret_project_formula extended {m} (w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request J E Domains F Muls Units Marks Heights Costs K Origins output) ↔ Extended hM
+  closed_with [ProjectSyntax.freeClosed, ConstructionRoundSelection.picked_freeClosed,
+    ConstructionRoundSelection.pack_freeClosed, ConstructionRoundStepSyntax.step_freeClosed,
+    ConstructionRoundSelection.done_freeClosed, graph_freeClosed,
+    ConstructionDirectedWeightData.weightFamily_freeClosed, compositeFamily_freeClosed,
+    ConstructionDirectedWeightData.stable_freeClosed, fullLegs_freeClosed, profileLegs_freeClosed,
+    baseNatural_freeClosed, successorEquation_freeClosed, Project.Formula.extensionalEq,
+    ConstructionRoundSource.provenance_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ConstructionRoundSelection.picked_semantics hM, ConstructionRoundSelection.pack_semantics hM,
+    ConstructionRoundStepSyntax.step_semantics hM, ConstructionRoundSelection.done_semantics hM, graph_semantics hM,
+    ConstructionDirectedWeightData.weightFamily_semantics hM, compositeFamily_semantics hM,
+    ConstructionDirectedWeightData.stable_semantics hM, fullLegs_semantics hM, profileLegs_semantics hM,
+    baseNatural_semantics hM, successorEquation_semantics hM, ForcingConditionGraphs.functionOn_semantics (M := M),
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    ConstructionRoundSource.provenance_semantics hM]
 
 
 def successorSentence : Project.Sentence where
@@ -528,35 +472,6 @@ def successorSentence : Project.Sentence where
       ConstructionRequestSchedule.request_freeClosed,ConstructionDirectedWeightData.weightFamily_freeClosed,
       ConstructionDirectedWeightData.stable_freeClosed,fullLegs_freeClosed,profileLegs_freeClosed,
       baseNatural_freeClosed,extended_freeClosed]
-
-theorem successor_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M))) :
-    (Project.fo_sentence successorSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) successorSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ConstructionFractionOrder.carrier_semantics hM,ConstructionRealCuts.cutCarrier_semantics hM,
-    ConstructionFractionOrder.coordinates_semantics hM,Project.Formula.satisfies_isOrdinalOne_iff,
-    ConstructionRealCuts.principal_semantics hM,ConstructionRoundStepSyntax.objectFields_semantics hM,
-    ConstructionRoundStepSyntax.mapFields_semantics hM,ConstructionRequestSchedule.request_semantics hM,
-    ConstructionDirectedWeightData.weightFamily_semantics hM,ConstructionDirectedWeightData.stable_semantics hM,
-    fullLegs_semantics hM,profileLegs_semantics hM,baseNatural_semantics hM,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    extended_semantics hM,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-  exact fun hw hz hzw hQ hR hu hone htop hObjD hObjN hf hq hK hStable hFull hProfiles hNatural =>
-    exists_extended hM hOrder hw hz hzw hQ hR hu hone htop hObjD hObjN hf hq hK hStable hFull hProfiles hNatural
-
-theorem successor_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative successorSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  apply ConstructibleGround.relative_models hM successorSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality (ConstructibleSource.model_zf hM)) successorSentence).mp
-    (successor_models (ConstructibleSource.model_zf hM) (ConstructionRoundSelection.l_order hM))
 
 
 /-- Add exactly the new internal ordinal index and its OWN identity leg.
@@ -635,77 +550,13 @@ def selfExtension {m : Nat} (J next Domains Out W identity NewDomains NewOut : F
   (Project.Formula.extensionalEq (.bound (0 : Fin (m+2))) (.bound identity.succ.succ)))))))
   (ConstructionDirectedWeightData.weightFamily next NewDomains W NewOut)))))))
 
-theorem selfExtension_freeClosed {m : Nat} (J next Domains Out W identity NewDomains NewOut : Fin m) :
-    (selfExtension J next Domains Out W identity NewDomains NewOut).FreeClosed := by
-  simp -implicitDefEqProofs [selfExtension,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq,ConstructionDirectedWeightData.weightFamily_freeClosed]
-
-theorem selfExtension_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J next Domains Out W identity NewDomains NewOut : Fin m) :
-    Project.Formula.satisfies env (selfExtension J next Domains Out W identity NewDomains NewOut) ↔ SelfExtension (env.bound J) (env.bound next) (env.bound Domains) (env.bound Out) (env.bound W) (env.bound identity) (env.bound NewDomains) (env.bound NewOut) := by
-  simp only [selfExtension,SelfExtension,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),ForcingConditionGraphs.functionOn_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),ForcingConditionGraphs.identityGraph_semantics (M := M),ConstructionDirectedWeightData.weightFamily_semantics hM]
-  rfl
-
-
-def appendSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 5 (.imp (Project.Formula.isOrdinal (.bound (0 : Fin 5))) (.imp
-    (Project.Formula.isOrdinal (.bound (1 : Fin 5))) (.imp (.forallE (.iff (.mem (.bound (0 : Fin 6))
-    (.bound (1 : Fin 5).succ)) (.disj (.mem (.bound (0 : Fin 6)) (.bound (0 : Fin 5).succ))
-    (Project.Formula.extensionalEq (.bound (0 : Fin 6)) (.bound (0 : Fin 5).succ))))) (.imp
-    (ProjectSyntax.encode id (Source.SetLanguage.functionOn (2 : Fin 5) (0 : Fin 5))) (.imp
-    (ConstructionDirectedWeightData.weightFamily (0 : Fin 5) (2 : Fin 5) (4 : Fin 5) (3 : Fin 5)) (.existsE
-    (.existsE (.existsE (selfExtension (0 : Fin 5).succ.succ.succ (1 : Fin 5).succ.succ.succ (2 : Fin
-    5).succ.succ.succ (3 : Fin 5).succ.succ.succ (4 : Fin 5).succ.succ.succ (2 : Fin 8) (1 : Fin 8) (0 : Fin
-    8)))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOrdinal,
-      Project.Formula.extensionalEq,ProjectSyntax.freeClosed,
-      ConstructionDirectedWeightData.weightFamily_freeClosed,selfExtension_freeClosed]
-
-theorem append_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence appendSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) appendSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOrdinal_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_disj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
+interpret_project_formula selfExtension {m} (J next Domains Out W identity NewDomains NewOut) ↔ SelfExtension
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq,
+    ConstructionDirectedWeightData.weightFamily_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
     Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.functionOn_semantics (M := M),ConstructionDirectedWeightData.weightFamily_semantics hM,
-    Project.Formula.satisfies_exists_iff,selfExtension_semantics hM]
-  intro hJ hNext hSucc hD hOut
-  have hs : (Project.FirstOrderSemantics.reduct M).SuccessorOf (bound 1) (bound 0) := by
-    intro x
-    exact (hSucc x).trans (or_congr Iff.rfl ⟨(fun h => by
-      change x = bound 0 at h
-      subst x
-      exact fun _ => Iff.rfl),
-      fun h => (ModelTransfer.extensionality hM).eq_of_same_members x (bound 0) h⟩)
-  exact exists_self_extension hM hJ hNext hs hD hOut
-
-theorem append_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence appendSentence) := ModelTransfer.derives (fun _ hM => append_models hM)
-
-
-/-- Consume the actual selected output and its NEW leg family immediately;
-append the same new carrier and its identity, preserving every old row. -/
-theorem close_extended (hM : FirstOrder.Theory.Models M nativeZF)
-    {w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request
-      J E Domains F Muls Units Marks Heights Costs K Origins output next : M.Carrier .set}
-    (hJ : (Project.FirstOrderSemantics.reduct M).IsOrdinal J)
-    (hNext : (Project.FirstOrderSemantics.reduct M).IsOrdinal next)
-    (hSucc : (Project.FirstOrderSemantics.reduct M).SuccessorOf next J)
-    (hExt : Extended hM w Q R top zero one D mul e mark H C N mulN eN markN HN CN f request
-      J E Domains F Muls Units Marks Heights Costs K Origins output) :
-    ∃ W G unitW markW HL LC O baseW roots Out identity NewDomains NewOut,
-      ConstructionRoundSelection.Pack W G unitW markW HL LC O baseW roots output ∧
-      Graph J Domains K O W Out ∧ SelfExtension J next Domains Out W identity NewDomains NewOut := by
-  obtain ⟨_,W,G,unitW,markW,HL,LC,O,baseW,roots,Out,hPack,_,_,hGraph,hOut,_,_,hFull,_,_,_,_⟩ := hExt
-  obtain ⟨identity,NewDomains,NewOut,hSelf⟩ := exists_self_extension hM hJ hNext hSucc hFull.1 hOut
-  exact ⟨W,G,unitW,markW,HL,LC,O,baseW,roots,Out,identity,NewDomains,NewOut,hPack,hGraph,hSelf⟩
+    ForcingConditionGraphs.functionOn_semantics (M := M), ForcingSupportSize.mapsTo_semantics (M := M),
+    ForcingConditionGraphs.identityGraph_semantics (M := M), ConstructionDirectedWeightData.weightFamily_semantics hM]
 
 end PPAC.Migration.ConstructionTowerSuccessor

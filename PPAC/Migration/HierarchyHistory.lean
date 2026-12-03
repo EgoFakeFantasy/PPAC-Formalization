@@ -10,17 +10,9 @@ theorem layer_of_edge {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidenc
     (h a b v : Fin m) (ha : Derives Γ (ordinal a)) (hh : Derives Γ (graph h a))
     (hb : Derives Γ (.mem b a)) (hv : Derives Γ (edge h b v)) : Derives Γ (layer b v) := by
   have hs := InsertExistence.exists_insert b b hA.pairing hA.union
-  let S := OmegaSyntax.successor (Fin.last m) b.castSucc
-  let Γs := Context.add S (Context.image Formula.raise Γ)
-  change Derives Γ (.ex S) at hs
-  apply Derives.exE (p := S) hs
+  obtain_object [change] S := OmegaSyntax.successor (Fin.last m) b.castSucc from hs in Γs : Γ
   have hAS := OrdinalRecursionContext.under hA S
-  have hsepS : Derives Γs ((Source.SetLanguage.separation RestrictionSyntax.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hsep S
-  have haS : Derives Γs (ordinal a.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under ha S
-  have hhS : Derives Γs (graph h.castSucc a.castSucc) := by
-    simpa only [Formula.raise, graph_rename] using under hh S
+  move_facts (under · S) with [hsep => hsepS : closed_rename, ha => haS : ordinal_rename, hh => hhS : graph_rename]
   have hbS : Derives Γs (.mem b.castSucc a.castSucc) := under hb S
   have hvS : Derives Γs (edge h.castSucc b.castSucc v.castSucc) := by
     simpa only [Formula.raise, edge_rename] using under hv S
@@ -72,26 +64,9 @@ theorem edge_of_layer {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidenc
   have hAW := OrdinalRecursionContext.under_two hA W
   have hdW : Derives Ξ (OrdinalRecursionDeterminism.deterministic PowerUnionSyntax.matrix Fin.elim0) := by
     simpa only [Formula.raise, OrdinalRecursionDeterminism.deterministic_rename, empty_parameters] using OrderedPairElimination.under_two hd W
-  have haW : Derives Ξ (ordinal a.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using OrderedPairElimination.under_two ha W
-  have hhW : Derives Ξ (graph h.castSucc.castSucc a.castSucc.castSucc) := by
-    simpa only [Formula.raise, graph_rename] using OrderedPairElimination.under_two hh W
+  move_facts (OrderedPairElimination.under_two · W) with [ha => haW : ordinal_rename, hh => hhW : graph_rename]
   have hbW : Derives Ξ (.mem b.castSucc.castSucc a.castSucc.castSucc) := OrderedPairElimination.under_two hb W
   have hW : Derives Ξ W := .hyp (Or.inl rfl)
   simpa only [Formula.raise, edge_rename] using edge_of_data hAW h.castSucc.castSucc a.castSucc.castSucc
     b.castSucc.castSucc v.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hdW haW hhW hbW hW
-
-theorem edge_iff_layer {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence Γ)
-    (hsep : Derives Γ ((Source.SetLanguage.separation RestrictionSyntax.matrix).rename Fin.elim0))
-    (h a b v : Fin m)
-    (hd : Derives Γ (OrdinalRecursionDeterminism.deterministic PowerUnionSyntax.matrix Fin.elim0))
-    (ha : Derives Γ (ordinal a)) (hh : Derives Γ (graph h a)) (hb : Derives Γ (.mem b a)) :
-    Derives Γ ((edge h b v).iff (layer b v)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact layer_of_edge (OrdinalRecursionContext.add hA _) (add hsep _) h a b v
-      (add ha _) (add hh _) (add hb _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact edge_of_layer (OrdinalRecursionContext.add hA _) h a b v (add hd _)
-      (add ha _) (add hh _) (add hb _) (.hyp (Or.inl rfl))
 end PPAC.Migration.HierarchyHistory

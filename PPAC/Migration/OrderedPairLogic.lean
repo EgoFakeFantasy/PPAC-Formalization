@@ -1,3 +1,4 @@
+import PPAC.Migration.MoveFacts
 import PPAC.Migration.OrderedPairWitnesses
 
 /-! 消去全部Kuratowski见证，给出原对象有序对关系的完整刻画。 -/
@@ -12,10 +13,7 @@ theorem characterization {m} {Γ : Context m} (p q x y a b : Fin m)
   let Bp := witnesses p x y
   let Γp := Context.add Bp (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate p x y R hp
-  have heP : Derives Γp (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under_two he Bp
-  have hqP : Derives Γp (ordered q.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordered_rename] using under_two hq Bp
+  move_facts (under_two · Bp) with [he => heP : closed_rename, hq => hqP : ordered_rename]
   have hpP : Derives Γp Bp := .hyp (Or.inl rfl)
   let Bq := witnesses q.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc
   let Γq := Context.add Bq (Context.image Formula.raise (Context.image Formula.raise Γp))

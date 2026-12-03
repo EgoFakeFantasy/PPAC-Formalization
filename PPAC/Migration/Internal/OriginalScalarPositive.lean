@@ -29,9 +29,8 @@ theorem from_canonical {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r : 
     (hc : Derives (Context.add (HornLookupTraceValueSyntax.value w.castSucc (Fin.last m)) (Context.image Formula.raise Γ))
       (HornStepSyntax.originalStep w.castSucc r.castSucc (Fin.last m))) :
     Derives Γ (HornLookupConditionSyntax.condition w r) := by
-  let V := HornLookupTraceValueSyntax.value w.castSucc (Fin.last m)
-  let Δ := Context.add V (Context.image Formula.raise Γ)
-  apply Derives.exE (p := V) (HornLookupTraceValue.exists_value hZ w)
+  obtain_object V := HornLookupTraceValueSyntax.value w.castSucc (Fin.last m)
+    from (HornLookupTraceValue.exists_value hZ w) in Δ : Γ
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw V)
   have hn1 : Derives Δ (.mem r.castSucc w.castSucc) := under hn V
   have hv : Derives Δ V := .hyp (Or.inl rfl)
@@ -46,20 +45,8 @@ theorem leaf_condition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule :
     (hh : Derives Γ (graph rule.head w env r)) : Derives Γ (HornLookupConditionSyntax.condition w r) := by
   apply from_canonical hZ w r hw (HornExprRange.range hZ _ w r env hw hn hh)
   let V := HornLookupTraceValueSyntax.value w.castSucc (Fin.last m)
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw V)
-  have hn1 := of_eq (environmentNat_rename rule.arity w env Fin.castSucc) (under hn V)
-  have hh1 := of_eq (graph_rename rule.head w r env Fin.castSucc) (under hh V)
+  move_facts (under · V) with [hw => hw1, hn => hn1 : environmentNat_rename, hh => hh1 : graph_rename]
   exact leaf_step (ZFContext.under hZ V) rule hm hg hp hi _ _ _ _ hw1 hn1 hh1
-
-theorem bound_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r : Fin m) (env : Fin 3 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))
-    (hh : Derives Γ (graph (boundIdentity 0).head w env r)) : Derives Γ (HornLookupConditionSyntax.condition w r) :=
-  leaf_condition hZ (boundIdentity 0) (by simp [rules]) rfl rfl (by decide) w r env hw hn hh
-
-theorem bound_three {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r : Fin m) (env : Fin 3 → Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))
-    (hh : Derives Γ (graph (boundIdentity 3).head w env r)) : Derives Γ (HornLookupConditionSyntax.condition w r) :=
-  leaf_condition hZ (boundIdentity 3) (by simp [rules]) rfl rfl (by decide) w r env hw hn hh
 
 theorem free_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r : Fin m) (env : Fin 3 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))
@@ -73,15 +60,11 @@ theorem lookup_premise {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R : 
     Derives Γ (premise OriginalLookupExpr.premiseExpr w R env) := by
   have hex := HornLookupRowSyntax.exists_row hZ w (env 1) (env 2) (env 3) hw
     (environmentNat_at w env hn 1) (environmentNat_at w env hn 2) (environmentNat_at w env hn 3)
-  let B := (Formula.mem (Fin.last m) w.castSucc).conj (HornLookupRowSyntax.row w.castSucc (env 1).castSucc (env 2).castSucc (env 3).castSucc (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hex
+  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (HornLookupRowSyntax.row w.castSucc (env 1).castSucc (env 2).castSucc (env 3).castSucc (Fin.last m))
+    from hex in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hn1 : Derives Δ (environmentNat 4 w.castSucc (fun i => (env i).castSucc)) := of_eq (environmentNat_rename 4 w env Fin.castSucc) (under hn B)
-  have hv1 : Derives Δ (HornLookupTraceValueSyntax.value w.castSucc R.castSucc) := of_eq (HornLookupTraceValueSyntax.value_rename w R Fin.castSucc) (under hv B)
-  have he1 : Derives Δ (LookupTableExecutionSyntax.executed w.castSucc (env 1).castSucc (env 2).castSucc (env 3).castSucc) := of_eq
-    (LookupTableExecutionSyntax.executed_rename _ _ _ _ Fin.castSucc) (under he B)
+  move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
+    hv => hv1 : HornLookupTraceValueSyntax.value_rename, he => he1 : LookupTableExecutionSyntax.executed_rename]
   have hr := Derives.conjR (Derives.hyp (Γ := Δ) (Or.inl rfl))
   have hm := HornLookupTraceValue.successful_member hZ1 _ _ _ _ _ _ hw1 hv1 hr he1
   have hc := HornLookupPositiveSyntax.intro_child_member _ _ _ (fun i => (env i).castSucc) hr hm
@@ -97,11 +80,8 @@ theorem free_three {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r : Fin 
   let V := HornLookupTraceValueSyntax.value w.castSucc (Fin.last m)
   let Δ := Context.add V (Context.image Formula.raise Γ)
   have hZ1 := ZFContext.under hZ V
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw V)
-  have hn1 : Derives Δ (environmentNat 4 w.castSucc (fun i => (env i).castSucc)) := of_eq (environmentNat_rename 4 w env Fin.castSucc) (under hn V)
-  have hh1 : Derives Δ (graph freeReplace.head w.castSucc (fun i => (env i).castSucc) r.castSucc) := of_eq (graph_rename freeReplace.head w r env Fin.castSucc) (under hh V)
-  have he1 : Derives Δ (LookupTableExecutionSyntax.executed w.castSucc (env 1).castSucc (env 2).castSucc (env 3).castSucc) := of_eq
-    (LookupTableExecutionSyntax.executed_rename _ _ _ _ Fin.castSucc) (under he V)
+  move_facts (under · V) with [hw => hw1, hn => hn1 : environmentNat_rename, hh => hh1 : graph_rename,
+    he => he1 : LookupTableExecutionSyntax.executed_rename]
   have hp := lookup_premise hZ1 _ _ _ hw1 hn1 (.hyp (Or.inl rfl)) he1
   have hm : Derives Δ (matrix freeReplace w.castSucc r.castSucc (Fin.last m) (fun i => (env i).castSucc)) :=
     .conjI hh1 (.conjI truth_proved (.conjI hp truth_proved))

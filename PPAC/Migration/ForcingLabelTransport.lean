@@ -1,22 +1,17 @@
 /- Pinned QuotientActions.labelTransport:291-302.
 The app at a diagram is the actual label permutation restricted to its range.
 Construct its entire internal function family and consume ReindexIso transport. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingReindexSystem
 import PPAC.Migration.ForcingLabelSystem
 
 namespace PPAC.Migration.ForcingLabelTransport
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo Injection)
 open ForcingConditionGraphs (CompositionGraph Permutation)
 open ForcingEligibleRestriction (Restricts)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 3000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Row (I objects pi r f : M.Carrier .set) : Prop := ∃ Or,
   PureKuratowski.PairMember M r Or objects ∧ MapsTo Or I f ∧ Restricts f pi Or
@@ -120,31 +115,10 @@ def row {m : Nat} (I objects pi r f : Fin m) : Project.Formula 1 m :=
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo f.succ 0 I.succ))
       (ProjectSyntax.encode id (RestrictionSyntax.edgeLaw f.succ pi.succ 0))))
 
-theorem row_freeClosed {m : Nat} (I objects pi r f : Fin m) : (row I objects pi r f).FreeClosed := by
-  simp -implicitDefEqProofs [row,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem row_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (I objects pi r f : Fin m) :
-    Project.Formula.satisfies env (row I objects pi r f) ↔ Row (env.bound I) (env.bound objects) (env.bound pi) (env.bound r) (env.bound f) := by
-  simp only [row,Row,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M),ForcingEligibleRestriction.edgeLaw_semantics (M := M)]
-  rfl
-
-def family {m : Nat} (I diagrams objects pi apps : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge apps.succ.succ 1 0))
-    (.conj (.mem (.bound 1) (.bound diagrams.succ.succ)) (row I.succ.succ objects.succ.succ pi.succ.succ 1 0))))
-
-theorem family_freeClosed {m : Nat} (I diagrams objects pi apps : Fin m) : (family I diagrams objects pi apps).FreeClosed := by
-  simp -implicitDefEqProofs [family,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,row_freeClosed]
-
-theorem family_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (I diagrams objects pi apps : Fin m) :
-    Project.Formula.satisfies env (family I diagrams objects pi apps) ↔ Family (env.bound I) (env.bound diagrams) (env.bound objects) (env.bound pi) (env.bound apps) := by
-  simp only [family,Family,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,row_semantics hM]
-  rfl
+interpret_project_formula row {m} (I objects pi r f) ↔ Row
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingSupportSize.mapsTo_semantics (M := M), ForcingEligibleRestriction.edgeLaw_semantics (M := M)]
 
 theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF)
     {D I diagrams objImage objects pi : M.Carrier .set}
@@ -167,45 +141,5 @@ theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF)
     (fun r f hr hf => (hImage f).mpr ⟨r,hr,hf⟩)
   exact ⟨image,apps,(ForcingSupportSize.native_mapsTo hM diagrams image apps).mpr hApp,
     fun r f => (hEdge r f).trans (and_congr Iff.rfl (he r f))⟩
-
-def constructionSentence {k : Nat} (D I mul e pi : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul e))
-      (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I pi))
-        (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (ForcingDiagramCarrier.carrier D.succ.succ.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ.succ.succ 7)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 5 7 6)) (.conj (ForcingLabelSystem.objectFamily D.succ.succ.succ.succ.succ.succ.succ.succ 7 5) (.conj (ProjectSyntax.encode id (ForcingEligibleMapFamily.arrows D.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ 7 4)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 2 4 3)) (.conj (ForcingLabelSystem.mapFamily 5 4 2) (.conj (ForcingEligibleSystem.system D.succ.succ.succ.succ.succ.succ.succ.succ 5 2) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 0 7 1)) (.conj (family I.succ.succ.succ.succ.succ.succ.succ.succ 7 5 pi.succ.succ.succ.succ.succ.succ.succ.succ 0) (.conj (ForcingReindexSystem.appsF D.succ.succ.succ.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ.succ.succ.succ 5 5 0) (.conj (ForcingReindexSystem.natural D.succ.succ.succ.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ.succ.succ.succ 2 2 0) (.conj (ForcingReindexSystem.preservesAvailability D.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ.succ.succ.succ 5 2 5 2 0) (ForcingReindexSystem.allFibers D.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ.succ.succ.succ 5 2 5 2 0)))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ForcingLabelSystem.objectFamily_freeClosed,ForcingLabelSystem.mapFamily_freeClosed,
-      ForcingEligibleSystem.system_freeClosed,family_freeClosed,ForcingReindexSystem.appsF_freeClosed,
-      ForcingReindexSystem.natural_freeClosed,ForcingReindexSystem.preservesAvailability_freeClosed,ForcingReindexSystem.allFibers_freeClosed]
-
-theorem construction_models {k : Nat} (D I mul e pi : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence D I mul e pi)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence D I mul e pi)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingConditionGraphs.permutation_semantics (M := M),ForcingDiagramCarrier.carrier_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M),ForcingLabelSystem.objectFamily_semantics hM,
-    ForcingEligibleMapFamily.arrows_semantics (M := M),ForcingLabelSystem.mapFamily_semantics hM,
-    ForcingEligibleSystem.system_semantics hM,family_semantics hM,ForcingReindexSystem.appsF_semantics hM,
-    ForcingReindexSystem.natural_semantics hM,ForcingReindexSystem.preservesAvailability_semantics hM,ForcingReindexSystem.allFibers_semantics hM]
-  intro hm hp
-  obtain ⟨diagrams,objImage,objects,S,mapImage,maps,hDiagrams,hObj,hObjects,hS,hMaps,hFamily,hSys⟩ :=
-    ForcingLabelSystem.exists_system hM (bound D) (bound I) (bound mul)
-  obtain ⟨appImage,apps,hAppMap,hAppsFamily⟩ := exists_family hM hp hDiagrams hObj hObjects
-  have hApps := apps_of_family hp hObj hObjects hAppMap hAppsFamily
-  have hNatural := natural_of_family hp hObj hObjects hFamily hAppsFamily
-  have hPres : ForcingReindexSystem.PreservesAvailability (bound D) (bound mul) (bound pi) objects maps objects maps apps :=
-    fun _ _ _ _ _ _ _ _ hR hr hT ha hxy hn => ForcingReindexSystem.available_iff hM hm hp hDiagrams hObj hObj hS hMaps hMaps hSys hSys hAppMap hApps hNatural hR hr hT ha hxy hn
-  exact ⟨diagrams,objImage,objects,S,mapImage,maps,appImage,apps,hDiagrams,hObj,hObjects,hS,hMaps,hFamily,hSys,hAppMap,hAppsFamily,hApps,hNatural,hPres,
-    fun _ _ _ _ _ _ _ _ _ hR hr hT ha hX hY => ForcingReindexSystem.fiber_bijection hM hAppMap hApps hPres hR hr hT ha hX hY⟩
-
-theorem construction_kernel_certificate {k : Nat} (D I mul e pi : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence D I mul e pi)) :=
-  ModelTransfer.derives (fun _ hM => construction_models D I mul e pi hM)
 
 end PPAC.Migration.ForcingLabelTransport

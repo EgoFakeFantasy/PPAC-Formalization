@@ -66,30 +66,14 @@ theorem with_value {m} {Γ : Context m} (f n s r z a : Fin m)
     (hno : Derives Γ (Formula.mem n n).neg) (hsno : Derives Γ (Formula.mem s s).neg)
     (hsn : Derives Γ (successor s n)) (hr : Derives Γ (edge f n r)) : Derives Γ (existsTrack s z a) := by
   have hv := union_instance r hu
-  let V := unionOf (Fin.last m) r.castSucc
-  let Γv := Context.add V (Context.image Formula.raise Γ)
-  change Derives Γ (.ex V) at hv
-  apply Derives.exE (p := V) hv
-  have hpV : Derives Γv (Source.SetLanguage.pairing.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hp V
-  have huV : Derives Γv (Source.SetLanguage.union.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hu V
-  have heV : Derives Γv (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he V
-  have hfV : Derives Γv (track f.castSucc s.castSucc z.castSucc a.castSucc) := by
-    simpa only [Formula.raise, track_rename] using under hf V
-  have hnV : Derives Γv (transitive n.castSucc) := by
-    simpa only [Formula.raise, transitive_rename] using under hn V
-  have htV : Derives Γv (transitive s.castSucc) := by
-    simpa only [Formula.raise, transitive_rename] using under ht V
+  obtain_object [change] V := unionOf (Fin.last m) r.castSucc from hv in Γv : Γ
+  move_facts (under · V) with [hp => hpV : closed_rename, hu => huV : closed_rename, he => heV : closed_rename,
+    hf => hfV : track_rename, hn => hnV : transitive_rename, ht => htV : transitive_rename]
   have hnoV : Derives Γv ((Formula.mem n.castSucc n.castSucc).neg) := by
     simpa only [Formula.raise, Formula.neg, Formula.rename] using under hno V
   have hsnoV : Derives Γv ((Formula.mem s.castSucc s.castSucc).neg) := by
     simpa only [Formula.raise, Formula.neg, Formula.rename] using under hsno V
-  have hsnV : Derives Γv (successor s.castSucc n.castSucc) := by
-    simpa only [Formula.raise, successor_rename] using under hsn V
-  have hrV : Derives Γv (edge f.castSucc n.castSucc r.castSucc) := by
-    simpa only [Formula.raise, edge_rename] using under hr V
+  move_facts (under · V) with [hsn => hsnV : successor_rename, hr => hrV : edge_rename]
   have hV : Derives Γv V := .hyp (Or.inl rfl)
   have hrx := with_union f.castSucc n.castSucc s.castSucc r.castSucc (Fin.last m) z.castSucc a.castSucc
     hpV huV heV hfV hnV htV hnoV hsnoV hsnV hrV hV
@@ -103,22 +87,9 @@ theorem exists_successor {m} {Γ : Context m} (f n s z a : Fin m)
     (hno : Derives Γ (Formula.mem n n).neg) (hsno : Derives Γ (Formula.mem s s).neg)
     (hsn : Derives Γ (successor s n)) : Derives Γ (existsTrack s z a) := by
   have hr := GraphProperties.output_exists f s n (.conjL hf) (InsertLogic.new_member s n n hsn)
-  let R := edge f.castSucc n.castSucc (Fin.last m)
-  let Γr := Context.add R (Context.image Formula.raise Γ)
-  change Derives Γ (.ex R) at hr
-  apply Derives.exE (p := R) hr
-  have hpR : Derives Γr (Source.SetLanguage.pairing.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hp R
-  have huR : Derives Γr (Source.SetLanguage.union.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hu R
-  have heR : Derives Γr (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he R
-  have hfR : Derives Γr (track f.castSucc s.castSucc z.castSucc a.castSucc) := by
-    simpa only [Formula.raise, track_rename] using under hf R
-  have hnR : Derives Γr (transitive n.castSucc) := by
-    simpa only [Formula.raise, transitive_rename] using under hn R
-  have htR : Derives Γr (transitive s.castSucc) := by
-    simpa only [Formula.raise, transitive_rename] using under ht R
+  obtain_object [change] R := edge f.castSucc n.castSucc (Fin.last m) from hr in Γr : Γ
+  move_facts (under · R) with [hp => hpR : closed_rename, hu => huR : closed_rename, he => heR : closed_rename,
+    hf => hfR : track_rename, hn => hnR : transitive_rename, ht => htR : transitive_rename]
   have hnoR : Derives Γr ((Formula.mem n.castSucc n.castSucc).neg) := by
     simpa only [Formula.raise, Formula.neg, Formula.rename] using under hno R
   have hsnoR : Derives Γr ((Formula.mem s.castSucc s.castSucc).neg) := by

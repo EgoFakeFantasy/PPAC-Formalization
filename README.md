@@ -1,43 +1,38 @@
 # PPAC on YesMetaZFC
 
-本项目将 OpenAI 关于分割原理（PP）与选择公理（AC）的对称力迫证明迁移到 YesMetaZFC。形式化使用纯隶属语言，背景理论为 ZF，目标理论为 $U = \mathrm{ZF} + \mathrm{PP} + \mathrm{AC}_{\mathrm{wo}} + \neg\mathrm{AC}$。对象理论与原推导核的上游是 [YesMetaZFC](https://github.com/EgoFakeFantasy/YesMetaZFC)。力迫构造来自 [OpenAI 的 PartitionConsistency](https://github.com/openai/math/tree/1581d4cbdd69a0faf34b2089614fe2a814316a6a/lean/OAI/SetTheory/PartitionConsistency)。
-
-## 目标与当前状态
-
-最终验收要求以下类型具有无额外前提的证明项。
+本仓库把 OpenAI 关于分割原理（PP）与选择公理（AC）的对称力迫证明迁移到 YesMetaZFC 的纯集合语言。设 $U = \mathrm{ZF}+\mathrm{PP}+\mathrm{AC}_{\mathrm{wo}}+\neg\mathrm{AC}$。最终对象句为 $\mathrm{Con}(\mathrm{ZF})\to\mathrm{Con}(U)$。
 
 ```lean
-YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] InternalConsistency.goal
+import PPAC
+open YesMetaZFC YesMetaZFC.Logic PPAC.Migration
+
+example : FirstOrder.Derives nativeZF [] InternalConsistency.goal :=
+  InternalConsistency.ppac_consistency
 ```
 
-`goal` 表示内部相对一致性 `Con(ZF) → Con(U)`。两边都使用同一内部自然数对象上的原证明检查器。迁移沿用上游模型构造：从内部一致性取得可数编码基模型，在其可构造宇宙中建立对称力迫系统，构造同一个泛滤子与商模型，最后在该模型上证明原检查器的可靠性。
+## 证明
 
-### 从一致性假设到证明根
+1. 从内部 ZF 一致性构造可数编码基模型，在它的可构造宇宙中使用原偏序、群作用、正常滤子及同一个泛滤子，得到遗传对称名字的商。[基模型](PPAC/Migration/HenkinGroundTruth.lean) · [对称模型](PPAC/Migration/HenkinForcingModel.lean)
+2. `CheckerTheoryModel.kernel` 给出同一个编码结构的对象层存在定理。它涵盖原检查器接受的十条固定公理，以及由任意内部公式码给出的分离和收集实例。[模型证书](PPAC/Migration/CheckerTheoryCertificate.lean)
+3. 在该结构上按原证明树的六类节点归纳。27 条逻辑规则在同一赋值空间中成立，空作用域的矛盾根在模型中读假。两个一致性公式都量化背景内部 $\omega$ 中的证明码，包括非标准码。[内部一致性公式](PPAC/Migration/InternalConsistency.lean) · [六类节点](PPAC/Migration/CheckerModelSoundness.lean) · [最终推导](PPAC/Migration/CheckerConsistency.lean)
 
-1. `HenkinGroundTruth.countable_ZF` 从内部一致性假设得到可数编码的 ZF 基模型。迁移在该基模型的可构造宇宙中沿用 OpenAI 的偏序、群作用与正常滤子，再从同一个泛滤子构造遗传对称名字的商。[基模型](PPAC/Migration/HenkinGroundTruth.lean) · [对称力迫模型](PPAC/Migration/HenkinForcingModel.lean)
-2. `CheckerTheoryModel.kernel` 给出原核推导，从内部 `Con(ZF)` 得到一个编码结构。该结构满足原检查器接受的所有目标理论公理码，包括以任意内部公式码为参数的分离与收集实例。[对象层模型定理](PPAC/Migration/CheckerTheoryCertificate.lean)
-3. 对内部 $\omega$ 中任意证明码，按原检查器的六类节点归纳，在同一模型及其赋值空间中传递真值。若根为空作用域下的矛盾式，则与该式在模型中的判读矛盾。[证明树归纳](PPAC/Migration/CheckerTreeInduction.lean) · [闭根判据](PPAC/Migration/CheckerClosedRoot.lean) · [六类节点的组合](PPAC/Migration/CheckerModelSoundness.lean)
+27 条逻辑规则共用一个对象层正规化证明。每条规则仍给出自己的规则头、子节点次序和存在量词块。编译器、重命名和混合替换的集合值递归共用同一个任意内部序数上的存在唯一性定理。[规则头正规化](PPAC/Migration/Internal/LogicalHeadNormalization.lean) · [序数递归求值](PPAC/Migration/Internal/OrdinalEvaluation.lean)
 
-**原核定理**　`InternalConsistency.ppac_consistency` 已在 Lean 4.33.1 中编译，精确类型通过 `--trust=0` 定向检查。原检查器的 27 条逻辑规则均已接入，最后三条共用原项替换和同一赋值更新。该声明的公理依赖与 `ForcingTargetTheory.on_core_kernel_certificate` 的既有记录一致，包括三个 Lean 标准依赖和 38 项 YesMetaZFC 原生证书依赖。第 11 阶段的全仓集成验收进行中。[最终推导](PPAC/Migration/CheckerConsistency.lean) · [量词实例](PPAC/Migration/CheckerInstanceRows.lean) · [等项替换](PPAC/Migration/CheckerInstanceEquality.lean)
+## 验收与复现
 
-## 复现
+2026-12-04，使用 Lean 4.33.1 从空的 PPAC 构建目录完成全量构建，Lake 报告 3,046 个任务通过。随后在同一源码和编译产物上运行 `python scripts/verify.py`，两个对象层证书均通过 `--trust=0` 检查。该版本包含 299,298 行 Lean 源码和 32 行 Python 验收代码，共 299,330 行。
 
-工具链为 Lean 4.33.1。Lake 在 [lakefile.toml](lakefile.toml) 中固定了 YesMetaZFC 的原核版本。验证器另需下面两个相邻检出，用于核对移植的数学模块与 OpenAI 原证明。假设三个目录同处一个父目录，主项目目录名为 `PPAC-Formalization`。
+使用 `lean-toolchain` 固定的 Lean 4.33.1。首次从源码构建时运行以下命令。已有当前编译产物时可直接运行第二条。
 
 ```sh
-git clone https://github.com/EgoFakeFantasy/YesMetaZFC.git yesmetazfc-analytic-comprehension
-git -C yesmetazfc-analytic-comprehension checkout --detach 79793365c2145c53db37eaf8ab23a64826bd9738
-git clone https://github.com/openai/math.git openai-math-ppac-source
-git -C openai-math-ppac-source checkout --detach 1581d4cbdd69a0faf34b2089614fe2a814316a6a
-cd PPAC-Formalization
-lake update
-python scripts/check_ci_inputs.py
-python -m unittest discover -s scripts -p test_ci_compatibility.py
+lake build
 python scripts/verify.py
 ```
 
-Lean 的对象层入口为 `import PPAC`，宿主辅助工具的入口为 `import PPAC.Auxiliary`。源码预检可单独运行 `python scripts/verify.py --source-check-only`。既有模块的分批验收记录见 [verification](verification)，原迁移阶段及其验收条件见[工程流程](docs/AGENT_WORKFLOW.zh-CN.md)。
+`Check.lean` 检查模型证书和最终定理的类型，并复核所用的原生布尔证书。`Audit.lean` 输出两个端点的传递公理依赖。两个端点各自的实际依赖均与基线逐项相同，包含三个 Lean 标准依赖和 38 项固定上游原生证书依赖。验收脚本会拒绝超出原模型证书基线的依赖。[依赖基线](docs/model-trust.json) · [原 1–11 阶段与源码入口](docs/AGENT_WORKFLOW.zh-CN.md)
 
-## 许可证与上游归属
+## 上游与许可
 
-本仓库采用 [Apache License 2.0](LICENSE)。[NOTICE](NOTICE) 记录 YesMetaZFC、OpenAI 及其他移植代码的来源与改动；对应的许可证随源文件保存在 [PPAC/Companion](PPAC/Companion/LICENSE) 和 [third_party](third_party)。
+原推导核上游为 [YesMetaZFC](https://github.com/EgoFakeFantasy/YesMetaZFC/tree/039c8e132cc19671d73a3933c66b4799d2599dd6)。可构造宇宙等配套证明取自[固定的 YesMetaZFC 数学模块](https://github.com/EgoFakeFantasy/YesMetaZFC/tree/79793365c2145c53db37eaf8ab23a64826bd9738)。对称力迫构造来自 [OpenAI PartitionConsistency](https://github.com/openai/math/tree/1581d4cbdd69a0faf34b2089614fe2a814316a6a/lean/OAI/SetTheory/PartitionConsistency)。
+
+本仓库采用 Apache License 2.0。移植代码的来源、修改与第三方许可证见 [LICENSE](LICENSE)、[NOTICE](NOTICE)、[PPAC/Companion](PPAC/Companion/LICENSE) 和 [third_party](third_party)。

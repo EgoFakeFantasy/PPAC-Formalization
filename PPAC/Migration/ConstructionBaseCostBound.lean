@@ -1,19 +1,14 @@
 /- Pinned MonoidBase.Base.margin, second branch: every missing divisor has
 cost at most 2^(-(x+3)). Reuse native exponent monotonicity and the existing
 source cost graph. This is not the strict height-gap estimate. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCutWeights
 
 namespace PPAC.Migration.ConstructionBaseCostBound
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionBaseWeights ConstructionFractionOrder ConstructionFractionDensity
 open ConstructionRealCuts
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem denominator_strict (hM : FirstOrder.Theory.Models M nativeZF)
     {w one two offset n m p t : M.Carrier .set}
@@ -110,14 +105,9 @@ theorem missing_cost_bound (hM : FirstOrder.Theory.Models M nativeZF)
 def natLeF {m : Nat} (a b : Fin m) : Project.Formula 1 m :=
   .disj (Project.Formula.extensionalEq (.bound a) (.bound b)) (.mem (.bound a) (.bound b))
 
-theorem natLeF_freeClosed {m : Nat} (a b : Fin m) : (natLeF a b).FreeClosed := by
-  simp -implicitDefEqProofs [natLeF,Definitional.Formula.FreeClosed]
-
-theorem natLeF_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (a b : Fin m) :
-    Project.Formula.satisfies env (natLeF a b) ↔ NatLe (env.bound a) (env.bound b) := by
-  simp only [natLeF,NatLe,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound]
+interpret_project_formula natLeF {m} (a b) ↔ NatLe
+  closed_with []
+  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
 
 def missedValue {m : Nat} (cost x y c : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge cost.succ 0 c.succ))
@@ -138,21 +128,6 @@ theorem missedValue_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Na
 def MissingFamily (cost x y family : M.Carrier .set) : Prop := ∀ c,
   (Project.FirstOrderSemantics.reduct M).mem c family ↔
     ∃ d, PureKuratowski.PairMember M d c cost ∧ NatLe d y ∧ ¬ NatLe d x
-
-def missingFamily {m : Nat} (cost x y family : Fin m) : Project.Formula 1 m :=
-  .forallE (.iff (.mem (.bound 0) (.bound family.succ)) (missedValue cost.succ x.succ y.succ 0))
-
-theorem missingFamily_freeClosed {m : Nat} (cost x y family : Fin m) :
-    (missingFamily cost x y family).FreeClosed := by
-  simp -implicitDefEqProofs [missingFamily,Definitional.Formula.FreeClosed,missedValue_freeClosed]
-
-theorem missingFamily_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (cost x y family : Fin m) :
-    Project.Formula.satisfies env (missingFamily cost x y family) ↔
-      MissingFamily (env.bound cost) (env.bound x) (env.bound y) (env.bound family) := by
-  simp only [missingFamily,MissingFamily,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,missedValue_semantics hM]
-  rfl
 
 theorem cost_value_cut (hM : FirstOrder.Theory.Models M nativeZF)
     {w one two three Q n c : M.Carrier .set}
@@ -226,38 +201,5 @@ theorem missing_supremum_bound (hM : FirstOrder.Theory.Models M nativeZF)
   have hb := missing_upper_bound hM hw hd hQ hc hcx hf
   obtain ⟨s,hs,hu,hl⟩ := bounded_union hM hR hfR (cost_value_cut hM hw hd hQ ((hc x cx).mp hcx).2) hb
   exact ⟨family,s,hf,missing_family_nonempty hM hw hd hc hy hxy hf,hs,hu,hl,hl cx hb⟩
-
-def boundSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 9 (.imp (Project.Formula.isOmega (.bound 0))
-    (.imp (digits (0 : Fin 9) 1 2 3) (.imp (carrier (0 : Fin 9) 4)
-      (.imp (ConstructionCutWeights.graph false (0 : Fin 9) 1 2 3 4 5)
-        (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (5 : Fin 9) 6 7))
-          (.imp (.mem (.bound 8) (.bound 0)) (.imp (.mem (.bound 6) (.bound 8))
-            (.existsE (.existsE (.conj (missingFamily (7 : Fin 11) 8 10 1)
-              (.conj (.existsE (.mem (.bound 0) (.bound 2)))
-                (.conj (cut (2 : Fin 11) 6 0) (.conj (supremum (1 : Fin 11) 0)
-                  (Project.Formula.subset (.bound 0) (.bound 9)))))))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,digits_freeClosed,
-    carrier_freeClosed,ConstructionCutWeights.graph_freeClosed,ProjectSyntax.freeClosed,
-    missingFamily_freeClosed,cut_freeClosed,supremum_freeClosed]
-
-theorem bound_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence boundSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) boundSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    digits_semantics,carrier_semantics hM,ConstructionCutWeights.graph_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    missingFamily_semantics hM,cut_semantics hM,supremum_semantics,
-    Project.Formula.satisfies_subset_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound]
-  intro hw hd hQ hc hcx hy hxy
-  obtain ⟨f,s,hf,hne,hs,hu,hl,hb⟩ := missing_supremum_bound hM hw hd hQ hc hcx hy hxy
-  exact ⟨f,s,hf,hne,hs,⟨hu,hl⟩,hb⟩
-
-theorem bound_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence boundSentence) := ModelTransfer.derives (fun _ hM => bound_models hM)
 
 end PPAC.Migration.ConstructionBaseCostBound

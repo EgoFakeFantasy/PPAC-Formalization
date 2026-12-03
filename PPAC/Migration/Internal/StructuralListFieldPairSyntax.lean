@@ -38,9 +38,6 @@ theorem image_rename {m k} (w n l p : Fin m) (s : Fin m → Fin k) : (image w n 
 theorem graph_rename {m k} (w n l g : Fin m) (s : Fin m → Fin k) : (graph w n l g).rename s = graph (s w) (s n) (s l) (s g) := by
   simp only [graph, Formula.rename, Formula.iff, image_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsGraph_rename {m k} (w n l : Fin m) (s : Fin m → Fin k) : (existsGraph w n l).rename s = existsGraph (s w) (s n) (s l) := by
-  simp only [existsGraph, Formula.rename, graph_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem matrix_rel {m} (ρ : Fin 2 → Fin m) (i p : Fin m) : ReplacementPredicates.rel matrix ρ i p = entry (ρ 0) (ρ 1) i p := by
   have h0 : Fin.lastCases p (Fin.lastCases i ρ) (0 : Fin 4) = ρ 0 := by
     change Fin.lastCases p (Fin.lastCases i ρ) (0 : Fin 2).castSucc.castSucc = ρ 0

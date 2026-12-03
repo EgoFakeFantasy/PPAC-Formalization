@@ -32,10 +32,7 @@ theorem value_at_predecessor {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fi
     Derives Γ (hasOperation p ρ w a x h) := by
   have htx := InsertLogic.new_member x t t hs
   have hu := GraphProperties.output_exists h x t hf htx
-  let U := edge h.castSucc t.castSucc (Fin.last m)
-  let Γu := Context.add U (Context.image Formula.raise Γ)
-  change Derives Γ (.ex U) at hu
-  apply Derives.exE (p := U) hu
+  obtain_object [change] U := edge h.castSucc t.castSucc (Fin.last m) from hu in Γu : Γ
   have htU : Derives Γu (.mem t.castSucc w.castSucc) := under ht U
   have hsU : Derives Γu (successor x.castSucc t.castSucc) := by
     simpa only [Formula.raise, successor_rename] using under hs U
@@ -43,10 +40,7 @@ theorem value_at_predecessor {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fi
     simpa only [Formula.raise, relationTotal_rename, paramsUp] using under hTotal U
   have hU : Derives Γu U := .hyp (Or.inl rfl)
   have hv := total_at p (paramsUp ρ) (Fin.last m) hTotalU
-  let V := rel p (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1))
-  let Ξ := Context.add V (Context.image Formula.raise Γu)
-  change Derives Γu (.ex V) at hv
-  apply Derives.exE (p := V) hv
+  obtain_object [change] V := rel p (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1)) from hv in Ξ : Γu
   have htV : Derives Ξ (.mem t.castSucc.castSucc w.castSucc.castSucc) := under htU V
   have hsV : Derives Ξ (successor x.castSucc.castSucc t.castSucc.castSucc) := by
     simpa only [Formula.raise, successor_rename] using under hsU V
@@ -67,10 +61,8 @@ theorem exists_operation {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n 
   · let P := OmegaStructureSyntax.predecessor w x
     let Γp := Context.add P Γ
     have hP : Derives Γp P := .hyp (Or.inl rfl)
-    let T := (Formula.mem (Fin.last m) w.castSucc).conj (successor x.castSucc (Fin.last m))
-    let Ξ := Context.add T (Context.image Formula.raise Γp)
-    change Derives Γp (.ex T) at hP
-    apply Derives.exE (p := T) hP
+    obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (successor x.castSucc (Fin.last m))
+      from hP in Ξ : Γp
     have hfT : Derives Ξ (functionOn h.castSucc x.castSucc) := by
       simpa only [Formula.raise, functionOn_rename] using under (add hf P) T
     have hTotalT : Derives Ξ (relationTotal p (paramsUp ρ)) := by
@@ -89,9 +81,8 @@ theorem operator_total {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n �
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
   have ht' : Derives Δ (relationTotal p (paramsUp (paramsUp ρ))) := by
     simpa only [Formula.raise, relationTotal_rename, paramsUp] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc ht)
-  apply Derives.impI
-  let M := (OrdinalSyntax.ordinal (Fin.last m).castSucc).conj (functionOn (Fin.last (m+1)) (Fin.last m).castSucc)
-  have hM : Derives (Context.add M Δ) M := .hyp (Or.inl rfl)
+  assume_object M : (OrdinalSyntax.ordinal (Fin.last m).castSucc).conj (functionOn (Fin.last (m+1)) (Fin.last m).castSucc)
+    with_fact hM
   simpa only [OrdinalRecursionTotal.hasValue, extend_up, matrix_operator, hasOperation] using
     exists_operation p (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (.conjR hM) (add ht' M)
 end PPAC.Migration.Internal.NaturalRecursionTotal

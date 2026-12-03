@@ -1,4 +1,4 @@
-import PPAC.Migration.ObjectOrdinalRecursion
+import PPAC.Migration.OrdinalRecursionCompatibility
 
 /-! 递推算子在全部有效内部序数/前段图上的对象总性及其实际输出。 -/
 namespace PPAC.Migration.OrdinalRecursionTotal
@@ -12,13 +12,11 @@ def total {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) : Formula m := .all (
   (((ordinal (Fin.last m).castSucc).conj (functionOn (Fin.last (m+1)) (Fin.last m).castSucc)).imp
     (hasValue p (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1)))))
 
-theorem hasValue_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h : Fin m) (r : Fin m → Fin k) :
-    (hasValue p ρ x h).rename r = hasValue p (fun i => r (ρ i)) (r x) (r h) := by
+derive_rename hasValue {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h : Fin m) (r : Fin m → Fin k) by
   simp only [hasValue, Formula.rename, operator_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem total_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) :
-    (total p ρ).rename r = total p (fun i => r (ρ i)) := by
+derive_rename total {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
   simp only [total, Formula.rename, ordinal_rename, functionOn_rename, hasValue_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 

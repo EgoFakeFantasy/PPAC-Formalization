@@ -59,9 +59,7 @@ theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool)
       (HornRowFields.five mode.castSucc depth.castSucc P.castSucc x.castSucc y.castSucc) hw1 (.conjL hB) hm1 hv1
     have ho := Derives.impE (.conjL he) (.conjR hB)
     exact of_eq (valueSpec_rename bound w depth idx x y Fin.castSucc).symm ho
-  · apply Derives.impI
-    let E := valueSpec bound w depth idx x y
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : valueSpec bound w depth idx x y with_fact hE
     have hx := HornVariableValue.code_natural hZ bound w idx x hw hv
     have hy := output_natural (ZFContext.add hZ E) bound w depth idx x y (add hw E) (add hx E) hE
     have hmode := SyntaxNumerals.range (ZFContext.add hZ E) 1 w mode (add hw E) (add hm E)

@@ -75,11 +75,4 @@ theorem separation_ast {n} (p : Source.Formula (n+1)) :
 theorem source_separation {n} (p : Source.Formula (n+1)) :
     FirstOrder.Derives nativeZF [] (Translation.sentence (Source.SetLanguage.separation p)) :=
   ZFEquivalence.to_source (.separation (ProjectSyntax.unary p)) (separation_ast p)
-
-/-- 同一任意矩阵的原生分离实例，可从源Replacement版ZF的句子像回放。 -/
-theorem native_separation_of_source_matrix {n} (p : Source.Formula (n+1)) :
-    FirstOrder.Derives ZFEquivalence.sourceZF []
-      (SetTheory.Definitional.Project.fo_sentence
-        (SetTheory.Axioms.Schema.separation (ProjectSyntax.unary p))) :=
-  ZFEquivalence.to_native (.separation p) (separation_ast p)
 end PPAC.Migration.SeparationSyntax

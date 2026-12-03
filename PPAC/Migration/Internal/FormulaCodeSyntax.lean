@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectSyntaxTypeRecursive
+import PPAC.Migration.Internal.SyntaxTypeRecursive
 
 /-! 消去额外载体参数的内部公式码关系；所有幂集与类型见证均为对象存在量词。 -/
 namespace PPAC.Migration.Internal.FormulaCodeSyntax
@@ -12,12 +12,9 @@ def body {m} (w n b f : Fin m) : Formula (m+2) :=
     (typed w.castSucc.castSucc (Fin.last (m+1)) n.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc)
 def formulaCode {m} (w n b f : Fin m) : Formula m := .ex (.ex (body w n b f))
 
-theorem carrier_rename {m k} (w a c : Fin m) (r : Fin m → Fin k) :
-    (carrier w a c).rename r = carrier (r w) (r a) (r c) := by
-  simp only [carrier, Formula.rename, powerOf_rename]
-theorem existsCarrier_rename {m k} (w : Fin m) (r : Fin m → Fin k) :
-    (existsCarrier w).rename r = existsCarrier (r w) := by
-  simp only [existsCarrier, Formula.rename, carrier_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename carrier {m k} (w a c) with r using [Formula.rename, powerOf_rename]
+derive_rename existsCarrier {m k} (w) with r using
+  [Formula.rename, carrier_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 theorem formulaCode_rename {m k} (w n b f : Fin m) (r : Fin m → Fin k) :
     (formulaCode w n b f).rename r = formulaCode (r w) (r n) (r b) (r f) := by
   simp only [formulaCode, body, Formula.rename, carrier_rename, typed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]

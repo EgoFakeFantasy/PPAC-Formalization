@@ -8,20 +8,14 @@ import PPAC.Migration.ForcingAssignedTransport
 import PPAC.Migration.ForcingLocalNameTransport
 
 namespace PPAC.Migration.ForcingAssignedGraphMove
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingAssignedGraph (Witness Holds witness holds)
 open ForcingConditionGraphs (Permutation CompositionGraph)
 open ForcingProductCovariance (SystemData)
 open ForcingProductSymmetry (orderFormula)
 open ForcingMapConditions (MapRel)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 500000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 private theorem assigned_move_values (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
@@ -145,61 +139,5 @@ theorem holds_move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   refine ⟨s',?_,witness_move hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit mu pi inv c a ai families hData hq hFix hBound hLabelMap hTop hss hxx hyy hWitness⟩
   rw [ForcingProductSymmetry.orderFormula_semantics] at hs ⊢
   exact (ho s r s' r' hss hrr).mp hs
-
-/-- Actual label-bound construction discharges bound support. All moved names
-and all conditions remain quantified in the original pure-set language. -/
-def moveSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I G F mul q bound labels E w top K B zero Q labelMap bit mu pi inv c a ai p p' x x' y y' : Fin k) (families : Fin 16 → Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small w mu))
-    (.imp (ProjectSyntax.encode id (ForcingProductCovariance.systemData rho I K B w G F mu pi inv c a ai))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph (rho 0) pi q q))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn labelMap K))
-    (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty top))
-    (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K labelMap top bit labels))
-    (.imp (ProjectSyntax.encode id (ForcingLabelBound.labelBound (rho 6) I K labelMap top bit bound))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge a p p'))
-    (.imp (ProjectSyntax.encode id (ForcingStabilizer.action (rho 6) a x x'))
-    (.imp (ProjectSyntax.encode id (ForcingStabilizer.action (rho 6) a y y'))
-    (.conj (.imp (witness rho I G F mul q bound labels E w top K B zero Q labelMap bit families id p x y) (witness rho I G F mul q bound labels E w top K B zero Q labelMap bit families id p' x' y'))
-      (.imp (holds rho I G F mul q bound labels E w top K B zero Q labelMap bit families id p x y) (holds rho I G F mul q bound labels E w top K B zero Q labelMap bit families id p' x' y'))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,Project.Formula.isInfiniteCardinal,
-      ForcingAssignedGraph.witness_freeClosed,ForcingAssignedGraph.holds_freeClosed]
-
-theorem move_models {k : Nat} (rho : Fin 7 → Fin k)
-    (I G F mul q bound labels E w top K B zero Q labelMap bit mu pi inv c a ai p p' x x' y y' : Fin k) (families : Fin 16 → Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (moveSentence rho I G F mul q bound labels E w top K B zero Q labelMap bit mu pi inv c a ai p p' x x' y y' families)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),ForcingProductCovariance.systemData_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M),ForcingConditionGraphs.compositionGraph_semantics (M := M),
-    ForcingConditionGraphs.functionOn_semantics (M := M),ForcingWithTopCarrier.empty_semantics (M := M),
-    ForcingLabelSet.labelSet_semantics (M := M),ForcingLabelBound.labelBound_semantics (M := M),
-    KuratowskiZF.source_edge,ForcingStabilizer.action_semantics (M := M),
-    ForcingAssignedGraph.witness_semantics hM,ForcingAssignedGraph.holds_semantics hM]
-  intro hw hMu hSmall hData hq hFix hLabelMap hTop hLabels hLabelBound hpp hxx hyy
-  have hNormal := ForcingNormalFilter.is_normal hM hw hMu hData.2.1 hData.2.2.2.2.2.2.2.2.2
-  obtain ⟨hHS,hFixed⟩ := ForcingLabelSet.HS_and_fixed hM (fun j => env (rho j)) hData.1 hData.2.1 hNormal hData.2.2.2.2.2.2.2.2.2 hw hSmall hLabelMap hTop hLabels
-  have hBound := ForcingLocalNameTransport.bound_supported hM hData.1 hData.2.1 hHS hFixed ((ForcingLabelBound.bound_iff hM hLabels).mpr hLabelBound)
-  exact ⟨witness_move hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit mu pi inv c a ai families hData hq hFix hBound hLabelMap hTop hpp hxx hyy,
-    holds_move hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit mu pi inv c a ai families hData hq hFix hBound hLabelMap hTop hpp hxx hyy⟩
-
-theorem move_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I G F mul q bound labels E w top K B zero Q labelMap bit mu pi inv c a ai p p' x x' y y' : Fin k) (families : Fin 16 → Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (moveSentence rho I G F mul q bound labels E w top K B zero Q labelMap bit mu pi inv c a ai p p' x x' y y' families)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact move_models rho I G F mul q bound labels E w top K B zero Q labelMap bit mu pi inv c a ai p p' x x' y y' families hM
 
 end PPAC.Migration.ForcingAssignedGraphMove

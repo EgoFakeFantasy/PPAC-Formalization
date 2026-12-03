@@ -17,12 +17,8 @@ theorem replace_fields_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   apply Derives.conjI
   · apply Derives.impI
     let E := OriginalArgumentFieldSyntax.fields w mode depth L k n q
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    let A := (Formula.mem (slot 3 0) (old 3 k)).conj ((StructuralListFieldSyntax.field (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)).conj (StructuralListFieldSyntax.field (old 3 w) (old 3 q) (slot 3 0) (slot 3 2)))
-    let Δ := Context.add A (raisedContext 3 (Context.add E Γ))
+    assume_object [3] A : (Formula.mem (slot 3 0) (old 3 k)).conj ((StructuralListFieldSyntax.field (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)).conj (StructuralListFieldSyntax.field (old 3 w) (old 3 q) (slot 3 0) (slot 3 2)))
+      in_context Δ := (raisedContext 3 (Context.add E Γ))
     have hZ3 := HornBinderRules.zf_body 3 (ZFContext.add hZ E) A
     have g0 : Derives Δ (omega (old 3 w)) := of_eq (by simp only [omega_rename]) (HornBinderRules.under_body 3 (add h0 E) A)
     have g1 : Derives Δ (SyntaxNumeralSyntax.numeral 3 (old 3 mode)) := of_eq (by simp only [SyntaxNumeralSyntax.numeral_rename]) (HornBinderRules.under_body 3 (add h1 E) A)
@@ -39,12 +35,8 @@ theorem replace_fields_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
     exact .impE (.conjL hif) hRel
   · apply Derives.impI
     let E := ArgumentProgramFieldSyntax.fields w R L k n q
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    let A := (Formula.mem (slot 3 0) (old 3 k)).conj ((StructuralListFieldSyntax.field (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)).conj (StructuralListFieldSyntax.field (old 3 w) (old 3 q) (slot 3 0) (slot 3 2)))
-    let Δ := Context.add A (raisedContext 3 (Context.add E Γ))
+    assume_object [3] A : (Formula.mem (slot 3 0) (old 3 k)).conj ((StructuralListFieldSyntax.field (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)).conj (StructuralListFieldSyntax.field (old 3 w) (old 3 q) (slot 3 0) (slot 3 2)))
+      in_context Δ := (raisedContext 3 (Context.add E Γ))
     have hZ3 := HornBinderRules.zf_body 3 (ZFContext.add hZ E) A
     have g0 : Derives Δ (omega (old 3 w)) := of_eq (by simp only [omega_rename]) (HornBinderRules.under_body 3 (add h0 E) A)
     have g1 : Derives Δ (SyntaxNumeralSyntax.numeral 3 (old 3 mode)) := of_eq (by simp only [SyntaxNumeralSyntax.numeral_rename]) (HornBinderRules.under_body 3 (add h1 E) A)
@@ -73,12 +65,8 @@ theorem weaken_fields_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w m
   apply Derives.conjI
   · apply Derives.impI
     let E := OriginalArgumentFieldSyntax.fields w mode depth parameter k n q
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    let A := (Formula.mem (slot 3 0) (old 3 k)).conj ((StructuralListFieldSyntax.field (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)).conj (StructuralListFieldSyntax.field (old 3 w) (old 3 q) (slot 3 0) (slot 3 2)))
-    let Δ := Context.add A (raisedContext 3 (Context.add E Γ))
+    assume_object [3] A : (Formula.mem (slot 3 0) (old 3 k)).conj ((StructuralListFieldSyntax.field (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)).conj (StructuralListFieldSyntax.field (old 3 w) (old 3 q) (slot 3 0) (slot 3 2)))
+      in_context Δ := (raisedContext 3 (Context.add E Γ))
     have hZ3 := HornBinderRules.zf_body 3 (ZFContext.add hZ E) A
     have g0 : Derives Δ (omega (old 3 w)) := of_eq (by simp only [omega_rename]) (HornBinderRules.under_body 3 (add h0 E) A)
     have g1 : Derives Δ (SyntaxNumeralSyntax.numeral 0 (old 3 mode)) := of_eq (by simp only [SyntaxNumeralSyntax.numeral_rename]) (HornBinderRules.under_body 3 (add h1 E) A)
@@ -96,12 +84,8 @@ theorem weaken_fields_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w m
     exact .impE (.conjL hif) hRel
   · apply Derives.impI
     let E := ArgumentProgramFieldSyntax.fields w R S k n q
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    let A := (Formula.mem (slot 3 0) (old 3 k)).conj ((StructuralListFieldSyntax.field (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)).conj (StructuralListFieldSyntax.field (old 3 w) (old 3 q) (slot 3 0) (slot 3 2)))
-    let Δ := Context.add A (raisedContext 3 (Context.add E Γ))
+    assume_object [3] A : (Formula.mem (slot 3 0) (old 3 k)).conj ((StructuralListFieldSyntax.field (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)).conj (StructuralListFieldSyntax.field (old 3 w) (old 3 q) (slot 3 0) (slot 3 2)))
+      in_context Δ := (raisedContext 3 (Context.add E Γ))
     have hZ3 := HornBinderRules.zf_body 3 (ZFContext.add hZ E) A
     have g0 : Derives Δ (omega (old 3 w)) := of_eq (by simp only [omega_rename]) (HornBinderRules.under_body 3 (add h0 E) A)
     have g1 : Derives Δ (SyntaxNumeralSyntax.numeral 0 (old 3 mode)) := of_eq (by simp only [SyntaxNumeralSyntax.numeral_rename]) (HornBinderRules.under_body 3 (add h1 E) A)

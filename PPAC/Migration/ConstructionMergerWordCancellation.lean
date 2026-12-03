@@ -6,9 +6,7 @@ Consumer: actual MergerData monoid, conditional joins and conservative old map. 
 import PPAC.Migration.ConstructionMergerWordLength
 
 namespace PPAC.Migration.ConstructionMergerWordCancellation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw (Raw Carrier Old Cons)
 open ConstructionProbeLetters (Representatives)
 open ConstructionProbeAction (projected projected_range)
@@ -20,11 +18,7 @@ open ConstructionBaseMonoid (AdditionGraph)
 open ForcingDiagramOrder (Product product product_semantics)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem product_old_ne_snoc (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W B H T plus left oldq snocq out m s t : M.Carrier .set}

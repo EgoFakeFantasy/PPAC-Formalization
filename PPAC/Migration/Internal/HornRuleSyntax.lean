@@ -4,7 +4,6 @@ import PPAC.Migration.Internal.OriginalLookupExpr
 namespace PPAC.Migration.Internal.HornRuleSyntax
 open Source SourceAlgebra SourceLogic
 open HornExprSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Automation.ObjectHorn (Expr Rule)
 
 def truth {m} : Formula m := .imp .bot .bot
@@ -30,28 +29,23 @@ def matrix {m} (rule : Rule) (w row trace : Fin m) (env : Fin rule.arity → Fin
 
 theorem truth_proved {m} {Γ : Context m} : Derives Γ (truth : Formula m) := .impI (.hyp (Or.inl rfl))
 
-theorem premise_rename {m k n} (e : Expr n) (w trace : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) :
-    (premise e w trace env).rename ρ = premise e (ρ w) (ρ trace) (fun i => ρ (env i)) := by
+derive_rename premise {m k n} (e : Expr n) (w trace : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) by
   simp only [premise, Formula.rename, graph_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem guard_rename {m k n} (e f : Expr n) (w : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) :
-    (guard e f w env).rename ρ = guard e f (ρ w) (fun i => ρ (env i)) := by
+derive_rename guard {m k n} (e f : Expr n) (w : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) by
   simp only [guard, Formula.rename, graph_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem premises_rename {m k n} (es : List (Expr n)) (w trace : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) :
-    (premises es w trace env).rename ρ = premises es (ρ w) (ρ trace) (fun i => ρ (env i)) := by
+derive_rename premises {m k n} (es : List (Expr n)) (w trace : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) by
   induction es with
   | nil => rfl
   | cons e es ih => simp only [premises, Formula.rename, premise_rename, ih]
 
-theorem guards_rename {m k n} (es : List (Expr n × Expr n)) (w : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) :
-    (guards es w env).rename ρ = guards es (ρ w) (fun i => ρ (env i)) := by
+derive_rename guards {m k n} (es : List (Expr n × Expr n)) (w : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) by
   induction es with
   | nil => rfl
   | cons e es ih => simp only [guards, Formula.rename, guard_rename, ih]
 
-theorem matrix_rename {m k} (rule : Rule) (w row trace : Fin m) (env : Fin rule.arity → Fin m) (ρ : Fin m → Fin k) :
-    (matrix rule w row trace env).rename ρ = matrix rule (ρ w) (ρ row) (ρ trace) (fun i => ρ (env i)) := by
+derive_rename matrix {m k} (rule : Rule) (w row trace : Fin m) (env : Fin rule.arity → Fin m) (ρ : Fin m → Fin k) by
   simp only [matrix, Formula.rename, graph_rename, guards_rename, premises_rename]
 
 end PPAC.Migration.Internal.HornRuleSyntax

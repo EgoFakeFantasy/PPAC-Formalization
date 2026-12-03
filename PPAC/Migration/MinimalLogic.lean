@@ -1,3 +1,4 @@
+import PPAC.Migration.ObtainObject
 import PPAC.Migration.MinimalPredicates
 
 /-! 分离集与原正则极小元之间的实际19规则推导，无模型语义。 -/
@@ -46,10 +47,7 @@ theorem transfer_minimal {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n 
 theorem minimal_from_regular {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m)
     (a c : Fin m) (hs : Derives Γ (separated p ρ a c)) (hr : Derives Γ (regular c)) :
     Derives Γ (minimalExists p ρ a) := by
-  let X := setMinimal c.castSucc (Fin.last m)
-  let Γx := Context.add X (Context.image Formula.raise Γ)
-  change Derives Γ (.ex X) at hr
-  apply Derives.exE (p := X) hr
+  obtain_object [change] X := setMinimal c.castSucc (Fin.last m) from hr in Γx : Γ
   have hs' : Derives Γx (separated p (paramsUp ρ) a.castSucc c.castSucc) := by
     simpa only [Formula.raise, separated_rename] using under hs X
   have hx : Derives Γx X := .hyp (Or.inl rfl)

@@ -42,13 +42,6 @@ theorem rel_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f : Formula (n
   rw [he]
   rfl
 
-theorem function_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f : Formula (n+2)) (rho : Fin n → Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (function f rho) ↔
-      IsFunction f (fun i => v (rho i)) := by
-  simp only [function, Formula.Realize, rel_semantics (M := M), paramsUp,
-    Fin.lastCases_last, Fin.lastCases_castSucc, IsFunction]
-  rfl
-
 theorem function_unique {n : Nat} {f : Formula (n+2)} {params : Fin n → M.Carrier .set}
     (hf : IsFunction f params) (x y z : M.Carrier .set) (hy : MapRel f params x y) (hz : MapRel f params x z) : y = z := by
   obtain ⟨v, _, hv⟩ := hf x
@@ -254,85 +247,6 @@ theorem mem_mapping (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     have heq' := unique hM hf hv ⟨g, hg, hw⟩
     exact (heq z).mpr ⟨tau, condition, v, q, he, heq'.symm ▸ hw, hfValue, hCode⟩
 
-def mappedEntry {n m : Nat} (f : Formula (n+2)) (rho : Fin n → Fin m) (sigma z : Fin m) : Formula m :=
-  .ex (.ex (.ex (.ex ((Source.SetLanguage.edge sigma.castSucc.castSucc.castSucc.castSucc
-    (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc).conj
-      ((mapping f (fun i => (rho i).castSucc.castSucc.castSucc.castSucc)
-        (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc).conj
-        ((ReplacementPredicates.rel f (fun i => (rho i).castSucc.castSucc.castSucc.castSucc)
-          (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+3))).conj
-          (PairSyntax.ordered z.castSucc.castSucc.castSucc.castSucc
-            (Fin.last (m+2)).castSucc (Fin.last (m+3)))))))))
-
-theorem mappedEntry_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f : Formula (n+2))
-    (rho : Fin n → Fin m) (sigma z : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (mappedEntry f rho sigma z) ↔
-      ∃ tau condition childValue mappedCondition, PureKuratowski.PairMember M tau condition (v sigma) ∧
-        Mapped f (fun i => v (rho i)) tau childValue ∧ MapRel f (fun i => v (rho i)) condition mappedCondition ∧
-        PureKuratowski.Code M (v z) childValue mappedCondition := by
-  simp only [mappedEntry, Formula.Realize, KuratowskiZF.source_edge, KuratowskiZF.source_code,
-    mapping_semantics (M := M), rel_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
-  rfl
-
-def existenceSentence {n : Nat} (f : Formula (n+2)) : Source.Sentence :=
-  ((function f Fin.castSucc).imp (.ex (mapping f (fun i => i.castSucc.castSucc)
-    (Fin.last n).castSucc (Fin.last (n+1))))).close
-
-def uniquenessSentence {n : Nat} (f : Formula (n+2)) : Source.Sentence :=
-  let rho : Fin n → Fin (n+3) := fun i => i.castSucc.castSucc.castSucc
-  ((function f rho).imp ((mapping f rho (Fin.last n).castSucc.castSucc (Fin.last (n+1)).castSucc).imp
-    ((mapping f rho (Fin.last n).castSucc.castSucc (Fin.last (n+2))).imp
-      (.equal (Fin.last (n+1)).castSucc (Fin.last (n+2)))))).close
-
-def unfoldingSentence {n : Nat} (f : Formula (n+2)) : Source.Sentence :=
-  let rho : Fin n → Fin (n+3) := fun i => i.castSucc.castSucc.castSucc
-  ((function f rho).imp ((mapping f rho (Fin.last n).castSucc.castSucc (Fin.last (n+1)).castSucc).imp
-    ((Formula.mem (Fin.last (n+2)) (Fin.last (n+1)).castSucc).iff
-      (mappedEntry f rho (Fin.last n).castSucc.castSucc (Fin.last (n+2)))))).close
-
-theorem existence_models {n : Nat} (f : Formula (n+2)) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (existenceSentence f)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v h
-  have hf := (function_semantics v f Fin.castSucc).mp h
-  obtain ⟨output, hOutput⟩ := exists_mapping hM f (fun i => v i.castSucc) hf (v (Fin.last n))
-  refine ⟨output, ?_⟩
-  apply (mapping_semantics (Fin.lastCases output v) f (fun i => i.castSucc.castSucc)
-    (Fin.last n).castSucc (Fin.last (n+1))).mpr
-  simpa only [Fin.lastCases_last, Fin.lastCases_castSucc] using hOutput
-
-theorem uniqueness_models {n : Nat} (f : Formula (n+2)) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (uniquenessSentence f)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v h hx hy
-  exact unique hM ((function_semantics v f _).mp h)
-    ((mapping_semantics v f _ _ _).mp hx) ((mapping_semantics v f _ _ _).mp hy)
-
-theorem unfolding_models {n : Nat} (f : Formula (n+2)) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (unfoldingSentence f)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v h hs
-  let rho : Fin n → Fin (n+3) := fun i => i.castSucc.castSucc.castSucc
-  have he := mem_mapping hM ((function_semantics v f rho).mp h)
-    ((mapping_semantics v f rho (Fin.last n).castSucc.castSucc (Fin.last (n+1)).castSucc).mp hs) (v (Fin.last (n+2)))
-  have hr := mappedEntry_semantics v f rho (Fin.last n).castSucc.castSucc (Fin.last (n+2))
-  exact ⟨fun hz => hr.mpr (he.mp hz), fun hz => he.mpr (hr.mp hz)⟩
-
-theorem existence_kernel_certificate {n : Nat} (f : Formula (n+2)) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (existenceSentence f)) :=
-  ModelTransfer.derives (fun _ hM => existence_models f hM)
-
-theorem uniqueness_kernel_certificate {n : Nat} (f : Formula (n+2)) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (uniquenessSentence f)) :=
-  ModelTransfer.derives (fun _ hM => uniqueness_models f hM)
-
-theorem unfolding_kernel_certificate {n : Nat} (f : Formula (n+2)) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (unfoldingSentence f)) :=
-  ModelTransfer.derives (fun _ hM => unfolding_models f hM)
-
 theorem edge_mapping (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     {f : Formula (n+2)} {params : Fin n → M.Carrier .set} (hf : IsFunction f params)
     {sigma output : M.Carrier .set} (hs : Mapped f params sigma output) (child condition : M.Carrier .set) :
@@ -361,35 +275,6 @@ theorem edgeEntry_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f : Form
     rel_semantics (M := M), paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc]
   rfl
 
-def edgeSentence {n : Nat} (f : Formula (n+2)) : Source.Sentence :=
-  let rho : Fin n → Fin (n+4) := fun i => i.castSucc.castSucc.castSucc.castSucc
-  let sigma := (Fin.last n).castSucc.castSucc.castSucc
-  let output := (Fin.last (n+1)).castSucc.castSucc
-  let child := (Fin.last (n+2)).castSucc
-  let condition := Fin.last (n+3)
-  ((function f rho).imp ((mapping f rho sigma output).imp
-    ((Source.SetLanguage.edge output child condition).iff (edgeEntry f rho sigma child condition)))).close
-
-theorem edge_models {n : Nat} (f : Formula (n+2)) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (edgeSentence f)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v h hs
-  let rho : Fin n → Fin (n+4) := fun i => i.castSucc.castSucc.castSucc.castSucc
-  let sigma := (Fin.last n).castSucc.castSucc.castSucc
-  let output := (Fin.last (n+1)).castSucc.castSucc
-  let child := (Fin.last (n+2)).castSucc
-  let condition := Fin.last (n+3)
-  have he := edge_mapping hM ((function_semantics v f rho).mp h)
-    ((mapping_semantics v f rho sigma output).mp hs) (v child) (v condition)
-  have hl := KuratowskiZF.source_edge v output child condition
-  have hr := edgeEntry_semantics v f rho sigma child condition
-  exact ⟨fun hz => hr.mpr (he.mp (hl.mp hz)), fun hz => hl.mpr (he.mpr (hr.mp hz))⟩
-
-theorem edge_kernel_certificate {n : Nat} (f : Formula (n+2)) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (edgeSentence f)) :=
-  ModelTransfer.derives (fun _ hM => edge_models f hM)
-
 theorem empty_mapping (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     {f : Formula (n+2)} {params : Fin n → M.Carrier .set} (hf : IsFunction f params)
     (empty : M.Carrier .set) (hEmpty : ∀ x, ¬ (Definitional.Project.FirstOrderSemantics.reduct M).mem x empty) :
@@ -406,24 +291,5 @@ theorem empty_mapping (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     · intro hz
       exact False.elim (hEmpty z hz)
   exact heq ▸ hs
-
-def emptySentence {n : Nat} (f : Formula (n+2)) : Source.Sentence :=
-  ((function f Fin.castSucc).imp
-    ((Formula.all ((Formula.mem (Fin.last (n+1)) (Fin.last n).castSucc).neg)).imp
-      (mapping f Fin.castSucc (Fin.last n) (Fin.last n)))).close
-
-theorem empty_models {n : Nat} (f : Formula (n+2)) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (emptySentence f)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v h hEmpty
-  have hEmpty' : ∀ x, ¬ (Definitional.Project.FirstOrderSemantics.reduct M).mem x (v (Fin.last n)) := by
-    simpa only [Source.Formula.neg, Formula.Realize, Fin.lastCases_last, Fin.lastCases_castSucc, Definitional.Project.FirstOrderSemantics.reduct] using hEmpty
-  exact (mapping_semantics v f Fin.castSucc (Fin.last n) (Fin.last n)).mpr
-    (empty_mapping hM ((function_semantics v f Fin.castSucc).mp h) (v (Fin.last n)) hEmpty')
-
-theorem empty_kernel_certificate {n : Nat} (f : Formula (n+2)) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (emptySentence f)) :=
-  ModelTransfer.derives (fun _ hM => empty_models f hM)
 
 end PPAC.Migration.ForcingMapConditions

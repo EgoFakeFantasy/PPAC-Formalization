@@ -11,13 +11,10 @@ def existsMap {m} (x y : Fin m) : Formula m :=
   .ex (.ex (.ex (witness (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc
     (Fin.last (m+2)) x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc)))
 
-theorem witness_rename {m k} (f d p x y : Fin m) (r : Fin m → Fin k) :
-    (witness f d p x y).rename r = witness (r f) (r d) (r p) (r x) (r y) := by
-  simp only [witness, Formula.rename, pair_rename, ordered_rename, functionOn_rename]
+derive_rename witness {m k} (f d p x y) with r using [Formula.rename, pair_rename, ordered_rename, functionOn_rename]
 
-theorem existsMap_rename {m k} (x y : Fin m) (r : Fin m → Fin k) :
-    (existsMap x y).rename r = existsMap (r x) (r y) := by
-  simp only [existsMap, Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsMap {m k} (x y) with r using
+  [Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_map {m} {Γ : Context m} (d f p x y : Fin m)
     (hw : Derives Γ (witness f d p x y)) : Derives Γ (existsMap x y) := by
@@ -33,34 +30,20 @@ theorem exists_map {m} {Γ : Context m} (x y : Fin m)
     (hext : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0)) :
     Derives Γ (existsMap x y) := by
   have hp := OrderedPairExistence.exists_pair x y hpair
-  let P := ordered (Fin.last m) x.castSucc y.castSucc
-  let Γp := Context.add P (Context.image Formula.raise Γ)
-  change Derives Γ (.ex P) at hp
-  apply Derives.exE (p := P) hp
+  obtain_object [change] P := ordered (Fin.last m) x.castSucc y.castSucc from hp in Γp : Γ
   have resultP : Derives Γp (existsMap x.castSucc y.castSucc) := by
     have hpP : Derives Γp P := .hyp (Or.inl rfl)
-    have hpairP : Derives Γp (Source.SetLanguage.pairing.rename Fin.elim0) := by
-      simpa only [Formula.raise, closed_rename] using under hpair P
-    have hextP : Derives Γp (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-      simpa only [Formula.raise, closed_rename] using under hext P
+    move_facts (under · P) with [hpair => hpairP : closed_rename, hext => hextP : closed_rename]
     have hd := pairing_instance x.castSucc x.castSucc hpairP
-    let D := pair (Fin.last (m+1)) x.castSucc.castSucc x.castSucc.castSucc
-    let Γd := Context.add D (Context.image Formula.raise Γp)
-    change Derives Γp (.ex D) at hd
-    apply Derives.exE (p := D) hd
+    obtain_object [change] D := pair (Fin.last (m+1)) x.castSucc.castSucc x.castSucc.castSucc from hd in Γd : Γp
     have resultD : Derives Γd (existsMap x.castSucc.castSucc y.castSucc.castSucc) := by
       have hpD : Derives Γd (ordered (Fin.last m).castSucc x.castSucc.castSucc y.castSucc.castSucc) := by
         simpa only [Formula.raise, P, ordered_rename] using under hpP D
       have hdD : Derives Γd D := .hyp (Or.inl rfl)
-      have hpairD : Derives Γd (Source.SetLanguage.pairing.rename Fin.elim0) := by
-        simpa only [Formula.raise, closed_rename] using under hpairP D
-      have hextD : Derives Γd (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-        simpa only [Formula.raise, closed_rename] using under hextP D
+      move_facts (under · D) with [hpairP => hpairD : closed_rename, hextP => hextD : closed_rename]
       have hf := pairing_instance (Fin.last m).castSucc (Fin.last m).castSucc hpairD
-      let F := pair (Fin.last (m+2)) (Fin.last m).castSucc.castSucc (Fin.last m).castSucc.castSucc
-      let Γf := Context.add F (Context.image Formula.raise Γd)
-      change Derives Γd (.ex F) at hf
-      apply Derives.exE (p := F) hf
+      obtain_object [change] F := pair (Fin.last (m+2)) (Fin.last m).castSucc.castSucc (Fin.last m).castSucc.castSucc
+        from hf in Γf : Γd
       have resultF : Derives Γf (existsMap x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc) := by
         have hpF : Derives Γf (ordered (Fin.last m).castSucc.castSucc
             x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc) := by

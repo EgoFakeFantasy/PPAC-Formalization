@@ -2,12 +2,11 @@
 Extract the literal initial identity from the SAME recursive trace, then
 consume existing naturality and range_comp_surjective. Adjacent blocks
 meet at the SAME outer carrier and terminal map, not just an isomorphic one. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionActualBlocks
 
 namespace PPAC.Migration.ConstructionBlockBoundary
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerHistory (Row Field)
 open ConstructionTowerValidity (Valid row_field)
 open ConstructionTowerTransitions (Before Matrix)
@@ -19,11 +18,7 @@ open ForcingConditionGraphs (FunctionOn function_unique function_input IdentityG
 open ForcingSupportSize (MapsTo)
 open ForcingSupportedNames (Range)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Recover the identity which the accepted initial branch actually stored. -/
 theorem zero_row (hM : FirstOrder.Theory.Models M nativeZF)
@@ -180,15 +175,10 @@ def base {m : Nat} (D fromBase zero Images : Fin m) : Project.Formula 1 m :=
   (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Images.succ zero.succ 0))
   (ProjectSyntax.encode id (ForcingSupportedNames.range D.succ fromBase.succ 0))))
 
-theorem base_freeClosed {m : Nat} (D fromBase zero Images : Fin m) :
-    (base D fromBase zero Images).FreeClosed := by
-  simp -implicitDefEqProofs [base,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem base_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D fromBase zero Images : Fin m) :
-    Project.Formula.satisfies env (base D fromBase zero Images) ↔ Base (env.bound D) (env.bound fromBase) (env.bound zero) (env.bound Images) := by
-  simp only [base,Base,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingSupportedNames.range_semantics (M := M)]
-  rfl
+interpret_project_formula base {m} (D fromBase zero Images) ↔ Base
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingSupportedNames.range_semantics (M := M)]
 
 def realized {m : Nat} (history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images : Fin m) : Project.Formula 1 m :=
   (.conj (Project.Formula.isSuccessor (.bound j) (.bound i)) (.conj (ConstructionTowerHistory.field 0 history
@@ -197,77 +187,11 @@ def realized {m : Nat} (history outerF kappa V zero i code j N W fromBase after 
   (ForcingDiagramOrder.product outerF j kappa after)) (.conj (ConstructionActualBlocks.data code W after V J
   Domains E F L Out Images) (base N fromBase zero Images)))))))
 
-theorem realized_freeClosed {m : Nat} (history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images : Fin m) :
-    (realized history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images).FreeClosed := by
-  simp -implicitDefEqProofs [realized,Definitional.Formula.FreeClosed,Project.Formula.isSuccessor,ConstructionTowerHistory.field_freeClosed,ProjectSyntax.freeClosed,ConstructionActualBlocks.data_freeClosed,base_freeClosed]
-
-theorem realized_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images : Fin m) :
-    Project.Formula.satisfies env (realized history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images) ↔ Realized (env.bound history) (env.bound outerF) (env.bound kappa) (env.bound V) (env.bound zero) (env.bound i) (env.bound code) (env.bound j) (env.bound N) (env.bound W) (env.bound fromBase) (env.bound after) (env.bound J) (env.bound Domains) (env.bound E) (env.bound F) (env.bound L) (env.bound Out) (env.bound Images) := by
-  simp only [realized,Realized,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_isSuccessor_iff,Project.Term.eval_bound,ConstructionTowerHistory.field_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramOrder.product_semantics (M := M),ConstructionActualBlocks.data_semantics hM,base_semantics hM]
-  rfl
-
-def constructionSentence {m : Nat} (w Q R top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ConstructionTowerValidity.valid w Q R top D mul e mark H C B history) (.imp
-    (Project.Formula.isSuccessor (.bound B) (.bound kappa)) (.imp (ConstructionTowerTransitions.matrix B
-    history zero P outerF) (.imp (ConstructionTowerHistory.row history kappa V mulV unitV markV HV CV
-    terminalLegs baseV kappa) (.imp (ConstructionBlockTraces.family w Q R top zero one K mu history outerF
-    kappa traces) (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge traces.succ.succ
-    1 0)) (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.existsE (.existsE (realized
-    history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    outerF.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 13 12 11 10 9 8 7 6 5 4 3 2 1
-    0)))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ConstructionTowerValidity.valid_freeClosed,Project.Formula.isSuccessor,ConstructionTowerTransitions.matrix_freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionBlockTraces.family_freeClosed,ProjectSyntax.freeClosed,realized_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (w Q R top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces : Fin m) : (Project.fo_sentence (constructionSentence w Q R top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (constructionSentence w Q R top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_isSuccessor_iff,Project.Term.eval_bound,ConstructionTowerValidity.valid_semantics hM,ConstructionTowerTransitions.matrix_semantics hM,ConstructionTowerHistory.row_semantics hM,ConstructionBlockTraces.family_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,realized_semantics hM]
-  exact family_realized hM
-
-theorem construction_kernel_certificate {m : Nat} (w Q R top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (constructionSentence w Q R top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact construction_models hM w Q R top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces
-
-def boundarySentence {m : Nat} (B P history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images codeNext next Nnext Wnext fromNext afterNext Jnext DomainsNext Enext Fnext Lnext OutNext ImagesNext Schedule last inner Steps Events Roots A Anew : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn history B)) (.imp (ProjectSyntax.encode id
-    (Source.SetLanguage.functionOn outerF P)) (.imp (realized history outerF kappa V zero i code j N W
-    fromBase after J Domains E F L Out Images) (.imp (realized history outerF kappa V zero j codeNext next
-    Nnext Wnext fromNext afterNext Jnext DomainsNext Enext Fnext Lnext OutNext ImagesNext) (.imp
-    (ConstructionRoundSelection.pack J Schedule last inner F Steps Events Roots L code) (.imp
-    (ProjectSyntax.encode id (Source.SetLanguage.edge Images last A)) (.imp (ProjectSyntax.encode id
-    (Source.SetLanguage.edge ImagesNext zero Anew)) (Project.Formula.extensionalEq (.bound A) (.bound
-    Anew)))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,realized_freeClosed,ConstructionRoundSelection.pack_freeClosed,Project.Formula.extensionalEq]
-
-theorem boundary_models (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (B P history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images codeNext next Nnext Wnext fromNext afterNext Jnext DomainsNext Enext Fnext Lnext OutNext ImagesNext Schedule last inner Steps Events Roots A Anew : Fin m) : (Project.fo_sentence (boundarySentence B P history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images codeNext next Nnext Wnext fromNext afterNext Jnext DomainsNext Enext Fnext Lnext OutNext ImagesNext Schedule last inner Steps Events Roots A Anew)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (boundarySentence B P history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images codeNext next Nnext Wnext fromNext afterNext Jnext DomainsNext Enext Fnext Lnext OutNext ImagesNext Schedule last inner Steps Events Roots A Anew)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingConditionGraphs.functionOn_semantics (M := M),KuratowskiZF.source_edge,realized_semantics hM,ConstructionRoundSelection.pack_semantics hM]
-  exact boundary_equal hM
-
-theorem boundary_kernel_certificate {m : Nat} (B P history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images codeNext next Nnext Wnext fromNext afterNext Jnext DomainsNext Enext Fnext Lnext OutNext ImagesNext Schedule last inner Steps Events Roots A Anew : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (boundarySentence B P history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images codeNext next Nnext Wnext fromNext afterNext Jnext DomainsNext Enext Fnext Lnext OutNext ImagesNext Schedule last inner Steps Events Roots A Anew)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact boundary_models hM B P history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images codeNext next Nnext Wnext fromNext afterNext Jnext DomainsNext Enext Fnext Lnext OutNext ImagesNext Schedule last inner Steps Events Roots A Anew
+interpret_project_formula realized {m} (history outerF kappa V zero i code j N W fromBase after J Domains E F L Out Images) ↔ Realized
+  closed_with [Project.Formula.isSuccessor, ConstructionTowerHistory.field_freeClosed, ProjectSyntax.freeClosed,
+    ConstructionActualBlocks.data_freeClosed, base_freeClosed]
+  interpreted_with [Project.Formula.satisfies_isSuccessor_iff, ConstructionTowerHistory.field_semantics hM,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M), ConstructionActualBlocks.data_semantics hM, base_semantics hM]
 
 end PPAC.Migration.ConstructionBlockBoundary

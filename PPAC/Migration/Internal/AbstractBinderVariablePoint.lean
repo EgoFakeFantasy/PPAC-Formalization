@@ -38,19 +38,16 @@ theorem shifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d i D I U V
     (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U)) (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w e V))
     (ht : Derives Γ (SyntaxTermSyntax.term w c e t)) (hv : Derives Γ (SyntaxVariableSyntax.code true w I t)) :
     Derives Γ ((boundValue w D I X q).iff (SyntaxRenameTermSyntax.renamed w U V c e C e t q)) := by
-  let E := successor (Fin.last m) I.castSucc
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) (InsertExistence.exists_insert I I (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union)
+  obtain_object E := successor (Fin.last m) I.castSucc
+    from (InsertExistence.exists_insert I I (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union) in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw E)
   have hd1 : Derives Δ (.mem d.castSucc w.castSucc) := under hd E
   have hi1 : Derives Δ (.mem i.castSucc w.castSucc) := under hi E
-  have hD1 := of_eq (successor_rename D d Fin.castSucc) (under hD E)
-  have hI1 := of_eq (successor_rename I i Fin.castSucc) (under hI E)
+  move_facts (under · E) with [hD => hD1 : successor_rename, hI => hI1 : successor_rename]
   have ha1 : Derives Δ (.mem d.castSucc I.castSucc) := under hAbove E
-  have hU1 := of_eq (SyntaxFreeShiftSyntax.shiftMap_rename w c C U Fin.castSucc) (under hU E)
-  have hV1 := of_eq (SyntaxIdentityMapSyntax.identityMap_rename w e V Fin.castSucc) (under hV E)
-  have ht1 := of_eq (SyntaxTermSyntax.term_rename w c e t Fin.castSucc) (under ht E)
-  have hv1 := of_eq (SyntaxVariableSyntax.code_rename true w I t Fin.castSucc) (under hv E)
+  move_facts (under · E) with [hU => hU1 : SyntaxFreeShiftSyntax.shiftMap_rename,
+    hV => hV1 : SyntaxIdentityMapSyntax.identityMap_rename, ht => ht1 : SyntaxTermSyntax.term_rename,
+    hv => hv1 : SyntaxVariableSyntax.code_rename]
   have ho := shifted_at_successor (ZFContext.under hZ E) w.castSucc d.castSucc i.castSucc D.castSucc I.castSucc (Fin.last m) U.castSucc V.castSucc c.castSucc e.castSucc C.castSucc X.castSucc t.castSucc q.castSucc hw1 hd1 hi1 hD1 hI1 (.hyp (Or.inl rfl)) ha1 hU1 hV1 ht1 hv1
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, boundValue_rename, SyntaxRenameTermSyntax.renamed_rename]) ho
 

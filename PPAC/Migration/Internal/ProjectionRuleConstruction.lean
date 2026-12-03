@@ -58,15 +58,10 @@ theorem unary {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule)
   let Ξ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) hq
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
-  let T := ProjectionTraceSyntax.witness w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add T (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := T) (.conjR hB)
+  obtain_object T := ProjectionTraceSyntax.witness w.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+    from (.conjR hB) in Δ : Ξ
   have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise.raise := under (under h B) T
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (lift hw)
-  have hn2 : Derives Δ (environmentNat rule.arity w.castSucc.castSucc (fun i => (env i).castSucc.castSucc)) :=
-    of_eq (by simp only [Formula.raise, environmentNat_rename]) (lift hn)
-  have hh2 : Derives Δ (graph rule.head w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) r.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, graph_rename]) (lift hh)
+  move_facts lift with [hw => hw2, hn => hn2 : environmentNat_rename, hh => hh2 : graph_rename]
   have hg2 : Derives Δ (graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last m).castSucc) :=
     of_eq (graph_rename e _ _ _ Fin.castSucc) (under (.conjL hB) T)
   have hT : Derives Δ T := .hyp (Or.inl rfl)
@@ -100,13 +95,11 @@ theorem query_from_rule {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule 
     (hp : Derives Γ (ProjectionExprQuery.premises rule.premises w env)) :
     Derives Γ (ProjectionExprQuery.query rule.head w env) := by
   have he := HornExprExistence.exists_value hZ rule.head w env hw hn
-  let B := (Formula.mem (Fin.last m) w.castSucc).conj (graph rule.head w.castSucc (fun i => (env i).castSucc) (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) he
+  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (graph rule.head w.castSucc (fun i => (env i).castSucc) (Fin.last m))
+    from he in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hn1 := of_eq (environmentNat_rename rule.arity w env Fin.castSucc) (under hn B)
-  have hp1 := of_eq (ProjectionExprQuery.premises_rename rule.premises w env Fin.castSucc) (under hp B)
+  move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
+    hp => hp1 : ProjectionExprQuery.premises_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hc := condition_from_rule hZ1 rule hr _ _ _ hw1 hn1 (.conjR hB) hp1
   have hout : Derives Δ (ProjectionExprQuery.query rule.head w.castSucc (fun i => (env i).castSucc)) := by

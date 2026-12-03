@@ -10,9 +10,6 @@ def nonzeroOuter {n} : Expr n → Bool
 
 def remaining : List Rule := YesMetaZFC.Automation.ObjectSyntaxTransform.rules.drop 2
 
-theorem actual_split : YesMetaZFC.Automation.ObjectSyntaxTransform.rules =
-    YesMetaZFC.Automation.ObjectSyntaxTransform.lookupHead :: YesMetaZFC.Automation.ObjectSyntaxTransform.lookupTail :: remaining := rfl
-
 theorem remaining_classified : remaining.all (fun rule => nonzeroOuter rule.head) = true := by decide
 
 theorem remaining_nonzero (rule : Rule) (hr : rule ∈ remaining) : nonzeroOuter rule.head = true :=

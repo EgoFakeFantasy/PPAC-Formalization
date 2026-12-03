@@ -3,17 +3,12 @@ Reuses PureKuratowskiProject.code/convention and PureKuratowski.code_injective;
 only their ZFC-specific existence/uniqueness/realization premises are adapted
 using the existing KP constructions and the accepted ZF model bridge.
 No selected pair function or extra object Choice premise is introduced. -/
+import PPAC.Migration.ModelContext
 import PPAC.Migration.DefinableMinimaChoice
 import YesMetaZFC.Model.ZFC.Pure.PureKuratowskiProject
 
 namespace PPAC.Migration.KuratowskiZF
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
+ppac_model M in_universe u
 
 theorem code_correct (hM : FirstOrder.Theory.Models M nativeZF) {depth : Nat}
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) depth)

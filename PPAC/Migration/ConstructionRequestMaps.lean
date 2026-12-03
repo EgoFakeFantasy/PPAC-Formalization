@@ -5,9 +5,7 @@ import PPAC.Migration.ConstructionMergerPrescriptionMapSyntax
 import PPAC.Migration.ConstructionProbeMappedPathSyntax
 
 namespace PPAC.Migration.ConstructionRequestMaps
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbePath (Path)
 open ConstructionProbeMappedPath (NodeMap)
 open ConstructionProbeConservative (Conservative)
@@ -16,11 +14,7 @@ open ConstructionMergerRelations (Prescription Valid)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingConditionGraphs (function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem node_map_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w N node f A B : M.Carrier .set} (hA : MapsTo w N A) (hB : MapsTo w N B)

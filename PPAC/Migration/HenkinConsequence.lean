@@ -50,16 +50,6 @@ theorem project_fresh {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b F
   exact ForcingRelationGuardProof.chain zf test w z (v 1) (v 6) (v 5) Y ow ez (.conjL (.conjR newPos)) wt yt
     (.conjL (.conjR (.conjR (.conjR newPos)))) wy
 
-/-- Every consequence of the old consistent diagram is proved by the new
-diagram on the actual raised code Y, even when X is nonstandard. -/
-theorem witnessed {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b D A F C body X Y : Fin m) (v : Fin 7 → Fin m)
-    (ow : Derives Γ (omega w)) (ez : Derives Γ (empty z)) (dt : Derives Γ (formulaCode w D z b))
-    (pos : Derives Γ (positiveAt w z b D A F C)) (new : Derives Γ (HenkinWitness.overAt w z b C body F v))
-    (xy : Derives Γ (weakened w z b (v 1) X Y)) (dx : Derives Γ (implication test w z b D X)) :
-    Derives Γ (implication test w z (v 1) (v 6) Y) :=
-  project_fresh zf w z b F C body X Y v ow ez new xy (plain zf w z b D A F C X ow ez dt
-    (SyntaxWeakenFreeOutput.source_type zf _ _ _ _ _ _ ow xy) pos dx)
-
 def lifted {m} (w z b X B Y : Fin m) :=
   ((Formula.equal b B).conj (.equal X Y)).disj (weakened w z b B X Y)
 

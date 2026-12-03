@@ -6,9 +6,7 @@ Consumer: source Word left cancellation, conditional joins, weighted MergerData.
 import PPAC.Migration.ConstructionMergerWordProduct
 
 namespace PPAC.Migration.ConstructionMergerWordMonoid
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw (Raw Carrier Old Cons)
 open ConstructionProbeLetters (Representatives)
 open ConstructionProbeAction (projected projected_range)
@@ -19,11 +17,7 @@ open ConstructionMergerWordProduct (Laws)
 open ForcingDiagramOrder (Product product product_semantics)
 open ForcingDiagramPoset (LeftCancelMonoid Unit Associative Conical)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem product_act (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A e W I T B H left y m ly ym out1 out2 : M.Carrier .set}

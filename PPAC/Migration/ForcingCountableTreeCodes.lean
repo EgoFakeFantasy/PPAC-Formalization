@@ -26,13 +26,6 @@ def edges {n} (w S R : Term n) : Formula 1 n :=
       (step_m (𝒞 := 𝒞) w.weaken.weaken .newest (.bound 1)))))))
 derive_free_closed edges
 
-theorem edges_semantics {n} (hE : Extensional M) (ρ : Env M n) (w S R : Term n) :
-    Formula.satisfies ρ (edges (𝒞 := 𝒞) w S R) ↔ Edges I (w.eval ρ) (S.eval ρ) (R.eval ρ) := by
-  simp only [edges, Edges, Formula.satisfies_conj_iff, Formula.satisfies_isRelation_iff I,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_orderedPairMem_iff I, step_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
-
 theorem edges_exists (hZF : M.Models ZF) (w S : M.Domain) : ∃ R, Edges I w S R := by
   obtain ⟨SS, hSS⟩ := ZF.exists_cartesianProduct hZF I S S
   let ρ : Env M 1 := ⟨fun _ => w, fun _ => w⟩
@@ -105,14 +98,6 @@ def carrier {n} (w S A z R C : Term n) : Formula 1 n :=
       z.weaken.weaken.weaken R.weaken.weaken.weaken (.bound 1) .newest)))))
 derive_free_closed carrier
 
-theorem carrier_semantics {n} (hE : Extensional M) (ρ : Env M n) (w S A z R C : Term n) :
-    Formula.satisfies ρ (carrier (𝒞 := 𝒞) w S A z R C) ↔
-      Carrier I (w.eval ρ) (S.eval ρ) (A.eval ρ) (z.eval ρ) (R.eval ρ) (C.eval ρ) := by
-  simp only [carrier, Carrier, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    I.satisfies_code_iff, tree_semantics I hE, Definitional.Term.eval_weaken]
-  rfl
-
 theorem carrier_exists (hZF : M.Models ZF) (w S A z R : M.Domain) :
     ∃ C, Carrier I w S A z R C := by
   obtain ⟨PS, hPS⟩ := ZF.exists_powerSet hZF S
@@ -181,13 +166,6 @@ def leafCode {n} (z c : Term n) : Formula 1 n := .existsE (.conj
   (.forallE (.iff (.mem .newest (.bound 1)) (Formula.extensionalEq .newest z.weaken.weaken))))
 derive_free_closed leafCode
 
-theorem leafCode_semantics {n} (hE : Extensional M) (ρ : Env M n) (z c : Term n) :
-    Formula.satisfies ρ (leafCode (𝒞 := 𝒞) z c) ↔ LeafCode I (z.eval ρ) (c.eval ρ) := by
-  simp only [leafCode, LeafCode, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    I.satisfies_code_iff, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_extensionalEq_iff_eq hE, Definitional.Term.eval_weaken]
-  rfl
-
 /-- Full finite address space, all child edges, all valid trees, and a real leaf code. -/
 theorem construction (hZF : M.Models ZF) {w : M.Domain} (hw : M.IsOmega w) (A : M.Domain) :
     ∃ S z R C, ExistingFiniteSequenceBounds.Fseq_space_d I w w S ∧ (∀ p, ¬ M.mem p z) ∧ M.mem z w ∧
@@ -200,39 +178,6 @@ theorem construction (hZF : M.Models ZF) {w : M.Domain} (hw : M.IsOmega w) (A : 
   obtain ⟨c, hc⟩ := I.total T z
   exact ⟨S, z, R, C, hS, hz, hzw, hR, hC, c, (hC c).mpr ⟨T, z, hc, ht⟩, T, hc, hT⟩
 
-/-- All legal internal trees and the source none/leaf term exist in native ZF. -/
-def constructionSentence (𝒞 : OrderedPairConvention) : Sentence where
-  formula := Formula.forallClosure 2 (.imp (Formula.isOmega (.bound 0))
-    (.existsE (.existsE (.existsE (.existsE (.conj
-      (ExistingFiniteSequenceBounds.fseq_space_m (𝒞 := 𝒞) (.bound 4) (.bound 4) (.bound 3))
-      (.conj (.forallE (.neg (.mem .newest (.bound 3)))) (.conj (.mem (.bound 2) (.bound 4))
-        (.conj (edges (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 1))
-          (.conj (carrier (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 5) (.bound 2) (.bound 1) .newest)
-            (.existsE (.conj (.mem .newest (.bound 1))
-              (leafCode (𝒞 := 𝒞) (.bound 3) .newest)))))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-
-include I in
-theorem construction_models (hZF : M.Models ZF) : M.SatisfiesSentence (constructionSentence 𝒞) := by
-  apply (Structure.satisfiesSentence_iff M _).mpr
-  intro free
-  apply (Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Formula.satisfies_imp_iff, Formula.satisfies_isOmega_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, ExistingFiniteSequenceBounds.fseq_space_sat_l I hZF.1,
-    Formula.satisfies_forall_iff, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
-    edges_semantics I hZF.1, carrier_semantics I hZF.1, leafCode_semantics I hZF.1]
-  exact fun hw => construction I hZF hw _
-
-open YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
 attribute [local implicit_reducible] SetTheory.signature FirstOrderSemantics.reduct
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (fo_sentence (constructionSentence PureKuratowskiProject.convention)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact (FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) _).mpr
-    (construction_models (KuratowskiZF.interpretation hM) (ModelTransfer.project_models_iff.mp hM))
 
 end PPAC.Migration.ForcingCountableTreeCodes

@@ -4,9 +4,7 @@ import PPAC.Migration.ConstructionProbeRaw
 import PPAC.Migration.ConstructionProbeAlphabet
 
 namespace PPAC.Migration.ConstructionProbeRawAction
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw
 open ForcingDiagramOrder (Product product product_semantics)
 open ForcingDiagramPoset (LeftCancelMonoid)
@@ -15,11 +13,7 @@ open ConstructionProbeLetters (Representatives)
 open ConstructionProbeAction (ActionLaws projected projected_indices projected_range)
 open ConstructionProbeAlphabet (InCone)
 open ConstructionBaseMonoid (Divides)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def OldAct (w D S zero mul A b q r : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem b D ∧

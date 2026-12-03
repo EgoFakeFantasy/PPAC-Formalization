@@ -11,8 +11,7 @@ def coupled {m} (head : Bool) (w a b r : Fin m) : Formula m := .all (.all
 
 def matrix (head : Bool) : Formula 4 := coupled head 0 1 2 3
 
-theorem coupled_rename {m k} (head : Bool) (w a b r : Fin m) (s : Fin m → Fin k) :
-    (coupled head w a b r).rename s = coupled head (s w) (s a) (s b) (s r) := by
+derive_rename coupled {m k} (head : Bool) (w a b r : Fin m) (s : Fin m → Fin k) by
   simp only [coupled, Formula.rename, iteration_rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {m} (head : Bool) (ρ : Fin 3 → Fin m) (x : Fin m) :

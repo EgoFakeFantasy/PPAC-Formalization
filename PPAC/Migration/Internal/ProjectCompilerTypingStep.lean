@@ -11,14 +11,9 @@ theorem output_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     (hc : Derives Γ (ProjectCompilerCodeSyntax.compiled w n b q)) : Derives Γ (formulaCode w q b z) := by
   have hr := Derives.impE (.conjL (ProjectCompilerRecursive.recursive_iff hZ w n b q hw)) hc
   have hb := Derives.conjL (Derives.conjL (Derives.conjR hr))
-  let B := ProjectCompilerRecursiveSyntax.body w n b q
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (.conjR (.conjR hr))
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := ProjectCompilerRecursiveSyntax.body w n b q from (.conjR (.conjR hr)) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hz1 := of_eq (empty_rename z Fin.castSucc) (under hz B)
-  have hI1 := of_eq (allIH_rename w n Fin.castSucc) (under hI B)
+  move_facts (under · B) with [hw => hw1, hz => hz1 : empty_rename, hI => hI1 : allIH_rename]
   have hb1 : Derives Δ (.mem b.castSucc w.castSucc) := under hb B
   have hg := ProjectCompilerTypingQueries.from_induction w.castSucc n.castSucc (Fin.last m) (.conjL hB) hI1
   have ht := ProjectCompilerAllTyping.all_cases hZ1 ProjectCompilerRecursiveSyntax.codeMatrix
@@ -30,14 +25,9 @@ theorem output_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
 
 theorem from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hI : Derives Γ (allIH w n)) : Derives Γ (correct w n) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  apply Derives.impI
-  let E := empty (slot 3 2 : Fin (m+3))
-  let C := ProjectCompilerCodeSyntax.compiled (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)
-  let Δ := Context.add C (Context.add E (raisedContext 3 Γ))
+  assume_object [3] E : empty (slot 3 2 : Fin (m+3))
+  assume_object C : ProjectCompilerCodeSyntax.compiled (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)
+    in_context Δ := (Context.add E (raisedContext 3 Γ))
   have hz : Derives Δ E := .hyp (Or.inr (Or.inl rfl))
   have hc : Derives Δ C := .hyp (Or.inl rfl)
   have hw3 := of_eq (omega_rename w (old 3)) (add (HornBinderRules.under_body 3 hw E) C)

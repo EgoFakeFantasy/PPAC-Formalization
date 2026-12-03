@@ -1,10 +1,9 @@
 /- Pinned ProbeWords.Path.target/target_letter/target_act, on actual quotient letters. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeAction
 
 namespace PPAC.Migration.ConstructionProbeTarget
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingDiagramOrder (Product product product_semantics)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (MapsTo)
@@ -12,11 +11,7 @@ open ConstructionProbePath
 open ConstructionProbeTransitions (Transition transition_closed product_closed)
 open ConstructionProbeLetters
 open ConstructionProbeAction (Act ActionTable representative projected_indices)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem transport_terminal {w D mul e zero a node F T i j x y ti tj z : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hF : FactorTable w D mul node F)
@@ -93,17 +88,10 @@ def target {m : Nat} (D mul projection T c z : Fin m) : Project.Formula 1 m :=
       (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge T.succ.succ.succ 2 0))
         (ProjectSyntax.encode id (product mul.succ.succ.succ 1 0 z.succ.succ.succ)))))))
 
-theorem target_freeClosed {m : Nat} (D mul projection T c z : Fin m) : (target D mul projection T c z).FreeClosed := by
-  simp -implicitDefEqProofs [target,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem target_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul projection T c z : Fin m) :
-    Project.Formula.satisfies env (target D mul projection T c z) ↔
-      Target (env.bound D) (env.bound mul) (env.bound projection) (env.bound T) (env.bound c) (env.bound z) := by
-  simp only [target,Target,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula target {m} (D mul projection T c z) ↔ Target
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M),
+    KuratowskiZF.source_edge]
 
 def TargetGraph (D mul projection T K : M.Carrier .set) : Prop := ∀ c z,
   PureKuratowski.PairMember M c z K ↔ Target D mul projection T c z
@@ -156,17 +144,10 @@ def targetGraph {m : Nat} (D mul projection T K : Fin m) : Project.Formula 1 m :
   (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ.succ 1 0)) (target
     D.succ.succ mul.succ.succ projection.succ.succ T.succ.succ 1 0))))
 
-theorem targetGraph_freeClosed {m : Nat} (D mul projection T K : Fin m) : (targetGraph D mul projection T K).FreeClosed := by
-  simp -implicitDefEqProofs [targetGraph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,target_freeClosed]
-
-theorem targetGraph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul projection T K : Fin m) :
-    Project.Formula.satisfies env (targetGraph D mul projection T K) ↔
-      TargetGraph (env.bound D) (env.bound mul) (env.bound projection) (env.bound T) (env.bound K) := by
-  simp only [targetGraph, TargetGraph, Project.Formula.satisfies_forall_iff, Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    target_semantics hM]
-  rfl
+interpret_project_formula targetGraph {m} (D mul projection T K) ↔ TargetGraph
+  closed_with [ProjectSyntax.freeClosed, target_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge, target_semantics hM]
 
 def targetLaws {m : Nat} (mul projection T A K : Fin m) : Project.Formula 1 m :=
   (.conj (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (product
@@ -178,71 +159,10 @@ def targetLaws {m : Nat} (mul projection T A K : Fin m) : Project.Formula 1 m :=
     K.succ.succ.succ.succ.succ 3 1)) (.imp (ProjectSyntax.encode id (product mul.succ.succ.succ.succ.succ 4 1
     0)) (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ.succ.succ.succ.succ 2 0)))))))))))
 
-theorem targetLaws_freeClosed {m : Nat} (mul projection T A K : Fin m) : (targetLaws mul projection T A K).FreeClosed := by
-  simp -implicitDefEqProofs [targetLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem targetLaws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (mul projection T A K : Fin m) :
-    Project.Formula.satisfies env (targetLaws mul projection T A K) ↔
-      TargetLaws (env.bound mul) (env.bound projection) (env.bound T) (env.bound A) (env.bound K) := by
-  simp only [targetLaws, TargetLaws, Project.Formula.satisfies_forall_iff, Project.Formula.satisfies_iff_iff,
+interpret_project_formula targetLaws {m} (mul projection T A K) ↔ TargetLaws
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
     GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
-    Project.Formula.satisfies_imp_iff, Project.Formula.satisfies_conj_iff, product_semantics (M := M)]
-  rfl
-
-def constructionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 7 (.imp (Project.Formula.isOmega (.bound 0)) (.imp (.forallE (.neg
-    (.mem (.bound 0) (.bound 5)))) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (1 : Fin
-    7) 2 3)) (.imp (path (0 : Fin 7) 1 2 3 4 5 6) (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.existsE (.existsE (.conj (factorTable (8 : Fin 15) 9 10 14 7) (.conj (terminalTable (8 : Fin 15) 9 10 14
-    13 6) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (6 : Fin 15) 8 9)) (.conj (representatives
-    (8 : Fin 15) 9 5) (.conj (letters (8 : Fin 15) 9 10 7 5 4) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.mapsTo (3 : Fin 15) 5 4)) (.conj (projectionGraph (8 : Fin 15) 9 10 7 5 3) (.conj
-    (equalityLaw (8 : Fin 15) 9 10 7 3) (.conj (representatives (9 : Fin 15) 4 2) (.conj (ProjectSyntax.encode
-    id (Source.SetLanguage.mapsTo (1 : Fin 15) 2 4)) (.conj (ConstructionProbeAction.actionTable (9 : Fin 15) 10
-    3 1) (.conj (ConstructionProbeAction.actionLaws (10 : Fin 15) 11 4 1) (.conj
-    (ConstructionProbeAction.letterActionLaw (9 : Fin 15) 10 3 1) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.mapsTo (0 : Fin 15) 4 9)) (.conj (targetGraph (9 : Fin 15) 10 3 6 0) (targetLaws (10 :
-    Fin 15) 3 6 1 0)))))))))))))))))))))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    path_freeClosed,factorTable_freeClosed,terminalTable_freeClosed,representatives_freeClosed,letters_freeClosed,
-    projectionGraph_freeClosed,equalityLaw_freeClosed,ConstructionProbeAction.actionTable_freeClosed,
-    ConstructionProbeAction.actionLaws_freeClosed,ConstructionProbeAction.letterActionLaw_freeClosed,
-    targetGraph_freeClosed,targetLaws_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),path_semantics hM,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,factorTable_semantics hM,
-    terminalTable_semantics hM,representatives_semantics hM,letters_semantics hM,
-    ForcingSupportSize.mapsTo_semantics (M := M),projectionGraph_semantics hM,equalityLaw_semantics hM,
-    ConstructionProbeAction.actionTable_semantics hM,ConstructionProbeAction.actionLaws_semantics hM,
-    ConstructionProbeAction.letterActionLaw_semantics hM,targetGraph_semantics hM,targetLaws_semantics hM]
-  intro hw hz hm hp
-  obtain ⟨pairs,hpairs⟩ := exists_ordered_pairs hM (bound 0)
-  obtain ⟨F,_,hF⟩ := exists_factor_table hM hm hp hpairs
-  obtain ⟨T,hTm,hT⟩ := exists_terminal_table hM hm hp
-  have hTable := table_laws hM hw hz hm hp hF hT
-  have hLaws := ConstructionProbeTransitions.meets_laws hM hw hm hp hF hTable
-  obtain ⟨C,hC⟩ := exists_representatives hM (bound 0) (bound 1)
-  obtain ⟨L,hL⟩ := exists_letters hM (bound 0) (bound 1) (bound 2) F C
-  obtain ⟨projection,hp,hProjection⟩ := exists_projection hM hL
-  have hE := equality_law hM hC hLaws hProjection
-  obtain ⟨I,A,hI,hA,hAction⟩ := ConstructionProbeAction.exists_action hM hm hF hC hL hp hProjection hE
-  obtain ⟨K,hK,hTarget⟩ := exists_target hM hm hF hC hL hp hProjection hE hTm hTable
-  exact ⟨F,T,C,L,projection,I,A,K,hF,hT,hTm,hC,hL,hp,hProjection,hE,hI,hA,hAction,
-    ConstructionProbeAction.action_laws hM hm hF hC hL hp hProjection hE hAction,
-    ConstructionProbeAction.letter_action_law hM hm hF hC hp hE hAction,hK,hTarget,
-    target_laws hm hF hC hp hE hTm hTable hAction hTarget⟩
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
+    product_semantics (M := M)]
 
 end PPAC.Migration.ConstructionProbeTarget

@@ -2,24 +2,18 @@
 Internal finite sets are witnessed by an actual surjection from an internal
 natural ordinal. Union uses existing ZF ordinal addition and function graphs;
 the ZFC-only PureSequenceConcatenation wrapper is not assumed. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCellGeneration
 import PPAC.Migration.ExistingOrdinalImage
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Comparison
 
 namespace PPAC.Migration.ConstructionCellCoefficients
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionCellGeneration
 open ConstructionRealCuts (Subset)
 open ForcingSupportSize (MapsTo Small)
-open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Internal finite enumeration, allowing repetitions, with exact range S. -/
 def Finite (w S : M.Carrier .set) : Prop := ∃ n f,
@@ -34,18 +28,16 @@ def finite {m : Nat} (w S : Fin m) : Project.Formula 1 m :=
         (.existsE (.conj (.mem (.bound 0) (.bound 3))
           (ProjectSyntax.encode id (Source.SetLanguage.edge 2 0 1)))))))))
 
-theorem finite_freeClosed {m : Nat} (w S : Fin m) : (finite w S).FreeClosed := by
-  simp [finite,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem finite_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w S : Fin m) :
-    Project.Formula.satisfies env (finite w S) ↔ Finite (env.bound w) (env.bound S) := by
-  simp only [finite,Finite,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.mapsTo_semantics (M := M),KuratowskiZF.source_edge]
-  rfl
+model_formula_contract finite {m} (w S) ↔ Finite
+  closed_by by
+    simp [finite,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  semantics_by by
+    simp only [finite,Finite,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
+      Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
+      Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
+      GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+      ForcingSupportSize.mapsTo_semantics (M := M),KuratowskiZF.source_edge]
+    rfl
 
 /-- The enumeration implies an actual injection into an internal natural;
 reuse the pinned donor's least-preimage ordinal-image bound, without Choice. -/
@@ -103,18 +95,10 @@ def concatValue {k : Nat} (n m f g i x : Fin k) : Project.Formula 1 k :=
       (.conj (Project.Formula.isOrdinalAddition PureKuratowskiProject.convention (.bound i.succ) (.bound n.succ) (.bound 0))
         (ProjectSyntax.encode id (Source.SetLanguage.edge g.succ 0 x.succ)))))
 
-theorem concatValue_freeClosed {k : Nat} (n m f g i x : Fin k) : (concatValue n m f g i x).FreeClosed := by
-  simp -implicitDefEqProofs [concatValue,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem concatValue_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) k) (n m f g i x : Fin k) :
-    Project.Formula.satisfies env (concatValue n m f g i x) ↔
-      ConcatValue hM (env.bound n) (env.bound m) (env.bound f) (env.bound g) (env.bound i) (env.bound x) := by
-  simp only [concatValue,ConcatValue,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_isOrdinalAddition_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula concatValue {k} (n m f g i x) ↔ ConcatValue hM
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_isOrdinalAddition_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
 
 /-- Only the finite-union fact used by source closure_induction. -/
 theorem finite_union (hM : FirstOrder.Theory.Models M nativeZF) {w S T U : M.Carrier .set}
@@ -188,20 +172,15 @@ def coefficients {m : Nat} (w D I W G unit O P x : Fin m) : Project.Formula 1 m 
   .existsE (.conj (Project.Formula.subset (.bound 0) (.bound D.succ))
     (.conj (finite w.succ 0) (closureMember I.succ W.succ G.succ unit.succ O.succ P.succ 0 x.succ)))
 
-theorem coefficients_freeClosed {m : Nat} (w D I W G unit O P x : Fin m) :
-    (coefficients w D I W G unit O P x).FreeClosed := by
-  simp [coefficients,Definitional.Formula.FreeClosed,Project.Formula.subset,
-    finite_freeClosed,closureMember_freeClosed]
-
-theorem coefficients_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D I W G unit O P x : Fin m) :
-    Project.Formula.satisfies env (coefficients w D I W G unit O P x) ↔
-      Coefficients (env.bound w) (env.bound D) (env.bound I) (env.bound W) (env.bound G)
-        (env.bound unit) (env.bound O) (env.bound P) (env.bound x) := by
-  simp only [coefficients,Coefficients,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_subset_iff,
-    Project.Term.eval_bound,finite_semantics hM,closureMember_semantics hM]
-  rfl
+model_formula_contract coefficients {m} (w D I W G unit O P x) ↔ Coefficients
+  closed_by by
+    simp [coefficients,Definitional.Formula.FreeClosed,Project.Formula.subset,
+      finite_freeClosed,closureMember_freeClosed]
+  semantics_by by
+    simp only [coefficients,Coefficients,Project.Formula.satisfies_exists_iff,
+      Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_subset_iff,
+      Project.Term.eval_bound,finite_semantics hM,closureMember_semantics hM]
+    rfl
 
 /-- The source closure induction, realized as Separation on the actual carrier.
 The four branches are old singleton, new empty, unit empty, and finite union. -/
@@ -299,88 +278,5 @@ theorem probe_coefficients (hM : FirstOrder.Theory.Models M nativeZF)
     fun a b c ha hb hProd => ConstructionMergerRelations.product_range hm ha hb hProd⟩
   exact finite_coefficients hM hw hWhole hA.old_map hA.probes_map
     (mem_closure (probe_generated hM hA hw hz hzw) hA.old_map hx)
-
-/-- Both finite witnesses refer to the same actual coefficient set. -/
-def boundedCoefficients {m : Nat} (w D I W G unit O P x : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.conj (Project.Formula.subset (.bound 1) (.bound D.succ.succ))
-    (.conj (.mem (.bound 0) (.bound w.succ.succ))
-      (.conj (ProjectSyntax.encode id (ForcingSupportSize.small 1 0))
-        (.conj (finite w.succ.succ 1)
-          (closureMember I.succ.succ W.succ.succ G.succ.succ unit.succ.succ O.succ.succ P.succ.succ 1 x.succ.succ))))))
-
-theorem boundedCoefficients_freeClosed {m : Nat} (w D I W G unit O P x : Fin m) :
-    (boundedCoefficients w D I W G unit O P x).FreeClosed := by
-  simp [boundedCoefficients,Definitional.Formula.FreeClosed,Project.Formula.subset,
-    ProjectSyntax.freeClosed,finite_freeClosed,closureMember_freeClosed]
-
-theorem boundedCoefficients_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D I W G unit O P x : Fin m) :
-    Project.Formula.satisfies env (boundedCoefficients w D I W G unit O P x) ↔
-      ∃ S n, Subset S (env.bound D) ∧ (Project.FirstOrderSemantics.reduct M).mem n (env.bound w) ∧
-        Small S n ∧ Finite (env.bound w) S ∧ ClosureMember (env.bound I) (env.bound W) (env.bound G)
-          (env.bound unit) (env.bound O) (env.bound P) S (env.bound x) := by
-  simp only [boundedCoefficients,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_subset_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,finite_semantics hM,closureMember_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.small_semantics (M := M)]
-  rfl
-
-/-- Literal finite old coefficients for every internal cell element, including
-nonstandard internal words. The complete new-generator image is unchanged. -/
-def mergerSentence {m : Nat} (w n zero D mul e P C L projection A W T B G unit O roots : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero))
-      (.imp (.mem (.bound zero) (.bound w)) (.imp (ConstructionMergerPushout.presentation w n zero D mul e P C L projection A W T B G unit O roots)
-        (.forallE (.imp (.mem (.bound 0) (.bound W.succ))
-          (boundedCoefficients w.succ D.succ n.succ W.succ G.succ unit.succ O.succ roots.succ 0)))))))
-  freeClosed := by
-    simp [Definitional.Formula.FreeClosed,Project.Formula.isOmega,Project.Formula.isInductive,
-      Project.Formula.isSuccessor,Project.Formula.isEmpty,ConstructionMergerPushout.presentation_freeClosed,
-      boundedCoefficients_freeClosed]
-
-theorem merger_models {m : Nat} (w n zero D mul e P C L projection A W T B G unit O roots : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (mergerSentence w n zero D mul e P C L projection A W T B G unit O roots)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (mergerSentence w n zero D mul e P C L projection A W T B G unit O roots)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_forall_iff,ConstructionMergerPushout.presentation_semantics hM,boundedCoefficients_semantics hM]
-  intro hw hz hzw hA x hx
-  exact coefficients_bound hM hw (merger_coefficients hM hA hw hz hzw hx)
-
-theorem merger_kernel_certificate {m : Nat} (w n zero D mul e P C L projection A W T B G unit O roots : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (mergerSentence w n zero D mul e P C L projection A W T B G unit O roots)) :=
-  ModelTransfer.derives (fun _ hM => merger_models w n zero D mul e P C L projection A W T B G unit O roots hM)
-
-/-- Literal finite old coefficients for every internal cell element, including
-nonstandard internal words. The complete new-generator image is unchanged. -/
-def probeSentence {m : Nat} (w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero))
-      (.imp (.mem (.bound zero) (.bound w)) (.imp (ConstructionProbePushoutSyntax.presentation w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)
-        (.forallE (.imp (.mem (.bound 0) (.bound W.succ))
-          (boundedCoefficients w.succ D.succ w.succ W.succ G.succ unit.succ O.succ P.succ 0)))))))
-  freeClosed := by
-    simp [Definitional.Formula.FreeClosed,Project.Formula.isOmega,Project.Formula.isInductive,
-      Project.Formula.isSuccessor,Project.Formula.isEmpty,ConstructionProbePushoutSyntax.presentation_freeClosed,
-      boundedCoefficients_freeClosed]
-
-theorem probe_models {m : Nat} (w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (probeSentence w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (probeSentence w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_forall_iff,ConstructionProbePushoutSyntax.presentation_semantics hM,boundedCoefficients_semantics hM]
-  intro hw hz hzw hA x hx
-  exact coefficients_bound hM hw (probe_coefficients hM hA hw hz hzw hx)
-
-theorem probe_kernel_certificate {m : Nat} (w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (probeSentence w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)) :=
-  ModelTransfer.derives (fun _ hM => probe_models w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O hM)
 
 end PPAC.Migration.ConstructionCellCoefficients

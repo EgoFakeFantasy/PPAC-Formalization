@@ -2,21 +2,16 @@
 inclusion maps, collected over every internal diagram and comparable pair.
 Consumers: ConcreteSystem.label_available_center/labelFiberEmbedding and the
 already migrated actual ComponentGluing, not a second quotient backend. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingComponentGluing
 
 namespace PPAC.Migration.ForcingLabelSystem
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo Injection)
 open ForcingSupportedNames (Range)
 open ForcingConditionGraphs (IdentityGraph)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Objects (D diagrams objects : M.Carrier .set) : Prop := ∀ r O,
   PureKuratowski.PairMember M r O objects ↔ (Project.FirstOrderSemantics.reduct M).mem r diagrams ∧ Range D r O
@@ -121,19 +116,6 @@ def objectFamily {m : Nat} (D diagrams objects : Fin m) : Project.Formula 1 m :=
     (.conj (.mem (.bound 1) (.bound diagrams.succ.succ))
       (ProjectSyntax.encode id (ForcingSupportedNames.range D.succ.succ 1 0)))))
 
-theorem objectFamily_freeClosed {m : Nat} (D diagrams objects : Fin m) :
-    (objectFamily D diagrams objects).FreeClosed := by
-  simp -implicitDefEqProofs [objectFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem objectFamily_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D diagrams objects : Fin m) :
-    Project.Formula.satisfies env (objectFamily D diagrams objects) ↔ Objects (env.bound D) (env.bound diagrams) (env.bound objects) := by
-  simp only [objectFamily,Objects,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingSupportedNames.range_semantics (M := M)]
-  rfl
-
 def mapRow {m : Nat} (objects z f : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.existsE (.existsE
     (.conj (ProjectSyntax.encode id (PairSyntax.ordered z.succ.succ.succ.succ 3 2))
@@ -142,31 +124,15 @@ def mapRow {m : Nat} (objects z f : Fin m) : Project.Formula 1 m :=
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo f.succ.succ.succ.succ 1 0))
       (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph 1 f.succ.succ.succ.succ)))))))))
 
-theorem mapRow_freeClosed {m : Nat} (objects z f : Fin m) : (mapRow objects z f).FreeClosed := by
-  simp -implicitDefEqProofs [mapRow,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem mapRow_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (objects z f : Fin m) :
-    Project.Formula.satisfies env (mapRow objects z f) ↔ MapRow (env.bound objects) (env.bound z) (env.bound f) := by
-  simp only [mapRow,MapRow,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_code,KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M),ForcingConditionGraphs.identityGraph_semantics (M := M)]
-  rfl
+interpret_project_formula mapRow {m} (objects z f) ↔ MapRow
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code,
+    KuratowskiZF.source_edge, ForcingSupportSize.mapsTo_semantics (M := M),
+    ForcingConditionGraphs.identityGraph_semantics (M := M)]
 
 def mapFamily {m : Nat} (objects S maps : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge maps.succ.succ 1 0))
     (.conj (.mem (.bound 1) (.bound S.succ.succ)) (mapRow objects.succ.succ 1 0))))
-
-theorem mapFamily_freeClosed {m : Nat} (objects S maps : Fin m) : (mapFamily objects S maps).FreeClosed := by
-  simp -implicitDefEqProofs [mapFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,mapRow_freeClosed]
-
-theorem mapFamily_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (objects S maps : Fin m) :
-    Project.Formula.satisfies env (mapFamily objects S maps) ↔ Maps (env.bound objects) (env.bound S) (env.bound maps) := by
-  simp only [mapFamily,Maps,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,mapRow_semantics hM]
-  rfl
 
 theorem exists_objects (hM : FirstOrder.Theory.Models M nativeZF)
     {D I diagrams : M.Carrier .set} (hDiagrams : ForcingDiagramCarrier.Carrier D I diagrams) :
@@ -272,45 +238,5 @@ theorem centers_of_families (hM : FirstOrder.Theory.Models M nativeZF)
 
 def centers {m : Nat} (D mul objects maps : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge objects.succ.succ.succ.succ.succ 4 3)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 4 2 1)) (.imp (.mem (.bound 0) (.bound D.succ.succ.succ.succ.succ)) (.iff (ProjectSyntax.encode id (ForcingSystemAvailability.available D.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ 4 1 0)) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ 0 2)))))))))))
-
-theorem centers_freeClosed {m : Nat} (D mul objects maps : Fin m) :
-    (centers D mul objects maps).FreeClosed := by
-  simp -implicitDefEqProofs [centers,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem centers_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul objects maps : Fin m) :
-    Project.Formula.satisfies env (centers D mul objects maps) ↔ Centers (env.bound D) (env.bound mul) (env.bound objects) (env.bound maps) := by
-  simp only [centers,Centers,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingSystemAvailability.available_semantics (M := M),ConstructionBaseMonoid.divides_semantics (M := M)]
-  rfl
-
-def constructionSentence {k : Nat} (D I mul e : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul e)) (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (ForcingDiagramCarrier.carrier D.succ.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ.succ 5)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 3 5 4)) (.conj (objectFamily D.succ.succ.succ.succ.succ.succ 5 3) (.conj (ProjectSyntax.encode id (ForcingEligibleMapFamily.arrows D.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ 5 2)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 0 2 1)) (.conj (mapFamily 3 2 0) (.conj (ForcingEligibleSystem.system D.succ.succ.succ.succ.succ.succ 3 0) (centers D.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ 3 0)))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      objectFamily_freeClosed,mapFamily_freeClosed,ForcingEligibleSystem.system_freeClosed,centers_freeClosed]
-
-theorem construction_models {k : Nat} (D I mul e : Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence D I mul e)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence D I mul e)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingDiagramCarrier.carrier_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingEligibleMapFamily.arrows_semantics (M := M),objectFamily_semantics hM,mapFamily_semantics hM,
-    ForcingEligibleSystem.system_semantics hM,centers_semantics hM]
-  intro hm
-  obtain ⟨diagrams,objImage,objects,S,mapImage,maps,hDiagrams,hObj,hObjects,hS,hMaps,hFamily,hSys⟩ :=
-    exists_system hM (bound D) (bound I) (bound mul)
-  exact ⟨diagrams,objImage,objects,S,mapImage,maps,hDiagrams,hObj,hObjects,hS,hMaps,hFamily,hSys,
-    centers_of_families hM hm hDiagrams hObj hObjects hS hMaps hFamily⟩
-
-theorem construction_kernel_certificate {k : Nat} (D I mul e : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence D I mul e)) :=
-  ModelTransfer.derives (fun _ hM => construction_models D I mul e hM)
 
 end PPAC.Migration.ForcingLabelSystem

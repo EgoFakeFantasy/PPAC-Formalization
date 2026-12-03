@@ -22,10 +22,7 @@ theorem equations_preserved {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin
     simpa only [Formula.raise, GraphInsertSyntax.witness_rename] using Derives.rename Fin.castSucc hw
   have hy' : Derives Δ (operator p (paramsUp ρ) d.castSucc f.castSucc y.castSucc) := by
     simpa only [Formula.raise, operator_rename] using Derives.rename Fin.castSucc hy
-  apply Derives.impI
-  let X := Formula.mem (Fin.last m) s.castSucc
-  let Γx := Context.add X Δ
-  have hx : Derives Γx X := .hyp (Or.inl rfl)
+  assume_object X : Formula.mem (Fin.last m) s.castSucc in_context Γx := Δ with_fact hx
   apply Derives.allI
   let Γy := Context.image Formula.raise Γx
   have heY : Derives Γy (Source.SetLanguage.extensionality.rename Fin.elim0) := by

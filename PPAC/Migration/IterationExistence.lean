@@ -65,16 +65,8 @@ theorem step_from_exists {m} {Γ : Context m} (n s z a w : Fin m)
   let B := witness (Fin.last (m+1)) (Fin.last m).castSucc n.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc
   let Γb := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_track n z a _ hold
-  have hpB : Derives Γb (Source.SetLanguage.pairing.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using OrderedPairElimination.under_two hp B
-  have huB : Derives Γb (Source.SetLanguage.union.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using OrderedPairElimination.under_two hu B
-  have heB : Derives Γb (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using OrderedPairElimination.under_two he B
-  have htnB : Derives Γb (transitive n.castSucc.castSucc) := by
-    simpa only [Formula.raise, transitive_rename] using OrderedPairElimination.under_two htn B
-  have htsB : Derives Γb (transitive s.castSucc.castSucc) := by
-    simpa only [Formula.raise, transitive_rename] using OrderedPairElimination.under_two hts B
+  move_facts (OrderedPairElimination.under_two · B) with [hp => hpB : closed_rename, hu => huB : closed_rename,
+    he => heB : closed_rename, htn => htnB : transitive_rename, hts => htsB : transitive_rename]
   have hnonB : Derives Γb ((Formula.mem n.castSucc.castSucc n.castSucc.castSucc).neg) := by
     simpa only [Formula.raise, Formula.neg, Formula.rename] using OrderedPairElimination.under_two hnon B
   have hnosB : Derives Γb ((Formula.mem s.castSucc.castSucc s.castSucc.castSucc).neg) := by

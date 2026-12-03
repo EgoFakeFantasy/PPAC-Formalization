@@ -13,8 +13,7 @@ theorem single_case_checked {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply FormulaCodeRecursiveSyntax.eliminate_single (PureSyntaxUnarySyntax.tag kind) (PureSyntaxUnarySyntax.advance kind) w b f n _ hs
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hi1 : Derives Δ (allIH w.castSucc n.castSucc) := of_eq (allIH_rename w n Fin.castSucc) (under hi B)
+  move_facts (under · B) with [hw => hw1, hi => hi1 : allIH_rename]
   have hc1 : Derives Δ (SyntaxTermSyntax.contexts w.castSucc b.castSucc f.castSucc) := of_eq (SyntaxTermSyntax.contexts_rename w b f Fin.castSucc) (under (.conjL hs) B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hout := PureSyntaxUnaryComplete.checked_from_step hZ1 kind w.castSucc b.castSucc f.castSucc (Fin.last m) n.castSucc hw1 hi1 hc1 (.conjR (.conjR hB)) (.conjL hB)
@@ -29,9 +28,7 @@ theorem binary_case_checked {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply FormulaCodeRecursiveSyntax.eliminate_binary kind w b f n _ hs
   have hZ2 := ZFContext.under_two hZ B
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (OrderedPairElimination.under_two hw B)
-  have hi2 : Derives Δ (allIH w.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, allIH_rename]) (OrderedPairElimination.under_two hi B)
-  have ht2 : Derives Δ (FormulaCodeSyntax.formulaCode w.castSucc.castSucc n.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc) := of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename]) (OrderedPairElimination.under_two ht B)
+  move_facts (OrderedPairElimination.under_two · B) with [hw => hw2, hi => hi2 : allIH_rename, ht => ht2]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hout := PureSyntaxBinaryComplete.typed_binary_checked hZ2 kind w.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc hw2 hi2 ht2 (.conjL hB)
   exact of_eq (by simp only [Formula.raise, PureSyntaxTrace.formula_rename]) hout

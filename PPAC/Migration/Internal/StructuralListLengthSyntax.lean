@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectStructuralListTrace
+import PPAC.Migration.Internal.StructuralListTraceInvert
 
 /-! 长度关系仍有实际完整轨迹见证；比较性质只量化两个对象候选长度。 -/
 namespace PPAC.Migration.Internal.StructuralListLengthSyntax
@@ -16,9 +16,6 @@ def property {m} (w n : Fin m) : Formula m := .all (.all
 def matrix : Formula 2 := property 0 1
 def existsLength {m} (w n : Fin m) : Formula m := .ex
   ((Formula.mem (Fin.last m) w.castSucc).conj (hasLength w.castSucc n.castSucc (Fin.last m)))
-def fiber {m} (w n : Fin m) : Formula m := .ex
-  (((Formula.mem (Fin.last m) w.castSucc).conj (hasLength w.castSucc n.castSucc (Fin.last m))).conj (.all
-    ((hasLength w.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))).imp (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
 
 theorem hasLength_rename {m k} (w n l : Fin m) (r : Fin m → Fin k) : (hasLength w n l).rename r = hasLength (r w) (r n) (r l) := by
   simp only [hasLength, lengthBody, Formula.rename, trace_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
@@ -29,8 +26,6 @@ theorem property_rename {m k} (w n : Fin m) (r : Fin m → Fin k) : (property w 
   simp only [property, Formula.rename, hasLength_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 theorem existsLength_rename {m k} (w n : Fin m) (r : Fin m → Fin k) : (existsLength w n).rename r = existsLength (r w) (r n) := by
   simp only [existsLength, Formula.rename, hasLength_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem fiber_rename {m k} (w n : Fin m) (r : Fin m → Fin k) : (fiber w n).rename r = fiber (r w) (r n) := by
-  simp only [fiber, Formula.rename, hasLength_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) x := by
   have h0 : Fin.lastCases x ρ (0 : Fin 2) = ρ 0 := by
     change Fin.lastCases x ρ (0 : Fin 1).castSucc = ρ 0

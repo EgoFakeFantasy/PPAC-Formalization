@@ -5,9 +5,7 @@ import PPAC.Migration.ConstructionProbeCostMargins
 import PPAC.Migration.ConstructionProbeWeightBounds
 
 namespace PPAC.Migration.ConstructionProbeOldNewMargin
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts ConstructionFractionOrder
 open ConstructionCutAddition (SumCut)
 open ConstructionCutArithmetic (MaxCut)
@@ -17,11 +15,7 @@ open ConstructionProbeGates (HeadSome)
 open ConstructionProbeWord (WordCarrier)
 open ConstructionProbeLetterIntervals (UniformAt)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Both literal max branches lie strictly below the new height. -/
 theorem bound_below_height (hM : FirstOrder.Theory.Models M nativeZF)

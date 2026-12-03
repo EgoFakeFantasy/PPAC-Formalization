@@ -5,23 +5,16 @@ pairwise intersections are transported by existing full conservative maps. -/
 import PPAC.Migration.ConstructionSaturationProbeStage
 
 namespace PPAC.Migration.ConstructionSaturationProbes
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerHistory (Row)
 open ConstructionTowerValidity (Valid row_field)
 open ForcingSupportSize (MapsTo Injection)
 open ForcingConditionGraphs (function_input function_unique)
 open ForcingDiagramOrder (Product)
-open ConstructionProbeMappedPath (NodeMap)
 open ConstructionProbePath (Path)
 open ConstructionPersistentProfiles (ProbeProfile)
 open ConstructionProbeCones (JoinProperty)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Probes (w K N mul mark a b node : M.Carrier .set) : Prop :=
   ∃ Family, Injection K N Family ∧
@@ -201,19 +194,6 @@ def probesF {m : Nat} (w K N mul mark a b node : Fin m) : Project.Formula 1 m :=
   Fin (m+6)))) (ConstructionProbeCones.joinProperty N.succ.succ.succ.succ.succ.succ
   mul.succ.succ.succ.succ.succ.succ (1 : Fin (m+5)).succ (0 : Fin (m+5)).succ (0 : Fin (m+6)))))))))))))))
 
-theorem probesF_freeClosed {m : Nat} (w K N mul mark a b node : Fin m) :
-    (probesF w K N mul mark a b node).FreeClosed := by
-  simp -implicitDefEqProofs [probesF,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionPersistentProfiles.probeProfile_freeClosed,Project.Formula.extensionalEq,ConstructionProbeCones.joinProperty_freeClosed]
-
-theorem probesF_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w K N mul mark a b node : Fin m) :
-    Project.Formula.satisfies env (probesF w K N mul mark a b node) ↔ Probes (env.bound w) (env.bound K) (env.bound N) (env.bound mul) (env.bound mark) (env.bound a) (env.bound b) (env.bound node) := by
-  simp only [probesF,Probes,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingSupportSize.injection_semantics (M := M),ConstructionPersistentProfiles.probeProfile_semantics hM,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),ForcingDiagramOrder.product_semantics (M := M),ConstructionProbeCones.joinProperty_semantics hM]
-  rfl
-
 
 def allProbes {m : Nat} (w K zero history kappa : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE
@@ -229,129 +209,6 @@ def allProbes {m : Nat} (w K zero history kappa : Fin m) : Project.Formula 1 m :
   (probesF w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
   K.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (10 : Fin (m+11)) (9 : Fin (m+11)) (7 : Fin
   (m+11)) (2 : Fin (m+11)) (1 : Fin (m+11)) (0 : Fin (m+11))))))))))))))))))
-
-theorem allProbes_freeClosed {m : Nat} (w K zero history kappa : Fin m) :
-    (allProbes w K zero history kappa).FreeClosed := by
-  simp -implicitDefEqProofs [allProbes,Definitional.Formula.FreeClosed,ConstructionTowerHistory.row_freeClosed,Project.Formula.extensionalEq,ConstructionProbePath.path_freeClosed,probesF_freeClosed]
-
-theorem allProbes_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w K zero history kappa : Fin m) :
-    Project.Formula.satisfies env (allProbes w K zero history kappa) ↔ AllProbes (env.bound w) (env.bound K) (env.bound zero) (env.bound history) (env.bound kappa) := by
-  simp only [allProbes,AllProbes,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ConstructionTowerHistory.row_semantics hM,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),ConstructionProbePath.path_semantics hM,probesF_semantics hM]
-  rfl
-
-
-def allHistoriesProbes {m : Nat} (w Q R top D mul e mark H C zero one K mu kappa B : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.imp (ConstructionSaturationIteration.recursive w.succ.succ.succ
-  Q.succ.succ.succ R.succ.succ.succ top.succ.succ.succ D.succ.succ.succ mul.succ.succ.succ e.succ.succ.succ
-  mark.succ.succ.succ H.succ.succ.succ C.succ.succ.succ zero.succ.succ.succ one.succ.succ.succ
-  K.succ.succ.succ mu.succ.succ.succ B.succ.succ.succ B.succ.succ.succ (2 : Fin (m+3))) (.imp
-  (ConstructionTowerTransitions.matrix B.succ.succ.succ (2 : Fin (m+3)) zero.succ.succ.succ (1 : Fin (m+3))
-  (0 : Fin (m+3))) (allProbes w.succ.succ.succ K.succ.succ.succ zero.succ.succ.succ (2 : Fin (m+3))
-  kappa.succ.succ.succ))))))
-
-theorem allHistoriesProbes_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one K mu kappa B : Fin m) :
-    (allHistoriesProbes w Q R top D mul e mark H C zero one K mu kappa B).FreeClosed := by
-  simp -implicitDefEqProofs [allHistoriesProbes,Definitional.Formula.FreeClosed,ConstructionSaturationIteration.recursive_freeClosed,ConstructionTowerTransitions.matrix_freeClosed,allProbes_freeClosed]
-
-theorem allHistoriesProbes_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one K mu kappa B : Fin m) :
-    Project.Formula.satisfies env (allHistoriesProbes w Q R top D mul e mark H C zero one K mu kappa B) ↔ AllHistoriesProbes hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound K) (env.bound mu) (env.bound kappa) (env.bound B) := by
-  simp only [allHistoriesProbes,AllHistoriesProbes,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    
-    ConstructionSaturationIteration.recursive_semantics hM,ConstructionTowerTransitions.matrix_semantics hM,allProbes_semantics hM]
-  rfl
-
-
-def probeTower {m : Nat} (w Q R top D mul e mark H C zero one u K mu kappa B : Fin m) : Project.Formula 1 m :=
-  (.conj (ConstructionSaturationCover.coveredTower w Q R top D mul e mark H C zero one u K mu kappa B)
-  (allHistoriesProbes w Q R top D mul e mark H C zero one K mu kappa B))
-
-theorem probeTower_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one u K mu kappa B : Fin m) :
-    (probeTower w Q R top D mul e mark H C zero one u K mu kappa B).FreeClosed := by
-  simp -implicitDefEqProofs [probeTower,Definitional.Formula.FreeClosed,ConstructionSaturationCover.coveredTower_freeClosed,allHistoriesProbes_freeClosed]
-
-theorem probeTower_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one u K mu kappa B : Fin m) :
-    Project.Formula.satisfies env (probeTower w Q R top D mul e mark H C zero one u K mu kappa B) ↔ ProbeTower hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound u) (env.bound K) (env.bound mu) (env.bound kappa) (env.bound B) := by
-  simp only [probeTower,ProbeTower,
-    Project.Formula.satisfies_conj_iff,
-    
-    ConstructionSaturationCover.coveredTower_semantics hM,allHistoriesProbes_semantics hM]
-
-
-def constructionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 15 (.imp (Project.Formula.isOmega (.bound (0 : Fin 15))) (.imp
-    (ConstructionFractionOrder.carrier (0 : Fin 15) (1 : Fin 15)) (.imp (ConstructionRealCuts.cutCarrier (0
-    : Fin 15) (1 : Fin 15) (2 : Fin 15)) (.imp (ConstructionFractionOrder.coordinates (0 : Fin 15) (12 : Fin
-    15) (11 : Fin 15) (11 : Fin 15)) (.imp (Project.Formula.isOrdinalOne (.bound (11 : Fin 15))) (.imp
-    (ConstructionRealCuts.principal (0 : Fin 15) (1 : Fin 15) (12 : Fin 15) (3 : Fin 15)) (.imp
-    (ConstructionRoundStepSyntax.objectFields (0 : Fin 15) (1 : Fin 15) (2 : Fin 15) (3 : Fin 15) (4 : Fin
-    15) (5 : Fin 15) (6 : Fin 15) (7 : Fin 15) (8 : Fin 15) (9 : Fin 15)) (.imp (Project.Formula.isEmpty
-    (.bound (10 : Fin 15))) (.imp (.mem (.bound (10 : Fin 15)) (.bound (0 : Fin 15))) (.imp (.existsE (.mem
-    (.bound (0 : Fin 16)) (.bound (13 : Fin 15).succ))) (.imp (Project.Formula.isInfiniteCardinal
-    PureKuratowskiProject.convention (.bound (0 : Fin 15)) (.bound (14 : Fin 15))) (.imp
-    (Project.Formula.isCardinalExponentiation PureKuratowskiProject.convention (.bound (14 : Fin 15))
-    (.bound (14 : Fin 15)) (.bound (0 : Fin 15))) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small
-    (4 : Fin 15) (14 : Fin 15))) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (13 : Fin 15) (14
-    : Fin 15))) (.imp (ConstructionSaturationIndex.omegaOneLe (0 : Fin 15) (14 : Fin 15)) (.existsE (.existsE (probeTower (0 : Fin
-    15).succ.succ (1 : Fin 15).succ.succ (2 : Fin 15).succ.succ (3 : Fin 15).succ.succ (4 : Fin
-    15).succ.succ (5 : Fin 15).succ.succ (6 : Fin 15).succ.succ (7 : Fin 15).succ.succ (8 : Fin
-    15).succ.succ (9 : Fin 15).succ.succ (10 : Fin 15).succ.succ (11 : Fin 15).succ.succ (12 : Fin
-    15).succ.succ (13 : Fin 15).succ.succ (14 : Fin 15).succ.succ (1 : Fin 17) (0 : Fin
-    17))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,ConstructionFractionOrder.carrier_freeClosed,
-      ConstructionRealCuts.cutCarrier_freeClosed,ConstructionFractionOrder.coordinates_freeClosed,
-      Project.Formula.isOrdinalOne,ConstructionRealCuts.principal_freeClosed,
-      ConstructionRoundStepSyntax.objectFields_freeClosed,Project.Formula.isEmpty,
-      Project.Formula.isInfiniteCardinal,Project.Formula.isCardinalExponentiation,Project.Formula.isFunctionSpace,
-      ConstructionSaturationIndex.omegaOneLe_freeClosed,probeTower_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isOrdinalOne_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isCardinalExponentiation_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ConstructionFractionOrder.carrier_semantics hM,ConstructionRealCuts.cutCarrier_semantics hM,
-    ConstructionFractionOrder.coordinates_semantics hM,ConstructionRealCuts.principal_semantics hM,
-    ConstructionRoundStepSyntax.objectFields_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),ConstructionSaturationIndex.omegaOneLe_semantics hM,probeTower_semantics hM]
-  exact fun hw hQ hR hCoordinates hone hTop hObj hz hzw hK hmu hpow hD hKSmall hOmegaOne =>
-    exists_probe_tower hM hOrder hChoice hw hQ hR hCoordinates hone hTop hObj hz hzw hK hmu hpow hD hKSmall hOmegaOne
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative constructionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM constructionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) constructionSentence).mp
-    (construction_models hL (ConstructionRoundSelection.l_order hM) hChoice)
 
 
 

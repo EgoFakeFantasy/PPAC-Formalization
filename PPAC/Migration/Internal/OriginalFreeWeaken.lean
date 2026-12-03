@@ -1,5 +1,5 @@
 import PPAC.Migration.Internal.OriginalFreeWeakenSound
-import PPAC.Migration.Internal.HornLookupPowerCondition
+
 
 /-! 原模式0自由变量：完整原轨迹与实际后继变量值双向对应。 -/
 namespace PPAC.Migration.Internal.OriginalFreeWeaken
@@ -12,14 +12,10 @@ theorem trace_shifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 0 (xs 0)))
     (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
     (ht : Derives Γ (HornLookupConditionSyntax.condition w r)) : Derives Γ (FreeWeakenValueSyntax.shifted w idx (xs 4)) := by
-  let B := HornLookupConditionSyntax.witness w.castSucc r.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) ht
+  obtain_object B := HornLookupConditionSyntax.witness w.castSucc r.castSucc (Fin.last m) from ht in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hc1 : Derives Δ (SyntaxNodeSyntax.constructor 5 1 w.castSucc (fun i => (xs i).castSucc) r.castSucc) := of_eq (SyntaxNodeSyntax.constructor_rename 5 1 w xs r Fin.castSucc) (under hc B)
-  have hm1 : Derives Δ (SyntaxNumeralSyntax.numeral 0 (xs 0).castSucc) := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ Fin.castSucc) (under hm B)
-  have hv1 : Derives Δ (SyntaxVariableSyntax.code false w.castSucc idx.castSucc (xs 3).castSucc) := of_eq (SyntaxVariableSyntax.code_rename false w idx (xs 3) Fin.castSucc) (under hv B)
+  move_facts (under · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
+    hm => hm1 : SyntaxNumeralSyntax.numeral_rename, hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ha := OriginalVariableDispatch.closed_member_application hZ1 false false _ _ _ _ _ hw1 hc1 hm1 hv1 (.conjR (.conjR hB)) (.conjL (.conjR hB))
   have ho := OriginalFreeWeakenSound.application_shifted hZ1 _ _ _ _ _ hw1 hc1 hv1 ha
@@ -30,14 +26,11 @@ theorem shifted_trace {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 0 (xs 0)))
     (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3)))
     (he : Derives Γ (FreeWeakenValueSyntax.shifted w idx (xs 4))) : Derives Γ (HornLookupConditionSyntax.condition w r) := by
-  let B := (successor (Fin.last m) idx.castSucc).conj (SyntaxVariableSyntax.code false w.castSucc (Fin.last m) (xs 4).castSucc)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) he
+  obtain_object B := (successor (Fin.last m) idx.castSucc).conj (SyntaxVariableSyntax.code false w.castSucc (Fin.last m) (xs 4).castSucc)
+    from he in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hc1 : Derives Δ (SyntaxNodeSyntax.constructor 5 1 w.castSucc (fun i => (xs i).castSucc) r.castSucc) := of_eq (SyntaxNodeSyntax.constructor_rename 5 1 w xs r Fin.castSucc) (under hc B)
-  have hm1 : Derives Δ (SyntaxNumeralSyntax.numeral 0 (xs 0).castSucc) := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ Fin.castSucc) (under hm B)
-  have hv1 : Derives Δ (SyntaxVariableSyntax.code false w.castSucc idx.castSucc (xs 3).castSucc) := of_eq (SyntaxVariableSyntax.code_rename false w idx (xs 3) Fin.castSucc) (under hv B)
+  move_facts (under · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
+    hm => hm1 : SyntaxNumeralSyntax.numeral_rename, hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   let env := OriginalLookupExpr.rowFields (xs 1).castSucc (xs 2).castSucc idx.castSucc
   have hr := SyntaxNodeInjective.constructor_range hZ1 5 1 _ _ _ hw1 hc1
@@ -68,21 +61,5 @@ theorem trace_iff_shifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     exact trace_shifted (ZFContext.add hZ _) w r idx xs (add hw _) (add hc _) (add hm _) (add hv _) (.hyp (Or.inl rfl))
   · apply Derives.impI
     exact shifted_trace (ZFContext.add hZ _) w r idx xs (add hw _) (add hc _) (add hm _) (add hv _) (.hyp (Or.inl rfl))
-
-theorem power_trace_iff_shifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w r idx : Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 0 (xs 0)))
-    (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3))) :
-    Derives Γ ((HornLookupPowerCondition.condition w r).iff (FreeWeakenValueSyntax.shifted w idx (xs 4))) := by
-  have hs := HornLookupSearchCondition.condition_iff hZ w r hw
-  have hp := HornLookupPowerCondition.search_condition_iff hZ w r
-  exact SyntaxTypeLocalTransfer.iff_trans hp (SyntaxTypeLocalTransfer.iff_trans (.conjI (.conjR hs) (.conjL hs)) (trace_iff_shifted hZ w r idx xs hw hc hm hv))
-
-theorem rejected_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w r idx : Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 0 (xs 0)))
-    (hv : Derives Γ (SyntaxVariableSyntax.code false w idx (xs 3))) :
-    Derives Γ ((HornLookupConditionSyntax.condition w r).neg.iff (FreeWeakenValueSyntax.shifted w idx (xs 4)).neg) :=
-  FormulaTransformCongruence.imp_congr (trace_iff_shifted hZ w r idx xs hw hc hm hv) (SyntaxTypeLocalTransfer.iff_refl .bot)
 
 end PPAC.Migration.Internal.OriginalFreeWeaken

@@ -17,14 +17,9 @@ theorem matrix_pred {m} (test : Formula 1) (ρ : Fin 1 → Fin m) (r : Fin m) :
     MinimalPredicates.pred (matrix test) ρ r = ProofTreeTraceSyntax.condition test (ρ 0) r := by
   simp only [matrix, MinimalPredicates.pred, ProofTreeTraceSyntax.condition_rename test, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem value_rename {m k} (test : Formula 1) (w V : Fin m) (ρ : Fin m → Fin k) :
-    (value test w V).rename ρ = value test (ρ w) (ρ V) := by
+derive_rename value {m k} (test : Formula 1) (w V : Fin m) (ρ : Fin m → Fin k) by
   simp only [value, MinimalPredicates.separated_rename]
   rfl
-
-theorem existsValue_rename {m k} (test : Formula 1) (w : Fin m) (ρ : Fin m → Fin k) :
-    (existsValue test w).rename ρ = existsValue test (ρ w) := by
-  simp only [existsValue, Formula.rename, value_rename test, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem value_at {m} {Γ : Context m} (test : Formula 1) (w V r : Fin m) (hv : Derives Γ (value test w V)) :
     Derives Γ ((Formula.mem r V).iff ((Formula.mem r w).conj (ProofTreeTraceSyntax.condition test w r))) := by

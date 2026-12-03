@@ -4,10 +4,7 @@ Reuse existing compatible placement and independent active-copy equality. -/
 import PPAC.Migration.ForcingActiveIndependent
 
 namespace PPAC.Migration.ForcingActiveEquality
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
-open Source (Formula)
+ppac_model M in_universe u
 open ForcingSupportSize (Injection Small)
 open ForcingConditionGraphs (Permutation CompositionGraph)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
@@ -20,11 +17,7 @@ open ForcingSupportingRoot (Code code_mem exists_code code_le moved_code)
 open ConstructionDescentPlacement (ActualMoved WithinRange)
 open ConstructionCohenCompatibility (Restricted)
 open ForcingSupportedNames (Supported Range)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Pinned LocalQuotients.permute_le_root:58. Reuse the existing diagram
 order-equivariance proof and the same fixed-root composition from compatible placement. -/
@@ -168,123 +161,5 @@ theorem active_equal (hM : FirstOrder.Theory.Models M nativeZF)
     hzb hzG hzTW hTB hTG hActB hAG hy hxG
   exact ⟨zT,hzTW,(orderFormula_semantics env (rho 0) mul zT q).mpr hTQ,
     ForcingAtomicLaws.eq_trans hM hpre hAGeq (ForcingAtomicBasic.eq_symm hM hBGeq)⟩
-/-- Source :67 as a sentence over the same actual construction in internal L.
-Range, restriction and moved-coordinate premises specify source operations;
-arbitrary overlaps are handled by constructing a third independent copy. -/
-def constructionSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa e mark H C incoming base I K B G F mul p s0 s1 v alpha beta sa sb d A0 A1 fixing0 fixing1 delta da db za zb z r sigma0 sigma1 actA actB x y : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-    (.imp (ConstructionSaturationIndex.hartogs mu I)
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu))
-    (.imp (ConstructionSaturationMergers.allMergers w history kappa)
-    (.imp (ConstructionTowerHistory.row history kappa (rho 0) mul e mark H C incoming base kappa)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul e))
-    (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G))
-    (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection p (rho 0) I))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection s0 (rho 0) I))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection s1 (rho 0) I))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection v (rho 0) I))
-    (.imp (ConstructionDiagramPlacements.rangeIntersection (rho 0) s0 s1 p)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.le (rho 0) mul v s0))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.le (rho 0) mul v s1))
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) s0 A0))
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) s1 A1))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G A0 fixing0))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G A1 fixing1))
-    (.imp (ProjectSyntax.encode id (ForcingNames.isName (rho 6) sigma0))
-    (.imp (ProjectSyntax.encode id (ForcingNames.isName (rho 6) sigma1))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho fixing0 sigma0))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho fixing1 sigma1))
-    (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition (rho 2) w d))
-    (.imp (ConstructionDescentPlacement.withinRange (rho 0) v d)
-    (.imp (ProjectSyntax.encode id (ForcingSupportingRoot.code z d v))
-    (.imp (ProjectSyntax.encode id (ForcingAtomicRelations.forces true (orderFormula (rho 0) mul) id (rho 6) sigma0 sigma1 z))
-    (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I alpha))
-    (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I beta))
-    (.imp (ConstructionDiagramPlacements.fixesRange (rho 0) p alpha)
-    (.imp (ConstructionDiagramPlacements.fixesRange (rho 0) p beta)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection sa (rho 0) I))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection sb (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph (rho 0) alpha s0 sa))
-    (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph (rho 0) beta s0 sb))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.le (rho 0) mul s0 p))
-    (.imp (ConstructionCohenCompatibility.restricted A0 d delta)
-    (.imp (ConstructionDescentPlacement.actualMoved (rho 1) (rho 2) w alpha delta da)
-    (.imp (ConstructionDescentPlacement.actualMoved (rho 1) (rho 2) w beta delta db)
-    (.imp (ProjectSyntax.encode id (ForcingSupportingRoot.code za da sa))
-    (.imp (ProjectSyntax.encode id (ForcingSupportingRoot.code zb db sb))
-    (.imp (ProjectSyntax.encode id (Formula.mem r (rho 6)))
-    (.imp (ProjectSyntax.encode id (ForcingWithTopAction.le (rho 0) mul r za))
-    (.imp (ProjectSyntax.encode id (ForcingWithTopAction.le (rho 0) mul r zb))
-    (.imp (ProjectSyntax.encode id (ReplacementPredicates.rel actionFormula rho alpha actA))
-    (.imp (ProjectSyntax.encode id (ReplacementPredicates.rel actionFormula rho beta actB))
-    (.imp (ProjectSyntax.encode id (ForcingStabilizer.action (rho 6) actA sigma0 x))
-    (.imp (ProjectSyntax.encode id (ForcingStabilizer.action (rho 6) actB sigma0 y))
-    (ProjectSyntax.encode id (ForcingAtomicRelations.forces true (orderFormula (rho 0) mul) id (rho 6) x y r))))))))))))))))))))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,
-      Project.Formula.isInfiniteCardinal,ConstructionSaturationIndex.hartogs_freeClosed,
-      ProjectSyntax.freeClosed,ConstructionSaturationMergers.allMergers_freeClosed,
-      ConstructionTowerHistory.row_freeClosed,ConstructionDiagramPlacements.rangeIntersection_freeClosed,
-      ConstructionDiagramPlacements.fixesRange_freeClosed,ConstructionDescentPlacement.withinRange_freeClosed,
-      ConstructionDescentPlacement.actualMoved_freeClosed,ConstructionCohenCompatibility.restricted_freeClosed]
-
-theorem construction_models {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa e mark H C incoming base I K B G F mul p s0 s1 v alpha beta sa sb d A0 A1 fixing0 fixing1 delta da db za zb z r sigma0 sigma1 actA actB x y : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (constructionSentence rho w mu history kappa e mark H C incoming base I K B G F mul p s0 s1 v alpha beta sa sb d A0 A1 fixing0 fixing1 delta da db za zb z r sigma0 sigma1 actA actB x y)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (constructionSentence rho w mu history kappa e mark H C incoming base I K B G F mul p s0 s1 v alpha beta sa sb d A0 A1 fixing0 fixing1 delta da db za zb z r sigma0 sigma1 actA actB x y)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),ConstructionSaturationMergers.allMergers_semantics hM,
-    ConstructionTowerHistory.row_semantics hM,ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingProductFamily.presentation_semantics (M := M),ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingSupportFilter.filter_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ConstructionDiagramPlacements.rangeIntersection_semantics hM,
-    ForcingDiagramOrder.le_semantics (M := M),ForcingSupportedNames.range_semantics (M := M),
-    ForcingLabelPermutations.fixing_semantics (M := M),ForcingNames.isName_semantics (M := M),
-    ForcingSupportedNames.supported_semantics (M := M),ForcingCohenConditions.condition_semantics (M := M),
-    ConstructionDescentPlacement.withinRange_semantics hM,ForcingSupportingRoot.code_semantics (M := M),
-    ForcingAtomicRelations.forces_semantics (M := M),ForcingConditionGraphs.permutation_semantics (M := M),
-    ConstructionDiagramPlacements.fixesRange_semantics hM,
-    ForcingConditionGraphs.compositionGraph_semantics (M := M),
-    ConstructionCohenCompatibility.restricted_semantics hM,ConstructionDescentPlacement.actualMoved_semantics hM,
-    Formula.Realize,ForcingWithTopAction.le_semantics (M := M),
-    ForcingMapConditions.rel_semantics (M := M),ForcingStabilizer.action_semantics (M := M),Project.Term.eval_bound]
-  intro hw hMu hI hD hMergers hRow hm hpres hG hFilter hp hs0 hs1 hv hInter hv0 hv1 hRange0 hRange1 hFix0 hFix1 hn0 hn1 hsup0 hsup1 hd hdRange hz heq ha hb hfa hfb hsa hsb hsaComp hsbComp hs0p hRestr hda hdb hza hzb hr hra hrb hActA hActB hx hy
-  exact active_equal hM hChoice bound rho G F mul hw hMu hI hD hMergers hRow hm hpres hG hFilter hp hs0 hs1 hv hInter hv0 hv1 hRange0 hRange1 hFix0 hFix1 hn0 hn1 hsup0 hsup1 hd hdRange hz heq ha hb hfa hfb hsa hsb hsaComp hsbComp hs0p hRestr hda hdb hza hzb hr hra hrb hActA hActB hx hy
-
-theorem construction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa e mark H C incoming base I K B G F mul p s0 s1 v alpha beta sa sb d A0 A1 fixing0 fixing1 delta da db za zb z r sigma0 sigma1 actA actB x y : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (constructionSentence rho w mu history kappa e mark H C incoming base I K B G F mul p s0 s1 v alpha beta sa sb d A0 A1 fixing0 fixing1 delta da db za zb z r sigma0 sigma1 actA actB x y))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let zero := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => zero }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (constructionSentence rho w mu history kappa e mark H C incoming base I K B G F mul p s0 s1 v alpha beta sa sb d A0 A1 fixing0 fixing1 delta da db za zb z r sigma0 sigma1 actA actB x y)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (constructionSentence rho w mu history kappa e mark H C incoming base I K B G F mul p s0 s1 v alpha beta sa sb d A0 A1 fixing0 fixing1 delta da db za zb z r sigma0 sigma1 actA actB x y)).mp
-      (construction_models rho w mu history kappa e mark H C incoming base I K B G F mul p s0 s1 v alpha beta sa sb d A0 A1 fixing0 fixing1 delta da db za zb z r sigma0 sigma1 actA actB x y hL hChoice)
 
 end PPAC.Migration.ForcingActiveEquality

@@ -16,10 +16,7 @@ theorem point_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have hu : Derives Ξ (unique matrix (paramsUp ρ) x.castSucc (Fin.last m)) := by
     simp only [unique, matrix_rel]
-    apply Derives.allI
-    apply Derives.impI
-    let Z := successor (Fin.last (m+1)) x.castSucc.castSucc
-    let Δ := Context.add Z (Context.image Formula.raise Ξ)
+    assume_object [1] Z : successor (Fin.last (m+1)) x.castSucc.castSucc in_context Δ := (Context.image Formula.raise Ξ)
     have hy2 : Derives Δ (successor (Fin.last m).castSucc x.castSucc.castSucc) :=
       of_eq (by simp only [Y, Formula.raise, successor_rename]) (under hY Z)
     exact InsertLogic.unique _ _ _ _ (ZFContext.arithmetic (ZFContext.under (ZFContext.under hZ Y) Z)).base.extensionality
@@ -41,12 +38,9 @@ theorem outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b B : Fin m
     (hw : Derives Γ (omega w)) (hb : Derives Γ (.mem b w)) (hB : Derives Γ (successor B b)) :
     Derives Γ (RelationGraph.outputsInto matrix (Fin.elim0 : Fin 0 → Fin m) b B) := by
   simp only [RelationGraph.outputsInto, matrix_rel]
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let A := (Formula.mem (Fin.last m).castSucc b.castSucc.castSucc).conj
+  assume_object [2] A : (Formula.mem (Fin.last m).castSucc b.castSucc.castSucc).conj
     (successor (Fin.last (m+1)) (Fin.last m).castSucc)
-  let Δ := Context.add A (Context.image Formula.raise (Context.image Formula.raise Γ))
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 := ZFContext.under_two hZ A
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (OrderedPairElimination.under_two hw A)
   have hb2 : Derives Δ (.mem b.castSucc.castSucc w.castSucc.castSucc) := OrderedPairElimination.under_two hb A
@@ -90,11 +84,8 @@ theorem unique_map {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b B r s 
 theorem exists_map {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b B : Fin m)
     (hw : Derives Γ (omega w)) (hb : Derives Γ (.mem b w)) (hB : Derives Γ (successor B b)) :
     Derives Γ (existsMap w b B) := by
-  let G := graph b.castSucc (Fin.last m)
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  apply Derives.exE (p := G) (exists_graph hZ b)
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw G)
-  have hB1 : Derives Δ (successor B.castSucc b.castSucc) := of_eq (successor_rename B b Fin.castSucc) (under hB G)
+  obtain_object G := graph b.castSucc (Fin.last m) from (exists_graph hZ b) in Δ : Γ
+  move_facts (under · G) with [hw => hw1, hB => hB1 : successor_rename]
   have hm := from_graph (ZFContext.under hZ G) _ _ _ _ hw1 (under hb G) hB1 (.hyp (Or.inl rfl))
   have ho : Derives Δ (existsMap w.castSucc b.castSucc B.castSucc) := by
     apply Derives.exI (Fin.last m)

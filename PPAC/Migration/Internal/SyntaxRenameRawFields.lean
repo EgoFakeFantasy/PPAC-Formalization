@@ -28,9 +28,7 @@ theorem equality_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)  (w r s a
     have hy := SyntaxRenameEndpointSubst.term_target w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)) Y.castSucc.castSucc.castSucc.castSucc (.conjR et) hy0
     have ho : Derives Δ (equalOperands w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc X.castSucc.castSucc.castSucc.castSucc Y.castSucc.castSucc.castSucc.castSucc) := .conjI hx hy
     exact of_eq (by simp only [Formula.raise, equalOperands_rename]) ho
-  · apply Derives.impI
-    let P := equalOperands w r s a b c d x y X Y
-    have hp : Derives (Context.add P Γ) P := .hyp (Or.inl rfl)
+  · assume_object P : equalOperands w r s a b c d x y X Y with_fact hp
     exact SyntaxRenameAtomSyntax.intro_equality w r s a b c d n q x y X Y (.conjI (add hc P) (.conjI (add hd P) hp))
 
 theorem membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)  (w r s a b c d n q z Z x y X Y : Fin m)
@@ -58,9 +56,7 @@ theorem membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)  (w r s
     have ez := eq_trans (eq_symm (Derives.conjL es)) (Derives.conjL et)
     have ho : Derives Δ (memberOperands w.castSucc.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc Z.castSucc.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc.castSucc X.castSucc.castSucc.castSucc.castSucc.castSucc Y.castSucc.castSucc.castSucc.castSucc.castSucc) := .conjI hz (.conjI ez (.conjI hx hy))
     exact of_eq (by simp only [Formula.raise, memberOperands_rename]) ho
-  · apply Derives.impI
-    let P := memberOperands w r s a b c d z Z x y X Y
-    have hp : Derives (Context.add P Γ) P := .hyp (Or.inl rfl)
+  · assume_object P : memberOperands w r s a b c d z Z x y X Y with_fact hp
     have ht := SyntaxAtomUnique.symbol_subst w Z z X Y q (eq_symm (Derives.conjL (.conjR hp))) (add hd P)
     exact SyntaxRenameAtomSyntax.intro_membership w r s a b c d n q z x y X Y (.conjI (.conjL hp) (.conjI (add hc P) (.conjI ht (.conjR (.conjR hp)))))
 
@@ -84,9 +80,7 @@ theorem single_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat)
     have hs := SyntaxRenameLogicalSubst.check_source advance w.castSucc.castSucc (Fin.last m).castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)) x.castSucc.castSucc es (.conjR (.conjR (.conjR hB)))
     have ho := SyntaxRenameEndpointSubst.check_target advance w.castSucc.castSucc x.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)) X.castSucc.castSucc et hs
     exact of_eq (by simp only [Formula.raise, SyntaxRenameRecursiveSyntax.check_rename]) ho
-  · apply Derives.impI
-    let P := SyntaxRenameRecursiveSyntax.check advance w x r s a b c d X
-    have hp : Derives (Context.add P Γ) P := .hyp (Or.inl rfl)
+  · assume_object P : SyntaxRenameRecursiveSyntax.check advance w x r s a b c d X with_fact hp
     have hb := SyntaxLogicalFields.single_bound (ZFContext.add hZ P) tag w x n (add hw P) (add hc P)
     exact SyntaxRenameRecursiveSyntax.intro_single tag advance w r s a b c d n q x X (.conjI (add hc P) (.conjI hb (.conjI (add hd P) hp)))
 
@@ -113,9 +107,8 @@ theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin
     have hy := SyntaxRenameJudgmentSubst.subst_q w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)) Y.castSucc.castSucc.castSucc.castSucc (.conjR et) hy0
     have ho := Derives.conjI hx hy
     exact of_eq (by simp only [Formula.raise, Formula.rename, SyntaxRenameJudgmentSyntax.renamed_rename]) ho
-  · apply Derives.impI
-    let P := (SyntaxRenameJudgmentSyntax.renamed w r s a b c d x X).conj (SyntaxRenameJudgmentSyntax.renamed w r s a b c d y Y)
-    have hp : Derives (Context.add P Γ) P := .hyp (Or.inl rfl)
+  · assume_object P : (SyntaxRenameJudgmentSyntax.renamed w r s a b c d x X).conj (SyntaxRenameJudgmentSyntax.renamed w r s a b c d y Y)
+      with_fact hp
     have hb := SyntaxLogicalFields.binary_bounds (ZFContext.add hZ P) kind w x y n (add hw P) (add hc P)
     exact SyntaxRenameRecursiveSyntax.intro_binary kind w r s a b c d n q x y X Y (.conjI (add hc P) (.conjI (.conjL hb) (.conjI (.conjR hb) (.conjI (add hd P) hp))))
 

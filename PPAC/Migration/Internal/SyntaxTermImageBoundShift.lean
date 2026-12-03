@@ -19,13 +19,11 @@ theorem state_rename {m k} (w r s a b c d C R S : Fin m) (ρ : Fin m → Fin k) 
     (state w r s a b c d C R S).rename ρ = state (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ C) (ρ R) (ρ S) := by
   simp only [state, Formula.rename, SyntaxFreeShiftSyntax.shiftMap_rename, SyntaxIdentityMapSyntax.identityMap_rename, SyntaxTermImagePushBoth.existsBoth_rename]
 
-theorem tail_rename {m k} (w r s a b c d C R : Fin m) (ρ : Fin m → Fin k) :
-    (tail w r s a b c d C R).rename ρ = tail (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ C) (ρ R) := by
-  simp only [tail, Formula.rename, state_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename tail {m k} (w r s a b c d C R) with ρ using
+  [Formula.rename, state_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsShift_rename {m k} (w r s a b c d C : Fin m) (ρ : Fin m → Fin k) :
-    (existsShift w r s a b c d C).rename ρ = existsShift (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ C) := by
-  simp only [existsShift, Formula.rename, tail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsShift {m k} (w r s a b c d C) with ρ using
+  [Formula.rename, tail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_tail {m} {Γ : Context m} (w r s a b c d C R S : Fin m)
     (hh : Derives Γ (state w r s a b c d C R S)) : Derives Γ (tail w r s a b c d C R) := by
@@ -42,13 +40,11 @@ theorem exists_shift {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a 
     (hC : Derives Γ (successor C c)) :
     Derives Γ (existsShift w r s a b c d C) := by
   have hcd := SyntaxTermImageSyntax.target_contexts w r s a b c d hi
-  let R := SyntaxFreeShiftSyntax.shiftMap w.castSucc c.castSucc C.castSucc (Fin.last m)
-  let Ξ := Context.add R (Context.image Formula.raise Γ)
-  apply Derives.exE (p := R) (SyntaxFreeShiftGraph.exists_map hZ w c C hw (.conjL hcd) hC)
+  obtain_object R := SyntaxFreeShiftSyntax.shiftMap w.castSucc c.castSucc C.castSucc (Fin.last m)
+    from (SyntaxFreeShiftGraph.exists_map hZ w c C hw (.conjL hcd) hC) in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw R)
-  let S := SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1))
-  let Δ := Context.add S (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := S) (SyntaxIdentityGraph.exists_map (ZFContext.under hZ R) w.castSucc d.castSucc (under (.conjR hcd) R))
+  obtain_object S := SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1))
+    from (SyntaxIdentityGraph.exists_map (ZFContext.under hZ R) w.castSucc d.castSucc (under (.conjR hcd) R)) in Δ : Ξ
   have hZ2 := ZFContext.under (ZFContext.under hZ R) S
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 S)
   have hi2 : Derives Δ (SyntaxTermImageSyntax.maps w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.maps_rename]) (under (under hi R) S)

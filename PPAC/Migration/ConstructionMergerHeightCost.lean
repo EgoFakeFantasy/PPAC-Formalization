@@ -6,9 +6,7 @@ No supplied new weights/margins or new arithmetic/recursion/Choice backend. -/
 import PPAC.Migration.ConstructionMergerUniformMargin
 
 namespace PPAC.Migration.ConstructionMergerHeightCost
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts (Subset Cut CutCarrier)
 open ConstructionCutAddition (SumCut)
 open ConstructionProbeIntervals (Strict)
@@ -19,11 +17,7 @@ open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ConstructionProbeLetterIntervals (UniformMargins)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Full source copies HeightCost on the actual two function graphs. -/
 def CopiesHeightCost (hM : FirstOrder.Theory.Models M nativeZF)
@@ -34,61 +28,6 @@ def CopiesHeightCost (hM : FirstOrder.Theory.Models M nativeZF)
     Reaches D A z t → z ≠ t → ∃ cap total, Cut hM w Q cap ∧
       ConstructionMergerUniformMargin.Cap D L A FC z t cap ∧ SumCut hM w Q a cap total ∧
       Strict total b ∧ ConstructionMergerUniformMargin.MissedBound D L A FC z t cap
-
-def copiesHeightCost {m : Nat} (w Q R D L A top FH FC : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo FH L R)) (.conj (ProjectSyntax.encode
-  id (Source.SetLanguage.mapsTo FC L R)) (.conj (ConstructionCutWeights.rangeBound top FH) (.conj
-  (ConstructionProbeGateCap.bounds top FC) (.forallE (.forallE (.forallE (.forallE (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge (FH).succ.succ.succ.succ 3 1)) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge (FH).succ.succ.succ.succ 2 0)) (.imp
-  (ConstructionMergerCopyCones.reaches (D).succ.succ.succ.succ (A).succ.succ.succ.succ 3 2) (.imp
-  (.neg (Project.Formula.extensionalEq (.bound 3) (.bound 2))) (.existsE (.existsE (.conj
-  (ConstructionRealCuts.cut ((w).succ.succ.succ.succ).succ.succ ((Q).succ.succ.succ.succ).succ.succ
-  1) (.conj (.existsE (.conj (.forallE (.iff (.mem (.bound 0) (.bound 1))
-  (ConstructionMergerUniformMargin.costMember ((((D).succ.succ.succ.succ).succ.succ).succ).succ
-  ((((L).succ.succ.succ.succ).succ.succ).succ).succ
-  ((((A).succ.succ.succ.succ).succ.succ).succ).succ
-  ((((FC).succ.succ.succ.succ).succ.succ).succ).succ 7
-  6 0))) (ConstructionRealCuts.supremum 0 2))) (.conj
-  (ConstructionCutAddition.sumCut ((w).succ.succ.succ.succ).succ.succ
-  ((Q).succ.succ.succ.succ).succ.succ 3 1 0) (.conj (.conj (Project.Formula.subset
-  (.bound 0) (.bound 2)) (.neg (Project.Formula.subset (.bound 2) (.bound
-  0)))) (.forallE (.forallE (.imp (.mem (.bound 1) (.bound
-  (((L).succ.succ.succ.succ).succ.succ).succ.succ)) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge (((FC).succ.succ.succ.succ).succ.succ).succ.succ 1 0)) (.imp
-  (ConstructionMergerCopyCones.reaches (((D).succ.succ.succ.succ).succ.succ).succ.succ
-  (((A).succ.succ.succ.succ).succ.succ).succ.succ 1 6) (.imp (.neg
-  (ConstructionMergerCopyCones.reaches (((D).succ.succ.succ.succ).succ.succ).succ.succ
-  (((A).succ.succ.succ.succ).succ.succ).succ.succ 1 7))
-  (Project.Formula.subset (.bound 0) (.bound 3))))))))))))))))))))))))))
-
-theorem copiesHeightCost_freeClosed {m : Nat} (w Q R D L A top FH FC : Fin m) :
-    (copiesHeightCost w Q R D L A top FH FC).FreeClosed := by
-  simp -implicitDefEqProofs [copiesHeightCost,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    Project.Formula.extensionalEq,ConstructionCutWeights.rangeBound_freeClosed,
-    ConstructionProbeGateCap.bounds_freeClosed,ConstructionMergerCopyCones.reaches_freeClosed,
-    ConstructionRealCuts.cut_freeClosed,ConstructionRealCuts.supremum_freeClosed,
-    ConstructionMergerUniformMargin.costMember_freeClosed,ConstructionCutAddition.sumCut_freeClosed]
-
-theorem copiesHeightCost_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R D L A top FH FC : Fin m) :
-    Project.Formula.satisfies env (copiesHeightCost w Q R D L A top FH FC) ↔
-      CopiesHeightCost hM (env.bound w) (env.bound Q) (env.bound R) (env.bound D) (env.bound L)
-        (env.bound A) (env.bound top) (env.bound FH) (env.bound FC) := by
-  simp only [copiesHeightCost,CopiesHeightCost,ConstructionMergerUniformMargin.Cap,
-    ConstructionMergerUniformMargin.Family,ConstructionMergerUniformMargin.MissedBound,
-    ConstructionProbeIntervals.Strict,ConstructionRealCuts.Subset,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_subset_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M),ConstructionCutWeights.rangeBound_semantics hM,
-    ConstructionProbeGateCap.bounds_semantics hM,ConstructionMergerCopyCones.reaches_semantics hM,
-    ConstructionRealCuts.cut_semantics hM,ConstructionRealCuts.supremum_semantics,
-    ConstructionMergerUniformMargin.costMember_semantics hM,ConstructionCutAddition.sumCut_semantics hM]
-  rfl
 
 theorem exists_weights (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q n D mul e P C L projection A R Height Cost top J CH CC zero one u : M.Carrier .set}

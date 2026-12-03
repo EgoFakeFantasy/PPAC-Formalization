@@ -105,30 +105,4 @@ theorem fixed_conjugacy (hM : FirstOrder.Theory.Models M nativeZF) {P r i s t si
     have hxsigma := injective hM hr (name_preservation hM hs hn hx) hn (heq ▸ hy) ha
     exact hxsigma ▸ hx
 
-def sentence : Source.Sentence :=
-  ((ForcingConditionGraphs.permutation (0 : Fin 7) 1).imp ((ForcingConditionGraphs.endomap 0 2).imp
-    ((ForcingConditionGraphs.endomap 0 3).imp ((ForcingConditionGraphs.endomap 0 4).imp
-      ((ForcingConditionGraphs.inverseGraph 1 2).imp ((conjugate 0 1 2 3 4).imp
-        ((ForcingNames.isName 0 5).imp ((action 0 1 5 6).imp
-          ((action 0 3 5 5).iff (action 0 4 6 6)))))))))).close
-
-theorem models (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence sentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hr hi hs ht hri hc hn ha
-  have h := fixed_conjugacy hM ((ForcingConditionGraphs.permutation_semantics (M := M) env 0 1).mp hr)
-    ((ForcingConditionGraphs.endomap_semantics (M := M) env 0 2).mp hi)
-    ((ForcingConditionGraphs.endomap_semantics (M := M) env 0 3).mp hs)
-    ((ForcingConditionGraphs.endomap_semantics (M := M) env 0 4).mp ht)
-    ((ForcingConditionGraphs.inverseGraph_semantics (M := M) env 1 2).mp hri)
-    ((conjugate_semantics (M := M) env 0 1 2 3 4).mp hc)
-    ((ForcingNames.isName_semantics (M := M) env 0 5).mp hn)
-    ((ForcingStabilizer.action_semantics (M := M) env 0 1 5 6).mp ha)
-  have hl := ForcingStabilizer.action_semantics (M := M) env 0 3 5 5
-  have hr := ForcingStabilizer.action_semantics (M := M) env 0 4 6 6
-  exact ⟨fun hp => hr.mpr (h.mp (hl.mp hp)),fun hp => hl.mpr (h.mpr (hr.mp hp))⟩
-
-theorem kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence sentence) :=
-  ModelTransfer.derives (fun _ hM => models hM)
-
 end PPAC.Migration.ForcingNameConjugacy

@@ -11,16 +11,12 @@ theorem at_bound4_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z A :
   have hF := LogicalInstantiateQueries.formula_iff hZ (0 : Fin 4) 1 w z A env hw hn hz hA
   have hT0 := LogicalInstantiateQueries.term_iff hZ (0 : Fin 4) 2 w z env hw hn hz
   apply Derives.conjI
-  · apply Derives.impI
-    let E := bundle4 w env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : bundle4 w env with_fact hE
     have hf := Derives.impE (add (Derives.conjL hF) E) (Derives.conjL hE)
     have ht0 := Derives.impE (add (Derives.conjL hT0) E) (Derives.conjL (Derives.conjR hE))
     have hX0 := LogicalInstantiateQueries.typed_transform_iff (ZFContext.add hZ E) (0 : Fin 4) 2 1 3 w z A env (add hw E) (add hn E) (add hz E) (add hA E) ht0 hf
     exact .conjI hf (.conjI ht0 ((.impE (Derives.conjL hX0) (Derives.conjR (Derives.conjR hE)))))
-  · apply Derives.impI
-    let E := atBound4 w z A env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : atBound4 w z A env with_fact hE
     have hf := (Derives.conjL hE)
     have ht0 := (Derives.conjL (Derives.conjR hE))
     have hX0 := LogicalInstantiateQueries.typed_transform_iff (ZFContext.add hZ E) (0 : Fin 4) 2 1 3 w z A env (add hw E) (add hn E) (add hz E) (add hA E) ht0 hf
@@ -36,9 +32,7 @@ theorem bundle4_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (InsertExistence.exists_insert z z (ZFContext.arithmetic (ZFContext.add hZ E)).base.pairing (ZFContext.arithmetic (ZFContext.add hZ E)).base.union)
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 4 w env Fin.castSucc) (lift hn)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (lift hz)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hE : Derives Δ (bundle4 w.castSucc (fun i => (env i).castSucc)) := of_eq (bundle4_rename w env Fin.castSucc) (under (Derives.hyp (Γ := Context.add E Γ) (Or.inl rfl)) B)
     have hs := Derives.impE (Derives.conjL (at_bound4_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ hw1 hn1 hz1 hB)) hE
@@ -49,9 +43,7 @@ theorem bundle4_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 4 w env Fin.castSucc) (lift hn)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (lift hz)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have ho := Derives.impE (Derives.conjR (at_bound4_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ hw1 hn1 hz1 (Derives.conjL hB))) (Derives.conjR hB)
     exact of_eq (bundle4_rename w env Fin.castSucc).symm ho
@@ -63,18 +55,14 @@ theorem at_bound6_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z A :
   have hT0 := LogicalInstantiateQueries.term_iff hZ (0 : Fin 6) 1 w z env hw hn hz
   have hT1 := LogicalInstantiateQueries.term_iff hZ (0 : Fin 6) 2 w z env hw hn hz
   apply Derives.conjI
-  · apply Derives.impI
-    let E := bundle6 w env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : bundle6 w env with_fact hE
     have hf := Derives.impE (add (Derives.conjL hF) E) (Derives.conjL (Derives.conjR (Derives.conjR hE)))
     have ht0 := Derives.impE (add (Derives.conjL hT0) E) (Derives.conjL hE)
     have ht1 := Derives.impE (add (Derives.conjL hT1) E) (Derives.conjL (Derives.conjR hE))
     have hX0 := LogicalInstantiateQueries.typed_transform_iff (ZFContext.add hZ E) (0 : Fin 6) 1 3 4 w z A env (add hw E) (add hn E) (add hz E) (add hA E) ht0 hf
     have hX1 := LogicalInstantiateQueries.typed_transform_iff (ZFContext.add hZ E) (0 : Fin 6) 2 3 5 w z A env (add hw E) (add hn E) (add hz E) (add hA E) ht1 hf
     exact .conjI ht0 (.conjI ht1 (.conjI hf (.conjI (.impE (Derives.conjL hX0) (Derives.conjL (Derives.conjR (Derives.conjR (Derives.conjR hE))))) ((.impE (Derives.conjL hX1) (Derives.conjR (Derives.conjR (Derives.conjR (Derives.conjR hE)))))))))
-  · apply Derives.impI
-    let E := atBound6 w z A env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : atBound6 w z A env with_fact hE
     have hf := (Derives.conjL (Derives.conjR (Derives.conjR hE)))
     have ht0 := (Derives.conjL hE)
     have ht1 := (Derives.conjL (Derives.conjR hE))
@@ -92,9 +80,7 @@ theorem bundle6_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (InsertExistence.exists_insert z z (ZFContext.arithmetic (ZFContext.add hZ E)).base.pairing (ZFContext.arithmetic (ZFContext.add hZ E)).base.union)
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 6 w env Fin.castSucc) (lift hn)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (lift hz)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hE : Derives Δ (bundle6 w.castSucc (fun i => (env i).castSucc)) := of_eq (bundle6_rename w env Fin.castSucc) (under (Derives.hyp (Γ := Context.add E Γ) (Or.inl rfl)) B)
     have hs := Derives.impE (Derives.conjL (at_bound6_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ hw1 hn1 hz1 hB)) hE
@@ -105,9 +91,7 @@ theorem bundle6_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 6 w env Fin.castSucc) (lift hn)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (lift hz)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have ho := Derives.impE (Derives.conjR (at_bound6_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ hw1 hn1 hz1 (Derives.conjL hB))) (Derives.conjR hB)
     exact of_eq (bundle6_rename w env Fin.castSucc).symm ho

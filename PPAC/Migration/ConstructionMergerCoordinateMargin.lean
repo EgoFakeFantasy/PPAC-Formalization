@@ -5,9 +5,7 @@ No pointwise-only replacement, internal Choice or new arithmetic backend. -/
 import PPAC.Migration.ConstructionMergerAverageGap
 
 namespace PPAC.Migration.ConstructionMergerCoordinateMargin
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts (Subset Cut CutCarrier)
 open ConstructionCutAddition (SumCut)
 open ConstructionProbeIntervals (Strict)
@@ -16,12 +14,7 @@ open ConstructionMergerCoordinates (HasRep)
 open ConstructionMergerCopyCones (Reaches)
 open ConstructionMergerFiniteWeights (HeightValue CostValue)
 open ForcingSupportSize (MapsTo)
-open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem half_strict (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q one two a cap : M.Carrier .set}

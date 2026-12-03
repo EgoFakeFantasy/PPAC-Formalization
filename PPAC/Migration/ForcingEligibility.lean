@@ -5,28 +5,20 @@ forcing tuple congruence; no semantic or preselected eligibility substitute. -/
 import PPAC.Migration.ForcingLocalIntersection
 
 namespace PPAC.Migration.ForcingEligibility
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args2 args3)
-open ForcingMapConditions (MapRel)
 open ForcingLocalAtomic (EqG)
 open ForcingLocalQuotient (Projection)
 open ForcingLocalRestriction (Restriction)
 open ForcingSupportingRoot (Code exists_code code_mem code_le)
 open ForcingFormula (Force)
 open ForcingProductSymmetry (orderFormula_semantics)
-open ForcingSupportSize (MapsTo)
 open ForcingProductFamily (Presentation)
 open ForcingProductSymmetry (orderFormula)
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 
 def classOfFormula : Formula 4 :=
@@ -106,20 +98,6 @@ theorem eligibleName_transport (hM : FirstOrder.Theory.Models M nativeZF) {k : N
     (args3 sigma labels E) (args3 tau labels E) q hqW htuple).mp
       (ForcingFormula.mono hM hpre (isClass 0 1 2) (args3 sigma labels E) hzW hqW hqz hforce)⟩
 
-theorem eligibleName_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
-    {I K B w e g r labels E sigma tau : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hg : ForcingLocalAtomic.CohenFilter (env (rho 3)) g)
-    (hr : ForcingSupportSize.Injection (env (rho 0)) I r)
-    (he : EqG (orderFormula (rho 0) mul) env (env (rho 6)) g r sigma tau) :
-    EligibleName (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (env (rho 6)) g r labels E sigma ↔
-      EligibleName (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env (env (rho 6)) g r labels E tau :=
-  ⟨eligibleName_transport hM env rho G F mul hm hp hg hr he,
-    eligibleName_transport hM env rho G F mul hm hp hg hr (ForcingLocalAtomic.eqG_symm hM he)⟩
-
 theorem eligibleName_restrict (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
     {I K B w e g r s labels E sigma : M.Carrier .set}
@@ -195,56 +173,5 @@ theorem eligible_restrict (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   obtain ⟨sigma,hsx,hsy⟩ := (hRestr x y).mp hxy
   have hn := (eligible_ofName hM env rho G F mul hm hp hg hr hPr hsx).mp hx
   exact ⟨sigma,hsy,eligibleName_restrict hM env rho G F mul hm hp hg hr hs hsr hn⟩
-
-
-def representativeSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w e G F mul g r labels E X pr sigma cls : Fin k) : Source.Sentence :=
-  ((ForcingDiagramPoset.leftCancelMonoid (rho 0) mul e).imp ((ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).imp ((ForcingLocalAtomic.cohenFilter (rho 3) g).imp ((Source.SetLanguage.injection r (rho 0) I).imp ((ForcingLocalQuotient.projection (orderFormula (rho 0) mul) id (rho 6) g r X pr).imp ((Source.SetLanguage.edge pr sigma cls).imp (((eligible (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (rho 6) g r labels E pr cls).iff (eligibleName (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (rho 6) g r labels E sigma))))))))).close
-
-theorem representative_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w e G F mul g r labels E X pr sigma cls : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (representativeSentence rho I K B w e G F mul g r labels E X pr sigma cls)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hm hp hg hr hPr hsc
-  have h := eligible_ofName hM env rho G F mul (labels := env labels) (E := env E)
-    ((ForcingDiagramPoset.leftCancelMonoid_semantics (M := M) env (rho 0) mul e).mp hm)
-    ((ForcingProductFamily.presentation_semantics (M := M) env (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).mp hp)
-    ((ForcingLocalAtomic.cohenFilter_semantics (M := M) env (rho 3) g).mp hg)
-    ((ForcingSupportSize.injection_semantics (M := M) env r (rho 0) I).mp hr)
-    ((ForcingLocalQuotient.projection_semantics (M := M) env (orderFormula (rho 0) mul) id (rho 6) g r X pr).mp hPr)
-    ((KuratowskiZF.source_edge (M := M) env pr sigma cls).mp hsc)
-  have hl := eligible_semantics (M := M) env (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (rho 6) g r labels E pr cls
-  have hr' := eligibleName_semantics (M := M) env (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (rho 6) g r labels E sigma
-  exact ⟨fun he => hr'.mpr (h.mp (hl.mp he)),fun he => hl.mpr (h.mpr (hr'.mp he))⟩
-
-theorem representative_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w e G F mul g r labels E X pr sigma cls : Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (representativeSentence rho I K B w e G F mul g r labels E X pr sigma cls)) :=
-  ModelTransfer.derives (fun _ hM => representative_models rho I K B w e G F mul g r labels E X pr sigma cls hM)
-
-def restrictionSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w e G F mul g r s labels E X pr ps f x y : Fin k) : Source.Sentence :=
-  ((ForcingDiagramPoset.leftCancelMonoid (rho 0) mul e).imp ((ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).imp ((ForcingLocalAtomic.cohenFilter (rho 3) g).imp ((Source.SetLanguage.injection r (rho 0) I).imp ((Source.SetLanguage.injection s (rho 0) I).imp ((ForcingDiagramOrder.le (rho 0) mul s r).imp ((ForcingLocalQuotient.projection (orderFormula (rho 0) mul) id (rho 6) g r X pr).imp ((ForcingLocalRestriction.restriction pr ps f).imp ((Source.SetLanguage.edge f x y).imp ((eligible (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (rho 6) g r labels E pr x).imp ((eligible (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (rho 6) g s labels E ps y)))))))))))).close
-
-theorem restriction_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w e G F mul g r s labels E X pr ps f x y : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (restrictionSentence rho I K B w e G F mul g r s labels E X pr ps f x y)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hm hp hg hr hs hsr hPr hRestr hxy hx
-  have h := eligible_restrict hM env rho G F mul
-    ((ForcingDiagramPoset.leftCancelMonoid_semantics (M := M) env (rho 0) mul e).mp hm)
-    ((ForcingProductFamily.presentation_semantics (M := M) env (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).mp hp)
-    ((ForcingLocalAtomic.cohenFilter_semantics (M := M) env (rho 3) g).mp hg)
-    ((ForcingSupportSize.injection_semantics (M := M) env r (rho 0) I).mp hr)
-    ((ForcingSupportSize.injection_semantics (M := M) env s (rho 0) I).mp hs)
-    ((ForcingDiagramOrder.le_semantics (M := M) env (rho 0) mul s r).mp hsr)
-    ((ForcingLocalQuotient.projection_semantics (M := M) env (orderFormula (rho 0) mul) id (rho 6) g r X pr).mp hPr)
-    ((ForcingLocalRestriction.restriction_semantics (M := M) env pr ps f).mp hRestr)
-    ((KuratowskiZF.source_edge (M := M) env f x y).mp hxy)
-    ((eligible_semantics (M := M) env (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (rho 6) g r labels E pr x).mp hx)
-  exact (eligible_semantics (M := M) env (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (rho 6) g s labels E ps y).mpr h
-
-theorem restriction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w e G F mul g r s labels E X pr ps f x y : Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (restrictionSentence rho I K B w e G F mul g r s labels E X pr ps f x y)) :=
-  ModelTransfer.derives (fun _ hM => restriction_models rho I K B w e G F mul g r s labels E X pr ps f x y hM)
 
 end PPAC.Migration.ForcingEligibility

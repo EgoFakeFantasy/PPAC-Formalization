@@ -32,11 +32,8 @@ theorem edge_iff {m} {Γ : Context m} (a r i j : Fin m) (hg : Derives Γ (graph 
   of_eq (by simp only [matrix_rel]) (RelationGraphSyntax.law_at matrix (Fin.elim0 : Fin 0 → Fin m) a r i j (.conjR hg))
 
 theorem diagonal {m} {Γ : Context m} (a r : Fin m) (hg : Derives Γ (graph a r)) : Derives Γ (SyntaxRenameTermIdentity.diagonal r) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let E := edge r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] E : edge r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hg2 : Derives Δ (graph a.castSucc.castSucc r.castSucc.castSucc) := of_eq (by simp only [Formula.raise, graph_rename]) (SyntaxRenameBinders.under_2 hg E)
   exact .conjR (.impE (.conjL (edge_iff a.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hg2)) (.hyp (Or.inl rfl)))
 
@@ -56,10 +53,7 @@ theorem unique_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (a r s : 
 
 theorem exists_map {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a : Fin m) (ha : Derives Γ (.mem a w)) :
     Derives Γ (existsMap w a) := by
-  let G := graph a.castSucc (Fin.last m)
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  apply Derives.exE (p := G) (exists_graph hZ a)
-  have hG : Derives Δ G := .hyp (Or.inl rfl)
+  obtain_object hG : G := graph a.castSucc (Fin.last m) from (exists_graph hZ a) in Δ : Γ
   have hm := index_map w.castSucc a.castSucc (Fin.last m) (under ha G) hG
   have hd := diagonal a.castSucc (Fin.last m) hG
   have ho : Derives Δ (existsMap w.castSucc a.castSucc) := by

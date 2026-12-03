@@ -27,12 +27,11 @@ theorem binary_constructor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ki
   have hex : Derives Γ (.ex E) := of_eq (by simp only [E, SyntaxNodeSyntax.existsConstructor, SyntaxLogicalSyntax.binaryCode, SyntaxAtomSyntax.two_map]) he
   apply Derives.exE (p := E) hex
   have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw E)
-  have hi1 := of_eq (SyntaxMixedFormulaOutputSyntax.input_rename w R S a b c d n Fin.castSucc) (under hi E)
-  have hc1 := of_eq (SyntaxLogicalSyntax.binaryCode_rename kind w x y n Fin.castSucc) (under hc E)
-  have hx1 := of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename w R S a b c d x X Fin.castSucc) (under hx E)
-  have hy1 := of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename w R S a b c d y Y Fin.castSucc) (under hy E)
-  have hn1 := of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename w R S a b c d n Q Fin.castSucc) (under hn E)
+  move_facts (under · E) with [hw => hw1, hi => hi1 : SyntaxMixedFormulaOutputSyntax.input_rename,
+    hc => hc1 : SyntaxLogicalSyntax.binaryCode_rename,
+    hx => hx1 : SyntaxMixedFormulaJudgmentSyntax.substituted_rename,
+    hy => hy1 : SyntaxMixedFormulaJudgmentSyntax.substituted_rename,
+    hn => hn1 : SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
   have hiff := SyntaxMixedFormulaEndpoints.binary_iff (ZFContext.under hZ E) kind w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc
     n.castSucc (Fin.last m) x.castSucc y.castSucc X.castSucc Y.castSucc hw1 hi1 hc1 (.conjR hE)
   have hnew := Derives.impE (.conjR hiff) (.conjI hx1 hy1)

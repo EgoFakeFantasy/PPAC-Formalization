@@ -12,13 +12,10 @@ theorem encoded_decode_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (hg : Derives Γ (encodedGraph w r a f)) (he : Derives Γ (edge r i j)) : Derives Γ (decodedValue w f i j) := by
   have hc := SyntaxIndexMapSyntax.edge_target w r a c i j hr he
   have hj := StructuralListTraceOrder.member_member hZ w j c hw (.conjR (.conjL hr)) hc
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (code false w.castSucc j.castSucc (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) (SyntaxVariables.exists_code hZ false w j hw hj)
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw T)
-  have hr1 : Derives Δ (indexMap w.castSucc r.castSucc a.castSucc c.castSucc) := of_eq (indexMap_rename w r a c Fin.castSucc) (under hr T)
-  have hg1 : Derives Δ (encodedGraph w.castSucc r.castSucc a.castSucc f.castSucc) := of_eq (encodedGraph_rename w r a f Fin.castSucc) (under hg T)
-  have he1 : Derives Δ (edge r.castSucc i.castSucc j.castSucc) := of_eq (edge_rename r i j Fin.castSucc) (under he T)
+  obtain_object T := (Formula.mem (Fin.last m) w.castSucc).conj (code false w.castSucc j.castSucc (Fin.last m))
+    from (SyntaxVariables.exists_code hZ false w j hw hj) in Δ : Γ
+  move_facts (under · T) with [hw => hw1, hr => hr1 : indexMap_rename, hg => hg1 : encodedGraph_rename,
+    he => he1 : edge_rename]
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hb := encoded_at_code (ZFContext.under hZ T) w.castSucc r.castSucc a.castSucc c.castSucc f.castSucc i.castSucc j.castSucc (Fin.last m) hw1 hr1 hg1 (.conjR hT)
   have ho := intro_decoded w.castSucc f.castSucc i.castSucc j.castSucc (Fin.last m) (.impE (.conjR hb) he1) (.conjR hT)
@@ -27,12 +24,9 @@ theorem encoded_decode_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
 theorem encoded_recover_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c f i j : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (indexMap w r a c))
     (hg : Derives Γ (encodedGraph w r a f)) (hd : Derives Γ (decodedValue w f i j)) : Derives Γ (edge r i j) := by
-  let T := (edge f.castSucc i.castSucc (Fin.last m)).conj (code false w.castSucc j.castSucc (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) hd
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw T)
-  have hr1 : Derives Δ (indexMap w.castSucc r.castSucc a.castSucc c.castSucc) := of_eq (indexMap_rename w r a c Fin.castSucc) (under hr T)
-  have hg1 : Derives Δ (encodedGraph w.castSucc r.castSucc a.castSucc f.castSucc) := of_eq (encodedGraph_rename w r a f Fin.castSucc) (under hg T)
+  obtain_object T := (edge f.castSucc i.castSucc (Fin.last m)).conj (code false w.castSucc j.castSucc (Fin.last m))
+    from hd in Δ : Γ
+  move_facts (under · T) with [hw => hw1, hr => hr1 : indexMap_rename, hg => hg1 : encodedGraph_rename]
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hb := encoded_at_code (ZFContext.under hZ T) w.castSucc r.castSucc a.castSucc c.castSucc f.castSucc i.castSucc j.castSucc (Fin.last m) hw1 hr1 hg1 (.conjR hT)
   exact of_eq (edge_rename r i j Fin.castSucc).symm (.impE (.conjL hb) (.conjL hT))
@@ -44,10 +38,8 @@ theorem decoded_encode_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
   let J := SyntaxTermSyntax.branchWitness false w c t
   let Δ := Context.add J (Context.image Formula.raise Γ)
   apply SyntaxTermSyntax.eliminate_branch false w c t _ hb
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw J)
-  have hf1 : Derives Δ (termGraph w.castSucc f.castSucc a.castSucc c.castSucc) := of_eq (termGraph_rename w f a c Fin.castSucc) (under hf J)
-  have hg1 : Derives Δ (decodedGraph w.castSucc f.castSucc a.castSucc r.castSucc) := of_eq (decodedGraph_rename w f a r Fin.castSucc) (under hg J)
-  have he1 : Derives Δ (edge f.castSucc i.castSucc t.castSucc) := of_eq (edge_rename f i t Fin.castSucc) (under he J)
+  move_facts (under · J) with [hw => hw1, hf => hf1 : termGraph_rename, hg => hg1 : decodedGraph_rename,
+    he => he1 : edge_rename]
   have hJ : Derives Δ J := .hyp (Or.inl rfl)
   have hk := decoded_at_code (ZFContext.under hZ J) w.castSucc f.castSucc a.castSucc c.castSucc r.castSucc i.castSucc (Fin.last m) t.castSucc hw1 hf1 hg1 (.conjR hJ)
   have ho := intro_encoded w.castSucc r.castSucc i.castSucc t.castSucc (Fin.last m) (.impE (.conjL hk) he1) (.conjR hJ)
@@ -56,12 +48,9 @@ theorem decoded_encode_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
 theorem decoded_recover_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a c r i t : Fin m)
     (hw : Derives Γ (omega w)) (hf : Derives Γ (termGraph w f a c))
     (hg : Derives Γ (decodedGraph w f a r)) (hd : Derives Γ (encodedValue w r i t)) : Derives Γ (edge f i t) := by
-  let J := (edge r.castSucc i.castSucc (Fin.last m)).conj (code false w.castSucc (Fin.last m) t.castSucc)
-  let Δ := Context.add J (Context.image Formula.raise Γ)
-  apply Derives.exE (p := J) hd
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw J)
-  have hf1 : Derives Δ (termGraph w.castSucc f.castSucc a.castSucc c.castSucc) := of_eq (termGraph_rename w f a c Fin.castSucc) (under hf J)
-  have hg1 : Derives Δ (decodedGraph w.castSucc f.castSucc a.castSucc r.castSucc) := of_eq (decodedGraph_rename w f a r Fin.castSucc) (under hg J)
+  obtain_object J := (edge r.castSucc i.castSucc (Fin.last m)).conj (code false w.castSucc (Fin.last m) t.castSucc)
+    from hd in Δ : Γ
+  move_facts (under · J) with [hw => hw1, hf => hf1 : termGraph_rename, hg => hg1 : decodedGraph_rename]
   have hJ : Derives Δ J := .hyp (Or.inl rfl)
   have hk := decoded_at_code (ZFContext.under hZ J) w.castSucc f.castSucc a.castSucc c.castSucc r.castSucc i.castSucc (Fin.last m) t.castSucc hw1 hf1 hg1 (.conjR hJ)
   exact of_eq (edge_rename f i t Fin.castSucc).symm (.impE (.conjR hk) (.conjL hJ))
@@ -81,15 +70,12 @@ theorem encoded_implies_decoded {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have hg2 : Derives Ξ (encodedGraph w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc f.castSucc.castSucc) := by
     simpa only [Formula.raise, encodedGraph_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hg)
   apply Derives.conjI
-  · apply Derives.impI
-    let E := edge r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    have hE : Derives (Context.add E Ξ) E := .hyp (Or.inl rfl)
+  · assume_object E : edge r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) with_fact hE
     have hi := GraphProperties.domain_of_edge r.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
       (ZFContext.arithmetic (ZFContext.add hZ2 E)).base.extensionality (add (.conjL (.conjR hp2)) E) hE
     exact .conjI hi (encoded_decode_value (ZFContext.add hZ2 E) w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (add hw2 E) (add hp2 E) (add hg2 E) hE)
-  · apply Derives.impI
-    let V := (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj (decodedValue w.castSucc.castSucc f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-    have hV : Derives (Context.add V Ξ) V := .hyp (Or.inl rfl)
+  · assume_object V : (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj (decodedValue w.castSucc.castSucc f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
+      with_fact hV
     exact encoded_recover_edge (ZFContext.add hZ2 V) w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (add hw2 V) (add hp2 V) (add hg2 V) (.conjR hV)
 
 theorem decoded_implies_encoded {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c f : Fin m)
@@ -107,15 +93,12 @@ theorem decoded_implies_encoded {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   have hg2 : Derives Ξ (decodedGraph w.castSucc.castSucc f.castSucc.castSucc a.castSucc.castSucc r.castSucc.castSucc) := by
     simpa only [Formula.raise, decodedGraph_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hg)
   apply Derives.conjI
-  · apply Derives.impI
-    let E := edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    have hE : Derives (Context.add E Ξ) E := .hyp (Or.inl rfl)
+  · assume_object E : edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) with_fact hE
     have hi := GraphProperties.domain_of_edge f.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
       (ZFContext.arithmetic (ZFContext.add hZ2 E)).base.extensionality (add (.conjL (.conjL (.conjR hp2))) E) hE
     exact .conjI hi (decoded_encode_value (ZFContext.add hZ2 E) w.castSucc.castSucc f.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (add hw2 E) (add hp2 E) (add hg2 E) hE)
-  · apply Derives.impI
-    let V := (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj (encodedValue w.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-    have hV : Derives (Context.add V Ξ) V := .hyp (Or.inl rfl)
+  · assume_object V : (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj (encodedValue w.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
+      with_fact hV
     exact decoded_recover_edge (ZFContext.add hZ2 V) w.castSucc.castSucc f.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) (add hw2 V) (add hp2 V) (add hg2 V) (.conjR hV)
 
 end PPAC.Migration.Internal.SyntaxFreeSubstRoundTrip

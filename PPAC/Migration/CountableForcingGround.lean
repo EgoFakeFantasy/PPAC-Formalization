@@ -62,9 +62,6 @@ def QuotientAt (X R w : (V).Domain) (d : GroundData (V).Domain)
         groundValue (fun x => (V).mem x Q) (fun x y => (V).PairMember I x y B) Fin.elim0 φ) ∧
       AllCodes hM d w P R₁ E pairs c T
 
-def QuotientConstruction (X R w : (V).Domain) (d : GroundData (V).Domain) :=
-  ∃ P R₁ E pairs Q B c T f₀ t₀, QuotientAt hM X R w d P R₁ E pairs Q B c T f₀ t₀
-
 def ParentConstruction (X R w : (V).Domain) (d : GroundData (V).Domain) :=
   ∃ P R₁ E pairs Q B c T f₀ t₀, GenericThrough.GroundFilter I X P R₁ R (d.params 1) d.filter ∧
     QuotientAt hM X R w d P R₁ E pairs Q B c T f₀ t₀
@@ -125,24 +122,5 @@ theorem with_parent {n} (env : Env V n) (X R : Fin n) {w J : (V).Domain} {ne}
   have rd : d.relation = S := rel
   exact ⟨d,inside,z,hcore,P,R₁,E,pairs,Q,B,c,T,f,t,parentFilter,cd.symm ▸ rd.symm ▸ pres,poset,generic,space,prod,modelQ,ts,
     hf,ev,ht,reps,names,truth ord ch,allCodes⟩
-
-/-- Keep the forty values in the same constructible carrier so they can
-be supplied to the compiled forcing predicate for any parameter arity. -/
-theorem with_parameters {n} (env : Env V n) (X R : Fin n) {w J : (V).Domain} {ne}
-    (parent : Theory.Models (onCode hM (env.bound X) (env.bound R) ne) nativeZF)
-    (hw : (V).IsOmega w) (index : (V).IsSetInjectionFromTo I J (env.bound X) w) :
-    ∃ d : GroundData (V).Domain, ∃ ok : ∀ i, (V).mem (d.params i) d.carrier,
-      ∃ zf : Theory.Models (codedGround hM d ⟨d.params 1,ok 1⟩) nativeZF,
-      ForcingConcreteSystem.Core zf (groundParameters d ok) ∧
-      QuotientConstruction hM (env.bound X) (env.bound R) w d := by
-  obtain ⟨d,ok,zf,core,P,S,E,pairs,Q,B,c,T,f,t,_,built⟩ := with_parent hM env X R parent hw index
-  exact ⟨d,ok,zf,core,P,S,E,pairs,Q,B,c,T,f,t,built⟩
-
-theorem from_countable_ground {n} (env : Env V n) (X R : Fin n) {w J : (V).Domain} {ne}
-    (parent : Theory.Models (onCode hM (env.bound X) (env.bound R) ne) nativeZF)
-    (hw : (V).IsOmega w) (index : (V).IsSetInjectionFromTo I J (env.bound X) w) :
-    ∃ d : GroundData (V).Domain, QuotientConstruction hM (env.bound X) (env.bound R) w d := by
-  obtain ⟨d,_,_,_,built⟩ := with_parameters hM env X R parent hw index
-  exact ⟨d,built⟩
 
 end PPAC.Migration.CountableForcingGround

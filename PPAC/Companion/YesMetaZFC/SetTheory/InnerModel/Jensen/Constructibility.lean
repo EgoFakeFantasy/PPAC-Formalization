@@ -60,11 +60,4 @@ theorem l_model_vl_l (hM : M.Models KPi) : (l_model_l hM).SatisfiesSentence Axio
   rw [Structure.satisfiesSentence_iff]
   exact fun f => (vl_sat_l (l_model_kp_l hM) f).mpr (l_internal_constructible_l hM)
 
-/-- 任意 KPi 背景模型的 Jensen 内模型满足原演绎核中的 KP + V=L。 -/
-theorem l_model_kpl_l (hM : M.Models KPi) : (l_model_l hM).Models KPL := by
-  refine ⟨(l_model_kp_l hM).1, fun s hs => ?_⟩
-  cases hs with
-  | kp hs => exact (l_model_kp_l hM).2 s hs
-  | constructible => exact l_model_vl_l hM
-
 end YesMetaZFC.SetTheory.InnerModel

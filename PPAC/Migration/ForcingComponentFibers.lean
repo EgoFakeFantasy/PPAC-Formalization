@@ -2,24 +2,19 @@
 arrowMap_id:227-291. The fibers are collected over the existing internal vertex
 carrier; arrow maps are literal restrictions from the same actual System.
 Consumer: ComponentGluing.Matches/gluingSetoid/Glued, not a new proof route. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingSystemFibers
 import PPAC.Migration.ConstructionComponentCofinal
 
 namespace PPAC.Migration.ForcingComponentFibers
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo Injection)
 open ConstructionComponentCarrier (Code EncodedVertex)
 open ConstructionComponentCofinal (EncodedArrow)
 open ForcingSystemFibers (Fiber)
 open ForcingEligibleRestriction (Restricts)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def VertexFiber (D mul objects maps v X : M.Carrier .set) : Prop :=
   ∃ r a U Or, Code v r a U ∧ PureKuratowski.PairMember M r Or objects ∧
@@ -136,20 +131,11 @@ def vertexFiber {m : Nat} (D mul objects maps v X : Fin m) : Project.Formula 1 m
         (ProjectSyntax.encode id (ForcingSystemFibers.fiber D.succ.succ.succ.succ mul.succ.succ.succ.succ
           objects.succ.succ.succ.succ maps.succ.succ.succ.succ 3 0 2 1 X.succ.succ.succ.succ)))))))
 
-theorem vertexFiber_freeClosed {m : Nat} (D mul objects maps v X : Fin m) :
-    (vertexFiber D mul objects maps v X).FreeClosed := by
-  simp -implicitDefEqProofs [vertexFiber,Definitional.Formula.FreeClosed,
-    ConstructionComponentCarrier.code_freeClosed,ProjectSyntax.freeClosed]
-
-theorem vertexFiber_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul objects maps v X : Fin m) :
-    Project.Formula.satisfies env (vertexFiber D mul objects maps v X) ↔
-      VertexFiber (env.bound D) (env.bound mul) (env.bound objects) (env.bound maps) (env.bound v) (env.bound X) := by
-  simp only [vertexFiber,VertexFiber,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ConstructionComponentCarrier.code_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
+interpret_project_formula vertexFiber {m} (D mul objects maps v X) ↔ VertexFiber
+  closed_with [ConstructionComponentCarrier.code_freeClosed, ProjectSyntax.freeClosed]
+  interpreted_with [ConstructionComponentCarrier.code_semantics hM,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
     ForcingSystemFibers.fiber_semantics (M := M)]
-  rfl
 
 theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul q diagrams objImage objects maps vertices : M.Carrier .set}
@@ -201,101 +187,11 @@ theorem coherent_of_system (hM : FirstOrder.Theory.Models M nativeZF)
 def arrowMap {m : Nat} (maps v w X Y b : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionComponentCarrier.code v.succ.succ.succ.succ.succ.succ.succ.succ 7 6 5) (.conj (ConstructionComponentCarrier.code w.succ.succ.succ.succ.succ.succ.succ.succ 4 3 2) (.conj (ProjectSyntax.encode id (PairSyntax.ordered 1 4 7)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge maps.succ.succ.succ.succ.succ.succ.succ.succ 1 0)) (.conj (ProjectSyntax.encode id (RestrictionSyntax.edgeLaw b.succ.succ.succ.succ.succ.succ.succ.succ 0 Y.succ.succ.succ.succ.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection b.succ.succ.succ.succ.succ.succ.succ.succ Y.succ.succ.succ.succ.succ.succ.succ.succ X.succ.succ.succ.succ.succ.succ.succ.succ)) (.forallE (.imp (.mem (.bound 0) (.bound X.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.existsE (.conj (.mem (.bound 0) (.bound Y.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (ProjectSyntax.encode id (Source.SetLanguage.edge b.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 0 1))))))))))))))))))))
 
-theorem arrowMap_freeClosed {m : Nat} (maps v w X Y b : Fin m) :
-    (arrowMap maps v w X Y b).FreeClosed := by
-  simp -implicitDefEqProofs [arrowMap,Definitional.Formula.FreeClosed,
-    ConstructionComponentCarrier.code_freeClosed,ProjectSyntax.freeClosed]
-
-theorem arrowMap_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (maps v w X Y b : Fin m) :
-    Project.Formula.satisfies env (arrowMap maps v w X Y b) ↔
-      ArrowMap (env.bound maps) (env.bound v) (env.bound w) (env.bound X) (env.bound Y) (env.bound b) := by
-  simp only [arrowMap,ArrowMap,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,
-    ConstructionComponentCarrier.code_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,KuratowskiZF.source_code,
-    ForcingEligibleRestriction.edgeLaw_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),Project.Term.eval_bound]
-  rfl
-
-def family {m : Nat} (D mul objects maps vertices fibers : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge fibers.succ.succ 1 0)) (.conj (.mem (.bound 1) (.bound vertices.succ.succ)) (vertexFiber D.succ.succ mul.succ.succ objects.succ.succ maps.succ.succ 1 0)))))
-
-theorem family_freeClosed {m : Nat} (D mul objects maps vertices fibers : Fin m) :
-    (family D mul objects maps vertices fibers).FreeClosed := by
-  simp -implicitDefEqProofs [family,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,vertexFiber_freeClosed]
-
-theorem family_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul objects maps vertices fibers : Fin m) :
-    Project.Formula.satisfies env (family D mul objects maps vertices fibers) ↔
-      Family (env.bound D) (env.bound mul) (env.bound objects) (env.bound maps) (env.bound vertices) (env.bound fibers) := by
-  simp only [family,Family,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,vertexFiber_semantics hM]
-  rfl
-
-def coherent {m : Nat} (D I mul q objects maps : Fin m) : Project.Formula 1 m :=
-  (.conj (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ConstructionComponentCofinal.encodedArrow D.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ 4 3 2) (.imp (vertexFiber D.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ 4 1) (.imp (vertexFiber D.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ 3 0) (.existsE (arrowMap maps.succ.succ.succ.succ.succ.succ 5 4 2 1 0)))))))))) (.conj (.forallE (.forallE (.forallE (.imp (vertexFiber D.succ.succ.succ mul.succ.succ.succ objects.succ.succ.succ maps.succ.succ.succ 2 1) (.imp (arrowMap maps.succ.succ.succ 2 2 1 1 0) (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph 1 0))))))) (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (vertexFiber D.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 5) (.imp (vertexFiber D.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ.succ.succ.succ 7 4) (.imp (vertexFiber D.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ.succ.succ.succ 6 3) (.imp (arrowMap maps.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 7 5 4 2) (.imp (arrowMap maps.succ.succ.succ.succ.succ.succ.succ.succ.succ 7 6 4 3 1) (.imp (arrowMap maps.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 6 5 3 0) (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph 3 2 1 0)))))))))))))))))))
-
-theorem coherent_freeClosed {m : Nat} (D I mul q objects maps : Fin m) :
-    (coherent D I mul q objects maps).FreeClosed := by
-  simp -implicitDefEqProofs [coherent,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    vertexFiber_freeClosed,arrowMap_freeClosed,ConstructionComponentCofinal.encodedArrow_freeClosed]
-
-theorem coherent_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q objects maps : Fin m) :
-    Project.Formula.satisfies env (coherent D I mul q objects maps) ↔
-      Coherent (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound objects) (env.bound maps) := by
-  simp only [coherent,Coherent,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    vertexFiber_semantics hM,arrowMap_semantics hM,ConstructionComponentCofinal.encodedArrow_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.identityGraph_semantics (M := M),ForcingConditionGraphs.compositionGraph_semantics (M := M)]
-  rfl
-
-/-- From the same actual System: one set of all vertices, one exact fiber
-function on that set, and literal restriction maps with both coherence laws. -/
-def constructionSentence {k : Nat} (D I mul e q diagrams objImage objects S mapImage maps : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul e))
-    (.imp (ConstructionProbeSharedIntersections.conditionalJoins D mul)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramCarrier.carrier D I diagrams))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo objects diagrams objImage))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleMapFamily.arrows D mul diagrams S))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo maps S mapImage))
-    (.imp (ForcingEligibleSystem.system D objects maps)
-    (.existsE (.existsE (.existsE
-      (.conj (ConstructionComponentCarrier.carrier D.succ.succ.succ I.succ.succ.succ mul.succ.succ.succ q.succ.succ.succ 2)
-      (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 0 2 1))
-      (.conj (family D.succ.succ.succ mul.succ.succ.succ objects.succ.succ.succ maps.succ.succ.succ 2 0)
-        (coherent D.succ.succ.succ I.succ.succ.succ mul.succ.succ.succ q.succ.succ.succ objects.succ.succ.succ maps.succ.succ.succ))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ForcingEligibleSystem.system_freeClosed,
-      ConstructionComponentCarrier.carrier_freeClosed,family_freeClosed,coherent_freeClosed]
-
-theorem construction_models {k : Nat} (D I mul e q diagrams objImage objects S mapImage maps : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence D I mul e q diagrams objImage objects S mapImage maps)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (constructionSentence D I mul e q diagrams objImage objects S mapImage maps)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ForcingDiagramCarrier.carrier_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingEligibleMapFamily.arrows_semantics (M := M),ForcingEligibleSystem.system_semantics hM,
-    ConstructionComponentCarrier.carrier_semantics hM,family_semantics hM,coherent_semantics hM]
-  intro hm hJ hDiagrams hObj hS hMaps hSys
-  obtain ⟨vertices,hVertices⟩ := ConstructionComponentCarrier.exists_carrier hM (bound D) (bound I) (bound mul) (bound q)
-  obtain ⟨image,fibers,hFibers,hFamily⟩ := exists_family hM hDiagrams hObj hVertices
-  exact ⟨vertices,image,fibers,hVertices,hFibers,hFamily,
-    coherent_of_system hM hm hJ hDiagrams hObj hS hMaps hSys⟩
-
-theorem construction_kernel_certificate {k : Nat} (D I mul e q diagrams objImage objects S mapImage maps : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (constructionSentence D I mul e q diagrams objImage objects S mapImage maps)) :=
-  ModelTransfer.derives (fun _ hM => construction_models D I mul e q diagrams objImage objects S mapImage maps hM)
+interpret_project_formula arrowMap {m} (maps v w X Y b) ↔ ArrowMap
+  closed_with [ConstructionComponentCarrier.code_freeClosed, ProjectSyntax.freeClosed]
+  interpreted_with [ConstructionComponentCarrier.code_semantics hM,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    KuratowskiZF.source_code, ForcingEligibleRestriction.edgeLaw_semantics (M := M),
+    ForcingSupportSize.injection_semantics (M := M)]
 
 end PPAC.Migration.ForcingComponentFibers

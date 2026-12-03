@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.SuccessorRecursion
+import PPAC.Migration.Internal.NaturalRecursionLaws
 
 /-! 算术推导只包装四个原公理与三个明确分离实例，不包含算术或递推结论。 -/
 namespace PPAC.Migration.Internal.ArithmeticContext

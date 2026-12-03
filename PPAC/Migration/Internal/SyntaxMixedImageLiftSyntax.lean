@@ -19,13 +19,11 @@ theorem lifted_rename {m j} (w R S r s a b c d A C n k h : Fin m) (ρ : Fin m �
     (lifted w R S r s a b c d A C n k h).rename ρ = lifted (ρ w) (ρ R) (ρ S) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ n) (ρ k) (ρ h) := by
   simp only [lifted, body, Formula.rename, SyntaxTermImagePushBoth.both_rename, SyntaxTermImagePrefixSyntax.prefixed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem tail_rename {m j} (w R S r s a b c d A C n k : Fin m) (ρ : Fin m → Fin j) :
-    (tail w R S r s a b c d A C n k).rename ρ = tail (ρ w) (ρ R) (ρ S) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ n) (ρ k) := by
-  simp only [tail, Formula.rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename tail {m j} (w R S r s a b c d A C n k) with ρ using
+  [Formula.rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsPair_rename {m j} (w R S r s a b c d A C n : Fin m) (ρ : Fin m → Fin j) :
-    (existsPair w R S r s a b c d A C n).rename ρ = existsPair (ρ w) (ρ R) (ρ S) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ n) := by
-  simp only [existsPair, Formula.rename, tail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsPair {m j} (w R S r s a b c d A C n) with ρ using
+  [Formula.rename, tail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_lifted {m} {Γ : Context m} (w R S r s a b c d A C n k h g : Fin m)
     (hb : Derives Γ (SyntaxTermImagePushBoth.both w R S c d C d r s a b g h)) (hp : Derives Γ (SyntaxTermImagePrefixSyntax.prefixed w g a C d n A k)) :

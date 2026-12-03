@@ -8,9 +8,8 @@ def correct {m} (w z i : Fin m) : Formula m := .all
   ((get w.castSucc z.castSucc i.castSucc (Fin.last m)).imp (empty (Fin.last m)))
 def matrix : Formula 3 := correct 0 1 2
 
-theorem correct_rename {m l} (w z i : Fin m) (ρ : Fin m → Fin l) :
-    (correct w z i).rename ρ = correct (ρ w) (ρ z) (ρ i) := by
-  simp only [correct, Formula.rename, get_rename, empty_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename correct {m l} (w z i) with ρ using
+  [Formula.rename, get_rename, empty_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {m} (ρ : Fin 2 → Fin m) (i : Fin m) :
     MinimalPredicates.pred matrix ρ i = correct (ρ 0) (ρ 1) i := by

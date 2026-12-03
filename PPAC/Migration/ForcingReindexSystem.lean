@@ -4,20 +4,14 @@ availability, native restrictions and actual function-family uniqueness. -/
 import PPAC.Migration.ForcingSystemFibers
 
 namespace PPAC.Migration.ForcingReindexSystem
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo Injection)
 open ForcingConditionGraphs (CompositionGraph Permutation)
 open ForcingSystemAvailability (Available Carrier)
 open ForcingSystemFibers (Fiber)
 open ForcingEligibleRestriction (Restricts)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 3000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Apps (D pi objects targets apps : M.Carrier .set) : Prop :=
   ∀ r R Or OR, CompositionGraph D pi r R → PureKuratowski.PairMember M r Or objects →
@@ -146,98 +140,5 @@ theorem fiber_bijection (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨x,_,hxy⟩ := hData.2 y ((hY y).mp hy).1
   have hx := (hImage x y hxy).mpr hy
   exact ⟨x,hx,(hEdge x y).mpr ⟨hxy,hx⟩⟩
-
-def AllFibers (D mul pi objects maps targets targetMaps apps : M.Carrier .set) : Prop :=
-  ∀ r R Or OR a i U X Y, CompositionGraph D pi r R → PureKuratowski.PairMember M r Or objects →
-    PureKuratowski.PairMember M R OR targets → PureKuratowski.PairMember M r a apps →
-    Fiber D mul objects maps r Or i U X → Fiber D mul targets targetMaps R OR i U Y →
-    ∃ b, Injection X Y b ∧ Restricts b a X ∧
-      ∀ y, (Project.FirstOrderSemantics.reduct M).mem y Y →
-        ∃ x, (Project.FirstOrderSemantics.reduct M).mem x X ∧ PureKuratowski.PairMember M x y b
-
-
-def appsF {m : Nat} (D pi objects targets apps : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph D.succ.succ.succ.succ pi.succ.succ.succ.succ 3 2)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge objects.succ.succ.succ.succ 3 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge targets.succ.succ.succ.succ 2 0)) (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge apps.succ.succ.succ.succ.succ 4 0)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection 0 2 1)) (.forallE (.imp (.mem (.bound 0) (.bound 2)) (.existsE (.conj (.mem (.bound 0) (.bound 4)) (ProjectSyntax.encode id (Source.SetLanguage.edge 2 0 1))))))))))))))))
-
-theorem appsF_freeClosed {m : Nat} (D pi objects targets apps : Fin m) :
-    (appsF D pi objects targets apps).FreeClosed := by
-  simp -implicitDefEqProofs [appsF,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem appsF_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D pi objects targets apps : Fin m) :
-    Project.Formula.satisfies env (appsF D pi objects targets apps) ↔ Apps (env.bound D) (env.bound pi) (env.bound objects) (env.bound targets) (env.bound apps) := by
-  simp only [appsF,Apps,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingConditionGraphs.compositionGraph_semantics (M := M),KuratowskiZF.source_edge,ForcingSupportSize.injection_semantics (M := M)]
-  rfl
-
-def natural {m : Nat} (D pi maps targetMaps apps : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 13 11)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 12 10)) (.imp (ProjectSyntax.encode id (PairSyntax.ordered 9 12 13)) (.imp (ProjectSyntax.encode id (PairSyntax.ordered 8 10 11)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge maps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9 7)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge targetMaps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 6)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge apps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 13 5)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge apps.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 12 4)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 7 3 2)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 4 3 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 5 2 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge 6 1 0)))))))))))))))))))))))))))
-
-theorem natural_freeClosed {m : Nat} (D pi maps targetMaps apps : Fin m) :
-    (natural D pi maps targetMaps apps).FreeClosed := by
-  simp -implicitDefEqProofs [natural,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem natural_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D pi maps targetMaps apps : Fin m) :
-    Project.Formula.satisfies env (natural D pi maps targetMaps apps) ↔ Natural (env.bound D) (env.bound pi) (env.bound maps) (env.bound targetMaps) (env.bound apps) := by
-  simp only [natural,Natural,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingConditionGraphs.compositionGraph_semantics (M := M),KuratowskiZF.source_edge,KuratowskiZF.source_code]
-  rfl
-
-def preservesAvailability {m : Nat} (D mul pi objects maps targets targetMaps apps : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph D.succ.succ.succ.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ.succ.succ.succ 7 6)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge objects.succ.succ.succ.succ.succ.succ.succ.succ 7 5)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge targets.succ.succ.succ.succ.succ.succ.succ.succ 6 4)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge apps.succ.succ.succ.succ.succ.succ.succ.succ 7 3)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 3 2 1)) (.imp (.mem (.bound 0) (.bound D.succ.succ.succ.succ.succ.succ.succ.succ)) (.iff (ProjectSyntax.encode id (ForcingSystemAvailability.available D.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ targets.succ.succ.succ.succ.succ.succ.succ.succ targetMaps.succ.succ.succ.succ.succ.succ.succ.succ 6 1 0)) (ProjectSyntax.encode id (ForcingSystemAvailability.available D.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ.succ.succ 7 2 0)))))))))))))))))
-
-theorem preservesAvailability_freeClosed {m : Nat} (D mul pi objects maps targets targetMaps apps : Fin m) :
-    (preservesAvailability D mul pi objects maps targets targetMaps apps).FreeClosed := by
-  simp -implicitDefEqProofs [preservesAvailability,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem preservesAvailability_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul pi objects maps targets targetMaps apps : Fin m) :
-    Project.Formula.satisfies env (preservesAvailability D mul pi objects maps targets targetMaps apps) ↔ PreservesAvailability (env.bound D) (env.bound mul) (env.bound pi) (env.bound objects) (env.bound maps) (env.bound targets) (env.bound targetMaps) (env.bound apps) := by
-  simp only [preservesAvailability,PreservesAvailability,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingConditionGraphs.compositionGraph_semantics (M := M),KuratowskiZF.source_edge,Project.Formula.satisfies_iff_iff,ForcingSystemAvailability.available_semantics (M := M)]
-  rfl
-
-def allFibers {m : Nat} (D mul pi objects maps targets targetMaps apps : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph D.succ.succ.succ.succ.succ.succ.succ.succ.succ pi.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 7)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge objects.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 6)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge targets.succ.succ.succ.succ.succ.succ.succ.succ.succ 7 5)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge apps.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 4)) (.imp (ProjectSyntax.encode id (ForcingSystemFibers.fiber D.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ objects.succ.succ.succ.succ.succ.succ.succ.succ.succ maps.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 6 3 2 1)) (.imp (ProjectSyntax.encode id (ForcingSystemFibers.fiber D.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ targets.succ.succ.succ.succ.succ.succ.succ.succ.succ targetMaps.succ.succ.succ.succ.succ.succ.succ.succ.succ 7 5 3 2 0)) (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection 0 2 1)) (.conj (ProjectSyntax.encode id (RestrictionSyntax.edgeLaw 0 5 2)) (.forallE (.imp (.mem (.bound 0) (.bound 2)) (.existsE (.conj (.mem (.bound 0) (.bound 4)) (ProjectSyntax.encode id (Source.SetLanguage.edge 2 0 1))))))))))))))))))))))))
-
-theorem allFibers_freeClosed {m : Nat} (D mul pi objects maps targets targetMaps apps : Fin m) :
-    (allFibers D mul pi objects maps targets targetMaps apps).FreeClosed := by
-  simp -implicitDefEqProofs [allFibers,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem allFibers_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul pi objects maps targets targetMaps apps : Fin m) :
-    Project.Formula.satisfies env (allFibers D mul pi objects maps targets targetMaps apps) ↔ AllFibers (env.bound D) (env.bound mul) (env.bound pi) (env.bound objects) (env.bound maps) (env.bound targets) (env.bound targetMaps) (env.bound apps) := by
-  simp only [allFibers,AllFibers,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingConditionGraphs.compositionGraph_semantics (M := M),KuratowskiZF.source_edge,ForcingSystemFibers.fiber_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M),ForcingEligibleRestriction.edgeLaw_semantics (M := M)]
-  rfl
-
-def transportSentence {k : Nat} (D I mul e diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps pi : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul e)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I pi)) (.imp (ProjectSyntax.encode id (ForcingDiagramCarrier.carrier D I diagrams)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo objects diagrams objImage)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo targets diagrams targetImage)) (.imp (ProjectSyntax.encode id (ForcingEligibleMapFamily.arrows D mul diagrams S)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo maps S mapImage)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo targetMaps S targetMapImage)) (.imp (ForcingEligibleSystem.system D objects maps) (.imp (ForcingEligibleSystem.system D targets targetMaps) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo apps diagrams appImage)) (.imp (appsF D pi objects targets apps) (.imp (natural D pi maps targetMaps apps) (.conj (preservesAvailability D mul pi objects maps targets targetMaps apps) (allFibers D mul pi objects maps targets targetMaps apps)))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ForcingEligibleSystem.system_freeClosed,appsF_freeClosed,natural_freeClosed,preservesAvailability_freeClosed,allFibers_freeClosed]
-
-theorem transport_models {k : Nat} (D I mul e diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps pi : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (transportSentence D I mul e diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps pi)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (transportSentence D I mul e diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps pi)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingConditionGraphs.permutation_semantics (M := M),ForcingDiagramCarrier.carrier_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M),ForcingEligibleMapFamily.arrows_semantics (M := M),
-    ForcingEligibleSystem.system_semantics hM,appsF_semantics hM,natural_semantics hM,preservesAvailability_semantics hM,allFibers_semantics hM]
-  intro hm hp hDiagrams hObj hTargets hS hMaps hTargetMaps hSys hTSys hAppMap hApps hNatural
-  have hPres : PreservesAvailability (bound D) (bound mul) (bound pi) (bound objects) (bound maps) (bound targets) (bound targetMaps) (bound apps) :=
-    fun _ _ _ _ _ _ _ _ hR hr hT ha hxy hn => available_iff hM hm hp hDiagrams hObj hTargets hS hMaps hTargetMaps hSys hTSys hAppMap hApps hNatural hR hr hT ha hxy hn
-  exact ⟨hPres,fun _ _ _ _ _ _ _ _ _ hR hr hT ha hX hY => fiber_bijection hM hAppMap hApps hPres hR hr hT ha hX hY⟩
-
-theorem transport_kernel_certificate {k : Nat} (D I mul e diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps pi : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (transportSentence D I mul e diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps pi)) :=
-  ModelTransfer.derives (fun _ hM => transport_models D I mul e diagrams objImage objects S mapImage maps targetImage targets targetMapImage targetMaps appImage apps pi hM)
 
 end PPAC.Migration.ForcingReindexSystem

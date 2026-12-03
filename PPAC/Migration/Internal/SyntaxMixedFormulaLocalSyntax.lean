@@ -24,9 +24,7 @@ theorem cases_rename {m k} (w R S a b c d h n q : Fin m) (ρ : Fin m → Fin k) 
 def content {m} (w R S a b c d h n q : Fin m) : Formula m :=
   (FormulaCodeSyntax.formulaCode w n a b).conj (cases w R S a b c d h n q)
 
-theorem content_rename {m k} (w R S a b c d h n q : Fin m) (ρ : Fin m → Fin k) :
-    (content w R S a b c d h n q).rename ρ = content (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ h) (ρ n) (ρ q) := by
-  simp only [content, Formula.rename, FormulaCodeSyntax.formulaCode_rename, cases_rename]
+derive_rename content {m k} (w R S a b c d h n q) with ρ using [Formula.rename, FormulaCodeSyntax.formulaCode_rename, cases_rename]
 
 theorem subst_R {m} {Γ : Context m} (w R S a b c d h n q R1 : Fin m)
     (he : Derives Γ (.equal R R1)) (hc : Derives Γ (content w R S a b c d h n q)) :
@@ -109,38 +107,5 @@ theorem content_subst {m} {Γ : Context m} (w R S a b c d h n q R1 S1 a1 b1 c1 d
   have h5 := subst_d w R1 S1 a1 b1 c1 d h n q d1 (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR he)))))) h4
   have h6 := subst_q w R1 S1 a1 b1 c1 d1 h n q q1 (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR he)))))) h5
   exact h6
-
-theorem case_nullary {m} {Γ : Context m} (truth : Bool) (w R S a b c d h n q : Fin m)
-    (hc : Derives Γ (SyntaxMixedFormulaAtomSyntax.nullary truth w a b c d n q)) : Derives Γ (cases w R S a b c d h n q) := by
-  cases truth
-  · exact .disjL (.disjL hc)
-  · exact .disjL (.disjR hc)
-
-theorem case_membership {m} {Γ : Context m} (w R S a b c d h n q : Fin m)
-    (hc : Derives Γ (SyntaxMixedFormulaAtomSyntax.membership w R S a b c d n q)) : Derives Γ (cases w R S a b c d h n q) := by
-  exact (.disjR (.disjL hc))
-
-theorem case_equality {m} {Γ : Context m} (w R S a b c d h n q : Fin m)
-    (hc : Derives Γ (SyntaxMixedFormulaAtomSyntax.equality w R S a b c d n q)) : Derives Γ (cases w R S a b c d h n q) := by
-  exact (.disjR (.disjR (.disjL hc)))
-
-theorem case_negation {m} {Γ : Context m} (w R S a b c d h n q : Fin m)
-    (hc : Derives Γ (SyntaxMixedFormulaLogicalSyntax.single 4 false w h R S a b c d n q)) : Derives Γ (cases w R S a b c d h n q) := by
-  exact (.disjR (.disjR (.disjR (.disjL hc))))
-
-theorem case_binary {m} {Γ : Context m} (kind : Fin 4) (w R S a b c d h n q : Fin m)
-    (hc : Derives Γ (SyntaxMixedFormulaLogicalSyntax.binary kind w h R S a b c d n q)) : Derives Γ (cases w R S a b c d h n q) := by
-  have hk : kind = (0 : Fin 4) ∨ kind = 1 ∨ kind = 2 ∨ kind = 3 := by omega
-  rcases hk with rfl | rfl | rfl | rfl
-  · exact (.disjR (.disjR (.disjR (.disjR (.disjL hc)))))
-  · exact (.disjR (.disjR (.disjR (.disjR (.disjR (.disjL hc))))))
-  · exact (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjL hc)))))))
-  · exact (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjL hc))))))))
-
-theorem case_quantified {m} {Γ : Context m} (universal : Bool) (w R S a b c d h n q : Fin m)
-    (hc : Derives Γ (SyntaxMixedFormulaLogicalSyntax.single (SyntaxLogicalSyntax.quantifierTag universal) true w h R S a b c d n q)) : Derives Γ (cases w R S a b c d h n q) := by
-  cases universal
-  · exact (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR hc)))))))))
-  · exact (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjR (.disjL hc)))))))))
 
 end PPAC.Migration.Internal.SyntaxMixedFormulaLocalSyntax

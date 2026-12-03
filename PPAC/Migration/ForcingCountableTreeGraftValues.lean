@@ -73,14 +73,6 @@ def pullback {n} (z i U X V W : Term n) : Formula 1 n :=
       (Formula.orderedPairMem 𝒞 .newest (.bound 1) V.weaken.weaken.weaken)))))))
 derive_free_closed pullback
 
-theorem pullback_semantics {n} (hE : Extensional M) (ρ : Env M n) (z i U X V W : Term n) :
-    Formula.satisfies ρ (pullback (𝒞 := 𝒞) z i U X V W) ↔
-      Pullback I (z.eval ρ) (i.eval ρ) (U.eval ρ) (X.eval ρ) (V.eval ρ) (W.eval ρ) := by
-  simp only [pullback, Pullback, Formula.satisfies_conj_iff, Formula.satisfies_isFunctionFromTo_iff I hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, cons_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
-
 theorem pullback_exists (hZF : M.Models ZF) {w S A z R C H a T F i U G X V : M.Domain}
     (hw : M.IsOmega w) (hS : ExistingFiniteSequenceBounds.Fseq_space_d I w w S)
     (hz : ∀ p, ¬ M.mem p z) (hC : Carrier I w S A z R C) (hH : M.IsSetFunctionFromTo I H w C)
@@ -230,61 +222,6 @@ def evaluatedGraft {n} (z H a C E op f : Term n) : Formula 1 n :=
       f.weaken.weaken.weaken.weaken .newest))))))))
 derive_free_closed evaluatedGraft
 
-theorem evaluatedGraft_semantics {n} (hExt : Extensional M) (ρ : Env M n) (z H a C E op f : Term n) :
-    Formula.satisfies ρ (evaluatedGraft (𝒞 := 𝒞) z H a C E op f) ↔
-      ∃ T F c x, Graft I (z.eval ρ) (H.eval ρ) (a.eval ρ) T F ∧ I.Codes c T F ∧ M.mem c (C.eval ρ) ∧
-        M.PairMember I c x (E.eval ρ) ∧ Values I (op.eval ρ) (a.eval ρ) (f.eval ρ) x := by
-  simp only [evaluatedGraft, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    graft_semantics I hExt, I.satisfies_code_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_orderedPairMem_iff I, rel_semantics I, Definitional.Term.eval_weaken]
-  rfl
-
-/-- All internal omega-families and argument graphs, on the same full tree carrier. -/
-def graftSentence (𝒞 : OrderedPairConvention) : Sentence where
-  formula := Formula.forallClosure 13 (.imp (Formula.isOmega (.bound 0))
-    (.imp (ExistingFiniteSequenceBounds.fseq_space_m (𝒞 := 𝒞) (.bound 0) (.bound 0) (.bound 1))
-    (.imp (.forallE (.neg (.mem .newest (.bound 4))))
-    (.imp (.mem (.bound 3) (.bound 0))
-    (.imp (edges (𝒞 := 𝒞) (.bound 0) (.bound 1) (.bound 4))
-    (.imp (carrier (𝒞 := 𝒞) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5))
-    (.imp (roots (𝒞 := 𝒞) (.bound 0) (.bound 6) (.bound 7) (.bound 8) (.bound 3) (.bound 5) (.bound 9))
-    (.imp (Formula.isFunctionFromTo 𝒞 (.bound 10) (.bound 0) (.bound 5))
-    (.imp (.mem (.bound 11) (.bound 2))
-    (.imp (Formula.isFunctionFromTo 𝒞 (.bound 12) (.bound 0) (.bound 6))
-    (.imp (Formula.isComposition 𝒞 (.bound 12) (.bound 9) (.bound 10))
-    (evaluatedGraft (𝒞 := 𝒞) (.bound 3) (.bound 10) (.bound 11) (.bound 5) (.bound 9)
-      (.bound 7) (.bound 12)))))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-
-include I in
-theorem graft_models (hZF : M.Models ZF) : M.SatisfiesSentence (graftSentence 𝒞) := by
-  apply (Structure.satisfiesSentence_iff M _).mpr
-  intro free
-  apply (Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Formula.satisfies_imp_iff, Formula.satisfies_isOmega_iff,
-    ExistingFiniteSequenceBounds.fseq_space_sat_l I hZF.1,
-    Formula.satisfies_forall_iff, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
-    edges_semantics I hZF.1, carrier_semantics I hZF.1, roots_semantics I hZF.1,
-    Formula.satisfies_isFunctionFromTo_iff I hZF.1, evaluatedGraft_semantics I hZF.1]
-  intro hw hS hz hzw hR hC hE hH ha hf hcomp
-  have he : ∀ n y, M.PairMember I n y (bound 12) ↔
-      ∃ c, M.PairMember I n c (bound 10) ∧ M.PairMember I c y (bound 9) := by
-    simp only [Formula.isComposition, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-      Formula.satisfies_exists_iff, Formula.satisfies_conj_iff, Formula.satisfies_orderedPairMem_iff I,
-      Definitional.Term.eval_weaken] at hcomp
-    exact hcomp
-  exact evaluated_graft I hZF hw hS hz hzw hR hC hH ha hE hf he
-
-open YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
 attribute [local implicit_reducible] SetTheory.signature FirstOrderSemantics.reduct
-
-theorem graft_kernel_certificate : FirstOrder.Derives nativeZF []
-    (fo_sentence (graftSentence PureKuratowskiProject.convention)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact (FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) _).mpr
-    (graft_models (KuratowskiZF.interpretation hM) (ModelTransfer.project_models_iff.mp hM))
 
 end PPAC.Migration.ForcingCountableTreeGraftValues

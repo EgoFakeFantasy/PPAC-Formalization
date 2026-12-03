@@ -32,11 +32,8 @@ theorem value_diagonal {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (r a i 
 
 theorem graph_diagonal {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c u v g : Fin m)
     (hw : Derives Γ (omega w)) (hd : Derives Γ (diagonal r)) (hl : Derives Γ (lifted w r a c u v g)) : Derives Γ (diagonal g) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let E := edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] E : edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ E
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw E)
   have hd2 : Derives Δ (diagonal r.castSucc.castSucc) := of_eq (by simp only [Formula.raise, diagonal_rename]) (SyntaxRenameBinders.under_2 hd E)

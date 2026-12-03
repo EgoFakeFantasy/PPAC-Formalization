@@ -3,18 +3,11 @@ SumCut used by probe heightIntervals. No Base estimate is reproved. -/
 import PPAC.Migration.ConstructionCutDifference
 
 namespace PPAC.Migration.ConstructionPrincipalSumBridge
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity ConstructionRealCuts
-open ConstructionFractionAddition (Sum)
 open ConstructionPrincipalAddition (PrincipalAdd)
 open ConstructionCutAddition (SumCut)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Existing principal addition and the current general cut addition have
 exactly the same value, including zero and equivalent fraction codes. -/

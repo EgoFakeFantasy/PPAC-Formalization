@@ -37,12 +37,8 @@ theorem bound_reads {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r f g a
     (hl : Derives Γ (SyntaxIndexLiftSyntax.lifted w r a c A C L))
     (hn : Derives Γ (SyntaxMixedImageBinderSyntax.ready w f g a b c d A C K H U V z n)) :
     Derives Γ (reads true w L K) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let E := edge L.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc
-  let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
+  assume_object [3] E : edge L.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
   have hZ1 := ZFContext.rename hZ Fin.castSucc
   have hw1 := Derives.rename Fin.castSucc hw
   have hm1 := Derives.rename Fin.castSucc hm
@@ -65,12 +61,8 @@ theorem free_reads {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w s f g a 
     (hw : Derives Γ (omega w)) (hm : Derives Γ (SyntaxVariableImageSyntax.mapped false w s b c d g))
     (hn : Derives Γ (SyntaxMixedImageBinderSyntax.ready w f g a b c d A C K H U V z n)) :
     Derives Γ (reads false w s H) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let E := edge s.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc
-  let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
+  assume_object [3] E : edge s.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
   have hZ1 := ZFContext.rename hZ Fin.castSucc
   have hw1 := Derives.rename Fin.castSucc hw
   have hm1 := Derives.rename Fin.castSucc hm

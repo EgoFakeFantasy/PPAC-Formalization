@@ -28,8 +28,4 @@ theorem images_rename {m k} {bound free : PureSyntaxQuotation.Ctx} (values : Lis
     (w L : Fin m) (ρ : Fin m → Fin k) : (images values w L).rename ρ = images values (ρ w) (ρ L) :=
   OriginalTreeQuotationSyntax.forest_rename _ w L ρ
 
-theorem existsImages_rename {m k} {bound free : PureSyntaxQuotation.Ctx} (values : List (PureSyntaxQuotation.Tm bound free))
-    (w : Fin m) (ρ : Fin m → Fin k) : (existsImages values w).rename ρ = existsImages values (ρ w) :=
-  OriginalTreeQuotationSyntax.forestExists_rename _ w ρ
-
 end PPAC.Migration.Internal.TermImageQuotationSyntax

@@ -17,22 +17,18 @@ def uniqueValue {n m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a r : Fin m)
     ((evaluation p (paramsUp (paramsUp ρ)) w.castSucc.castSucc a.castSucc.castSucc r.castSucc.castSucc (Fin.last (m+1))).imp
       (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
 
-theorem trace_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a r d f : Fin m) (s : Fin m → Fin k) :
-    (trace p ρ w a r d f).rename s = trace p (fun i => s (ρ i)) (s w) (s a) (s r) (s d) (s f) := by
+derive_rename trace {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a r d f : Fin m) (s : Fin m → Fin k) by
   simp only [trace, Formula.rename, successor_rename, OrdinalRecursionSyntax.recursor_rename, extend_rename]
 theorem witness_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a r y : Fin m) (s : Fin m → Fin k) :
     (witness p ρ w a r y).rename (Formula.liftRen (Formula.liftRen s)) = witness p (fun i => s (ρ i)) (s w) (s a) (s r) (s y) := by
   simp only [witness, Formula.rename, trace_rename, edge_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem evaluation_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a r y : Fin m) (s : Fin m → Fin k) :
-    (evaluation p ρ w a r y).rename s = evaluation p (fun i => s (ρ i)) (s w) (s a) (s r) (s y) := by
+derive_rename evaluation {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a r y : Fin m) (s : Fin m → Fin k) by
   simp only [evaluation, Formula.rename, witness_rename]
-theorem existsValue_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a r : Fin m) (s : Fin m → Fin k) :
-    (existsValue p ρ w a r).rename s = existsValue p (fun i => s (ρ i)) (s w) (s a) (s r) := by
+derive_rename existsValue {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a r : Fin m) (s : Fin m → Fin k) by
   simp only [existsValue, Formula.rename, evaluation_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem uniqueValue_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a r : Fin m) (s : Fin m → Fin k) :
-    (uniqueValue p ρ w a r).rename s = uniqueValue p (fun i => s (ρ i)) (s w) (s a) (s r) := by
+derive_rename uniqueValue {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (w a r : Fin m) (s : Fin m → Fin k) by
   simp only [uniqueValue, Formula.rename, evaluation_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 

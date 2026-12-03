@@ -1,18 +1,13 @@
 /- Internal rational addition for pinned Base.margin / HeightCost arithmetic.
 All natural arithmetic is reused from the native library. Equivalent rational
 representations remain codes; order/equivalence compatibility is proved below. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionRealCuts
 
 namespace PPAC.Migration.ConstructionFractionAddition
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem add_range (hM : FirstOrder.Theory.Models M nativeZF) {w a b s : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
@@ -186,17 +181,11 @@ def dataF {m : Nat} (a b c d n den : Fin m) : Project.Formula 1 m :=
       (.conj (Project.Formula.isOrdinalAddition PureKuratowskiProject.convention (.bound n.succ.succ) (.bound 1) (.bound 0))
         (Project.Formula.isOrdinalMultiplication PureKuratowskiProject.convention (.bound den.succ.succ) (.bound b.succ.succ) (.bound d.succ.succ))))))
 
-theorem dataF_freeClosed {m : Nat} (a b c d n den : Fin m) : (dataF a b c d n den).FreeClosed := by
-  simp -implicitDefEqProofs [dataF,Definitional.Formula.FreeClosed]
-
-theorem dataF_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (a b c d n den : Fin m) :
-    Project.Formula.satisfies env (dataF a b c d n den) ↔
-      Data hM (env.bound a) (env.bound b) (env.bound c) (env.bound d) (env.bound n) (env.bound den) := by
-  simp only [dataF,Data,ConstructionFractionOrder.Mul,ConstructionFractionDensity.Add,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
+interpret_project_formula dataF {m} (a b c d n den) ↔ Data hM
+  closed_with []
+  interpreted_with [ConstructionFractionOrder.Mul, ConstructionFractionDensity.Add,
     Project.Formula.satisfies_isOrdinalMultiplication_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isOrdinalAddition_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),Project.Term.eval_bound]
-  rfl
+    Project.Formula.satisfies_isOrdinalAddition_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)]
 
 def sum {m : Nat} (w q r s : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.existsE (.existsE (.existsE (.existsE
@@ -205,84 +194,8 @@ def sum {m : Nat} (w q r s : Fin m) : Project.Formula 1 m :=
         (.conj (coordinates w.succ.succ.succ.succ.succ.succ s.succ.succ.succ.succ.succ.succ 1 0)
           (dataF (5 : Fin (m+6)) 4 3 2 1 0)))))))))
 
-theorem sum_freeClosed {m : Nat} (w q r s : Fin m) : (sum w q r s).FreeClosed := by
-  simp -implicitDefEqProofs [sum,Definitional.Formula.FreeClosed,coordinates_freeClosed,dataF_freeClosed]
-
-theorem sum_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w q r s : Fin m) :
-    Project.Formula.satisfies env (sum w q r s) ↔ Sum hM (env.bound w) (env.bound q) (env.bound r) (env.bound s) := by
-  simp only [sum,Sum,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,coordinates_semantics hM,dataF_semantics hM]
-  rfl
-
-def totalUnique {m : Nat} (w : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.imp (fraction w.succ.succ 1) (.imp (fraction w.succ.succ 0)
-    (.existsE (.conj (sum w.succ.succ.succ 2 1 0) (.forallE (.imp
-      (sum w.succ.succ.succ.succ 3 2 0) (Project.Formula.extensionalEq (.bound 0) (.bound 1)))))))))
-
-theorem totalUnique_freeClosed {m : Nat} (w : Fin m) : (totalUnique w).FreeClosed := by
-  simp -implicitDefEqProofs [totalUnique,Definitional.Formula.FreeClosed,fraction_freeClosed,sum_freeClosed]
-
-theorem totalUnique_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w : Fin m) :
-    Project.Formula.satisfies env (totalUnique w) ↔ ∀ q r, Fraction (env.bound w) q → Fraction (env.bound w) r →
-      ∃ s, Sum hM (env.bound w) q r s ∧ ∀ t, Sum hM (env.bound w) q r t → t = s := by
-  simp only [totalUnique,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,fraction_semantics hM,sum_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound]
-  rfl
-
-def commutative {m : Nat} (w : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.forallE (.imp (sum w.succ.succ.succ 2 1 0) (sum w.succ.succ.succ 1 2 0))))
-
-theorem commutative_freeClosed {m : Nat} (w : Fin m) : (commutative w).FreeClosed := by
-  simp -implicitDefEqProofs [commutative,Definitional.Formula.FreeClosed,sum_freeClosed]
-
-theorem commutative_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w : Fin m) :
-    Project.Formula.satisfies env (commutative w) ↔ ∀ q r s, Sum hM (env.bound w) q r s → Sum hM (env.bound w) r q s := by
-  simp only [commutative,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,sum_semantics hM]
-  rfl
-
-def orderReflection {m : Nat} (w : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.forallE (.forallE (.forallE (.imp
-    (sum w.succ.succ.succ.succ.succ 4 2 1) (.imp (sum w.succ.succ.succ.succ.succ 3 2 0)
-      (.conj (.iff (le w.succ.succ.succ.succ.succ 1 0) (le w.succ.succ.succ.succ.succ 4 3))
-        (.iff (lt w.succ.succ.succ.succ.succ 1 0) (lt w.succ.succ.succ.succ.succ 4 3)))))))))
-
-theorem orderReflection_freeClosed {m : Nat} (w : Fin m) : (orderReflection w).FreeClosed := by
-  simp -implicitDefEqProofs [orderReflection,Definitional.Formula.FreeClosed,sum_freeClosed,le_freeClosed,lt_freeClosed]
-
-theorem orderReflection_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w : Fin m) :
-    Project.Formula.satisfies env (orderReflection w) ↔ ∀ q r t s v,
-      Sum hM (env.bound w) q t s → Sum hM (env.bound w) r t v →
-        (Le hM (env.bound w) s v ↔ Le hM (env.bound w) q r) ∧
-        (Lt hM (env.bound w) s v ↔ Lt hM (env.bound w) q r) := by
-  simp only [orderReflection,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,sum_semantics hM,le_semantics hM,lt_semantics hM]
-  rfl
-
-def additionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 1 (.imp (Project.Formula.isOmega (.bound 0))
-    (.conj (totalUnique (0 : Fin 1)) (.conj (commutative (0 : Fin 1)) (orderReflection (0 : Fin 1)))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,totalUnique_freeClosed,commutative_freeClosed,orderReflection_freeClosed]
-
-theorem addition_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence additionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) additionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_conj_iff,totalUnique_semantics hM,commutative_semantics hM,orderReflection_semantics hM]
-  intro hw
-  refine ⟨?_,fun _ _ _ hs => sum_comm hM hw hs,fun _ _ _ _ _ hs hu =>
-    ⟨sum_right_le_iff hM hw hs hu,sum_right_lt_iff hM hw hs hu⟩⟩
-  intro q r hq hr
-  obtain ⟨s,hs⟩ := sum_exists hM hw hq hr
-  exact ⟨s,hs,fun _ ht => sum_unique hM hw ht hs⟩
-
-theorem addition_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence additionSentence) := ModelTransfer.derives (fun _ hM => addition_models hM)
+interpret_project_formula sum {m} (w q r s) ↔ Sum hM
+  closed_with [coordinates_freeClosed, dataF_freeClosed]
+  interpreted_with [coordinates_semantics hM, dataF_semantics hM]
 
 end PPAC.Migration.ConstructionFractionAddition

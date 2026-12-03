@@ -32,27 +32,18 @@ def criterion {m} (w n b f : Fin m) : Formula m := (Formula.mem n w).conj (allCa
 theorem advancedCode_rename {m k} (w x b f : Fin m) (r : Fin m → Fin k) :
     (advancedCode w x b f).rename r = advancedCode (r w) (r x) (r b) (r f) := by
   simp only [advancedCode, Formula.rename, successor_rename, formulaCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem stepCheck_rename {m k} (advance : Bool) (w x b f : Fin m) (r : Fin m → Fin k) :
-    (stepCheck advance w x b f).rename r = stepCheck advance (r w) (r x) (r b) (r f) := by
+derive_rename stepCheck {m k} (advance : Bool) (w x b f : Fin m) (r : Fin m → Fin k) by
   cases advance <;> simp only [stepCheck, Bool.false_eq_true, ↓reduceIte, advancedCode_rename, formulaCode_rename]
-theorem singleFields_rename {m k} (tag : Nat) (advance : Bool) (w b f x n : Fin m) (r : Fin m → Fin k) :
-    (singleFields tag advance w b f x n).rename r = singleFields tag advance (r w) (r b) (r f) (r x) (r n) := by
+derive_rename singleFields {m k} (tag : Nat) (advance : Bool) (w b f x n : Fin m) (r : Fin m → Fin k) by
   simp only [singleFields, Formula.rename, singleCode_rename, stepCheck_rename]
-theorem binaryFields_rename {m k} (kind : Fin 4) (w b f x y n : Fin m) (r : Fin m → Fin k) :
-    (binaryFields kind w b f x y n).rename r = binaryFields kind (r w) (r b) (r f) (r x) (r y) (r n) := by
+derive_rename binaryFields {m k} (kind : Fin 4) (w b f x y n : Fin m) (r : Fin m → Fin k) by
   simp only [binaryFields, Formula.rename, binaryCode_rename, formulaCode_rename]
-theorem singleCase_rename {m k} (tag : Nat) (advance : Bool) (w b f n : Fin m) (r : Fin m → Fin k) :
-    (singleCase tag advance w b f n).rename r = singleCase tag advance (r w) (r b) (r f) (r n) := by
+derive_rename singleCase {m k} (tag : Nat) (advance : Bool) (w b f n : Fin m) (r : Fin m → Fin k) by
   simp only [singleCase, singleCaseBody, Formula.rename, contexts_rename, singleFields_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem binaryCase_rename {m k} (kind : Fin 4) (w b f n : Fin m) (r : Fin m → Fin k) :
-    (binaryCase kind w b f n).rename r = binaryCase kind (r w) (r b) (r f) (r n) := by
+derive_rename binaryCase {m k} (kind : Fin 4) (w b f n : Fin m) (r : Fin m → Fin k) by
   simp only [binaryCase, binaryCaseBody, Formula.rename, contexts_rename, binaryFields_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem allCases_rename {m k} (w n b f : Fin m) (r : Fin m → Fin k) :
-    (allCases w n b f).rename r = allCases (r w) (r n) (r b) (r f) := by
-  simp only [allCases, Formula.rename, atomic_rename, singleCase_rename, binaryCase_rename]
-theorem criterion_rename {m k} (w n b f : Fin m) (r : Fin m → Fin k) :
-    (criterion w n b f).rename r = criterion (r w) (r n) (r b) (r f) := by
-  simp only [criterion, Formula.rename, allCases_rename]
+derive_rename allCases {m k} (w n b f) with r using [Formula.rename, atomic_rename, singleCase_rename, binaryCase_rename]
+derive_rename criterion {m k} (w n b f) with r using [Formula.rename, allCases_rename]
 
 theorem intro_advanced {m} {Γ : Context m} (w x b f k : Fin m) (hk : Derives Γ (successor k b))
     (ht : Derives Γ (formulaCode w x k f)) : Derives Γ (advancedCode w x b f) := by

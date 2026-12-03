@@ -1,23 +1,18 @@
 /- Pinned BlockTowers.BlockIndex.cut/succ_inner/succ_boundary.
 Use the SAME actual block index and original internal Cover predicate.
 Actual last/zero endpoints are read from the retained complete-round trace. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionBlockIndex
 import PPAC.Migration.ConstructionFirstAppearance
 
 namespace PPAC.Migration.ConstructionBlockCuts
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionBlockIndex (Data)
 open ConstructionTowerHistory (Row)
 open ConstructionFirstAppearance (Cover)
 open ForcingWithTopCarrier (Single Empty)
 open ForcingConditionGraphs (function_input function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Cut (i j c : M.Carrier .set) : Prop :=
   ∃ p, PureKuratowski.Code M p i j ∧ Single c p
@@ -305,167 +300,15 @@ def cut {m : Nat} (i j c : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (PureKuratowskiProject.code (.bound 0) (.bound i.succ) (.bound j.succ)) (ProjectSyntax.encode
   id (ForcingWithTopCarrier.single c.succ 0))))
 
-theorem cut_freeClosed {m : Nat} (i j c : Fin m) :
-    (cut i j c).FreeClosed := by
-  simp -implicitDefEqProofs [cut,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,ProjectSyntax.freeClosed]
-
-theorem cut_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (i j c : Fin m) :
-    Project.Formula.satisfies env (cut i j c) ↔
-      Cut (env.bound i) (env.bound j) (env.bound c) := by
-  simp only [cut,Cut,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,KuratowskiZF.code_correct hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingWithTopCarrier.single_semantics (M := M)]
-  rfl
-
-def ends {m : Nat} (traces i J last : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (ConstructionTowerHistory.row
-  traces.succ.succ.succ.succ.succ.succ.succ i.succ.succ.succ.succ.succ.succ.succ
-  J.succ.succ.succ.succ.succ.succ.succ 6 last.succ.succ.succ.succ.succ.succ.succ 5 4 3 2 1 0))))))))
-
-theorem ends_freeClosed {m : Nat} (traces i J last : Fin m) :
-    (ends traces i J last).FreeClosed := by
-  simp -implicitDefEqProofs [ends,Definitional.Formula.FreeClosed,ConstructionTowerHistory.row_freeClosed]
-
-theorem ends_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (traces i J last : Fin m) :
-    Project.Formula.satisfies env (ends traces i J last) ↔
-      Ends (env.bound traces) (env.bound i) (env.bound J) (env.bound last) := by
-  simp only [ends,Ends,Project.Formula.satisfies_exists_iff,ConstructionTowerHistory.row_semantics hM]
-  rfl
+interpret_project_formula cut {m} (i j c) ↔ Cut
+  closed_with [PureKuratowskiProject.code, ProjectSyntax.freeClosed]
+  interpreted_with [KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingWithTopCarrier.single_semantics (M := M)]
 
 def inner {m : Nat} (J last I R i : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (.mem (.bound 1) (.bound last.succ.succ)) (.imp (cut i.succ.succ 1 0) (.existsE
   (.existsE (.conj (Project.Formula.isSuccessor (.bound 1) (.bound 3)) (.conj (.mem (.bound 1) (.bound
   J.succ.succ.succ.succ)) (.conj (cut i.succ.succ.succ.succ 1 0) (ConstructionFirstAppearance.cover
   I.succ.succ.succ.succ R.succ.succ.succ.succ 2 0))))))))))
-
-theorem inner_freeClosed {m : Nat} (J last I R i : Fin m) :
-    (inner J last I R i).FreeClosed := by
-  simp -implicitDefEqProofs [inner,Definitional.Formula.FreeClosed,Project.Formula.isSuccessor,cut_freeClosed,ConstructionFirstAppearance.cover_freeClosed]
-
-theorem inner_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J last I R i : Fin m) :
-    Project.Formula.satisfies env (inner J last I R i) ↔
-      Inner (env.bound J) (env.bound last) (env.bound I) (env.bound R) (env.bound i) := by
-  simp only [inner,Inner,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_isSuccessor_iff,cut_semantics hM,ConstructionFirstAppearance.cover_semantics hM]
-  rfl
-
-def boundary {m : Nat} (kappa I R zero i last : Fin m) : Project.Formula 1 m :=
-  (.forallE (.imp (.mem (.bound 0) (.bound kappa.succ)) (.imp (Project.Formula.isSuccessor (.bound 0) (.bound
-  i.succ)) (.existsE (.existsE (.conj (cut i.succ.succ.succ last.succ.succ.succ 1) (.conj (cut 2
-  zero.succ.succ.succ 0) (ConstructionFirstAppearance.cover I.succ.succ.succ R.succ.succ.succ 1 0))))))))
-
-theorem boundary_freeClosed {m : Nat} (kappa I R zero i last : Fin m) :
-    (boundary kappa I R zero i last).FreeClosed := by
-  simp -implicitDefEqProofs [boundary,Definitional.Formula.FreeClosed,Project.Formula.isSuccessor,cut_freeClosed,ConstructionFirstAppearance.cover_freeClosed]
-
-theorem boundary_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (kappa I R zero i last : Fin m) :
-    Project.Formula.satisfies env (boundary kappa I R zero i last) ↔
-      Boundary (env.bound kappa) (env.bound I) (env.bound R) (env.bound zero) (env.bound i) (env.bound last) := by
-  simp only [boundary,Boundary,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_isSuccessor_iff,cut_semantics hM,ConstructionFirstAppearance.cover_semantics hM]
-  rfl
-
-def stage {m : Nat} (kappa traces Indices I R zero i J last : Fin m) : Project.Formula 1 m :=
-  (.conj (ends traces i J last) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Indices i J)) (.conj
-  (Project.Formula.isSuccessor (.bound J) (.bound last)) (.conj (ProjectSyntax.encode id
-  (ForcingWithTopCarrier.empty zero)) (.conj (.mem (.bound zero) (.bound J)) (.conj (inner J last I R i)
-  (boundary kappa I R zero i last)))))))
-
-theorem stage_freeClosed {m : Nat} (kappa traces Indices I R zero i J last : Fin m) :
-    (stage kappa traces Indices I R zero i J last).FreeClosed := by
-  simp -implicitDefEqProofs [stage,Definitional.Formula.FreeClosed,ends_freeClosed,ProjectSyntax.freeClosed,Project.Formula.isSuccessor,inner_freeClosed,boundary_freeClosed]
-
-theorem stage_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (kappa traces Indices I R zero i J last : Fin m) :
-    Project.Formula.satisfies env (stage kappa traces Indices I R zero i J last) ↔
-      Stage (env.bound kappa) (env.bound traces) (env.bound Indices) (env.bound I) (env.bound R) (env.bound zero) (env.bound i) (env.bound J) (env.bound last) := by
-  simp only [stage,Stage,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_isSuccessor_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,ends_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingWithTopCarrier.empty_semantics (M := M),inner_semantics hM,boundary_semantics hM]
-  rfl
-
-def allSuccessors {m : Nat} (kappa traces Indices I R zero : Fin m) : Project.Formula 1 m :=
-  (.forallE (.imp (.mem (.bound 0) (.bound kappa.succ)) (.existsE (.existsE (stage kappa.succ.succ.succ
-  traces.succ.succ.succ Indices.succ.succ.succ I.succ.succ.succ R.succ.succ.succ zero.succ.succ.succ 2 1 0)))))
-
-theorem allSuccessors_freeClosed {m : Nat} (kappa traces Indices I R zero : Fin m) :
-    (allSuccessors kappa traces Indices I R zero).FreeClosed := by
-  simp -implicitDefEqProofs [allSuccessors,Definitional.Formula.FreeClosed,stage_freeClosed]
-
-theorem allSuccessors_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (kappa traces Indices I R zero : Fin m) :
-    Project.Formula.satisfies env (allSuccessors kappa traces Indices I R zero) ↔
-      AllSuccessors (env.bound kappa) (env.bound traces) (env.bound Indices) (env.bound I) (env.bound R) (env.bound zero) := by
-  simp only [allSuccessors,AllSuccessors,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_exists_iff,Project.Term.eval_bound,stage_semantics hM]
-  rfl
-
-def constructionSentence {m : Nat} (w Q R top zero one K mu history F kappa traces Indices A r I order : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOrdinal (.bound kappa)) (.imp (ConstructionBlockTraces.family w Q R top zero one K
-    mu history F kappa traces) (.imp (ConstructionBlockIndex.data kappa traces Indices A r I order)
-    (allSuccessors kappa traces Indices I order zero))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ConstructionBlockTraces.family_freeClosed,ConstructionBlockIndex.data_freeClosed,allSuccessors_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat} (w Q R top zero one K mu history F kappa traces Indices A r I order : Fin m) :
-    (Project.fo_sentence (constructionSentence w Q R top zero one K mu history F kappa traces Indices A r I order)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence w Q R top zero one K mu history F kappa traces Indices A r I order)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOrdinal_iff,Project.Term.eval_bound,ConstructionBlockTraces.family_semantics hM,ConstructionBlockIndex.data_semantics hM,allSuccessors_semantics hM]
-  exact all_successors hM
-
-theorem construction_kernel_certificate {m : Nat} (w Q R top zero one K mu history F kappa traces Indices A r I order : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence w Q R top zero one K mu history F kappa traces Indices A r I order)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact construction_models hM w Q R top zero one K mu history F kappa traces Indices A r I order
-
-def innerLimitSentence {m : Nat} (kappa traces Indices A r I R i J j c : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOrdinal (.bound kappa)) (.imp (ConstructionBlockIndex.data kappa traces Indices A r
-    I R) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Indices i J)) (.imp (.mem (.bound j) (.bound
-    J)) (.imp (cut i j c) (.imp (.neg (.existsE (ConstructionFirstAppearance.cover I.succ R.succ 0 c.succ)))
-    (.neg (.existsE (Project.Formula.isSuccessor (.bound j.succ) (.bound 0))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ConstructionBlockIndex.data_freeClosed,ProjectSyntax.freeClosed,cut_freeClosed,ConstructionFirstAppearance.cover_freeClosed,Project.Formula.isSuccessor]
-
-theorem innerLimit_models (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat} (kappa traces Indices A r I R i J j c : Fin m) :
-    (Project.fo_sentence (innerLimitSentence kappa traces Indices A r I R i J j c)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (innerLimitSentence kappa traces Indices A r I R i J j c)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOrdinal_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_isSuccessor_iff,ConstructionBlockIndex.data_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,cut_semantics hM,ConstructionFirstAppearance.cover_semantics hM]
-  exact inner_no_predecessor hM
-
-theorem innerLimit_kernel_certificate {m : Nat} (kappa traces Indices A r I R i J j c : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (innerLimitSentence kappa traces Indices A r I R i J j c)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact innerLimit_models hM kappa traces Indices A r I R i J j c
-
-def outerLimitSentence {m : Nat} (kappa traces Indices I R zero i c : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOrdinal (.bound kappa)) (.imp (allSuccessors kappa traces Indices I R zero) (.imp
-    (.mem (.bound i) (.bound kappa)) (.imp (cut i zero c) (.imp (.neg (.existsE
-    (ConstructionFirstAppearance.cover I.succ R.succ 0 c.succ))) (.neg (.existsE (Project.Formula.isSuccessor
-    (.bound i.succ) (.bound 0)))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,allSuccessors_freeClosed,cut_freeClosed,ConstructionFirstAppearance.cover_freeClosed,Project.Formula.isSuccessor]
-
-theorem outerLimit_models (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat} (kappa traces Indices I R zero i c : Fin m) :
-    (Project.fo_sentence (outerLimitSentence kappa traces Indices I R zero i c)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (outerLimitSentence kappa traces Indices I R zero i c)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOrdinal_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_isSuccessor_iff,allSuccessors_semantics hM,cut_semantics hM,ConstructionFirstAppearance.cover_semantics hM]
-  exact outer_no_predecessor hM
-
-theorem outerLimit_kernel_certificate {m : Nat} (kappa traces Indices I R zero i c : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (outerLimitSentence kappa traces Indices I R zero i c)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact outerLimit_models hM kappa traces Indices I R zero i c
 
 end PPAC.Migration.ConstructionBlockCuts

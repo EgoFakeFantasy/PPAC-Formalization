@@ -16,9 +16,7 @@ theorem row_restrict {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w p l f 
   apply eliminate_row w f i _ hr
   have hZ3 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc) R
   have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise.raise := GraphInsertElimination.under_three hq R
-  have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hs3 : Derives Δ (successor l.castSucc.castSucc.castSucc p.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
-  have hres3 : Derives Δ (RestrictionSyntax.restrict g.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc l.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, RestrictionSyntax.restrict_rename] using lift hres
+  move_facts lift with [hw => hw3, hs => hs3 : successor_rename, hres => hres3 : RestrictionSyntax.restrict_rename]
   have hR : Derives Δ R := .hyp (Or.inl rfl)
   have hil := InsertLogic.old_member _ _ _ _ hs3 (lift hi)
   have hjp := GodelPairArithmetic.successor_below hZ3 _ _ _ _ hw3 (lift hiW) (lift hp) (.conjL hR) (lift hi)
@@ -31,15 +29,10 @@ theorem row_restrict {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w p l f 
 theorem links_restrict {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w p l f g : Fin m)
     (hw : Derives Γ (omega w)) (hp : Derives Γ (.mem p w)) (hs : Derives Γ (successor l p))
     (hl : Derives Γ (links w l f)) (hr : Derives Γ (RestrictionSyntax.restrict g f l)) : Derives Γ (links w p g) := by
-  apply Derives.allI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) p.castSucc
-  let Δ := Context.add M (Context.image Formula.raise Γ)
+  assume_object [1] M : Formula.mem (Fin.last m) p.castSucc in_context Δ := (Context.image Formula.raise Γ)
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ M
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw M
-  have hs1 : Derives Δ (successor l.castSucc p.castSucc) := by simpa only [Formula.raise, successor_rename] using under hs M
-  have hl1 : Derives Δ (links w.castSucc l.castSucc f.castSucc) := by simpa only [Formula.raise, links_rename] using under hl M
-  have hr1 : Derives Δ (RestrictionSyntax.restrict g.castSucc f.castSucc l.castSucc) := by simpa only [Formula.raise, RestrictionSyntax.restrict_rename] using under hr M
+  move_facts (under · M) with [hw => hw1, hs => hs1 : successor_rename, hl => hl1 : links_rename,
+    hr => hr1 : RestrictionSyntax.restrict_rename]
   have hi : Derives Δ (.mem (Fin.last m) p.castSucc) := .hyp (Or.inl rfl)
   have hil := InsertLogic.old_member _ _ _ _ hs1 hi
   exact row_restrict hZ1 _ _ _ _ _ _ hw1 (under hp M) hs1 hr1 hi (StructuralListTraceSyntax.links_at _ _ _ _ hl1 hil)
@@ -50,15 +43,10 @@ theorem exists_prefix_trace {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
   have hsub := old_subset l d (successor_at _ _ _ _ _ _ _ ht)
   have hg := SequencePrefix.exists_prefix f d l w (ZFContext.separation hZ RestrictionSyntax.matrix)
     (ZFContext.arithmetic hZ).base.extensionality (sequence_at _ _ _ _ _ _ _ ht) hsub
-  let G := SequencePrefix.witness (Fin.last m) f.castSucc l.castSucc w.castSucc
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  change Derives Γ (.ex G) at hg
-  apply Derives.exE (p := G) hg
+  obtain_object [change] G := SequencePrefix.witness (Fin.last m) f.castSucc l.castSucc w.castSucc from hg in Δ : Γ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ G
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw G
-  have hs1 : Derives Δ (successor l.castSucc p.castSucc) := by simpa only [Formula.raise, successor_rename] using under hs G
-  have ht1 : Derives Δ (trace w.castSucc z.castSucc e.castSucc l.castSucc d.castSucc f.castSucc n.castSucc) := by simpa only [Formula.raise, trace_rename] using under ht G
-  have ha1 : Derives Δ (edge f.castSucc p.castSucc a.castSucc) := by simpa only [Formula.raise, edge_rename] using under ha G
+  move_facts (under · G) with [hw => hw1, hs => hs1 : successor_rename, ht => ht1 : trace_rename,
+    ha => ha1 : edge_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hres := Derives.conjL (Derives.conjR hG)
   have hzp := GodelUnpairArithmetic.zero_below hZ1 _ _ _ hw1 (zero_at _ _ _ _ _ _ _ ht1) (under hp G)
@@ -74,11 +62,8 @@ theorem valid_prefix {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e l 
     (hw : Derives Γ (omega w)) (hp : Derives Γ (.mem p w)) (hs : Derives Γ (successor l p))
     (ht : Derives Γ (trace w z e l d f n)) (ha : Derives Γ (edge f p a)) : Derives Γ (valid w a) := by
   have hg := exists_prefix_trace hZ w z e l d f n p a hw hp hs ht ha
-  let G := trace w.castSucc z.castSucc e.castSucc p.castSucc l.castSucc (Fin.last m) a.castSucc
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  change Derives Γ (.ex G) at hg
-  apply Derives.exE (p := G) hg
-  have hG : Derives Δ G := .hyp (Or.inl rfl)
+  obtain_object [change] hG : G := trace w.castSucc z.castSucc e.castSucc p.castSucc l.castSucc (Fin.last m) a.castSucc
+    from hg in Δ : Γ
   have hout := intro_valid _ _ _ _ _ _ _ hG
   simpa only [Formula.raise, valid_rename] using hout
 

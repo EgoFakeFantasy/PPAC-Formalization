@@ -11,17 +11,13 @@ theorem at_successor21_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   have hF0 := LogicalAbstractQueries.formula_iff hZ (0 : Fin 5) 1 w z B env hw hn hz hs
   have hF1 := LogicalAbstractQueries.formula_iff hZ (0 : Fin 5) 2 w z B env hw hn hz hs
   apply Derives.conjI
-  · apply Derives.impI
-    let E := bundle21 w env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : bundle21 w env with_fact hE
     have hf0 := Derives.impE (add (Derives.conjL hF0) E) (Derives.conjL hE)
     have hf1 := Derives.impE (add (Derives.conjL hF1) E) (Derives.conjL (Derives.conjR hE))
     have hX0 := LogicalAbstractQueries.typed_transform_iff (ZFContext.add hZ E) (0 : Fin 5) 1 3 w z A B env (add hw E) (add hn E) (add hz E) (add hA E) (add hs E) hf0
     have hX1 := LogicalAbstractQueries.typed_transform_iff (ZFContext.add hZ E) (0 : Fin 5) 2 4 w z A B env (add hw E) (add hn E) (add hz E) (add hA E) (add hs E) hf1
     exact (.conjI hf0 (.conjI hf1 (.conjI (.impE (Derives.conjL hX0) (Derives.conjL (Derives.conjR (Derives.conjR hE)))) (.impE (Derives.conjL hX1) (Derives.conjR (Derives.conjR (Derives.conjR hE)))))))
-  · apply Derives.impI
-    let E := atSuccessor21 w z A B env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : atSuccessor21 w z A B env with_fact hE
     have hf0 := (Derives.conjL hE)
     have hf1 := (Derives.conjL (Derives.conjR hE))
     have hX0 := LogicalAbstractQueries.typed_transform_iff (ZFContext.add hZ E) (0 : Fin 5) 1 3 w z A B env (add hw E) (add hn E) (add hz E) (add hA E) (add hs E) hf0
@@ -41,10 +37,8 @@ theorem at_one_bundle21_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
       (ZFContext.arithmetic (ZFContext.add hZ E)).base.union
     apply Derives.exE (p := B) he
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 5 w env Fin.castSucc) (lift hn)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (lift hz)
-    have hA1 := of_eq (successor_rename A z Fin.castSucc) (lift hA)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename,
+      hA => hA1 : successor_rename]
     have hs : Derives Δ B := .hyp (Or.inl rfl)
     have hE : Derives Δ (bundle21 w.castSucc (fun j => (env j).castSucc)) :=
       of_eq (bundle21_rename w env Fin.castSucc) (under (Derives.hyp (Γ := Context.add E Γ) (Or.inl rfl)) B)
@@ -57,10 +51,8 @@ theorem at_one_bundle21_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 5 w env Fin.castSucc) (lift hn)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (lift hz)
-    have hA1 := of_eq (successor_rename A z Fin.castSucc) (lift hA)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename,
+      hA => hA1 : successor_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have ho := Derives.impE (.conjR (at_successor21_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ _ hw1 hn1 hz1 hA1 (.conjL hB))) (.conjR hB)
     exact of_eq (bundle21_rename w env Fin.castSucc).symm ho
@@ -77,9 +69,7 @@ theorem bundle21_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fi
       (ZFContext.arithmetic (ZFContext.add hZ E)).base.union
     apply Derives.exE (p := B) he
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 5 w env Fin.castSucc) (lift hn)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (lift hz)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hs : Derives Δ B := .hyp (Or.inl rfl)
     have hE : Derives Δ (bundle21 w.castSucc (fun j => (env j).castSucc)) :=
       of_eq (bundle21_rename w env Fin.castSucc) (under (Derives.hyp (Γ := Context.add E Γ) (Or.inl rfl)) B)
@@ -92,9 +82,7 @@ theorem bundle21_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fi
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 5 w env Fin.castSucc) (lift hn)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (lift hz)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have ho := Derives.impE (.conjR (at_one_bundle21_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ hw1 hn1 hz1 (.conjL hB))) (.conjR hB)
     exact of_eq (bundle21_rename w env Fin.castSucc).symm ho
@@ -106,16 +94,12 @@ theorem at_successor24_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   have hF0 := LogicalAbstractQueries.formula_iff hZ (0 : Fin 4) 1 w z B env hw hn hz hs
   have hF1 := LogicalStaticQueries.query_iff hZ false (0 : Fin 4) 2 w z env hw hn hz
   apply Derives.conjI
-  · apply Derives.impI
-    let E := bundle24 w env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : bundle24 w env with_fact hE
     have hf0 := Derives.impE (add (Derives.conjL hF0) E) (Derives.conjL hE)
     have hf1 := Derives.impE (add (Derives.conjL hF1) E) (Derives.conjL (Derives.conjR hE))
     have hX0 := LogicalAbstractQueries.typed_transform_iff (ZFContext.add hZ E) (0 : Fin 4) 1 3 w z A B env (add hw E) (add hn E) (add hz E) (add hA E) (add hs E) hf0
     exact (.conjI hf0 (.conjI hf1 (.impE (Derives.conjL hX0) (Derives.conjR (Derives.conjR hE)))))
-  · apply Derives.impI
-    let E := atSuccessor24 w z A B env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : atSuccessor24 w z A B env with_fact hE
     have hf0 := (Derives.conjL hE)
     have hf1 := (Derives.conjL (Derives.conjR hE))
     have hX0 := LogicalAbstractQueries.typed_transform_iff (ZFContext.add hZ E) (0 : Fin 4) 1 3 w z A B env (add hw E) (add hn E) (add hz E) (add hA E) (add hs E) hf0
@@ -134,10 +118,8 @@ theorem at_one_bundle24_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
       (ZFContext.arithmetic (ZFContext.add hZ E)).base.union
     apply Derives.exE (p := B) he
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 4 w env Fin.castSucc) (lift hn)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (lift hz)
-    have hA1 := of_eq (successor_rename A z Fin.castSucc) (lift hA)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename,
+      hA => hA1 : successor_rename]
     have hs : Derives Δ B := .hyp (Or.inl rfl)
     have hE : Derives Δ (bundle24 w.castSucc (fun j => (env j).castSucc)) :=
       of_eq (bundle24_rename w env Fin.castSucc) (under (Derives.hyp (Γ := Context.add E Γ) (Or.inl rfl)) B)
@@ -150,10 +132,8 @@ theorem at_one_bundle24_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 4 w env Fin.castSucc) (lift hn)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (lift hz)
-    have hA1 := of_eq (successor_rename A z Fin.castSucc) (lift hA)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename,
+      hA => hA1 : successor_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have ho := Derives.impE (.conjR (at_successor24_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ _ hw1 hn1 hz1 hA1 (.conjL hB))) (.conjR hB)
     exact of_eq (bundle24_rename w env Fin.castSucc).symm ho
@@ -170,9 +150,7 @@ theorem bundle24_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fi
       (ZFContext.arithmetic (ZFContext.add hZ E)).base.union
     apply Derives.exE (p := B) he
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 4 w env Fin.castSucc) (lift hn)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (lift hz)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hs : Derives Δ B := .hyp (Or.inl rfl)
     have hE : Derives Δ (bundle24 w.castSucc (fun j => (env j).castSucc)) :=
       of_eq (bundle24_rename w env Fin.castSucc) (under (Derives.hyp (Γ := Context.add E Γ) (Or.inl rfl)) B)
@@ -185,9 +163,7 @@ theorem bundle24_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fi
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 4 w env Fin.castSucc) (lift hn)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (lift hz)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have ho := Derives.impE (.conjR (at_one_bundle24_iff (ZFContext.under (ZFContext.add hZ E) B) _ _ _ _ hw1 hn1 hz1 (.conjL hB))) (.conjR hB)
     exact of_eq (bundle24_rename w env Fin.castSucc).symm ho

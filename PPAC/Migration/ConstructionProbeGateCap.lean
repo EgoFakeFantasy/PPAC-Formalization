@@ -1,23 +1,17 @@
 /- Pinned ProbeMargins.OldMinimum/gateCap. Use the existing old-gate
 profile, native definable functions and exact actual old cost, never the
 cost of an arbitrary larger old multiple. All quantifiers are internal. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionPersistentProfiles
 import PPAC.Migration.ConstructionCutProduct
 
 namespace PPAC.Migration.ConstructionProbeGateCap
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionBaseMonoid (Divides)
 open ConstructionRealCuts (Subset)
-open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The element divisibility order, distinct from the diagram order. -/
 theorem divides_antisymm {D mul e x y : M.Carrier .set}
@@ -120,16 +114,11 @@ O.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)))) (.iff (ProjectSyntax.encode id (Co
 N.succ.succ G.succ.succ q.succ.succ (0 : Fin (m+2)))) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides
 D.succ.succ mul.succ.succ g.succ.succ (1 : Fin (m+2)))))))))
 
-theorem oldMinimum_freeClosed {m : Nat} (D N mul G O q g : Fin m) : (oldMinimum D N mul G O q g).FreeClosed := by
-  simp -implicitDefEqProofs [oldMinimum,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem oldMinimum_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D N mul G O q g : Fin m) :
-    Project.Formula.satisfies env (oldMinimum D N mul G O q g) ↔ OldMinimum (env.bound D) (env.bound N) (env.bound mul) (env.bound G) (env.bound O) (env.bound q) (env.bound g) := by
-  simp only
-    [oldMinimum,OldMinimum,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics
-    (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionBaseMonoid.divides_semantics (M := M)]
-  rfl
+interpret_project_formula oldMinimum {m} (D N mul G O q g) ↔ OldMinimum
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionBaseMonoid.divides_semantics (M := M)]
 
 def value {m : Nat} (D N mul G O C unit q c : Fin m) : Project.Formula 1 m :=
   (.disj (.existsE (.conj (oldMinimum D.succ N.succ mul.succ G.succ O.succ q.succ (0 : Fin (m+1)))
@@ -137,50 +126,26 @@ def value {m : Nat} (D N mul G O C unit q c : Fin m) : Project.Formula 1 m :=
 (oldMinimum D.succ N.succ mul.succ G.succ O.succ q.succ (0 : Fin (m+1))))) (Project.Formula.extensionalEq
 (.bound c) (.bound unit))))
 
-theorem value_freeClosed {m : Nat} (D N mul G O C unit q c : Fin m) : (value D N mul G O C unit q c).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,oldMinimum_freeClosed,ProjectSyntax.freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D N mul G O C unit q c : Fin m) :
-    Project.Formula.satisfies env (value D N mul G O C unit q c) ↔ Value (env.bound D) (env.bound N) (env.bound mul) (env.bound G) (env.bound O) (env.bound C) (env.bound unit) (env.bound q) (env.bound c) := by
-  simp only
-    [value,Value,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_neg_iff,oldMinimum_semantics
-    hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality
-    hM),KuratowskiZF.source_edge,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality
-    hM),Project.Term.eval_bound]
-  rfl
-
-def graph {m : Nat} (D N mul G O C unit Cap : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge Cap.succ.succ (1 : Fin (m+2)) (0 :
-Fin (m+2)))) (.conj (.mem (.bound (1 : Fin (m+2))) (.bound N.succ.succ)) (value D.succ.succ N.succ.succ
-mul.succ.succ G.succ.succ O.succ.succ C.succ.succ unit.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)))))))
-
-theorem graph_freeClosed {m : Nat} (D N mul G O C unit Cap : Fin m) : (graph D N mul G O C unit Cap).FreeClosed := by
-  simp -implicitDefEqProofs [graph,Definitional.Formula.FreeClosed,value_freeClosed,ProjectSyntax.freeClosed]
-
-theorem graph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D N mul G O C unit Cap : Fin m) :
-    Project.Formula.satisfies env (graph D N mul G O C unit Cap) ↔ Graph (env.bound D) (env.bound N) (env.bound mul) (env.bound G) (env.bound O) (env.bound C) (env.bound unit) (env.bound Cap) := by
-  simp only
-    [graph,Graph,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics
-    (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,value_semantics hM]
-  rfl
+model_formula_contract value {m} (D N mul G O C unit q c) ↔ Value
+  closed_by by
+    simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,oldMinimum_freeClosed,ProjectSyntax.freeClosed]
+  semantics_by by
+    simp only
+      [value,Value,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_neg_iff,oldMinimum_semantics
+      hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality
+      hM),KuratowskiZF.source_edge,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality
+      hM),Project.Term.eval_bound]
+    rfl
 
 def bounds {m : Nat} (unit C : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge C.succ.succ (1 : Fin (m+2)) (0 : Fin
 (m+2)))) (.conj (.existsE (.mem (.bound (0 : Fin (m+3))) (.bound (1 : Fin (m+3))))) (Project.Formula.subset
 (.bound (0 : Fin (m+2))) (.bound unit.succ.succ))))))
 
-theorem bounds_freeClosed {m : Nat} (unit C : Fin m) : (bounds unit C).FreeClosed := by
-  simp -implicitDefEqProofs [bounds,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem bounds_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (unit C : Fin m) :
-    Project.Formula.satisfies env (bounds unit C) ↔ Bounds (env.bound unit) (env.bound C) := by
-  simp only
-    [bounds,Bounds,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics
-    (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula bounds {m} (unit C) ↔ Bounds
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_subset_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
 
 theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {D N mul e G O C unit R : M.Carrier .set}

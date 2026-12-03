@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectProjectCompilerComplete
+import PPAC.Migration.Internal.ProjectCompilerComplete
 
 /-! The scalar-functionality property and its complete internal member induction hypothesis. -/
 namespace PPAC.Migration.Internal.ProjectCompilerUniqueSyntax
@@ -16,9 +16,7 @@ theorem propertyBody_lift {m j} (w n : Fin m) (σ : Fin m → Fin j) :
     (propertyBody w n).rename (lift 3 σ) = propertyBody (σ w) (σ n) := by
   simp only [propertyBody, Formula.rename, ProjectCompilerCodeSyntax.compiled_rename, lift_old, lift_slot]
 
-theorem functional_rename {m j} (w n : Fin m) (σ : Fin m → Fin j) :
-    (functional w n).rename σ = functional (σ w) (σ n) := by
-  simp only [functional, OriginalUniversalBlock.allMany_rename, propertyBody_lift]
+derive_rename functional {m j} (w n) with σ using [OriginalUniversalBlock.allMany_rename, propertyBody_lift]
 
 theorem unique_at {m} {Γ : Context m} (w n b q r : Fin m) (hf : Derives Γ (functional w n))
     (hq : Derives Γ (ProjectCompilerCodeSyntax.compiled w n b q))
@@ -32,9 +30,8 @@ theorem unique_at {m} {Γ : Context m} (w n b q r : Fin m) (hf : Derives Γ (fun
 def allIH {m} (w n : Fin m) : Formula m := .all
   ((Formula.mem (Fin.last m) n.castSucc).imp (functional w.castSucc (Fin.last m)))
 
-theorem allIH_rename {m j} (w n : Fin m) (σ : Fin m → Fin j) :
-    (allIH w n).rename σ = allIH (σ w) (σ n) := by
-  simp only [allIH, Formula.rename, functional_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename allIH {m j} (w n) with σ using
+  [Formula.rename, functional_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem below_functional {m} {Γ : Context m} (w n x : Fin m)
     (hI : Derives Γ (allIH w n)) (hx : Derives Γ (.mem x n)) : Derives Γ (functional w x) := by

@@ -9,22 +9,15 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem identity_type {m} {Γ : Context m} (bound : Bool) (w c d f : Fin m)
     (hf : Derives Γ (identity bound w c d f)) :
     Derives Γ (SyntaxTermImageSyntax.imageMap w f (limit bound c d) c d) := by
-  let B := identityBody bound w c d f
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hf
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := identityBody bound w c d f from hf in Δ : Γ
   have ht := Derives.conjL (.conjR (.conjR hB))
   exact of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.imageMap_rename, limit_map]) ht
 
 theorem identity_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w c d f g : Fin m)
     (hf : Derives Γ (identity bound w c d f)) (hg : Derives Γ (identity bound w c d g)) : Derives Γ (.equal f g) := by
-  let B := identityBody bound w c d f
-  let Ξ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hf
+  obtain_object B := identityBody bound w c d f from hf in Ξ : Γ
   have hg1 : Derives Ξ (identity bound w.castSucc c.castSucc d.castSucc g.castSucc) := of_eq (identity_rename bound w c d g Fin.castSucc) (under hg B)
-  let C := identityBody bound w.castSucc c.castSucc d.castSucc g.castSucc
-  let Δ := Context.add C (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := C) hg1
+  obtain_object C := identityBody bound w.castSucc c.castSucc d.castSucc g.castSucc from hg1 in Δ : Ξ
   have hZ2 := ZFContext.under (ZFContext.under hZ B) C
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   have hb2 : Derives Δ ((SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc (limit bound c.castSucc.castSucc d.castSucc.castSucc) (Fin.last m).castSucc).conj
@@ -38,22 +31,15 @@ theorem identity_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound
 theorem shifted_type {m} {Γ : Context m} (bound : Bool) (w a c d f : Fin m)
     (hf : Derives Γ (shifted bound w a c d f)) :
     Derives Γ (SyntaxTermImageSyntax.imageMap w f (a) c d) := by
-  let B := shiftedBody bound w a c d f
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hf
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := shiftedBody bound w a c d f from hf in Δ : Γ
   have ht := Derives.conjL (.conjR (.conjR hB))
   exact of_eq (by simp only [Formula.raise, SyntaxTermImageSyntax.imageMap_rename]) ht
 
 theorem shifted_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w a c d f g : Fin m)
     (hf : Derives Γ (shifted bound w a c d f)) (hg : Derives Γ (shifted bound w a c d g)) : Derives Γ (.equal f g) := by
-  let B := shiftedBody bound w a c d f
-  let Ξ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hf
+  obtain_object B := shiftedBody bound w a c d f from hf in Ξ : Γ
   have hg1 : Derives Ξ (shifted bound w.castSucc a.castSucc c.castSucc d.castSucc g.castSucc) := of_eq (shifted_rename bound w a c d g Fin.castSucc) (under hg B)
-  let C := shiftedBody bound w.castSucc a.castSucc c.castSucc d.castSucc g.castSucc
-  let Δ := Context.add C (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := C) hg1
+  obtain_object C := shiftedBody bound w.castSucc a.castSucc c.castSucc d.castSucc g.castSucc from hg1 in Δ : Ξ
   have hZ2 := ZFContext.under (ZFContext.under hZ B) C
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   have hb2 : Derives Δ ((SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc a.castSucc.castSucc (limit bound c.castSucc.castSucc d.castSucc.castSucc) (Fin.last m).castSucc).conj
@@ -66,10 +52,7 @@ theorem shifted_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound 
 
 theorem shifted_successor {m} {Γ : Context m} (bound : Bool) (w a c d f : Fin m)
     (hf : Derives Γ (shifted bound w a c d f)) : Derives Γ (OmegaSyntax.successor (limit bound c d) a) := by
-  let B := shiftedBody bound w a c d f
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hf
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := shiftedBody bound w a c d f from hf in Δ : Γ
   exact of_eq (by simp only [Formula.raise, OmegaSyntax.successor_rename, limit_map]) (.conjL (.conjL hB))
 
 end PPAC.Migration.Internal.SyntaxVariableTableUnique

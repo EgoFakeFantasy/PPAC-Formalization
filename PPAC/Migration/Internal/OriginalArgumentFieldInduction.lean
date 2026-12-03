@@ -21,12 +21,9 @@ theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : B
     (hp : Derives Γ (Formula.mem parameter w))
     : Derives Γ (BoundedInduction.progressive (matrix w mode depth parameter a b) id w) := by
   simp only [BoundedInduction.progressive, BoundedInduction.below, matrix_pred, paramsUp, id_eq]
-  apply Derives.allI
-  apply Derives.impI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) w.castSucc
-  let I := earlier w.castSucc mode.castSucc depth.castSucc parameter.castSucc a.castSucc b.castSucc (Fin.last m)
-  let Δ := Context.add I (Context.add M (Context.image Formula.raise Γ))
+  assume_object [1] M : Formula.mem (Fin.last m) w.castSucc
+  assume_object I : earlier w.castSucc mode.castSucc depth.castSucc parameter.castSucc a.castSucc b.castSucc (Fin.last m)
+    in_context Δ := (Context.add M (Context.image Formula.raise Γ))
   have hZ1 := ZFContext.add (ZFContext.add (ZFContext.rename hZ Fin.castSucc) M) I
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [omega_rename]) (add (add (Derives.rename Fin.castSucc hw) M) I)
   have hm1 : Derives Δ (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) mode.castSucc) := of_eq (by simp only [SyntaxNumeralSyntax.numeral_rename]) (add (add (Derives.rename Fin.castSucc hm) M) I)

@@ -8,32 +8,10 @@ def witness {m} (w p a b : Fin m) : Formula m :=
   ((Formula.mem a w).conj (.mem b w)).conj (raw w a b p)
 def preimage {m} (w p : Fin m) : Formula m := .ex (.ex
   (witness w.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
-def exactAt {m} (w p a b : Fin m) : Formula m := .all (.all
-  ((witness w.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-    ((Formula.equal (Fin.last m).castSucc a.castSucc.castSucc).conj (.equal (Fin.last (m+1)) b.castSucc.castSucc))))
-def fiber {m} (w p : Fin m) : Formula m := .ex (.ex
-  ((witness w.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).conj
-    (exactAt w.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))))
-def boundedFiber {m} (w p : Fin m) : Formula m := .ex (.ex
-  (((witness w.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).conj
-    (exactAt w.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))).conj
-      ((Formula.mem (Fin.last m).castSucc p.castSucc.castSucc).conj (Formula.mem (Fin.last (m+1)) p.castSucc.castSucc))))
 
-theorem witness_rename {m k} (w p a b : Fin m) (r : Fin m → Fin k) :
-    (witness w p a b).rename r = witness (r w) (r p) (r a) (r b) := by
-  simp only [witness, Formula.rename, raw_rename]
-theorem preimage_rename {m k} (w p : Fin m) (r : Fin m → Fin k) :
-    (preimage w p).rename r = preimage (r w) (r p) := by
-  simp only [preimage, Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem exactAt_rename {m k} (w p a b : Fin m) (r : Fin m → Fin k) :
-    (exactAt w p a b).rename r = exactAt (r w) (r p) (r a) (r b) := by
-  simp only [exactAt, Formula.iff, Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem fiber_rename {m k} (w p : Fin m) (r : Fin m → Fin k) :
-    (fiber w p).rename r = fiber (r w) (r p) := by
-  simp only [fiber, Formula.rename, witness_rename, exactAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem boundedFiber_rename {m k} (w p : Fin m) (r : Fin m → Fin k) :
-    (boundedFiber w p).rename r = boundedFiber (r w) (r p) := by
-  simp only [boundedFiber, Formula.rename, witness_rename, exactAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename witness {m k} (w p a b) with r using [Formula.rename, raw_rename]
+derive_rename preimage {m k} (w p) with r using
+  [Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_preimage {m} {Γ : Context m} (w p a b : Fin m) (ha : Derives Γ (.mem a w))
     (hb : Derives Γ (.mem b w)) (hp : Derives Γ (raw w a b p)) : Derives Γ (preimage w p) := by

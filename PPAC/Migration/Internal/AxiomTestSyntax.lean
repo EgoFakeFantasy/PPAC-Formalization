@@ -6,8 +6,6 @@ open Source SourceAlgebra SourceLogic
 
 def holds {m} (test : Formula 1) (row : Fin m) : Formula m := test.rename (fun _ => row)
 
-theorem holds_rename {m l} (test : Formula 1) (row : Fin m) (ρ : Fin m → Fin l) :
-    (holds test row).rename ρ = holds test (ρ row) := by
-  simp only [holds, rename_comp]
+derive_rename holds {m l} (test : Formula 1) (row : Fin m) (ρ : Fin m → Fin l) by simp only [holds, rename_comp]
 
 end PPAC.Migration.Internal.AxiomTestSyntax

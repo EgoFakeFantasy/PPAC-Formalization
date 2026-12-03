@@ -8,17 +8,11 @@ import PPAC.Migration.ConstructionCohenPairSeparation
 import PPAC.Migration.ConstructionGermDetectorSites
 
 namespace PPAC.Migration.ConstructionGermPatternInjectivity
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (Injection)
 open ConstructionFractionOrder (NatLe)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem injective (hM : FirstOrder.Theory.Models M nativeZF)
     {w D chain H G N alpha B A E T det R pr F J pairs p lo hi : M.Carrier .set}
@@ -91,33 +85,5 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
   intro e
   subst hi
   exact hlo lo hhi.predecessor_mem
-
-def constructionSentence {m : Nat} (w D chain H G N alpha B A E T det R pr F J pairs p lo hi : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (ConstructionGermSeparation.separation w D chain H N det) (.imp (ConstructionGermDetectorSites.coversFormula w H det J) (.imp (ConstructionCohenPairSeparation.pairs J pairs) (.imp (.forallE (.imp (.mem (.bound 0) (.bound pairs.succ)) (ConstructionCohenPairSeparation.requirement alpha.succ lo.succ hi.succ 0 p.succ))) (.imp (Project.Formula.subset (.bound p) (.bound R)) (.imp (ConstructionGermEventual.exactProjection w pr) (.imp (ConstructionGermPattern.pattern w D chain H G N alpha B A E T det R pr F) (.imp (Project.Formula.isEmpty (.bound lo)) (.imp (Project.Formula.isSuccessor (.bound hi) (.bound lo)) (ProjectSyntax.encode id (Source.SetLanguage.injection F G T))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,Project.Formula.subset,
-      Project.Formula.isEmpty,Project.Formula.isSuccessor,Project.Formula.extensionalEq,ProjectSyntax.freeClosed,
-      ConstructionGermSeparation.separation_freeClosed,ConstructionGermDetectorSites.coversFormula_freeClosed,
-      ConstructionCohenPairSeparation.pairs_freeClosed,ConstructionCohenPairSeparation.requirement_freeClosed,
-      ConstructionGermEventual.exactProjection_freeClosed,ConstructionGermPattern.pattern_freeClosed]
-
-theorem construction_models {m : Nat} (w D chain H G N alpha B A E T det R pr F J pairs p lo hi : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence w D chain H G N alpha B A E T det R pr F J pairs p lo hi)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence w D chain H G N alpha B A E T det R pr F J pairs p lo hi)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_subset_iff,Project.Formula.satisfies_isEmpty_iff,
-    Project.Formula.satisfies_isSuccessor_iff,Project.Term.eval_bound,ConstructionGermSeparation.separation_semantics hM,
-    ConstructionGermDetectorSites.coversFormula_semantics hM,ConstructionCohenPairSeparation.pairs_semantics hM,
-    ConstructionCohenPairSeparation.requirement_semantics hM,ConstructionGermEventual.exactProjection_semantics hM,
-    ConstructionGermPattern.pattern_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.injection_semantics (M := M)]
-  exact construction hM
-
-theorem construction_kernel_certificate {m : Nat} (w D chain H G N alpha B A E T det R pr F J pairs p lo hi : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence w D chain H G N alpha B A E T det R pr F J pairs p lo hi)) :=
-  ModelTransfer.derives (fun _ hM => construction_models w D chain H G N alpha B A E T det R pr F J pairs p lo hi hM)
 
 end PPAC.Migration.ConstructionGermPatternInjectivity

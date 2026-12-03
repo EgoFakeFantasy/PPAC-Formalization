@@ -20,14 +20,11 @@ theorem index_graph {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound :
     (hn : Derives Γ (environmentNat n w env))
     (hg : Derives Γ (graph (HornVariableExpr.expression bound e) w env x))
     (hv : Derives Γ (SyntaxVariableSyntax.code bound w idx x)) : Derives Γ (graph e w env idx) := by
-  let B := (Formula.mem (Fin.last m) w.castSucc).conj (graph e w.castSucc (fun j => (env j).castSucc) (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (HornExprExistence.exists_value hZ e w env hw hn)
+  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (graph e w.castSucc (fun j => (env j).castSucc) (Fin.last m))
+    from (HornExprExistence.exists_value hZ e w env hw hn) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hn1 := of_eq (environmentNat_rename n w env Fin.castSucc) (under hn B)
-  have hg1 := of_eq (graph_rename _ w x env Fin.castSucc) (under hg B)
-  have hv1 := of_eq (SyntaxVariableSyntax.code_rename bound w idx x Fin.castSucc) (under hv B)
+  move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename, hg => hg1 : graph_rename,
+    hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hc := HornVariableValue.graph_code hZ1 bound e _ _ _ _ hw1 hn1 (.conjR hB) hg1
   have he := SyntaxVariableDecode.index_eq hZ1 bound _ _ _ _ hw1 hc hv1

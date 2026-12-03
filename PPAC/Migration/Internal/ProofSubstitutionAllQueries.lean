@@ -1,4 +1,5 @@
-import PPAC.Migration.Internal.ProofSubstitutionProjectionSlots
+import PPAC.Migration.Internal.ProofSubstitutionProjection
+import PPAC.Migration.Internal.RawCodeFieldAtConstructor
 import PPAC.Migration.Internal.PureProofSubstitutionTransform
 
 /-! 原替换节点全部五项真实查询按原顺序合并；完整节点head／赋值界另行处理。 -/
@@ -16,12 +17,7 @@ def bundle {m} (w : Fin m) (env : Fin 6 → Fin m) : Formula m :=
 def specification {m} (w z : Fin m) (env : Fin 6 → Fin m) : Formula m :=
   (PureProofSubstitutionTransform.specification w z env).conj (metadata w z env)
 
-theorem bundle_rename {m l} (w : Fin m) (env : Fin 6 → Fin m) (ρ : Fin m → Fin l) :
-    (bundle w env).rename ρ = bundle (ρ w) (fun j => ρ (env j)) := by
-  simp only [bundle, Formula.rename, PureSyntaxExprQuery.query_rename, ProjectionExprQuery.query_rename, OriginalTransformExprQuery.query_rename]
-
-theorem specification_rename {m l} (w z : Fin m) (env : Fin 6 → Fin m) (ρ : Fin m → Fin l) :
-    (specification w z env).rename ρ = specification (ρ w) (ρ z) (fun j => ρ (env j)) := by
+derive_rename specification {m l} (w z : Fin m) (env : Fin 6 → Fin m) (ρ : Fin m → Fin l) by
   simp only [specification, Formula.rename, PureProofSubstitutionTransform.specification_rename, metadata_rename]
 
 theorem bundle_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin m) (env : Fin 6 → Fin m)
@@ -30,9 +26,7 @@ theorem bundle_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin 
   have hthree := PureProofSubstitutionTransform.bundle_iff hZ w z env hw hn hz
   have hproj := ProofSubstitutionProjection.projections_iff hZ w z env hw hn hz
   apply Derives.conjI
-  · apply Derives.impI
-    let E := bundle w env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : bundle w env with_fact hE
     have hf := Derives.conjL hE
     have ha := Derives.conjL (.conjR hE)
     have hp0 := Derives.conjL (.conjR (.conjR hE))
@@ -40,9 +34,7 @@ theorem bundle_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin 
     have ht := Derives.conjR (.conjR (.conjR (.conjR hE)))
     exact .conjI (.impE (add (.conjL hthree) E) (.conjI hf (.conjI ha ht)))
       (.impE (add (.conjL hproj) E) (.conjI hp0 hp1))
-  · apply Derives.impI
-    let E := specification w z env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : specification w z env with_fact hE
     have hthreeQ := Derives.impE (add (.conjR hthree) E) (.conjL hE)
     have hprojQ := Derives.impE (add (.conjR hproj) E) (.conjR hE)
     exact .conjI (.conjL hthreeQ) (.conjI (.conjL (.conjR hthreeQ))

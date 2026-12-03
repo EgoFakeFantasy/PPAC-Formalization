@@ -19,28 +19,19 @@ theorem quantified {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal 
     (hr : Derives Γ (identityCode w a R)) (hs : Derives Γ (identityCode w b S))
     (hc : Derives Γ (singleCode (quantifierTag universal) w x n)) (hx : Derives Γ (.mem x n))
     (ht : Derives Γ (advancedCode w x a b)) : Derives Γ (self w R S a b n) := by
-  let U := (successor (Fin.last m) a.castSucc).conj (formulaCode w.castSucc x.castSucc (Fin.last m) b.castSucc)
-  let Ξ := Context.add U (Context.image Formula.raise Γ)
-  apply Derives.exE (p := U) ht
-  have hU : Derives Ξ U := .hyp (Or.inl rfl)
+  obtain_object hU : U := (successor (Fin.last m) a.castSucc).conj (formulaCode w.castSucc x.castSucc (Fin.last m) b.castSucc)
+    from ht in Ξ : Γ
   have hZ1 := ZFContext.under hZ U
-  have hw1 : Derives Ξ (omega w.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under hw U)
-  have he1 : Derives Ξ (earlier w.castSucc n.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (under he U)
-  have hr1 : Derives Ξ (identityCode w.castSucc a.castSucc R.castSucc) := of_eq (by simp only [Formula.raise, identityCode_rename]) (under hr U)
-  have hs1 : Derives Ξ (identityCode w.castSucc b.castSucc S.castSucc) := of_eq (by simp only [Formula.raise, identityCode_rename]) (under hs U)
-  have hc1 : Derives Ξ (singleCode (quantifierTag universal) w.castSucc x.castSucc n.castSucc) := of_eq (by simp only [Formula.raise, singleCode_rename]) (under hc U)
+  move_facts (under · U) with [hw => hw1, he => he1 : earlier_rename, hr => hr1 : identityCode_rename,
+    hs => hs1 : identityCode_rename, hc => hc1 : singleCode_rename]
   have hx1 : Derives Ξ (Formula.mem x.castSucc n.castSucc) := of_eq (by simp only [Formula.raise, Formula.rename]) (under hx U)
   have hl := SyntaxMapLift.exists_code hZ1 w.castSucc a.castSucc a.castSucc R.castSucc (Fin.last m) (Fin.last m) hw1
     (SyntaxIdentityCode.map_code _ _ _ hr1) (.conjL hU) (.conjL hU)
-  let L := SyntaxMapLiftSyntax.codedLift w.castSucc.castSucc a.castSucc.castSucc a.castSucc.castSucc R.castSucc.castSucc (Fin.last m).castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add L (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := L) hl
+  obtain_object L := SyntaxMapLiftSyntax.codedLift w.castSucc.castSucc a.castSucc.castSucc a.castSucc.castSucc R.castSucc.castSucc (Fin.last m).castSucc (Fin.last m).castSucc (Fin.last (m+1))
+    from hl in Δ : Ξ
   have hZ2 := ZFContext.under hZ1 L
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under hw1 L)
-  have he2 : Derives Δ (earlier w.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (under he1 L)
-  have hr2 : Derives Δ (identityCode w.castSucc.castSucc a.castSucc.castSucc R.castSucc.castSucc) := of_eq (by simp only [Formula.raise, identityCode_rename]) (under hr1 L)
-  have hs2 : Derives Δ (identityCode w.castSucc.castSucc b.castSucc.castSucc S.castSucc.castSucc) := of_eq (by simp only [Formula.raise, identityCode_rename]) (under hs1 L)
-  have hc2 : Derives Δ (singleCode (quantifierTag universal) w.castSucc.castSucc x.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, singleCode_rename]) (under hc1 L)
+  move_facts (under · L) with [hw1 => hw2, he1 => he2 : earlier_rename, hr1 => hr2 : identityCode_rename,
+    hs1 => hs2 : identityCode_rename, hc1 => hc2 : singleCode_rename]
   have hx2 : Derives Δ (Formula.mem x.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, Formula.rename]) (under hx1 L)
   have hU2 : Derives Δ ((successor (Fin.last m).castSucc a.castSucc.castSucc).conj (formulaCode w.castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc b.castSucc.castSucc)) :=
     of_eq (by simp only [U, Formula.raise, Formula.rename, successor_rename, formulaCode_rename]) (under hU L)

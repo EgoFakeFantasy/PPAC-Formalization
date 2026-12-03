@@ -22,12 +22,9 @@ theorem term_list {m} {Γ : Context m} (w f a c d L : Fin m) (he : Derives Γ (e
   apply Derives.conjI (.conjL (.conjL he))
   apply Derives.conjI (.conjL (.conjR (.conjL he)))
   apply Derives.conjI (.conjL (.conjR he))
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let B := (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj
+  assume_object [2] B : (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj
     (field w.castSucc.castSucc L.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have he2 : Derives Δ (encoded w.castSucc.castSucc f.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc L.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise, encoded_rename]) (SyntaxRenameBinders.under_2 he B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -40,11 +37,8 @@ theorem from_fields {m} {Γ : Context m} (w f a c d L : Fin m)
     apply Derives.conjI (.conjL hL)
     apply Derives.conjI (.conjL (.conjR hL))
     apply Derives.conjI (.conjL hf)
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    let E := edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
+    assume_object [2] E : edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+      in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
     have ht2 : Derives Δ (typedFields w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc L.castSucc.castSucc) :=
       of_eq (by simp only [Formula.raise, typedFields_rename]) (SyntaxRenameBinders.under_2 (.conjR (.conjR (.conjR hL))) E)
     have hf2 : Derives Δ (fields w.castSucc.castSucc L.castSucc.castSucc a.castSucc.castSucc f.castSucc.castSucc) :=

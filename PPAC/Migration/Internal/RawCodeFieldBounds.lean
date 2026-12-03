@@ -10,9 +10,7 @@ open PairingProjectionBounds (of_eq)
 theorem bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fin m)
     (hw : Derives Γ (omega w)) (hx : Derives Γ (.mem x w)) (hi : Derives Γ (.mem i w))
     (hy : Derives Γ (RawCodeFieldSyntax.field w x i y)) : Derives Γ (below y x) := by
-  let B := RawCodeFieldSyntax.body w.castSucc x.castSucc i.castSucc y.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hy
+  obtain_object B := RawCodeFieldSyntax.body w.castSucc x.castSucc i.castSucc y.castSucc (Fin.last m) from hy in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)

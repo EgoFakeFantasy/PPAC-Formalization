@@ -5,9 +5,7 @@ import PPAC.Migration.ConstructionReordered
 import PPAC.Migration.ConstructionFiniteDescent
 
 namespace PPAC.Migration.ConstructionReorderedDescent
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ConstructionProbeSharedIntersections (ConditionalJoins)
 open ConstructionCellRestriction (Cell Attachment Stages)
@@ -15,17 +13,12 @@ open ConstructionSelectedCellRestriction (Base)
 open ConstructionCellDescent (GateRule OldGateStep)
 open ConstructionFirstAppearance (Timeline Cover)
 open ConstructionFiniteDescent (Inputs At Result atStage atStage_freeClosed atStage_semantics path_refl path_prepend)
-open ConstructionProbePushout (Hom)
 open ConstructionProbeConservative (Conservative)
 open ConstructionProbeMappedPath (NodeMap)
 open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem cell_gate (hM : FirstOrder.Theory.Models M nativeZF)
     {w zero D mul e W G unit O : M.Carrier .set}
@@ -166,37 +159,5 @@ theorem finite_descent (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨q',l',y',hq',hc',hy',path_prepend hM hw hrep hpath⟩
   · obtain ⟨k,hk,hkj,T',hkT',hxT'⟩ := hT.2.2.2.2.2.2.2 j hjI heq hpred x ⟨T,hjT,hx⟩
     exact hIH k hk hkj T' p i x hkT' hp hpx hxT'
-
-/-- Native ZF proof on every actual internal index. The literal internal
-finite path, including nonstandard finite lengths, is retained in the conclusion. -/
-def sourceSentence {m : Nat} (w zero V GV e I R bottom stages base n A a : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero)) (.imp (.mem (.bound zero) (.bound w)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid V GV e)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.conical V GV e)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins V GV) (.imp (ConstructionCellRestriction.stages V GV e stages) (.imp (ConstructionFirstAppearance.timeline V I R bottom stages) (.imp (ConstructionReordered.stepsFormula w zero V GV e I R stages) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge stages bottom base)) (.imp (ConstructionFiniteDescent.inputs w V GV n A base) (.imp (.mem (.bound a) (.bound I)) (atStage w zero V GV n A base stages a)))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,Project.Formula.isEmpty,atStage_freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionCellRestriction.stages_freeClosed,
-      ConstructionFirstAppearance.timeline_freeClosed,ConstructionReordered.stepsFormula_freeClosed,
-      ConstructionFiniteDescent.inputs_freeClosed]
-
-theorem source_models {m : Nat} (w zero V GV e I R bottom stages base n A a : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (sourceSentence w zero V GV e I R bottom stages base n A a)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (sourceSentence w zero V GV e I R bottom stages base n A a)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),
-    ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ConstructionCellRestriction.stages_semantics hM,
-    ConstructionFirstAppearance.timeline_semantics hM,ConstructionReordered.stepsFormula_semantics hM,
-    ConstructionFiniteDescent.inputs_semantics hM,atStage_semantics hM]
-  exact finite_descent hM
-
-theorem source_kernel_certificate {m : Nat} (w zero V GV e I R bottom stages base n A a : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (sourceSentence w zero V GV e I R bottom stages base n A a)) :=
-  ModelTransfer.derives (fun _ hM => source_models w zero V GV e I R bottom stages base n A a hM)
 
 end PPAC.Migration.ConstructionReorderedDescent

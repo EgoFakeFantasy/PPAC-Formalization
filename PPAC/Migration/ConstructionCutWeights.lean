@@ -1,19 +1,14 @@
 /- Interpret the pinned Base.height/cost fraction graphs as principal cuts.
 The old exact exponent offsets n+1 and n+3 are preserved. This supplies actual
 set-valued graphs on internal omega; real arithmetic and margin remain separate. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionRealCuts
 import PPAC.Migration.ForcingSupportSize
 
 namespace PPAC.Migration.ConstructionCutWeights
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Value (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
     (w one two offset Q n c : M.Carrier .set) : Prop :=
@@ -103,40 +98,6 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
   obtain ⟨f,_,hg,hr⟩ := exists_graph_with_map hM height hw hone ht htn ho hQ hR hrange
   exact ⟨f,hg,hr⟩
 
-def graph {m : Nat} (height : Bool) (w one two offset Q f : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ (1 : Fin (m+2)) 0))
-    (.conj (.mem (.bound 1) (.bound w.succ.succ))
-      (value height w.succ.succ one.succ.succ two.succ.succ offset.succ.succ Q.succ.succ 1 0))))
-
-theorem graph_freeClosed {m : Nat} (height : Bool) (w one two offset Q f : Fin m) :
-    (graph height w one two offset Q f).FreeClosed := by
-  simp -implicitDefEqProofs [graph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,value_freeClosed]
-
-theorem graph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (height : Bool) (w one two offset Q f : Fin m) :
-    Project.Formula.satisfies env (graph height w one two offset Q f) ↔
-      Graph hM height (env.bound w) (env.bound one) (env.bound two) (env.bound offset) (env.bound Q) (env.bound f) := by
-  simp only [graph,Graph,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    value_semantics hM,Project.Term.eval_bound]
-  rfl
-
-def rangeCuts {m : Nat} (R f : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ (1 : Fin (m+2)) 0))
-    (.mem (.bound 0) (.bound R.succ.succ))))
-
-theorem rangeCuts_freeClosed {m : Nat} (R f : Fin m) : (rangeCuts R f).FreeClosed := by
-  simp -implicitDefEqProofs [rangeCuts,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem rangeCuts_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (R f : Fin m) :
-    Project.Formula.satisfies env (rangeCuts R f) ↔ RangeCuts (env.bound R) (env.bound f) := by
-  simp only [rangeCuts,RangeCuts,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound]
-  rfl
-
 theorem exists_weights (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
     ∃ one two three Q R height cost, ConstructionBaseWeights.Digits w one two three ∧
@@ -205,15 +166,10 @@ def rangeBound {m : Nat} (unit f : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ (1 : Fin (m+2)) 0))
     (boundedPositive 0 unit.succ.succ)))
 
-theorem rangeBound_freeClosed {m : Nat} (unit f : Fin m) : (rangeBound unit f).FreeClosed := by
-  simp -implicitDefEqProofs [rangeBound,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,boundedPositive_freeClosed]
-
-theorem rangeBound_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (unit f : Fin m) :
-    Project.Formula.satisfies env (rangeBound unit f) ↔ RangeBound (env.bound unit) (env.bound f) := by
-  simp only [rangeBound,RangeBound,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,boundedPositive_semantics]
-  rfl
+interpret_project_formula rangeBound {m} (unit f) ↔ RangeBound
+  closed_with [ProjectSyntax.freeClosed, boundedPositive_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    boundedPositive_semantics]
 
 theorem weights_bounded (hM : FirstOrder.Theory.Models M nativeZF) {w one two three Q height cost unitCode unit : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hd : ConstructionBaseWeights.Digits w one two three)
@@ -251,40 +207,5 @@ theorem exists_bounded_weights (hM : FirstOrder.Theory.Models M nativeZF) {w : M
   have hur := (hR unit).mpr (principal_cut hM hw hQ ((hQ unitCode).mpr ⟨one,one,hu⟩) hunit)
   have hb := weights_bounded hM hw hd hQ hu hunit hh hc
   exact ⟨one,two,three,Q,R,height,cost,unitCode,unit,hd,hQ,hR,hh,hc,hhr,hcr,hu,hunit,hur,hb⟩
-
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 1 (.imp (Project.Formula.isOmega (.bound 0))
-    (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionBaseWeights.digits (9 : Fin 10) 8 7 6)
-        (.conj (ConstructionFractionOrder.carrier (9 : Fin 10) 5)
-        (.conj (cutCarrier (9 : Fin 10) 5 4)
-        (.conj (graph true (9 : Fin 10) 8 7 8 5 3)
-        (.conj (graph false (9 : Fin 10) 8 7 6 5 2)
-        (.conj (rangeCuts (4 : Fin 10) 3)
-        (.conj (rangeCuts (4 : Fin 10) 2)
-        (.conj (ConstructionFractionOrder.coordinates (9 : Fin 10) 1 8 8)
-        (.conj (principal (9 : Fin 10) 5 1 0)
-        (.conj (.mem (.bound 0) (.bound 4))
-        (.conj (rangeBound (0 : Fin 10) 3)
-        (rangeBound (0 : Fin 10) 2))))))))))))))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ConstructionBaseWeights.digits_freeClosed,
-    ConstructionFractionOrder.carrier_freeClosed,cutCarrier_freeClosed,graph_freeClosed,rangeCuts_freeClosed,
-    ConstructionFractionOrder.coordinates_freeClosed,principal_freeClosed,rangeBound_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound]
-  intro hw
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ConstructionBaseWeights.digits_semantics,ConstructionFractionOrder.carrier_semantics hM,
-    cutCarrier_semantics hM,graph_semantics hM,rangeCuts_semantics hM,ConstructionFractionOrder.coordinates_semantics hM,
-    principal_semantics hM,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,rangeBound_semantics hM]
-  exact exists_bounded_weights hM hw
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
 
 end PPAC.Migration.ConstructionCutWeights

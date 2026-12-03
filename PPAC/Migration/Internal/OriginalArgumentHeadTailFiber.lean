@@ -18,13 +18,11 @@ theorem cons_from_fibers {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (thre
     (ht : Derives Γ (OriginalArgumentValueSyntax.fiber w mode depth parameter ell c d t))
     : Derives Γ (fiber w mode depth parameter k c d n) := by
   have hfH := OriginalNumericTermValueSyntax.promise_at w mode depth parameter a b c d h hpromise hh
-  let Q := OriginalNumericTermValueSyntax.value w.castSucc mode.castSucc depth.castSucc parameter.castSucc c.castSucc d.castSucc h.castSucc (Fin.last m)
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  apply Derives.exE (p := Q) hfH
+  obtain_object Q := OriginalNumericTermValueSyntax.value w.castSucc mode.castSucc depth.castSucc parameter.castSucc c.castSucc d.castSucc h.castSucc (Fin.last m)
+    from hfH in Δ : Γ
   have ht1 : Derives Δ (fiber w.castSucc mode.castSucc depth.castSucc parameter.castSucc ell.castSucc c.castSucc d.castSucc t.castSucc) := of_eq (fiber_rename w mode depth parameter ell c d t Fin.castSucc) (under ht Q)
-  let V := value w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc parameter.castSucc.castSucc ell.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc t.castSucc.castSucc (Fin.last (m+1))
-  let Ξ := Context.add V (Context.image Formula.raise Δ)
-  apply Derives.exE (p := V) ht1
+  obtain_object V := value w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc parameter.castSucc.castSucc ell.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc t.castSucc.castSucc (Fin.last (m+1))
+    from ht1 in Ξ : Δ
   have hZ2 := ZFContext.under (ZFContext.under hZ Q) V
   have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw Q) V)
   have hm2 : Derives Ξ (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) mode.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under (under hm Q) V)

@@ -1,10 +1,9 @@
 import PPAC.Migration.Internal.ProjectCompilerRecursors
 
-/-! Actual compiler set recursion or guarded output relation; output correctness and functionality remain unproved. -/
+/-! Evaluation by an edge of a recursion graph on the successor of the input ordinal. -/
 namespace PPAC.Migration.Internal.ProjectCompilerEvaluationSyntax
 open Source SourceAlgebra SourceLogic OmegaSyntax GraphSyntax
 open ProjectCompilerRecursionSyntax
-open SyntaxAtomSyntax (two two_map)
 
 def data {m} (w c s f n y : Fin m) : Formula m := (successor s n).conj ((graph w c f s).conj (edge f n y))
 
@@ -13,26 +12,13 @@ def evaluation {m} (w c n y : Fin m) : Formula m := .ex (.ex
 
 def existsValue {m} (w c n : Fin m) : Formula m := .ex (evaluation w.castSucc c.castSucc n.castSucc (Fin.last m))
 
-def uniqueValue {m} (w c n y : Fin m) : Formula m := .all
-  ((evaluation w.castSucc c.castSucc n.castSucc (Fin.last m)).imp (.equal (Fin.last m) y.castSucc))
-
-def fiber {m} (w c n : Fin m) : Formula m := .ex
-  ((evaluation w.castSucc c.castSucc n.castSucc (Fin.last m)).conj (uniqueValue w.castSucc c.castSucc n.castSucc (Fin.last m)))
-
-theorem data_rename {m k} (w c d f n y : Fin m) (s : Fin m → Fin k) : (data w c d f n y).rename s = data (s w) (s c) (s d) (s f) (s n) (s y) := by
-  simp only [data, Formula.rename, successor_rename, graph_rename, edge_rename]
+derive_rename data {m k} (w c d f n y) with s using [Formula.rename, successor_rename, graph_rename, edge_rename]
 
 theorem evaluation_rename {m k} (w c n y : Fin m) (s : Fin m → Fin k) : (evaluation w c n y).rename s = evaluation (s w) (s c) (s n) (s y) := by
   simp only [evaluation, Formula.rename, data_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem existsValue_rename {m k} (w c n : Fin m) (s : Fin m → Fin k) : (existsValue w c n).rename s = existsValue (s w) (s c) (s n) := by
   simp only [existsValue, Formula.rename, evaluation_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem uniqueValue_rename {m k} (w c n y : Fin m) (s : Fin m → Fin k) : (uniqueValue w c n y).rename s = uniqueValue (s w) (s c) (s n) (s y) := by
-  simp only [uniqueValue, Formula.rename, evaluation_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem fiber_rename {m k} (w c n : Fin m) (s : Fin m → Fin k) : (fiber w c n).rename s = fiber (s w) (s c) (s n) := by
-  simp only [fiber, Formula.rename, evaluation_rename, uniqueValue_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_value {m} {Γ : Context m} (w c s f n y : Fin m) (hs : Derives Γ (successor s n))
     (hf : Derives Γ (graph w c f s)) (hy : Derives Γ (edge f n y)) : Derives Γ (evaluation w c n y) := by

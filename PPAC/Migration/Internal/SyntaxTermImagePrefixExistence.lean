@@ -26,9 +26,8 @@ theorem point_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a c 
     have hA1 : Derives Ξ (successor A.castSucc a.castSucc) := of_eq (successor_rename A a Fin.castSucc) (under (add hA V) K)
     have hK : Derives Ξ K := .hyp (Or.inl rfl)
     have hk := SyntaxIndexLiftOrder.predecessor_member hZ1 _ _ _ _ _ hw1 (.conjL hf1) hA1 (under (add hi V) K) (.conjR hK)
-    let Q := edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    let Δ := Context.add Q (Context.image Formula.raise Ξ)
-    apply Derives.exE (p := Q) (GraphProperties.output_exists _ _ _ (SyntaxTermImageSyntax.image_function _ _ _ _ _ hf1) hk)
+    obtain_object Q := edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+      from (GraphProperties.output_exists _ _ _ (SyntaxTermImageSyntax.image_function _ _ _ _ _ hf1) hk) in Δ : Ξ
     have hk2 : Derives Δ (.mem (Fin.last m).castSucc a.castSucc.castSucc) := under hk Q
     have hi2 : Derives Δ (successor i.castSucc.castSucc (Fin.last m).castSucc) := of_eq (successor_rename i.castSucc (Fin.last m) Fin.castSucc) (under (.conjR hK) Q)
     have hQ : Derives Δ Q := .hyp (Or.inl rfl)

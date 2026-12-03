@@ -174,8 +174,7 @@ private theorem double_negation_at_codes {m} {Γ : Context m} (hZ : ZFContext.Ev
   have pNR : Derives Γ (implication test w z b N Reject) := by
     refine with_coded_binary hZ false w z b N A hw hN hA _ ?_
     intro l Δ r C hZ1 lift hC hCt
-    have hw1 := of_eq (omega_rename _ r) (lift hw)
-    have hz1 := of_eq (empty_rename _ r) (lift hz)
+    move_facts lift with [hw => hw1, hz => hz1 : empty_rename]
     have typed {F : Fin m} (h : Derives Γ (formulaCode w F z b)) :
         Derives Δ (formulaCode (r w) (r F) (r z) (r b)) :=
       of_eq (formulaCode_rename _ _ _ _ r) (lift h)
@@ -192,8 +191,7 @@ private theorem double_negation_at_codes {m} {Γ : Context m} (hZ : ZFContext.Ev
         (typed hN) (typed hA) (typed hBotT) hC (of_eq (binaryCode_rename 2 _ _ _ _ r) (lift hRc)) pBot)
   refine with_coded_binary hZ false w z b G N hw hG hN _ ?_
   intro l Δ r H hZ1 lift hH hHt
-  have hw1 := of_eq (omega_rename _ r) (lift hw)
-  have hz1 := of_eq (empty_rename _ r) (lift hz)
+  move_facts lift with [hw => hw1, hz => hz1 : empty_rename]
   have typed {F : Fin m} (h : Derives Γ (formulaCode w F z b)) :
       Derives Δ (formulaCode (r w) (r F) (r z) (r b)) :=
     of_eq (formulaCode_rename _ _ _ _ r) (lift h)
@@ -218,10 +216,7 @@ private theorem double_negation_at_codes {m} {Γ : Context m} (hZ : ZFContext.Ev
   let e := s ∘ r
   have carry {F : Formula m} (h : Derives Γ F) : Derives Δ1 (F.rename e) :=
     of_eq (SourceAlgebra.rename_comp F r s) (move (lift h))
-  have hw2 := of_eq (omega_rename _ e) (carry hw)
-  have hz2 := of_eq (empty_rename _ e) (carry hz)
-  have hA2 := of_eq (formulaCode_rename _ _ _ _ e) (carry hA)
-  have hN2 := of_eq (formulaCode_rename _ _ _ _ e) (carry hN)
+  move_facts carry with [hw => hw2, hz => hz2 : empty_rename, hA => hA2, hN => hN2]
   have hNA := Derives.impE (.conjR (FormulaCodeKnownLogical.binary2_iff hZ2 (e w) (e z) (e b)
     (e N) (e A) (y 0) hw2 (.conjL hy)))
     (.conjI (.conjR (FormulaCodeProperties.guards (e w) (e A) (e z) (e b) hA2)) (.conjI hN2 hA2))
@@ -294,12 +289,8 @@ theorem by_coded_contradiction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let e := s ∘ r
   have carry {F : Formula m} (h : Derives Γ F) : Derives Δ1 (F.rename e) :=
     of_eq (SourceAlgebra.rename_comp F r s) (move (lift h))
-  have hw2 := of_eq (omega_rename _ e) (carry hw)
-  have hz2 := of_eq (empty_rename _ e) (carry hz)
-  have hG2 := of_eq (formulaCode_rename _ _ _ _ e) (carry hG)
-  have hB2 := of_eq (formulaCode_rename _ _ _ _ e) (carry hBotT)
-  have hR2 := of_eq (formulaCode_rename _ _ _ _ s) (move hRt)
-  have hRc2 := of_eq (binaryCode_rename 2 _ _ _ _ s) (move hR)
+  move_facts carry with [hw => hw2, hz => hz2 : empty_rename, hG => hG2, hBotT => hB2]
+  move_facts move with [hRt => hR2, hR => hRc2 : binaryCode_rename]
   have pG := ForcingRelationGuardProof.project hZ2 test false (e w) (e z) (e b)
     (e G) (s R) H hw2 hz2 hG2 hR2 hHt hH
   have pR := ForcingRelationGuardProof.project hZ2 test true (e w) (e z) (e b)
@@ -336,8 +327,7 @@ theorem rejection_of_counterexample {m} {Γ : Context m} (zf : ZFContext.Evidenc
     (.conjR (FormulaCodeProperties.guards w A z b ta))
   apply by_coded_contradiction zf w z b W A F ow ez tw ta tf
   intro l Δ r reject H zf' lift atReject inH toW toReject
-  have omega' := of_eq (omega_rename _ r) (lift ow)
-  have empty' := of_eq (empty_rename _ r) (lift ez)
+  move_facts lift with [ow => omega', ez => empty' : empty_rename]
   have typed {p : Fin m} (h : Derives Γ (formulaCode w p z b)) :=
     of_eq (formulaCode_rename _ _ _ _ r) (lift h)
   have same := SyntaxLogicalFields.binary_unique zf' 2 (r w) (r A) (r F) reject (r R) omega' atReject

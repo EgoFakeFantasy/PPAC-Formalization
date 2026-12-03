@@ -8,10 +8,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i p q : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w))
     (hp : Derives Γ (entry w n i p)) (hq : Derives Γ (entry w n i q)) : Derives Γ (.equal p q) := by
-  let Y := (field w.castSucc n.castSucc i.castSucc (Fin.last m)).conj (ordered p.castSucc i.castSucc (Fin.last m))
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hp
-  apply Derives.exE (p := Y) hp
+  obtain_object [change] Y := (field w.castSucc n.castSucc i.castSucc (Fin.last m)).conj (ordered p.castSucc i.castSucc (Fin.last m))
+    from hp in Ξ : Γ
   have hq1 : Derives Ξ (entry w.castSucc n.castSucc i.castSucc q.castSucc) := by simpa only [Formula.raise, entry_rename] using under hq Y
   let Z := (field w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))).conj
     (ordered q.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1)))
@@ -32,16 +30,11 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i p q : Fi
 theorem exists_entry {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) : Derives Γ (existsEntry w n i) := by
   have hy := StructuralListFieldValues.exists_value hZ w n i hw hi
-  let Y := (Formula.mem (Fin.last m) w.castSucc).conj (field w.castSucc n.castSucc i.castSucc (Fin.last m))
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hy
-  apply Derives.exE (p := Y) hy
+  obtain_object [change] Y := (Formula.mem (Fin.last m) w.castSucc).conj (field w.castSucc n.castSucc i.castSucc (Fin.last m))
+    from hy in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ Y
   have hp := OrderedPairExistence.exists_pair i.castSucc (Fin.last m) (ZFContext.arithmetic hZ1).base.pairing
-  let P := ordered (Fin.last (m+1)) i.castSucc.castSucc (Fin.last m).castSucc
-  let Δ := Context.add P (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex P) at hp
-  apply Derives.exE (p := P) hp
+  obtain_object [change] P := ordered (Fin.last (m+1)) i.castSucc.castSucc (Fin.last m).castSucc from hp in Δ : Ξ
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
   have hf : Derives Δ (field w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc) := by
     simpa only [Formula.raise, field_rename] using under (.conjR hY) P
@@ -53,19 +46,14 @@ theorem exists_entry {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i : 
 theorem exists_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) : Derives Γ (pairFiber w n i) := by
   have hp := exists_entry hZ w n i hw hi
-  let P := entry w.castSucc n.castSucc i.castSucc (Fin.last m)
-  let Ξ := Context.add P (Context.image Formula.raise Γ)
-  change Derives Γ (.ex P) at hp
-  apply Derives.exE (p := P) hp
+  obtain_object [change] P := entry w.castSucc n.castSucc i.castSucc (Fin.last m) from hp in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ P
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw P
   have hP : Derives Ξ P := .hyp (Or.inl rfl)
   have hu : Derives Ξ (.all ((entry w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))).imp
       (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) := by
-    apply Derives.allI
-    apply Derives.impI
-    let Q := entry w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))
-    let Δ := Context.add Q (Context.image Formula.raise Ξ)
+    assume_object [1] Q : entry w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))
+      in_context Δ := (Context.image Formula.raise Ξ)
     have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 Q
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 Q
     have hOld : Derives Δ (entry w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc) := by
@@ -81,10 +69,7 @@ theorem total {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 2 → 
     (hw : Derives Γ (omega (ρ 0))) (hl : Derives Γ (.mem l (ρ 0))) :
     Derives Γ (ReplacementPredicates.total matrix ρ l) := by
   simp only [ReplacementPredicates.total, matrix_fiber, ReplacementPredicates.paramsUp]
-  apply Derives.allI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) l.castSucc
-  let Δ := Context.add M (Context.image Formula.raise Γ)
+  assume_object [1] M : Formula.mem (Fin.last m) l.castSucc in_context Δ := (Context.image Formula.raise Γ)
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ M
   have hw1 : Derives Δ (omega (ρ 0).castSucc) := by simpa only [Formula.raise, omega_rename] using under hw M
   have hi := StructuralListTraceOrder.member_member hZ1 (ρ 0).castSucc (Fin.last m) l.castSucc hw1 (under hl M) (.hyp (Or.inl rfl))

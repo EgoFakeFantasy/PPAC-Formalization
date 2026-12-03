@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectQuotationFields
+import PPAC.Migration.Internal.PureQuotationTypedFormulas
 
 /-! 任一实际quotation值的全候选相等刻画；使用对象等词传输，不选择宿主集合值。 -/
 namespace PPAC.Migration.Internal.OriginalQuotationValue

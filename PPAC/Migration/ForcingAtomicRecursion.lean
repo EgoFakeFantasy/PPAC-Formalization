@@ -286,24 +286,4 @@ theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     exact ⟨output,extended,extend_good hM hg hc hs he,(he a b output).mpr (Or.inr ⟨rfl,rfl,rfl⟩)⟩)
   exact (hp x y).mp (all x y)
 
-def existenceSentence {n : Nat} (R : Formula (n+2)) (P x y : Fin n) : Source.Sentence :=
-  (Formula.ex (ForcingAtomicGraphs.value R Fin.castSucc P.castSucc x.castSucc y.castSucc (Fin.last n))).close
-
-theorem existence_models {n : Nat} (R : Formula (n+2)) (P x y : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (existenceSentence R P x y)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v
-  obtain ⟨output,ho⟩ := exists_value hM R v (v P) (v x) (v y)
-  refine ⟨output,?_⟩
-  have h := ForcingAtomicGraphs.value_semantics (M := M) (Fin.lastCases output v) R Fin.castSucc
-    P.castSucc x.castSucc y.castSucc (Fin.last n)
-  simp only [Fin.lastCases_last,Fin.lastCases_castSucc] at h
-  exact h.mpr ho
-
-theorem existence_kernel_certificate {n : Nat} (R : Formula (n+2)) (P x y : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (existenceSentence R P x y)) :=
-  ModelTransfer.derives (fun _ hM => existence_models R P x y hM)
-
 end PPAC.Migration.ForcingAtomicRecursion

@@ -3,7 +3,7 @@ renaming sites. All maps, codes, identity and renamed output are constructed
 inside the object proof. The source input and count remain unrestricted
 internal objects; no given compiler/map/output/law is a final premise. -/
 import PPAC.Migration.SchemaAxiomAssembly
-import PPAC.Migration.Internal.ProjectCompilerUniqueFiber
+import PPAC.Migration.Internal.ProjectCompilerUnique
 import PPAC.Migration.Internal.SyntaxRenameJudgment
 
 namespace PPAC.Migration.SchemaAxiomCompilation
@@ -55,10 +55,7 @@ private theorem intro_matrix {m} {Γ : Context m} (site : Fin 3) (w count z a ou
 theorem renamed_target_type {m} {Γ : Context m} (site : Fin 3) (w count z a out : Fin m)
     (scopes : Fin 4 → Fin m) (h : Derives Γ (renamedMatrix site w count z scopes a out)) :
     Derives Γ (FormulaCodeSyntax.formulaCode w out (targetScope site scopes) z) := by
-  let B := renamedBody site w count z scopes a out
-  let Δ := Context.add B (raisedContext 3 Γ)
-  apply HornBinderRules.eliminate_many 3 B _ h
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 3, hB : B := renamedBody site w count z scopes a out from h in Δ : Γ
   have ht := SyntaxRenameJudgment.target_type (old 3 w) (slot 3 1) (slot 3 2)
     (old 3 (sourceScope site scopes)) (old 3 z) (old 3 (targetScope site scopes)) (old 3 z) (old 3 a) (old 3 out) (.conjR hB)
   exact of_eq (FormulaCodeSyntax.formulaCode_rename w out (targetScope site scopes) z (old 3)).symm ht
@@ -69,12 +66,10 @@ private theorem at_coded_state {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (ha : Derives Γ (FormulaCodeSyntax.formulaCode w a (sourceScope site scopes) z)) :
     Derives Γ (existsRenamed site w count z scopes a) := by
   have hzW := OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic hZ).base.extensionality hw hz
-  let S := SyntaxIdentityMapSyntax.identityCode w.castSucc z.castSucc (Fin.last m)
-  let Δ := Context.add S (Context.image Formula.raise Γ)
-  apply Derives.exE (p := S) (SyntaxIdentityCode.exists_code hZ w z hw hzW)
+  obtain_object S := SyntaxIdentityMapSyntax.identityCode w.castSucc z.castSucc (Fin.last m)
+    from (SyntaxIdentityCode.exists_code hZ w z hw hzW) in Δ : Γ
   have hZ1 := ZFContext.under hZ S
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw S)
-  have hc1 := of_eq (codedState_rename site w count scopes g R Fin.castSucc) (under hc S)
+  move_facts (under · S) with [hw => hw1, hc => hc1 : codedState_rename]
   have ha1 : Derives Δ (FormulaCodeSyntax.formulaCode w.castSucc a.castSucc (sourceScope site (fun i => (scopes i).castSucc)) z.castSucc) := by
     simpa only [Formula.raise,FormulaCodeSyntax.formulaCode_rename,sourceScope_map] using under ha S
   have hS : Derives Δ S := .hyp (Or.inl rfl)
@@ -118,11 +113,9 @@ private theorem at_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (site
     (ha : Derives Γ (FormulaCodeSyntax.formulaCode w a (sourceScope site scopes) z)) :
     Derives Γ (existsRenamed site w count z scopes a) := by
   have hMap := SchemaIndexFacts.graph_map site w count scopes g hg
-  let R := SyntaxMapCodeSyntax.encoded w.castSucc g.castSucc (sourceScope site scopes).castSucc (targetScope site scopes).castSucc (Fin.last m)
-  let Δ := Context.add R (Context.image Formula.raise Γ)
-  apply Derives.exE (p := R) (SyntaxMapCodeExistence.exists_code hZ w g (sourceScope site scopes) (targetScope site scopes) hw hMap)
-  have hc1 := of_eq (chain_rename count scopes Fin.castSucc) (under hc R)
-  have hg1 := of_eq (SchemaIndexSyntax.graph_rename site w count scopes g Fin.castSucc) (under hg R)
+  obtain_object R := SyntaxMapCodeSyntax.encoded w.castSucc g.castSucc (sourceScope site scopes).castSucc (targetScope site scopes).castSucc (Fin.last m)
+    from (SyntaxMapCodeExistence.exists_code hZ w g (sourceScope site scopes) (targetScope site scopes) hw hMap) in Δ : Γ
+  move_facts (under · R) with [hc => hc1 : chain_rename, hg => hg1 : SchemaIndexSyntax.graph_rename]
   have hR : Derives Δ R := .hyp (Or.inl rfl)
   have hcoded : Derives Δ (codedState site w.castSucc count.castSucc (fun i => (scopes i).castSucc) g.castSucc (Fin.last m)) := by
     simpa only [codedState,state,sourceScope_map,targetScope_map] using Derives.conjI (Derives.conjI hc1 hg1) hR
@@ -138,9 +131,8 @@ theorem exists_renamed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (site :
     (hz : Derives Γ (empty z)) (hc : Derives Γ (chain count scopes))
     (ha : Derives Γ (FormulaCodeSyntax.formulaCode w a (sourceScope site scopes) z)) :
     Derives Γ (existsRenamed site w count z scopes a) := by
-  let G := SchemaIndexSyntax.graph site w.castSucc count.castSucc (fun i => (scopes i).castSucc) (Fin.last m)
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  apply Derives.exE (p := G) (SchemaIndexGraphExistence.exists_graph hZ site w count scopes hw hn hc)
+  obtain_object G := SchemaIndexSyntax.graph site w.castSucc count.castSucc (fun i => (scopes i).castSucc) (Fin.last m)
+    from (SchemaIndexGraphExistence.exists_graph hZ site w count scopes hw hn hc) in Δ : Γ
   have ho := at_graph (ZFContext.under hZ G) site w.castSucc count.castSucc z.castSucc a.castSucc (Fin.last m) (fun i => (scopes i).castSucc)
     (of_eq (omega_rename w Fin.castSucc) (under hw G)) (of_eq (empty_rename z Fin.castSucc) (under hz G))
     (of_eq (chain_rename count scopes Fin.castSucc) (under hc G)) (.hyp (Or.inl rfl))
@@ -157,22 +149,17 @@ def compiledMatrix {m} (site : Fin 3) (w count z body out : Fin m) (scopes : Fin
 def existsCompiled {m} (site : Fin 3) (w count z body : Fin m) (scopes : Fin 4 → Fin m) : Source.Formula m := .ex
   ((Source.Formula.mem (Fin.last m) w.castSucc).conj (compiledMatrix site w.castSucc count.castSucc z.castSucc body.castSucc (Fin.last m) (fun i => (scopes i).castSucc)))
 
-theorem compiledMatrix_rename {m l} (site : Fin 3) (w count z body out : Fin m) (scopes : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (compiledMatrix site w count z body out scopes).rename r = compiledMatrix site (r w) (r count) (r z) (r body) (r out) (fun i => r (scopes i)) := by
+derive_rename compiledMatrix {m l} (site : Fin 3) (w count z body out : Fin m) (scopes : Fin 4 → Fin m) (r : Fin m → Fin l) by
   simp only [compiledMatrix,compiledBody,Formula.rename,ProjectCompilerCodeSyntax.compiled_rename,renamedMatrix_rename,
     sourceScope_map,Formula.liftRen,Fin.lastCases_last,Fin.lastCases_castSucc]
 
-theorem existsCompiled_rename {m l} (site : Fin 3) (w count z body : Fin m) (scopes : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (existsCompiled site w count z body scopes).rename r = existsCompiled site (r w) (r count) (r z) (r body) (fun i => r (scopes i)) := by
+derive_rename existsCompiled {m l} (site : Fin 3) (w count z body : Fin m) (scopes : Fin 4 → Fin m) (r : Fin m → Fin l) by
   simp only [existsCompiled,Formula.rename,compiledMatrix_rename,Formula.liftRen,Fin.lastCases_last,Fin.lastCases_castSucc]
 
 theorem compiled_target_type {m} {Γ : Context m} (site : Fin 3) (w count z body out : Fin m) (scopes : Fin 4 → Fin m)
     (h : Derives Γ (compiledMatrix site w count z body out scopes)) :
     Derives Γ (FormulaCodeSyntax.formulaCode w out (targetScope site scopes) z) := by
-  let B := compiledBody site w count z body out scopes
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) h
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := compiledBody site w count z body out scopes from h in Δ : Γ
   have ht := renamed_target_type site w.castSucc count.castSucc z.castSucc (Fin.last m) out.castSucc (fun i => (scopes i).castSucc) (.conjR hB)
   exact of_eq (by simp only [Formula.raise,FormulaCodeSyntax.formulaCode_rename,targetScope_map]) ht
 
@@ -190,8 +177,7 @@ theorem exists_compiled {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (site 
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw C)
   have hn1 := under hn C
-  have hz1 := of_eq (empty_rename z Fin.castSucc) (under hz C)
-  have hc1 := of_eq (chain_rename count scopes Fin.castSucc) (under hc C)
+  move_facts (under · C) with [hz => hz1 : empty_rename, hc => hc1 : chain_rename]
   have ht : Derives Δ (FormulaCodeSyntax.formulaCode w.castSucc (Fin.last m) (sourceScope site (fun i => (scopes i).castSucc)) z.castSucc) := by
     simpa only [sourceScope_map] using Derives.conjR hC
   have he := exists_renamed (ZFContext.under hZ C) site w.castSucc count.castSucc z.castSucc (Fin.last m) (fun i => (scopes i).castSucc) hw1 hn1 hz1 hc1 ht
@@ -216,29 +202,6 @@ theorem exists_compiled {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (site 
     exact of_eq (by simp only [Formula.instantiate,Formula.rename,compiledMatrix_rename,
       Fin.lastCases_last,Fin.lastCases_castSucc,id_eq]) (.conjI (.conjL hY) hm)
   exact of_eq (by simp only [Formula.raise,existsCompiled_rename]) ho
-
-def sentence {m} (site : Fin 3) (w count z body : Fin m) (scopes : Fin 4 → Fin m) : Source.Sentence :=
-  ((omega w).imp ((Source.Formula.mem count w).imp ((empty z).imp ((chain count scopes).imp
-    ((ProjectSourceCodeSyntax.sourceCode w body (sourceScope site scopes) z).imp (existsCompiled site w count z body scopes)))))).close
-
-theorem source_certificate {m} (site : Fin 3) (w count z body : Fin m) (scopes : Fin 4 → Fin m) :
-    Derives (Source.SetLanguage.ZF.at 0) (sentence site w count z body scopes) := by
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  let Δ := Context.add (ProjectSourceCodeSyntax.sourceCode w body (sourceScope site scopes) z)
-    (Context.add (chain count scopes) (Context.add (empty z) (Context.add (Source.Formula.mem count w) (Context.add (omega w) (Source.SetLanguage.ZF.at m)))))
-  have hZ : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) _) _
-  exact exists_compiled hZ site w count z body scopes (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))
-    (.hyp (Or.inr (Or.inr (Or.inr (Or.inl rfl))))) (.hyp (Or.inr (Or.inr (Or.inl rfl))))
-    (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-theorem kernel_certificate {m} (site : Fin 3) (w count z body : Fin m) (scopes : Fin 4 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence site w count z body scopes)) :=
-  ZFReplay.replay (TheoryTransport.sentence (source_certificate site w count z body scopes))
 
 
 attribute [local irreducible] compiledMatrix SchemaAxiomAssembly.assembled
@@ -269,14 +232,10 @@ theorem schemaBody_lift {m l} (collection : Bool) (w count z body out : Fin m) (
   cases collection <;> simp only [schemaBody,Bool.false_eq_true,↓reduceIte,Formula.rename,
     compiledMatrix_rename,SchemaAxiomAssembly.assembled_rename,lift_old,apply_ite,lift_slot]
 
-theorem schemaResult_rename {m l} (collection : Bool) (w count z body out : Fin m) (scopes : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (schemaResult collection w count z body out scopes).rename r =
-      schemaResult collection (r w) (r count) (r z) (r body) (r out) (fun i => r (scopes i)) := by
+derive_rename schemaResult {m l} (collection : Bool) (w count z body out : Fin m) (scopes : Fin 4 → Fin m) (r : Fin m → Fin l) by
   simp only [schemaResult,existsMany_rename,schemaBody_lift]
 
-theorem existsSchema_rename {m l} (collection : Bool) (w count z body : Fin m) (scopes : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (existsSchema collection w count z body scopes).rename r =
-      existsSchema collection (r w) (r count) (r z) (r body) (fun i => r (scopes i)) := by
+derive_rename existsSchema {m l} (collection : Bool) (w count z body : Fin m) (scopes : Fin 4 → Fin m) (r : Fin m → Fin l) by
   simp only [existsSchema,Formula.rename,schemaResult_rename,Formula.liftRen,Fin.lastCases_last,Fin.lastCases_castSucc]
 
 private theorem finish_schema {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (collection : Bool)
@@ -362,29 +321,5 @@ theorem schema_output_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (of_eq (empty_rename z Fin.castSucc) (under hz X)) (of_eq (chain_rename count scopes Fin.castSucc) (under hc X))
     (by simpa only [Formula.raise,ProjectSourceCodeSyntax.sourceCode_rename,sourceScope_map] using under ha X) (.conjL hX) (.conjR hX)
   exact of_eq (existsSchema_rename collection w count z body scopes Fin.castSucc).symm ho
-
-def schema_sentence {m} (collection : Bool) (w count z body : Fin m) (scopes : Fin 4 → Fin m) : Source.Sentence :=
-  ((omega w).imp ((Source.Formula.mem count w).imp ((empty z).imp ((chain count scopes).imp
-    ((ProjectSourceCodeSyntax.sourceCode w body (sourceScope (firstSite collection) scopes) z).imp
-      (existsSchema collection w count z body scopes)))))).close
-
-theorem schema_source_certificate {m} (collection : Bool) (w count z body : Fin m) (scopes : Fin 4 → Fin m) :
-    Derives (Source.SetLanguage.ZF.at 0) (schema_sentence collection w count z body scopes) := by
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  let Δ := Context.add (ProjectSourceCodeSyntax.sourceCode w body (sourceScope (firstSite collection) scopes) z)
-    (Context.add (chain count scopes) (Context.add (empty z) (Context.add (Source.Formula.mem count w) (Context.add (omega w) (Source.SetLanguage.ZF.at m)))))
-  have hZ : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) _) _
-  exact schema_output_exists hZ collection w count z body scopes (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))
-    (.hyp (Or.inr (Or.inr (Or.inr (Or.inl rfl))))) (.hyp (Or.inr (Or.inr (Or.inl rfl))))
-    (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-theorem schema_kernel_certificate {m} (collection : Bool) (w count z body : Fin m) (scopes : Fin 4 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (schema_sentence collection w count z body scopes)) :=
-  ZFReplay.replay (TheoryTransport.sentence (schema_source_certificate collection w count z body scopes))
 
 end PPAC.Migration.SchemaAxiomCompilation

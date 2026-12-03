@@ -21,11 +21,8 @@ theorem bound_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound 
   apply intro_rows
   intro j
   refine Fin.cases ?_ (fun k => ?_) j
-  · apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    let I := SyntaxNumeralSyntax.numeral 0 (Fin.last m).castSucc
-    let Δ := Context.add I (Context.image Formula.raise (Context.image Formula.raise Γ))
+  · assume_object [2] I : SyntaxNumeralSyntax.numeral 0 (Fin.last m).castSucc
+      in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
     have hZ2 := SyntaxRenameBinders.zf_under_2 hZ I
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw I)
     have hl2 : Derives Δ (SyntaxCodedMixedBinderSyntax.lifted w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc A.castSucc.castSucc C.castSucc.castSucc K.castSucc.castSucc H.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxCodedMixedBinderSyntax.lifted_rename]) (SyntaxRenameBinders.under_2 hl I)
@@ -33,11 +30,8 @@ theorem bound_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound 
     have hV2 : Derives Δ (SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc d.castSucc.castSucc V.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxIdentityMapSyntax.identityMap_rename]) (SyntaxRenameBinders.under_2 hV I)
     have hh2 : Derives Δ (SyntaxMixedImageHead.head w.castSucc.castSucc C.castSucc.castSucc d.castSucc.castSucc z.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxMixedImageHead.head_rename]) (SyntaxRenameBinders.under_2 hh I)
     exact TermQuotationBinderValues.zero_at_numeral hZ2 w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc A.castSucc.castSucc C.castSucc.castSucc K.castSucc.castSucc H.castSucc.castSucc U.castSucc.castSucc V.castSucc.castSucc z.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hw2 hl2 hU2 hV2 hh2 (.hyp (Or.inl rfl))
-  · apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    let I := SyntaxNumeralSyntax.numeral (k.val+1) (Fin.last m).castSucc
-    let Δ := Context.add I (Context.image Formula.raise (Context.image Formula.raise Γ))
+  · assume_object [2] I : SyntaxNumeralSyntax.numeral (k.val+1) (Fin.last m).castSucc
+      in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
     have hZ2 := SyntaxRenameBinders.zf_under_2 hZ I
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw I)
     have ha2 : Derives Δ (SyntaxNumeralSyntax.numeral bs.length a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 ha I)
@@ -70,11 +64,8 @@ theorem free_readings {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound f
     Derives Γ (readings (shifted fs) w H) := by
   apply intro_rows
   intro j
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let I := SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc
-  let Δ := Context.add I (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] I : SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ I
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw I)
   have hb2 : Derives Δ (SyntaxNumeralSyntax.numeral fs.length b.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 hb I)

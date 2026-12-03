@@ -3,7 +3,6 @@ import PPAC.Migration.Internal.PureQuotationTypedTerms
 /-! 已知子quotation及其作用域类型时，原11构造父quotation具有完整FormulaCode类型。 -/
 namespace PPAC.Migration.Internal.OriginalQuotationFormulaFields
 open Source SourceAlgebra SourceLogic OmegaSyntax OriginalQuotationFieldSyntax OriginalTreeQuotationSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.NatPacket (Tree leaf)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 

@@ -2,12 +2,11 @@
 Combine the already constructed per-coordinate WHOLE-class bounds by native
 formula-indexed omega induction and the existing binary Cut maximum.
 No internal choice function, new finite fold/recursor or standardness premise. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerCoordinateMargin
 
 namespace PPAC.Migration.ConstructionMergerUniformMargin
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts (Subset Cut CutCarrier)
 open ConstructionCutAddition (SumCut)
 open ConstructionProbeIntervals (Strict)
@@ -16,11 +15,7 @@ open ConstructionMergerCopyCones (Reaches)
 open ConstructionMergerCoordinates (HasRep)
 open ConstructionMergerFiniteWeights (HeightValue CostValue)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- One bound for all missed costs in a coordinate, on the actual cost graph. -/
 def ClassBound (D L A projection NC i z t bound : M.Carrier .set) : Prop :=
@@ -40,23 +35,12 @@ def classBound {m : Nat} (D L A projection NC i z t bound : Fin m) : Project.For
   A.succ.succ 1 z.succ.succ)) (.imp (ConstructionMergerCoordinates.hasRep projection.succ.succ
   i.succ.succ 1) (Project.Formula.subset (.bound 0) (.bound bound.succ.succ)))))))))
 
-theorem classBound_freeClosed {m : Nat} (D L A projection NC i z t bound : Fin m) :
-    (classBound D L A projection NC i z t bound).FreeClosed := by
-  simp -implicitDefEqProofs [classBound,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionMergerCopyCones.reaches_freeClosed,ConstructionMergerCoordinates.hasRep_freeClosed]
-
-theorem classBound_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D L A projection NC i z t bound : Fin m) :
-    Project.Formula.satisfies env (classBound D L A projection NC i z t bound) ↔
-      ClassBound (env.bound D) (env.bound L) (env.bound A) (env.bound projection) (env.bound NC)
-        (env.bound i) (env.bound z) (env.bound t) (env.bound bound) := by
-  simp only [classBound,ClassBound,ConstructionRealCuts.Subset,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionMergerCopyCones.reaches_semantics hM,ConstructionMergerCoordinates.hasRep_semantics hM]
-  rfl
+interpret_project_formula classBound {m} (D L A projection NC i z t bound) ↔ ClassBound
+  closed_with [ProjectSyntax.freeClosed, ConstructionMergerCopyCones.reaches_freeClosed,
+    ConstructionMergerCoordinates.hasRep_freeClosed]
+  interpreted_with [ConstructionRealCuts.Subset, Project.Formula.satisfies_subset_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionMergerCopyCones.reaches_semantics hM, ConstructionMergerCoordinates.hasRep_semantics hM]
 
 def stage {m : Nat} (w Q n D L A projection NC z t a b k : Fin m) : Project.Formula 1 m :=
   (.imp (Project.Formula.subset (.bound k) (.bound n)) (.existsE (.existsE (.conj
@@ -67,23 +51,11 @@ def stage {m : Nat} (w Q n D L A projection NC z t a b k : Fin m) : Project.Form
   A.succ.succ.succ projection.succ.succ.succ NC.succ.succ.succ 0 z.succ.succ.succ t.succ.succ.succ
   2)))))))))
 
-theorem stage_freeClosed {m : Nat} (w Q n D L A projection NC z t a b k : Fin m) :
-    (stage w Q n D L A projection NC z t a b k).FreeClosed := by
-  simp -implicitDefEqProofs [stage,Definitional.Formula.FreeClosed,
-    ConstructionRealCuts.cut_freeClosed,ConstructionCutAddition.sumCut_freeClosed,classBound_freeClosed]
-
-theorem stage_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q n D L A projection NC z t a b k : Fin m) :
-    Project.Formula.satisfies env (stage w Q n D L A projection NC z t a b k) ↔
-      Stage hM (env.bound w) (env.bound Q) (env.bound n) (env.bound D) (env.bound L) (env.bound A)
-        (env.bound projection) (env.bound NC) (env.bound z) (env.bound t) (env.bound a) (env.bound b) (env.bound k) := by
-  simp only [stage,Stage,ConstructionProbeIntervals.Strict,ConstructionRealCuts.Subset,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_subset_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ConstructionRealCuts.cut_semantics hM,ConstructionCutAddition.sumCut_semantics hM,classBound_semantics hM]
-  rfl
+interpret_project_formula stage {m} (w Q n D L A projection NC z t a b k) ↔ Stage hM
+  closed_with [ConstructionRealCuts.cut_freeClosed, ConstructionCutAddition.sumCut_freeClosed, classBound_freeClosed]
+  interpreted_with [ConstructionProbeIntervals.Strict, ConstructionRealCuts.Subset,
+    Project.Formula.satisfies_subset_iff, ConstructionRealCuts.cut_semantics hM,
+    ConstructionCutAddition.sumCut_semantics hM, classBound_semantics hM]
 
 /-- Source finite maximum argument without choosing an internal family. -/
 theorem finite_uniform (hM : FirstOrder.Theory.Models M nativeZF)
@@ -222,20 +194,10 @@ def costMember {m : Nat} (D L A NC z t cd : Fin m) : Project.Formula 1 m :=
       (.conj (ConstructionMergerCopyCones.reaches D.succ A.succ 0 t.succ)
         (.neg (ConstructionMergerCopyCones.reaches D.succ A.succ 0 z.succ)))))
 
-theorem costMember_freeClosed {m : Nat} (D L A NC z t cd : Fin m) :
-    (costMember D L A NC z t cd).FreeClosed := by
-  simp -implicitDefEqProofs [costMember,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionMergerCopyCones.reaches_freeClosed]
-
-theorem costMember_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D L A NC z t cd : Fin m) :
-    Project.Formula.satisfies env (costMember D L A NC z t cd) ↔
-      CostMember (env.bound D) (env.bound L) (env.bound A) (env.bound NC) (env.bound z) (env.bound t) (env.bound cd) := by
-  simp only [costMember,CostMember,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_neg_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
+interpret_project_formula costMember {m} (D L A NC z t cd) ↔ CostMember
+  closed_with [ProjectSyntax.freeClosed, ConstructionMergerCopyCones.reaches_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
     ConstructionMergerCopyCones.reaches_semantics hM]
-  rfl
 
 theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF) {D L A NC R z t : M.Carrier .set}
     (hNC : MapsTo L R NC) : ∃ f, Family D L A NC z t f ∧ Subset f R := by

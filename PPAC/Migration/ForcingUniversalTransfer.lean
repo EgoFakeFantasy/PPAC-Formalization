@@ -60,18 +60,6 @@ theorem close_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (Derives.eqSubst part same (of_eq (instanceAt (a 0)).symm (.conjR rendered)))
   exact of_eq (rename_comp out r s).symm (of_eq (implication_rename _ _ _ _ _ _ ρ).symm result)
 
-/-- The body is already queried at the actual fresh term. The comparison
-may use a different compiled child code on that same term table. -/
-def BodyTransfer {m : Nat} (Γ : Context m) (w z alpha f b G x y : Fin m) : Prop :=
-  ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (B T S W X Y : Fin l),
-    ZFContext.Evidence Δ → (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
-    Derives Δ (successor B (r b)) →
-    Derives Δ (SyntaxWeakenFreeSyntax.weakened (r w) (r z) (r b) B (r G) W) →
-    Derives Δ (substituted (r w) T S (r alpha) (r f) (r z) B (r x) X) →
-    Derives Δ (substituted (r w) T S (r alpha) (r f) (r z) B (r y) Y) →
-    Derives Δ (implication test (r w) (r z) B W X) →
-    Derives Δ (implication test (r w) (r z) B W Y)
-
 theorem from_openings_using {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z a f alpha b A B t T S n q x y P Q G : Fin m)
     (v : Fin 10 → Fin m) (u s : Fin 9 → Fin m)
@@ -93,10 +81,7 @@ theorem from_openings_using {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence 
   refine eliminate_objects hZ 1 (fun r c => SyntaxWeakenFreeSyntax.weakened (r w) (r z) (r b) (r B) (r G) (c 0))
     (SyntaxWeakenFreeOutput.exists_output hZ w z b B G hw (.conjI hG big)) out ?_
   intro l Δ r c hZ₁ carry weak
-  have hw₁ := of_eq (omega_rename _ r) (carry hw)
-  have hz₁ := of_eq (empty_rename _ r) (carry hz)
-  have hG₁ := of_eq (formulaCode_rename _ _ _ _ r) (carry hG)
-  have openP := of_eq (quantifiedData_rename true _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ r) (carry hLeft)
+  move_facts carry with [hw => hw₁, hz => hz₁ : empty_rename, hG => hG₁, hLeft => openP : quantifiedData_rename]
   have pX := ForcingOldParentInstance.from_opened hZ₁ test (r w) (r z) (r a) (r f) (r alpha) (r b)
     (r A) (r B) (r t) (r T) (r S) (r n) (r x) (r P) (r G) (c 0) (r ∘ v) (r ∘ u)
     openP weak (of_eq (implication_rename _ _ _ _ _ _ r) (carry hp))
@@ -107,50 +92,6 @@ theorem from_openings_using {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence 
     (close_at_query hZ₁ (r w) (r z) (r b) (r A) (r B) (r G) (c 0) (r (s 8)) (r (s 4)) (r Q)
       hw₁ hz₁ hG₁ abG (of_eq (SyntaxTopFormulaSyntax.abstracted_rename _ _ _ _ _ _ _ r) (carry right.abstracted))
       (of_eq (singleCode_rename _ _ _ _ r) (carry right.binderCode)) pY)
-
-theorem from_openings {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z a f alpha b A B t T S n q x y P Q G : Fin m)
-    (v : Fin 10 → Fin m) (u s : Fin 9 → Fin m)
-    (hLeft : Derives Γ (quantifiedData true w z a f alpha b A B t T S n x P v u))
-    (hRight : Derives Γ (quantifiedData true w z a f alpha b A B t T S q y Q v s))
-    (hG : Derives Γ (formulaCode w G z b)) (hp : Derives Γ (implication test w z b G P))
-    (step : BodyTransfer Γ w z alpha f b G x y) : Derives Γ (implication test w z b G Q) := by
-  have base := Derives.conjL hLeft
-  have hw := Derives.conjL base
-  have big := Derives.conjL (.conjR (.conjR (.conjR (.conjR base))))
-  have term := Derives.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR base))))))
-  have left := read_opened true w z a f alpha b A B t T S n x P v u hLeft
-  have right := read_opened true w z a f alpha b A B t T S q y Q v s hRight
-  have same := StructuralConsUnique.unique hZ w t (v 8) (s 7) (u 7) hw
-    (SyntaxTerms.range hZ w z B t hw term) left.tailNatural right.prefixed left.prefixed
-  have atY := SyntaxMixedFormulaJudgmentSubst.subst_r w (s 7) (v 9) alpha f z B y (s 8)
-    (u 7) same right.query
-  refine from_openings_using hZ w z a f alpha b A B t T S n q x y P Q G v u s hLeft hRight hG hp ?_
-  intro l Δ r W zf carry weak pX
-  exact step r (r B) (r (u 7)) (r (v 9)) W (r (u 8)) (r (s 8)) zf carry
-    (of_eq (successor_rename _ _ r) (carry big)) weak
-    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (carry left.query))
-    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (carry atY)) pX
-
-/-- Use the original fixed-fresh opening at the actual universal queries,
-then instantiate, transfer the body, and generalize the result. -/
-theorem from_queries_at_fresh_term {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z a f alpha b A B t T S n q x y P Q G : Fin m)
-    (hLeft : Derives Γ (quantifiedInput true w z a f alpha b A B t T S n x P))
-    (hRight : Derives Γ (quantifiedInput true w z a f alpha b A B t T S q y Q))
-    (hG : Derives Γ (formulaCode w G z b)) (hp : Derives Γ (implication test w z b G P))
-    (step : BodyTransfer Γ w z alpha f b G x y) : Derives Γ (implication test w z b G Q) := by
-  refine with_paired_openings hZ true w z a f alpha b A B t T S n q x y P Q hLeft hRight
-    (implication test w z b G Q) ?_
-  intro l Δ r v u p hZ₁ carry openedLeft openedRight
-  refine of_eq (implication_rename _ _ _ _ _ _ r).symm ?_
-  refine from_openings hZ₁ (r w) (r z) (r a) (r f) (r alpha) (r b) (r A) (r B) (r t) (r T) (r S)
-    (r n) (r q) (r x) (r y) (r P) (r Q) (r G) v u p openedLeft openedRight
-    (of_eq (formulaCode_rename _ _ _ _ r) (carry hG))
-    (of_eq (implication_rename _ _ _ _ _ _ r) (carry hp)) ?_
-  intro l₁ Δ₁ s B' T' S' W X Y hZ₂ move bNext weak atX atY pX
-  exact step (s ∘ r) B' T' S' W X Y hZ₂
-    (fun proof => of_eq (rename_comp _ r s) (move (carry proof))) bNext weak atX atY pX
 
 theorem implication_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z b G X Y U V I J : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
@@ -178,8 +119,7 @@ theorem implication_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence
   let H := k 0
   have typeH := Derives.conjR (.conjR typed)
   have atH := Derives.conjL (.conjR typed)
-  have hw₁ := of_eq (omega_rename _ r) (carry hw)
-  have hz₁ := of_eq (empty_rename _ r) (carry hz)
+  move_facts carry with [hw => hw₁, hz => hz₁ : empty_rename]
   have liftType {K : Fin m} (h : Derives Γ (formulaCode w K z b)) :=
     of_eq (formulaCode_rename _ _ _ _ r) (carry h)
   have pG := ForcingRelationGuardProof.project hZ₁ test false (r w) (r z) (r b) (r G) (r Y) H
@@ -263,8 +203,7 @@ theorem guarded_consequent_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.E
   intro l Δ r A zf move cA hA pM mpM
   have type₁ {K : Fin m} (h : Derives Γ (formulaCode w K z b)) :=
     of_eq (formulaCode_rename _ _ _ _ r) (move h)
-  have hw₁ := of_eq (omega_rename _ r) (move hw)
-  have hz₁ := of_eq (empty_rename _ r) (move hz)
+  move_facts move with [hw => hw₁, hz => hz₁ : empty_rename]
   have pG := ForcingRelationGuardProof.project zf test false (r w) (r z) (r b) (r G) (r M) A
     hw₁ hz₁ (type₁ hG) (type₁ hM) hA cA
   refine implication_at_query zf (r w) (r z) (r b) A (r O) (r O) (r I) (r J) (r L) (r R)
@@ -277,8 +216,7 @@ theorem guarded_consequent_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.E
     of_eq (rename_comp F r s) (raise (move p))
   have type₂ {K : Fin m} (h : Derives Γ (formulaCode w K z b)) :=
     of_eq (formulaCode_rename _ _ _ _ ρ) (carry h)
-  have hw₂ := of_eq (omega_rename _ ρ) (carry hw)
-  have hz₂ := of_eq (empty_rename _ ρ) (carry hz)
+  move_facts carry with [hw => hw₂, hz => hz₂ : empty_rename]
   have aType := of_eq (formulaCode_rename _ _ _ _ s) (raise hA)
   have pA := ForcingRelationGuardProof.project zf₁ test false (ρ w) (ρ z) (ρ b) (s A) (ρ O) D
     hw₂ hz₂ aType (type₂ hO) hD cD
@@ -324,8 +262,7 @@ theorem guarded_refutation_at_query {m : Nat} {Γ : Context m} (hZ : ZFContext.E
     orderLeft orderRight pP ?_
   intro l₁ Ξ ρ D zf₁ carry hD pG pM pO pI
   have type₂ {K : Fin m} (h : Derives Γ (formulaCode w K z b)) := of_eq (formulaCode_rename _ _ _ _ ρ) (carry h)
-  have hw₂ := of_eq (omega_rename _ ρ) (carry hw)
-  have hz₂ := of_eq (empty_rename _ ρ) (carry hz)
+  move_facts carry with [hw => hw₂, hz => hz₂ : empty_rename]
   refine refutation_at_query zf₁ (ρ w) (ρ z) (ρ b) D (ρ X) (ρ Y) (ρ Bot) (ρ I) (ρ J)
     hw₂ hz₂ hD (type₂ hX) (type₂ hY) (type₂ hBot) (type₂ hI)
     (of_eq (binaryCode_rename _ _ _ _ _ ρ) (carry tailLeft))
@@ -750,58 +687,5 @@ theorem from_negative_queries {k m : Nat} {Γ : Context m} (hZ : ZFContext.Evide
       (of_eq (formulaCode_rename _ _ _ _ r) (carry hG))
       (of_eq (implication_rename _ _ _ _ _ _ r) (carry hp))
       (child r B t zf carry big term))
-
-/-- The negative compiler case sends both actual child compilations at the
-same strict source child to the induction step. -/
-theorem from_negative_compilations {k m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (leftAtoms rightAtoms : ForcingAtomCode.Templates k) (R : Formula (k+2)) (H : Formula (k+1))
-    (w z a A B C f j n x P P' b T S Q Q' G : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hn : Derives Γ (OrdinalSyntax.ordinal n))
-    (hA : Derives Γ (successor A a)) (hB : Derives Γ (successor B A)) (hC : Derives Γ (successor C B))
-    (head : Derives Γ (singleCode 4 w x n))
-    (left : Derives Γ (ForcingCodeRecursion.compiledFor leftAtoms R H w z f j a n P))
-    (right : Derives Γ (ForcingCodeRecursion.compiledFor rightAtoms R H w z f j a n P'))
-    (atQ : Derives Γ (substituted w T S a f z b P Q)) (atQ' : Derives Γ (substituted w T S a f z b P' Q'))
-    (hG : Derives Γ (formulaCode w G z b)) (hp : Derives Γ (implication test w z b G Q))
-    (child : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (D t X Y : Fin l), ZFContext.Evidence Δ →
-      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
-      Derives Δ (.mem (r x) (r n)) →
-      Derives Δ (ForcingCodeRecursion.compiledFor leftAtoms R H (r w) (r z) (r f) (r j) (r a) (r x) X) →
-      Derives Δ (ForcingCodeRecursion.compiledFor rightAtoms R H (r w) (r z) (r f) (r j) (r a) (r x) Y) →
-      Derives Δ (successor D (r b)) → Derives Δ (SyntaxTermSyntax.term (r w) (r z) D t) →
-      NegativeChildTransfer Δ R (r w) (r z) (r a) (r A) (r f) (r b) (r G) t (r j) (r T) (r S) X Y) :
-    Derives Γ (implication test w z b G Q') := by
-  let out := implication test w z b G Q'
-  have hx := SyntaxLogicalFields.single_bound hZ 4 w x n hw head
-  refine ForcingCodeUnary.with_compiled_childFor leftAtoms hZ 0 R H w z f j a A B C n P x
-    hw hn hA hB hC head left out ?_
-  intro l Δ r X hZ₁ carry _ hX negX
-  refine ForcingCodeUnary.with_compiled_childFor rightAtoms hZ₁ 0 R H (r w) (r z) (r f) (r j)
-    (r a) (r A) (r B) (r C) (r n) (r P') (r x) (of_eq (omega_rename _ r) (carry hw))
-    (of_eq (OrdinalSyntax.ordinal_rename _ r) (carry hn)) (of_eq (successor_rename _ _ r) (carry hA))
-    (of_eq (successor_rename _ _ r) (carry hB)) (of_eq (successor_rename _ _ r) (carry hC))
-    (of_eq (singleCode_rename _ _ _ _ r) (carry head))
-    (of_eq (ForcingCodeRecursion.compiled_renameFor _ _ _ _ _ _ _ _ _ _ r) (carry right)) (out.rename r) ?_
-  intro l₁ Ξ s Y hZ₂ move _ hY negY
-  let ρ := s ∘ r
-  have pass {F : Formula m} (p : Derives Γ F) : Derives Ξ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry p))
-  refine of_eq (rename_comp out r s).symm (of_eq (implication_rename _ _ _ _ _ _ ρ).symm ?_)
-  refine from_negative_queries hZ₂ R (ρ w) (ρ z) (ρ a) (ρ f) (ρ A) (ρ b) (ρ T) (ρ S) (ρ j)
-    (s X) Y (ρ P) (ρ P') (ρ Q) (ρ Q') (ρ G)
-    (of_eq (omega_rename _ ρ) (pass hw)) (of_eq (empty_rename _ ρ) (pass hz))
-    (of_eq (successor_rename _ _ ρ) (pass hA))
-    (of_eq (ForcingNegCode.compiled_rename _ _ _ _ _ _ _ _ s) (move negX)) negY
-    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ ρ) (pass atQ))
-    (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ ρ) (pass atQ'))
-    (of_eq (formulaCode_rename _ _ _ _ ρ) (pass hG))
-    (of_eq (implication_rename _ _ _ _ _ _ ρ) (pass hp)) ?_
-  intro l₂ Ω u D t hZ₃ lift next term
-  let σ := u ∘ ρ
-  change NegativeChildTransfer Ω R (σ w) (σ z) (σ a) (σ A) (σ f) (σ b) (σ G) t (σ j) (σ T) (σ S) (u (s X)) (u Y)
-  exact child σ D t (u (s X)) (u Y) hZ₃
-    (fun p => of_eq (rename_comp _ ρ u) (lift (pass p))) (lift (pass hx))
-    (of_eq (by simp only [ForcingCodeRecursion.compiled_renameFor]; rfl) (lift (move hX)))
-    (of_eq (ForcingCodeRecursion.compiled_renameFor _ _ _ _ _ _ _ _ _ _ u) (lift hY)) next term
 
 end PPAC.Migration.ForcingUniversalTransfer

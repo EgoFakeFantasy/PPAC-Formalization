@@ -23,20 +23,17 @@ def payloadCases {m} (test : Formula 1) (w code : Fin m) : Formula m :=
 def normalized {m} (test : Formula 1) (w code : Fin m) : Formula m :=
   (ProofAllNodeSyntax.table test w code).conj (payloadCases test w code)
 
-theorem matrix_rename {m l} (test : Formula 1) (kind : Fin 6) (w code : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) (ρ : Fin m → Fin l) :
-    (matrix test kind w code env).rename ρ = matrix test kind (ρ w) (ρ code) (fun i => ρ (env i)) := by
+derive_rename matrix {m l} (test : Formula 1) (kind : Fin 6) (w code : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) (ρ : Fin m → Fin l) by
   simp only [matrix, Formula.rename, environmentNat_rename, SyntaxNodeSyntax.constructor_rename, ProofTreeChildren.children_rename]
 
 theorem body_lift {m l} (test : Formula 1) (kind : Fin 6) (w code : Fin m) (ρ : Fin m → Fin l) :
     (body test kind w code).rename (lift ((shape kind).extra+2) ρ) = body test kind (ρ w) (ρ code) := by
   simp only [body, matrix_rename, lift_old, lift_slot]
 
-theorem branch_rename {m l} (test : Formula 1) (kind : Fin 6) (w code : Fin m) (ρ : Fin m → Fin l) :
-    (branch test kind w code).rename ρ = branch test kind (ρ w) (ρ code) := by
+derive_rename branch {m l} (test : Formula 1) (kind : Fin 6) (w code : Fin m) (ρ : Fin m → Fin l) by
   simp only [branch, existsMany_rename, body_lift]
 
-theorem payloadCases_rename {m l} (test : Formula 1) (w code : Fin m) (ρ : Fin m → Fin l) :
-    (payloadCases test w code).rename ρ = payloadCases test (ρ w) (ρ code) := by
+derive_rename payloadCases {m l} (test : Formula 1) (w code : Fin m) (ρ : Fin m → Fin l) by
   unfold payloadCases
   rw [LogicalTableRenaming.disjoin_rename, List.map_map]
   congr 1
@@ -44,8 +41,7 @@ theorem payloadCases_rename {m l} (test : Formula 1) (w code : Fin m) (ρ : Fin 
   intro kind _
   exact branch_rename test kind w code ρ
 
-theorem normalized_rename {m l} (test : Formula 1) (w code : Fin m) (ρ : Fin m → Fin l) :
-    (normalized test w code).rename ρ = normalized test (ρ w) (ρ code) := by
+derive_rename normalized {m l} (test : Formula 1) (w code : Fin m) (ρ : Fin m → Fin l) by
   simp only [normalized, Formula.rename, ProofAllTableRenaming.table_rename, payloadCases_rename]
 
 theorem intro_cases {m} {Γ : Context m} (test : Formula 1) (kind : Fin 6) (w code : Fin m)

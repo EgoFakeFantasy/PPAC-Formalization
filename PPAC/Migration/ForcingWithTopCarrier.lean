@@ -114,21 +114,4 @@ def constructionSentence : Source.Sentence :=
   (Formula.ex (.ex ((carrier (0 : Fin 1).castSucc.castSucc (Fin.last 1).castSucc).conj
     ((empty (Fin.last 2)).conj (.mem (Fin.last 2) (Fin.last 1).castSucc))))).close
 
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence constructionSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env
-  obtain ⟨W, hW⟩ := exists_carrier hM (env 0)
-  obtain ⟨e, he⟩ := exists_empty hM
-  let v : Fin 3 → M.Carrier .set := Fin.lastCases e (Fin.lastCases W env)
-  refine ⟨W, e, ?_, ?_, (hW e).mpr (Or.inl he)⟩
-  · apply (carrier_semantics (M := M) v (0 : Fin 1).castSucc.castSucc (Fin.last 1).castSucc).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hW
-  · apply (empty_semantics (M := M) v (Fin.last 2)).mpr
-    simpa only [v, Fin.lastCases_last] using he
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence constructionSentence) :=
-  ModelTransfer.derives (fun _ hM => construction_models hM)
-
 end PPAC.Migration.ForcingWithTopCarrier

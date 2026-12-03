@@ -2,22 +2,17 @@
 Actual N -> Eventual(alpha -> B) function, obtained from the detector graph,
 label action and total rows. Native unique-function constructors perform
 all internal lambda abstraction; no host Type choice of sequences. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCohenRows
 import PPAC.Migration.ConstructionGermEventual
 
 namespace PPAC.Migration.ConstructionGermRawPattern
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo)
 open ForcingCohenCoordinates (Cartesian)
 open ConstructionGermEventual (Space Classes Projection Exact)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Value (det g R delta n b v : M.Carrier .set) : Prop := ∃ t x y a,
   PureKuratowski.Code M t delta n ∧ PureKuratowski.PairMember M t x det ∧
@@ -31,17 +26,10 @@ def value {m : Nat} (det g R delta n b v : Fin m) : Project.Formula 1 m :=
           (.conj (PureKuratowskiProject.code (.bound 0) (.bound 1) (.bound b.succ.succ.succ.succ))
             (ProjectSyntax.encode id (Source.SetLanguage.edge R.succ.succ.succ.succ 0 v.succ.succ.succ.succ)))))))))
 
-theorem value_freeClosed {m : Nat} (det g R delta n b v : Fin m) : (value det g R delta n b v).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,PureKuratowskiProject.code]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (det g R delta n b v : Fin m) :
-    Project.Formula.satisfies env (value det g R delta n b v) ↔
-      Value (env.bound det) (env.bound g) (env.bound R) (env.bound delta) (env.bound n) (env.bound b) (env.bound v) := by
-  simp only [value,Value,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    KuratowskiZF.code_correct hM,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula value {m} (det g R delta n b v) ↔ Value
+  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code]
+  interpreted_with [KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    KuratowskiZF.source_edge]
 
 theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF) {X I C B det g R delta n b v v' : M.Carrier .set}
     (hdet : MapsTo X I det) (hg : MapsTo I I g) (hR : MapsTo C B R)
@@ -80,17 +68,11 @@ def slice {m : Nat} (alpha B det g R delta n F : Fin m) : Project.Formula 1 m :=
     (.conj (.mem (.bound 1) (.bound alpha.succ.succ))
       (value det.succ.succ g.succ.succ R.succ.succ delta.succ.succ n.succ.succ 1 0)))))
 
-theorem slice_freeClosed {m : Nat} (alpha B det g R delta n F : Fin m) : (slice alpha B det g R delta n F).FreeClosed := by
-  simp -implicitDefEqProofs [slice,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,value_freeClosed]
-
-theorem slice_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (alpha B det g R delta n F : Fin m) :
-    Project.Formula.satisfies env (slice alpha B det g R delta n F) ↔
-      Slice (env.bound alpha) (env.bound B) (env.bound det) (env.bound g) (env.bound R) (env.bound delta) (env.bound n) (env.bound F) := by
-  simp only [slice,Slice,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,value_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingSupportSize.mapsTo_semantics (M := M)]
-  rfl
+interpret_project_formula slice {m} (alpha B det g R delta n F) ↔ Slice
+  closed_with [ProjectSyntax.freeClosed, value_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, value_semantics hM,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingSupportSize.mapsTo_semantics (M := M)]
 
 theorem slice_unique (hM : FirstOrder.Theory.Models M nativeZF) {alpha B det g R delta n F G : M.Carrier .set}
     (hF : Slice alpha B det g R delta n F) (hG : Slice alpha B det g R delta n G) : F = G := by
@@ -131,17 +113,11 @@ def sequence {m : Nat} (w alpha B A det g R delta s : Fin m) : Project.Formula 1
     (.conj (.mem (.bound 1) (.bound w.succ.succ))
       (slice alpha.succ.succ B.succ.succ det.succ.succ g.succ.succ R.succ.succ delta.succ.succ 1 0)))))
 
-theorem sequence_freeClosed {m : Nat} (w alpha B A det g R delta s : Fin m) : (sequence w alpha B A det g R delta s).FreeClosed := by
-  simp -implicitDefEqProofs [sequence,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,slice_freeClosed]
-
-theorem sequence_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w alpha B A det g R delta s : Fin m) :
-    Project.Formula.satisfies env (sequence w alpha B A det g R delta s) ↔
-      Sequence (env.bound w) (env.bound alpha) (env.bound B) (env.bound A) (env.bound det) (env.bound g) (env.bound R) (env.bound delta) (env.bound s) := by
-  simp only [sequence,Sequence,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,slice_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingSupportSize.mapsTo_semantics (M := M)]
-  rfl
+interpret_project_formula sequence {m} (w alpha B A det g R delta s) ↔ Sequence
+  closed_with [ProjectSyntax.freeClosed, slice_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, slice_semantics hM,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingSupportSize.mapsTo_semantics (M := M)]
 
 theorem sequence_unique (hM : FirstOrder.Theory.Models M nativeZF) {w alpha B A det g R delta s t : M.Carrier .set}
     (hs : Sequence w alpha B A det g R delta s) (ht : Sequence w alpha B A det g R delta t) : s = t := by
@@ -178,16 +154,10 @@ def atFormula {m : Nat} (w alpha B A det g R pr delta E : Fin m) : Project.Formu
   (sequence w.succ alpha.succ B.succ A.succ det.succ g.succ R.succ delta.succ 0)
   (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ 0 E.succ)))
 
-theorem atFormula_freeClosed {m : Nat} (w alpha B A det g R pr delta E : Fin m) : (atFormula w alpha B A det g R pr delta E).FreeClosed := by
-  simp -implicitDefEqProofs [atFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,sequence_freeClosed]
-
-theorem atFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w alpha B A det g R pr delta E : Fin m) :
-    Project.Formula.satisfies env (atFormula w alpha B A det g R pr delta E) ↔
-      At (env.bound w) (env.bound alpha) (env.bound B) (env.bound A) (env.bound det) (env.bound g) (env.bound R) (env.bound pr) (env.bound delta) (env.bound E) := by
-  simp only [atFormula,At,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    sequence_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula atFormula {m} (w alpha B A det g R pr delta E) ↔ At
+  closed_with [ProjectSyntax.freeClosed, sequence_freeClosed]
+  interpreted_with [sequence_semantics hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    KuratowskiZF.source_edge]
 
 def RawPattern (w N alpha B A Q det g R pr P : M.Carrier .set) : Prop := MapsTo N Q P ∧ ∀ delta E,
   PureKuratowski.PairMember M delta E P ↔ (Project.FirstOrderSemantics.reduct M).mem delta N ∧ At w alpha B A det g R pr delta E
@@ -198,17 +168,11 @@ def rawPattern {m : Nat} (w N alpha B A Q det g R pr P : Fin m) : Project.Formul
     (.conj (.mem (.bound 1) (.bound N.succ.succ))
       (atFormula w.succ.succ alpha.succ.succ B.succ.succ A.succ.succ det.succ.succ g.succ.succ R.succ.succ pr.succ.succ 1 0)))))
 
-theorem rawPattern_freeClosed {m : Nat} (w N alpha B A Q det g R pr P : Fin m) : (rawPattern w N alpha B A Q det g R pr P).FreeClosed := by
-  simp -implicitDefEqProofs [rawPattern,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,atFormula_freeClosed]
-
-theorem rawPattern_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w N alpha B A Q det g R pr P : Fin m) :
-    Project.Formula.satisfies env (rawPattern w N alpha B A Q det g R pr P) ↔
-      RawPattern (env.bound w) (env.bound N) (env.bound alpha) (env.bound B) (env.bound A) (env.bound Q) (env.bound det) (env.bound g) (env.bound R) (env.bound pr) (env.bound P) := by
-  simp only [rawPattern,RawPattern,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,atFormula_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingSupportSize.mapsTo_semantics (M := M)]
-  rfl
+interpret_project_formula rawPattern {m} (w N alpha B A Q det g R pr P) ↔ RawPattern
+  closed_with [ProjectSyntax.freeClosed, atFormula_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, atFormula_semantics hM,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingSupportSize.mapsTo_semantics (M := M)]
 
 theorem exists_rawPattern (hM : FirstOrder.Theory.Models M nativeZF) {w N X I K C B A S Q det g R pr alpha : M.Carrier .set}
     (hX : Cartesian N w X) (hC : Cartesian I K C)
@@ -251,30 +215,5 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF) {w N X I K C B d
   obtain ⟨S,Q,pr,hS,hpr,hQ,hProj,hExact⟩ := ConstructionGermEventual.construction hM A hw
   obtain ⟨P,hP⟩ := exists_rawPattern hM hX hC hdet hg hR hAlpha hA' hS hpr
   exact ⟨A,S,Q,pr,P,hA',hS,hpr,hQ,hProj,hExact,hP⟩
-
-def constructionSentence {m : Nat} (w N X I K C B det g R alpha : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian N w X)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian I K C)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo det X I)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo g I I)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo R C B)) (.imp (Project.Formula.subset (.bound alpha) (.bound K)) (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionGermEventual.space alpha.succ.succ.succ.succ.succ B.succ.succ.succ.succ.succ 4) (.conj (ConstructionGermEventual.space w.succ.succ.succ.succ.succ 4 3) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 1 3 2)) (.conj (ConstructionGermEventual.classes w.succ.succ.succ.succ.succ 3 2) (.conj (ConstructionGermEventual.projection w.succ.succ.succ.succ.succ 3 1) (.conj (ConstructionGermEventual.exactProjection w.succ.succ.succ.succ.succ 1) (rawPattern w.succ.succ.succ.succ.succ N.succ.succ.succ.succ.succ alpha.succ.succ.succ.succ.succ B.succ.succ.succ.succ.succ 4 2 det.succ.succ.succ.succ.succ g.succ.succ.succ.succ.succ R.succ.succ.succ.succ.succ 1 0)))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,Project.Formula.subset,
-      ProjectSyntax.freeClosed,ConstructionGermEventual.space_freeClosed,ConstructionGermEventual.classes_freeClosed,
-      ConstructionGermEventual.projection_freeClosed,ConstructionGermEventual.exactProjection_freeClosed,rawPattern_freeClosed]
-
-theorem construction_models {m : Nat} (w N X I K C B det g R alpha : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence w N X I K C B det g R alpha)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence w N X I K C B det g R alpha)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    ConstructionGermEventual.space_semantics hM,ConstructionGermEventual.classes_semantics hM,
-    ConstructionGermEventual.projection_semantics hM,ConstructionGermEventual.exactProjection_semantics hM,rawPattern_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingCohenCoordinates.cartesian_semantics (M := M)]
-  exact construction hM
-
-theorem construction_kernel_certificate {m : Nat} (w N X I K C B det g R alpha : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence w N X I K C B det g R alpha)) :=
-  ModelTransfer.derives (fun _ hM => construction_models w N X I K C B det g R alpha hM)
 
 end PPAC.Migration.ConstructionGermRawPattern

@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectUniformOperationFrames
+import PPAC.Migration.Internal.OriginalUniformInductionRules
 
 /-! 原量词深度后继子运行的纯对象存在块；后继见证由内部omega归纳闭包提供。 -/
 namespace PPAC.Migration.Internal.OriginalBinderStepSyntax

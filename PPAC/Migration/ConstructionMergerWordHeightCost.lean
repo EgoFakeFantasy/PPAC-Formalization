@@ -5,9 +5,7 @@ or incomparable intervals. No supplied new weight/margin or new backend. -/
 import PPAC.Migration.ConstructionMergerWordMargins
 
 namespace PPAC.Migration.ConstructionMergerWordHeightCost
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts (Cut CutCarrier)
 open ConstructionCutAddition (SumCut)
 open ConstructionProbeIntervals (Strict)
@@ -15,11 +13,7 @@ open ConstructionProbeRaw (Old Cons)
 open ConstructionProbeLetterIntervals (UniformMargins MissedBound)
 open ConstructionBaseMonoid (Divides)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem exists_heightCost (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W one u unit H C HD CD e mul A T G Pair unitW : M.Carrier .set}

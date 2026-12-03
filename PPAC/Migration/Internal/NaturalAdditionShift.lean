@@ -11,9 +11,8 @@ def property {m} (w a b n : Fin m) : Formula m := .all (.all
       (sum w.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))))))
 def matrix : Formula 4 := property 0 1 2 3
 
-theorem property_rename {m k} (w a b n : Fin m) (r : Fin m → Fin k) :
-    (property w a b n).rename r = property (r w) (r a) (r b) (r n) := by
-  simp only [property, Formula.rename, sum_rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename property {m k} (w a b n) with r using
+  [Formula.rename, sum_rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {m} (ρ : Fin 3 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) (ρ 2) x := by
   have h0 : Fin.lastCases x ρ (0 : Fin 4) = ρ 0 := by
@@ -54,19 +53,11 @@ theorem step_point {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w 
     (hn : Derives Γ (.mem n w)) (hi : Derives Γ (property w a b n)) (hs : Derives Γ (successor s n))
     (hy : Derives Γ (sum w a s y)) (hz : Derives Γ (successor z y)) : Derives Γ (sum w b s z) := by
   have ht := NaturalAdditionCore.exists_sum hA w a n hc hw ha hn
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc a.castSucc n.castSucc (Fin.last m))
-  let Ξ := Context.add T (Context.image Formula.raise Γ)
-  change Derives Γ (.ex T) at ht
-  apply Derives.exE (p := T) ht
+  obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc a.castSucc n.castSucc (Fin.last m))
+    from ht in Ξ : Γ
   have hAT : ArithmeticContext.Evidence Ξ := ArithmeticContext.under hA T
-  have hcT : Derives Ξ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hc T
-  have hwT : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw T
-  have hbT : Derives Ξ (successor b.castSucc a.castSucc) := by simpa only [Formula.raise, successor_rename] using under hb T
-  have hiT : Derives Ξ (property w.castSucc a.castSucc b.castSucc n.castSucc) := by simpa only [Formula.raise, property_rename] using under hi T
-  have hsT : Derives Ξ (successor s.castSucc n.castSucc) := by simpa only [Formula.raise, successor_rename] using under hs T
-  have hyT : Derives Ξ (sum w.castSucc a.castSucc s.castSucc y.castSucc) := by simpa only [Formula.raise, sum_rename] using under hy T
-  have hzT : Derives Ξ (successor z.castSucc y.castSucc) := by simpa only [Formula.raise, successor_rename] using under hz T
+  move_facts (under · T) with [hc => hcT : closed_rename, hw => hwT, hb => hbT : successor_rename,
+    hi => hiT : property_rename, hs => hsT : successor_rename, hy => hyT : sum_rename, hz => hzT : successor_rename]
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
   have hyt := NaturalAdditionLaws.successor_forward hAT _ _ _ _ _ _ hcT hwT (under ha T) (under hn T) hsT (.conjR hT) hyT
   have hby := property_at _ _ _ _ _ _ hiT (.conjR hT) hyt

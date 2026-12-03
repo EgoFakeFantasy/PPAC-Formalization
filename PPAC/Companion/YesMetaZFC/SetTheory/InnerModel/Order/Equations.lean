@@ -47,19 +47,4 @@ theorem js_limit_l (hM : M.Models KPi) {a U R : M.Domain} (ha : M.IsLimitOrdinal
   · rintro ⟨b, hb, V, S, hv, hx⟩
     exact (js_end_l hM ha.1 hb hv h).1 x hx
 
-theorem js_limit_order_l (hM : M.Models KPi) {a U R : M.Domain} (ha : M.IsLimitOrdinal a) (h : Js_value_d a U R) (p : M.Domain) :
-    M.mem p R ↔ ∃ b, M.mem b a ∧ ∃ V S, Js_value_d b V S ∧ M.mem p S := by
-  let hE := (KPi.models_iff_l.mp hM).1.1
-  constructor
-  · intro hp
-    obtain ⟨Y, _, hr, hy⟩ := js_value_equation_l hM h
-    obtain ⟨A, Q, hA, hpQ⟩ := (rp_union_entry_l hr p).mp hp
-    obtain ⟨b, hb, V, S, hv, hw⟩ := (hy A Q).mp hA
-    obtain ⟨c, hc, hbc⟩ := ha.2.2 b hb
-    obtain ⟨W, T, ht⟩ := js_value_exists_l hM c
-    exact ⟨c, hc, W, T, ht, ((js_coherence_l hM (ha.1.mem hc) ht).2.2 b hbc V S A Q hv hw).relation_subset_l hE
-      (rw_successor_bounded_l hw) p hpQ⟩
-  · rintro ⟨b, hb, V, S, hv, hp⟩
-    exact (js_end_l hM ha.1 hb hv h).relation_subset_l hE (js_value_bounded_l hM hv) p hp
-
 end YesMetaZFC.SetTheory.InnerModel

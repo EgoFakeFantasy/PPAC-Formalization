@@ -5,9 +5,7 @@ import PPAC.Migration.ForcingRelationClassMove
 import PPAC.Migration.ForcingLabelDensity
 
 namespace PPAC.Migration.ForcingQuotientName
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args3)
 open ForcingMapConditions (MapRel)
@@ -20,12 +18,8 @@ open ForcingAtomicRelations (Forces)
 open ForcingFormula (Force)
 open ForcingRelationClassMove (Value family family_semantics)
 open ReplacementPredicates (paramsUp rel)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 3000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Family {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (G F mul I K c t b labels E : Fin k) (f : M.Carrier .set) : Prop :=
@@ -277,139 +271,5 @@ theorem mem_quotient_iff_isClass (hM : FirstOrder.Theory.Models M nativeZF) {k :
       (ForcingRelationClass.congr hM hpre hold hcls hclass hclass' hs
         (ForcingAtomicBasic.eq_refl hM hpre (env labels) s hs)
         (ForcingAtomicBasic.eq_refl hM hpre (env E) s hs) hxx')
-
-def constructionResult {k : Nat} (rho : Fin 7 → Fin k) (G F mul I K c t b labels E : Fin k) : Formula k :=
-  .ex ((quotient rho G F mul I K c t b labels E (paramsUp id) (Fin.last k)).conj
-    (ForcingHS.hs actionFormula (paramsUp rho) G.castSucc (rho 6).castSucc F.castSucc (Fin.last k)))
-
-theorem constructionResult_semantics {k : Nat} (env : Fin k → M.Carrier .set)
-    (rho : Fin 7 → Fin k) (G F mul I K c t b labels E : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (constructionResult rho G F mul I K c t b labels E) ↔
-      ∃ name, Quotient env rho G F mul I K c t b labels E name ∧
-        HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) name := by
-  simp only [constructionResult,Formula.Realize,quotient_semantics (M := M),ForcingHS.hs_semantics (M := M),
-    paramsUp,id_eq,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-/-- Shared background only; no supplied quotient, function family or support. -/
-private def backgroundSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mu G F c t b labels E : Fin k) (result : Formula k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (Project.Formula.isOmega (.bound w))
-      (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-      (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-      (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G))
-      (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn c K))
-      (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty t))
-      (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K c t b labels))
-      (.imp (ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F E))
-        (ProjectSyntax.encode id result))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,
-      Project.Formula.isInfiniteCardinal,ProjectSyntax.freeClosed]
-
-private theorem background_models {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mu G F c t b labels E : Fin k) (result : Formula k)
-    (hM : FirstOrder.Theory.Models M nativeZF)
-    (h : ∀ env : Fin k → M.Carrier .set,
-      (Project.FirstOrderSemantics.reduct M).IsOmega (env w) →
-      (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) (env w) (env mu) →
-      Presentation (env (rho 0)) (env I) (env K) (env B) (env w) (env (rho 1)) (env (rho 2))
-        (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)) →
-      ForcingLabelPermutations.Carrier (env I) (env G) →
-      ForcingSupportFilter.Filter (env I) (env G) (env mu) (env F) →
-      ForcingConditionGraphs.FunctionOn (env K) (env c) → ForcingWithTopCarrier.Empty (env t) →
-      ForcingLabelSet.LabelSet (env (rho 6)) (env I) (env K) (env c) (env t) (env b) (env labels) →
-      HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env E) →
-      Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env result) :
-    (Project.fo_sentence (backgroundSentence rho I K B w mu G F c t b labels E result)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (backgroundSentence rho I K B w mu G F c t b labels E result)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingProductFamily.presentation_semantics (M := M),ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingSupportFilter.filter_semantics (M := M),ForcingConditionGraphs.functionOn_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M),ForcingLabelSet.labelSet_semantics (M := M),
-    ForcingHS.hs_semantics (M := M)]
-  exact h env
-
-def constructionSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mu G F mul c t b labels E : Fin k) : Project.Sentence :=
-  backgroundSentence rho I K B w mu G F c t b labels E (constructionResult rho G F mul I K c t b labels E)
-
-theorem construction_models {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mu G F mul c t b labels E : Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence rho I K B w mu G F mul c t b labels E)).TrueIn M := by
-  apply background_models
-  intro env hw hMu hp hG hF hc ht hLabels hE
-  apply (constructionResult_semantics env rho G F mul I K c t b labels E).mpr
-  obtain ⟨name,hn⟩ := exists_quotient hM env rho G F mul I K c t b labels E hp hG hF hw hMu hc ht hLabels hE
-  exact ⟨name,hn,(hs_and_fixed hM env rho G F mul I K c t b labels E hp hG hF hw hMu hc ht hLabels hE hn).1⟩
-
-theorem construction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mu G F mul c t b labels E : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence rho I K B w mu G F mul c t b labels E)) :=
-  ModelTransfer.derives (fun _ hM => construction_models rho I K B w mu G F mul c t b labels E hM)
-
-def lawsResult {k : Nat} (rho : Fin 7 → Fin k)
-    (G F mul I K c t b labels E name g a y p : Fin k) : Formula k :=
-  (quotient rho G F mul I K c t b labels E id name).imp
-    (((Formula.mem g G).imp ((rel actionFormula rho g a).imp
-      ((ForcingStabilizer.action (rho 6) a E E).imp (ForcingStabilizer.action (rho 6) a name name)))).conj
-    ((ForcingAtomicBasic.preorder (orderFormula (rho 0) mul) id (rho 6)).imp
-      ((ForcingHS.hs actionFormula rho G (rho 6) F y).imp ((Formula.mem p (rho 6)).imp
-        ((ForcingAtomicRelations.forces false (orderFormula (rho 0) mul) id (rho 6) y name p).iff
-          (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) id (args3 y labels E)
-            (rho 6) p (ForcingEligibility.isClass 0 1 2)))))))
-
-theorem lawsResult_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
-    (G F mul I K c t b labels E name g a y p : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env
-      (lawsResult rho G F mul I K c t b labels E name g a y p) ↔
-      (Quotient env rho G F mul I K c t b labels E (env name) →
-        ((Project.FirstOrderSemantics.reduct M).mem (env g) (env G) →
-          MapRel actionFormula (fun j => env (rho j)) (env g) (env a) →
-          Action (env (rho 6)) (env a) (env E) (env E) → Action (env (rho 6)) (env a) (env name) (env name)) ∧
-        (ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)) →
-          HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env y) →
-          (Project.FirstOrderSemantics.reduct M).mem (env p) (env (rho 6)) →
-          (Forces false (orderFormula (rho 0) mul) env (env (rho 6)) (env y) (env name) (env p) ↔
-            Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 (env y) (env labels) (env E))
-              (env (rho 6)) (env p) (ForcingEligibility.isClass 0 1 2)))) := by
-  simp only [lawsResult,Source.Formula.iff,Formula.Realize,quotient_semantics (M := M),
-    ForcingMapConditions.rel_semantics (M := M),ForcingStabilizer.action_semantics (M := M),
-    ForcingAtomicBasic.preorder_semantics (M := M),ForcingHS.hs_semantics (M := M),
-    ForcingAtomicRelations.forces_semantics (M := M),ForcingFormula.formula_semantics (M := M),id_eq]
-  have hargs : (fun j => env (args3 y labels E j)) = args3 (env y) (env labels) (env E) := by
-    funext j
-    exact Fin.cases rfl (fun j => Fin.cases rfl (fun j => Fin.cases rfl (fun j => Fin.elim0 j) j) j) j
-  rw [hargs]
-  exact forall_congr' (fun _ => and_congr Iff.rfl (forall_congr' (fun _ =>
-    forall_congr' (fun _ => forall_congr' (fun _ => ⟨fun h => ⟨h.1,h.2⟩,fun h => ⟨h.mp,h.mpr⟩⟩)))))
-
-def lawsSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mu G F mul c t b labels E name g a y p : Fin k) : Project.Sentence :=
-  backgroundSentence rho I K B w mu G F c t b labels E (lawsResult rho G F mul I K c t b labels E name g a y p)
-
-theorem laws_models {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mu G F mul c t b labels E name g a y p : Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (lawsSentence rho I K B w mu G F mul c t b labels E name g a y p)).TrueIn M := by
-  apply background_models
-  intro env hw hMu hp hG hF hc ht hLabels hE
-  apply (lawsResult_semantics env rho G F mul I K c t b labels E name g a y p).mpr
-  intro hn
-  refine ⟨fun hg ha he => (hs_and_fixed hM env rho G F mul I K c t b labels E hp hG hF hw hMu hc ht hLabels hE hn).2 (env g) hg (env a) ha he,?_⟩
-  intro hpre hy hpW
-  exact mem_quotient_iff_isClass hM env rho G F mul I K c t b labels E hp hG hF hw hMu hc ht hLabels hE hn hy hpre hpW
-
-theorem laws_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mu G F mul c t b labels E name g a y p : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (lawsSentence rho I K B w mu G F mul c t b labels E name g a y p)) :=
-  ModelTransfer.derives (fun _ hM => laws_models rho I K B w mu G F mul c t b labels E name g a y p hM)
 
 end PPAC.Migration.ForcingQuotientName

@@ -4,20 +4,13 @@ the source host well-founded induction; actual check names are unchanged. -/
 import PPAC.Migration.ForcingInfinity
 
 namespace PPAC.Migration.ForcingCheckReflection
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
-open ReplacementPredicates (paramsUp rel)
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces forces)
 open ForcingAtomicBasic (PreorderOn)
 open ForcingCheckName (Checked checkName)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def equalityAt {k m : Nat} (L : Formula (k+2)) (lp : Fin k → Fin m) (P top x : Fin m) : Formula m :=
   let up : Fin m → Fin (m+4) := fun i => i.castSucc.castSucc.castSucc.castSucc
@@ -99,47 +92,5 @@ theorem mem_check_check (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   obtain ⟨r,hr,_,z,hz,nz,hnz,he⟩ := (ForcingInfinity.mem_check hM hy ht htop hp).mp hm p hp (hpre.1 p hp)
   have hxz := (eq_check_iff hM hpre ht htop hr hx hnz).mp he
   exact hxz.symm ▸ hz
-
-def comparisonSentence {k m : Nat} (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (P top x y nx ny p : Fin m) : Source.Sentence :=
-  ((ForcingAtomicBasic.preorder L lp P).imp ((Formula.mem top P).imp
-    ((Formula.all ((Formula.mem (Fin.last m) P.castSucc).imp
-      (rel L (paramsUp lp) (Fin.last m) top.castSucc))).imp
-      ((Formula.mem p P).imp ((checkName top x nx).imp ((checkName top y ny).imp
-        (((forces true L lp P nx ny p).iff (.equal x y)).conj
-          ((forces false L lp P nx ny p).iff (.mem x y))))))))).close
-
-theorem comparison_models {k m : Nat} (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (P top x y nx ny p : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (comparisonSentence L lp P top x y nx ny p)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hpre ht htop hp hx hy
-  have hpre' := (ForcingAtomicBasic.preorder_semantics (M := M) env L lp P).mp hpre
-  have ht' : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q (env P) →
-      MapRel L (fun i => env (lp i)) q (env top) := by
-    intro q hq
-    have hq' : Formula.Realize (Project.FirstOrderSemantics.reduct M).mem (Fin.lastCases q env)
-        (.mem (Fin.last m) P.castSucc) := by
-      simpa only [Formula.Realize,Fin.lastCases_last,Fin.lastCases_castSucc] using hq
-    let vq : Fin (m+1) → M.Carrier .set := Fin.lastCases q env
-    have htopq : Formula.Realize (Project.FirstOrderSemantics.reduct M).mem vq
-        (rel L (paramsUp lp) (Fin.last m) top.castSucc) := htop q hq'
-    have h := (ForcingMapConditions.rel_semantics (M := M) vq L
-      (paramsUp lp) (Fin.last m) top.castSucc).mp htopq
-    simpa only [vq,paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc] using h
-  have hx' := (ForcingCheckName.checkName_semantics (M := M) env top x nx).mp hx
-  have hy' := (ForcingCheckName.checkName_semantics (M := M) env top y ny).mp hy
-  have he := eq_check_iff hM hpre' ht ht' hp hx' hy'
-  have hm := mem_check_check hM hpre' ht ht' hp hx' hy'
-  have hfe := ForcingAtomicRelations.forces_semantics (M := M) env true L lp P nx ny p
-  have hfm := ForcingAtomicRelations.forces_semantics (M := M) env false L lp P nx ny p
-  exact ⟨⟨fun h => he.mp (hfe.mp h),fun h => hfe.mpr (he.mpr h)⟩,
-    ⟨fun h => hm.mp (hfm.mp h),fun h => hfm.mpr (hm.mpr h)⟩⟩
-
-theorem comparison_kernel_certificate {k m : Nat} (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (P top x y nx ny p : Fin m) : FirstOrder.Derives nativeZF []
-      (Translation.sentence (comparisonSentence L lp P top x y nx ny p)) :=
-  ModelTransfer.derives (fun _ hM => comparison_models L lp P top x y nx ny p hM)
 
 end PPAC.Migration.ForcingCheckReflection

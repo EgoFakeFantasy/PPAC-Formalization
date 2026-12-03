@@ -247,7 +247,4 @@ theorem models (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentenc
     rw [hzero]
     exact forces_union hM env rho 11 12 13 hp' hG' hF' hpre hc
 
-theorem kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence sentence) :=
-  ModelTransfer.derives (fun _ hM => models hM)
-
 end PPAC.Migration.ForcingPairUnion

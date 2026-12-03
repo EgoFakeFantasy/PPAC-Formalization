@@ -7,9 +7,7 @@ import PPAC.Migration.ForcingEligibleRestriction
 import PPAC.Migration.ForcingComponentMove
 
 namespace PPAC.Migration.ForcingEligibleTransport
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args3)
 open ForcingSupportSize (Injection)
@@ -23,12 +21,8 @@ open ForcingProductSymmetry (orderFormula)
 open ForcingSupportingRoot (Code)
 open ForcingEligibility (EligibleName Eligible)
 open ForcingFormula (Force)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 3000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem name_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
@@ -181,19 +175,6 @@ theorem onto_semantics {k : Nat} (env : Fin k → M.Carrier .set) (f X Y : Fin k
         ∃ x, (Project.FirstOrderSemantics.reduct M).mem x (env X) ∧ PureKuratowski.PairMember M x y (env f) := by
   simp only [onto,Formula.Realize,KuratowskiZF.source_edge,Fin.lastCases_last,Fin.lastCases_castSucc]
 
-def restrictedBijection {k : Nat} (f V U : Fin k) : Formula k :=
-  .ex ((Source.SetLanguage.injection (Fin.last k) V.castSucc U.castSucc).conj
-    ((RestrictionSyntax.edgeLaw (Fin.last k) f.castSucc V.castSucc).conj (onto (Fin.last k) V.castSucc U.castSucc)))
-
-theorem restrictedBijection_semantics {k : Nat} (env : Fin k → M.Carrier .set) (f V U : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (restrictedBijection f V U) ↔
-      ∃ b, Injection (env V) (env U) b ∧ ForcingEligibleRestriction.Restricts b (env f) (env V) ∧
-        ∀ y, (Project.FirstOrderSemantics.reduct M).mem y (env U) →
-          ∃ x, (Project.FirstOrderSemantics.reduct M).mem x (env V) ∧ PureKuratowski.PairMember M x y b := by
-  simp only [restrictedBijection,Formula.Realize,ForcingSupportSize.injection_semantics (M := M),
-    ForcingEligibleRestriction.edgeLaw_semantics (M := M),onto_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
 /-- Actual source root-group application: existing support of E and the
 literal labelSet discharge both fixed-name premises, and existing root_fixed
 discharges the root-cone transport premise. -/
@@ -232,111 +213,6 @@ theorem root_object_bijection (hM : FirstOrder.Theory.Models M nativeZF) {k : Na
   have hEAct := hE pi hpiHq a ((ForcingProductFamily.mapRel_action (fun j => env (rho j)) pi a).mpr ha)
   exact object_bijection hM env rho G F mul hm hData.1 hData.2.1 hNormal hData.2.2.1 ha hc hg hImage hr hrT hComp
     hq hRoot hLabelsAct hEAct hPr hPs hGraph hf hOnto hV hU
-
-def nameSentence {k : Nat} (rho : Fin 7 → Fin k) (G F mul I K B w pi a ac g gT r rT labels E ET sigma sigmaT : Fin k) : Source.Sentence :=
-  ((ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).imp
-    ((ForcingLabelPermutations.carrier I G).imp
-    ((ForcingNormalFilter.normal I G F).imp
-    ((ForcingConditionGraphs.permutation I pi).imp
-    ((ForcingProductFamily.action (rho 0) (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6) pi a).imp
-    ((ForcingLocalTransport.cohenPart (rho 1) (rho 2) (rho 3) pi ac).imp
-    ((ForcingLocalAtomic.cohenFilter (rho 3) g).imp
-    ((ForcingStabilizerTransport.image ac g gT).imp
-    ((Source.SetLanguage.injection r (rho 0) I).imp
-    ((Source.SetLanguage.injection rT (rho 0) I).imp
-    ((ForcingConditionGraphs.compositionGraph (rho 0) pi r rT).imp
-    ((ForcingStabilizer.action (rho 6) a labels labels).imp
-    ((ForcingStabilizer.action (rho 6) a E ET).imp
-    ((ForcingStabilizer.action (rho 6) a sigma sigmaT).imp
-    ((ForcingEligibility.eligibleName (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (rho 6) gT rT labels ET sigmaT).iff (ForcingEligibility.eligibleName (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (rho 6) g r labels E sigma)))))))))))))))).close
-
-theorem name_models {k : Nat} (rho : Fin 7 → Fin k) (G F mul I K B w pi a ac g gT r rT labels E ET sigma sigmaT : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (nameSentence rho G F mul I K B w pi a ac g gT r rT labels E ET sigma sigmaT)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hG hNormal hpi ha hc hg hImage hr hrT hComp hLabels hE hs
-  have h := name_iff hM env rho G F mul
-    ((ForcingProductFamily.presentation_semantics (M := M) env (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).mp hp)
-    ((ForcingLabelPermutations.carrier_semantics (M := M) env I G).mp hG)
-    ((ForcingNormalFilter.normal_semantics (M := M) env I G F).mp hNormal)
-    ((ForcingConditionGraphs.permutation_semantics (M := M) env I pi).mp hpi)
-    ((ForcingProductFamily.action_semantics (M := M) env (rho 0) (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6) pi a).mp ha)
-    ((ForcingLocalTransport.cohenPart_semantics (M := M) env (rho 1) (rho 2) (rho 3) pi ac).mp hc)
-    ((ForcingLocalAtomic.cohenFilter_semantics (M := M) env (rho 3) g).mp hg)
-    ((ForcingStabilizerTransport.image_semantics (M := M) env ac g gT).mp hImage)
-    ((ForcingSupportSize.injection_semantics (M := M) env r (rho 0) I).mp hr)
-    ((ForcingSupportSize.injection_semantics (M := M) env rT (rho 0) I).mp hrT)
-    ((ForcingConditionGraphs.compositionGraph_semantics (M := M) env (rho 0) pi r rT).mp hComp)
-    ((ForcingStabilizer.action_semantics (M := M) env (rho 6) a labels labels).mp hLabels)
-    ((ForcingStabilizer.action_semantics (M := M) env (rho 6) a E ET).mp hE)
-    ((ForcingStabilizer.action_semantics (M := M) env (rho 6) a sigma sigmaT).mp hs)
-  have ht := ForcingEligibility.eligibleName_semantics (M := M) env
-    (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (rho 6) gT rT labels ET sigmaT
-  have hs := ForcingEligibility.eligibleName_semantics (M := M) env
-    (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (rho 6) g r labels E sigma
-  exact ⟨fun ht' => hs.mpr (h.mp (ht.mp ht')),fun hs' => ht.mpr (h.mpr (hs.mp hs'))⟩
-
-theorem name_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (G F mul I K B w pi a ac g gT r rT labels E ET sigma sigmaT : Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (nameSentence rho G F mul I K B w pi a ac g gT r rT labels E ET sigma sigmaT)) :=
-  ModelTransfer.derives (fun _ hM => name_models rho G F mul I K B w pi a ac g gT r rT labels E ET sigma sigmaT hM)
-
-def rootSentence {k : Nat} (rho : Fin 7 → Fin k) (G F mul I K B w e mu pi inv c a ai ac g gT r rT q A Hq labelMap top bit labels E X Y pr ps f Q T V U : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul e))
-      (.imp (ProjectSyntax.encode id (ForcingProductCovariance.systemData rho I K B w G F mu pi inv c a ai))
-      (.imp (Project.Formula.isOmega (.bound w))
-      (.imp (ProjectSyntax.encode id (ForcingSupportSize.small w mu))
-      (.imp (ProjectSyntax.encode id (ForcingNormalFilter.normal I G F))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn labelMap K))
-      (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty top))
-      (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K labelMap top bit labels))
-      (.imp (ProjectSyntax.encode id (ForcingLocalTransport.cohenPart (rho 1) (rho 2) (rho 3) pi ac))
-      (.imp (ProjectSyntax.encode id (ForcingLocalAtomic.cohenFilter (rho 3) g))
-      (.imp (ProjectSyntax.encode id (ForcingStabilizerTransport.image ac g gT))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection r (rho 0) I))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection rT (rho 0) I))
-      (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph (rho 0) pi r rT))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-      (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) q A))
-      (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G A Hq))
-      (.imp (ProjectSyntax.encode id (Formula.mem pi Hq))
-      (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho Hq E))
-      (.imp (ProjectSyntax.encode id (ForcingLocalQuotient.projection (orderFormula (rho 0) mul) id (rho 6) g r X pr))
-      (.imp (ProjectSyntax.encode id (ForcingLocalQuotient.projection (orderFormula (rho 0) mul) id (rho 6) gT rT Y ps))
-      (.imp (ProjectSyntax.encode id (ForcingLocalQuotientTransport.graph (rho 6) a pr ps f))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection f Q T))
-      (.imp (ProjectSyntax.encode id (onto f Q T))
-      (.imp (ProjectSyntax.encode id (ForcingEligibleObjects.carrier (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (rho 0) mul (rho 6) g r q labels E pr Q V))
-      (.imp (ProjectSyntax.encode id (ForcingEligibleObjects.carrier (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (rho 0) mul (rho 6) gT rT q labels E ps T U))
-      (ProjectSyntax.encode id (restrictedBijection f V U))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,ProjectSyntax.freeClosed]
-
-theorem root_models {k : Nat} (rho : Fin 7 → Fin k) (G F mul I K B w e mu pi inv c a ai ac g gT r rT q A Hq labelMap top bit labels E X Y pr ps f Q T V U : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (rootSentence rho G F mul I K B w e mu pi inv c a ai ac g gT r rT q A Hq labelMap top bit labels E X Y pr ps f Q T V U)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (rootSentence rho G F mul I K B w e mu pi inv c a ai ac g gT r rT q A Hq labelMap top bit labels E X Y pr ps f Q T V U)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductCovariance.systemData_semantics (M := M),
-    ForcingSupportSize.small_semantics (M := M),ForcingNormalFilter.normal_semantics (M := M),
-    ForcingConditionGraphs.functionOn_semantics (M := M),ForcingWithTopCarrier.empty_semantics (M := M),
-    ForcingLabelSet.labelSet_semantics (M := M),ForcingLocalTransport.cohenPart_semantics (M := M),
-    ForcingLocalAtomic.cohenFilter_semantics (M := M),ForcingStabilizerTransport.image_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M),ForcingConditionGraphs.compositionGraph_semantics (M := M),
-    ForcingSupportedNames.range_semantics (M := M),ForcingLabelPermutations.fixing_semantics (M := M),
-    Formula.Realize,ForcingSupportedNames.supported_semantics (M := M),ForcingLocalQuotient.projection_semantics (M := M),
-    ForcingLocalQuotientTransport.graph_semantics (M := M),onto_semantics (M := M),
-    ForcingEligibleObjects.carrier_semantics (M := M),restrictedBijection_semantics (M := M)]
-  exact root_object_bijection hM env rho G F mul
-
-theorem root_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (G F mul I K B w e mu pi inv c a ai ac g gT r rT q A Hq labelMap top bit labels E X Y pr ps f Q T V U : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (rootSentence rho G F mul I K B w e mu pi inv c a ai ac g gT r rT q A Hq labelMap top bit labels E X Y pr ps f Q T V U)) :=
-  ModelTransfer.derives (fun _ hM => root_models rho G F mul I K B w e mu pi inv c a ai ac g gT r rT q A Hq labelMap top bit labels E X Y pr ps f Q T V U hM)
 
 /-- One actual eligible-system app, assembled from the two already built
 object rows. The quotient transport is constructed here, not assumed. -/
@@ -410,65 +286,5 @@ def app {k : Nat} (W a pr ps Q T V U : Fin k) : Formula k :=
     ((ForcingLocalQuotientTransport.graph (up W) (up a) (up pr) (up ps) f).conj
       ((Source.SetLanguage.injection b (up V) (up U)).conj
         ((RestrictionSyntax.edgeLaw b f (up V)).conj (onto b (up V) (up U)))))))
-
-theorem app_semantics {k : Nat} (env : Fin k → M.Carrier .set) (W a pr ps Q T V U : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (app W a pr ps Q T V U) ↔
-      App (env W) (env a) (env pr) (env ps) (env Q) (env T) (env V) (env U) := by
-  simp only [app,App,Formula.Realize,ForcingSupportSize.injection_semantics (M := M),
-    ForcingLocalQuotientTransport.graph_semantics (M := M),ForcingEligibleRestriction.edgeLaw_semantics (M := M),
-    onto_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def assemblySentence {k : Nat} (rho : Fin 7 → Fin k) (G F mul a I K B w e mu pi inv c ai ac g gT r rT q A Hq labelMap top bit labels E bound Ar Hr X Q pr V AT HT Y T ps U : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul e))
-      (.imp (ProjectSyntax.encode id (ForcingProductCovariance.systemData rho I K B w G F mu pi inv c a ai))
-      (.imp (Project.Formula.isOmega (.bound w))
-      (.imp (ProjectSyntax.encode id (ForcingSupportSize.small w mu))
-      (.imp (ProjectSyntax.encode id (ForcingNormalFilter.normal I G F))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn labelMap K))
-      (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty top))
-      (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K labelMap top bit labels))
-      (.imp (ProjectSyntax.encode id (ForcingLabelBound.bound (rho 6) labels bound))
-      (.imp (ProjectSyntax.encode id (ForcingLocalTransport.cohenPart (rho 1) (rho 2) (rho 3) pi ac))
-      (.imp (ProjectSyntax.encode id (ForcingLocalAtomic.cohenFilter (rho 3) g))
-      (.imp (ProjectSyntax.encode id (ForcingStabilizerTransport.image ac g gT))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection r (rho 0) I))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection rT (rho 0) I))
-      (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph (rho 0) pi r rT))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-      (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) q A))
-      (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G A Hq))
-      (.imp (ProjectSyntax.encode id (Formula.mem pi Hq))
-      (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho Hq E))
-      (.imp (ProjectSyntax.encode id (ForcingEligibleFamily.data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id rho G F mul g q bound labels E r Ar Hr X Q pr V))
-      (.imp (ProjectSyntax.encode id (ForcingEligibleFamily.data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id rho G F mul gT q bound labels E rT AT HT Y T ps U))
-      (ProjectSyntax.encode id (app (rho 6) a pr ps Q T V U))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,ProjectSyntax.freeClosed]
-
-theorem assembly_models {k : Nat} (rho : Fin 7 → Fin k) (G F mul a I K B w e mu pi inv c ai ac g gT r rT q A Hq labelMap top bit labels E bound Ar Hr X Q pr V AT HT Y T ps U : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (assemblySentence rho G F mul a I K B w e mu pi inv c ai ac g gT r rT q A Hq labelMap top bit labels E bound Ar Hr X Q pr V AT HT Y T ps U)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (assemblySentence rho G F mul a I K B w e mu pi inv c ai ac g gT r rT q A Hq labelMap top bit labels E bound Ar Hr X Q pr V AT HT Y T ps U)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductCovariance.systemData_semantics (M := M),
-    ForcingSupportSize.small_semantics (M := M),ForcingNormalFilter.normal_semantics (M := M),
-    ForcingConditionGraphs.functionOn_semantics (M := M),ForcingWithTopCarrier.empty_semantics (M := M),
-    ForcingLabelSet.labelSet_semantics (M := M),ForcingLabelBound.bound_semantics (M := M),
-    ForcingLocalTransport.cohenPart_semantics (M := M),ForcingLocalAtomic.cohenFilter_semantics (M := M),
-    ForcingStabilizerTransport.image_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ForcingConditionGraphs.compositionGraph_semantics (M := M),ForcingSupportedNames.range_semantics (M := M),
-    ForcingLabelPermutations.fixing_semantics (M := M),Formula.Realize,ForcingSupportedNames.supported_semantics (M := M),
-    ForcingEligibleFamily.data_semantics (M := M),app_semantics (M := M)]
-  exact assemble_app hM env rho G F mul a
-
-theorem assembly_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (G F mul a I K B w e mu pi inv c ai ac g gT r rT q A Hq labelMap top bit labels E bound Ar Hr X Q pr V AT HT Y T ps U : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (assemblySentence rho G F mul a I K B w e mu pi inv c ai ac g gT r rT q A Hq labelMap top bit labels E bound Ar Hr X Q pr V AT HT Y T ps U)) :=
-  ModelTransfer.derives (fun _ hM => assembly_models rho G F mul a I K B w e mu pi inv c ai ac g gT r rT q A Hq labelMap top bit labels E bound Ar Hr X Q pr V AT HT Y T ps U hM)
 
 end PPAC.Migration.ForcingEligibleTransport

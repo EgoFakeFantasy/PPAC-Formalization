@@ -5,18 +5,12 @@ no bottom-countability oracle or replacement base is introduced. -/
 import PPAC.Migration.ConstructionCountableQuotient
 
 namespace PPAC.Migration.ConstructionCountableGerms
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerHistory (Row)
 open ForcingSupportSize (Small MapsTo Injection)
 open ForcingConditionGraphs (function_input function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem initial_row (hM : FirstOrder.Theory.Models M nativeZF)
     (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
@@ -129,58 +123,5 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨hw,_,_,_,_,_,_,hz,hzw,_⟩ := hctxCopy
   exact ConstructionCountableQuotient.construction hM hChoice hw hz hzw hV.1 hV.2.1 hV.2.2.1
     hStages hT hIndex hCells hNew hd hS.1 hbase hSmall hX hC hq
-
-def constructionSentence {m : Nat} (w Q values top mul unit mark H C zero one u K mu B history P outerF kappa V GV e markV HV CV terminalLegs baseV labels q root vertices chain : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ConstructionSaturationIterationCases.context w Q values top w mul unit mark H C zero one u K mu B) (.imp (ConstructionSaturationIteration.recursive w Q values top w mul unit mark H C zero one K mu B B history) (.imp (ConstructionSaturationIndex.data w mu kappa B) (.imp (ConstructionTowerTransitions.matrix B history zero P outerF) (.imp (ConstructionTowerHistory.row history kappa V GV e markV HV CV terminalLegs baseV kappa) (.imp (ConstructionComponentCarrier.carrier V labels GV q vertices) (.imp (ConstructionComponentCofinal.chain w V labels GV q zero root vertices chain) (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q V labels)) (.existsE (.existsE (.existsE (ConstructionGermCosets.resultFormula w.succ.succ.succ V.succ.succ.succ labels.succ.succ.succ GV.succ.succ.succ q.succ.succ.succ root.succ.succ.succ chain.succ.succ.succ 2 1 0))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionGermCosets.resultFormula_freeClosed,
-      ConstructionSaturationIterationCases.context_freeClosed,
-      ConstructionSaturationIteration.recursive_freeClosed,
-      ConstructionSaturationIndex.data_freeClosed,
-      ConstructionTowerTransitions.matrix_freeClosed,
-      ConstructionTowerHistory.row_freeClosed,
-      ConstructionComponentCarrier.carrier_freeClosed,
-      ConstructionComponentCofinal.chain_freeClosed]
-
-theorem construction_models {m : Nat} (w Q values top mul unit mark H C zero one u K mu B history P outerF kappa V GV e markV HV CV terminalLegs baseV labels q root vertices chain : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (constructionSentence w Q values top mul unit mark H C zero one u K mu B history P outerF kappa V GV e markV HV CV terminalLegs baseV labels q root vertices chain)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (constructionSentence w Q values top mul unit mark H C zero one u K mu B history P outerF kappa V GV e markV HV CV terminalLegs baseV labels q root vertices chain)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.injection_semantics (M := M),ConstructionGermCosets.resultFormula_semantics hM,
-    ConstructionSaturationIterationCases.context_semantics hM,
-    ConstructionSaturationIteration.recursive_semantics hM,
-    ConstructionSaturationIndex.data_semantics hM,
-    ConstructionTowerTransitions.matrix_semantics hM,
-    ConstructionTowerHistory.row_semantics hM,
-    ConstructionComponentCarrier.carrier_semantics hM,
-    ConstructionComponentCofinal.chain_semantics hM]
-  exact construction hM hOrder hChoice
-
-theorem construction_kernel_certificate {m : Nat} (w Q values top mul unit mark H C zero one u K mu B history P outerF kappa V GV e markV HV CV terminalLegs baseV labels q root vertices chain : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative (constructionSentence w Q values top mul unit mark H C zero one u K mu B history P outerF kappa V GV e markV HV CV terminalLegs baseV labels q root vertices chain))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (constructionSentence w Q values top mul unit mark H C zero one u K mu B history P outerF kappa V GV e markV HV CV terminalLegs baseV labels q root vertices chain)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (constructionSentence w Q values top mul unit mark H C zero one u K mu B history P outerF kappa V GV e markV HV CV terminalLegs baseV labels q root vertices chain)).mp (construction_models w Q values top mul unit mark H C zero one u K mu B history P outerF kappa V GV e markV HV CV terminalLegs baseV labels q root vertices chain hL (ConstructionRoundSelection.l_order hM) hChoice)
 
 end PPAC.Migration.ConstructionCountableGerms

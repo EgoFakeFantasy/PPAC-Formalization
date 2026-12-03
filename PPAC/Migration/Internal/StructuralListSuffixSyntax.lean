@@ -24,17 +24,13 @@ theorem aligned_rename {m k} (w f i r n : Fin m) (s : Fin m → Fin k) :
     (aligned w f i r n).rename s = aligned (s w) (s f) (s i) (s r) (s n) := by
   simp only [aligned, Formula.rename, Formula.iff, sum_rename, field_rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem coded_rename {m k} (w f i r n : Fin m) (s : Fin m → Fin k) :
-    (coded w f i r n).rename s = coded (s w) (s f) (s i) (s r) (s n) := by
-  simp only [coded, Formula.rename, hasLength_rename, aligned_rename]
+derive_rename coded {m k} (w f i r n) with s using [Formula.rename, hasLength_rename, aligned_rename]
 
-theorem existsCode_rename {m k} (w f i r : Fin m) (s : Fin m → Fin k) :
-    (existsCode w f i r).rename s = existsCode (s w) (s f) (s i) (s r) := by
-  simp only [existsCode, Formula.rename, coded_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsCode {m k} (w f i r) with s using
+  [Formula.rename, coded_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem property_rename {m k} (w f l r : Fin m) (s : Fin m → Fin k) :
-    (property w f l r).rename s = property (s w) (s f) (s l) (s r) := by
-  simp only [property, Formula.rename, sum_rename, existsCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename property {m k} (w f l r) with s using
+  [Formula.rename, sum_rename, existsCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {m} (ρ : Fin 3 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) (ρ 2) x := by
   have h0 : Fin.lastCases x ρ (0 : Fin 4) = ρ 0 := by

@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectOriginalArgumentFiber
+import PPAC.Migration.Internal.OriginalArgumentValueInduction
 
 /-! 任意真实候选运行由实际唯一输出纤维取得同一候选的完整Value。 -/
 namespace PPAC.Migration.Internal.OriginalArgumentCandidateValue
@@ -15,9 +15,8 @@ theorem output_subst {m} {Γ : Context m} (w mode depth parameter k c d n q v : 
 theorem at_run {m} {Γ : Context m} (w mode depth parameter k c d n q : Fin m)
     (hf : Derives Γ (fiber w mode depth parameter k c d n))
     (hr : Derives Γ (OriginalTransformRowSyntax.run 2 w mode depth parameter n q)) : Derives Γ (value w mode depth parameter k c d n q) := by
-  let V := value w.castSucc mode.castSucc depth.castSucc parameter.castSucc k.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)
-  let Δ := Context.add V (Context.image Formula.raise Γ)
-  apply Derives.exE (p := V) hf
+  obtain_object V := value w.castSucc mode.castSucc depth.castSucc parameter.castSucc k.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)
+    from hf in Δ : Γ
   have hr1 : Derives Δ (OriginalTransformRowSyntax.run 2 w.castSucc mode.castSucc depth.castSucc parameter.castSucc n.castSucc q.castSucc) := of_eq (OriginalTransformRowSyntax.run_rename 2 w mode depth parameter n q Fin.castSucc) (under hr V)
   have hV : Derives Δ V := .hyp (Or.inl rfl)
   have he := unique _ _ _ _ _ _ _ _ _ _ hV hr1

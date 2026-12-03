@@ -2,25 +2,20 @@
 Actual internal Cohen graphs, labels/support, restriction and moved-copy union.
 Reuse native Separation/functions, the existing ordinal image bound and
 the existing TWO coordinate lifts; no Choice or new graph backend. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingCohenOrderAction
 import PPAC.Migration.ConstructionPlacementTriple
 import PPAC.Migration.ExistingOrdinalImage
 
 namespace PPAC.Migration.ConstructionCohenCompatibility
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingCohenCoordinates (Cartesian Graph)
 open ForcingCohenConditions (Condition Functional)
 open ForcingConditionGraphs (Permutation)
 open ForcingSupportSize (Small)
 open ConstructionPlacementTriple (ImageAt)
 open ConstructionPlacementPasting (AgreesOn)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Label (z i : M.Carrier .set) : Prop :=
   ∃ a k b, PureKuratowski.Code M z a b ∧ PureKuratowski.Code M a i k
@@ -109,15 +104,9 @@ def label {m : Nat} (z i : Fin m) : Project.Formula 1 m :=
     (PureKuratowskiProject.code (.bound z.succ.succ.succ) (.bound 2) (.bound 0))
     (PureKuratowskiProject.code (.bound 2) (.bound i.succ.succ.succ) (.bound 1)))))
 
-theorem label_freeClosed {m : Nat} (z i : Fin m) : (label z i).FreeClosed := by
-  simp -implicitDefEqProofs [label,Definitional.Formula.FreeClosed,PureKuratowskiProject.code]
-
-theorem label_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (z i : Fin m) :
-    Project.Formula.satisfies env (label z i) ↔ Label (env.bound z) (env.bound i) := by
-  simp only [label,Label,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    KuratowskiZF.code_correct hM,Project.Term.eval_bound]
-  rfl
+interpret_project_formula label {m} (z i) ↔ Label
+  closed_with [PureKuratowskiProject.code]
+  interpreted_with [KuratowskiZF.code_correct hM]
 
 theorem exists_support (hM : FirstOrder.Theory.Models M nativeZF)
     {I K C B S w p : M.Carrier .set}
@@ -372,60 +361,27 @@ def entry {m : Nat} (p i k b : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (PureKuratowskiProject.code (.bound 0) (.bound i.succ) (.bound k.succ))
     (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 0) (.bound b.succ) (.bound p.succ)))
 
-theorem entry_freeClosed {m : Nat} (p i k b : Fin m) : (entry p i k b).FreeClosed := by
-  simp -implicitDefEqProofs [entry,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,Project.Formula.orderedPairMem_freeClosed]
-
-theorem entry_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (p i k b : Fin m) :
-    Project.Formula.satisfies env (entry p i k b) ↔ Entry (env.bound p) (env.bound i) (env.bound k) (env.bound b) := by
-  simp only [entry,Entry,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    KuratowskiZF.code_correct hM,Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),
-    Project.Term.eval_bound]
-  rfl
+interpret_project_formula entry {m} (p i k b) ↔ Entry
+  closed_with [PureKuratowskiProject.code, Project.Formula.orderedPairMem_freeClosed]
+  interpreted_with [KuratowskiZF.code_correct hM,
+    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM)]
 
 def support {m : Nat} (p H : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound H.succ))
     (.existsE (.existsE (entry p.succ.succ.succ 2 1 0))))
 
-theorem support_freeClosed {m : Nat} (p H : Fin m) : (support p H).FreeClosed := by
-  simp -implicitDefEqProofs [support,Definitional.Formula.FreeClosed,entry_freeClosed]
-
-theorem support_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (p H : Fin m) :
-    Project.Formula.satisfies env (support p H) ↔ Support (env.bound p) (env.bound H) := by
-  simp only [support,Support,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_exists_iff,entry_semantics hM,Project.Term.eval_bound]
-  rfl
-
 def within {m : Nat} (p V : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.forallE (.imp (entry p.succ.succ.succ 2 1 0)
     (.mem (.bound 2) (.bound V.succ.succ.succ)))))
-
-theorem within_freeClosed {m : Nat} (p V : Fin m) : (within p V).FreeClosed := by
-  simp -implicitDefEqProofs [within,Definitional.Formula.FreeClosed,entry_freeClosed]
-
-theorem within_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (p V : Fin m) :
-    Project.Formula.satisfies env (within p V) ↔ Within (env.bound p) (env.bound V) := by
-  simp only [within,Within,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,entry_semantics hM,Project.Term.eval_bound]
-  rfl
 
 def restricted {m : Nat} (A p q : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound q.succ))
     (.conj (.mem (.bound 0) (.bound p.succ))
       (.existsE (.conj (label 1 0) (.mem (.bound 0) (.bound A.succ.succ))))))
 
-theorem restricted_freeClosed {m : Nat} (A p q : Fin m) : (restricted A p q).FreeClosed := by
-  simp -implicitDefEqProofs [restricted,Definitional.Formula.FreeClosed,label_freeClosed]
-
-theorem restricted_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (A p q : Fin m) :
-    Project.Formula.satisfies env (restricted A p q) ↔ Restricted (env.bound A) (env.bound p) (env.bound q) := by
-  simp only [restricted,Restricted,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_exists_iff,label_semantics hM,Project.Term.eval_bound]
-  rfl
+interpret_project_formula restricted {m} (A p q) ↔ Restricted
+  closed_with [label_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, label_semantics hM]
 
 def moved {m : Nat} (pi p q : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.forallE (.iff (entry q.succ.succ.succ 2 1 0)
@@ -433,124 +389,10 @@ def moved {m : Nat} (pi p q : Fin m) : Project.Formula 1 m :=
       (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 0) (.bound 3) (.bound pi.succ.succ.succ.succ))
       (entry p.succ.succ.succ.succ 0 2 1))))))
 
-theorem moved_freeClosed {m : Nat} (pi p q : Fin m) : (moved pi p q).FreeClosed := by
-  simp -implicitDefEqProofs [moved,Definitional.Formula.FreeClosed,entry_freeClosed,Project.Formula.orderedPairMem_freeClosed]
-
-theorem moved_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (pi p q : Fin m) :
-    Project.Formula.satisfies env (moved pi p q) ↔ Moved (env.bound pi) (env.bound p) (env.bound q) := by
-  simp only [moved,Moved,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_exists_iff,entry_semantics hM,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),Project.Term.eval_bound]
-  rfl
-
-def trigger {m : Nat} (pi V c A : Fin m) : Project.Formula 1 m :=
-  .forallE (.imp (ConstructionPlacementTriple.imageAt pi.succ V.succ 0)
-    (.imp (.existsE (.existsE (entry c.succ.succ.succ 2 1 0)))
-      (ConstructionPlacementTriple.imageAt pi.succ A.succ 0)))
-
-theorem trigger_freeClosed {m : Nat} (pi V c A : Fin m) : (trigger pi V c A).FreeClosed := by
-  simp -implicitDefEqProofs [trigger,Definitional.Formula.FreeClosed,ConstructionPlacementTriple.imageAt_freeClosed,entry_freeClosed]
-
-theorem trigger_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (pi V c A : Fin m) :
-    Project.Formula.satisfies env (trigger pi V c A) ↔
-      Trigger (env.bound pi) (env.bound V) (env.bound c) (env.bound A) := by
-  simp only [trigger,Trigger,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    ConstructionPlacementTriple.imageAt_semantics hM,Project.Formula.satisfies_exists_iff,entry_semantics hM]
-  rfl
-
-def overlap {m : Nat} (pi rho V A : Fin m) : Project.Formula 1 m :=
-  .forallE (.imp (ConstructionPlacementTriple.imageAt pi.succ V.succ 0)
-    (.imp (ConstructionPlacementTriple.imageAt rho.succ V.succ 0)
-      (ConstructionPlacementTriple.imageAt pi.succ A.succ 0)))
-
-theorem overlap_freeClosed {m : Nat} (pi rho V A : Fin m) : (overlap pi rho V A).FreeClosed := by
-  simp -implicitDefEqProofs [overlap,Definitional.Formula.FreeClosed,ConstructionPlacementTriple.imageAt_freeClosed]
-
-theorem overlap_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (pi rho V A : Fin m) :
-    Project.Formula.satisfies env (overlap pi rho V A) ↔
-      Overlap (env.bound pi) (env.bound rho) (env.bound V) (env.bound A) := by
-  simp only [overlap,Overlap,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    ConstructionPlacementTriple.imageAt_semantics hM]
-  rfl
-
-def lowerThree {m : Nat} (S w c p q r : Fin m) : Project.Formula 1 m :=
-  .conj (ProjectSyntax.encode id (ForcingCohenConditions.condition S w r))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.subset c r))
-      (.conj (ProjectSyntax.encode id (Source.SetLanguage.subset p r))
-        (ProjectSyntax.encode id (Source.SetLanguage.subset q r))))
-
-theorem lowerThree_freeClosed {m : Nat} (S w c p q r : Fin m) : (lowerThree S w c p q r).FreeClosed := by
-  simp -implicitDefEqProofs [lowerThree,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem lowerThree_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (S w c p q r : Fin m) :
-    Project.Formula.satisfies env (lowerThree S w c p q r) ↔
-      LowerThree (env.bound S) (env.bound w) (env.bound c) (env.bound p) (env.bound q) (env.bound r) := by
-  simp only [lowerThree,LowerThree,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenConditions.condition_semantics (M := M),ForcingLabelPermutations.subset_semantics (M := M)]
-  rfl
-
-def comparisonInputs {m : Nat} (I K C B S w A E V pi rho d c delta deltaP deltaR dP dR : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian I K C)) (.conj (ProjectSyntax.encode id
-    (ForcingCohenCoordinates.cartesian C B S)) (.conj (ProjectSyntax.encode id
-    (ForcingConditionGraphs.permutation I pi)) (.conj (ProjectSyntax.encode id
-    (ForcingConditionGraphs.permutation I rho)) (.conj (ProjectSyntax.encode id
-    (ForcingCohenConditions.condition S w d)) (.conj (ProjectSyntax.encode id
-    (ForcingCohenConditions.condition S w c)) (.conj (ProjectSyntax.encode id
-    (ForcingCohenConditions.condition S w dP)) (.conj (ProjectSyntax.encode id
-    (ForcingCohenConditions.condition S w dR)) (.conj (within d V) (.conj (restricted A d delta) (.conj
-    (moved pi delta deltaP) (.conj (moved rho delta deltaR) (.conj (moved pi d dP) (.conj (moved rho d dR)
-    (.conj (trigger pi V c A) (.conj (trigger rho V c A) (.conj (overlap pi rho V E) (.conj
-    (ConstructionPlacementPasting.agreesOn E pi rho) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.subset deltaP c)) (ProjectSyntax.encode id (Source.SetLanguage.subset deltaR
-    c)))))))))))))))))))))
-
-theorem comparisonInputs_freeClosed {m : Nat} (I K C B S w A E V pi rho d c delta deltaP deltaR dP dR : Fin m) :
-    (comparisonInputs I K C B S w A E V pi rho d c delta deltaP deltaR dP dR).FreeClosed := by
-  simp -implicitDefEqProofs [comparisonInputs,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    within_freeClosed,restricted_freeClosed,moved_freeClosed,trigger_freeClosed,overlap_freeClosed,
-    ConstructionPlacementPasting.agreesOn_freeClosed]
-
-theorem comparisonInputs_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
-    (I K C B S w A E V pi rho d c delta deltaP deltaR dP dR : Fin m) :
-    Project.Formula.satisfies env (comparisonInputs I K C B S w A E V pi rho d c delta deltaP deltaR dP dR) ↔
-      ComparisonInputs (env.bound I) (env.bound K) (env.bound C) (env.bound B) (env.bound S) (env.bound w)
-        (env.bound A) (env.bound E) (env.bound V) (env.bound pi) (env.bound rho) (env.bound d) (env.bound c)
-        (env.bound delta) (env.bound deltaP) (env.bound deltaR) (env.bound dP) (env.bound dR) := by
-  simp only [comparisonInputs,ComparisonInputs,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingConditionGraphs.permutation_semantics (M := M),
-    ForcingCohenConditions.condition_semantics (M := M),ForcingLabelPermutations.subset_semantics (M := M),
-    within_semantics hM,restricted_semantics hM,moved_semantics hM,trigger_semantics hM,overlap_semantics hM,
-    ConstructionPlacementPasting.agreesOn_semantics hM]
-  rfl
-
-def supportResult {m : Nat} (I S w p A H q : Fin m) : Project.Formula 1 m :=
-  (.conj (support p H) (.conj (ProjectSyntax.encode id (Source.SetLanguage.subset H I)) (.conj
-    (ProjectSyntax.encode id (ForcingSupportSize.small H w)) (.conj (ProjectSyntax.encode id
-    (ForcingCohenConditions.condition S w q)) (.conj (restricted A p q) (within q A))))))
-
-theorem supportResult_freeClosed {m : Nat} (I S w p A H q : Fin m) : (supportResult I S w p A H q).FreeClosed := by
-  simp -implicitDefEqProofs [supportResult,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    support_freeClosed,restricted_freeClosed,within_freeClosed]
-
-theorem supportResult_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (I S w p A H q : Fin m) :
-    Project.Formula.satisfies env (supportResult I S w p A H q) ↔
-      Support (env.bound p) (env.bound H) ∧
-      (Project.FirstOrderSemantics.reduct M).MemberSubset (env.bound H) (env.bound I) ∧
-      Small (env.bound H) (env.bound w) ∧ Condition (env.bound S) (env.bound w) (env.bound q) ∧
-      Restricted (env.bound A) (env.bound p) (env.bound q) ∧ Within (env.bound q) (env.bound A) := by
-  simp only [supportResult,Project.Formula.satisfies_conj_iff,support_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingLabelPermutations.subset_semantics (M := M),ForcingSupportSize.small_semantics (M := M),
-    ForcingCohenConditions.condition_semantics (M := M),restricted_semantics hM,within_semantics hM]
-  rfl
+interpret_project_formula moved {m} (pi p q) ↔ Moved
+  closed_with [entry_freeClosed, Project.Formula.orderedPairMem_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, entry_semantics hM,
+    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM)]
 
 def movementResult {m : Nat} (C S w pi p f g q : Fin m) : Project.Formula 1 m :=
   (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation C f)) (.conj (ProjectSyntax.encode id
@@ -575,117 +417,5 @@ theorem movementResult_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m :
     ForcingConditionGraphs.permutation_semantics (M := M),ForcingCohenCoordinates.graph_semantics (M := M),
     ForcingCohenConditions.condition_semantics (M := M),ForcingStabilizerTransport.image_semantics (M := M),moved_semantics hM]
   rfl
-
-def supportSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 8
-    (.imp (Project.Formula.isOmega (.bound (5 : Fin 8))) (.imp (ProjectSyntax.encode id
-    (ForcingCohenCoordinates.cartesian (0 : Fin 8) 1 2)) (.imp (ProjectSyntax.encode id
-    (ForcingCohenCoordinates.cartesian (2 : Fin 8) 3 4)) (.imp (ProjectSyntax.encode id
-    (ForcingCohenConditions.condition (4 : Fin 8) 5 6)) (.existsE (.existsE (supportResult (0 : Fin
-    8).succ.succ (4 : Fin 8).succ.succ (5 : Fin 8).succ.succ (6 : Fin 8).succ.succ (7 : Fin 8).succ.succ 1
-    0)))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,
-      ProjectSyntax.freeClosed,supportResult_freeClosed]
-
-theorem support_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence supportSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) supportSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_isOmega_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingCohenConditions.condition_semantics (M := M),
-    supportResult_semantics hM,Project.Term.eval_bound]
-  intro hw hC hS hp
-  obtain ⟨H,hH,hSub,hSmall⟩ := exists_support hM hw hC hS hp
-  obtain ⟨q,hq,hRestr,hWithin⟩ := exists_restrict hM hp (bound 7)
-  exact ⟨H,q,hH,hSub,hSmall,hq,hRestr,hWithin⟩
-
-theorem support_kernel_certificate : FirstOrder.Derives nativeZF [] (Project.fo_sentence supportSentence) :=
-  ModelTransfer.derives (fun _ hM => support_models hM)
-
-def movementSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 8
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (0 : Fin 8) 1 2)) (.imp
-    (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (2 : Fin 8) 3 4)) (.imp
-    (ProjectSyntax.encode id (ForcingConditionGraphs.permutation (0 : Fin 8) 6)) (.imp (ProjectSyntax.encode
-    id (ForcingCohenConditions.condition (4 : Fin 8) 5 7)) (.existsE (.existsE (.existsE (movementResult (2
-    : Fin 8).succ.succ.succ (4 : Fin 8).succ.succ.succ (5 : Fin 8).succ.succ.succ (6 : Fin 8).succ.succ.succ
-    (7 : Fin 8).succ.succ.succ 2 1 0))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,movementResult_freeClosed]
-
-theorem movement_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence movementSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) movementSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingConditionGraphs.permutation_semantics (M := M),
-    ForcingCohenConditions.condition_semantics (M := M),movementResult_semantics hM]
-  exact fun hC hS hpi hp => exists_moved hM hC hS hpi hp
-
-theorem movement_kernel_certificate : FirstOrder.Derives nativeZF [] (Project.fo_sentence movementSentence) :=
-  ModelTransfer.derives (fun _ hM => movement_models hM)
-
-def agreementSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 12
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (0 : Fin 12) 1 2)) (.imp
-    (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (2 : Fin 12) 3 4)) (.imp
-    (ProjectSyntax.encode id (ForcingConditionGraphs.permutation (0 : Fin 12) 8)) (.imp
-    (ProjectSyntax.encode id (ForcingConditionGraphs.permutation (0 : Fin 12) 9)) (.imp
-    (ProjectSyntax.encode id (ForcingCohenConditions.condition (4 : Fin 12) 5 7)) (.imp
-    (ProjectSyntax.encode id (ForcingCohenConditions.condition (4 : Fin 12) 5 10)) (.imp
-    (ProjectSyntax.encode id (ForcingCohenConditions.condition (4 : Fin 12) 5 11)) (.imp (support (7 : Fin
-    12) 6) (.imp (ConstructionPlacementPasting.agreesOn (6 : Fin 12) 8 9) (.imp (moved (8 : Fin 12) 7 10)
-    (.imp (moved (9 : Fin 12) 7 11) (Project.Formula.extensionalEq (.bound (10 : Fin 12)) (.bound 11)))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      support_freeClosed,ConstructionPlacementPasting.agreesOn_freeClosed,moved_freeClosed,Project.Formula.extensionalEq]
-
-theorem agreement_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence agreementSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) agreementSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.project_models_iff.mp hM).1,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingConditionGraphs.permutation_semantics (M := M),
-    ForcingCohenConditions.condition_semantics (M := M),support_semantics hM,
-    ConstructionPlacementPasting.agreesOn_semantics hM,moved_semantics hM,Project.Term.eval_bound]
-  exact fun hC hS hpi hrho hp hq hr hSupport hAgree hMoveQ hMoveR =>
-    permute_eq_of_agree hM hC hS hpi hrho hp hq hr hSupport hAgree hMoveQ hMoveR
-
-theorem agreement_kernel_certificate : FirstOrder.Derives nativeZF [] (Project.fo_sentence agreementSentence) :=
-  ModelTransfer.derives (fun _ hM => agreement_models hM)
-
-def comparisonSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 18
-    (.imp (Project.Formula.isOmega (.bound (5 : Fin 18)))
-      (.imp (comparisonInputs (0 : Fin 18) 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17)
-        (.existsE (lowerThree (4 : Fin 18).succ (5 : Fin 18).succ (12 : Fin 18).succ
-          (16 : Fin 18).succ (17 : Fin 18).succ 0))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,
-      comparisonInputs_freeClosed,lowerThree_freeClosed]
-
-theorem comparison_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence comparisonSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) comparisonSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_isOmega_iff,comparisonInputs_semantics hM,lowerThree_semantics hM,Project.Term.eval_bound]
-  exact fun hw h => comparison hM hw h
-
-theorem comparison_kernel_certificate : FirstOrder.Derives nativeZF [] (Project.fo_sentence comparisonSentence) :=
-  ModelTransfer.derives (fun _ hM => comparison_models hM)
 
 end PPAC.Migration.ConstructionCohenCompatibility

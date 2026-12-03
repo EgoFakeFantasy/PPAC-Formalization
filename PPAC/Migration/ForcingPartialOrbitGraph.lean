@@ -327,42 +327,6 @@ theorem unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact ⟨t,htP,hpre.2 t r q htP hr hq htr hrq,ForcingAtomicLaws.eq_trans hM hpre
     (ForcingAtomicBasic.eq_mono hM hpre htP htr hYS) (ForcingAtomicBasic.eq_symm hM hZS')⟩
 
-
-/-- All contributed inputs belong to the actual single invariant label set. -/
-theorem input (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul top : Fin k)
-    {I K B w c hi sigma left seed z graph j labels x y p : M.Carrier .set}
-    (hPres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingNormalFilter.Normal I (env G) (env F))
-    (ht : ForcingWithTopCarrier.Empty (env top))
-    (hpre : ForcingAtomicBasic.PreorderOn (orderFormula (rho 0) mul) env (env (rho 6)))
-    (hc : ForcingConditionGraphs.FunctionOn K c) (hj : (Project.FirstOrderSemantics.reduct M).mem j I)
-    (hLabel : ForcingLabelNames.Label (env (rho 6)) K c (env top) j hi left)
-    (hLabels : ForcingLabelSet.LabelSet (env (rho 6)) I K c (env top) hi labels)
-    (hPair : OrderedPairName (env top) left sigma seed)
-    (hGraph : Graph (fun i => env (rho i)) (env G) seed z graph)
-    (hx : HS actionFormula (fun i => env (rho i)) (env G) (env (rho 6)) (env F) x)
-    (hy : HS actionFormula (fun i => env (rho i)) (env G) (env (rho 6)) (env F) y)
-    (hp : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)))
-    (hApp : Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 graph x y) (env (rho 6)) p (Source.SetLanguage.edge 0 1 2)) :
-    Forces false (orderFormula (rho 0) mul) env (env (rho 6)) x labels p := by
-  let W := env (rho 6)
-  let v7 : Fin 7 → M.Carrier .set := fun i => env (rho i)
-  have htW := (hPres.2.2.2.2.2 (env top)).mpr (Or.inl ht)
-  apply (ForcingLabelDensity.mem_labelSet hM (orderFormula (rho 0) mul) env hLabels hp htW
-    (fun r _ => (orderFormula_semantics env (rho 0) mul r (env top)).mpr (Or.inl ht))).mpr
-  intro q hq hqp
-  obtain ⟨r,hr,hrq,g,hg,act,hAct,_a,_hza,_hra,l,_s,hLeft,_hS,hXL,_hYS⟩ :=
-    ((app_graph hM env rho G F mul top hPres hG hF ht hpre hPair hGraph hx hy hp).mp hApp) q hq hqp
-  have hPerm := (hG g).mp hg
-  obtain ⟨jg,hjj,_⟩ := hPerm.1.1.2 j hj
-  obtain ⟨labelg,hLabelg⟩ := ForcingLabelNames.exists_label hM hc W (env top) jg hi
-  have eL := ForcingNameConjugacy.unique hM (ForcingProductFamily.action_permutation ((mapRel_action v7 g act).mp hAct)).1 hLeft
-    (ForcingLabelNames.label_move hM v7 hPres ht hPerm ((mapRel_action v7 g act).mp hAct) hjj hLabel hLabelg)
-  subst labelg
-  exact ⟨r,jg,l,hr,hrq,hPerm.1.2 j jg hjj,hLabelg,hXL⟩
-
 def Built {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (G F mul top one K c hi root sigma labels : Fin k) : Prop :=
   ∃ j z left seed graph, PureKuratowski.PairMember M (env one) j (env root) ∧
@@ -420,12 +384,6 @@ theorem construct_partial (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     exact ForcingAtomicBasic.mem_of_edge_eq hM hpre htW
       ((orderFormula_semantics env (rho 0) mul p (env top)).mpr (Or.inl ht)) hEdge (ForcingAtomicBasic.eq_refl hM hpre left p hp)
 
-
-private theorem args3_map {a : Type v1} {b : Type v2} (e : a → b) (x y z : a) :
-    (fun i => e (args3 x y z i)) = args3 (e x) (e y) (e z) := by
-  funext i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))) i
-
 def entry {k : Nat} (rho : Fin 7 → Fin k) (G seed z child p : Fin k) : Formula k :=
   (Formula.mem p (rho 6)).conj (.ex ((Formula.mem (Fin.last k) G.castSucc).conj
     (.ex ((ReplacementPredicates.rel actionFormula (fun j => (rho j).castSucc.castSucc) (Fin.last k).castSucc (Fin.last (k+1))).conj
@@ -451,93 +409,5 @@ theorem graph_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 
   simp only [graph,Graph,Source.Formula.iff,Formula.Realize,entry_semantics (M := M),KuratowskiZF.source_code,
     Fin.lastCases_last,Fin.lastCases_castSucc]
   exact forall_congr' (fun _ => ⟨fun h => ⟨h.1,h.2⟩,fun h => ⟨h.mp,h.mpr⟩⟩)
-
-/-- Actual partial orbit map, including its all-condition unique-value law. -/
-def construction {k : Nat} (rho : Fin 7 → Fin k) (G F mul top one K c hi root sigma labels : Fin k) : Formula k :=
-  let up : Fin k → Fin (k+5) := fun i => i.castSucc.castSucc.castSucc.castSucc.castSucc
-  let rr : Fin 7 → Fin (k+5) := fun i => up (rho i)
-  let j := (Fin.last k).castSucc.castSucc.castSucc.castSucc
-  let z := (Fin.last (k+1)).castSucc.castSucc.castSucc
-  let left := (Fin.last (k+2)).castSucc.castSucc
-  let seed := (Fin.last (k+3)).castSucc
-  let out := Fin.last (k+4)
-  .ex (.ex (.ex (.ex (.ex ((Source.SetLanguage.edge (up root) (up one) j).conj
-    ((ForcingSupportingRoot.code z (up top) (up root)).conj
-    ((ForcingLabelNames.label (up (rho 6)) (up K) (up c) (up top) j (up hi) left).conj
-    ((ForcingOrderedPairName.orderedPairName (up top) left (up sigma) seed).conj
-    ((graph rr (up G) seed z out).conj
-    ((ForcingHS.hs actionFormula rr (up G) (up (rho 6)) (up F) out).conj
-    ((ForcingEquivariantMix.fixedAll rr (up G) out).conj
-    ((ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) up (args3 out left (up sigma)) (up (rho 6)) z (Source.SetLanguage.edge 0 1 2)).conj
-    ((ForcingDefaultRelation.uniqueFormula false (orderFormula (rho 0) mul) (domain rho G F) up (up (rho 6)) out out out).conj
-    ((Formula.all ((Formula.mem (Fin.last (k+5)) (up (rho 6)).castSucc).imp (ForcingAtomicRelations.forces false (orderFormula (rho 0) mul) (fun i => (up i).castSucc) (up (rho 6)).castSucc left.castSucc (up labels).castSucc (Fin.last (k+5)))))))))))))))))))
-
-theorem construction_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
-    (G F mul top one K c hi root sigma labels : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (construction rho G F mul top one K c hi root sigma labels) ↔
-      Built env rho G F mul top one K c hi root sigma labels := by
-  simp only [construction,Built,Formula.Realize,KuratowskiZF.source_edge,ForcingSupportingRoot.code_semantics (M := M),
-    ForcingLabelNames.label_semantics (M := M),ForcingOrderedPairName.orderedPairName_semantics (M := M),
-    graph_semantics (M := M),ForcingHS.hs_semantics (M := M),ForcingEquivariantMix.fixedAll_semantics (M := M),
-    ForcingFormula.formula_semantics,ForcingDefaultRelation.uniqueFormula_semantics,ForcingAtomicRelations.forces_semantics (M := M),
-    Bool.false_eq_true,if_false,args3_map,Supported,ForcingDefaultRelation.PartialUnique,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def guards {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F mul top one values c lo hi root J H sigma labels : Fin k) : Formula k :=
-  (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).conj
-    ((ForcingLabelPermutations.carrier I G).conj
-    ((ForcingNormalFilter.normal I G F).conj
-    ((ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one).conj
-    (((ForcingSupportSize.small K w).neg).conj
-    ((Source.SetLanguage.injection c K values).conj
-    ((ForcingWithTopCarrier.empty top).conj
-    ((Formula.mem lo B).conj
-    ((Formula.mem hi B).conj
-    (((Formula.equal lo hi).neg).conj
-    ((Source.SetLanguage.injection root (rho 0) I).conj
-    ((ForcingSupportedNames.range (rho 0) root J).conj
-    ((ForcingLabelPermutations.fixing G J H).conj
-    ((ForcingEquivariantMix.fixedAll rho H sigma).conj
-    ((ForcingHS.hs actionFormula rho G (rho 6) F sigma).conj
-    ((ForcingLabelSet.labelSet (rho 6) I K c top hi labels).conj
-    ((ForcingHS.hs actionFormula rho G (rho 6) F labels)))))))))))))))))
-
-def sentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F mul top one values c lo hi root J H sigma labels : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (Project.Formula.isOmega (.bound w))
-      (.imp (ProjectSyntax.encode id (guards rho I K B w G F mul top one values c lo hi root J H sigma labels))
-        (ProjectSyntax.encode id (construction rho G F mul top one K c hi root sigma labels))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega]
-
-theorem models {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F mul top one values c lo hi root J H sigma labels : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (sentence rho I K B w G F mul top one values c lo hi root J H sigma labels)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),guards,Formula.Realize,
-    ForcingProductFamily.presentation_semantics (M := M),ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingNormalFilter.normal_semantics (M := M),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingSupportSize.small_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M),ForcingSupportedNames.range_semantics (M := M),
-    ForcingLabelPermutations.fixing_semantics (M := M),ForcingEquivariantMix.fixedAll_semantics (M := M),
-    ForcingHS.hs_semantics (M := M),ForcingLabelSet.labelSet_semantics (M := M),construction_semantics]
-  intro hw h
-  obtain ⟨hPres,hG,hF,hm,hK,hc,ht,hlo,hhi,hBits,hRoot,hRange,hFix,hSupported,hSigma,hLabels,hLabelsHS⟩ := h
-  exact construct_partial hM env rho I K B w G F mul top one values c lo hi root J H sigma labels
-    hPres hG hF hm hw hK hc ht hlo hhi hBits hRoot hRange hFix hSupported hSigma hLabels hLabelsHS
-
-/-- Full object-theory partial orbit-map construction in the original ZF
-kernel, including all-condition partial uniqueness, without Choice or L. -/
-theorem kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F mul top one values c lo hi root J H sigma labels : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (sentence rho I K B w G F mul top one values c lo hi root J H sigma labels)) :=
-  ModelTransfer.derives (fun _ hM => models rho I K B w G F mul top one values c lo hi root J H sigma labels hM)
 
 end PPAC.Migration.ForcingPartialOrbitGraph

@@ -26,28 +26,23 @@ theorem binaryBody_lift {m j} (tag kind : Nat) (w mode depth parameter n q : Fin
     (binaryBody tag kind w mode depth parameter n q).rename (lift 4 ρ) = binaryBody tag kind (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ n) (ρ q) := by
   simp only [binaryBody, OriginalFormulaLocalData.binary_rename, lift_old, lift_slot]
 
-theorem binaryCase_rename {m j} (tag kind : Nat) (w mode depth parameter n q : Fin m) (ρ : Fin m → Fin j) :
-    (binaryCase tag kind w mode depth parameter n q).rename ρ = binaryCase tag kind (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ n) (ρ q) := by
+derive_rename binaryCase {m j} (tag kind : Nat) (w mode depth parameter n q : Fin m) (ρ : Fin m → Fin j) by
   simp only [binaryCase, existsMany_rename, binaryBody_lift]
 
 theorem unaryBody_lift {m j} (tag : Nat) (w mode depth parameter n q : Fin m) (ρ : Fin m → Fin j) :
     (unaryBody tag w mode depth parameter n q).rename (lift 2 ρ) = unaryBody tag (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ n) (ρ q) := by
   simp only [unaryBody, OriginalFormulaLocalData.unary_rename, lift_old, lift_slot]
 
-theorem unaryCase_rename {m j} (tag : Nat) (w mode depth parameter n q : Fin m) (ρ : Fin m → Fin j) :
-    (unaryCase tag w mode depth parameter n q).rename ρ = unaryCase tag (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ n) (ρ q) := by
+derive_rename unaryCase {m j} (tag : Nat) (w mode depth parameter n q : Fin m) (ρ : Fin m → Fin j) by
   simp only [unaryCase, existsMany_rename, unaryBody_lift]
 
 theorem applicationBody_lift {m j} (w mode depth parameter n q : Fin m) (ρ : Fin m → Fin j) :
     (applicationBody w mode depth parameter n q).rename (lift 3 ρ) = applicationBody (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ n) (ρ q) := by
   simp only [applicationBody, OriginalFormulaLocalData.application_rename, lift_old, lift_slot]
 
-theorem applicationCase_rename {m j} (w mode depth parameter n q : Fin m) (ρ : Fin m → Fin j) :
-    (applicationCase w mode depth parameter n q).rename ρ = applicationCase (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ n) (ρ q) := by
-  simp only [applicationCase, existsMany_rename, applicationBody_lift]
+derive_rename applicationCase {m j} (w mode depth parameter n q) with ρ using [existsMany_rename, applicationBody_lift]
 
-theorem binderCase_rename {m j} (tag : Nat) (w mode depth parameter n q : Fin m) (ρ : Fin m → Fin j) :
-    (binderCase tag w mode depth parameter n q).rename ρ = binderCase tag (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ n) (ρ q) := by
+derive_rename binderCase {m j} (tag : Nat) (w mode depth parameter n q : Fin m) (ρ : Fin m → Fin j) by
   simp only [binderCase, binderBody, Formula.rename, successor_rename, unaryCase_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_binary {m} {Γ : Context m} (tag kind : Nat) (w mode depth parameter n q x y X Y : Fin m)

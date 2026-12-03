@@ -24,21 +24,17 @@ theorem snapshot_rename {m j} (w r s a b c d A C R S z n : Fin m) (ρ : Fin m �
     (snapshot w r s a b c d A C R S z n).rename ρ = snapshot (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ R) (ρ S) (ρ z) (ρ n) := by
   simp only [snapshot, Formula.rename, SyntaxFreeShiftSyntax.shiftMap_rename, SyntaxIdentityMapSyntax.identityMap_rename, SyntaxMixedImageHead.head_rename, SyntaxMixedImageLiftSyntax.existsPair_rename]
 
-theorem headTail_rename {m j} (w r s a b c d A C R S z : Fin m) (ρ : Fin m → Fin j) :
-    (headTail w r s a b c d A C R S z).rename ρ = headTail (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ R) (ρ S) (ρ z) := by
-  simp only [headTail, Formula.rename, snapshot_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename headTail {m j} (w r s a b c d A C R S z) with ρ using
+  [Formula.rename, snapshot_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem heads_rename {m j} (w r s a b c d A C R S : Fin m) (ρ : Fin m → Fin j) :
-    (heads w r s a b c d A C R S).rename ρ = heads (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ R) (ρ S) := by
-  simp only [heads, Formula.rename, headTail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename heads {m j} (w r s a b c d A C R S) with ρ using
+  [Formula.rename, headTail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem mapTail_rename {m j} (w r s a b c d A C R : Fin m) (ρ : Fin m → Fin j) :
-    (mapTail w r s a b c d A C R).rename ρ = mapTail (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ R) := by
-  simp only [mapTail, Formula.rename, heads_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename mapTail {m j} (w r s a b c d A C R) with ρ using
+  [Formula.rename, heads_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsState_rename {m j} (w r s a b c d A C : Fin m) (ρ : Fin m → Fin j) :
-    (existsState w r s a b c d A C).rename ρ = existsState (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) := by
-  simp only [existsState, Formula.rename, mapTail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsState {m j} (w r s a b c d A C) with ρ using
+  [Formula.rename, mapTail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_head {m} {Γ : Context m} (w r s a b c d A C R S z n : Fin m)
     (hs : Derives Γ (snapshot w r s a b c d A C R S z n)) : Derives Γ (headTail w r s a b c d A C R S z) := by

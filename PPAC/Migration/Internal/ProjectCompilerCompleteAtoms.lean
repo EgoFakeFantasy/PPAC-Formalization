@@ -23,12 +23,8 @@ theorem nullary_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth 
 theorem binary_atom_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3) (w n b z : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hc : Derives Γ (ProjectSourceAtomSyntax.binaryAtom kind w b n)) :
     Derives Γ (existsOutput w n b) := by
-  let B := ProjectSourceAtomSyntax.binaryBody kind w b n
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 B _ hc
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hw2 := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw B)
-  have hz2 := of_eq (empty_rename z (old 2)) (HornBinderRules.under_body 2 hz B)
+  obtain_objects 2, hB : B := ProjectSourceAtomSyntax.binaryBody kind w b n from hc in Δ : Γ
+  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw2, hz => hz2 : empty_rename]
   have he := ProjectCompilerBase.atomic_exists_typed (HornBinderRules.zf_body 2 hZ B) kind
     (old 2 w) (old 2 b) (old 2 z) (slot 2 0) (slot 2 1) (old 2 n) hw2 hz2 hB
   exact of_eq (existsOutput_rename w n b (old 2)).symm (of_typed (old 2 w) (old 2 n) (old 2 b) (old 2 z) he)

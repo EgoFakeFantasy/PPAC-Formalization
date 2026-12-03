@@ -1,5 +1,5 @@
-import PPAC.Migration.ObjectGraphPointwise
-import PPAC.Migration.ObjectOmegaStructure
+import PPAC.Migration.GraphPointwise
+import PPAC.Migration.OmegaStructureAlgebra
 
 /-! 内部并集迭代轨迹；不是宿主数组，所有索引/图/值均为对象集合。 -/
 namespace PPAC.Migration.IterationSyntax
@@ -38,26 +38,19 @@ theorem args4_2 {m} (f g d e : Fin m) : args4 f g d e 2 = d := rfl
 
 theorem args4_3 {m} (f g d e : Fin m) : args4 f g d e 3 = e := rfl
 
-theorem agreesAt_rename {m k} (f g x : Fin m) (r : Fin m → Fin k) :
-    (agreesAt f g x).rename r = agreesAt (r f) (r g) (r x) := by
-  simp only [agreesAt, Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename agreesAt {m k} (f g x) with r using
+  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem commonAt_rename {m k} (f g d e x : Fin m) (r : Fin m → Fin k) :
-    (commonAt f g d e x).rename r = commonAt (r f) (r g) (r d) (r e) (r x) := by
-  simp only [commonAt, Formula.rename, agreesAt_rename]
+derive_rename commonAt {m k} (f g d e x) with r using [Formula.rename, agreesAt_rename]
 
-theorem allCommon_rename {m k} (f g d e w : Fin m) (r : Fin m → Fin k) :
-    (allCommon f g d e w).rename r = allCommon (r f) (r g) (r d) (r e) (r w) := by
-  simp only [allCommon, Formula.rename, commonAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename allCommon {m k} (f g d e w) with r using
+  [Formula.rename, commonAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem next_rename {m k} (f : Fin m) (r : Fin m → Fin k) :
-    (next f).rename r = next (r f) := by
-  simp only [next, Formula.rename, successor_rename, edge_rename, unionOf_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename next {m k} (f) with r using
+  [Formula.rename, successor_rename, edge_rename, unionOf_rename, Formula.liftRen, Fin.lastCases_last,
+   Fin.lastCases_castSucc]
 
-theorem track_rename {m k} (f d z a : Fin m) (r : Fin m → Fin k) :
-    (track f d z a).rename r = track (r f) (r d) (r z) (r a) := by
-  simp only [track, Formula.rename, functionOn_rename, edge_rename, next_rename]
+derive_rename track {m k} (f d z a) with r using [Formula.rename, functionOn_rename, edge_rename, next_rename]
 
 theorem agreesAt_at {m} {Γ : Context m} (f g x u v : Fin m) (h : Derives Γ (agreesAt f g x)) :
     Derives Γ ((edge f x u).imp ((edge g x v).imp (.equal u v))) := by

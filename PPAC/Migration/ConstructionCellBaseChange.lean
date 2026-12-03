@@ -5,9 +5,7 @@ full simulation pushouts; targets remain arbitrary internal base changes. -/
 import PPAC.Migration.ConstructionUnionPushout
 
 namespace PPAC.Migration.ConstructionCellBaseChange
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionCellRestriction (Cell Attachment)
 open ConstructionProbePushout (Hom IsPushout)
 open ConstructionProbeConservative (Conservative)
@@ -20,12 +18,8 @@ open ConstructionAttachmentCoefficients (OldFixed)
 open ForcingSupportedNames (Range)
 open ConstructionSelectedCellRestriction (Base)
 open ConstructionUnionPushout (Square)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The actual mapped cell, all extension Object fields, and the conservative
 simulation with its complete arbitrary-target pushout. -/
@@ -221,123 +215,5 @@ def mapped {m : Nat} (w zero D mul e W G unit O N mulN eN f WN GN unitN ON H : F
   (ConstructionProbePushoutSyntax.isPushout N W WN mulN G GN eN unit unitN O f H ON) (.existsE (.conj
   (ConstructionProbeLetters.representatives WN.succ WN.succ 0) (ProjectSyntax.encode id (Source.SetLanguage.mapsTo
   GN.succ 0 WN.succ)))))))))))))))))
-
-theorem mapped_freeClosed {m : Nat} (w zero D mul e W G unit O N mulN eN f WN GN unitN ON H : Fin m) :
-    (mapped w zero D mul e W G unit O N mulN eN f WN GN unitN ON H).FreeClosed := by
-  simp -implicitDefEqProofs [mapped,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbePushoutSyntax.hom_freeClosed,ConstructionProbeConservativeSyntax.conservative_freeClosed,ConstructionCellRestriction.cellFormula_freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionProbePushoutSyntax.isPushout_freeClosed,ConstructionProbeLetters.representatives_freeClosed]
-
-theorem mapped_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w zero D mul e W G unit O N mulN eN f WN GN unitN ON H : Fin m) :
-    Project.Formula.satisfies env (mapped w zero D mul e W G unit O N mulN eN f WN GN unitN ON H) ↔ Mapped hM (env.bound w) (env.bound zero) (env.bound D) (env.bound mul) (env.bound e) (env.bound W) (env.bound G) (env.bound unit) (env.bound O) (env.bound N) (env.bound mulN) (env.bound eN) (env.bound f) (env.bound WN) (env.bound GN) (env.bound unitN) (env.bound ON) (env.bound H) := by
-  simp only [mapped,Mapped,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_exists_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionProbePushoutSyntax.hom_semantics hM,ConstructionProbeConservativeSyntax.conservative_semantics hM,ConstructionCellRestriction.cellFormula_semantics hM,ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ConstructionProbePushoutSyntax.isPushout_semantics hM,ConstructionProbeLetters.representatives_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M)]
-  rfl
-
-def realized {m : Nat} (w zero A GA e W G unit O F C GC D GD ia ic WN GN unitN ON H realization inverse : Fin m) : Project.Formula 1 m :=
-  (.conj (mapped w zero A GA e W G unit O C GC e ia WN GN unitN ON H) (.conj
-  (ConstructionPushoutIdentification.comparison WN D GN GD unitN e H ON F ic realization inverse) (.conj
-  (ConstructionAttachmentCoefficients.oldFixed ON realization) (ProjectSyntax.encode id (ForcingSupportedNames.range
-  WN realization D)))))
-
-theorem realized_freeClosed {m : Nat} (w zero A GA e W G unit O F C GC D GD ia ic WN GN unitN ON H realization inverse : Fin m) :
-    (realized w zero A GA e W G unit O F C GC D GD ia ic WN GN unitN ON H realization inverse).FreeClosed := by
-  simp -implicitDefEqProofs [realized,Definitional.Formula.FreeClosed,mapped_freeClosed,ConstructionPushoutIdentification.comparison_freeClosed,ConstructionAttachmentCoefficients.oldFixed_freeClosed,ProjectSyntax.freeClosed]
-
-theorem realized_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w zero A GA e W G unit O F C GC D GD ia ic WN GN unitN ON H realization inverse : Fin m) :
-    Project.Formula.satisfies env (realized w zero A GA e W G unit O F C GC D GD ia ic WN GN unitN ON H realization inverse) ↔ Realized hM (env.bound w) (env.bound zero) (env.bound A) (env.bound GA) (env.bound e) (env.bound W) (env.bound G) (env.bound unit) (env.bound O) (env.bound F) (env.bound C) (env.bound GC) (env.bound D) (env.bound GD) (env.bound ia) (env.bound ic) (env.bound WN) (env.bound GN) (env.bound unitN) (env.bound ON) (env.bound H) (env.bound realization) (env.bound inverse) := by
-  simp only [realized,Realized,Project.Formula.satisfies_conj_iff,mapped_semantics hM,ConstructionPushoutIdentification.comparison_semantics hM,ConstructionAttachmentCoefficients.oldFixed_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportedNames.range_semantics (M := M)]
-  rfl
-
-def mappedSentence {m : Nat} (w zero D mul e W G unit O N mulN eN f : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero)) (.imp (.mem (.bound zero)
-    (.bound w)) (.imp (ConstructionCellRestriction.cellFormula w zero D mul e W G unit O) (.imp
-    (ConstructionProbeConservativeSyntax.conservative D W mul G O) (.imp
-    (ConstructionProbeSharedIntersections.conditionalJoins D mul) (.imp (ProjectSyntax.encode id
-    (ForcingDiagramPoset.leftCancelMonoid N mulN eN)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.conical N
-    mulN eN)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins N mulN) (.imp
-    (ConstructionProbePushoutSyntax.hom D N mul mulN e eN f) (.imp (ConstructionProbeConservativeSyntax.conservative D
-    N mul mulN f) (.existsE (.existsE (.existsE (.existsE (.existsE (mapped w.succ.succ.succ.succ.succ
-    zero.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ
-    W.succ.succ.succ.succ.succ G.succ.succ.succ.succ.succ unit.succ.succ.succ.succ.succ O.succ.succ.succ.succ.succ
-    N.succ.succ.succ.succ.succ mulN.succ.succ.succ.succ.succ eN.succ.succ.succ.succ.succ f.succ.succ.succ.succ.succ 4
-    3 2 1 0)))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega,Project.Formula.isEmpty,ConstructionCellRestriction.cellFormula_freeClosed,ConstructionProbeConservativeSyntax.conservative_freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionProbePushoutSyntax.hom_freeClosed,mapped_freeClosed]
-
-theorem mapped_models {m : Nat} (w zero D mul e W G unit O N mulN eN f : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (mappedSentence w zero D mul e W G unit O N mulN eN f)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (mappedSentence w zero D mul e W G unit O N mulN eN f)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isEmpty_iff,ConstructionCellRestriction.cellFormula_semantics hM,ConstructionProbeConservativeSyntax.conservative_semantics hM,ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),ConstructionProbePushoutSyntax.hom_semantics hM,mapped_semantics hM]
-  exact exists_mapped hM
-
-theorem mapped_kernel_certificate {m : Nat} (w zero D mul e W G unit O N mulN eN f : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (mappedSentence w zero D mul e W G unit O N mulN eN f)) :=
-  ModelTransfer.derives (fun _ hM => mapped_models w zero D mul e W G unit O N mulN eN f hM)
-
-def realizationSentence {m : Nat} (w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD W G unit O F inv : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero)) (.imp (.mem (.bound zero)
-    (.bound w)) (.imp (ConstructionSelectedCellRestriction.baseFormula V GV e A PA GA ia) (.imp
-    (ConstructionSelectedCellRestriction.baseFormula V GV e B PB GB ib) (.imp
-    (ConstructionSelectedCellRestriction.baseFormula V GV e C PC GC ic) (.imp
-    (ConstructionSelectedCellRestriction.baseFormula V GV e D PD GD idD) (.imp (ConstructionUnionPushout.square A B C
-    D GA GB GC GD e ia ib ic) (.imp (ConstructionCellRestriction.cellFormula w zero A GA e W G unit O) (.imp
-    (ConstructionProbeConservativeSyntax.conservative A W GA G O) (.imp (ConstructionProbePushoutSyntax.hom W B G GB
-    unit e F) (.imp (ConstructionProbePushoutSyntax.hom B W GB G e unit inv) (.imp (ProjectSyntax.encode id
-    (ForcingConditionGraphs.inverseGraph F inv)) (.imp (ConstructionAttachmentCoefficients.oldFixed O F) (.existsE
-    (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (realized w.succ.succ.succ.succ.succ.succ.succ
-    zero.succ.succ.succ.succ.succ.succ.succ A.succ.succ.succ.succ.succ.succ.succ GA.succ.succ.succ.succ.succ.succ.succ
-    e.succ.succ.succ.succ.succ.succ.succ W.succ.succ.succ.succ.succ.succ.succ G.succ.succ.succ.succ.succ.succ.succ
-    unit.succ.succ.succ.succ.succ.succ.succ O.succ.succ.succ.succ.succ.succ.succ F.succ.succ.succ.succ.succ.succ.succ
-    C.succ.succ.succ.succ.succ.succ.succ GC.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ
-    GD.succ.succ.succ.succ.succ.succ.succ ia.succ.succ.succ.succ.succ.succ.succ ic.succ.succ.succ.succ.succ.succ.succ
-    6 5 4 3 2 1 0) (ConstructionCellRestriction.attachmentFormula w.succ.succ.succ.succ.succ.succ.succ
-    zero.succ.succ.succ.succ.succ.succ.succ C.succ.succ.succ.succ.succ.succ.succ GC.succ.succ.succ.succ.succ.succ.succ
-    e.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ
-    GD.succ.succ.succ.succ.succ.succ.succ)))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega,Project.Formula.isEmpty,ConstructionSelectedCellRestriction.baseFormula_freeClosed,ConstructionUnionPushout.square_freeClosed,ConstructionCellRestriction.cellFormula_freeClosed,ConstructionProbeConservativeSyntax.conservative_freeClosed,ConstructionProbePushoutSyntax.hom_freeClosed,ConstructionAttachmentCoefficients.oldFixed_freeClosed,realized_freeClosed,ConstructionCellRestriction.attachmentFormula_freeClosed]
-
-theorem realization_models {m : Nat} (w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD W G unit O F inv : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (realizationSentence w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD W G unit O F inv)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (realizationSentence w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD W G unit O F inv)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isEmpty_iff,ConstructionSelectedCellRestriction.baseFormula_semantics hM,ConstructionUnionPushout.square_semantics hM,ConstructionCellRestriction.cellFormula_semantics hM,ConstructionProbeConservativeSyntax.conservative_semantics hM,ConstructionProbePushoutSyntax.hom_semantics hM,ForcingConditionGraphs.inverseGraph_semantics (M := M),ConstructionAttachmentCoefficients.oldFixed_semantics hM,realized_semantics hM,ConstructionCellRestriction.attachmentFormula_semantics hM]
-  exact realization hM
-
-theorem realization_kernel_certificate {m : Nat} (w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD W G unit O F inv : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (realizationSentence w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD W G unit O F inv)) :=
-  ModelTransfer.derives (fun _ hM => realization_models w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD W G unit O F inv hM)
-
-def attachmentSentence {m : Nat} (w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero)) (.imp (.mem (.bound zero)
-    (.bound w)) (.imp (ConstructionSelectedCellRestriction.baseFormula V GV e A PA GA ia) (.imp
-    (ConstructionSelectedCellRestriction.baseFormula V GV e B PB GB ib) (.imp
-    (ConstructionSelectedCellRestriction.baseFormula V GV e C PC GC ic) (.imp
-    (ConstructionSelectedCellRestriction.baseFormula V GV e D PD GD idD) (.imp (ConstructionUnionPushout.square A B C
-    D GA GB GC GD e ia ib ic) (.imp (ConstructionCellRestriction.attachmentFormula w zero A GA e B GB)
-    (ConstructionCellRestriction.attachmentFormula w zero C GC e D GD))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,Project.Formula.isEmpty,ConstructionSelectedCellRestriction.baseFormula_freeClosed,ConstructionUnionPushout.square_freeClosed,ConstructionCellRestriction.attachmentFormula_freeClosed]
-
-theorem attachment_models {m : Nat} (w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (attachmentSentence w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (attachmentSentence w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isEmpty_iff,ConstructionSelectedCellRestriction.baseFormula_semantics hM,ConstructionUnionPushout.square_semantics hM,ConstructionCellRestriction.attachmentFormula_semantics hM]
-  exact attachment hM
-
-theorem attachment_kernel_certificate {m : Nat} (w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (attachmentSentence w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD)) :=
-  ModelTransfer.derives (fun _ hM => attachment_models w zero V GV e A B C D PA PB PC PD GA GB GC GD ia ib ic idD hM)
 
 end PPAC.Migration.ConstructionCellBaseChange

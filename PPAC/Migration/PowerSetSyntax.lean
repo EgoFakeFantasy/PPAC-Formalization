@@ -9,15 +9,11 @@ def powerOf {m} (w v : Fin m) : Formula m := .all
 
 def powerExists {m} (v : Fin m) : Formula m := .ex (powerOf (Fin.last m) v.castSucc)
 
-theorem powerOf_rename {m k} (w v : Fin m) (r : Fin m → Fin k) :
-    (powerOf w v).rename r = powerOf (r w) (r v) := by
-  simp only [powerOf, Formula.rename, Formula.iff, subset_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename powerOf {m k} (w v) with r using
+  [Formula.rename, Formula.iff, subset_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem powerExists_rename {m k} (v : Fin m) (r : Fin m → Fin k) :
-    (powerExists v).rename r = powerExists (r v) := by
-  simp only [powerExists, Formula.rename, powerOf_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename powerExists {m k} (v) with r using
+  [Formula.rename, powerOf_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem power_core : Source.SetLanguage.powerSet = (powerExists (0 : Fin 1)).close := rfl
 

@@ -15,9 +15,8 @@ theorem target_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y
   let Δ := Context.add S (Context.image Formula.raise Γ)
   apply Derives.exE (p := S) hr
   have hS : Derives Δ S := .hyp (Or.inl rfl)
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw S)
-  have hx1 := of_eq (SyntaxTermSyntax.term_rename w b f x Fin.castSucc) (under hx S)
-  have hy1 := of_eq (SyntaxTermSyntax.term_rename w b f y Fin.castSucc) (under hy S)
+  move_facts (under · S) with [hw => hw1, hx => hx1 : SyntaxTermSyntax.term_rename,
+    hy => hy1 : SyntaxTermSyntax.term_rename]
   have hi := FormulaCodeKnownAtomic.member_iff (ZFContext.under hZ S) w.castSucc b.castSucc f.castSucc (Fin.last m) x.castSucc y.castSucc q.castSucc hw1 (.conjR hS)
   exact of_eq (FormulaCodeSyntax.formulaCode_rename w q b f Fin.castSucc).symm (.impE (.conjR hi) (.conjI (.conjL hS) (.conjI hx1 hy1)))
 
@@ -52,10 +51,8 @@ theorem exists_result {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x
     (hy : Derives Γ (SyntaxTermSyntax.term w b f y)) : Derives Γ (existsResult 0 w b f x y) := by
   have hxW := SyntaxTerms.range hZ w b f x hw hx
   have hyW := SyntaxTerms.range hZ w b f y hw hy
-  let S := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxAtomSyntax.zeroScalar w.castSucc (Fin.last m))
-  let Δ := Context.add S (Context.image Formula.raise Γ)
-  apply Derives.exE (p := S) (SyntaxConstructors.exists_constructor hZ 0 0 w Fin.elim0 hw (.eqRefl w))
-  have hS : Derives Δ S := .hyp (Or.inl rfl)
+  obtain_object hS : S := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxAtomSyntax.zeroScalar w.castSucc (Fin.last m))
+    from (SyntaxConstructors.exists_constructor hZ 0 0 w Fin.elim0 hw (.eqRefl w)) in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw S)
   have hi : Derives Δ (SyntaxForestSyntax.inputs 3 w.castSucc (SyntaxAtomSyntax.three (Fin.last m) x.castSucc y.castSucc)) :=
     .conjI (.conjL hS) (.conjI (under hxW S) (.conjI (under hyW S) (.eqRefl w.castSucc)))

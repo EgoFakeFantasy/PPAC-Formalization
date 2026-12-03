@@ -5,9 +5,9 @@ import PPAC.Migration.Internal.ProofTheoryNode
 /-! Closed conclusion typing for the ACTUAL original ZF/U axiom test.
 Pinned dependencies: the original native axiom certificate table and
 ObjectProofNode.theoryShape. Consumer: the theory branch of internal proof
-induction. Schema bodies/counts and accepted rows are arbitrary internal codes;
-no quotation of a standard schema body is assumed. This is typing, not the
-still outstanding uniform forcing soundness or internal Con theorem. -/
+induction. Schema bodies, counts and accepted rows range over arbitrary internal
+codes. CheckerModelSoundness uses this typing step in the proof of the internal
+consistency implication in CheckerConsistency. -/
 namespace PPAC.Migration.OriginalAxiomTyping
 open Internal Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax
 open OriginalAxiomCodeTest
@@ -17,12 +17,9 @@ private theorem quotation_closed {m} {Γ : Context m} (hZ : ZFContext.Evidence �
     (input : PureSyntaxQuotation.Fm [] []) (w f : Fin m)
     (hw : Derives Γ (omega w)) (hf : Derives Γ (PureQuotationSyntax.formula input w f)) :
     Derives Γ (closedCode w f) := by
-  let B := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (SyntaxNumerals.exists_numeral hZ 0 w hw)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hf1 := of_eq (PureQuotationSyntax.formula_rename input w f Fin.castSucc) (under hf B)
+  obtain_object hB : B := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
+    from (SyntaxNumerals.exists_numeral hZ 0 w hw) in Δ : Γ
+  move_facts (under · B) with [hw => hw1, hf => hf1 : PureQuotationSyntax.formula_rename]
   have ht := PureQuotationFormulaTyping.formula_type (ZFContext.under hZ B) input
     w.castSucc (Fin.last m) (Fin.last m) f.castSucc hw1 (.conjR hB) (.conjR hB) hf1
   have ho : Derives Δ (closedCode w.castSucc f.castSucc) := by
@@ -67,38 +64,5 @@ theorem query_typed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (Fin.last m) c.castSucc f.castSucc hw1 (.conjL hB))) hrow
   exact of_eq (closedCode_rename w f Fin.castSucc).symm
     (table_typed (ZFContext.under hZ B) target w.castSucc c.castSucc f.castSucc hw1 ht)
-
-theorem theory_matrix_typed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (target : Bool) (w z row : Fin m) (env : Fin 3 → Fin m) (hw : Derives Γ (omega w))
-    (h : Derives Γ (ProofTheoryNodeSyntax.normalizedMatrix (test target) w z row env)) :
-    Derives Γ (closedCode w (env 1)) :=
-  query_typed hZ target w (env 2) (env 1) hw (.conjR (.conjR (.conjR h)))
-
-theorem actual_theory_matrix_typed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (target : Bool) (w z row : Fin m) (env : Fin 3 → Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (h : Derives Γ (ProofTheoryNodeSyntax.boundedMatrix (test target) w row env)) :
-    Derives Γ (closedCode w (env 1)) :=
-  theory_matrix_typed hZ target w z row env hw
-    (.impE (.conjL (ProofTheoryNode.matrix_iff (test target) hZ w z row env hw hz)) h)
-
-def sentence {m} (target : Bool) (w z row : Fin m) (env : Fin 3 → Fin m) : Source.Sentence :=
-  ((omega w).imp ((empty z).imp
-    ((ProofTheoryNodeSyntax.boundedMatrix (test target) w row env).imp
-      (closedCode w (env 1))))).close
-
-theorem kernel_certificate {m} (target : Bool) (w z row : Fin m) (env : Fin 3 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
-      (Translation.sentence (sentence target w z row env)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact actual_theory_matrix_typed
-    (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _)
-    target w z row env (.hyp (Or.inr (Or.inr (Or.inl rfl))))
-      (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.OriginalAxiomTyping

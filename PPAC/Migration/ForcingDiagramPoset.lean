@@ -87,17 +87,6 @@ theorem le_trans {D mul e r s t : M.Carrier .set} (h : LeftCancelMonoid D mul e)
   obtain ⟨nm, hnmD, hnm⟩ := (h.2.1 n hn).1 m hm
   exact ⟨nm, hnmD, sub_sub h hn hm hnm hs ht⟩
 
-theorem le_antisymm (hM : FirstOrder.Theory.Models M nativeZF) {D I mul e r s : M.Carrier .set}
-    (h : LeftCancelMonoid D mul e) (hc : Conical D mul e) (hr : Injection D I r) (hs : Injection D I s)
-    (hrs : Le D mul r s) (hsr : Le D mul s r) : r = s := by
-  obtain ⟨n, hn, hsn⟩ := hrs
-  obtain ⟨m, hm, hrm⟩ := hsr
-  obtain ⟨nm, hnmD, hnm⟩ := (h.2.1 n hn).1 m hm
-  have hprod := index_unique h hr hnmD h.1.1 (sub_sub h hn hm hnm hsn hrm) (sub_one h hr)
-  have hne := (hc n m hn hm (hprod ▸ hnm)).1
-  subst n
-  exact injection_ext hM hr hs (fun x y => ((sub_one h hr) x y).trans (hsn x y).symm)
-
 def unit {m : Nat} (D mul e : Fin m) : Formula m :=
   (Formula.mem e D).conj (.all ((Formula.mem (Fin.last m) D.castSucc).imp (.all
     (((product mul.castSucc.castSucc e.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff

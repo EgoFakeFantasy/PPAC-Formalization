@@ -8,19 +8,13 @@ import PPAC.Migration.ForcingAssignmentCosets
 import PPAC.Migration.ConstructionGermConditionSelector
 
 namespace PPAC.Migration.ForcingGermCorrected
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingGermPreliminary (Preliminary preliminary)
 open ForcingSupportSize (MapsTo)
 open ForcingComponentFibers (VertexFiber)
 open ForcingConditionGraphs (Permutation InverseGraph)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Literal inverse move of all four coordinates, with actual action graphs. -/
 def Shift (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
@@ -199,143 +193,5 @@ theorem corrected_common (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   have hBack := ForcingComponentMove.move_inverse hInv (fun x y => (hInverse y x).symm) hMove
   have hTransport := ForcingComponentMove.move_common hM hPi hFix hRootMove hBack hCommon
   exact (ForcingComponentRebase.common_iff hM hm hJ hRootCommon).mpr hTransport
-
-def commonSentence {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices d vertex label tau : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ConstructionProbeSharedIntersections.conditionalJoins (rho 0) mul)
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain)
-    (.imp (ConstructionGermCosets.carrier (rho 0) I mul q root germGroup)
-    (.imp (corrected rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder id d vertex label tau)
-    (ConstructionComponentCofinal.encodedCommon (rho 0) I mul q root vertex)))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionComponentCofinal.chain_freeClosed,
-      ConstructionGermCosets.carrier_freeClosed,corrected_freeClosed,ConstructionComponentCofinal.encodedCommon_freeClosed]
-
-theorem common_models {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices d vertex label tau : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (commonSentence rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices d vertex label tau)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ConstructionComponentCofinal.chain_semantics hM,
-    ConstructionGermCosets.carrier_semantics hM,corrected_semantics hM,ConstructionComponentCofinal.encodedCommon_semantics hM]
-  exact corrected_common hM env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices d vertex label tau
-
-theorem common_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices d vertex label tau : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (commonSentence rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices d vertex label tau)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact common_models rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder one vertices d vertex label tau hM
-
-def selectedSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order group r idx U ranks selection rankBound labelSet tab ac d movedD vertex movedVertex tau movedTau label diagrams objImage objects maps movedLabel germGroup quotient nonidentity high detector patternOrder selectorDomain selector coset : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ConstructionProbeSharedIntersections.conditionalJoins (rho 0) mul)
-    (.imp (ProjectSyntax.encode id (ForcingProductCovariance.systemData rho I K B w G F mu pi inv c act ai))
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-    (.imp (ConstructionSaturationIndex.hartogs mu I)
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu))
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small w mu))
-    (.imp (ConstructionSaturationMergers.allMergers w history kappa)
-    (.imp (ConstructionTowerHistory.row history kappa (rho 0) mul one mark H C incoming base kappa)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn labelMap K))
-    (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty top))
-    (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K labelMap top bit labels))
-    (.imp (ProjectSyntax.encode id (ForcingLabelBound.labelBound (rho 6) I K labelMap top bit bound))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho G bound))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) q A))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G A Hq))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho Hq E))
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain)
-    (.imp (ForcingTailCodes.carrier rho G F bound w names chain codes)
-    (.imp (ForcingTailGroup.tailGroup w (rho 0) G chain group)
-    (.imp (ProjectSyntax.encode id (ForcingLocalTransport.cohenPart (rho 1) (rho 2) (rho 3) inv ac))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge ac d movedD))
-    (.imp (ConstructionComponentCarrier.code root r idx U)
-    (.imp (ProjectSyntax.encode id (ForcingOrdinalFixed.fixedFamily rho G F group codes ranks))
-    (.imp (ProjectSyntax.encode id (ForcingOrdinalFixed.fixed rho G F group selection))
-    (.imp (ForcingComponentMove.move (rho 0) I mul q inv vertex movedVertex)
-    (.imp (ProjectSyntax.encode id (ForcingStabilizer.action (rho 6) ai tau movedTau))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramCarrier.carrier (rho 0) I diagrams))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo objects diagrams objImage))
-    (.imp (ForcingLabelSystem.objectFamily (rho 0) diagrams objects)
-    (.imp (ForcingConcreteLabels.commonFibers (rho 0) I mul objects maps)
-    (.imp (ForcingComponentFibers.vertexFiber (rho 0) mul objects maps root labelSet)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge inv label movedLabel))
-    (.imp (ConstructionGermConditionSelector.selector w (rho 0) chain germGroup quotient nonidentity K (rho 1) B zero high detector patternOrder (rho 2) selectorDomain selector)
-    (.imp (.mem (.bound pi) (.bound germGroup))
-    (.imp (ConstructionGermCosets.eqClass w (rho 0) chain germGroup pi coset)
-    (.imp (ConstructionGermSelected.selected w (rho 0) chain germGroup quotient nonidentity K (rho 1) B zero high detector patternOrder d coset)
-    (.imp (ProjectSyntax.encode id (ForcingNames.isName (rho 6) tau))
-    (.iff (corrected rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B zero germGroup quotient nonidentity high detector patternOrder id d vertex label tau)
-    (preliminary rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r id movedD movedVertex movedLabel movedTau))))))))))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,
-      ConstructionSaturationIndex.hartogs_freeClosed,ConstructionSaturationMergers.allMergers_freeClosed,
-      ConstructionTowerHistory.row_freeClosed,ConstructionComponentCofinal.chain_freeClosed,
-      ForcingTailCodes.carrier_freeClosed,ForcingTailGroup.tailGroup_freeClosed,
-      ConstructionComponentCarrier.code_freeClosed,ForcingComponentMove.move_freeClosed,
-      ForcingGermPreliminary.preliminary_freeClosed,ForcingLabelSystem.objectFamily_freeClosed,
-      ForcingConcreteLabels.commonFibers_freeClosed,ForcingComponentFibers.vertexFiber_freeClosed,ConstructionGermConditionSelector.selector_freeClosed,
-      ConstructionGermCosets.eqClass_freeClosed,ConstructionGermSelected.selected_freeClosed,corrected_freeClosed]
-
-theorem selected_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order group r idx U ranks selection rankBound labelSet tab ac d movedD vertex movedVertex tau movedTau label diagrams objImage objects maps movedLabel germGroup quotient nonidentity high detector patternOrder selectorDomain selector coset : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (selectedSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order group r idx U ranks selection rankBound labelSet tab ac d movedD vertex movedVertex tau movedTau label diagrams objImage objects maps movedLabel germGroup quotient nonidentity high detector patternOrder selectorDomain selector coset)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,
-    Project.Term.eval_bound,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ForcingProductCovariance.systemData_semantics (M := M),ConstructionSaturationIndex.hartogs_semantics hM,
-    ForcingSupportSize.small_semantics (M := M),ConstructionSaturationMergers.allMergers_semantics hM,
-    ConstructionTowerHistory.row_semantics hM,ForcingConditionGraphs.functionOn_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M),ForcingLabelSet.labelSet_semantics (M := M),
-    ForcingLabelBound.labelBound_semantics (M := M),ForcingSupportedNames.supported_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M),ForcingSupportedNames.range_semantics (M := M),
-    ForcingLabelPermutations.fixing_semantics (M := M),ConstructionComponentCofinal.chain_semantics hM,
-    ForcingTailCodes.carrier_semantics hM,ForcingTailGroup.tailGroup_semantics hM,
-    ForcingLocalTransport.cohenPart_semantics (M := M),KuratowskiZF.source_edge,
-    ConstructionComponentCarrier.code_semantics hM,ForcingOrdinalFixed.fixedFamily_semantics (M := M),
-    ForcingOrdinalFixed.fixed_semantics (M := M),ForcingComponentMove.move_semantics hM,
-    ForcingStabilizer.action_semantics (M := M),ForcingGermPreliminary.preliminary_semantics hM,ForcingNames.isName_semantics (M := M),
-    Project.Formula.satisfies_iff_iff,ForcingDiagramCarrier.carrier_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M),ForcingLabelSystem.objectFamily_semantics hM,
-    ForcingConcreteLabels.commonFibers_semantics hM,ForcingComponentFibers.vertexFiber_semantics hM,ConstructionGermConditionSelector.selector_semantics hM,
-    ConstructionGermCosets.eqClass_semantics hM,ConstructionGermSelected.selected_semantics hM,corrected_semantics hM,
-    Project.Formula.satisfies_mem_iff]
-  exact corrected_selected hM hChoice env rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order group r idx U ranks selection rankBound labelSet tab ac d movedD vertex movedVertex tau movedTau label diagrams objImage objects maps movedLabel germGroup quotient nonidentity high detector patternOrder selectorDomain selector coset
-
-theorem selected_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order group r idx U ranks selection rankBound labelSet tab ac d movedD vertex movedVertex tau movedTau label diagrams objImage objects maps movedLabel germGroup quotient nonidentity high detector patternOrder selectorDomain selector coset : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (selectedSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order group r idx U ranks selection rankBound labelSet tab ac d movedD vertex movedVertex tau movedTau label diagrams objImage objects maps movedLabel germGroup quotient nonidentity high detector patternOrder selectorDomain selector coset))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let witness := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    {bound := Fin.elim0,free := fun _ => witness}
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (selectedSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order group r idx U ranks selection rankBound labelSet tab ac d movedD vertex movedVertex tau movedTau label diagrams objImage objects maps movedLabel germGroup quotient nonidentity high detector patternOrder selectorDomain selector coset)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (selectedSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order group r idx U ranks selection rankBound labelSet tab ac d movedD vertex movedVertex tau movedTau label diagrams objImage objects maps movedLabel germGroup quotient nonidentity high detector patternOrder selectorDomain selector coset)).mp
-      (selected_models rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order group r idx U ranks selection rankBound labelSet tab ac d movedD vertex movedVertex tau movedTau label diagrams objImage objects maps movedLabel germGroup quotient nonidentity high detector patternOrder selectorDomain selector coset hL hChoice)
 
 end PPAC.Migration.ForcingGermCorrected

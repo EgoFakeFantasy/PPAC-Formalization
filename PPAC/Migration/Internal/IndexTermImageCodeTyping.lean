@@ -26,10 +26,6 @@ theorem term_list {m} {Γ : Context m} (isBound : Bool) (w I T a c d : Fin m)
   have ho := SyntaxMixedImageCodeFields.term_list w.castSucc.castSucc (Fin.last (m+1)) a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc T.castSucc.castSucc (.conjR (.conjR hB))
   exact of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termList_rename]) ho
 
-theorem code_natural {m} {Γ : Context m} (isBound : Bool) (w I T a c d : Fin m)
-    (hc : Derives Γ (converted isBound w I T a c d)) : Derives Γ (.mem T w) :=
-  .conjL (.conjL (.conjR (.conjR (term_list isBound w I T a c d hc))))
-
 theorem at_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound : Bool) (w I T a c d r : Fin m)
     (hc : Derives Γ (converted isBound w I T a c d))
     (hr : Derives Γ (SyntaxMapCodeSyntax.encoded w r a (SyntaxTermSyntax.limit isBound c d) I)) :
@@ -45,28 +41,6 @@ theorem at_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound : Bo
   have hm := SyntaxVariableImageFields.mapped_subst_index_graph isBound w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)) r.castSucc.castSucc he (.conjL (.conjR hB))
   have ho := intro_atGraph isBound w.castSucc.castSucc r.castSucc.castSucc T.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)) hm (.conjR (.conjR hB))
   exact of_eq (by simp only [Formula.raise, atGraph_rename]) ho
-
-theorem from_graph {m} {Γ : Context m} (isBound : Bool) (w I T a c d r : Fin m)
-    (hr : Derives Γ (SyntaxMapCodeSyntax.encoded w r a (SyntaxTermSyntax.limit isBound c d) I))
-    (hf : Derives Γ (atGraph isBound w r T a c d)) : Derives Γ (converted isBound w I T a c d) := by
-  let F := (SyntaxVariableImageSyntax.mapped isBound w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m)).conj
-    (SyntaxMixedImageCodeSyntax.encoded w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc T.castSucc)
-  let Δ := Context.add F (Context.image Formula.raise Γ)
-  apply Derives.exE hf
-  have hr1 : Derives Δ (SyntaxMapCodeSyntax.encoded w.castSucc r.castSucc a.castSucc (SyntaxTermSyntax.limit isBound c.castSucc d.castSucc) I.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxMapCodeSyntax.encoded_rename, SyntaxTermSyntax.limit_map]) (under hr F)
-  have hF : Derives Δ F := .hyp (Or.inl rfl)
-  have ho := intro_converted isBound w.castSucc I.castSucc T.castSucc a.castSucc c.castSucc d.castSucc r.castSucc (Fin.last m) (.conjI hr1 hF)
-  exact of_eq (by simp only [Formula.raise, converted_rename]) ho
-
-theorem graph_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound : Bool) (w I T a c d r : Fin m)
-    (hr : Derives Γ (SyntaxMapCodeSyntax.encoded w r a (SyntaxTermSyntax.limit isBound c d) I)) :
-    Derives Γ ((converted isBound w I T a c d).iff (atGraph isBound w r T a c d)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact at_graph (ZFContext.add hZ _) isBound w I T a c d r (.hyp (Or.inl rfl)) (add hr _)
-  · apply Derives.impI
-    exact from_graph isBound w I T a c d r (add hr _) (.hyp (Or.inl rfl))
 
 theorem environment_lists {m} {Γ : Context m} (w I J R S a b c d : Fin m)
     (he : Derives Γ (environment w I J R S a b c d)) : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w a b c d R S) :=

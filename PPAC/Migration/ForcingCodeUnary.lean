@@ -22,8 +22,7 @@ private theorem scope_map {m l} (kind : Fin 3) (a A : Fin m) (r : Fin m → Fin 
 def output {k m} (kind : Fin 3) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w a A B C f j N Q : Fin m) : Formula m :=
   Fin.cases (ForcingNegCode.compiled R w a A f j N Q)
     (Fin.cases (ForcingLogicalCode.universal R H w a A B C f j N Q) (fun _ => ForcingExistCode.compiled R H w a A B C f j N Q)) kind
-theorem output_rename {k m l} (kind : Fin 3) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w a A B C f j N Q : Fin m) (r : Fin m → Fin l) :
-    (output kind R H w a A B C f j N Q).rename r = output kind R H (r w) (r a) (r A) (r B) (r C) (r f) (r j) (r N) (r Q) := by
+derive_rename output {k m l} (kind : Fin 3) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w a A B C f j N Q : Fin m) (r : Fin m → Fin l) by
   have hk : kind = 0 ∨ kind = 1 ∨ kind = 2 := by omega
   rcases hk with rfl | rfl | rfl
   · exact ForcingNegCode.compiled_rename R w a A f j N Q r
@@ -36,9 +35,6 @@ private def selected {k m} (kind : Fin 3) (R : Source.Formula (k+2)) (H : Source
 private def data {k m} (kind : Fin 3) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C g n Q x X : Fin m) : Formula m :=
   (FormulaCodeRecursiveSyntax.singleFields (tag kind) (advance kind) w a z x n).conj
     ((ForcingCodeStep.read w g x (childScope kind a A) f X).conj (output kind R H w a A B C f j X Q))
-private theorem data_rename {k m l} (kind : Fin 3) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C g n Q x X : Fin m) (r : Fin m → Fin l) :
-    (data kind R H w z f j a A B C g n Q x X).rename r = data kind R H (r w) (r z) (r f) (r j) (r a) (r A) (r B) (r C) (r g) (r n) (r Q) (r x) (r X) := by
-  simp only [data, Formula.rename, FormulaCodeRecursiveSyntax.singleFields_rename, ForcingCodeStep.read_rename, output_rename, scope_map]
 private def body {k m} (kind : Fin 3) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C g n Q : Fin m) : Formula (m+2) :=
   data kind R H (old 2 w) (old 2 z) (old 2 f) (old 2 j) (old 2 a) (old 2 A) (old 2 B) (old 2 C) (old 2 g) (old 2 n) (old 2 Q) (slot 2 0) (slot 2 1)
 private theorem selected_eq {k m} (kind : Fin 3) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C g n Q : Fin m) :
@@ -83,8 +79,7 @@ theorem with_compiled_childFor {k m : Nat} {Γ : Context m}
   refine ForcingCodeUnique.with_compiled_casesFor atoms hZ R H w z f j a A B C n Q
     hw hn hA hB hC compiled out ?_
   intro l Δ r g hZ₁ carry graph cases
-  have hw₁ := of_eq (omega_rename _ r) (carry hw)
-  have header := of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ r) (carry head)
+  move_facts carry with [hw => hw₁, head => header : SyntaxLogicalSyntax.singleCode_rename]
   have branch := select_case atoms hZ₁ kind R H (r w) (r z) (r f) (r j) (r a) (r A) (r B) (r C)
     g (r n) (r Q) (r x) hw₁ header cases
   let E := body kind R H (r w) (r z) (r f) (r j) (r a) (r A) (r B) (r C) g (r n) (r Q)
@@ -110,33 +105,6 @@ theorem with_compiled_childFor {k m : Nat} {Γ : Context m}
     (of_eq (OrdinalSyntax.ordinal_rename _ ρ) (pass hn)) hb
     (of_eq (ForcingCodeRecursion.graph_renameFor _ _ _ _ _ _ _ _ _ s) (move graph)) read
   exact of_eq (rename_comp out r s).symm (use ρ (c 1) hZ₂ pass hb compiledChild (.conjR (.conjR row)))
-
-/-- Exact negation/forall/exists compilation on independently generated child
-outputs at their ORIGINAL scopes (a for negation, A=a+1 for binders). -/
-theorem unary {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 3)
-    (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C n Q x N : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w))
-    (hA : Derives Γ (successor A a)) (hB : Derives Γ (successor B A)) (hC : Derives Γ (successor C B))
-    (hc : Derives Γ (SyntaxLogicalSyntax.singleCode (tag kind) w x n))
-    (hQ : Derives Γ (ForcingCodeRecursion.compiled R H w z f j a n Q))
-    (hN : Derives Γ (ForcingCodeRecursion.compiled R H w z f j (childScope kind a A) x N)) : Derives Γ (output kind R H w a A B C f j N Q) := by
-  let out := output kind R H w a A B C f j N Q
-  refine with_compiled_childFor (ForcingAtomCode.originalTemplates R) hZ kind R H
-    w z f j a A B C n Q x hw (NaturalOrderBasic.ordinal hZ w n hw hn) hA hB hC hc hQ out ?_
-  intro l Δ r U hZ₁ carry bound compiledChild shape
-  have hw₁ := of_eq (omega_rename _ r) (carry hw)
-  have wanted : Derives Δ (ForcingCodeRecursion.compiled R H (r w) (r z) (r f) (r j)
-      (childScope kind (r a) (r A)) (r x) (r N)) :=
-    of_eq (by simp only [ForcingCodeRecursion.compiled_rename, scope_map]) (carry hN)
-  have same := ForcingCodeUnique.unique hZ₁ R H (r w) (r z) (r f) (r j) (childScope kind (r a) (r A))
-    (r x) U (r N) hw₁ (StructuralListTraceOrder.member_member hZ₁ (r w) (r x) (r n) hw₁ (carry hn) bound)
-    compiledChild wanted
-  let P := output kind R H (r w).castSucc (r a).castSucc (r A).castSucc (r B).castSucc (r C).castSucc
-    (r f).castSucc (r j).castSucc (Fin.last l) (r Q).castSucc
-  have inst (i : Fin l) : P.instantiate i = output kind R H (r w) (r a) (r A) (r B) (r C) (r f) (r j) i (r Q) := by
-    simp only [P, Formula.instantiate, output_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq (output_rename kind R H w a A B C f j N Q r).symm
-    (of_eq (inst (r N)) (Derives.eqSubst P same (of_eq (inst U).symm shape)))
 
 /-- All four atomic constructors use the exact existing atomic compiler. -/
 theorem atomicFor {k m} {Γ : Context m} (atoms : ForcingAtomCode.Templates k) (hZ : ZFContext.Evidence Γ)
@@ -166,39 +134,6 @@ def input {k m} (kind : Fin 3) (R : Source.Formula (k+2)) (H : Source.Formula (k
   (omega w).conj ((Formula.mem n w).conj ((successor A a).conj ((successor B A).conj ((successor C B).conj
     ((SyntaxLogicalSyntax.singleCode (tag kind) w x n).conj ((ForcingCodeRecursion.compiled R H w z f j a n Q).conj
       (ForcingCodeRecursion.compiled R H w z f j (childScope kind a A) x N)))))))
-def sentence {k m} (kind : Fin 3) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C n Q x N : Fin m) : Source.Sentence :=
-  ((input kind R H w z f j a A B C n Q x N).imp (output kind R H w a A B C f j N Q)).close
-theorem kernel_certificate {k m} (kind : Fin 3) (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C n Q x N : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence kind R H w z f j a A B C n Q x N)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := input kind R H w z f j a A B C n Q x N
-  let Γ := Context.add E (Source.SetLanguage.ZF.at m)
-  have h : Derives Γ E := .hyp (Or.inl rfl)
-  exact unary (ZFContext.add (ZFContext.source_ZF m) E) kind R H w z f j a A B C n Q x N (.conjL h) (.conjL (.conjR h))
-    (.conjL (.conjR (.conjR h))) (.conjL (.conjR (.conjR (.conjR h)))) (.conjL (.conjR (.conjR (.conjR (.conjR h)))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR h)))))) (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h)))))))
-    (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h)))))))
-
-def atomicInput {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C n Q : Fin m) : Formula m :=
-  (omega w).conj ((Formula.mem n w).conj ((successor A a).conj ((successor B A).conj ((successor C B).conj
-    ((SyntaxAtomSyntax.atomic w a z n).conj (ForcingCodeRecursion.compiled R H w z f j a n Q))))))
-def atomicSentence {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C n Q : Fin m) : Source.Sentence :=
-  ((atomicInput R H w z f j a A B C n Q).imp (ForcingAtomCode.compiled R w a z n Q)).close
-theorem atomic_kernel_certificate {k m} (R : Source.Formula (k+2)) (H : Source.Formula (k+1)) (w z f j a A B C n Q : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (atomicSentence R H w z f j a A B C n Q)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := atomicInput R H w z f j a A B C n Q
-  let Γ := Context.add E (Source.SetLanguage.ZF.at m)
-  have h : Derives Γ E := .hyp (Or.inl rfl)
-  exact atomic (ZFContext.add (ZFContext.source_ZF m) E) R H w z f j a A B C n Q (.conjL h) (.conjL (.conjR h))
-    (.conjL (.conjR (.conjR h))) (.conjL (.conjR (.conjR (.conjR h)))) (.conjL (.conjR (.conjR (.conjR (.conjR h)))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR h)))))) (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h))))))
 
 /-- Genuine full compiler outputs on either native constant are the same
 constant code. Source typing comes from existing compiler/reification guards. -/

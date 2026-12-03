@@ -14,24 +14,12 @@ def matrix : Formula 2 := ends 0 1
 def earlier {m} (w n : Fin m) : Formula m := .all
   ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp (ends w.castSucc (Fin.last m))))
 
-def terminalWitness {m} (w n : Fin m) : Formula (m+2) :=
-  (((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj (hasLength w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc)).conj
-    (iteration false w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))).conj
-      (StructuralListSyntax.nilCode w.castSucc.castSucc (Fin.last (m+1)))
-
-def existsTerminal {m} (w n : Fin m) : Formula m := .ex (.ex (terminalWitness w n))
-
 theorem ends_rename {m k} (w n : Fin m) (s : Fin m → Fin k) : (ends w n).rename s = ends (s w) (s n) := by
   simp only [ends, Formula.rename, hasLength_rename, iteration_rename, StructuralListSyntax.nilCode_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem earlier_rename {m k} (w n : Fin m) (s : Fin m → Fin k) : (earlier w n).rename s = earlier (s w) (s n) := by
   simp only [earlier, Formula.rename, ends_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem existsTerminal_rename {m k} (w n : Fin m) (s : Fin m → Fin k) :
-    (existsTerminal w n).rename s = existsTerminal (s w) (s n) := by
-  simp only [existsTerminal, terminalWitness, Formula.rename, hasLength_rename, iteration_rename, StructuralListSyntax.nilCode_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = ends (ρ 0) x := by
   have h0 : Fin.lastCases x ρ (0 : Fin 2) = ρ 0 := by
@@ -54,13 +42,4 @@ theorem earlier_at {m} {Γ : Context m} (w n t : Fin m) (he : Derives Γ (earlie
   have h : Derives Γ ((Formula.mem t w).imp ((Formula.mem t n).imp (ends w t))) := by
     simpa only [earlier, Formula.instantiate, Formula.rename, ends_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.allE t he
   exact .impE (.impE h ht) hb
-
-theorem intro_terminal {m} {Γ : Context m} (w n l y : Fin m) (hl : Derives Γ (.mem l w))
-    (hL : Derives Γ (hasLength w n l)) (hy : Derives Γ (iteration false w n l y))
-    (hn : Derives Γ (StructuralListSyntax.nilCode w y)) : Derives Γ (existsTerminal w n) := by
-  apply Derives.exI l
-  apply Derives.exI y
-  simp only [Formula.instantiate, terminalWitness, Formula.rename, hasLength_rename, iteration_rename, StructuralListSyntax.nilCode_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact .conjI (.conjI (.conjI hl hL) hy) hn
 end PPAC.Migration.Internal.StructuralListEndSyntax

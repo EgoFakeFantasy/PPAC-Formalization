@@ -202,11 +202,4 @@ theorem countable_presented (v : Fin 2 → (V).Domain) (con : Source.Formula.Rea
   obtain ⟨D,F,P,H,T,base,X,E,R,Q,B,J,qf,initial,label,d,q,ne,inj⟩ := HenkinGround.from_con hM v con ow ez
   exact ⟨Q,B,J,ne,models_of_diagram hM d q qf initial label,inj,D,F,P,H,T,base,X,E,R,qf,initial,label,d,q⟩
 
-theorem countable_ZF (v : Fin 2 → (V).Domain) (con : Source.Formula.Realize (V).mem v (InternalConsistency.con false))
-    (ow : ConstructibleParameters.omegaValue (V).mem (v 0)) (ez : ∀ x, ¬ (V).mem x (v 1)) :
-    ∃ Q B J, ∃ ne : ∃ x, (V).mem x Q, FirstOrder.Theory.Models (ground Q B ne) nativeZF ∧
-      (V).IsSetInjectionFromTo I J Q (v 0) := by
-  obtain ⟨Q,B,J,ne,zf,inj,_⟩ := countable_presented hM v con ow ez
-  exact ⟨Q,B,J,ne,zf,inj⟩
-
 end PPAC.Migration.HenkinGroundTruth

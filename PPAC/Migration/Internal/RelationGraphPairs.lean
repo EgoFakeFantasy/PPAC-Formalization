@@ -67,10 +67,8 @@ theorem entry_fiber {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : For
   have ht1 : Derives Ξ (total P (paramsUp ρ) d.castSucc) := by simpa only [Formula.raise, total_rename, paramsUp] using under ht E
   have hE : Derives Ξ E := .hyp (Or.inl rfl)
   have hu : Derives Ξ (unique (entryMatrix P) (paramsUp ρ) x.castSucc (Fin.last m)) := by
-    apply Derives.allI
-    apply Derives.impI
-    let Q := rel (entryMatrix P) (paramsUp (paramsUp ρ)) x.castSucc.castSucc (Fin.last (m+1))
-    let Δ := Context.add Q (Context.image Formula.raise Ξ)
+    assume_object [1] Q : rel (entryMatrix P) (paramsUp (paramsUp ρ)) x.castSucc.castSucc (Fin.last (m+1))
+      in_context Δ := (Context.image Formula.raise Ξ)
     have ht2 : Derives Δ (total P (paramsUp (paramsUp ρ)) d.castSucc.castSucc) := by
       simpa only [Formula.raise, total_rename, paramsUp] using under ht1 Q
     have hp : Derives Δ (entry P (paramsUp (paramsUp ρ)) x.castSucc.castSucc (Fin.last m).castSucc) := by
@@ -87,10 +85,7 @@ theorem entry_fiber {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : For
 
 theorem pair_total {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (P : Formula (n+2)) (ρ : Fin n → Fin m)
     (d : Fin m) (ht : Derives Γ (total P ρ d)) : Derives Γ (total (entryMatrix P) ρ d) := by
-  apply Derives.allI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) d.castSucc
-  let Δ := Context.add M (Context.image Formula.raise Γ)
+  assume_object [1] M : Formula.mem (Fin.last m) d.castSucc in_context Δ := (Context.image Formula.raise Γ)
   have ht1 : Derives Δ (total P (paramsUp ρ) d.castSucc) := by simpa only [Formula.raise, total_rename, paramsUp] using under ht M
   exact entry_fiber (ZFContext.under hZ M) P (paramsUp ρ) d.castSucc (Fin.last m) ht1 (.hyp (Or.inl rfl))
 

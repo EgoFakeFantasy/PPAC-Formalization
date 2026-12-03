@@ -2,18 +2,13 @@
 MonoidRounds.Round.fromBase_naturality: extract the ACTUAL nine field tables
 from a set-coded history of the accepted stage packets. No new codec,
 recursor, external sequence indexing, or choice of stage components. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionTowerCanonicalSuccessor
 
 namespace PPAC.Migration.ConstructionTowerHistory
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingConditionGraphs (FunctionOn function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Row (S i D mul e mark H C incoming base time : M.Carrier .set) : Prop :=
   ∃ code, PureKuratowski.PairMember M i code S ∧
@@ -79,18 +74,10 @@ def row {m : Nat} (S i D mul e mark H C incoming base time : Fin m) : Project.Fo
   (ConstructionRoundSelection.pack D.succ mul.succ e.succ mark.succ H.succ C.succ incoming.succ base.succ
   time.succ (0 : Fin (m+1)))))
 
-theorem row_freeClosed {m : Nat} (S i D mul e mark H C incoming base time : Fin m) :
-    (row S i D mul e mark H C incoming base time).FreeClosed := by
-  simp -implicitDefEqProofs [row,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRoundSelection.pack_freeClosed]
-
-theorem row_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (S i D mul e mark H C incoming base time : Fin m) :
-    Project.Formula.satisfies env (row S i D mul e mark H C incoming base time) ↔ Row (env.bound S) (env.bound i) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound incoming) (env.bound base) (env.bound time) := by
-  simp only [row,Row,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionRoundSelection.pack_semantics hM]
-  rfl
+interpret_project_formula row {m} (S i D mul e mark H C incoming base time) ↔ Row
+  closed_with [ProjectSyntax.freeClosed, ConstructionRoundSelection.pack_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionRoundSelection.pack_semantics hM]
 
 
 def records {m : Nat} (J S : Fin m) : Project.Formula 1 m :=
@@ -100,18 +87,10 @@ def records {m : Nat} (J S : Fin m) : Project.Formula 1 m :=
   Fin (m+9)) (4 : Fin (m+9)) (3 : Fin (m+9)) (2 : Fin (m+9)) (1 : Fin (m+9)) (0 : Fin (m+9)) (8 : Fin
   (m+9))))))))))))))
 
-theorem records_freeClosed {m : Nat} (J S : Fin m) :
-    (records J S).FreeClosed := by
-  simp -implicitDefEqProofs [records,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,row_freeClosed]
-
-theorem records_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J S : Fin m) :
-    Project.Formula.satisfies env (records J S) ↔ Records (env.bound J) (env.bound S) := by
-  simp only [records,Records,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingConditionGraphs.functionOn_semantics (M := M),row_semantics hM]
-  rfl
+interpret_project_formula records {m} (J S) ↔ Records
+  closed_with [ProjectSyntax.freeClosed, row_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingConditionGraphs.functionOn_semantics (M := M), row_semantics hM]
 
 
 def field (k : Fin 9) {m : Nat} (S i value : Fin m) : Project.Formula 1 m :=
@@ -176,17 +155,9 @@ def charts {m : Nat} (J S Domains Muls Units Marks Heights Costs Incoming Origin
   (.conj (chart 4 J S Heights) (.conj (chart 5 J S Costs) (.conj (chart 6 J S Incoming) (.conj (chart 7 J S
   Origins) (chart 8 J S Times)))))))))
 
-theorem charts_freeClosed {m : Nat} (J S Domains Muls Units Marks Heights Costs Incoming Origins Times : Fin m) :
-    (charts J S Domains Muls Units Marks Heights Costs Incoming Origins Times).FreeClosed := by
-  simp -implicitDefEqProofs [charts,Definitional.Formula.FreeClosed,chart_freeClosed]
-
-theorem charts_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J S Domains Muls Units Marks Heights Costs Incoming Origins Times : Fin m) :
-    Project.Formula.satisfies env (charts J S Domains Muls Units Marks Heights Costs Incoming Origins Times) ↔ Charts (env.bound J) (env.bound S) (env.bound Domains) (env.bound Muls) (env.bound Units) (env.bound Marks) (env.bound Heights) (env.bound Costs) (env.bound Incoming) (env.bound Origins) (env.bound Times) := by
-  simp only [charts,Charts,
-    Project.Formula.satisfies_conj_iff,
-    
-    chart_semantics hM]
+interpret_project_formula charts {m} (J S Domains Muls Units Marks Heights Costs Incoming Origins Times) ↔ Charts
+  closed_with [chart_freeClosed]
+  interpreted_with [chart_semantics hM]
 
 
 theorem exists_chart (hM : FirstOrder.Theory.Models M nativeZF) (k : Fin 9)
@@ -276,78 +247,5 @@ theorem charts_row
     chart_of_row 2 he hi hRow,chart_of_row 3 hmark hi hRow,chart_of_row 4 hH hi hRow,
     chart_of_row 5 hC hi hRow,chart_of_row 6 hI hi hRow,chart_of_row 7 hO hi hRow,
     chart_of_row 8 hT hi hRow⟩
-
-/-- All displayed graph values decode ONE AND THE SAME saved packet.
-This supplies the original full successor/limit parent field arguments. -/
-theorem charts_decode
-    {J S Domains Muls Units Marks Heights Costs Incoming Origins Times
-      i D mul e mark H C incoming base time : M.Carrier .set}
-    (hS : Records J S)
-    (hCharts : Charts J S Domains Muls Units Marks Heights Costs Incoming Origins Times)
-    (hi : (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hD : PureKuratowski.PairMember M i D Domains)
-    (hm : PureKuratowski.PairMember M i mul Muls)
-    (he : PureKuratowski.PairMember M i e Units)
-    (hmark : PureKuratowski.PairMember M i mark Marks)
-    (hH : PureKuratowski.PairMember M i H Heights)
-    (hC : PureKuratowski.PairMember M i C Costs)
-    (hI : PureKuratowski.PairMember M i incoming Incoming)
-    (hO : PureKuratowski.PairMember M i base Origins)
-    (hT : PureKuratowski.PairMember M i time Times) :
-    Row S i D mul e mark H C incoming base time ∧ time = i := by
-  obtain ⟨D',mul',e',mark',H',C',incoming',base',hRow⟩ := hS.2 i hi
-  obtain ⟨hD',hm',he',hmark',hH',hC',hI',hO',hT'⟩ := charts_row hCharts hi hRow
-  obtain ⟨cD,cm,ce,cmark,cH,cC,cI,cO,cT⟩ := hCharts
-  have eD := function_unique cD.1 hD hD'
-  have em := function_unique cm.1 hm hm'
-  have ee := function_unique ce.1 he he'
-  have emark := function_unique cmark.1 hmark hmark'
-  have eH := function_unique cH.1 hH hH'
-  have eC := function_unique cC.1 hC hC'
-  have eI := function_unique cI.1 hI hI'
-  have eO := function_unique cO.1 hO hO'
-  have eT := function_unique cT.1 hT hT'
-  subst D; subst mul; subst e; subst mark; subst H; subst C; subst incoming; subst base; subst time
-  exact ⟨hRow,rfl⟩
-
-
-theorem records_restrict {J S J' S' : M.Carrier .set}
-    (hS : Records J S) (hFn : FunctionOn J' S')
-    (hJ : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i J' →
-      (Project.FirstOrderSemantics.reduct M).mem i J)
-    (hEdge : ∀ i code, (Project.FirstOrderSemantics.reduct M).mem i J' →
-      (PureKuratowski.PairMember M i code S' ↔ PureKuratowski.PairMember M i code S)) :
-    Records J' S' := by
-  refine ⟨hFn,fun i hi => ?_⟩
-  obtain ⟨D,mul,e,mark,H,C,incoming,base,code,hc,hp⟩ := hS.2 i (hJ i hi)
-  exact ⟨D,mul,e,mark,H,C,incoming,base,code,(hEdge i code hi).mpr hc,hp⟩
-
-
-def extractionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 2 (.imp (records (0 : Fin 2) (1 : Fin 2)) (.existsE (.existsE (.existsE
-    (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (charts (0 : Fin
-    2).succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin
-    2).succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin 11) (7 : Fin 11) (6 : Fin 11) (5 : Fin 11)
-    (4 : Fin 11) (3 : Fin 11) (2 : Fin 11) (1 : Fin 11) (0 : Fin 11)) (ProjectSyntax.encode id
-    (ForcingConditionGraphs.identityGraph (0 : Fin 2).succ.succ.succ.succ.succ.succ.succ.succ.succ (0 :
-    Fin 11)))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,records_freeClosed,charts_freeClosed,
-      ProjectSyntax.freeClosed]
-
-theorem extraction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence extractionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) extractionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,records_semantics hM,charts_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.identityGraph_semantics (M := M)]
-  exact fun hS => exists_charts hM hS
-
-theorem extraction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence extractionSentence) := ModelTransfer.derives (fun _ hM => extraction_models hM)
 
 end PPAC.Migration.ConstructionTowerHistory

@@ -92,10 +92,4 @@ def kpair_interpretation_l (hE : Extensional M)
   unique := kpair_unique_l M hE
   injective := kpair_injective_l M
 
-/-- 左坐标 a ∈ {a} ∈ (a,b) ∈ τ，严格下降由实际成员路径给出。 -/
-theorem kpair_descent_l {p a b t} (h : KPair_d M p a b) (hp : M.mem p t) :
-    Relation.TransGen M.mem a t := by
-  obtain ⟨s, v, hs, _, hv⟩ := h
-  exact .tail (.tail (.single ((hs a).mpr rfl)) ((hv s).mpr (Or.inl rfl))) hp
-
 end YesMetaZFC.SetTheory

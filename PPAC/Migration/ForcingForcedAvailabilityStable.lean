@@ -9,19 +9,12 @@ import PPAC.Migration.ForcingForcedAvailability
 import PPAC.Migration.ForcingStableAt
 
 namespace PPAC.Migration.ForcingForcedAvailabilityStable
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingProductSymmetry (orderFormula)
 open ForcingSupportSize (Injection MapsTo)
 open ForcingForcedAvailability (Carrier carrier carrier_freeClosed carrier_semantics)
-open ForcingConditionGraphs (function_input function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 private theorem class_ideal (hM : FirstOrder.Theory.Models M nativeZF)
     (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
@@ -255,109 +248,5 @@ theorem class_dense_vertex (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨e,U,vertex,he,hde,hCode,⟨hr,hRoot,hIdeal⟩,
     ⟨env r,env a,U,env Ar,env Hr,hCode,hAr,hHr,hLocal⟩,
     ⟨env r,env a,U,env Ar,env Hr,z,hCode,hAr,hHr,hLocal,hz,hForce z hzW,hStable⟩⟩
-
-def stabilitySentence {k : Nat} (rho : Fin 7 → Fin k) (G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau d Qcuts Rcuts realTop : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-    (.imp (ConstructionSaturationIndex.hartogs mu I)
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu))
-    (.imp (ConstructionSaturationMergers.allMergers w history kappa)
-    (.imp (ConstructionTowerHistory.row history kappa (rho 0) mul one mark H C incoming base kappa)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G))
-    (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn labelMap K))
-    (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty top))
-    (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K labelMap top bit labels))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) q Aq))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G Aq Hq))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho Hq E))
-    (.imp (ProjectSyntax.encode id (ForcingLabelBound.labelBound (rho 6) I K labelMap top bit bound))
-    (.imp (ConstructionFractionOrder.carrier w Qcuts)
-    (.imp (ConstructionRealCuts.cutCarrier w Qcuts Rcuts)
-    (.imp (ConstructionRealCuts.cut w Qcuts realTop)
-    (.imp (ConstructionRoundStepSyntax.objectFields w Qcuts Rcuts realTop (rho 0) mul one mark H C)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection r (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) r Ar))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G Ar Hr))
-    (.imp (ProjectSyntax.encode id (ForcingLocalNames.localName rho G F bound Hr tau))
-    (.imp (.mem (.bound a) (.bound (rho 0)))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.sub (rho 0) mul r a q))
-    (.imp (.mem (.bound d) (.bound (rho 3)))
-    (.imp (.forallE (.imp (.mem (.bound 0) (.bound (rho 6).succ))
-      (ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F)
-        Fin.succ (Source.SetLanguage.args3 tau.succ labels.succ E.succ) (rho 6).succ 0 (ForcingEligibility.isClass 0 1 2)))))
-      (.existsE (.existsE (.existsE
-        (.conj (.mem (.bound 2) (.bound (rho 3).succ.succ.succ))
-        (.conj (Project.Formula.subset (.bound d.succ.succ.succ) (.bound 2))
-        (.conj (ConstructionComponentCarrier.code 0 r.succ.succ.succ a.succ.succ.succ 1)
-        (.conj (ConstructionComponentVertices.vertex (rho 0).succ.succ.succ I.succ.succ.succ mul.succ.succ.succ
-          q.succ.succ.succ r.succ.succ.succ a.succ.succ.succ 1)
-        (.conj (ForcingTailCodes.entry (fun j => (rho j).succ.succ.succ) G.succ.succ.succ F.succ.succ.succ bound.succ.succ.succ 0 tau.succ.succ.succ)
-          (ForcingStableAt.stableAt (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F)
-            (fun j => j.succ.succ.succ) (fun j => (rho j).succ.succ.succ)
-            G.succ.succ.succ F.succ.succ.succ mul.succ.succ.succ bound.succ.succ.succ labels.succ.succ.succ E.succ.succ.succ
-            2 0 tau.succ.succ.succ)))))))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionSaturationIndex.hartogs_freeClosed,ConstructionSaturationMergers.allMergers_freeClosed,
-      ConstructionTowerHistory.row_freeClosed,ConstructionFractionOrder.carrier_freeClosed,
-      ConstructionRealCuts.cutCarrier_freeClosed,ConstructionRealCuts.cut_freeClosed,
-      ConstructionRoundStepSyntax.objectFields_freeClosed,Project.Formula.subset,
-      ConstructionComponentCarrier.code_freeClosed,ConstructionComponentVertices.vertex_freeClosed,
-      ForcingTailCodes.entry_freeClosed,ForcingStableAt.stableAt_freeClosed]
-
-theorem stability_models {k : Nat} (rho : Fin 7 → Fin k) (G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau d Qcuts Rcuts realTop : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (stabilitySentence rho G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau d Qcuts Rcuts realTop)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM,ForcingSupportSize.small_semantics (M := M),
-    ConstructionSaturationMergers.allMergers_semantics hM,ConstructionTowerHistory.row_semantics hM,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLabelPermutations.carrier_semantics (M := M),ForcingSupportFilter.filter_semantics (M := M),
-    ForcingConditionGraphs.functionOn_semantics (M := M),ForcingWithTopCarrier.empty_semantics (M := M),
-    ForcingLabelSet.labelSet_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ForcingSupportedNames.range_semantics (M := M),ForcingLabelPermutations.fixing_semantics (M := M),
-    ForcingSupportedNames.supported_semantics (M := M),ForcingLabelBound.labelBound_semantics (M := M),
-    ConstructionFractionOrder.carrier_semantics hM,ConstructionRealCuts.cutCarrier_semantics hM,
-    ConstructionRealCuts.cut_semantics hM,ConstructionRoundStepSyntax.objectFields_semantics hM,
-    ForcingLocalNames.localName_semantics (M := M),ForcingDiagramOrder.sub_semantics (M := M),
-    ForcingFormula.formula_semantics (M := M),ConstructionComponentCarrier.code_semantics hM,
-    ConstructionComponentVertices.vertex_semantics hM,ForcingTailCodes.entry_semantics hM,ForcingStableAt.stableAt_semantics hM]
-  exact class_dense_vertex hM hChoice env rho G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau d Qcuts Rcuts realTop
-
-theorem stability_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau d Qcuts Rcuts realTop : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (ConstructibleGround.relative
-      (stabilitySentence rho G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau d Qcuts Rcuts realTop))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let witness := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => witness }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (stabilitySentence rho G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau d Qcuts Rcuts realTop)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (stabilitySentence rho G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau d Qcuts Rcuts realTop)).mp
-      (stability_models rho G F mul w mu history kappa one mark H C incoming base I K B labelMap top bit labels bound E q Aq Hq Ar Hr r a tau d Qcuts Rcuts realTop hL hChoice)
 
 end PPAC.Migration.ForcingForcedAvailabilityStable

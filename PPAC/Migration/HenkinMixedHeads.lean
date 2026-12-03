@@ -129,10 +129,4 @@ theorem quantified (all_ : Bool) {w R S a b c d x n q} (ow : ConstructibleParame
   obtain ⟨A,C,K,H,lf,mx⟩ := (advanced_at e (u 0) (u 8) (u 1) (u 2) (u 3) (u 4) (u 5) (u 6) (Fin.last 10)).mp child
   exact ⟨X,A,C,K,H,(HenkinExistential.quantified_at e all_ (u 0) (Fin.last 10) (u 9)).mp shape,lf,mx⟩
 
-theorem universal {w R S a b c d x n q} (ow : ConstructibleParameters.omegaValue (V).mem w)
-    (head : HenkinExistential.Quantified (M := M) true w x n) (mix : Mixed (M := M) w R S a b c d n q) :
-    ∃ X A C K H, HenkinExistential.Quantified (M := M) true w X q ∧ Lift (M := M) w R S a b c d A C K H ∧
-      Mixed (M := M) w K H A b C d x X :=
-  quantified hM true ow head mix
-
 end PPAC.Migration.HenkinMixedHeads

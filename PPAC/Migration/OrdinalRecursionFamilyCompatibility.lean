@@ -24,12 +24,8 @@ theorem member_compatible {n m} {Γ : Context m} (hA : OrdinalRecursionContext.E
   let Ξ := Context.add W (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate p ρ c a h _ hr hh
   have hAW := OrdinalRecursionContext.under_two hA W
-  have hdetW : Derives Ξ (deterministic p (paramsUp (paramsUp ρ))) := by
-    simpa only [Formula.raise, deterministic_rename] using OrderedPairElimination.under_two hdet W
-  have haW : Derives Ξ (ordinal a.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using OrderedPairElimination.under_two ha W
-  have hgW : Derives Ξ (memberData p (paramsUp (paramsUp ρ)) a.castSucc.castSucc g.castSucc.castSucc b.castSucc.castSucc s.castSucc.castSucc) := by
-    simpa only [Formula.raise, memberData_rename] using OrderedPairElimination.under_two hg W
+  move_facts (OrderedPairElimination.under_two · W) with [hdet => hdetW : deterministic_rename,
+    ha => haW : ordinal_rename, hg => hgW : memberData_rename]
   have hW : Derives Ξ W := .hyp (Or.inl rfl)
   simpa only [Formula.raise, GraphFamilySyntax.agrees_rename] using
     data_compatible hAW p (paramsUp (paramsUp ρ)) a.castSucc.castSucc g.castSucc.castSucc h.castSucc.castSucc
@@ -44,12 +40,8 @@ theorem pair_compatible {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evi
   let Ξ := Context.add W (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate p ρ c a g _ hr hg
   have hAW := OrdinalRecursionContext.under_two hA W
-  have hdetW : Derives Ξ (deterministic p (paramsUp (paramsUp ρ))) := by
-    simpa only [Formula.raise, deterministic_rename] using OrderedPairElimination.under_two hdet W
-  have haW : Derives Ξ (ordinal a.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using OrderedPairElimination.under_two ha W
-  have hrW : Derives Ξ (range p (paramsUp (paramsUp ρ)) c.castSucc.castSucc a.castSucc.castSucc) := by
-    simpa only [Formula.raise, range_rename] using OrderedPairElimination.under_two hr W
+  move_facts (OrderedPairElimination.under_two · W) with [hdet => hdetW : deterministic_rename,
+    ha => haW : ordinal_rename, hr => hrW : range_rename]
   have hhW : Derives Ξ (.mem h.castSucc.castSucc c.castSucc.castSucc) := OrderedPairElimination.under_two hh W
   have hW : Derives Ξ W := .hyp (Or.inl rfl)
   simpa only [Formula.raise, GraphFamilySyntax.agrees_rename] using

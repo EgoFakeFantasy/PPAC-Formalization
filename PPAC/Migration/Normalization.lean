@@ -19,27 +19,6 @@ def formula {bound free : SortContext σ} : Formula σ bound free → Formula σ
   | .forallE s p => .forallE s (formula p)
   | .existsE s p => .existsE s (formula p)
 
-theorem substitute {sb sf tb tf : SortContext σ}
-    (p : Formula σ sb sf) (bs : VariableSubstitution σ sb tb tf)
-    (fs : VariableSubstitution σ sf tb tf) :
-    formula (p.substituteMapped bs fs) = (formula p).substituteMapped bs fs := by
-  induction p generalizing tb with
-  | falsum | truth | rel | equal => rfl
-  | neg p ih => simp only [formula, Formula.substituteMapped, ih]
-  | conj p q ihp ihq | disj p q ihp ihq | imp p q ihp ihq | iff p q ihp ihq =>
-      simp only [formula, Formula.substituteMapped, ihp, ihq]
-  | forallE s p ih | existsE s p ih =>
-      simp only [formula, Formula.substituteMapped, ih]
-
-theorem idempotent {bound free : SortContext σ} (p : Formula σ bound free) :
-    formula (formula p) = formula p := by
-  induction p with
-  | falsum | truth | rel | equal => rfl
-  | neg p ih => simp only [formula, ih]
-  | conj p q ihp ihq | disj p q ihp ihq | imp p q ihp ihq | iff p q ihp ihq =>
-      simp only [formula, ihp, ihq]
-  | forallE s p ih | existsE s p ih => simp only [formula, ih]
-
 variable {T : Theory σ} {free : SortContext σ} {Γ : Context σ free}
 
 theorem iff_refl (p : OpenFormula σ free) : Derives T Γ (.iff p p) :=

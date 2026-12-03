@@ -20,21 +20,18 @@ private theorem path_rename {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t
 def atomCode {m} (member : Bool) (w sym x y n : Fin m) : Formula m :=
   if member then SyntaxAtomSyntax.memberCode w sym x y n else SyntaxAtomSyntax.equalCode w x y n
 
-theorem atomCode_rename {m l} (member : Bool) (w sym x y n : Fin m) (r : Fin m → Fin l) :
-    (atomCode member w sym x y n).rename r = atomCode member (r w) (r sym) (r x) (r y) (r n) := by
+derive_rename atomCode {m l} (member : Bool) (w sym x y n : Fin m) (r : Fin m → Fin l) by
   cases member <;> simp only [atomCode, Bool.false_eq_true, if_false, if_true, SyntaxAtomSyntax.memberCode_rename, SyntaxAtomSyntax.equalCode_rename]
 
 def atomData {m} (member : Bool) (w sym R S a b c d x y q X Y : Fin m) : Formula m :=
   (atomCode member w sym X Y q).conj ((SyntaxCodedMixedTermSyntax.substituted w R S a b c d x X).conj
     (SyntaxCodedMixedTermSyntax.substituted w R S a b c d y Y))
-theorem atomData_rename {m l} (member : Bool) (w sym R S a b c d x y q X Y : Fin m) (r : Fin m → Fin l) :
-    (atomData member w sym R S a b c d x y q X Y).rename r = atomData member (r w) (r sym) (r R) (r S) (r a) (r b) (r c) (r d) (r x) (r y) (r q) (r X) (r Y) := by
+derive_rename atomData {m l} (member : Bool) (w sym R S a b c d x y q X Y : Fin m) (r : Fin m → Fin l) by
   simp only [atomData, Formula.rename, atomCode_rename, SyntaxCodedMixedTermSyntax.substituted_rename]
 def atomBody {m} (member : Bool) (w sym R S a b c d x y q : Fin m) : Formula (m+2) :=
   atomData member (old 2 w) (old 2 sym) (old 2 R) (old 2 S) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 x) (old 2 y) (old 2 q) (slot 2 0) (slot 2 1)
 def atomOutput {m} (member : Bool) (w sym R S a b c d x y q : Fin m) : Formula m := existsMany 2 (atomBody member w sym R S a b c d x y q)
-theorem atomOutput_rename {m l} (member : Bool) (w sym R S a b c d x y q : Fin m) (r : Fin m → Fin l) :
-    (atomOutput member w sym R S a b c d x y q).rename r = atomOutput member (r w) (r sym) (r R) (r S) (r a) (r b) (r c) (r d) (r x) (r y) (r q) := by
+derive_rename atomOutput {m l} (member : Bool) (w sym R S a b c d x y q : Fin m) (r : Fin m → Fin l) by
   simp only [atomOutput, existsMany_rename, atomBody, atomData_rename, lift_old, lift_slot]
 
 theorem atom_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (member : Bool) (w sym R S a b c d n x y q : Fin m)
@@ -44,12 +41,9 @@ theorem atom_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (member : 
   cases member with
   | false =>
     have hs := SyntaxMixedFormulaTagCases.of_substituted hZ 3 2 w R S a b c d n q (SyntaxAtomSyntax.two x y) hw hc hp
-    let B := SyntaxMixedFormulaAtomSyntax.equalityBody w R S a b c d n q
-    let Δ := Context.add B (raisedContext 4 Γ)
-    apply HornBinderRules.eliminate_many 4 B _ hs
+    obtain_objects 4, B := SyntaxMixedFormulaAtomSyntax.equalityBody w R S a b c d n q from hs in Δ : Γ
     have hZ4 := HornBinderRules.zf_body 4 hZ B
-    have hw4 := of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 hw B)
-    have hc4 := of_eq (atomCode_rename false w sym x y n (old 4)) (HornBinderRules.under_body 4 hc B)
+    move_facts (HornBinderRules.under_body 4 · B) with [hw => hw4, hc => hc4 : atomCode_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have es := SyntaxAtomUnique.equal_fields hZ4 (old 4 w) (slot 4 0) (slot 4 1) (old 4 x) (old 4 y) (old 4 n) hw4 (.conjL hB) hc4
     have hx := SyntaxMixedFormulaAtomicSubst.term_source (old 4 w) (old 4 R) (old 4 S) (old 4 a) (old 4 b) (old 4 c) (old 4 d)
@@ -62,12 +56,9 @@ theorem atom_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (member : 
     exact of_eq (atomOutput_rename false w sym R S a b c d x y q (old 4)).symm hout
   | true =>
     have hs := SyntaxMixedFormulaTagCases.of_substituted hZ 2 3 w R S a b c d n q (SyntaxAtomSyntax.three sym x y) hw hc hp
-    let B := SyntaxMixedFormulaAtomSyntax.membershipBody w R S a b c d n q
-    let Δ := Context.add B (raisedContext 5 Γ)
-    apply HornBinderRules.eliminate_many 5 B _ hs
+    obtain_objects 5, B := SyntaxMixedFormulaAtomSyntax.membershipBody w R S a b c d n q from hs in Δ : Γ
     have hZ5 := HornBinderRules.zf_body 5 hZ B
-    have hw5 := of_eq (omega_rename w (old 5)) (HornBinderRules.under_body 5 hw B)
-    have hc5 := of_eq (atomCode_rename true w sym x y n (old 5)) (HornBinderRules.under_body 5 hc B)
+    move_facts (HornBinderRules.under_body 5 · B) with [hw => hw5, hc => hc5 : atomCode_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have es := SyntaxAtomUnique.member_fields hZ5 (old 5 w) (slot 5 0) (slot 5 1) (slot 5 2) (old 5 sym) (old 5 x) (old 5 y) (old 5 n) hw5 (.conjL (.conjR hB)) hc5
     have ht := SyntaxAtomUnique.symbol_subst (old 5 w) (slot 5 0) (old 5 sym) (slot 5 3) (slot 5 4) (old 5 q) (.conjL es) (.conjL (.conjR (.conjR hB)))
@@ -97,35 +88,23 @@ private theorem atom_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (me
     (hd : Derives Γ (ForcingTermDiagram.diagram w a b R S))
     (hp : Derives Γ (path w a b R S n u t y o)) : Derives Γ (.equal y o) := by
   have he0 := atom_output hZ member w sym (R 0) (S 0) (a 0) (b 0) (a 1) (b 1) n x z u hw hc (.conjL hp)
-  let E0 := atomBody member w sym (R 0) (S 0) (a 0) (b 0) (a 1) (b 1) x z u
-  let Δ1 := Context.add E0 (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 E0 _ he0
-  have hE0 : Derives Δ1 E0 := .hyp (Or.inl rfl)
+  obtain_objects 2, hE0 : E0 := atomBody member w sym (R 0) (S 0) (a 0) (b 0) (a 1) (b 1) x z u from he0 in Δ1 : Γ
   have hZ1 := HornBinderRules.zf_body 2 hZ E0
-  have hw1 := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw E0)
-  have hp1 := of_eq (path_rename w a b R S n u t y o (old 2)) (HornBinderRules.under_body 2 hp E0)
+  move_facts (HornBinderRules.under_body 2 · E0) with [hw => hw1, hp => hp1 : path_rename]
   have he1 := atom_output hZ1 member w.castSucc.castSucc sym.castSucc.castSucc (R 1).castSucc.castSucc (S 1).castSucc.castSucc (a 1).castSucc.castSucc (b 1).castSucc.castSucc (a 2).castSucc.castSucc (b 2).castSucc.castSucc u.castSucc.castSucc (slot 2 0 (m := m+0)) (slot 2 1 (m := m+0)) t.castSucc.castSucc hw1 (.conjL hE0) (.conjL (.conjR hp1))
-  let E1 := atomBody member w.castSucc.castSucc sym.castSucc.castSucc (R 1).castSucc.castSucc (S 1).castSucc.castSucc (a 1).castSucc.castSucc (b 1).castSucc.castSucc (a 2).castSucc.castSucc (b 2).castSucc.castSucc (slot 2 0 (m := m+0)) (slot 2 1 (m := m+0)) t.castSucc.castSucc
-  let Δ2 := Context.add E1 (raisedContext 2 Δ1)
-  apply HornBinderRules.eliminate_many 2 E1 _ he1
-  have hE1 : Derives Δ2 E1 := .hyp (Or.inl rfl)
+  obtain_objects 2, hE1 : E1 := atomBody member w.castSucc.castSucc sym.castSucc.castSucc (R 1).castSucc.castSucc (S 1).castSucc.castSucc (a 1).castSucc.castSucc (b 1).castSucc.castSucc (a 2).castSucc.castSucc (b 2).castSucc.castSucc (slot 2 0 (m := m+0)) (slot 2 1 (m := m+0)) t.castSucc.castSucc
+    from he1 in Δ2 : Δ1
   have hZ2 := HornBinderRules.zf_body 2 hZ1 E1
-  have hw2 := of_eq (omega_rename w.castSucc.castSucc (old 2)) (HornBinderRules.under_body 2 hw1 E1)
-  have hp2 := of_eq (path_rename w.castSucc.castSucc (fun i => (a i).castSucc.castSucc) (fun i => (b i).castSucc.castSucc) (fun i => (R i).castSucc.castSucc) (fun i => (S i).castSucc.castSucc) n.castSucc.castSucc u.castSucc.castSucc t.castSucc.castSucc y.castSucc.castSucc o.castSucc.castSucc (old 2)) (HornBinderRules.under_body 2 hp1 E1)
+  move_facts (HornBinderRules.under_body 2 · E1) with [hw1 => hw2, hp1 => hp2 : path_rename]
   have he2 := atom_output hZ2 member w.castSucc.castSucc.castSucc.castSucc sym.castSucc.castSucc.castSucc.castSucc (R 2).castSucc.castSucc.castSucc.castSucc (S 2).castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc t.castSucc.castSucc.castSucc.castSucc (slot 2 0 (m := m+2)) (slot 2 1 (m := m+2)) y.castSucc.castSucc.castSucc.castSucc hw2 (.conjL hE1) (.conjL (.conjR (.conjR hp2)))
-  let E2 := atomBody member w.castSucc.castSucc.castSucc.castSucc sym.castSucc.castSucc.castSucc.castSucc (R 2).castSucc.castSucc.castSucc.castSucc (S 2).castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc (slot 2 0 (m := m+2)) (slot 2 1 (m := m+2)) y.castSucc.castSucc.castSucc.castSucc
-  let Δ3 := Context.add E2 (raisedContext 2 Δ2)
-  apply HornBinderRules.eliminate_many 2 E2 _ he2
-  have hE2 : Derives Δ3 E2 := .hyp (Or.inl rfl)
+  obtain_objects 2, hE2 : E2 := atomBody member w.castSucc.castSucc.castSucc.castSucc sym.castSucc.castSucc.castSucc.castSucc (R 2).castSucc.castSucc.castSucc.castSucc (S 2).castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc (slot 2 0 (m := m+2)) (slot 2 1 (m := m+2)) y.castSucc.castSucc.castSucc.castSucc
+    from he2 in Δ3 : Δ2
   have hZ3 := HornBinderRules.zf_body 2 hZ2 E2
-  have hw3 := of_eq (omega_rename w.castSucc.castSucc.castSucc.castSucc (old 2)) (HornBinderRules.under_body 2 hw2 E2)
-  have hp3 := of_eq (path_rename w.castSucc.castSucc.castSucc.castSucc (fun i => (a i).castSucc.castSucc.castSucc.castSucc) (fun i => (b i).castSucc.castSucc.castSucc.castSucc) (fun i => (R i).castSucc.castSucc.castSucc.castSucc) (fun i => (S i).castSucc.castSucc.castSucc.castSucc) n.castSucc.castSucc.castSucc.castSucc u.castSucc.castSucc.castSucc.castSucc t.castSucc.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc o.castSucc.castSucc.castSucc.castSucc (old 2)) (HornBinderRules.under_body 2 hp2 E2)
+  move_facts (HornBinderRules.under_body 2 · E2) with [hw2 => hw3, hp2 => hp3 : path_rename]
   have hc3 : Derives Δ3 (atomCode member w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc sym.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [atomCode_rename]; rfl) (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 hc E0) E1) E2)
   have he3 := atom_output hZ3 member w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc sym.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (R 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (S 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc o.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc hw3 hc3 (.conjR (.conjR (.conjR hp3)))
-  let E3 := atomBody member w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc sym.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (R 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (S 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc o.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc
-  let Δ4 := Context.add E3 (raisedContext 2 Δ3)
-  apply HornBinderRules.eliminate_many 2 E3 _ he3
-  have hE3 : Derives Δ4 E3 := .hyp (Or.inl rfl)
+  obtain_objects 2, hE3 : E3 := atomBody member w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc sym.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (R 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (S 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc o.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc
+    from he3 in Δ4 : Δ3
   have hB0 : Derives Δ4 (atomData member (old 8 w) (old 8 sym) (old 8 (R 0)) (old 8 (S 0)) (old 8 (a 0)) (old 8 (b 0)) (old 8 (a 1)) (old 8 (b 1)) (old 8 x) (old 8 z) (old 8 u) (slot 8 0) (slot 8 1)) := of_eq (by simp only [E0, atomBody, atomData_rename]; rfl) (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 hE0 E1) E2) E3)
   have hB1 : Derives Δ4 (atomData member (old 8 w) (old 8 sym) (old 8 (R 1)) (old 8 (S 1)) (old 8 (a 1)) (old 8 (b 1)) (old 8 (a 2)) (old 8 (b 2)) (slot 8 0) (slot 8 1) (old 8 t) (slot 8 2) (slot 8 3)) := of_eq (by simp only [E1, atomBody, atomData_rename]; rfl) (HornBinderRules.under_body 2 (HornBinderRules.under_body 2 hE1 E2) E3)
   have hB2 : Derives Δ4 (atomData member (old 8 w) (old 8 sym) (old 8 (R 2)) (old 8 (S 2)) (old 8 (a 2)) (old 8 (b 2)) (old 8 (a 3)) (old 8 (b 3)) (slot 8 2) (slot 8 3) (old 8 y) (slot 8 4) (slot 8 5)) := of_eq (by simp only [E2, atomBody, atomData_rename]; rfl) (HornBinderRules.under_body 2 hE2 E3)
@@ -228,23 +207,5 @@ theorem from_atomic {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply Derives.disjE (.hyp (Or.inl rfl) : Derives (Context.add C Γ) C)
     · exact membership_case (ZFContext.add (ZFContext.add hZ C) _) w a b R S n (add (add hw C) _) (add (add hd C) _) (.hyp (Or.inl rfl))
     · exact equality_case (ZFContext.add (ZFContext.add hZ C) _) w a b R S n (add (add hw C) _) (add (add hd C) _) (.hyp (Or.inl rfl))
-
-def input {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (n : Fin m) : Formula m :=
-  (omega w).conj ((ForcingTermDiagram.diagram w a b R S).conj (SyntaxAtomSyntax.atomic w (a 0) (b 0) n))
-
-def sentence {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (n : Fin m) : Source.Sentence :=
-  ((input w a b R S n).imp (atSource w a b R S n)).close
-
-theorem kernel_certificate {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (n : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence w a b R S n)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := input w a b R S n
-  let Γ := Context.add E (Source.SetLanguage.ZF.at m)
-  have h : Derives Γ E := .hyp (Or.inl rfl)
-  exact from_atomic (ZFContext.add (ZFContext.source_ZF m) E) w a b R S n
-    (.conjL h) (.conjL (.conjR h)) (.conjR (.conjR h))
 
 end PPAC.Migration.ForcingFormulaAtoms

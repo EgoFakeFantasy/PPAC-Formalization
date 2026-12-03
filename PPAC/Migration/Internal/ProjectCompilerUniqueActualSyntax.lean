@@ -19,8 +19,4 @@ def actualCase {m} (mode : Mode) (w b z n q : Fin m) : Formula m :=
   | .forallCase => singleCase 9 true codeMatrix (parameters w) w b n q
   | .existsCase => singleCase 10 true codeMatrix (parameters w) w b n q
 
-theorem actualCase_rename {m j} (mode : Mode) (w b z n q : Fin m) (σ : Fin m → Fin j) :
-    (actualCase mode w b z n q).rename σ = actualCase mode (σ w) (σ b) (σ z) (σ n) (σ q) := by
-  cases mode <;> simp only [actualCase, constant_rename, atomicCase_rename, singleCase_rename, binaryCase_rename, parameters_map]
-
 end PPAC.Migration.Internal.ProjectCompilerUniqueActualSyntax

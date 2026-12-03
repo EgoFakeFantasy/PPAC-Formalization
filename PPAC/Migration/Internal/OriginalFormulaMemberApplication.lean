@@ -35,34 +35,4 @@ theorem recover_at_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hIndex := Derives.impE (.conjL (SyntaxZeroScalar.index_iff hZ w symbol s hw (.conjL he))) hs
   exact .conjI hIndex (.conjR he)
 
-theorem application_at_member_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w symbol s x y args n : Fin m) (hw : Derives Γ (omega w))
-    (hs : Derives Γ (zeroScalar w s)) (hn : Derives Γ (memberCode w s x y n))
-    (hargs : Derives Γ (.mem args w)) :
-    Derives Γ ((OriginalFormulaApplicationSyntax.application w symbol args n).iff
-      ((SyntaxNumeralSyntax.numeral 0 symbol).conj (forest 2 w (two x y) args))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact recover_at_member (ZFContext.add hZ _) w symbol s x y args n (add hw _) (add hs _) (add hn _) (add hargs _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    let E := (SyntaxNumeralSyntax.numeral 0 symbol).conj (forest 2 w (two x y) args)
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    exact .impE (.conjR (member_at_forest_iff (ZFContext.add hZ E) w symbol s x y args n (add hw E) (.conjL hE) (add hs E) (.conjR hE))) (add hn E)
-
-theorem checked_at_member_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w symbol s x y args n : Fin m) (hw : Derives Γ (omega w))
-    (hs : Derives Γ (zeroScalar w s)) (hn : Derives Γ (memberCode w s x y n)) :
-    Derives Γ (((Formula.mem args w).conj (OriginalFormulaApplicationSyntax.application w symbol args n)).iff
-      ((SyntaxNumeralSyntax.numeral 0 symbol).conj (forest 2 w (two x y) args))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := (Formula.mem args w).conj (OriginalFormulaApplicationSyntax.application w symbol args n)
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    exact recover_at_member (ZFContext.add hZ E) w symbol s x y args n (add hw E) (add hs E) (add hn E) (.conjL hE) (.conjR hE)
-  · apply Derives.impI
-    let E := (SyntaxNumeralSyntax.numeral 0 symbol).conj (forest 2 w (two x y) args)
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    have hNat := SyntaxForests.range (ZFContext.add hZ E) 2 w (two x y) args (add hw E) (.conjR hE)
-    exact .conjI hNat (.impE (.conjR (application_at_member_iff (ZFContext.add hZ E) w symbol s x y args n (add hw E) (add hs E) (add hn E) hNat)) hE)
-
 end PPAC.Migration.Internal.OriginalFormulaMemberApplication

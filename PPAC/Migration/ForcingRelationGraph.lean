@@ -93,28 +93,6 @@ theorem graph_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula 
     Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
-theorem family_names (hM : FirstOrder.Theory.Models M nativeZF)
-    {P t X Y J f : M.Carrier .set} (hX : ForcingNames.IsName P X) (hY : ForcingNames.IsName P Y)
-    (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem t P)
-    (hJ : ForcingCohenCoordinates.Cartesian X Y J) (hf : ForcingProductEntries.Graph t J f) :
-    ∀ i name, (Definitional.Project.FirstOrderSemantics.reduct M).mem i J →
-      PureKuratowski.PairMember M i name f → ForcingNames.IsName P name := by
-  intro i name hi hn
-  obtain ⟨a,ha,b,hb,hcode⟩ := (hJ i).mp hi
-  obtain ⟨_,a',b',x,p,y,q,hcode',hx,hy,hname⟩ := (hf.2 i name).mp hn
-  obtain ⟨rfl,rfl⟩ := PureKuratowski.code_injective hcode hcode'
-  exact ForcingOrderedPairName.isName hM hname ht
-    (ForcingNames.child_condition hX ⟨a,hx,ha⟩).2 (ForcingNames.child_condition hY ⟨b,hy,hb⟩).2
-
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (R : Formula (n+2)) (Q : Formula (n+3)) (env : Fin n → M.Carrier .set) (P t X Y : Fin n)
-    (hX : ForcingNames.IsName (env P) (env X)) (hY : ForcingNames.IsName (env P) (env Y))
-    (ht : (Definitional.Project.FirstOrderSemantics.reduct M).mem (env t) (env P)) :
-    ∃ name, Graph R Q env P t X Y name ∧ ForcingNames.IsName (env P) name := by
-  obtain ⟨J,f,hJ,hf⟩ := ForcingProductEntries.construct (t := env t) hM hX hY
-  obtain ⟨name,hn⟩ := ForcingCollectedName.exists_collected hM (testFormula R Q P X Y) env J f (env P)
-  exact ⟨name,⟨J,f,hJ,hf,hn⟩,ForcingCollectedName.isName hM hn (family_names hM hX hY ht hJ hf)⟩
-
 theorem edge_graph (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     (R : Formula (n+2)) (Q : Formula (n+3)) (env : Fin n → M.Carrier .set) (P t X Y : Fin n)
     {name : M.Carrier .set} (h : Graph R Q env P t X Y name) (child p : M.Carrier .set) :
@@ -143,30 +121,5 @@ theorem edge_graph (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     have hi := (hJ i).mpr ⟨a,ha,b,hb,hcode⟩
     exact ⟨hp,i,hi,(hf.2 i child).mpr ⟨hi,a,b,x,c,y,d,hcode,hx,hy,hname⟩,
       (testFormula_semantics R Q env P X Y i p).mpr ⟨a,b,x,c,y,d,hcode,hx,hy,hMX,hMY,hQ⟩⟩
-
-def constructionSentence {n : Nat} (R : Formula (n+2)) (Q : Formula (n+3)) (P t X Y : Fin n) : Source.Sentence :=
-  ((ForcingNames.isName P X).imp ((ForcingNames.isName P Y).imp ((Formula.mem t P).imp
-    (.ex ((graph R Q Fin.castSucc P t X Y (Fin.last n)).conj
-      (ForcingNames.isName P.castSucc (Fin.last n))))))).close
-
-theorem construction_models {n : Nat} (R : Formula (n+2)) (Q : Formula (n+3)) (P t X Y : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (constructionSentence R Q P t X Y)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hX hY ht
-  obtain ⟨name,hn,hname⟩ := construct hM R Q env P t X Y
-    ((ForcingNames.isName_semantics (M := M) env P X).mp hX)
-    ((ForcingNames.isName_semantics (M := M) env P Y).mp hY) ht
-  let v : Fin (n+1) → M.Carrier .set := Fin.lastCases name env
-  refine ⟨name,?_,?_⟩
-  · apply (graph_semantics (M := M) v R Q Fin.castSucc P t X Y (Fin.last n)).mpr
-    simpa only [v,Fin.lastCases_last,Fin.lastCases_castSucc] using hn
-  · apply (ForcingNames.isName_semantics (M := M) v P.castSucc (Fin.last n)).mpr
-    simpa only [v,Fin.lastCases_last,Fin.lastCases_castSucc] using hname
-
-theorem construction_kernel_certificate {n : Nat} (R : Formula (n+2)) (Q : Formula (n+3)) (P t X Y : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (constructionSentence R Q P t X Y)) :=
-  ModelTransfer.derives (fun _ hM => construction_models R Q P t X Y hM)
 
 end PPAC.Migration.ForcingRelationGraph

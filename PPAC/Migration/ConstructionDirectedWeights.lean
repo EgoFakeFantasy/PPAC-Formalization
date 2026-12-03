@@ -1,22 +1,17 @@
 /- Pinned DirectLimits.height/cost:181/184. Construct the actual two
 quotient-descended function graphs by the accepted native function constructor.
 No new quotient or representative choice; source hρ/hε give well-definedness. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionDirectedWeightData
 
 namespace PPAC.Migration.ConstructionDirectedWeights
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ConstructionDirectedWeightData
 open ConstructionDirectedLimitCarrier (Representatives Carrier Projection EqualityLaw)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 variable {J E Domains F Weights R C L projection W : M.Carrier .set}
 
 def Value (J Domains Weights projection a r : M.Carrier .set) : Prop :=
@@ -64,18 +59,10 @@ def value {m : Nat} (J Domains Weights projection a r : Fin m) : Project.Formula
   (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ.succ (2 : Fin (m+3)) (1 : Fin
   (m+3)) a.succ.succ.succ))))))))
 
-theorem value_freeClosed {m : Nat} (J Domains Weights projection a r : Fin m) :
-    (value J Domains Weights projection a r).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedSystem.atStage_freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains Weights projection a r : Fin m) :
-    Project.Formula.satisfies env (value J Domains Weights projection a r) ↔ Value (env.bound J) (env.bound Domains) (env.bound Weights) (env.bound projection) (env.bound a) (env.bound r) := by
-  simp only [value,Value,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionDirectedSystem.atStage_semantics hM,ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
+interpret_project_formula value {m} (J Domains Weights projection a r) ↔ Value
+  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedSystem.atStage_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionDirectedSystem.atStage_semantics hM, ForcingDiagramOrder.product_semantics (M := M)]
 
 theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     (hWF : WeightFamily J Domains R Weights) (hStable : Stable J E Domains F Weights)
@@ -141,17 +128,9 @@ def graph {m : Nat} (J Domains Weights projection W : Fin m) : Project.Formula 1
   Fin (m+2)))) (value J.succ.succ Domains.succ.succ Weights.succ.succ projection.succ.succ (1 : Fin (m+2))
   (0 : Fin (m+2))))))
 
-theorem graph_freeClosed {m : Nat} (J Domains Weights projection W : Fin m) :
-    (graph J Domains Weights projection W).FreeClosed := by
-  simp -implicitDefEqProofs [graph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,value_freeClosed]
-
-theorem graph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains Weights projection W : Fin m) :
-    Project.Formula.satisfies env (graph J Domains Weights projection W) ↔ Graph (env.bound J) (env.bound Domains) (env.bound Weights) (env.bound projection) (env.bound W) := by
-  simp only [graph,Graph,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,
-    
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,value_semantics hM]
-  rfl
+interpret_project_formula graph {m} (J Domains Weights projection W) ↔ Graph
+  closed_with [ProjectSyntax.freeClosed, value_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge, value_semantics hM]
 
 end PPAC.Migration.ConstructionDirectedWeights

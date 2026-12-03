@@ -1,12 +1,11 @@
 /- Pinned ConcreteQuotients.countable_quotient_of_cells: source tail cosets.
 Actual internal eventual agreement is identified with inverse(pi)*sigma fixing
 a chain tail. Classes and their full quotient are constructed as sets. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCountableAlignments
 
 namespace PPAC.Migration.ConstructionGermCosets
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingConditionGraphs (Permutation CompositionGraph InverseGraph function_input function_unique)
 open ForcingSupportSize (MapsTo Injection Small)
 open ForcingSupportedNames (Range)
@@ -14,12 +13,8 @@ open ConstructionComponentCarrier (Code)
 open ConstructionComponentCofinal (Chain)
 open ConstructionFractionOrder (NatLe)
 open ConstructionRealCuts (Subset)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Agree (A pi sigma : M.Carrier .set) : Prop := ∀ x y,
   (Project.FirstOrderSemantics.reduct M).mem x A →
@@ -143,86 +138,48 @@ def Projection (w D chain H pr : M.Carrier .set) : Prop := ∀ pi C,
 def agree {m : Nat} (A pi sigma : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (.mem (.bound 1) (.bound A.succ.succ)) (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge pi.succ.succ 1 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge sigma.succ.succ 1 0))))))
 
-theorem agree_freeClosed {m : Nat} (A pi sigma : Fin m) : (agree A pi sigma).FreeClosed := by
-  simp -implicitDefEqProofs [agree,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem agree_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (A pi sigma : Fin m) :
-    Project.Formula.satisfies env (agree A pi sigma) ↔ Agree (env.bound A) (env.bound pi) (env.bound sigma) := by
-  simp only [agree,Agree,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula agree {m} (A pi sigma) ↔ Agree
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
 
 def same {m : Nat} (w D chain pi sigma : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound 5) (.bound w.succ.succ.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge chain.succ.succ.succ.succ.succ.succ 5 4)) (.conj (ConstructionComponentCarrier.code 4 3 2 1) (.conj (ProjectSyntax.encode id (ForcingSupportedNames.range D.succ.succ.succ.succ.succ.succ 3 0)) (agree 0 pi.succ.succ.succ.succ.succ.succ sigma.succ.succ.succ.succ.succ.succ)))))))))))
 
-theorem same_freeClosed {m : Nat} (w D chain pi sigma : Fin m) : (same w D chain pi sigma).FreeClosed := by
-  simp -implicitDefEqProofs [same,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,agree_freeClosed,ConstructionComponentCarrier.code_freeClosed]
-
-theorem same_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D chain pi sigma : Fin m) :
-    Project.Formula.satisfies env (same w D chain pi sigma) ↔ Same (env.bound w) (env.bound D) (env.bound chain) (env.bound pi) (env.bound sigma) := by
-  simp only [same,Same,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionComponentCarrier.code_semantics hM,ForcingSupportedNames.range_semantics (M := M),agree_semantics hM]
-  rfl
+interpret_project_formula same {m} (w D chain pi sigma) ↔ Same
+  closed_with [ProjectSyntax.freeClosed, agree_freeClosed, ConstructionComponentCarrier.code_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionComponentCarrier.code_semantics hM, ForcingSupportedNames.range_semantics (M := M), agree_semantics hM]
 
 def carrier {m : Nat} (D I mul q root H : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound H.succ)) (ConstructionCountableAlignments.stabilizes D.succ I.succ mul.succ q.succ root.succ 0)))
 
-theorem carrier_freeClosed {m : Nat} (D I mul q root H : Fin m) : (carrier D I mul q root H).FreeClosed := by
-  simp -implicitDefEqProofs [carrier,Definitional.Formula.FreeClosed,ConstructionCountableAlignments.stabilizes_freeClosed]
-
-theorem carrier_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q root H : Fin m) :
-    Project.Formula.satisfies env (carrier D I mul q root H) ↔ Carrier (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound root) (env.bound H) := by
-  simp only [carrier,Carrier,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,ConstructionCountableAlignments.stabilizes_semantics hM]
-  rfl
+interpret_project_formula carrier {m} (D I mul q root H) ↔ Carrier
+  closed_with [ConstructionCountableAlignments.stabilizes_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, ConstructionCountableAlignments.stabilizes_semantics hM]
 
 def eqClass {m : Nat} (w D chain H pi C : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound C.succ)) (.conj (.mem (.bound 0) (.bound H.succ)) (same w.succ D.succ chain.succ pi.succ 0))))
 
-theorem eqClass_freeClosed {m : Nat} (w D chain H pi C : Fin m) : (eqClass w D chain H pi C).FreeClosed := by
-  simp -implicitDefEqProofs [eqClass,Definitional.Formula.FreeClosed,same_freeClosed]
-
-theorem eqClass_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D chain H pi C : Fin m) :
-    Project.Formula.satisfies env (eqClass w D chain H pi C) ↔ Class (env.bound w) (env.bound D) (env.bound chain) (env.bound H) (env.bound pi) (env.bound C) := by
-  simp only [eqClass,Class,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,same_semantics hM]
-  rfl
+interpret_project_formula eqClass {m} (w D chain H pi C) ↔ Class
+  closed_with [same_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, same_semantics hM]
 
 def classes {m : Nat} (w D chain H Q : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound Q.succ)) (.existsE (.conj (.mem (.bound 0) (.bound H.succ.succ)) (eqClass w.succ.succ D.succ.succ chain.succ.succ H.succ.succ 0 1)))))
 
-theorem classes_freeClosed {m : Nat} (w D chain H Q : Fin m) : (classes w D chain H Q).FreeClosed := by
-  simp -implicitDefEqProofs [classes,Definitional.Formula.FreeClosed,eqClass_freeClosed]
-
-theorem classes_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D chain H Q : Fin m) :
-    Project.Formula.satisfies env (classes w D chain H Q) ↔ Classes (env.bound w) (env.bound D) (env.bound chain) (env.bound H) (env.bound Q) := by
-  simp only [classes,Classes,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,eqClass_semantics hM]
-  rfl
+interpret_project_formula classes {m} (w D chain H Q) ↔ Classes
+  closed_with [eqClass_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, eqClass_semantics hM]
 
 def projection {m : Nat} (w D chain H pr : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ 1 0)) (.conj (.mem (.bound 1) (.bound H.succ.succ)) (eqClass w.succ.succ D.succ.succ chain.succ.succ H.succ.succ 1 0)))))
 
-theorem projection_freeClosed {m : Nat} (w D chain H pr : Fin m) : (projection w D chain H pr).FreeClosed := by
-  simp -implicitDefEqProofs [projection,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,eqClass_freeClosed]
-
-theorem projection_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D chain H pr : Fin m) :
-    Project.Formula.satisfies env (projection w D chain H pr) ↔ Projection (env.bound w) (env.bound D) (env.bound chain) (env.bound H) (env.bound pr) := by
-  simp only [projection,Projection,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,eqClass_semantics hM]
-  rfl
+interpret_project_formula projection {m} (w D chain H pr) ↔ Projection
+  closed_with [ProjectSyntax.freeClosed, eqClass_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    eqClass_semantics hM]
 
 theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (D I mul q root : M.Carrier .set) :
     ∃ H, Carrier D I mul q root H := by
@@ -310,17 +267,9 @@ def codeFor {m : Nat} (w D I mul q root chain H p C : Fin m) : Project.Formula 1
     (.conj (ConstructionCountableAlignments.point D.succ I.succ mul.succ q.succ root.succ chain.succ 0 p.succ)
       (eqClass w.succ D.succ chain.succ H.succ 0 C.succ)))
 
-theorem codeFor_freeClosed {m : Nat} (w D I mul q root chain H p C : Fin m) :
-    (codeFor w D I mul q root chain H p C).FreeClosed := by
-  simp -implicitDefEqProofs [codeFor,Definitional.Formula.FreeClosed,ConstructionCountableAlignments.point_freeClosed,eqClass_freeClosed]
-
-theorem codeFor_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D I mul q root chain H p C : Fin m) :
-    Project.Formula.satisfies env (codeFor w D I mul q root chain H p C) ↔
-      CodeFor (env.bound w) (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound root) (env.bound chain) (env.bound H) (env.bound p) (env.bound C) := by
-  simp only [codeFor,CodeFor,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,ConstructionCountableAlignments.point_semantics hM,eqClass_semantics hM]
-  rfl
+interpret_project_formula codeFor {m} (w D I mul q root chain H p C) ↔ CodeFor
+  closed_with [ConstructionCountableAlignments.point_freeClosed, eqClass_freeClosed]
+  interpreted_with [ConstructionCountableAlignments.point_semantics hM, eqClass_semantics hM]
 
 theorem code_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul q zero root vertices chain H p C E : M.Carrier .set}
@@ -409,25 +358,22 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
 def exactFormula {m : Nat} (w D I chain pr : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ.succ.succ.succ.succ 5 3)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ.succ.succ.succ.succ 4 2)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.inverseGraph 5 1)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph I.succ.succ.succ.succ.succ.succ 1 4 0)) (.iff (Project.Formula.extensionalEq (.bound 3) (.bound 2)) (ForcingTailCovariance.tailFixes w.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ 0 chain.succ.succ.succ.succ.succ.succ))))))))))))
 
-theorem exactFormula_freeClosed {m : Nat} (w D I chain pr : Fin m) : (exactFormula w D I chain pr).FreeClosed := by
-  simp -implicitDefEqProofs [exactFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq,ForcingTailCovariance.tailFixes_freeClosed]
-
-theorem exactFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D I chain pr : Fin m) :
-    Project.Formula.satisfies env (exactFormula w D I chain pr) ↔ Exact (env.bound w) (env.bound D) (env.bound I) (env.bound chain) (env.bound pr) := by
-  simp only [exactFormula,Exact,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingConditionGraphs.inverseGraph_semantics (M := M),ForcingConditionGraphs.compositionGraph_semantics (M := M),ForcingTailCovariance.tailFixes_semantics hM]
-  rfl
+interpret_project_formula exactFormula {m} (w D I chain pr) ↔ Exact
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, ForcingTailCovariance.tailFixes_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingConditionGraphs.inverseGraph_semantics (M := M), ForcingConditionGraphs.compositionGraph_semantics (M := M),
+    ForcingTailCovariance.tailFixes_semantics hM]
 
 def resultFormula {m : Nat} (w D I mul q root chain H Q pr : Fin m) : Project.Formula 1 m :=
   (.conj (carrier D I mul q root H) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo pr H Q)) (.conj (classes w D chain H Q) (.conj (projection w D chain H pr) (.conj (ProjectSyntax.encode id (ForcingSupportSize.small Q w)) (exactFormula w D I chain pr))))))
 
-theorem resultFormula_freeClosed {m : Nat} (w D I mul q root chain H Q pr : Fin m) : (resultFormula w D I mul q root chain H Q pr).FreeClosed := by
-  simp -implicitDefEqProofs [resultFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,carrier_freeClosed,classes_freeClosed,projection_freeClosed,exactFormula_freeClosed]
-
-theorem resultFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D I mul q root chain H Q pr : Fin m) :
-    Project.Formula.satisfies env (resultFormula w D I mul q root chain H Q pr) ↔ Result (env.bound w) (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound root) (env.bound chain) (env.bound H) (env.bound Q) (env.bound pr) := by
-  simp only [resultFormula,Result,Project.Formula.satisfies_conj_iff,carrier_semantics hM,classes_semantics hM,projection_semantics hM,exactFormula_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.mapsTo_semantics (M := M),ForcingSupportSize.small_semantics (M := M)]
-  rfl
+interpret_project_formula resultFormula {m} (w D I mul q root chain H Q pr) ↔ Result
+  closed_with [ProjectSyntax.freeClosed, carrier_freeClosed, classes_freeClosed, projection_freeClosed,
+    exactFormula_freeClosed]
+  interpreted_with [carrier_semantics hM, classes_semantics hM, projection_semantics hM, exactFormula_semantics hM,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), ForcingSupportSize.mapsTo_semantics (M := M),
+    ForcingSupportSize.small_semantics (M := M)]
 
 end PPAC.Migration.ConstructionGermCosets

@@ -4,9 +4,7 @@ principal filter. Literal names descend by existing local-name inclusion. -/
 import PPAC.Migration.ForcingCodeLinks
 
 namespace PPAC.Migration.ForcingCodeLinkRepresentation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingSupportSize (MapsTo Injection)
 open ForcingProductFamily (Presentation)
@@ -17,14 +15,9 @@ open ConstructionFractionOrder (NatLe)
 open ForcingPrincipalFilter (EqF)
 open ForcingTailCodes (At Represents Entry)
 open ForcingCodeLinks (Links)
-open ForcingEligibleFamily (Data)
 open ForcingComponentFibers (VertexFiber ArrowMap)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 private theorem join (hM : FirstOrder.Theory.Models M nativeZF) {w n l : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
@@ -169,74 +162,5 @@ theorem at_of_represents_links
   exact at_congr hM Hdom env rho mul hm hp hd hg hc hEntry hRestricted he
 
 end Bridge
-
-
-/- The auxiliary coherence and gluing laws are obtained from the existing
-actual System and its literal quotient here, not added as endpoint premises. -/
-def constructionSentence {k : Nat} (Hdom : Formula (k+1)) (rho : Fin 7 → Fin k)
-    (I K B w mul one G F g q bound labels E diagrams objImage objects S mapImage maps root P Q gluePr zero vertices chain names d vertex tau a cls : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (ConstructionProbeSharedIntersections.conditionalJoins (rho 0) mul)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramCarrier.carrier (rho 0) I diagrams))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo objects diagrams objImage))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleFamily.family (orderFormula (rho 0) mul) Hdom id rho G F mul g q bound labels E diagrams objects))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleMapFamily.family (orderFormula (rho 0) mul) Hdom id rho G F mul g q bound labels E S maps))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleMapFamily.arrows (rho 0) mul diagrams S))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo maps S mapImage))
-    (.imp (ForcingEligibleSystem.system (rho 0) objects maps)
-    (.imp (ForcingComponentGluing.component (rho 0) I mul q objects maps root P)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo gluePr P Q))
-    (.imp (ForcingComponentGluing.classes (rho 0) I mul q objects maps P Q)
-    (.imp (ForcingComponentGluing.projection (rho 0) I mul q objects maps P gluePr)
-    (.imp (ConstructionComponentCarrier.carrier (rho 0) I mul q vertices)
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain)
-    (.imp (.mem (.bound d) (.bound (rho 3)))
-    (.imp (ForcingPrincipalFilter.principal (rho 3) d g)
-    (.imp (ForcingTailCodes.chainCode rho G F bound w names chain a)
-    (.imp (ForcingTailCodes.entry rho G F bound vertex tau)
-    (.imp (ForcingTailCodes.represents (orderFormula (rho 0) mul) Hdom id rho I G F mul g q bound labels E objects maps root gluePr w chain a cls)
-    (.iff (ForcingTailCodes.atName (orderFormula (rho 0) mul) Hdom id rho I G F mul g q bound labels E objects maps root gluePr vertex tau cls) (ForcingCodeLinks.links (orderFormula (rho 0) mul) id (rho 6) w (rho 0) I mul q chain d vertex tau a))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega_freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,
-      ForcingEligibleSystem.system_freeClosed,ForcingComponentGluing.component_freeClosed,
-      ForcingComponentGluing.classes_freeClosed,ForcingComponentGluing.projection_freeClosed,
-      ConstructionComponentCarrier.carrier_freeClosed,ConstructionComponentCofinal.chain_freeClosed,
-      ForcingPrincipalFilter.principal_freeClosed,ForcingTailCodes.chainCode_freeClosed,
-      ForcingTailCodes.entry_freeClosed,ForcingTailCodes.represents_freeClosed,
-      ForcingTailCodes.atName_freeClosed,ForcingCodeLinks.links_freeClosed]
-
-theorem construction_models {k : Nat} (Hdom : Formula (k+1)) (rho : Fin 7 → Fin k)
-    (I K B w mul one G F g q bound labels E diagrams objImage objects S mapImage maps root P Q gluePr zero vertices chain names d vertex tau a cls : Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence Hdom rho I K B w mul one G F g q bound labels E diagrams objImage objects S mapImage maps root P Q gluePr zero vertices chain names d vertex tau a cls)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ForcingDiagramCarrier.carrier_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingEligibleFamily.family_semantics (M := M),ForcingEligibleMapFamily.family_semantics (M := M),
-    ForcingEligibleMapFamily.arrows_semantics (M := M),ForcingEligibleSystem.system_semantics hM,
-    ForcingComponentGluing.component_semantics hM,ForcingComponentGluing.classes_semantics hM,
-    ForcingComponentGluing.projection_semantics hM,ConstructionComponentCarrier.carrier_semantics hM,
-    ConstructionComponentCofinal.chain_semantics hM,ForcingPrincipalFilter.principal_semantics,
-    ForcingTailCodes.chainCode_semantics hM,ForcingTailCodes.entry_semantics hM,
-    ForcingTailCodes.represents_semantics hM,ForcingTailCodes.atName_semantics hM,ForcingCodeLinks.links_semantics hM]
-  intro hm hp hw hJ hDiagrams hObj hObjFamily hMapFamily hS hMaps hSys hP hpr hQ hProjection hVertices hChain hd hg ha hEntry hRep
-  have hCoh := ForcingComponentFibers.coherent_of_system hM hm hJ hDiagrams hObj hS hMaps hSys (q := env q)
-  obtain ⟨hAll,hComm⟩ := ForcingComponentGluing.gluing_laws hM hm hJ hDiagrams hObj hS hMaps hSys hP hpr hQ hProjection
-  exact ⟨links_of_represents_at hM Hdom env rho mul hm hp hDiagrams hObj hObjFamily hMapFamily hCoh hAll hComm hw hChain hd hg hVertices hRep,
-    at_of_represents_links hM Hdom env rho mul hm hp hDiagrams hObj hObjFamily hMapFamily hCoh hAll hComm hw hChain hd hg ha.1 hEntry hRep⟩
-
-theorem construction_kernel_certificate {k : Nat} (Hdom : Formula (k+1)) (rho : Fin 7 → Fin k)
-    (I K B w mul one G F g q bound labels E diagrams objImage objects S mapImage maps root P Q gluePr zero vertices chain names d vertex tau a cls : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence Hdom rho I K B w mul one G F g q bound labels E diagrams objImage objects S mapImage maps root P Q gluePr zero vertices chain names d vertex tau a cls)) :=
-  ModelTransfer.derives (fun _ hM => construction_models Hdom rho I K B w mul one G F g q bound labels E diagrams objImage objects S mapImage maps root P Q gluePr zero vertices chain names d vertex tau a cls hM)
 
 end PPAC.Migration.ForcingCodeLinkRepresentation

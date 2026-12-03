@@ -15,19 +15,13 @@ theorem replace_agreement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (h5 : Derives Γ (SyntaxMixedImageCodeSyntax.termList w b a c L))
     (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y))) :
     Derives Γ (MemberPairAgreementSyntax.agreement w mode depth L R L a c x y) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let A := SyntaxForestSyntax.forest 2 w.castSucc.castSucc (SyntaxAtomSyntax.two x.castSucc.castSucc y.castSucc.castSucc) (Fin.last m).castSucc
-  let Δ := Context.add A (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] A : SyntaxForestSyntax.forest 2 w.castSucc.castSucc (SyntaxAtomSyntax.two x.castSucc.castSucc y.castSucc.castSucc) (Fin.last m).castSucc
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 := ZFContext.under_two hZ A
   have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise.raise := OrderedPairElimination.under_two h A
-  have h02 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (lift h0)
-  have h12 : Derives Δ (SyntaxNumeralSyntax.numeral 3 mode.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (lift h1)
-  have h22 : Derives Δ (OriginalTermTraceSyntax.metadata w.castSucc.castSucc depth.castSucc.castSucc L.castSucc.castSucc) := of_eq (by simp only [Formula.raise, OriginalTermTraceSyntax.metadata_rename]) (lift h2)
-  have h32 : Derives Δ (SyntaxIdentityMapSyntax.identityCode w.castSucc.castSucc a.castSucc.castSucc I.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxIdentityMapSyntax.identityCode_rename]) (lift h3)
-  have h42 : Derives Δ (IndexTermImageCodeSyntax.converted true w.castSucc.castSucc I.castSucc.castSucc R.castSucc.castSucc a.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc) := of_eq (by simp only [Formula.raise, IndexTermImageCodeSyntax.converted_rename]) (lift h4)
-  have h52 : Derives Δ (SyntaxMixedImageCodeSyntax.termList w.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc L.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termList_rename]) (lift h5)
+  move_facts lift with [h0 => h02, h1 => h12 : SyntaxNumeralSyntax.numeral_rename,
+    h2 => h22 : OriginalTermTraceSyntax.metadata_rename, h3 => h32 : SyntaxIdentityMapSyntax.identityCode_rename,
+    h4 => h42 : IndexTermImageCodeSyntax.converted_rename, h5 => h52 : SyntaxMixedImageCodeSyntax.termList_rename]
   have hT2 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (SyntaxAtomSyntax.two x.castSucc.castSucc y.castSucc.castSucc)) := of_eq (by simp only [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (lift hT)
   have hA : Derives Δ A := .hyp (Or.inl rfl)
   exact OriginalArgumentPairProgram.replace_iff hZ2 w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc L.castSucc.castSucc I.castSucc.castSucc R.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) x.castSucc.castSucc y.castSucc.castSucc h02 h12 h22 h32 h42 h52 hA hT2
@@ -43,20 +37,14 @@ theorem weaken_agreement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (h6 : Derives Γ (IndexTermImageCodeSyntax.converted false w J S b a B))
     (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y))) :
     Derives Γ (MemberPairAgreementSyntax.agreement w mode depth parameter R S a B x y) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let A := SyntaxForestSyntax.forest 2 w.castSucc.castSucc (SyntaxAtomSyntax.two x.castSucc.castSucc y.castSucc.castSucc) (Fin.last m).castSucc
-  let Δ := Context.add A (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] A : SyntaxForestSyntax.forest 2 w.castSucc.castSucc (SyntaxAtomSyntax.two x.castSucc.castSucc y.castSucc.castSucc) (Fin.last m).castSucc
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 := ZFContext.under_two hZ A
   have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise.raise := OrderedPairElimination.under_two h A
-  have h02 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (lift h0)
-  have h12 : Derives Δ (SyntaxNumeralSyntax.numeral 0 mode.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (lift h1)
-  have h22 : Derives Δ (OriginalTermTraceSyntax.metadata w.castSucc.castSucc depth.castSucc.castSucc parameter.castSucc.castSucc) := of_eq (by simp only [Formula.raise, OriginalTermTraceSyntax.metadata_rename]) (lift h2)
-  have h32 : Derives Δ (SyntaxIdentityMapSyntax.identityCode w.castSucc.castSucc a.castSucc.castSucc I.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxIdentityMapSyntax.identityCode_rename]) (lift h3)
-  have h42 : Derives Δ (SyntaxFreeShiftSyntax.shiftCode w.castSucc.castSucc b.castSucc.castSucc B.castSucc.castSucc J.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxFreeShiftSyntax.shiftCode_rename]) (lift h4)
-  have h52 : Derives Δ (IndexTermImageCodeSyntax.converted true w.castSucc.castSucc I.castSucc.castSucc R.castSucc.castSucc a.castSucc.castSucc a.castSucc.castSucc B.castSucc.castSucc) := of_eq (by simp only [Formula.raise, IndexTermImageCodeSyntax.converted_rename]) (lift h5)
-  have h62 : Derives Δ (IndexTermImageCodeSyntax.converted false w.castSucc.castSucc J.castSucc.castSucc S.castSucc.castSucc b.castSucc.castSucc a.castSucc.castSucc B.castSucc.castSucc) := of_eq (by simp only [Formula.raise, IndexTermImageCodeSyntax.converted_rename]) (lift h6)
+  move_facts lift with [h0 => h02, h1 => h12 : SyntaxNumeralSyntax.numeral_rename,
+    h2 => h22 : OriginalTermTraceSyntax.metadata_rename, h3 => h32 : SyntaxIdentityMapSyntax.identityCode_rename,
+    h4 => h42 : SyntaxFreeShiftSyntax.shiftCode_rename, h5 => h52 : IndexTermImageCodeSyntax.converted_rename,
+    h6 => h62 : IndexTermImageCodeSyntax.converted_rename]
   have hT2 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (SyntaxAtomSyntax.two x.castSucc.castSucc y.castSucc.castSucc)) := of_eq (by simp only [Formula.raise, ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (lift hT)
   have hA : Derives Δ A := .hyp (Or.inl rfl)
   exact OriginalArgumentPairProgram.weaken_iff hZ2 w.castSucc.castSucc mode.castSucc.castSucc depth.castSucc.castSucc parameter.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc B.castSucc.castSucc I.castSucc.castSucc J.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) x.castSucc.castSucc y.castSucc.castSucc h02 h12 h22 h32 h42 h52 h62 hA hT2

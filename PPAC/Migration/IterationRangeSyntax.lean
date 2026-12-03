@@ -10,13 +10,11 @@ def closedFiber {m} (c r : Fin m) : Formula m := .ex
 def closedUnion {m} (c : Fin m) : Formula m := .all
   ((Formula.mem (Fin.last m) c.castSucc).imp (closedFiber c.castSucc (Fin.last m)))
 
-theorem closedFiber_rename {m k} (c r : Fin m) (ρ : Fin m → Fin k) :
-    (closedFiber c r).rename ρ = closedFiber (ρ c) (ρ r) := by
-  simp only [closedFiber, Formula.rename, unionOf_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename closedFiber {m k} (c r) with ρ using
+  [Formula.rename, unionOf_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem closedUnion_rename {m k} (c : Fin m) (ρ : Fin m → Fin k) :
-    (closedUnion c).rename ρ = closedUnion (ρ c) := by
-  simp only [closedUnion, Formula.rename, closedFiber_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename closedUnion {m k} (c) with ρ using
+  [Formula.rename, closedFiber_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem range_at {m} {Γ : Context m} (c w z a r : Fin m) (hc : Derives Γ (IterationValueSyntax.range c w z a)) :
     Derives Γ ((Formula.mem r c).iff (imageValue w z a r)) := by

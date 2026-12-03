@@ -12,15 +12,10 @@ theorem point_fiber {p m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (f a z :
   have he : Derives Γ (hasValue (matrix f a z) ρ i) :=
     of_eq (by simp only [hasValue, matrix_rel, paramsUp])
       (SyntaxTermImagePrefixExistence.point_exists hZ w (ρ f) (ρ a) c d (ρ z) A i hw hf hA hi)
-  let Y := rel (matrix f a z) (paramsUp ρ) i.castSucc (Fin.last m)
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  apply Derives.exE (p := Y) he
-  have hY : Derives Ξ Y := .hyp (Or.inl rfl)
+  obtain_object hY : Y := rel (matrix f a z) (paramsUp ρ) i.castSucc (Fin.last m) from he in Ξ : Γ
   have hu : Derives Ξ (unique (matrix f a z) (paramsUp ρ) i.castSucc (Fin.last m)) := by
-    apply Derives.allI
-    apply Derives.impI
-    let Z := rel (matrix f a z) (paramsUp (paramsUp ρ)) i.castSucc.castSucc (Fin.last (m+1))
-    let Δ := Context.add Z (Context.image Formula.raise Ξ)
+    assume_object [1] Z : rel (matrix f a z) (paramsUp (paramsUp ρ)) i.castSucc.castSucc (Fin.last (m+1))
+      in_context Δ := (Context.image Formula.raise Ξ)
     have hZ2 := ZFContext.under (ZFContext.under hZ Y) Z
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw Y) Z)
     have hf2 : Derives Δ (imageMap w.castSucc.castSucc (ρ f).castSucc.castSucc (ρ a).castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) :=
@@ -39,25 +34,16 @@ theorem point_fiber {p m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (f a z :
 theorem total {p m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (f a z : Fin p) (ρ : Fin p → Fin m)
     (w c d A : Fin m) (hw : Derives Γ (omega w)) (hf : Derives Γ (imageMap w (ρ f) (ρ a) c d))
     (hA : Derives Γ (successor A (ρ a))) : Derives Γ (ReplacementPredicates.total (matrix f a z) ρ A) := by
-  apply Derives.allI
-  apply Derives.impI
-  let I := Formula.mem (Fin.last m) A.castSucc
-  let Δ := Context.add I (Context.image Formula.raise Γ)
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw I)
-  have hf1 : Derives Δ (imageMap w.castSucc (ρ f).castSucc (ρ a).castSucc c.castSucc d.castSucc) :=
-    of_eq (imageMap_rename w (ρ f) (ρ a) c d Fin.castSucc) (under hf I)
-  have hA1 : Derives Δ (successor A.castSucc (ρ a).castSucc) := of_eq (successor_rename A (ρ a) Fin.castSucc) (under hA I)
+  assume_object [1] I : Formula.mem (Fin.last m) A.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  move_facts (under · I) with [hw => hw1, hf => hf1 : imageMap_rename, hA => hA1 : successor_rename]
   exact point_fiber (ZFContext.under hZ I) f a z (paramsUp ρ) w.castSucc c.castSucc d.castSucc A.castSucc (Fin.last m) hw1 hf1 hA1 (.hyp (Or.inl rfl))
 
 theorem typed_outputs {p m} {Γ : Context m} (f a z : Fin p) (ρ : Fin p → Fin m) (w c d A : Fin m)
     (hf : Derives Γ (imageMap w (ρ f) (ρ a) c d)) (hz : Derives Γ (SyntaxTermSyntax.term w c d (ρ z))) :
     Derives Γ (SyntaxTermImageGraph.outputsTyped (matrix f a z) ρ w A c d) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let H := (Formula.mem (Fin.last m).castSucc A.castSucc.castSucc).conj
+  assume_object [2] H : (Formula.mem (Fin.last m).castSucc A.castSucc.castSucc).conj
     (rel (matrix f a z) (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1)))
-  let Δ := Context.add H (Context.image Formula.raise (Context.image Formula.raise Γ))
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hf2 : Derives Δ (imageMap w.castSucc.castSucc (ρ f).castSucc.castSucc (ρ a).castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise, imageMap_rename]) (SyntaxRenameBinders.under_2 hf H)
   have hz2 : Derives Δ (SyntaxTermSyntax.term w.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (ρ z).castSucc.castSucc) :=

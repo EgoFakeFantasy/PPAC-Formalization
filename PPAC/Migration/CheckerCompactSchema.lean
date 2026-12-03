@@ -59,10 +59,8 @@ private theorem produce {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     Derives Γ (existsFields groundOrder nameDomain w z f j count raw matrix forced sc) := by
   refine ForcingSchemaSeparation.with_source_matrix_at_site zf 0 w count z raw matrix sc ow origin _ ?_
   intro l Δ r source graph bound unused obj move native system renamed typed
-  have hw := of_eq (OmegaSyntax.omega_rename _ r) (move ow)
-  have hz := of_eq (OmegaSyntax.empty_rename _ r) (move empty)
-  have nf := of_eq (SyntaxNumeralSyntax.numeral_rename 42 _ r) (move free)
-  have nj := of_eq (SyntaxNumeralSyntax.numeral_rename 41 _ r) (move cond)
+  move_facts move with [ow => hw, empty => hz : OmegaSyntax.empty_rename,
+    free => nf : SyntaxNumeralSyntax.numeral_rename, cond => nj : SyntaxNumeralSyntax.numeral_rename]
   have run := ForcingCodeTotal.typed_total obj groundOrder nameDomain (r w) (r z) (r f) (r j) (r (sc 0)) source hw hz nf nj typed
   refine NativeProofQuotation.eliminate_objects obj 1 (fun s x =>
     (ForcingCodeRecursion.compiled groundOrder nameDomain (s (r w)) (s (r z)) (s (r f)) (s (r j)) (s (r (sc 0))) (s source) (x 0)).conj

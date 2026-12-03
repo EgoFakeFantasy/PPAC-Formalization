@@ -164,10 +164,8 @@ private theorem freeImages_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence 
     (w a f : Fin m) (hw : Derives Γ (omega w))
     (ha : Derives Γ (.mem a w)) (hf : Derives Γ (.mem f w)) :
     Derives Γ (existsFreeImages w a f) := by
-  let B := SyntaxIdentityMapSyntax.identityCode w.castSucc f.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (SyntaxIdentityCode.exists_code hZ w f hw hf)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := SyntaxIdentityMapSyntax.identityCode w.castSucc f.castSucc (Fin.last m)
+    from (SyntaxIdentityCode.exists_code hZ w f hw hf) in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hctx : Derives Δ (SyntaxTermSyntax.contexts w.castSucc a.castSucc f.castSucc) :=
     .conjI (under ha B) (under hf B)
@@ -232,9 +230,7 @@ private def body {n m} (φ : Template n)
 def compiledFor {n m} (φ : Template n)
     (w a x y q : Fin m) : Formula m := existsMany 5 (body φ w a x y q)
 
-theorem compiledFor_rename {n m l} (φ : Template n)
-    (w a x y q : Fin m) (r : Fin m → Fin l) :
-    (compiledFor φ w a x y q).rename r = compiledFor φ (r w) (r a) (r x) (r y) (r q) := by
+derive_rename compiledFor {n m l} (φ : Template n) (w a x y q : Fin m) (r : Fin m → Fin l) by
   simp only [compiledFor, existsMany_rename, body, matrix_rename, lift_old, lift_slot]
 
 def existsCompiledFor {n m} (φ : Template n)
@@ -323,8 +319,7 @@ private theorem assemble {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hN1 := of_eq (quotation_rename φ w t f N Fin.castSucc) (under hN B)
   have hU1 := of_eq (by simpa only [ProofTreeEntryFacts.args2_map] using
     SyntaxForestSyntax.forest_rename 2 w (SetLanguage.args2 y x) U Fin.castSucc) (under hU B)
-  have htU1 := of_eq (SyntaxMixedImageCodeSyntax.termList_rename w t a f U Fin.castSucc) (under htU B)
-  have hV1 := of_eq (freeImages_rename w a f V Fin.castSucc) (under hV B)
+  move_facts (under · B) with [htU => htU1 : SyntaxMixedImageCodeSyntax.termList_rename, hV => hV1]
   have hc := intro_compiledFor φ w.castSucc a.castSucc x.castSucc y.castSucc (Fin.last m)
     t.castSucc f.castSucc N.castSucc U.castSucc V.castSucc h1.ht h1.hf hN1 hU1 htU1 hV1 hB
   have ho : Derives Δ (existsCompiledFor φ w.castSucc a.castSucc x.castSucc y.castSucc) := by
@@ -417,10 +412,8 @@ theorem totalFor {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hx : Derives Γ (SyntaxTermSyntax.term w a z x))
     (hy : Derives Γ (SyntaxTermSyntax.term w a z y)) :
     Derives Γ (existsCompiledFor φ w a x y) := by
-  let B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (SyntaxNumerals.exists_numeral hZ 2 w hw)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last m))
+    from (SyntaxNumerals.exists_numeral hZ 2 w hw) in Δ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   let C := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
     (SyntaxNumeralSyntax.numeral (n+2) (Fin.last (m+1)))
@@ -499,34 +492,6 @@ theorem compiled_type {n m} {Γ : Context m} (equality : Bool) (R : Source.Formu
     (w a x y q : Fin m) (h : Derives Γ (compiled equality R w a x y q)) :
     Derives Γ (typed n w a q) :=
   compiledFor_type (template equality R) w a x y q h
-
-def sentence {n m} (equality : Bool) (R : Source.Formula (n+2)) (w a z x y : Fin m) : Source.Sentence :=
-  ((omega w).imp ((empty z).imp ((SyntaxTermSyntax.term w a z x).imp
-    ((SyntaxTermSyntax.term w a z y).imp (existsCompiled equality R w a x y))))).close
-
-def typeSentence {n m} (equality : Bool) (R : Source.Formula (n+2)) (w a x y q : Fin m) : Source.Sentence :=
-  ((compiled equality R w a x y q).imp (typed n w a q)).close
-
-theorem kernel_certificate {n m} (equality : Bool) (R : Source.Formula (n+2)) (w a z x y : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence equality R w a z x y)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact total (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) _)
-    equality R w a z x y (.hyp (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-theorem type_kernel_certificate {n m} (equality : Bool) (R : Source.Formula (n+2)) (w a x y q : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (typeSentence equality R w a x y q)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  exact compiled_type equality R w a x y q (.hyp (Or.inl rfl))
 
 
 private theorem freeImages_scope_subst {m} {Γ : Context m} (w a f g S : Fin m)
@@ -633,15 +598,9 @@ theorem uniqueFor {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hw : Derives Γ (omega w))
     (hq : Derives Γ (compiledFor φ w a x y q))
     (hv : Derives Γ (compiledFor φ w a x y v)) : Derives Γ (.equal q v) := by
-  let B := body φ w a x y q
-  let Δ := Context.add B (raisedContext 5 Γ)
-  apply HornBinderRules.eliminate_many 5 B _ hq
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 5, hB : B := body φ w a x y q from hq in Δ : Γ
   have hv1 := of_eq (compiledFor_rename φ w a x y v (old 5)) (HornBinderRules.under_body 5 hv B)
-  let C := body φ (old 5 w) (old 5 a) (old 5 x) (old 5 y) (old 5 v)
-  let Ξ := Context.add C (raisedContext 5 Δ)
-  apply HornBinderRules.eliminate_many 5 C _ hv1
-  have hC : Derives Ξ C := .hyp (Or.inl rfl)
+  obtain_objects 5, hC : C := body φ (old 5 w) (old 5 a) (old 5 x) (old 5 y) (old 5 v) from hv1 in Ξ : Δ
   have hw2 : Derives Ξ (omega (old 5 (old 5 w))) :=
     of_eq (by simp only [omega_rename])
       (HornBinderRules.under_body 5 (HornBinderRules.under_body 5 hw B) C)
@@ -661,88 +620,6 @@ theorem unique {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hv : Derives Γ (compiled equality R w a x y v)) : Derives Γ (.equal q v) :=
   uniqueFor hZ (template equality R) w a x y q v hw hq hv
 
-def uniqueOutput {n m} (equality : Bool) (R : Source.Formula (n+2)) (w a x y q : Fin m) : Formula m := .all
-  ((compiled equality R w.castSucc a.castSucc x.castSucc y.castSucc (Fin.last m)).imp (.equal (Fin.last m) q.castSucc))
-
-private theorem uniqueOutput_rename {n m l} (equality : Bool) (R : Source.Formula (n+2))
-    (w a x y q : Fin m) (r : Fin m → Fin l) :
-    (uniqueOutput equality R w a x y q).rename r = uniqueOutput equality R (r w) (r a) (r x) (r y) (r q) := by
-  simp only [uniqueOutput, Formula.rename, compiled_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-private theorem unique_output {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (equality : Bool) (R : Source.Formula (n+2)) (w a x y q : Fin m)
-    (hw : Derives Γ (omega w)) (hq : Derives Γ (compiled equality R w a x y q)) :
-    Derives Γ (uniqueOutput equality R w a x y q) := by
-  apply Derives.allI
-  apply Derives.impI
-  let B := compiled equality R w.castSucc a.castSucc x.castSucc y.castSucc (Fin.last m)
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hq1 := of_eq (compiled_rename equality R w a x y q Fin.castSucc) (under hq B)
-  exact unique (ZFContext.under hZ B) equality R w.castSucc a.castSucc x.castSucc y.castSucc
-    (Fin.last m) q.castSucc hw1 (.hyp (Or.inl rfl)) hq1
-
-/-- Typed unique output, with every witness still existential inside ZF. -/
-def fiber {n m} (equality : Bool) (R : Source.Formula (n+2)) (w a x y : Fin m) : Formula m := .ex
-  ((compiled equality R w.castSucc a.castSucc x.castSucc y.castSucc (Fin.last m)).conj
-    ((typed n w.castSucc a.castSucc (Fin.last m)).conj
-      (uniqueOutput equality R w.castSucc a.castSucc x.castSucc y.castSucc (Fin.last m))))
-
-private theorem fiber_rename {n m l} (equality : Bool) (R : Source.Formula (n+2))
-    (w a x y : Fin m) (r : Fin m → Fin l) :
-    (fiber equality R w a x y).rename r = fiber equality R (r w) (r a) (r x) (r y) := by
-  simp only [fiber, Formula.rename, compiled_rename, typed_rename, uniqueOutput_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem fiber_total {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (equality : Bool) (R : Source.Formula (n+2)) (w a z x y : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hx : Derives Γ (SyntaxTermSyntax.term w a z x)) (hy : Derives Γ (SyntaxTermSyntax.term w a z y)) :
-    Derives Γ (fiber equality R w a x y) := by
-  let B := compiled equality R w.castSucc a.castSucc x.castSucc y.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (total hZ equality R w a z x y hw hz hx hy)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have ht := compiled_type equality R w.castSucc a.castSucc x.castSucc y.castSucc (Fin.last m) hB
-  have hu := unique_output (ZFContext.under hZ B) equality R w.castSucc a.castSucc x.castSucc y.castSucc (Fin.last m) hw1 hB
-  have ho : Derives Δ (fiber equality R w.castSucc a.castSucc x.castSucc y.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    exact of_eq (by simp only [B, Formula.instantiate, Formula.rename, compiled_rename, typed_rename,
-      uniqueOutput_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI hB (.conjI ht hu))
-  exact of_eq (fiber_rename equality R w a x y Fin.castSucc).symm ho
-
-def uniqueSentence {n m} (equality : Bool) (R : Source.Formula (n+2)) (w a x y q v : Fin m) : Source.Sentence :=
-  ((omega w).imp ((compiled equality R w a x y q).imp
-    ((compiled equality R w a x y v).imp (.equal q v)))).close
-
-def fiberSentence {n m} (equality : Bool) (R : Source.Formula (n+2)) (w a z x y : Fin m) : Source.Sentence :=
-  ((omega w).imp ((empty z).imp ((SyntaxTermSyntax.term w a z x).imp
-    ((SyntaxTermSyntax.term w a z y).imp (fiber equality R w a x y))))).close
-
-theorem unique_kernel_certificate {n m} (equality : Bool) (R : Source.Formula (n+2)) (w a x y q v : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (uniqueSentence equality R w a x y q v)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact unique (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _)
-    equality R w a x y q v (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-theorem fiber_kernel_certificate {n m} (equality : Bool) (R : Source.Formula (n+2)) (w a z x y : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (fiberSentence equality R w a z x y)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact fiber_total (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) _)
-    equality R w a z x y (.hyp (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
 
 /- Public reuse ports for the next literal forcing guards. Existing private
 proofs and all previously public statements/bodies are unchanged. -/
@@ -759,9 +636,6 @@ theorem identityImages_rename {m l} (w a f S : Fin m) (r : Fin m → Fin l) :
     (identityImages w a f S).rename r = identityImages (r w) (r a) (r f) (r S) := freeImages_rename w a f S r
 
 def existsIdentityImages {m} (w a f : Fin m) : Formula m := existsFreeImages w a f
-
-theorem existsIdentityImages_rename {m l} (w a f : Fin m) (r : Fin m → Fin l) :
-    (existsIdentityImages w a f).rename r = existsIdentityImages (r w) (r a) (r f) := existsFreeImages_rename w a f r
 
 theorem identityImages_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a f : Fin m) (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hf : Derives Γ (.mem f w)) :

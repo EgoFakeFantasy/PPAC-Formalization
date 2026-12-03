@@ -12,10 +12,4 @@ theorem head_variables (rule : Rule) (hr : rule ∈ rules) :
   rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals decide
 
-theorem apply_original_rule {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (rule : Rule) (hr : rule ∈ rules)
-    (w r : Fin m) (env : Fin rule.arity → Fin m) (hw : Derives Γ (omega w))
-    (hn : Derives Γ (HornExprSyntax.environmentNat rule.arity w env))
-    (ht : Derives Γ (HornUniversalTraceRules.tracedMatrix rule w r env)) : Derives Γ (HornLookupConditionSyntax.condition w r) :=
-  HornUniversalTraceRules.apply_rule hZ rule hr (head_variables rule hr) w r env hw hn ht
-
 end PPAC.Migration.Internal.OriginalRuleHeadVariables

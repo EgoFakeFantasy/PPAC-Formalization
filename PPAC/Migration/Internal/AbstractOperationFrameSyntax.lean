@@ -1,4 +1,5 @@
-import PPAC.Migration.Internal.AbstractTopArgumentOperation
+import PPAC.Migration.Internal.AbstractTopVariable
+import PPAC.Migration.Internal.SmallModeArgumentFieldCompletion
 import PPAC.Migration.Internal.AbstractBinderVariable
 
 /-! 任意内部深度的mode1兼容frame：真实有类型码表及全部作用域变量的独立数值对应。 -/
@@ -20,13 +21,11 @@ def frame {m} (w mode depth P a b c e R S : Fin m) : Formula m :=
     ((SyntaxMixedImageCodeSyntax.termLists w a b c e R S).conj
       ((compatible true w depth a b R S).conj (compatible false w depth a b R S))))
 
-theorem point_rename {m l} (bound : Bool) (w depth a b R S i n q : Fin m) (ρ : Fin m → Fin l) :
-    (point bound w depth a b R S i n q).rename ρ = point bound (ρ w) (ρ depth) (ρ a) (ρ b) (ρ R) (ρ S) (ρ i) (ρ n) (ρ q) := by
+derive_rename point {m l} (bound : Bool) (w depth a b R S i n q : Fin m) (ρ : Fin m → Fin l) by
   simp only [point, Formula.rename, SyntaxVariableSyntax.code_rename, AbstractVariableValueSyntax.valueSpec_rename, StructuralListFieldSyntax.field_rename]
   cases bound <;> rfl
 
-theorem compatible_rename {m l} (bound : Bool) (w depth a b R S : Fin m) (ρ : Fin m → Fin l) :
-    (compatible bound w depth a b R S).rename ρ = compatible bound (ρ w) (ρ depth) (ρ a) (ρ b) (ρ R) (ρ S) := by
+derive_rename compatible {m l} (bound : Bool) (w depth a b R S : Fin m) (ρ : Fin m → Fin l) by
   simp only [compatible, Formula.rename, point_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem frame_rename {m l} (w mode depth P a b c e R S : Fin m) (ρ : Fin m → Fin l) :

@@ -3,20 +3,15 @@ Turn the accepted COMPLETE round into the actual definable unique successor
 for the outer ordinal recursion. Reuse the existing bounded-initial-segment
 L minimum and the existing nine-field tuple, with all source requests.
 No new choice/codec/recursor backend and no host WellFounded premise. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCompleteRound
 
 namespace PPAC.Migration.ConstructionSaturationStep
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRoundFields (ObjectFields MapFields Profiles)
 open ConstructionCompleteRound (ProbeFamilies MergerFamilies)
 open ForcingSupportSize (Small)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Candidate (hM : FirstOrder.Theory.Models M nativeZF)
     (w Q R top D mul e mark H C zero one K mu output : M.Carrier .set) : Prop :=
@@ -120,18 +115,18 @@ def candidate {m : Nat} (w Q R top D mul e mark H C zero one K mu output : Fin m
   Fin (m+8)) (5 : Fin (m+8)) (4 : Fin (m+8)) (3 : Fin (m+8)) (2 : Fin (m+8)) (1 : Fin (m+8)) (0 : Fin
   (m+8)))))))))))))))))))
 
-theorem candidate_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one K mu output : Fin m) :
-    (candidate w Q R top D mul e mark H C zero one K mu output).FreeClosed := by
-  simp -implicitDefEqProofs [candidate,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRoundSelection.pack_freeClosed,ConstructionRequestCarrier.carrier_freeClosed,ConstructionRoundStepSyntax.objectFields_freeClosed,ConstructionRoundStepSyntax.mapFields_freeClosed,ConstructionRoundStepSyntax.profiles_freeClosed,ConstructionCompleteRound.probeFamilies_freeClosed,ConstructionCompleteRound.mergerFamilies_freeClosed,ConstructionCompleteRound.built_freeClosed]
-
-theorem candidate_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one K mu output : Fin m) :
-    Project.Formula.satisfies env (candidate w Q R top D mul e mark H C zero one K mu output) ↔ Candidate hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound K) (env.bound mu) (env.bound output) := by
-  simp only [candidate,Candidate,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionRoundSelection.pack_semantics hM,ConstructionRequestCarrier.carrier_semantics hM,ConstructionRoundStepSyntax.objectFields_semantics hM,ConstructionRoundStepSyntax.mapFields_semantics hM,ConstructionRoundStepSyntax.profiles_semantics hM,ForcingSupportSize.small_semantics (M := M),ConstructionCompleteRound.probeFamilies_semantics hM,ConstructionCompleteRound.mergerFamilies_semantics hM,ConstructionCompleteRound.built_semantics hM]
-  rfl
+interpret_project_formula candidate {m} (w Q R top D mul e mark H C zero one K mu output) ↔ Candidate hM
+  closed_with [ProjectSyntax.freeClosed, ConstructionRoundSelection.pack_freeClosed,
+    ConstructionRequestCarrier.carrier_freeClosed, ConstructionRoundStepSyntax.objectFields_freeClosed,
+    ConstructionRoundStepSyntax.mapFields_freeClosed, ConstructionRoundStepSyntax.profiles_freeClosed,
+    ConstructionCompleteRound.probeFamilies_freeClosed, ConstructionCompleteRound.mergerFamilies_freeClosed,
+    ConstructionCompleteRound.built_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ConstructionRoundSelection.pack_semantics hM, ConstructionRequestCarrier.carrier_semantics hM,
+    ConstructionRoundStepSyntax.objectFields_semantics hM, ConstructionRoundStepSyntax.mapFields_semantics hM,
+    ConstructionRoundStepSyntax.profiles_semantics hM, ForcingSupportSize.small_semantics (M := M),
+    ConstructionCompleteRound.probeFamilies_semantics hM, ConstructionCompleteRound.mergerFamilies_semantics hM,
+    ConstructionCompleteRound.built_semantics hM]
 
 
 def picked {m : Nat} (w Q R top D mul e mark H C zero one K mu output : Fin m) : Project.Formula 1 m :=
@@ -142,18 +137,11 @@ def picked {m : Nat} (w Q R top D mul e mark H C zero one K mu output : Fin m) :
   zero.succ one.succ K.succ mu.succ (0 : Fin (m+1))))) (Project.Formula.extensionalEq (.bound output)
   (.bound zero))))
 
-theorem picked_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one K mu output : Fin m) :
-    (picked w Q R top D mul e mark H C zero one K mu output).FreeClosed := by
-  simp -implicitDefEqProofs [picked,Definitional.Formula.FreeClosed,candidate_freeClosed,InnerModel.js_less_m_freeClosed,Project.Formula.extensionalEq]
-
-theorem picked_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one K mu output : Fin m) :
-    Project.Formula.satisfies env (picked w Q R top D mul e mark H C zero one K mu output) ↔ Picked hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound K) (env.bound mu) (env.bound output) := by
-  simp only [picked,Picked,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_disj_iff,candidate_semantics hM,InnerModel.js_less_formula_l (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)),Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-  rfl
+interpret_project_formula picked {m} (w Q R top D mul e mark H C zero one K mu output) ↔ Picked hM
+  closed_with [candidate_freeClosed, InnerModel.js_less_m_freeClosed, Project.Formula.extensionalEq]
+  interpreted_with [candidate_semantics hM,
+    InnerModel.js_less_formula_l (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)),
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
 
 
 theorem picked_total (hM : FirstOrder.Theory.Models M nativeZF)
@@ -216,84 +204,6 @@ theorem exists_step (hM : FirstOrder.Theory.Models M nativeZF)
   have hn := candidate_exists hM hOrder hChoice hw hQ hR hCoordinates hone hTop hObj hz hzw hK hmu hpow hD hKSmall
   obtain ⟨output,hPicked,hUnique⟩ := picked_total hM hOrder w Q R top D mul e mark H C zero one K mu
   exact ⟨output,hPicked,picked_is_candidate hM hn hPicked,hUnique⟩
-
-def stepSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 15 (.imp (Project.Formula.isOmega (.bound (0 : Fin 15))) (.imp
-    (ConstructionFractionOrder.carrier (0 : Fin 15) (1 : Fin 15)) (.imp (ConstructionRealCuts.cutCarrier (0
-    : Fin 15) (1 : Fin 15) (2 : Fin 15)) (.imp (ConstructionFractionOrder.coordinates (0 : Fin 15) (12 : Fin
-    15) (11 : Fin 15) (11 : Fin 15)) (.imp (Project.Formula.isOrdinalOne (.bound (11 : Fin 15))) (.imp
-    (ConstructionRealCuts.principal (0 : Fin 15) (1 : Fin 15) (12 : Fin 15) (3 : Fin 15)) (.imp
-    (ConstructionRoundStepSyntax.objectFields (0 : Fin 15) (1 : Fin 15) (2 : Fin 15) (3 : Fin 15) (4 : Fin
-    15) (5 : Fin 15) (6 : Fin 15) (7 : Fin 15) (8 : Fin 15) (9 : Fin 15)) (.imp (Project.Formula.isEmpty
-    (.bound (10 : Fin 15))) (.imp (.mem (.bound (10 : Fin 15)) (.bound (0 : Fin 15))) (.imp (.existsE (.mem
-    (.bound (0 : Fin 16)) (.bound (13 : Fin 15).succ))) (.imp (Project.Formula.isInfiniteCardinal
-    PureKuratowskiProject.convention (.bound (0 : Fin 15)) (.bound (14 : Fin 15))) (.imp
-    (Project.Formula.isCardinalExponentiation PureKuratowskiProject.convention (.bound (14 : Fin 15))
-    (.bound (14 : Fin 15)) (.bound (0 : Fin 15))) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small
-    (4 : Fin 15) (14 : Fin 15))) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (13 : Fin 15) (14
-    : Fin 15))) (.existsE (.conj (picked (0 : Fin 15).succ (1 : Fin 15).succ (2 : Fin 15).succ (3 : Fin
-    15).succ (4 : Fin 15).succ (5 : Fin 15).succ (6 : Fin 15).succ (7 : Fin 15).succ (8 : Fin 15).succ (9 :
-    Fin 15).succ (10 : Fin 15).succ (11 : Fin 15).succ (13 : Fin 15).succ (14 : Fin 15).succ (0 : Fin 16))
-    (.conj (candidate (0 : Fin 15).succ (1 : Fin 15).succ (2 : Fin 15).succ (3 : Fin 15).succ (4 : Fin
-    15).succ (5 : Fin 15).succ (6 : Fin 15).succ (7 : Fin 15).succ (8 : Fin 15).succ (9 : Fin 15).succ (10 :
-    Fin 15).succ (11 : Fin 15).succ (13 : Fin 15).succ (14 : Fin 15).succ (0 : Fin 16)) (.forallE (.imp
-    (picked (0 : Fin 15).succ.succ (1 : Fin 15).succ.succ (2 : Fin 15).succ.succ (3 : Fin 15).succ.succ (4 :
-    Fin 15).succ.succ (5 : Fin 15).succ.succ (6 : Fin 15).succ.succ (7 : Fin 15).succ.succ (8 : Fin
-    15).succ.succ (9 : Fin 15).succ.succ (10 : Fin 15).succ.succ (11 : Fin 15).succ.succ (13 : Fin
-    15).succ.succ (14 : Fin 15).succ.succ (0 : Fin 17)) (Project.Formula.extensionalEq (.bound (0 : Fin 17))
-    (.bound (1 : Fin 17)))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,ConstructionFractionOrder.carrier_freeClosed,
-      ConstructionRealCuts.cutCarrier_freeClosed,ConstructionFractionOrder.coordinates_freeClosed,
-      Project.Formula.isOrdinalOne,ConstructionRealCuts.principal_freeClosed,
-      ConstructionRoundStepSyntax.objectFields_freeClosed,Project.Formula.isEmpty,
-      Project.Formula.isInfiniteCardinal,Project.Formula.isCardinalExponentiation,Project.Formula.isFunctionSpace,
-      picked_freeClosed,candidate_freeClosed,Project.Formula.extensionalEq]
-
-theorem step_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence stepSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) stepSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isOrdinalOne_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isCardinalExponentiation_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ConstructionFractionOrder.carrier_semantics hM,ConstructionRealCuts.cutCarrier_semantics hM,
-    ConstructionFractionOrder.coordinates_semantics hM,ConstructionRealCuts.principal_semantics hM,
-    ConstructionRoundStepSyntax.objectFields_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),picked_semantics hM,candidate_semantics hM]
-  exact fun hw hQ hR hCoordinates hone hTop hObj hz hzw hK hmu hpow hD hKSmall =>
-    exists_step hM hOrder hChoice hw hQ hR hCoordinates hone hTop hObj hz hzw hK hmu hpow hD hKSmall
-
-
-theorem step_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative stepSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM stepSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) stepSentence).mp
-    (step_models hL (ConstructionRoundSelection.l_order hM) hChoice)
 
 
 

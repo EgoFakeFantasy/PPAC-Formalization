@@ -16,13 +16,8 @@ theorem single_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Na
 
 theorem binary_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
     (w b f x y n : Fin m) (hw : Derives Γ (omega w)) (hc : Derives Γ (binaryCode kind w x y n)) :
-    Derives Γ ((FormulaCodeSyntax.formulaCode w n b f).iff (FormulaCodeBranchSyntax.binaryTypes w b f x y)) := by
-  have hk : kind = (0 : Fin 4) ∨ kind = 1 ∨ kind = 2 ∨ kind = 3 := by omega
-  rcases hk with rfl | rfl | rfl | rfl
-  · exact FormulaCodeKnownLogical.binary0_iff hZ w b f x y n hw hc
-  · exact FormulaCodeKnownLogical.binary1_iff hZ w b f x y n hw hc
-  · exact FormulaCodeKnownLogical.binary2_iff hZ w b f x y n hw hc
-  · exact FormulaCodeKnownLogical.binary3_iff hZ w b f x y n hw hc
+    Derives Γ ((FormulaCodeSyntax.formulaCode w n b f).iff (FormulaCodeBranchSyntax.binaryTypes w b f x y)) :=
+  SyntaxRenameLogicalConstruct.binary_types hZ kind w b f x y n hw hc
 
 theorem single_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)
     (valid : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))
@@ -41,16 +36,8 @@ theorem single_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag
   have hex : Derives Γ (.ex Q) := of_eq (by simp only [Q, SyntaxNodeSyntax.existsConstructor, singleCode]) he
   apply Derives.exE (p := Q) hex
   have hZ1 := ZFContext.under hZ Q
-  have hw1 : Derives Δ (omega w.castSucc) :=
-    of_eq (by simp only [Formula.raise, omega_rename]) (under hw Q)
-  have hi1 : Derives Δ (input w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc) :=
-    of_eq (by simp only [Formula.raise, input_rename]) (under hi Q)
-  have hc1 : Derives Δ (singleCode tag w.castSucc x.castSucc n.castSucc) :=
-    of_eq (by simp only [Formula.raise, singleCode_rename]) (under hc Q)
-  have hctx1 : Derives Δ (SyntaxTermSyntax.contexts w.castSucc c.castSucc d.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxTermSyntax.contexts_rename]) (under hctx Q)
-  have hx1 : Derives Δ (SyntaxMixedFormulaRecursiveSyntax.check advance w.castSucc x.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc X.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxMixedFormulaRecursiveSyntax.check_rename]) (under hx Q)
+  move_facts (under · Q) with [hw => hw1, hi => hi1 : input_rename, hc => hc1 : singleCode_rename,
+    hctx => hctx1 : SyntaxTermSyntax.contexts_rename, hx => hx1 : SyntaxMixedFormulaRecursiveSyntax.check_rename]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hb1 : Derives Δ (.mem x.castSucc n.castSucc) := under hb Q
   have htX := SyntaxMixedFormulaCheckUnique.target_type advance w.castSucc x.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc X.castSucc hx1
@@ -84,18 +71,9 @@ theorem binary_at_outputs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kin
   have hex : Derives Γ (.ex Q) := of_eq (by simp only [Q, SyntaxNodeSyntax.existsConstructor, binaryCode, SyntaxAtomSyntax.two_map]) he
   apply Derives.exE (p := Q) hex
   have hZ1 := ZFContext.under hZ Q
-  have hw1 : Derives Δ (omega w.castSucc) :=
-    of_eq (by simp only [Formula.raise, omega_rename]) (under hw Q)
-  have hi1 : Derives Δ (input w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc) :=
-    of_eq (by simp only [Formula.raise, input_rename]) (under hi Q)
-  have hc1 : Derives Δ (binaryCode kind w.castSucc x.castSucc y.castSucc n.castSucc) :=
-    of_eq (by simp only [Formula.raise, binaryCode_rename]) (under hc Q)
-  have hctx1 : Derives Δ (SyntaxTermSyntax.contexts w.castSucc c.castSucc d.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxTermSyntax.contexts_rename]) (under hctx Q)
-  have hx1 : Derives Δ (SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc x.castSucc X.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]) (under hx Q)
-  have hy1 : Derives Δ (SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc y.castSucc Y.castSucc) :=
-    of_eq (by simp only [Formula.raise, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]) (under hy Q)
+  move_facts (under · Q) with [hw => hw1, hi => hi1 : input_rename, hc => hc1 : binaryCode_rename,
+    hctx => hctx1 : SyntaxTermSyntax.contexts_rename, hx => hx1 : SyntaxMixedFormulaJudgmentSyntax.substituted_rename,
+    hy => hy1 : SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hb1 : Derives Δ ((Formula.mem x.castSucc n.castSucc).conj (.mem y.castSucc n.castSucc)) := of_eq (by simp only [Formula.raise, Formula.rename]) (under hb Q)
   have htX := SyntaxMixedFormulaJudgment.target_type w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc x.castSucc X.castSucc hx1

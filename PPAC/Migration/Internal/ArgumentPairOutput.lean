@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.OriginalArgumentForestProgram
+import PPAC.Migration.Internal.ArgumentForestProgramFields
 
 /-! 内部长度2有类型列表的实际双字段森林分解；索引和值均在对象存在量词中构造。 -/
 namespace PPAC.Migration.Internal.ArgumentPairOutput
@@ -16,9 +16,7 @@ theorem body_lift {m j} (w a b q : Fin m) (ρ : Fin m → Fin j) :
     (body w a b q).rename (lift 2 ρ) = body (ρ w) (ρ a) (ρ b) (ρ q) := by
   simp only [body, Formula.rename, typedInputs_rename, forest_rename, two_map, lift_old, lift_slot]
 
-theorem output_rename {m j} (w a b q : Fin m) (ρ : Fin m → Fin j) :
-    (output w a b q).rename ρ = output (ρ w) (ρ a) (ρ b) (ρ q) := by
-  simp only [output, existsMany_rename, body_lift]
+derive_rename output {m j} (w a b q) with ρ using [existsMany_rename, body_lift]
 
 theorem intro_output {m} {Γ : Context m} (w a b q x y : Fin m)
     (ht : Derives Γ (typedInputs 2 w a b (two x y))) (hf : Derives Γ (forest 2 w (two x y) q)) : Derives Γ (output w a b q) := by
@@ -36,13 +34,9 @@ theorem forest_of_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) (StructuralListFieldDecode.at_length hZ w q len hw hLength)
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hl1 : Derives Δ (numeral 2 len.castSucc) := of_eq (numeral_rename 2 len Fin.castSucc) (under hl B)
-  have hz1 : Derives Δ (numeral 0 zero.castSucc) := of_eq (numeral_rename 0 zero Fin.castSucc) (under hz B)
-  have ho1 : Derives Δ (numeral 1 one.castSucc) := of_eq (numeral_rename 1 one Fin.castSucc) (under ho B)
-  have hLength1 : Derives Δ (StructuralListLengthSyntax.hasLength w.castSucc q.castSucc len.castSucc) := of_eq (StructuralListLengthSyntax.hasLength_rename w q len Fin.castSucc) (under hLength B)
-  have hx1 : Derives Δ (StructuralListFieldSyntax.field w.castSucc q.castSucc zero.castSucc x.castSucc) := of_eq (StructuralListFieldSyntax.field_rename w q zero x Fin.castSucc) (under hx B)
-  have hy1 : Derives Δ (StructuralListFieldSyntax.field w.castSucc q.castSucc one.castSucc y.castSucc) := of_eq (StructuralListFieldSyntax.field_rename w q one y Fin.castSucc) (under hy B)
+  move_facts (under · B) with [hw => hw1, hl => hl1 : numeral_rename, hz => hz1 : numeral_rename,
+    ho => ho1 : numeral_rename, hLength => hLength1, hx => hx1 : StructuralListFieldSyntax.field_rename,
+    hy => hy1 : StructuralListFieldSyntax.field_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hZeroIn := SyntaxNumeralMembers.index_member hZ1 2 (0 : Fin 2) len.castSucc zero.castSucc hl1 hz1
   have hOneIn := SyntaxNumeralMembers.index_member hZ1 2 (1 : Fin 2) len.castSucc one.castSucc hl1 ho1
@@ -58,22 +52,16 @@ theorem at_indices {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w len zero one a b q : Fin m) (hw : Derives Γ (omega w))
     (hl : Derives Γ (numeral 2 len)) (hz : Derives Γ (numeral 0 zero)) (ho : Derives Γ (numeral 1 one))
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w len a b q)) : Derives Γ (output w a b q) := by
-  let X := (Formula.mem (Fin.last m) w.castSucc).conj (StructuralListFieldSyntax.field w.castSucc q.castSucc zero.castSucc (Fin.last m))
-  let Ξ := Context.add X (Context.image Formula.raise Γ)
-  apply Derives.exE (p := X) (StructuralListFieldValues.exists_value hZ w q zero hw (SyntaxNumerals.range hZ 0 w zero hw hz))
+  obtain_object X := (Formula.mem (Fin.last m) w.castSucc).conj (StructuralListFieldSyntax.field w.castSucc q.castSucc zero.castSucc (Fin.last m))
+    from (StructuralListFieldValues.exists_value hZ w q zero hw (SyntaxNumerals.range hZ 0 w zero hw hz)) in Ξ : Γ
   have hZ1 := ZFContext.under hZ X
-  have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw X)
-  have ho1 : Derives Ξ (numeral 1 one.castSucc) := of_eq (numeral_rename 1 one Fin.castSucc) (under ho X)
-  let Y := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (StructuralListFieldSyntax.field w.castSucc.castSucc q.castSucc.castSucc one.castSucc.castSucc (Fin.last (m+1)))
-  let Δ := Context.add Y (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := Y) (StructuralListFieldValues.exists_value hZ1 w.castSucc q.castSucc one.castSucc hw1 (SyntaxNumerals.range hZ1 1 _ _ hw1 ho1))
+  move_facts (under · X) with [hw => hw1, ho => ho1 : numeral_rename]
+  obtain_object Y := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (StructuralListFieldSyntax.field w.castSucc.castSucc q.castSucc.castSucc one.castSucc.castSucc (Fin.last (m+1)))
+    from (StructuralListFieldValues.exists_value hZ1 w.castSucc q.castSucc one.castSucc hw1 (SyntaxNumerals.range hZ1 1 _ _ hw1 ho1)) in Δ : Ξ
   have hZ2 := ZFContext.under hZ1 Y
   have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise.raise := under (under h X) Y
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (lift hw)
-  have hl2 : Derives Δ (numeral 2 len.castSucc.castSucc) := of_eq (by simp only [Formula.raise, numeral_rename]) (lift hl)
-  have hz2 : Derives Δ (numeral 0 zero.castSucc.castSucc) := of_eq (by simp only [Formula.raise, numeral_rename]) (lift hz)
-  have ho2 : Derives Δ (numeral 1 one.castSucc.castSucc) := of_eq (by simp only [Formula.raise, numeral_rename]) (lift ho)
-  have hL2 : Derives Δ (SyntaxMixedImageCodeSyntax.termList w.castSucc.castSucc len.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc q.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termList_rename]) (lift hL)
+  move_facts lift with [hw => hw2, hl => hl2 : numeral_rename, hz => hz2 : numeral_rename, ho => ho2 : numeral_rename,
+    hL => hL2 : SyntaxMixedImageCodeSyntax.termList_rename]
   have hX : Derives Ξ X := .hyp (Or.inl rfl)
   have hx2 : Derives Δ (StructuralListFieldSyntax.field w.castSucc.castSucc q.castSucc.castSucc zero.castSucc.castSucc (Fin.last m).castSucc) := of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ Fin.castSucc) (under (.conjR hX) Y)
   have hY : Derives Δ Y := .hyp (Or.inl rfl)
@@ -87,14 +75,12 @@ theorem at_indices {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
 theorem exists_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w len a b q : Fin m) (hw : Derives Γ (omega w)) (hl : Derives Γ (numeral 2 len))
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w len a b q)) : Derives Γ (output w a b q) := by
-  let Z := (Formula.mem (Fin.last m) w.castSucc).conj (numeral 0 (Fin.last m))
-  let Ξ := Context.add Z (Context.image Formula.raise Γ)
-  apply Derives.exE (p := Z) (SyntaxNumerals.exists_numeral hZ 0 w hw)
+  obtain_object Z := (Formula.mem (Fin.last m) w.castSucc).conj (numeral 0 (Fin.last m))
+    from (SyntaxNumerals.exists_numeral hZ 0 w hw) in Ξ : Γ
   have hZ1 := ZFContext.under hZ Z
   have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw Z)
-  let O := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (numeral 1 (Fin.last (m+1)))
-  let Δ := Context.add O (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := O) (SyntaxNumerals.exists_numeral hZ1 1 w.castSucc hw1)
+  obtain_object O := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (numeral 1 (Fin.last (m+1)))
+    from (SyntaxNumerals.exists_numeral hZ1 1 w.castSucc hw1) in Δ : Ξ
   have hZ2 := ZFContext.under hZ1 O
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under hw1 O)
   have hl2 : Derives Δ (numeral 2 len.castSucc.castSucc) := of_eq (by simp only [Formula.raise, numeral_rename]) (under (under hl Z) O)

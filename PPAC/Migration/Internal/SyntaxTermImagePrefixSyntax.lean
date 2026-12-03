@@ -36,9 +36,7 @@ theorem shifted_rename {m k} (f a i q : Fin m) (ρ : Fin m → Fin k) :
     (shifted f a i q).rename ρ = shifted (ρ f) (ρ a) (ρ i) (ρ q) := by
   simp only [shifted, shiftedBody, Formula.rename, successor_rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem value_rename {m k} (f a z i q : Fin m) (ρ : Fin m → Fin k) :
-    (value f a z i q).rename ρ = value (ρ f) (ρ a) (ρ z) (ρ i) (ρ q) := by
-  simp only [value, Formula.rename, empty_rename, shifted_rename]
+derive_rename value {m k} (f a z i q) with ρ using [Formula.rename, empty_rename, shifted_rename]
 
 theorem matrix_rel {p m} (f a z : Fin p) (ρ : Fin p → Fin m) (i q : Fin m) :
     rel (matrix f a z) ρ i q = value (ρ f) (ρ a) (ρ z) i q := by
@@ -48,17 +46,13 @@ theorem law_rename {m k} (f a z A g : Fin m) (ρ : Fin m → Fin k) :
     (law f a z A g).rename ρ = law (ρ f) (ρ a) (ρ z) (ρ A) (ρ g) := by
   simp only [law, Formula.iff, Formula.rename, edge_rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem graph_rename {m k} (f a z A g : Fin m) (ρ : Fin m → Fin k) :
-    (graph f a z A g).rename ρ = graph (ρ f) (ρ a) (ρ z) (ρ A) (ρ g) := by
-  simp only [graph, Formula.rename, functionOn_rename, law_rename]
+derive_rename graph {m k} (f a z A g) with ρ using [Formula.rename, functionOn_rename, law_rename]
 
-theorem prefixed_rename {m k} (w f a c d z A g : Fin m) (ρ : Fin m → Fin k) :
-    (prefixed w f a c d z A g).rename ρ = prefixed (ρ w) (ρ f) (ρ a) (ρ c) (ρ d) (ρ z) (ρ A) (ρ g) := by
-  simp only [prefixed, Formula.rename, imageMap_rename, SyntaxTermSyntax.term_rename, successor_rename, graph_rename]
+derive_rename prefixed {m k} (w f a c d z A g) with ρ using
+  [Formula.rename, imageMap_rename, SyntaxTermSyntax.term_rename, successor_rename, graph_rename]
 
-theorem existsPrefix_rename {m k} (w f a c d z A : Fin m) (ρ : Fin m → Fin k) :
-    (existsPrefix w f a c d z A).rename ρ = existsPrefix (ρ w) (ρ f) (ρ a) (ρ c) (ρ d) (ρ z) (ρ A) := by
-  simp only [existsPrefix, Formula.rename, prefixed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsPrefix {m k} (w f a c d z A) with ρ using
+  [Formula.rename, prefixed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_graph {p m} (f a z : Fin p) (ρ : Fin p → Fin m) (A g : Fin m) :
     RelationGraphSyntax.functionGraph (matrix f a z) ρ A g = graph (ρ f) (ρ a) (ρ z) A g := by

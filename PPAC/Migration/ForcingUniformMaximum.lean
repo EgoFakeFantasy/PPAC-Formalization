@@ -4,29 +4,20 @@ uniformization. Actual internal family, not an external choice function. -/
 import PPAC.Migration.ForcingActualOrdinalChoice
 
 namespace PPAC.Migration.ForcingUniformMaximum
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
-open Source.SetLanguage (args1 args2 args3)
 open ForcingFormula (Force)
-open ForcingAtomicRelations (Forces)
 open ForcingMapConditions (MapRel)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
 open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingSupportSize (Injection Small)
 open ForcingSupportedNames (Supported Range)
-open ForcingCheckName (Checked)
 open ForcingSupportingRoot (Code)
 open ForcingCohenConditions (Condition)
 open ForcingConditionGraphs (FunctionOn)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 1800000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Source uniform_maximum_dense roots. The same q and zq are prepared
 BEFORE any family member or maximum witness is selected. -/
@@ -165,10 +156,6 @@ private def allParams {k : Nat} : (n : Nat) → Formula (k+n) → Formula k
   | 0, phi => phi
   | n+1, phi => allParams n (.all phi)
 
-private def someParams {k : Nat} : (n : Nat) → Formula (k+n) → Formula k
-  | 0, phi => phi
-  | n+1, phi => someParams n (.ex phi)
-
 private theorem allParams_semantics {k n : Nat} (env : Fin k → M.Carrier .set) (phi : Formula (k+n)) :
     Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (allParams n phi) ↔
       ∀ v : Fin n → M.Carrier .set, Formula.Realize (Project.FirstOrderSemantics.reduct M).mem (extend env n v) phi := by
@@ -183,21 +170,6 @@ private theorem allParams_semantics {k n : Nat} (env : Fin k → M.Carrier .set)
       exact h (fun j => v j.castSucc) (v (Fin.last n))
     · intro h v x
       simpa only [extend,Fin.lastCases_last,Fin.lastCases_castSucc] using h (Fin.lastCases x v)
-
-private theorem someParams_semantics {k n : Nat} (env : Fin k → M.Carrier .set) (phi : Formula (k+n)) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (someParams n phi) ↔
-      ∃ v : Fin n → M.Carrier .set, Formula.Realize (Project.FirstOrderSemantics.reduct M).mem (extend env n v) phi := by
-  induction n with
-  | zero => exact ⟨fun h => ⟨Fin.elim0,h⟩,fun ⟨_,h⟩ => h⟩
-  | succ n ih =>
-    rw [someParams,ih]
-    change (∃ v x, Formula.Realize (Project.FirstOrderSemantics.reduct M).mem
-      (Fin.lastCases x (extend env n v)) phi) ↔ _
-    constructor
-    · rintro ⟨v,x,h⟩
-      exact ⟨Fin.lastCases x v,by simpa only [extend,Fin.lastCases_last,Fin.lastCases_castSucc] using h⟩
-    · rintro ⟨v,h⟩
-      exact ⟨(fun j => v j.castSucc),v (Fin.last n),h⟩
 
 private theorem pointwise (hM : FirstOrder.Theory.Models M nativeZF)
     (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k n : Nat}
@@ -467,180 +439,5 @@ theorem uniform_maximum_dense (hM : FirstOrder.Theory.Models M nativeZF)
     exact hForced
   obtain ⟨f,hf,hSelected⟩ := choose_family hM hChoice env rho G F mul Hq zq X Q phi hEach
   exact ⟨zq,Hq,f,hzqW,hzqStart,hGroup,hHqF,hf,hSelected⟩
-
-/-- One actual internal function graph, including original functionOn,
-common support and the SAME condition for every index and parameter tuple. -/
-def resultFormula {k n : Nat} (rho : Fin 7 → Fin k) (I G F mul start X : Fin k)
-    (Q : Formula (k+1+n)) (phi : Formula (n+1)) : Formula k :=
-  let b : Fin k → Fin (k+3) := fun j => j.castSucc.castSucc.castSucc
-  let out := (Fin.last k).castSucc.castSucc
-  let Hq := (Fin.last (k+1)).castSucc
-  let f := Fin.last (k+2)
-  .ex (.ex (.ex ((Formula.mem out (b (rho 6))).conj
-    ((ReplacementPredicates.rel (orderFormula (rho 0) mul) b out (b start)).conj
-      ((ForcingConjugationGraph.subgroup (b I) (b G) Hq).conj
-        ((Formula.mem Hq (b F)).conj ((Source.SetLanguage.functionOn f (b X)).conj
-          (.all (.all ((Source.SetLanguage.edge f.castSucc.castSucc (Fin.last (k+3)).castSucc (Fin.last (k+4))).imp
-            (selected b rho G F mul Hq out Q phi)))))))))))
-
-theorem resultFormula_semantics {k n : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
-    (I G F mul start X : Fin k) (Q : Formula (k+1+n)) (phi : Formula (n+1)) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (resultFormula rho I G F mul start X Q phi) ↔
-      Result env rho I G F mul (env start) (env X) Q phi := by
-  simp only [resultFormula,Result,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
-    ForcingConjugationGraph.subgroup_semantics,ForcingConditionGraphs.functionOn_semantics (M := M),
-    KuratowskiZF.source_edge,selected_semantics,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-
-private def totalFormula {k n : Nat} (X : Fin k) (Q : Formula (k+1+n)) : Formula k :=
-  .all ((Formula.mem (Fin.last k) X.castSucc).imp (someParams n Q))
-
-private theorem totalFormula_semantics {k n : Nat} (env : Fin k → M.Carrier .set) (X : Fin k) (Q : Formula (k+1+n)) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (totalFormula X Q) ↔
-      ∀ i, (Project.FirstOrderSemantics.reduct M).mem i (env X) → ∃ v, ParameterSpec env Q i v := by
-  simp only [totalFormula,Formula.Realize,someParams_semantics,ParameterSpec,Fin.lastCases_castSucc,Fin.lastCases_last]
-
-private def uniqueFormula {k n : Nat} (X : Fin k) (Q : Formula (k+1+n)) : Formula k :=
-  let second : Fin (k+1+n) → Fin (k+1+n+n) :=
-    Fin.addCases (fun j => Fin.castAdd n (Fin.castAdd n j)) (Fin.natAdd (k+1+n))
-  let equations : Formula (k+1+n+n) := ForcingSound.conjunction ((List.finRange n).map (fun j =>
-    Formula.equal (Fin.castAdd n (Fin.natAdd (k+1) j)) (Fin.natAdd (k+1+n) j)))
-  .all ((Formula.mem (Fin.last k) X.castSucc).imp
-    (allParams n (allParams n ((Q.rename (Fin.castAdd n)).imp ((Q.rename second).imp equations)))))
-
-private theorem uniqueFormula_semantics {k n : Nat} (env : Fin k → M.Carrier .set) (X : Fin k) (Q : Formula (k+1+n)) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (uniqueFormula X Q) ↔
-      ∀ i, (Project.FirstOrderSemantics.reduct M).mem i (env X) → ∀ v v',
-        ParameterSpec env Q i v → ParameterSpec env Q i v' → v = v' := by
-  have hQ (i : M.Carrier .set) (v v' : Fin n → M.Carrier .set) :
-      (fun j => extend (extend (Fin.lastCases i env) n v) n v'
-        (Fin.addCases (fun j => Fin.castAdd n (Fin.castAdd n j)) (Fin.natAdd (k+1+n)) j)) =
-        extend (Fin.lastCases i env) n v' := by
-    funext j
-    refine Fin.addCases (fun a => ?_) (fun a => ?_) j
-    · simp only [Fin.addCases_left,extend_base]
-    · simp only [Fin.addCases_right,extend_variable]
-  simp only [uniqueFormula,Formula.Realize,allParams_semantics,DefinableMinimaChoice.realize_rename,
-    ForcingTupleStabilizer.finite_conjunction,extend_base,extend_variable,hQ,ParameterSpec,
-    Fin.lastCases_castSucc,Fin.lastCases_last]
-  constructor
-  · intro h i hi v v' hv hv'
-    exact funext (h i hi v v' hv hv')
-  · intro h i hi v v' hv hv' j
-    exact congrFun (h i hi v v' hv hv') j
-
-private def fixedInput {k n : Nat} (rho : Fin 7 → Fin k) (S X : Fin k) (Q : Formula (k+1+n)) : Formula k :=
-  let b : Fin k → Fin (k+1+n) := fun j => Fin.castAdd n j.castSucc
-  .all ((Formula.mem (Fin.last k) X.castSucc).imp (allParams n (Q.imp
-    (ForcingSupportingRoot.tupleSupported (fun j => b (rho j)) (b S) (Fin.natAdd (k+1))))))
-
-private theorem fixedInput_semantics {k n : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
-    (S X : Fin k) (Q : Formula (k+1+n)) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (fixedInput rho S X Q) ↔
-      ∀ i, (Project.FirstOrderSemantics.reduct M).mem i (env X) → ∀ v, ParameterSpec env Q i v →
-        ∀ j, Supported (fun a => env (rho a)) (env S) (v j) := by
-  simp only [fixedInput,Formula.Realize,allParams_semantics,ForcingSupportingRoot.tupleSupported_semantics (M := M),
-    extend_base,extend_variable,ParameterSpec,Fin.lastCases_castSucc,Fin.lastCases_last]
-
-private def forcedInput {k n : Nat} (rho : Fin 7 → Fin k) (G F mul start X : Fin k)
-    (Q : Formula (k+1+n)) (phi : Formula (n+1)) : Formula k :=
-  let b : Fin k → Fin (k+1+n) := fun j => Fin.castAdd n j.castSucc
-  .all ((Formula.mem (Fin.last k) X.castSucc).imp (allParams n (Q.imp
-    (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) b
-      (Fin.natAdd (k+1)) (b (rho 6)) (b start) (.ex phi)))))
-
-private theorem forcedInput_semantics {k n : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
-    (G F mul start X : Fin k) (Q : Formula (k+1+n)) (phi : Formula (n+1)) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (forcedInput rho G F mul start X Q phi) ↔
-      ∀ i, (Project.FirstOrderSemantics.reduct M).mem i (env X) → ∀ v, ParameterSpec env Q i v →
-        Force (orderFormula (rho 0) mul) (domain rho G F) env v (env (rho 6)) (env start) (.ex phi) := by
-  simp only [forcedInput,Formula.Realize,allParams_semantics,ForcingFormula.formula_semantics,
-    extend_base,extend_variable,ParameterSpec,Fin.lastCases_castSucc,Fin.lastCases_last]
-
-def inputs {k n : Nat} (rho : Fin 7 → Fin k) (G F mul S start X : Fin k)
-    (Q : Formula (k+1+n)) (phi : Formula (n+1)) : Formula k :=
-  (totalFormula X Q).conj ((uniqueFormula X Q).conj ((fixedInput rho S X Q).conj
-    (forcedInput rho G F mul start X Q phi)))
-
-theorem inputs_semantics {k n : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
-    (G F mul S start X : Fin k) (Q : Formula (k+1+n)) (phi : Formula (n+1)) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (inputs rho G F mul S start X Q phi) ↔
-      Inputs env rho G F mul (env S) (env start) (env X) Q phi := by
-  simp only [inputs,Inputs,Formula.Realize,totalFormula_semantics,uniqueFormula_semantics,fixedInput_semantics,forcedInput_semantics]
-
-
-def sentence {k n : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa unit mark H C incoming base I K B G F mul index S start X : Fin k)
-    (Q : Formula (k+1+n)) (phi : Formula (n+1)) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    ([Project.Formula.isOmega (.bound w),
-      Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu),
-      ConstructionSaturationIndex.hartogs mu I,
-      ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu),
-      ConstructionSaturationCardinals.cardinalsF (rho 0) mul mark mu,
-      ConstructionSaturationMergers.allMergers w history kappa,
-      ConstructionTowerHistory.row history kappa (rho 0) mul unit mark H C incoming base kappa,
-      ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul unit),
-      ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)),
-      ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G),
-      ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F),
-      .mem (.bound mark) (.bound (rho 0)),
-      ForcingRootProbes.rootProbes index (rho 0) mul unit mark,
-      .neg (ProjectSyntax.encode id (ForcingSupportSize.small index w)),
-      .mem (.bound S) (.bound F),
-      .mem (.bound start) (.bound (rho 6)),
-      ProjectSyntax.encode id (inputs rho G F mul S start X Q phi)].foldr Definitional.Formula.imp
-        (ProjectSyntax.encode id (resultFormula rho I G F mul start X Q phi)))
-  freeClosed := by
-    simp -implicitDefEqProofs [List.foldr,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,Project.Formula.isInfiniteCardinal,ConstructionSaturationIndex.hartogs_freeClosed,
-      ConstructionSaturationCardinals.cardinalsF_freeClosed,ConstructionSaturationMergers.allMergers_freeClosed,
-      ConstructionTowerHistory.row_freeClosed,ForcingRootProbes.rootProbes_freeClosed]
-
-theorem models {k n : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa unit mark H C incoming base I K B G F mul index S start X : Fin k)
-    (Q : Formula (k+1+n)) (phi : Formula (n+1))
-    (hM : FirstOrder.Theory.Models M nativeZF) (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (sentence rho w mu history kappa unit mark H C incoming base I K B G F mul index S start X Q phi)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [List.foldr,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ConstructionSaturationIndex.hartogs_semantics hM,ConstructionSaturationCardinals.cardinalsF_semantics hM,
-    ConstructionSaturationMergers.allMergers_semantics hM,ConstructionTowerHistory.row_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.small_semantics (M := M),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLabelPermutations.carrier_semantics (M := M),ForcingSupportFilter.filter_semantics (M := M),
-    ForcingRootProbes.rootProbes_semantics hM,inputs_semantics,resultFormula_semantics,id_eq]
-  intro hw hMu hI hD hCard hMergers hRow hm hPres hG hFilter hMark hProbes hIndex hSF hStart hInputs
-  exact uniform_maximum_dense hM hChoice env rho w mu history kappa unit mark H C incoming base I K B G F mul index
-    Q phi (env S) (env start) (env X) hw hMu hI hD hCard hMergers hRow hm hPres hG hFilter hMark hProbes hIndex hSF hStart hInputs
-
-/-- Existing internal L discharges the source ground Choice. The ordinary
-nativeZF original kernel proves the SAME L-relative uniform FAMILY theorem. -/
-theorem kernel_certificate {k n : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa unit mark H C incoming base I K B G F mul index S start X : Fin k)
-    (Q : Formula (k+1+n)) (phi : Formula (n+1)) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (ConstructibleGround.relative
-      (sentence rho w mu history kappa unit mark H C incoming base I K B G F mul index S start X Q phi))) := by
-  apply ModelTransfer.derives
-  intro N hN
-  have hL := ConstructibleSource.model_zf hN
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hN)
-  obtain ⟨witness,_⟩ := ZF.exists_omega (ModelTransfer.project_models_iff.mp hL)
-  let env : Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hN)) 0 := ⟨Fin.elim0,fun _ => witness⟩
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hN
-  exact (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hL) _).mp
-    (models rho w mu history kappa unit mark H C incoming base I K B G F mul index S start X Q phi hL hChoice)
 
 end PPAC.Migration.ForcingUniformMaximum

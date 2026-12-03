@@ -3,15 +3,9 @@ comparison of all internal cuts; no additional real-field construction. -/
 import PPAC.Migration.ConstructionCutArithmetic
 
 namespace PPAC.Migration.ConstructionCutMinimum
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionRealCuts
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Value (a b c : M.Carrier .set) : Prop := ∀ p,
   (Project.FirstOrderSemantics.reduct M).mem p c ↔
@@ -61,25 +55,5 @@ theorem value_nonempty (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M
   rcases value_cases hM hw hQ ha hb hc with rfl | rfl
   · exact han
   · exact hbn
-
-def Total (R : M.Carrier .set) : Prop := ∀ a b,
-  (Project.FirstOrderSemantics.reduct M).mem a R → (Project.FirstOrderSemantics.reduct M).mem b R →
-    ∃ c, (Project.FirstOrderSemantics.reduct M).mem c R ∧ Value a b c ∧
-      Subset c a ∧ Subset c b ∧ (c = a ∨ c = b) ∧
-      ((∃ p, (Project.FirstOrderSemantics.reduct M).mem p a) →
-        (∃ p, (Project.FirstOrderSemantics.reduct M).mem p b) →
-        ∃ p, (Project.FirstOrderSemantics.reduct M).mem p c) ∧
-      ∀ d, Value a b d → d = c
-
-theorem total (hM : FirstOrder.Theory.Models M nativeZF) {w Q R : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (hR : CutCarrier hM w Q R) : Total R := by
-  intro a b ha hb
-  have hA := (hR a).mp ha
-  have hB := (hR b).mp hb
-  obtain ⟨c,hc,hv⟩ := exists_minimum hM hw hQ hA hB
-  exact ⟨c,(hR c).mpr hc,hv,(value_bounds hv).1,(value_bounds hv).2,
-    value_cases hM hw hQ hA hB hv,value_nonempty hM hw hQ hA hB hv,
-    fun d hd => value_unique hM hd hv⟩
 
 end PPAC.Migration.ConstructionCutMinimum

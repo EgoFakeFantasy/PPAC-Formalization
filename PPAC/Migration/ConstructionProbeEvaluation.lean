@@ -1,23 +1,18 @@
 /- Pinned ProbeWords.Raw.eval, using the existing native bounded recursion.
    A reversed letter sequence f:n->S is evaluated in a Word-valued history
    of length n+1. No external List or well-foundedness assumption is used. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeLetterAction
 
 namespace PPAC.Migration.ConstructionProbeEvaluation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw ConstructionProbeRawAction
 open ConstructionProbeWord (WordCarrier word_raw)
 open ConstructionProbeLetterAction (LetterAct letterAct_total letterAct_unique letterAct_word)
 open ConstructionProbeAlphabet (Alphabet)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Step (w D S zero mul A b W E f x input H y : M.Carrier .set) : Prop := ∃ k,
   (Project.FirstOrderSemantics.reduct M).mem k w ∧ MapsTo k W H ∧
@@ -131,24 +126,14 @@ def step {m : Nat} (w D S zero mul A b W E f x input H y : Fin m) : Project.Form
             (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge H.succ.succ.succ.succ 2 0))
               (ConstructionProbeLetterAction.letterAct w.succ.succ.succ.succ D.succ.succ.succ.succ S.succ.succ.succ.succ zero.succ.succ.succ.succ mul.succ.succ.succ.succ A.succ.succ.succ.succ b.succ.succ.succ.succ W.succ.succ.succ.succ E.succ.succ.succ.succ 1 0 y.succ.succ.succ.succ))))))))))
 
-theorem step_freeClosed {m : Nat} (w D S zero mul A b W E f x input H y : Fin m) :
-    (step w D S zero mul A b W E f x input H y).FreeClosed := by
-  simp -implicitDefEqProofs [step,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    Project.Formula.isEmpty,Project.Formula.isSuccessor,Project.Formula.extensionalEq_freeClosed_iff,
-    ConstructionProbeRawActionSyntax.oldAct_freeClosed,ConstructionProbeLetterAction.letterAct_freeClosed]
-
-theorem step_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
-    (w D S zero mul A b W E f x input H y : Fin m) :
-    Project.Formula.satisfies env (step w D S zero mul A b W E f x input H y) ↔
-      Step (env.bound w) (env.bound D) (env.bound S) (env.bound zero) (env.bound mul) (env.bound A) (env.bound b) (env.bound W) (env.bound E) (env.bound f) (env.bound x) (env.bound input) (env.bound H) (env.bound y) := by
-  simp only [step,Step,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_isSuccessor_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.mapsTo_semantics (M := M),KuratowskiZF.source_edge,
-    ConstructionProbeRawActionSyntax.oldAct_semantics hM,ConstructionProbeLetterAction.letterAct_semantics hM]
-  rfl
+interpret_project_formula step {m} (w D S zero mul A b W E f x input H y) ↔ Step
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.isEmpty, Project.Formula.isSuccessor,
+    Project.Formula.extensionalEq_freeClosed_iff, ConstructionProbeRawActionSyntax.oldAct_freeClosed,
+    ConstructionProbeLetterAction.letterAct_freeClosed]
+  interpreted_with [Project.Formula.satisfies_isEmpty_iff, Project.Formula.satisfies_isSuccessor_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), ForcingSupportSize.mapsTo_semantics (M := M),
+    KuratowskiZF.source_edge, ConstructionProbeRawActionSyntax.oldAct_semantics hM,
+    ConstructionProbeLetterAction.letterAct_semantics hM]
 
 def stepSchema {m : Nat} (w D S zero mul A b W E f x input : Fin m) : Project.BinarySchema m where
   body := step w.succ.succ D.succ.succ S.succ.succ zero.succ.succ mul.succ.succ A.succ.succ b.succ.succ W.succ.succ E.succ.succ f.succ.succ x.succ.succ input.succ.succ 1 0

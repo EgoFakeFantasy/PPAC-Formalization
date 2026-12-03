@@ -5,21 +5,15 @@ import PPAC.Migration.ForcingSubsetImage
 import PPAC.Migration.ForcingOrdinalDecision
 
 namespace PPAC.Migration.ForcingLeastOccurrence
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces)
 open ForcingClassEvaluation (Predicate)
 open ForcingRelationGraphForcing (Holds)
 open ForcingRawRank (Ordinal)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 1200000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Source subtype membership is explicit; smaller indices use the SAME
 internal ordinal membership relation. Names/conditions remain unrestricted. -/
@@ -204,61 +198,5 @@ def Dense {k : Nat} (useLeast : Bool) (L : Formula (k+2)) (Q : Formula (k+3))
     ∃ r, (Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel L env r q ∧
       ∃ i, (Project.FirstOrderSemantics.reduct M).mem i O ∧
         (if useLeast then At L Q env P O r x i else Holds Q env r x i)
-
-def densely {k m : Nat} (useLeast : Bool) (L : Formula (k+2)) (Q : Formula (k+3))
-    (base : Fin k → Fin m) (P O p x : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) P.castSucc).imp
-    ((ReplacementPredicates.rel L (fun j => (base j).castSucc) (Fin.last m) p.castSucc).imp
-      (.ex ((Formula.mem (Fin.last (m+1)) P.castSucc.castSucc).conj
-        ((ReplacementPredicates.rel L (fun j => (base j).castSucc.castSucc) (Fin.last (m+1)) (Fin.last m).castSucc).conj
-          (.ex ((Formula.mem (Fin.last (m+2)) O.castSucc.castSucc.castSucc).conj
-            (if useLeast then atFormula L Q (fun j => (base j).castSucc.castSucc.castSucc)
-              P.castSucc.castSucc.castSucc O.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc
-              x.castSucc.castSucc.castSucc (Fin.last (m+2))
-             else ForcingRelationGraphSupport.relation Q (fun j => (base j).castSucc.castSucc.castSucc)
-               (Fin.last (m+1)).castSucc x.castSucc.castSucc.castSucc (Fin.last (m+2))))))))))
-
-theorem densely_semantics {k m : Nat} (useLeast : Bool) (v : Fin m → M.Carrier .set)
-    (L : Formula (k+2)) (Q : Formula (k+3)) (base : Fin k → Fin m) (P O p x : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem v (densely useLeast L Q base P O p x) ↔
-      Dense useLeast L Q (fun j => v (base j)) (v P) (v O) (v p) (v x) := by
-  cases useLeast <;>
-    simp only [densely,Dense,Bool.false_eq_true,if_false,if_true,Formula.Realize,
-      ForcingMapConditions.rel_semantics (M := M),ForcingRelationGraphSupport.relation_semantics (M := M),
-      at_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc] <;> rfl
-
-/-- Both genuine source conclusions: dense least occurrences and literal
-uniqueness of the index. Background preorder/ordinal guards are explicit. -/
-def sentence {k : Nat} (L : Formula (k+2)) (Q : Formula (k+3)) (P O p x i j : Fin k) : Source.Sentence :=
-  ((ForcingAtomicBasic.preorder L id P).imp ((OrdinalSyntax.ordinal O).imp
-    ((Formula.mem p P).imp
-      (((densely false L Q id P O p x).imp (densely true L Q id P O p x)).conj
-        ((atFormula L Q id P O p x i).imp ((atFormula L Q id P O p x j).imp (.equal i j))))))).close
-
-theorem models {k : Nat} (L : Formula (k+2)) (Q : Formula (k+3)) (P O p x i j : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (sentence L Q P O p x i j)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hPre hO hp
-  have hpre := (ForcingAtomicBasic.preorder_semantics (M := M) env L id P).mp hPre
-  have hOrd := (ForcingRawRank.ordinal_semantics (M := M) env O).mp hO
-  constructor
-  · intro hDense
-    have hd := (densely_semantics false env L Q id P O p x).mp hDense
-    have ho := dense hM L Q env (env P) (env O) (env p) (env x) hOrd hpre hd
-    apply (densely_semantics true env L Q id P O p x).mpr
-    intro q hq hqp
-    obtain ⟨r,hr,hrq,i,hi⟩ := ho q hq hqp
-    exact ⟨r,hr,hrq,i,hi.1,hi⟩
-  · intro hi hj
-    exact unique hM hOrd hpre hp ((at_semantics env L Q id P O p x i).mp hi)
-      ((at_semantics env L Q id P O p x j).mp hj)
-
-/-- Original YesMetaZFC proof kernel; the existing minimum schema discharges
-all ordinal well-foundedness internally. No L or Choice premise. -/
-theorem kernel_certificate {k : Nat} (L : Formula (k+2)) (Q : Formula (k+3)) (P O p x i j : Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (sentence L Q P O p x i j)) :=
-  ModelTransfer.derives (fun _ hM => models L Q P O p x i j hM)
 
 end PPAC.Migration.ForcingLeastOccurrence

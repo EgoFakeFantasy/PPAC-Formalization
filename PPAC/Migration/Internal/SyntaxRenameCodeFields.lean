@@ -11,13 +11,10 @@ theorem single_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat)
     (hr : Derives Γ (mapCode w a c R)) (hs : Derives Γ (mapCode w b d S))
     (hc : Derives Γ (SyntaxLogicalSyntax.singleCode tag w x n)) (hd : Derives Γ (SyntaxLogicalSyntax.singleCode tag w X q)) :
     Derives Γ ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q).iff (SyntaxRenameRecursiveSyntax.check advance w x R S a b c d X)) := by
-  let G := encoded w.castSucc (Fin.last m) a.castSucc c.castSucc R.castSucc
-  let Ξ := Context.add G (Context.image Formula.raise Γ)
-  apply Derives.exE (p := G) hr
+  obtain_object G := encoded w.castSucc (Fin.last m) a.castSucc c.castSucc R.castSucc from hr in Ξ : Γ
   have hs1 : Derives Ξ (mapCode w.castSucc b.castSucc d.castSucc S.castSucc) := of_eq (mapCode_rename w b d S Fin.castSucc) (under hs G)
-  let H := encoded w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc d.castSucc.castSucc S.castSucc.castSucc
-  let Δ := Context.add H (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := H) hs1
+  obtain_object H := encoded w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc d.castSucc.castSucc S.castSucc.castSucc
+    from hs1 in Δ : Ξ
   have hZ2 := ZFContext.under (ZFContext.under hZ G) H
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw G) H)
   have hc2 : Derives Δ (SyntaxLogicalSyntax.singleCode tag w.castSucc.castSucc x.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxLogicalSyntax.singleCode_rename]) (under (under hc G) H)
@@ -32,13 +29,10 @@ theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin
     (hr : Derives Γ (mapCode w a c R)) (hs : Derives Γ (mapCode w b d S))
     (hc : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w x y n)) (hd : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w X Y q)) :
     Derives Γ ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q).iff ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d x X).conj (SyntaxRenameJudgmentSyntax.renamed w R S a b c d y Y))) := by
-  let G := encoded w.castSucc (Fin.last m) a.castSucc c.castSucc R.castSucc
-  let Ξ := Context.add G (Context.image Formula.raise Γ)
-  apply Derives.exE (p := G) hr
+  obtain_object G := encoded w.castSucc (Fin.last m) a.castSucc c.castSucc R.castSucc from hr in Ξ : Γ
   have hs1 : Derives Ξ (mapCode w.castSucc b.castSucc d.castSucc S.castSucc) := of_eq (mapCode_rename w b d S Fin.castSucc) (under hs G)
-  let H := encoded w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc d.castSucc.castSucc S.castSucc.castSucc
-  let Δ := Context.add H (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := H) hs1
+  obtain_object H := encoded w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc d.castSucc.castSucc S.castSucc.castSucc
+    from hs1 in Δ : Ξ
   have hZ2 := ZFContext.under (ZFContext.under hZ G) H
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw G) H)
   have hc2 : Derives Δ (SyntaxLogicalSyntax.binaryCode kind w.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxLogicalSyntax.binaryCode_rename]) (under (under hc G) H)

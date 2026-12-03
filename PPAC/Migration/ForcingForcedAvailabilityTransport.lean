@@ -7,19 +7,13 @@ import PPAC.Migration.ForcingPersistentCovariance
 import PPAC.Migration.ForcingLocalNameTransport
 
 namespace PPAC.Migration.ForcingForcedAvailabilityTransport
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingForcedAvailability (Available Carrier)
 open ForcingProductSymmetry (orderFormula)
 open ForcingConditionGraphs (CompositionGraph)
 open ForcingSupportSize (Injection)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem available_permute_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul act : Fin k)
@@ -91,81 +85,5 @@ theorem carrier_permute_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
       Carrier (orderFormula (rho 0) mul) env (fun j => env (rho j)) G F (env mul) bound d r index tau U := by
   have hAvailable (n : M.Carrier .set) := available_permute_iff hM env rho mul act hm hData hBound hCohen hdd hr hMovedRoot hComp hTau (n := n)
   simp only [Carrier,hAvailable]
-
-def availableSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mu pi inv c ai one bound ac d movedD r movedRoot tau movedTau mul act n : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ProjectSyntax.encode id (ForcingProductCovariance.systemData rho I K B w G F mu pi inv c act ai))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho G bound))
-    (.imp (ProjectSyntax.encode id (ForcingLocalTransport.cohenPart (rho 1) (rho 2) (rho 3) pi ac))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge ac d movedD))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection r (rho 0) I))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection movedRoot (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph (rho 0) pi r movedRoot))
-    (.imp (ProjectSyntax.encode id (ForcingStabilizer.action (rho 6) act tau movedTau))
-    (.iff (ForcingForcedAvailability.available (orderFormula (rho 0) mul) id rho G F mul bound movedD movedRoot movedTau n) (ForcingForcedAvailability.available (orderFormula (rho 0) mul) id rho G F mul bound d r tau n)))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ForcingForcedAvailability.available_freeClosed]
-
-theorem available_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mu pi inv c ai one bound ac d movedD r movedRoot tau movedTau mul act n : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (availableSentence rho I K B w G F mu pi inv c ai one bound ac d movedD r movedRoot tau movedTau mul act n)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingProductCovariance.systemData_semantics (M := M),
-    ForcingSupportedNames.supported_semantics (M := M),ForcingLocalTransport.cohenPart_semantics (M := M),
-    KuratowskiZF.source_edge,ForcingSupportSize.injection_semantics (M := M),
-    ForcingConditionGraphs.compositionGraph_semantics (M := M),ForcingStabilizer.action_semantics (M := M),
-    ForcingForcedAvailability.available_semantics hM]
-  exact available_permute_iff hM env rho mul act
-
-theorem available_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mu pi inv c ai one bound ac d movedD r movedRoot tau movedTau mul act n : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (availableSentence rho I K B w G F mu pi inv c ai one bound ac d movedD r movedRoot tau movedTau mul act n)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact available_models rho I K B w G F mu pi inv c ai one bound ac d movedD r movedRoot tau movedTau mul act n hM
-
-def carrierSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mu pi inv c ai one bound ac d movedD r movedRoot tau movedTau mul act index U : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ProjectSyntax.encode id (ForcingProductCovariance.systemData rho I K B w G F mu pi inv c act ai))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho G bound))
-    (.imp (ProjectSyntax.encode id (ForcingLocalTransport.cohenPart (rho 1) (rho 2) (rho 3) pi ac))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge ac d movedD))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection r (rho 0) I))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection movedRoot (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph (rho 0) pi r movedRoot))
-    (.imp (ProjectSyntax.encode id (ForcingStabilizer.action (rho 6) act tau movedTau))
-    (.iff (ForcingForcedAvailability.carrier (orderFormula (rho 0) mul) id rho G F mul bound movedD movedRoot index movedTau U) (ForcingForcedAvailability.carrier (orderFormula (rho 0) mul) id rho G F mul bound d r index tau U)))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ForcingForcedAvailability.carrier_freeClosed]
-
-theorem carrier_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mu pi inv c ai one bound ac d movedD r movedRoot tau movedTau mul act index U : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (carrierSentence rho I K B w G F mu pi inv c ai one bound ac d movedD r movedRoot tau movedTau mul act index U)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingProductCovariance.systemData_semantics (M := M),
-    ForcingSupportedNames.supported_semantics (M := M),ForcingLocalTransport.cohenPart_semantics (M := M),
-    KuratowskiZF.source_edge,ForcingSupportSize.injection_semantics (M := M),
-    ForcingConditionGraphs.compositionGraph_semantics (M := M),ForcingStabilizer.action_semantics (M := M),
-    ForcingForcedAvailability.carrier_semantics hM]
-  exact carrier_permute_iff hM env rho mul act
-
-theorem carrier_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mu pi inv c ai one bound ac d movedD r movedRoot tau movedTau mul act index U : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (carrierSentence rho I K B w G F mu pi inv c ai one bound ac d movedD r movedRoot tau movedTau mul act index U)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact carrier_models rho I K B w G F mu pi inv c ai one bound ac d movedD r movedRoot tau movedTau mul act index U hM
 
 end PPAC.Migration.ForcingForcedAvailabilityTransport

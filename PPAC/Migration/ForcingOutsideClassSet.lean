@@ -7,21 +7,13 @@ import PPAC.Migration.ForcingUniformInverseGraph
 import PPAC.Migration.ForcingAssignedGraphOnto
 
 namespace PPAC.Migration.ForcingOutsideClassSet
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
-open Source (Formula)
+ppac_model M in_universe u
 open ForcingMapConditions (MapRel)
 open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ForcingProductFamily (actionFormula)
 open ForcingSupportSize (Small Injection)
-open ForcingAtomicRelations (Forces)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Witness {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (I K G F mul one q labelMap top bit labels E bound list : Fin k) (a : M.Carrier .set) : Prop :=
@@ -185,160 +177,5 @@ theorem denseBelow (hM : FirstOrder.Theory.Models M nativeZF)
       (ForcingLocalList.localName_mem_localList hM (orderFormula (rho 0) mul) env (fun i => env (rho i))
         hpre hNames hEnum hList hzW hLocalQ)
   exact ⟨a,ha,hBase.1,t,b,At,Ht,z,j,cls,ht,hb,hbn,hSubq,hAt,hHt,hWithin,hz,hjT,hFamily,hLocalCls,hOutside⟩
-
-def witness {k n : Nat} (rho : Fin 7 → Fin k)
-    (I K G F mul one q labelMap top bit labels E bound list : Fin k)
-    (base : Fin k → Fin n) (a : Fin n) : Project.Formula 1 n :=
-  let up : Fin k → Fin (n+7) := fun i => (base i).succ.succ.succ.succ.succ.succ.succ
-  let aa := a.succ.succ.succ.succ.succ.succ.succ
-  let fields : List (Project.Formula 1 (n+7)) :=
-    [ProjectSyntax.encode id (Source.SetLanguage.injection 6 (up (rho 0)) (up I)),
-     .mem (.bound 5) (.bound (up (rho 0))),
-     .neg (ProjectSyntax.encode id (Formula.equal 5 (up one))),
-     ProjectSyntax.encode id (ForcingDiagramOrder.sub (up (rho 0)) (up mul) 6 5 (up q)),
-     ProjectSyntax.encode id (ForcingSupportedNames.range (up (rho 0)) 6 4),
-     ProjectSyntax.encode id (ForcingLabelPermutations.fixing (up G) 4 3),
-     ConstructionCohenCompatibility.within aa 4,
-     ProjectSyntax.encode id (ForcingSupportingRoot.code 2 aa 6),
-     .mem (.bound 1) (.bound 4),
-     ProjectSyntax.encode id (ReplacementPredicates.rel
-       (ForcingRelationClassMove.family rho G F mul I K labelMap top bit labels E) up 1 0),
-     ProjectSyntax.encode id (ForcingLocalNames.localName (fun i => up (rho i)) (up G) (up F) (up bound) 3 0),
-     ProjectSyntax.encode id (ForcingOutsideLocal.outside (orderFormula (rho 0) mul) up (up (rho 6)) 2 0 (up list))]
-  .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (fields.foldr (fun a b => .conj a b) (ProjectSyntax.encode id (Formula.equal (0 : Fin (n+7)) 0)))))))))
-
-theorem witness_freeClosed {k n : Nat} (rho : Fin 7 → Fin k)
-    (I K G F mul one q labelMap top bit labels E bound list : Fin k)
-    (base : Fin k → Fin n) (a : Fin n) :
-    (witness rho I K G F mul one q labelMap top bit labels E bound list base a).FreeClosed := by
-  simp -implicitDefEqProofs [witness,List.foldr,Definitional.Formula.FreeClosed,
-    ProjectSyntax.freeClosed,ConstructionCohenCompatibility.within_freeClosed]
-
-theorem witness_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) n) (rho : Fin 7 → Fin k)
-    (I K G F mul one q labelMap top bit labels E bound list : Fin k)
-    (base : Fin k → Fin n) (a : Fin n) :
-    Project.Formula.satisfies env (witness rho I K G F mul one q labelMap top bit labels E bound list base a) ↔
-      Witness (fun i => env.bound (base i)) rho I K G F mul one q labelMap top bit labels E bound list (env.bound a) := by
-  simp only [witness,Witness,List.foldr,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_neg_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.injection_semantics (M := M),ForcingDiagramOrder.sub_semantics (M := M),
-    ForcingSupportedNames.range_semantics (M := M),ForcingLabelPermutations.fixing_semantics (M := M),
-    ConstructionCohenCompatibility.within_semantics hM,ForcingSupportingRoot.code_semantics (M := M),
-    ForcingMapConditions.rel_semantics (M := M),ForcingLocalNames.localName_semantics (M := M),
-    ForcingOutsideLocal.outside_semantics (M := M),Formula.Realize,and_true]
-  rfl
-
-def densityResult {k : Nat} (rho : Fin 7 → Fin k)
-    (I K G F mul one q labelMap top bit labels E bound list w d0 : Fin k) : Project.Formula 1 k :=
-  .forallE ((ProjectSyntax.encode id (ForcingCohenConditions.condition (rho 2).succ w.succ 0)).imp
-    ((ProjectSyntax.encode id (Source.SetLanguage.subset d0.succ 0)).imp
-      (.existsE ((ProjectSyntax.encode id (ForcingCohenConditions.condition (rho 2).succ.succ w.succ.succ 0)).conj
-        ((ProjectSyntax.encode id (Source.SetLanguage.subset 1 0)).conj
-          (witness rho I K G F mul one q labelMap top bit labels E bound list (fun i => i.succ.succ) 0))))))
-
-def premises {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F mul one mu mark q A Hq labelMap top bit labels E bound names alpha enum list nalpha Y d0 z0 : Fin k) :
-    List (Project.Formula 1 k) :=
-  [Project.Formula.isOmega (.bound w),
-   Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu),
-   ConstructionSaturationIndex.hartogs mu I,
-   ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one),
-   ConstructionSaturationCardinals.cardinalsF (rho 0) mul mark mu,
-   .mem (.bound mark) (.bound (rho 0)),
-   ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)),
-   ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G),
-   ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F),
-   ProjectSyntax.encode id (Source.SetLanguage.functionOn labelMap K),
-   ProjectSyntax.encode id (ForcingWithTopCarrier.empty top),
-   ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K labelMap top bit labels),
-   ProjectSyntax.encode id (ForcingLabelBound.labelBound (rho 6) I K labelMap top bit bound),
-   ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I),
-   ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) q A),
-   ProjectSyntax.encode id (ForcingLabelPermutations.fixing G A Hq),
-   ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho Hq E),
-   ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F E),
-   ProjectSyntax.encode id (ForcingLocalNames.carrier rho G F bound Hq names),
-   ProjectSyntax.encode id (OrdinalSyntax.ordinal alpha),
-   Project.Formula.isBijectionFromTo PureKuratowskiProject.convention (.bound enum) (.bound alpha) (.bound names),
-   ProjectSyntax.encode id (ForcingCollectedName.collected ForcingPowerName.trueTest Fin.elim0 alpha enum (rho 6) list),
-   ProjectSyntax.encode id (ForcingCheckName.checkName top alpha nalpha),
-   ProjectSyntax.encode id (ForcingQuotientName.quotient rho G F mul I K labelMap top bit labels E id Y),
-   ProjectSyntax.encode id (ForcingCohenConditions.condition (rho 2) w d0),
-   ProjectSyntax.encode id (ForcingSupportingRoot.code z0 d0 q),
-   ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F)
-     id (Source.SetLanguage.args1 Y) (rho 6) z0 (ForcingCheckOrdinal.wellorderable 0).neg)]
-
-def densitySentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F mul one mu mark q A Hq labelMap top bit labels E bound names alpha enum list nalpha Y d0 z0 : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    ((premises rho I K B w G F mul one mu mark q A Hq labelMap top bit labels E bound names alpha enum list nalpha Y d0 z0).foldr
-      (fun a b => .imp a b) (densityResult rho I K G F mul one q labelMap top bit labels E bound list w d0))
-  freeClosed := by
-    simp -implicitDefEqProofs [premises,densityResult,List.foldr,Definitional.Formula.FreeClosed,
-      ProjectSyntax.freeClosed,ConstructionSaturationIndex.hartogs_freeClosed,
-      ConstructionSaturationCardinals.cardinalsF_freeClosed,witness_freeClosed]
-
-theorem density_models {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F mul one mu mark q A Hq labelMap top bit labels E bound names alpha enum list nalpha Y d0 z0 : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (densitySentence rho I K B w G F mul one mu mark q A Hq labelMap top bit labels E bound names alpha enum list nalpha Y d0 z0)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [premises,List.foldr,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionSaturationCardinals.cardinalsF_semantics hM,
-    ForcingProductFamily.presentation_semantics (M := M),ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingSupportFilter.filter_semantics (M := M),ForcingConditionGraphs.functionOn_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M),ForcingLabelSet.labelSet_semantics (M := M),
-    ForcingLabelBound.labelBound_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ForcingSupportedNames.range_semantics (M := M),ForcingLabelPermutations.fixing_semantics (M := M),
-    ForcingSupportedNames.supported_semantics (M := M),ForcingHS.hs_semantics (M := M),
-    ForcingLocalNames.carrier_semantics (M := M),ForcingRawRank.ordinal_semantics (M := M),
-    Project.Formula.satisfies_isBijectionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ForcingCollectedName.collected_semantics (M := M),ForcingCheckName.checkName_semantics (M := M),
-    ForcingQuotientName.quotient_semantics (M := M),ForcingCohenConditions.condition_semantics (M := M),
-    ForcingSupportingRoot.code_semantics (M := M),ForcingFormula.formula_semantics (M := M),id_eq]
-  intro hw hMu hI hm hCard hMark hp hG hF hMap hTop hLabels hBound hq hRange hFix hE hEHS hNames hAlpha hEnum hList hChecked hY hd0 hz0 hnot
-  have harg : (fun i => env (Source.SetLanguage.args1 Y i)) = Source.SetLanguage.args1 (env Y) := by
-    funext i
-    exact Fin.cases rfl (fun j => Fin.elim0 j) i
-  rw [harg] at hnot
-  simp only [densityResult,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenConditions.condition_semantics (M := M),ForcingLabelPermutations.subset_semantics (M := M),witness_semantics hM]
-  exact denseBelow hM hChoice env rho I K B w G F mul one mu mark q A Hq labelMap top bit labels E bound names alpha enum list nalpha Y d0 z0
-    hw hMu hI hm hCard hMark hp hG hF hMap hTop hLabels hBound hq hRange hFix hE hEHS hNames hAlpha hEnum hList hChecked hY hd0 hz0 hnot
-
-theorem density_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F mul one mu mark q A Hq labelMap top bit labels E bound names alpha enum list nalpha Y d0 z0 : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (ConstructibleGround.relative
-      (densitySentence rho I K B w G F mul one mu mark q A Hq labelMap top bit labels E bound names alpha enum list nalpha Y d0 z0))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let witness := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    {bound := Fin.elim0,free := fun _ => witness}
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM
-    (densitySentence rho I K B w G F mul one mu mark q A Hq labelMap top bit labels E bound names alpha enum list nalpha Y d0 z0)
-  exact (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hL)
-    (densitySentence rho I K B w G F mul one mu mark q A Hq labelMap top bit labels E bound names alpha enum list nalpha Y d0 z0)).mp
-    (density_models rho I K B w G F mul one mu mark q A Hq labelMap top bit labels E bound names alpha enum list nalpha Y d0 z0 hL hChoice)
 
 end PPAC.Migration.ForcingOutsideClassSet

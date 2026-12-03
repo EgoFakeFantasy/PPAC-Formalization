@@ -24,6 +24,19 @@ theorem all_imp {m} {Γ : Context m} (w n b f : Fin m) (q : Formula m)
     Derives Γ ((allCases w n b f).imp q) :=
   disj_imp h0 (disj_imp h1 (disj_imp h2 (disj_imp h3 (disj_imp h4 (disj_imp h5 (disj_imp h6 h7))))))
 
+/-- Eliminate a formula code by its atomic, unary and binary constructors.
+The unary branch records which constructors extend the bound-variable context. -/
+theorem eliminate {m} {Γ : Context m} (w n b f : Fin m) (q : Formula m)
+    (cases : Derives Γ (allCases w n b f))
+    (ha : Derives (Context.add (atomic w b f n) Γ) q)
+    (hs : ∀ tag advance, ((tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨
+      (tag = 10 ∧ advance = true)) → Derives (Context.add (singleCase tag advance w b f n) Γ) q)
+    (hb : ∀ kind : Fin 4, Derives (Context.add (binaryCase kind w b f n) Γ) q) :
+    Derives Γ q :=
+  .impE (all_imp w n b f q (.impI ha) (.impI (hs 4 false (.inl ⟨rfl, rfl⟩)))
+    (.impI (hb 0)) (.impI (hb 1)) (.impI (hb 2)) (.impI (hb 3))
+    (.impI (hs 9 true (.inr (.inl ⟨rfl, rfl⟩)))) (.impI (hs 10 true (.inr (.inr ⟨rfl, rfl⟩))))) cases
+
 theorem atomic_conflict {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (arity label : Nat) (h0 : label ≠ 0) (h1 : label ≠ 1) (h2 : label ≠ 2) (h3 : label ≠ 3)
     (w b f n : Fin m) (xs : Fin arity → Fin m) (hw : Derives Γ (omega w))

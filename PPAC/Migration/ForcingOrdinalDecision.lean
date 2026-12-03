@@ -7,9 +7,7 @@ import PPAC.Migration.ForcingRawRank
 import PPAC.Migration.ForcingOrdinalTransitivity
 
 namespace PPAC.Migration.ForcingOrdinalDecision
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ReplacementPredicates (paramsUp rel)
 open ForcingMapConditions (MapRel)
@@ -20,11 +18,7 @@ open ForcingRawRank (Ordinal Rank ordinal_semantics rank_semantics)
 open ForcingClassEvaluation (Predicate)
 open ForcingOrdinalTransitivity (OrdF ordF)
 open ForcingHS (HS)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem ordinal_irrefl (hM : FirstOrder.Theory.Models M nativeZF) {a : M.Carrier .set}
     (ha : Ordinal a) : ¬(Project.FirstOrderSemantics.reduct M).mem a a := by
@@ -275,77 +269,5 @@ theorem forces_ordinal_decide (hM : FirstOrder.Theory.Models M nativeZF) {k j n 
   exact ordF_eq_check_le hM hpre ht htop hdomain hcheck (v x) q a hs hq hra
     (ForcingOrdinalTransitivity.ordF_mono hpre hp hq hqp
       (ForcingOrdinalTransitivity.ordF_of_forces_ordinal hM hpre hp v x ho))
-
-def denseDecision {k m : Nat} (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (P top sigma p a : Fin m) : Formula m := .all
-  ((Formula.mem (Fin.last m) P.castSucc).imp ((rel L (paramsUp lp) (Fin.last m) p.castSucc).imp
-    (decision L (paramsUp lp) P.castSucc top.castSucc sigma.castSucc (Fin.last m) a.castSucc)))
-
-theorem denseDecision_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
-    (L : Formula (k+2)) (lp : Fin k → Fin m) (P top sigma p a : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (denseDecision L lp P top sigma p a) ↔
-      ∀ q, (Project.FirstOrderSemantics.reduct M).mem q (env P) →
-        MapRel L (fun i => env (lp i)) q (env p) →
-        Decision L (fun i => env (lp i)) (env P) (env top) (env sigma) q (env a) := by
-  simp only [denseDecision,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
-    decision_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
-
-/-- Both source statements for the existing concrete product system. All
-preorder, top and check-HS inputs are produced from its actual presentation. -/
-def decisionSentence {n : Nat} (fullOrdinal : Bool) (rho : Fin 7 → Fin n)
-    (G F mul unit I K B w top sigma p a : Fin n) : Source.Sentence :=
-  let L := ForcingProductSymmetry.orderFormula (rho 0) mul
-  let H := ForcingPairUnion.domain rho G F
-  let premise := if fullOrdinal then ForcingFormula.formula L H id (Source.SetLanguage.args1 sigma)
-    (rho 6) p (Source.SetLanguage.ordinal (0 : Fin 1)) else ordF L H id (rho 6) p sigma
-  let conclusion := if fullOrdinal then denseDecision L id (rho 6) top sigma p a
-    else decision L id (rho 6) top sigma p a
-  ((ForcingDiagramPoset.leftCancelMonoid (rho 0) mul unit).imp
-    ((ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).imp
-      ((ForcingLabelPermutations.carrier I G).imp ((ForcingNormalFilter.normal I G F).imp
-        ((ForcingWithTopCarrier.empty top).imp ((MinimalPredicates.pred H id sigma).imp
-          ((Formula.mem p (rho 6)).imp ((LayerRankSyntax.rank sigma a).imp (premise.imp conclusion))))))))).close
-
-theorem decision_models {n : Nat} (fullOrdinal : Bool) (rho : Fin 7 → Fin n)
-    (G F mul unit I K B w top sigma p a : Fin n) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (decisionSentence fullOrdinal rho G F mul unit I K B w top sigma p a)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hm hpresentation hG hF ht hs hp hra ho
-  let L := ForcingProductSymmetry.orderFormula (rho 0) mul
-  let H := ForcingPairUnion.domain rho G F
-  have hm' := (ForcingDiagramPoset.leftCancelMonoid_semantics (M := M) env (rho 0) mul unit).mp hm
-  have hpres := (ForcingProductFamily.presentation_semantics (M := M) env
-    (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).mp hpresentation
-  have hG' := (ForcingLabelPermutations.carrier_semantics (M := M) env I G).mp hG
-  have hF' := (ForcingNormalFilter.normal_semantics (M := M) env I G F).mp hF
-  have hpre := ForcingProductPoset.preorder env (rho 0) mul (rho 6) hm'
-    hpres.2.2.2.2.1 hpres.2.2.2.1 hpres.2.2.2.2.2
-  have ht' := (ForcingWithTopCarrier.empty_semantics (M := M) env top).mp ht
-  have htP := (hpres.2.2.2.2.2 (env top)).mpr (Or.inl ht')
-  have htop : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q (env (rho 6)) → MapRel L env q (env top) :=
-    fun q _ => (ForcingProductSymmetry.orderFormula_semantics env (rho 0) mul q (env top)).mpr (Or.inl ht')
-  have hdomain := fun s => ForcingPairUnion.domain_semantics env rho G F s
-  have hcheck : ∀ x nx, Checked (env top) x nx → Predicate H env nx := by
-    intro x nx hn
-    exact (hdomain nx).mpr (ForcingInfinity.check_hs hM (fun i => env (rho i)) hpres hG' hF' ht' hn)
-  have hs' := (ForcingClassEvaluation.predicate_semantics (M := M) env H id sigma).mp hs
-  have hra' := (rank_semantics (M := M) env sigma a).mp hra
-  cases fullOrdinal with
-  | false =>
-    apply (decision_semantics (M := M) env L id (rho 6) top sigma p a).mpr
-    exact ordF_eq_check_le hM hpre htP htop hdomain hcheck (env sigma) (env p) (env a) hs' hp hra'
-      ((ForcingOrdinalTransitivity.ordF_semantics (M := M) env L H id (rho 6) p sigma).mp ho)
-  | true =>
-    apply (denseDecision_semantics (M := M) env L id (rho 6) top sigma p a).mpr
-    have ho' := (ForcingFormula.formula_semantics (M := M) env L H id (Source.SetLanguage.args1 sigma)
-      (rho 6) p (Source.SetLanguage.ordinal (0 : Fin 1))).mp ho
-    exact forces_ordinal_decide hM hpre htP htop hdomain hcheck
-      (fun i => env (Source.SetLanguage.args1 sigma i)) 0 hs' hp hra' ho'
-
-theorem decision_kernel_certificate {n : Nat} (fullOrdinal : Bool) (rho : Fin 7 → Fin n)
-    (G F mul unit I K B w top sigma p a : Fin n) : FirstOrder.Derives nativeZF []
-      (Translation.sentence (decisionSentence fullOrdinal rho G F mul unit I K B w top sigma p a)) :=
-  ModelTransfer.derives (fun _ hM => decision_models fullOrdinal rho G F mul unit I K B w top sigma p a hM)
 
 end PPAC.Migration.ForcingOrdinalDecision

@@ -17,13 +17,10 @@ theorem tail_length {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n r
     (hc : Derives Γ (consCode w h t n)) (hl : Derives Γ (hasLength w n s))
     (hs : Derives Γ (successor s r)) : Derives Γ (hasLength w t r) := by
   have hp := StructuralListLengthRules.cons_predecessor hZ w h t n s hw hh ht hc hl
-  let P := ((Formula.mem (Fin.last m) w.castSucc).conj (successor s.castSucc (Fin.last m))).conj (hasLength w.castSucc t.castSucc (Fin.last m))
-  let Δ := Context.add P (Context.image Formula.raise Γ)
-  change Derives Γ (.ex P) at hp
-  apply Derives.exE (p := P) hp
+  obtain_object [change] P := ((Formula.mem (Fin.last m) w.castSucc).conj (successor s.castSucc (Fin.last m))).conj (hasLength w.castSucc t.castSucc (Fin.last m))
+    from hp in Δ : Γ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ P
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw P
-  have hs1 : Derives Δ (successor s.castSucc r.castSucc) := by simpa only [Formula.raise, successor_rename] using under hs P
+  move_facts (under · P) with [hw => hw1, hs => hs1 : successor_rename]
   have hP : Derives Δ P := .hyp (Or.inl rfl)
   have heq := predecessor_unique hZ1 _ _ _ _ hw1 (under hr P) hs1 (.conjR (.conjL hP))
   have hout := StructuralListLengthConstruct.length_subst _ _ _ _ (eq_symm heq) (.conjR hP)
@@ -57,9 +54,7 @@ theorem successor_view {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n r 
     apply Derives.exE (p := H) hhEx
     have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 H
     have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise := under (under (add hq P) T) H
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-    have hs2 : Derives Δ (successor s.castSucc.castSucc r.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
-    have hl2 : Derives Δ (hasLength w.castSucc.castSucc n.castSucc.castSucc s.castSucc.castSucc) := by simpa only [Formula.raise, hasLength_rename] using lift hl
+    move_facts lift with [hw => hw2, hs => hs2 : successor_rename, hl => hl2]
     have hH : Derives Δ H := .hyp (Or.inl rfl)
     have htail := tail_length hZ2 _ _ _ _ _ _ hw2 (lift hr) (.conjL hH) (under htW H) (.conjR hH) hl2 hs2
     have hout := intro_view _ _ _ _ _ (.conjL hH) htail (.conjR hH)

@@ -3,21 +3,16 @@ Keep the actual parent CURRENT-inclusion freshness, not just the weaker
 round-base image consequence. The existing ninth tuple field stores the
 ACTUAL probe generator (or actual Merger root graph), never a zero placeholder.
 Consumer: SAME Candidate/Picked/Extended and global map_succ. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionRequestSchedule
 
 namespace PPAC.Migration.ConstructionRoundFresh
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRoundFields
 open ConstructionRoundSuccessors (MergerDone)
 open ConstructionRequestSchedule (ProbeCode MergerCode)
 open ConstructionProbeMappedPath (NodeMap)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def ProbeWitness (w W G mark base a b node gen : M.Carrier .set) : Prop :=
   ∃ oa ob mapped, PureKuratowski.PairMember M a oa base ∧ PureKuratowski.PairMember M b ob base ∧
@@ -38,18 +33,11 @@ def probeWitness {m : Nat} (w W G mark base a b node gen : Fin m) : Project.Form
   w.succ.succ.succ W.succ.succ.succ G.succ.succ.succ (2 : Fin (m+3)) (1 : Fin (m+3)) mark.succ.succ.succ
   gen.succ.succ.succ (0 : Fin (m+3)))))))))
 
-theorem probeWitness_freeClosed {m : Nat} (w W G mark base a b node gen : Fin m) :
-    (probeWitness w W G mark base a b node gen).FreeClosed := by
-  simp -implicitDefEqProofs [probeWitness,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,ConstructionPersistentProfiles.probeProfile_freeClosed]
-
-theorem probeWitness_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w W G mark base a b node gen : Fin m) :
-    Project.Formula.satisfies env (probeWitness w W G mark base a b node gen) ↔ ProbeWitness (env.bound w) (env.bound W) (env.bound G) (env.bound mark) (env.bound base) (env.bound a) (env.bound b) (env.bound node) (env.bound gen) := by
-  simp only [probeWitness,ProbeWitness,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,ConstructionPersistentProfiles.probeProfile_semantics hM]
-  rfl
+interpret_project_formula probeWitness {m} (w W G mark base a b node gen) ↔ ProbeWitness
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,
+    ConstructionPersistentProfiles.probeProfile_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM, ConstructionPersistentProfiles.probeProfile_semantics hM]
 
 
 def completed {m : Nat} (w D mul zero one request W G mark O base roots : Fin m) : Project.Formula 1 m :=
@@ -65,18 +53,12 @@ def completed {m : Nat} (w D mul zero one request W G mark O base roots : Fin m)
   (m+5)))) (.neg (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ.succ.succ.succ (0 : Fin
   (m+5)) (1 : Fin (m+5))))))))))))))
 
-theorem completed_freeClosed {m : Nat} (w D mul zero one request W G mark O base roots : Fin m) :
-    (completed w D mul zero one request W G mark O base roots).FreeClosed := by
-  simp -implicitDefEqProofs [completed,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRequestSchedule.probeCode_freeClosed,probeWitness_freeClosed,ConstructionRequestSchedule.mergerCode_freeClosed,ConstructionRoundStepSyntax.mergerDone_freeClosed]
-
-theorem completed_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul zero one request W G mark O base roots : Fin m) :
-    Project.Formula.satisfies env (completed w D mul zero one request W G mark O base roots) ↔ Completed (env.bound w) (env.bound D) (env.bound mul) (env.bound zero) (env.bound one) (env.bound request) (env.bound W) (env.bound G) (env.bound mark) (env.bound O) (env.bound base) (env.bound roots) := by
-  simp only [completed,Completed,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,Project.Formula.satisfies_disj_iff,ConstructionRequestSchedule.probeCode_semantics hM,probeWitness_semantics hM,ConstructionRequestSchedule.mergerCode_semantics hM,ConstructionRoundStepSyntax.mergerDone_semantics hM]
-  rfl
+interpret_project_formula completed {m} (w D mul zero one request W G mark O base roots) ↔ Completed
+  closed_with [ProjectSyntax.freeClosed, ConstructionRequestSchedule.probeCode_freeClosed, probeWitness_freeClosed,
+    ConstructionRequestSchedule.mergerCode_freeClosed, ConstructionRoundStepSyntax.mergerDone_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionRequestSchedule.probeCode_semantics hM, probeWitness_semantics hM,
+    ConstructionRequestSchedule.mergerCode_semantics hM, ConstructionRoundStepSyntax.mergerDone_semantics hM]
 
 
 theorem probe_of_completed {w D mul zero one request W G mark O base roots a b node : M.Carrier .set}

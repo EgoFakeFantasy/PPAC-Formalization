@@ -5,9 +5,7 @@ factor/Conservative premise. Reuse existing division_reflection unchanged. -/
 import PPAC.Migration.ConstructionDirectedConservativeData
 
 namespace PPAC.Migration.ConstructionDirectedFactors
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ConstructionDirectedMonoidData (Family ProductAt)
 open ConstructionDirectedConservativeData
@@ -18,11 +16,7 @@ open ForcingSupportSize (MapsTo Injection)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ConstructionProbeAlphabetMap (FactorConservation DivisionReflection)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 variable {J E Domains F Muls Units C L projection B G unit : M.Carrier .set}
 
 /-- Transport along a GIVEN transition, preserving the SAME quotient value. -/

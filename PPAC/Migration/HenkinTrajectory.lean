@@ -601,39 +601,6 @@ theorem fair_at {n} (v : Env V n) (w z F H : Fin n) {P : (V).Domain}
   intro j s old b D p pad js hs ty bound later
   exact meets hM ow car fn adj js hs ty bound later
 
-/-- This closed kernel judgment binds the entire Henkin run, including
-the cofinal decisions at every scope introduced by that same run. -/
-def fairSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 2 (.imp (ProjectSyntax.encode id (InternalConsistency.con (m := 2) false))
-    (.imp (ProjectSyntax.encode id (OmegaSyntax.omega 0)) (.imp (Project.Formula.isEmpty (.bound 1))
-      (.existsE (.existsE (.existsE (.existsE (.existsE
-        (.conj (ProjectSyntax.encode id (PureQuotationSyntax.formula (.falsum : PureSyntaxQuotation.Fm [] []) 5 3))
-          (.conj (state_m 5 6 6 4 3) (.conj (path_m 5 6 4 3 2 1 0) (fair_m 5 6 3 1))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,path_m,boundary_m,label_m,step_m,state_m,met_m,fair_m,
-      ProjectSyntax.freeClosed,Project.Formula.isFunctionFromTo,Project.Formula.isSuccessor,Project.Formula.isEmpty]
-
-omit hM in
-theorem fair_kernel : FirstOrder.Derives nativeZF [] (Project.fo_sentence fairSentence) := by
-  apply ModelTransfer.derives
-  intro N hN
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hN) fairSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro v
-  simp -implicitDefEqProofs only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    path_m,boundary_m,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_isFunctionFromTo_iff (KuratowskiZF.interpretation hN) (ModelTransfer.extensionality hN),
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_isSuccessor_iff,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hN),label_at hN,valid_at hN,step_at hN,
-    state_at hN,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hN),ConstructibleParameters.omega_at,quote_at]
-  intro con ow ez
-  obtain ⟨D,F,qf,st⟩ := seeded hN v con ow ez
-  obtain ⟨P,H,base,start,car,fn,zero,step⟩ := run hN ow ez qf st
-  let env : Env (Project.FirstOrderSemantics.reduct N) 7 := (((((⟨v,free⟩ : Env _ 2).push D).push F).push P).push H).push base
-  exact ⟨D,F,P,H,base,qf,st,⟨start,car,fn,zero,step⟩,fair_at hN env 5 6 3 1 ow car fn step⟩
-
 private abbrev test := OriginalAxiomCodeTest.test false
 
 def Consequence (w z b D X : (V).Domain) := Source.Formula.Realize (V).mem (w ::: z ::: b ::: D ::: X ::: Fin.elim0)

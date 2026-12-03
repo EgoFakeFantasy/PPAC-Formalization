@@ -147,17 +147,4 @@ theorem sentence_equivalent {T : FirstOrder.Theory ℒ}
     FirstOrder.Derives T Γ (.iff p (Translation.sentence (sentence p))) := by
   rw [native_sentence_roundtrip]
   exact Normalization.equivalent p
-
-/-- 保持同一原核理论的闭句规范化；这不是native→source演绎规则的反向编译。 -/
-theorem normalize_derives {T : FirstOrder.Theory ℒ}
-    {Γ : FirstOrder.Context ℒ []} {p : FirstOrder.Sentence ℒ}
-    (h : FirstOrder.Derives T Γ p) :
-    FirstOrder.Derives T Γ (Translation.sentence (sentence p)) :=
-  .iff_elim_left (sentence_equivalent p) h
-
-theorem denormalize_derives {T : FirstOrder.Theory ℒ}
-    {Γ : FirstOrder.Context ℒ []} {p : FirstOrder.Sentence ℒ}
-    (h : FirstOrder.Derives T Γ (Translation.sentence (sentence p))) :
-    FirstOrder.Derives T Γ p :=
-  .iff_elim_right (sentence_equivalent p) h
 end PPAC.Migration.Reverse

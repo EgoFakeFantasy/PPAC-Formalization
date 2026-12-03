@@ -8,18 +8,12 @@ theorem exists_value {m} {Γ : Context m} (h a b : Fin m)
     (hp : Derives Γ (Source.SetLanguage.powerSet.rename Fin.elim0))
     (hf : Derives Γ (functionOn h a)) (hb : Derives Γ (.mem b a)) : Derives Γ (PowerValueSyntax.valueExists h b) := by
   have hex := GraphProperties.output_exists h a b hf hb
-  let V := edge h.castSucc b.castSucc (Fin.last m)
-  let Γv := Context.add V (Context.image Formula.raise Γ)
-  change Derives Γ (.ex V) at hex
-  apply Derives.exE (p := V) hex
+  obtain_object [change] V := edge h.castSucc b.castSucc (Fin.last m) from hex in Γv : Γ
   have hpV : Derives Γv (Source.SetLanguage.powerSet.rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using under hp V
   have hV : Derives Γv V := .hyp (Or.inl rfl)
   have hw := power_instance (Fin.last m) hpV
-  let W := powerOf (Fin.last (m+1)) (Fin.last m).castSucc
-  let Γw := Context.add W (Context.image Formula.raise Γv)
-  change Derives Γv (.ex W) at hw
-  apply Derives.exE (p := W) hw
+  obtain_object [change] W := powerOf (Fin.last (m+1)) (Fin.last m).castSucc from hw in Γw : Γv
   have hVW : Derives Γw (edge h.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc) := by
     simpa only [Formula.raise, V, edge_rename] using under hV W
   have hW : Derives Γw W := .hyp (Or.inl rfl)
@@ -33,26 +27,16 @@ theorem unique_values {m} {Γ : Context m} (h a b w z : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
     (hf : Derives Γ (functionOn h a)) (hw : Derives Γ (value h b w)) (hz : Derives Γ (value h b z)) :
     Derives Γ (.equal w z) := by
-  let V := (edge h.castSucc b.castSucc (Fin.last m)).conj (powerOf w.castSucc (Fin.last m))
-  let Γv := Context.add V (Context.image Formula.raise Γ)
-  change Derives Γ (.ex V) at hw
-  apply Derives.exE (p := V) hw
-  have heV : Derives Γv (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he V
-  have hfV : Derives Γv (functionOn h.castSucc a.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using under hf V
-  have hzV : Derives Γv (value h.castSucc b.castSucc z.castSucc) := by
-    simpa only [Formula.raise, value_rename] using under hz V
+  obtain_object [change] V := (edge h.castSucc b.castSucc (Fin.last m)).conj (powerOf w.castSucc (Fin.last m))
+    from hw in Γv : Γ
+  move_facts (under · V) with [he => heV : closed_rename, hf => hfV : functionOn_rename, hz => hzV : value_rename]
   have hV : Derives Γv V := .hyp (Or.inl rfl)
   let U := (edge h.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))).conj
     (powerOf z.castSucc.castSucc (Fin.last (m+1)))
   let Ξ := Context.add U (Context.image Formula.raise Γv)
   change Derives Γv (.ex U) at hzV
   apply Derives.exE (p := U) hzV
-  have heU : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under heV U
-  have hfU : Derives Ξ (functionOn h.castSucc.castSucc a.castSucc.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using under hfV U
+  move_facts (under · U) with [heV => heU : closed_rename, hfV => hfU : functionOn_rename]
   have hVU : Derives Ξ ((edge h.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc).conj
       (powerOf w.castSucc.castSucc (Fin.last m).castSucc)) := by
     simpa only [Formula.raise, V, Formula.rename, edge_rename, powerOf_rename] using under hV U
@@ -80,14 +64,8 @@ theorem fiber_at {m} {Γ : Context m} (h a b : Fin m)
     (hp : Derives Γ (Source.SetLanguage.powerSet.rename Fin.elim0))
     (hf : Derives Γ (functionOn h a)) (hb : Derives Γ (.mem b a)) : Derives Γ (fiber h b) := by
   have hex := exists_value h a b hp hf hb
-  let W := value h.castSucc b.castSucc (Fin.last m)
-  let Ξ := Context.add W (Context.image Formula.raise Γ)
-  change Derives Γ (.ex W) at hex
-  apply Derives.exE (p := W) hex
-  have heW : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he W
-  have hfW : Derives Ξ (functionOn h.castSucc a.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using under hf W
+  obtain_object [change] W := value h.castSucc b.castSucc (Fin.last m) from hex in Ξ : Γ
+  move_facts (under · W) with [he => heW : closed_rename, hf => hfW : functionOn_rename]
   have hW : Derives Ξ W := .hyp (Or.inl rfl)
   have hu := unique_formula h.castSucc a.castSucc b.castSucc (Fin.last m) heW hfW hW
   have hout : Derives Ξ (fiber h.castSucc b.castSucc) := by

@@ -1,6 +1,4 @@
 import PPAC.Migration.ForcingMixedTermLift
-import PPAC.Migration.ForcingRebindOpeningTriangle
-import PPAC.Migration.Internal.InstantiateTopTermOperation
 import PPAC.Migration.Internal.OriginalUniversalBlock
 import PPAC.Migration.Internal.SyntaxCodedMixedTermExistence
 import PPAC.Migration.Internal.SyntaxRenameTermUnique
@@ -22,8 +20,7 @@ private def dst : Fin 4 → Fin 4 := Fin.cases 1 (Fin.cases 2 (Fin.cases 3 (fun 
 def step {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (edge : Fin 4) (x y : Fin m) : Formula m :=
   substituted w (R edge) (S edge) (a (src edge)) (b (src edge)) (a (dst edge)) (b (dst edge)) x y
 
-theorem step_rename {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (edge : Fin 4) (x y : Fin m) (r : Fin m → Fin l) :
-    (step w a b R S edge x y).rename r = step (r w) (fun i => r (a i)) (fun i => r (b i)) (fun i => r (R i)) (fun i => r (S i)) edge (r x) (r y) := by
+derive_rename step {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (edge : Fin 4) (x y : Fin m) (r : Fin m → Fin l) by
   simp only [step, substituted_rename]
 
 private def runs {m} (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o : Fin m) : Formula m :=
@@ -44,8 +41,7 @@ private def diagramBody {m} (w : Fin m) (a b R S : Fin 4 → Fin m) : Formula (m
 def diagram {m} (w : Fin m) (a b R S : Fin 4 → Fin m) : Formula m :=
   OriginalUniversalBlock.allMany 5 (diagramBody w a b R S)
 
-theorem diagram_rename {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (diagram w a b R S).rename r = diagram (r w) (fun i => r (a i)) (fun i => r (b i)) (fun i => r (R i)) (fun i => r (S i)) := by
+derive_rename diagram {m l} (w : Fin m) (a b R S : Fin 4 → Fin m) (r : Fin m → Fin l) by
   simp only [diagram, OriginalUniversalBlock.allMany_rename, diagramBody, point_rename, lift_old, lift_slot]
 
 theorem apply_diagram {m} {Γ : Context m} (w : Fin m) (a b R S : Fin 4 → Fin m) (x u t y o : Fin m)
@@ -172,35 +168,27 @@ private theorem from_old_source {m} {Γ : Context m} {w X I J Y O : Fin m} {a b 
     (x : Fin m) (hr : Derives Γ (SyntaxRenameTermSyntax.renamed w (U 0) (V 0) (a 0) (b 0) (A 0) (b 0) x X)) :
     Derives Γ (.equal Y O) := by
   have ht := SyntaxRenameTermTyping.source_term w (U 0) (V 0) (a 0) (b 0) (A 0) (b 0) x X hr
-  let E0 := step w.castSucc (fun i => (a i).castSucc) (fun i => (b i).castSucc) (fun i => (R i).castSucc) (fun i => (S i).castSucc) 0 x.castSucc (Fin.last m)
-  let Γ1 := Context.add E0 (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E0) (SyntaxCodedMixedTermExistence.exists_output h.zf w (R 0) (S 0) (a 0) (b 0) (a 1) (b 1) x h.omega (.conjI (input_lists h 0) ht))
-  have hE0 : Derives Γ1 E0 := .hyp (Or.inl rfl)
+  obtain_object hE0 : E0 := step w.castSucc (fun i => (a i).castSucc) (fun i => (b i).castSucc) (fun i => (R i).castSucc) (fun i => (S i).castSucc) 0 x.castSucc (Fin.last m)
+    from (SyntaxCodedMixedTermExistence.exists_output h.zf w (R 0) (S 0) (a 0) (b 0) (a 1) (b 1) x h.omega (.conjI (input_lists h 0) ht)) in Γ1 : Γ
   have h1 := h.under E0
   have maps1 := maps.under E0
   have path1 := path.under E0
   have ht1 := SyntaxCodedMixedTermTyping.target_type w.castSucc (R 0).castSucc (S 0).castSucc (a 0).castSucc (b 0).castSucc (a 1).castSucc (b 1).castSucc x.castSucc (Fin.last m) hE0
-  let E1 := step w.castSucc.castSucc (fun i => (a i).castSucc.castSucc) (fun i => (b i).castSucc.castSucc) (fun i => (R i).castSucc.castSucc) (fun i => (S i).castSucc.castSucc) 1 (Fin.last m).castSucc (Fin.last (m+1))
-  let Γ2 := Context.add E1 (Context.image Formula.raise Γ1)
-  apply Derives.exE (p := E1) (SyntaxCodedMixedTermExistence.exists_output h1.zf w.castSucc (R 1).castSucc (S 1).castSucc (a 1).castSucc (b 1).castSucc (a 2).castSucc (b 2).castSucc (Fin.last m) h1.omega (.conjI (input_lists h1 1) ht1))
-  have hE1 : Derives Γ2 E1 := .hyp (Or.inl rfl)
+  obtain_object hE1 : E1 := step w.castSucc.castSucc (fun i => (a i).castSucc.castSucc) (fun i => (b i).castSucc.castSucc) (fun i => (R i).castSucc.castSucc) (fun i => (S i).castSucc.castSucc) 1 (Fin.last m).castSucc (Fin.last (m+1))
+    from (SyntaxCodedMixedTermExistence.exists_output h1.zf w.castSucc (R 1).castSucc (S 1).castSucc (a 1).castSucc (b 1).castSucc (a 2).castSucc (b 2).castSucc (Fin.last m) h1.omega (.conjI (input_lists h1 1) ht1)) in Γ2 : Γ1
   have h2 := h1.under E1
   have maps2 := maps1.under E1
   have path2 := path1.under E1
   have ht2 := SyntaxCodedMixedTermTyping.target_type w.castSucc.castSucc (R 1).castSucc.castSucc (S 1).castSucc.castSucc (a 1).castSucc.castSucc (b 1).castSucc.castSucc (a 2).castSucc.castSucc (b 2).castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hE1
-  let E2 := step w.castSucc.castSucc.castSucc (fun i => (a i).castSucc.castSucc.castSucc) (fun i => (b i).castSucc.castSucc.castSucc) (fun i => (R i).castSucc.castSucc.castSucc) (fun i => (S i).castSucc.castSucc.castSucc) 2 (Fin.last (m+1)).castSucc (Fin.last (m+2))
-  let Γ3 := Context.add E2 (Context.image Formula.raise Γ2)
-  apply Derives.exE (p := E2) (SyntaxCodedMixedTermExistence.exists_output h2.zf w.castSucc.castSucc (R 2).castSucc.castSucc (S 2).castSucc.castSucc (a 2).castSucc.castSucc (b 2).castSucc.castSucc (a 3).castSucc.castSucc (b 3).castSucc.castSucc (Fin.last (m+1)) h2.omega (.conjI (input_lists h2 2) ht2))
-  have hE2 : Derives Γ3 E2 := .hyp (Or.inl rfl)
+  obtain_object hE2 : E2 := step w.castSucc.castSucc.castSucc (fun i => (a i).castSucc.castSucc.castSucc) (fun i => (b i).castSucc.castSucc.castSucc) (fun i => (R i).castSucc.castSucc.castSucc) (fun i => (S i).castSucc.castSucc.castSucc) 2 (Fin.last (m+1)).castSucc (Fin.last (m+2))
+    from (SyntaxCodedMixedTermExistence.exists_output h2.zf w.castSucc.castSucc (R 2).castSucc.castSucc (S 2).castSucc.castSucc (a 2).castSucc.castSucc (b 2).castSucc.castSucc (a 3).castSucc.castSucc (b 3).castSucc.castSucc (Fin.last (m+1)) h2.omega (.conjI (input_lists h2 2) ht2)) in Γ3 : Γ2
   have h3 := h2.under E2
   have maps3 := maps2.under E2
   have path3 := path2.under E2
   have ht3 : Derives _ (SyntaxTermSyntax.term w.castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc (b 0).castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise, SyntaxTermSyntax.term_rename]) (under (under (under ht E0) E1) E2)
-  let E3 := step w.castSucc.castSucc.castSucc.castSucc (fun i => (a i).castSucc.castSucc.castSucc.castSucc) (fun i => (b i).castSucc.castSucc.castSucc.castSucc) (fun i => (R i).castSucc.castSucc.castSucc.castSucc) (fun i => (S i).castSucc.castSucc.castSucc.castSucc) 3 x.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3))
-  let Γ4 := Context.add E3 (Context.image Formula.raise Γ3)
-  apply Derives.exE (p := E3) (SyntaxCodedMixedTermExistence.exists_output h3.zf w.castSucc.castSucc.castSucc (R 3).castSucc.castSucc.castSucc (S 3).castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc (b 0).castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc h3.omega (.conjI (input_lists h3 3) ht3))
-  have hE3 : Derives Γ4 E3 := .hyp (Or.inl rfl)
+  obtain_object hE3 : E3 := step w.castSucc.castSucc.castSucc.castSucc (fun i => (a i).castSucc.castSucc.castSucc.castSucc) (fun i => (b i).castSucc.castSucc.castSucc.castSucc) (fun i => (R i).castSucc.castSucc.castSucc.castSucc) (fun i => (S i).castSucc.castSucc.castSucc.castSucc) 3 x.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3))
+    from (SyntaxCodedMixedTermExistence.exists_output h3.zf w.castSucc.castSucc.castSucc (R 3).castSucc.castSucc.castSucc (S 3).castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc (b 0).castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc h3.omega (.conjI (input_lists h3 3) ht3)) in Γ4 : Γ3
   have h4 := h3.under E3
   have maps4 := maps3.under E3
   have path4 := path3.under E3
@@ -220,10 +208,8 @@ private theorem fresh_step {m} {Γ : Context m} {w : Fin m} {a b A R S K H U V :
     (hs : Derives Γ (step w A b K H e x y)) : Derives Γ (SyntaxVariableSyntax.code true w z y) := by
   have hi := SyntaxCodedMixedBinderTyping.input_of_lifted _ _ _ _ _ _ _ _ _ _ _ (h.lifts e)
   have hc := Derives.conjL (.conjR (.conjL (.conjL hi)))
-  let E := SyntaxMixedImageHead.head (old 2 w) (old 2 (A (dst e))) (old 2 (b (dst e))) (slot 2 0) (slot 2 1)
-  let Δ := Context.add E (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 E _ (SyntaxMixedImageHead.exists_head h.zf w (a (dst e)) (A (dst e)) (b (dst e)) h.omega (.conjL hc) (.conjR hc) (.conjR (.conjR hi)))
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_objects 2, hE : E := SyntaxMixedImageHead.head (old 2 w) (old 2 (A (dst e))) (old 2 (b (dst e))) (slot 2 0) (slot 2 1)
+    from (SyntaxMixedImageHead.exists_head h.zf w (a (dst e)) (A (dst e)) (b (dst e)) h.omega (.conjL hc) (.conjR hc) (.conjR (.conjR hi))) in Δ : Γ
   have hZ2 := HornBinderRules.zf_body 2 h.zf E
   have hw2 := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 h.omega E)
   have hz2 := of_eq (empty_rename z (old 2)) (HornBinderRules.under_body 2 hz E)
@@ -266,10 +252,8 @@ private theorem at_old_variable {m} {Γ : Context m} {w X I J Y O : Fin m} {a b 
     · exact .conjL (.conjR hn)
     · exact .conjL hn
   have hin := StructuralListTraceOrder.member_member h.zf w i (SyntaxTermSyntax.limit bound (a 0) (b 0)) h.omega hlim hi
-  let E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxVariableSyntax.code bound w.castSucc i.castSucc (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) (SyntaxVariables.exists_code h.zf bound w i h.omega hin)
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxVariableSyntax.code bound w.castSucc i.castSucc (Fin.last m))
+    from (SyntaxVariables.exists_code h.zf bound w i h.omega hin) in Δ : Γ
   have h1 := h.under E
   have maps1 := maps.under E
   have path1 := path.under E
@@ -344,11 +328,8 @@ private theorem Maps.in_body {m} {Γ : Context m} {w : Fin m} {a b A U V : Fin 4
 private theorem closure_at_maps {m} {Γ : Context m} {w : Fin m} {a b A R S K H U V : Fin 4 → Fin m}
     (h : Basic Γ w a b A R S K H) (maps : Maps Γ w a b A U V) : Derives Γ (diagram w A b K H) := by
   apply OriginalUniversalBlock.intro_many 5
-  apply Derives.impI
-  let D := runs (old 5 w) (fun i => old 5 (A i)) (fun i => old 5 (b i)) (fun i => old 5 (K i)) (fun i => old 5 (H i))
-    (slot 5 0) (slot 5 1) (slot 5 2) (slot 5 3) (slot 5 4)
-  let Δ := Context.add D (raisedContext 5 Γ)
-  have hD : Derives Δ D := .hyp (Or.inl rfl)
+  assume_object D : runs (old 5 w) (fun i => old 5 (A i)) (fun i => old 5 (b i)) (fun i => old 5 (K i)) (fun i => old 5 (H i))
+    (slot 5 0) (slot 5 1) (slot 5 2) (slot 5 3) (slot 5 4) in_context Δ := (raisedContext 5 Γ) with_fact hD
   have p : Path Δ (old 5 w) (fun i => old 5 (A i)) (fun i => old 5 (b i)) (fun i => old 5 (K i)) (fun i => old 5 (H i))
       (slot 5 0) (slot 5 1) (slot 5 2) (slot 5 3) (slot 5 4) := {
     first := .conjL hD
@@ -363,9 +344,7 @@ def lifts {m} (w : Fin m) (a b A R S K H : Fin 4 → Fin m) : Formula m :=
   (liftAt w a b A R S K H 0).conj ((liftAt w a b A R S K H 1).conj
     ((liftAt w a b A R S K H 2).conj (liftAt w a b A R S K H 3)))
 
-theorem lifts_rename {m l} (w : Fin m) (a b A R S K H : Fin 4 → Fin m) (r : Fin m → Fin l) :
-    (lifts w a b A R S K H).rename r = lifts (r w) (fun i => r (a i)) (fun i => r (b i)) (fun i => r (A i))
-      (fun i => r (R i)) (fun i => r (S i)) (fun i => r (K i)) (fun i => r (H i)) := by
+derive_rename lifts {m l} (w : Fin m) (a b A R S K H : Fin 4 → Fin m) (r : Fin m → Fin l) by
   simp only [lifts, Formula.rename, liftAt_rename]
 
 /-- The WHOLE actual four-table term diagram is preserved by original
@@ -383,52 +362,36 @@ theorem lifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (a 
       (Fin.cases (.conjL (.conjR (.conjR hl))) (Fin.cases (.conjR (.conjR (.conjR hl))) (fun z => Fin.elim0 z))))
   }
   have node0 := node_spec h0 0
-  let E0 := SyntaxFreeShiftSyntax.shiftMap w.castSucc (a 0).castSucc (A 0).castSucc (Fin.last m)
-  let Γ1 := Context.add E0 (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E0) (SyntaxFreeShiftGraph.exists_map h0.zf w (a 0) (A 0) h0.omega (.conjL node0) (.conjR (.conjR node0)))
-  have hE0 : Derives Γ1 E0 := .hyp (Or.inl rfl)
+  obtain_object hE0 : E0 := SyntaxFreeShiftSyntax.shiftMap w.castSucc (a 0).castSucc (A 0).castSucc (Fin.last m)
+    from (SyntaxFreeShiftGraph.exists_map h0.zf w (a 0) (A 0) h0.omega (.conjL node0) (.conjR (.conjR node0))) in Γ1 : Γ
   have h1 := h0.under E0
   have node1 := node_spec h1 0
-  let E1 := SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc (b 0).castSucc.castSucc (Fin.last (m+1))
-  let Γ2 := Context.add E1 (Context.image Formula.raise Γ1)
-  apply Derives.exE (p := E1) (SyntaxIdentityGraph.exists_map h1.zf w.castSucc (b 0).castSucc (.conjL (.conjR node1)))
-  have hE1 : Derives Γ2 E1 := .hyp (Or.inl rfl)
+  obtain_object hE1 : E1 := SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc (b 0).castSucc.castSucc (Fin.last (m+1))
+    from (SyntaxIdentityGraph.exists_map h1.zf w.castSucc (b 0).castSucc (.conjL (.conjR node1))) in Γ2 : Γ1
   have h2 := h1.under E1
   have node2 := node_spec h2 1
-  let E2 := SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc.castSucc (a 1).castSucc.castSucc.castSucc (A 1).castSucc.castSucc.castSucc (Fin.last (m+2))
-  let Γ3 := Context.add E2 (Context.image Formula.raise Γ2)
-  apply Derives.exE (p := E2) (SyntaxFreeShiftGraph.exists_map h2.zf w.castSucc.castSucc (a 1).castSucc.castSucc (A 1).castSucc.castSucc h2.omega (.conjL node2) (.conjR (.conjR node2)))
-  have hE2 : Derives Γ3 E2 := .hyp (Or.inl rfl)
+  obtain_object hE2 : E2 := SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc.castSucc (a 1).castSucc.castSucc.castSucc (A 1).castSucc.castSucc.castSucc (Fin.last (m+2))
+    from (SyntaxFreeShiftGraph.exists_map h2.zf w.castSucc.castSucc (a 1).castSucc.castSucc (A 1).castSucc.castSucc h2.omega (.conjL node2) (.conjR (.conjR node2))) in Γ3 : Γ2
   have h3 := h2.under E2
   have node3 := node_spec h3 1
-  let E3 := SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc.castSucc.castSucc (b 1).castSucc.castSucc.castSucc.castSucc (Fin.last (m+3))
-  let Γ4 := Context.add E3 (Context.image Formula.raise Γ3)
-  apply Derives.exE (p := E3) (SyntaxIdentityGraph.exists_map h3.zf w.castSucc.castSucc.castSucc (b 1).castSucc.castSucc.castSucc (.conjL (.conjR node3)))
-  have hE3 : Derives Γ4 E3 := .hyp (Or.inl rfl)
+  obtain_object hE3 : E3 := SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc.castSucc.castSucc (b 1).castSucc.castSucc.castSucc.castSucc (Fin.last (m+3))
+    from (SyntaxIdentityGraph.exists_map h3.zf w.castSucc.castSucc.castSucc (b 1).castSucc.castSucc.castSucc (.conjL (.conjR node3))) in Γ4 : Γ3
   have h4 := h3.under E3
   have node4 := node_spec h4 2
-  let E4 := SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc.castSucc (A 2).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+4))
-  let Γ5 := Context.add E4 (Context.image Formula.raise Γ4)
-  apply Derives.exE (p := E4) (SyntaxFreeShiftGraph.exists_map h4.zf w.castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc (A 2).castSucc.castSucc.castSucc.castSucc h4.omega (.conjL node4) (.conjR (.conjR node4)))
-  have hE4 : Derives Γ5 E4 := .hyp (Or.inl rfl)
+  obtain_object hE4 : E4 := SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc.castSucc (A 2).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+4))
+    from (SyntaxFreeShiftGraph.exists_map h4.zf w.castSucc.castSucc.castSucc.castSucc (a 2).castSucc.castSucc.castSucc.castSucc (A 2).castSucc.castSucc.castSucc.castSucc h4.omega (.conjL node4) (.conjR (.conjR node4))) in Γ5 : Γ4
   have h5 := h4.under E4
   have node5 := node_spec h5 2
-  let E5 := SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+5))
-  let Γ6 := Context.add E5 (Context.image Formula.raise Γ5)
-  apply Derives.exE (p := E5) (SyntaxIdentityGraph.exists_map h5.zf w.castSucc.castSucc.castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc.castSucc.castSucc (.conjL (.conjR node5)))
-  have hE5 : Derives Γ6 E5 := .hyp (Or.inl rfl)
+  obtain_object hE5 : E5 := SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+5))
+    from (SyntaxIdentityGraph.exists_map h5.zf w.castSucc.castSucc.castSucc.castSucc.castSucc (b 2).castSucc.castSucc.castSucc.castSucc.castSucc (.conjL (.conjR node5))) in Γ6 : Γ5
   have h6 := h5.under E5
   have node6 := node_spec h6 3
-  let E6 := SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (A 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+6))
-  let Γ7 := Context.add E6 (Context.image Formula.raise Γ6)
-  apply Derives.exE (p := E6) (SyntaxFreeShiftGraph.exists_map h6.zf w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (A 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc h6.omega (.conjL node6) (.conjR (.conjR node6)))
-  have hE6 : Derives Γ7 E6 := .hyp (Or.inl rfl)
+  obtain_object hE6 : E6 := SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (A 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+6))
+    from (SyntaxFreeShiftGraph.exists_map h6.zf w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (A 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc h6.omega (.conjL node6) (.conjR (.conjR node6))) in Γ7 : Γ6
   have h7 := h6.under E6
   have node7 := node_spec h7 3
-  let E7 := SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+7))
-  let Γ8 := Context.add E7 (Context.image Formula.raise Γ7)
-  apply Derives.exE (p := E7) (SyntaxIdentityGraph.exists_map h7.zf w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (.conjL (.conjR node7)))
-  have hE7 : Derives Γ8 E7 := .hyp (Or.inl rfl)
+  obtain_object hE7 : E7 := SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+7))
+    from (SyntaxIdentityGraph.exists_map h7.zf w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (b 3).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (.conjL (.conjR node7))) in Γ8 : Γ7
   have h8 := h7.under E7
   have p0 : Derives Γ8 (SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (a 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (A 0).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq
     (by simp only [Formula.raise, E0, SyntaxFreeShiftSyntax.shiftMap_rename]) (under (under (under (under (under (under (under hE0 E1) E2) E3) E4) E5) E6) E7)
@@ -452,94 +415,5 @@ theorem lifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (a 
     identities := Fin.cases p1 (Fin.cases p3 (Fin.cases p5 (Fin.cases p7 (fun z => Fin.elim0 z))))
   }
   exact of_eq (by simp only [Formula.raise, diagram_rename]) (closure_at_maps h8 maps)
-
-def input {m} (w : Fin m) (a b A R S K H : Fin 4 → Fin m) : Formula m :=
-  (omega w).conj ((diagram w a b R S).conj (lifts w a b A R S K H))
-
-def sentence {m} (w : Fin m) (a b A R S K H : Fin 4 → Fin m) : Source.Sentence :=
-  ((input w a b A R S K H).imp (diagram w A b K H)).close
-
-theorem kernel_certificate {m} (w : Fin m) (a b A R S K H : Fin 4 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence w a b A R S K H)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := input w a b A R S K H
-  let Γ := Context.add E (Source.SetLanguage.ZF.at m)
-  have h : Derives Γ E := .hyp (Or.inl rfl)
-  exact lifted (ZFContext.add (ZFContext.source_ZF m) E) w a b A R S K H (.conjL h) (.conjL (.conjR h)) (.conjR (.conjR h))
-
-private def quad {m} (a b c d : Fin m) : Fin 4 → Fin m :=
-  Fin.cases a (Fin.cases b (Fin.cases c (fun _ => d)))
-
-/-- The ACTUAL root tables: original rebind, lifted pointwise opening,
-original InstantiateTop coded environment, and direct pointwise opening. -/
-def rootDiagram {m} (w z a f T A C R S K H r s : Fin m) (d : Fin 6 → Fin m) : Formula m :=
-  diagram w (quad a A C z) (quad f f T T) (quad (d 3) K r R) (quad (d 5) H s S)
-
-/-- Package the already proved root term triangle as the actual coded
-four-table invariant. The original mode2/coded bridge is REUSED; no Run
-judgment or equality answer is supplied. Every term candidate is object
-quantified in rootDiagram. -/
-theorem root {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w mode z a f T A C R S K H j n q P r s : Fin m) (d : Fin 6 → Fin m)
-    (hw : Derives Γ (omega w)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 2 mode)) (hz : Derives Γ (empty z))
-    (he : Derives Γ (ForcingOpenLayout.environment w z a f T R S))
-    (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a f z T A C K H))
-    (hd : Derives Γ (ForcingConditionRebind.data w a f A j n q d)) (hj : Derives Γ (.mem j f))
-    (hp : Derives Γ (StructuralListFieldSyntax.field w S j P))
-    (hi : Derives Γ (SyntaxTopCodedEnvironmentSyntax.instantiateCoded w z T C P r s)) :
-    Derives Γ (rootDiagram w z a f T A C R S K H r s d) := by
-  have hf := InstantiateOperationFrameRoot.from_actual_input hZ w mode z P T C r s hw hm hz hi
-  apply OriginalUniversalBlock.intro_many 5
-  apply Derives.impI
-  let D := runs (old 5 w) (fun i => old 5 (quad a A C z i)) (fun i => old 5 (quad f f T T i))
-    (fun i => old 5 (quad (d 3) K r R i)) (fun i => old 5 (quad (d 5) H s S i))
-    (slot 5 0) (slot 5 1) (slot 5 2) (slot 5 3) (slot 5 4)
-  let Δ := Context.add D (raisedContext 5 Γ)
-  have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have hZ5 := HornBinderRules.zf_body 5 hZ D
-  have hw5 := of_eq (omega_rename w (old 5)) (HornBinderRules.under_body 5 hw D)
-  have hf5 := of_eq (InstantiateOperationFrameSyntax.frame_rename w mode z P C T z T r s (old 5)) (HornBinderRules.under_body 5 hf D)
-  have hr := Derives.conjR (Derives.impE (.conjR (InstantiateFrameTerm.guarded_coded_iff hZ5
-    (old 5 w) (old 5 mode) (old 5 z) (old 5 P) (old 5 C) (old 5 T) (old 5 z) (old 5 T) (old 5 r) (old 5 s)
-    (slot 5 2) (slot 5 3) hw5 hf5)) (.conjL (.conjR (.conjR hD))))
-  exact ForcingRebindOpeningTriangle.term hZ5 (old 5 w) (old 5 mode) (old 5 z) (old 5 a) (old 5 f) (old 5 T) (old 5 A) (old 5 C)
-    (old 5 R) (old 5 S) (old 5 K) (old 5 H) (old 5 j) (old 5 n) (old 5 q) (old 5 P)
-    (slot 5 0) (slot 5 1) (slot 5 2) (slot 5 3) (slot 5 4) (fun i => old 5 (d i))
-    hw5 (of_eq (SyntaxNumeralSyntax.numeral_rename 2 mode (old 5)) (HornBinderRules.under_body 5 hm D))
-    (of_eq (empty_rename z (old 5)) (HornBinderRules.under_body 5 hz D))
-    (of_eq (ForcingOpenLayout.environment_rename w z a f T R S (old 5)) (HornBinderRules.under_body 5 he D))
-    (of_eq (SyntaxCodedMixedBinderSyntax.lifted_rename w R S a f z T A C K H (old 5)) (HornBinderRules.under_body 5 hl D))
-    (of_eq (ForcingConditionRebind.data_rename w a f A j n q d (old 5)) (HornBinderRules.under_body 5 hd D))
-    (HornBinderRules.under_body 5 hj D)
-    (of_eq (StructuralListFieldSyntax.field_rename w S j P (old 5)) (HornBinderRules.under_body 5 hp D))
-    (.conjL hD) (.conjL (.conjR hD)) hr (.conjR (.conjR (.conjR hD)))
-
-def rootInput {m} (w mode z a f T A C R S K H j n q P r s : Fin m) (d : Fin 6 → Fin m) : Formula m :=
-  (omega w).conj ((SyntaxNumeralSyntax.numeral 2 mode).conj ((empty z).conj
-    ((ForcingOpenLayout.environment w z a f T R S).conj ((SyntaxCodedMixedBinderSyntax.lifted w R S a f z T A C K H).conj
-      ((ForcingConditionRebind.data w a f A j n q d).conj ((Formula.mem j f).conj
-        ((StructuralListFieldSyntax.field w S j P).conj (SyntaxTopCodedEnvironmentSyntax.instantiateCoded w z T C P r s))))))))
-
-def rootSentence {m} (w mode z a f T A C R S K H j n q P r s : Fin m) (d : Fin 6 → Fin m) : Source.Sentence :=
-  ((rootInput w mode z a f T A C R S K H j n q P r s d).imp (rootDiagram w z a f T A C R S K H r s d)).close
-
-theorem root_kernel_certificate {m} (w mode z a f T A C R S K H j n q P r s : Fin m) (d : Fin 6 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (rootSentence w mode z a f T A C R S K H j n q P r s d)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := rootInput w mode z a f T A C R S K H j n q P r s d
-  let Γ := Context.add E (Source.SetLanguage.ZF.at m)
-  have h : Derives Γ E := .hyp (Or.inl rfl)
-  exact root (ZFContext.add (ZFContext.source_ZF m) E) w mode z a f T A C R S K H j n q P r s d
-    (.conjL h) (.conjL (.conjR h)) (.conjL (.conjR (.conjR h)))
-    (.conjL (.conjR (.conjR (.conjR h)))) (.conjL (.conjR (.conjR (.conjR (.conjR h)))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR h)))))) (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h)))))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h))))))))
-    (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h))))))))
 
 end PPAC.Migration.ForcingTermDiagram

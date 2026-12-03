@@ -36,40 +36,4 @@ theorem derives {T : FirstOrder.Theory ℒ} {φ : FirstOrder.Sentence ℒ}
     FirstOrder.Derives T [] φ :=
   FirstOrder.Completeness.strong_completeness
     FirstOrder.FormalSystem.ProofT.ZFC.PureRosserSchedule.target h
-
-/-- Consume existing Project mathematics only after proving the all-model premise. -/
-theorem project_derives (φ : Definitional.Project.Sentence)
-    (h : ∀ N : SetTheory.Structure.{0}, N.Models SetTheory.ZF → N.SatisfiesSentence φ) :
-    FirstOrder.Derives nativeZF [] (Definitional.Project.fo_sentence φ) := by
-  apply derives
-  intro M hM
-  exact (Definitional.Project.FirstOrderSemantics.sentence_correct (extensionality hM) φ).mpr
-    (h _ (project_models_iff.mp hM))
-
-/-- The additional U axioms are the actual translated closed sentences. -/
-theorem target_models_iff : FirstOrder.Theory.Models M targetTheory ↔
-    FirstOrder.Theory.Models M nativeZF ∧
-    (Translation.sentence Source.SetLanguage.PP).TrueIn M ∧
-    (Translation.sentence Source.SetLanguage.ACwo).TrueIn M ∧
-    ¬ (Translation.sentence Source.SetLanguage.AC).TrueIn M := by
-  constructor
-  · intro hM
-    refine ⟨(fun p hp => hM p (Or.inl hp)), target_derives_PP.semantically_entails M hM,
-      target_derives_ACwo.semantically_entails M hM, ?_⟩
-    exact target_derives_notAC.semantically_entails M hM
-  · rintro ⟨hZF, hPP, hWO, hAC⟩ p hp
-    rcases hp with hp | rfl | rfl | rfl
-    · exact hZF _ hp
-    · exact hPP
-    · exact hWO
-    · exact hAC
-/-- Exact source-matrix/Project-model interface, in every model universe. -/
-theorem target_project_models_iff : FirstOrder.Theory.Models M targetTheory ↔
-    (Definitional.Project.FirstOrderSemantics.reduct M).Models SetTheory.ZF ∧
-    Source.Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem Fin.elim0 Source.SetLanguage.PP ∧
-    Source.Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem Fin.elim0 Source.SetLanguage.ACwo ∧
-    ¬ Source.Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem Fin.elim0 Source.SetLanguage.AC := by
-  rw [target_models_iff, project_models_iff]
-  simp only [FirstOrder.Formula.TrueIn, Translation.realizes_sentence]
-  rfl
 end PPAC.Migration.ModelTransfer

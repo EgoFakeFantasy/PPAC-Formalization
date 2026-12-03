@@ -75,30 +75,21 @@ theorem at_lifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free 
   have hInput := SyntaxCodedMixedBinderTyping.input_of_lifted w R S a b c d A C K H hl
   have hcn := SyntaxNumerals.range hZ bound.length w c hw hc
   have hex := SyntaxFreeShiftGraph.exists_map hZ w c C hw hcn (.conjR (.conjR hInput))
-  let U := SyntaxFreeShiftSyntax.shiftMap w.castSucc c.castSucc C.castSucc (Fin.last m)
-  let Δ1 := Context.add U (Context.image Formula.raise Γ)
-  apply Derives.exE (p := U) hex
+  obtain_object U := SyntaxFreeShiftSyntax.shiftMap w.castSucc c.castSucc C.castSucc (Fin.last m) from hex in Δ1 : Γ
   have hZ1 := ZFContext.under hZ U
-  have hw1 : Derives Δ1 (omega w.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under hw U)
-  have ha1 : Derives Δ1 (SyntaxNumeralSyntax.numeral bs.length a.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under ha U)
-  have hb1 : Derives Δ1 (SyntaxNumeralSyntax.numeral fs.length b.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under hb U)
-  have hc1 : Derives Δ1 (SyntaxNumeralSyntax.numeral bound.length c.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under hc U)
-  have hd1 : Derives Δ1 (SyntaxNumeralSyntax.numeral free.length d.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under hd U)
-  have he1 : Derives Δ1 (TermQuotationEnvironmentSyntax.environment bs fs w.castSucc a.castSucc b.castSucc c.castSucc d.castSucc R.castSucc S.castSucc) := of_eq (by simp only [Formula.raise, TermQuotationEnvironmentSyntax.environment_rename]) (under he U)
-  have hl1 : Derives Δ1 (SyntaxCodedMixedBinderSyntax.lifted w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc K.castSucc H.castSucc) := of_eq (by simp only [Formula.raise, SyntaxCodedMixedBinderSyntax.lifted_rename]) (under hl U)
+  move_facts (under · U) with [hw => hw1, ha => ha1 : SyntaxNumeralSyntax.numeral_rename,
+    hb => hb1 : SyntaxNumeralSyntax.numeral_rename, hc => hc1 : SyntaxNumeralSyntax.numeral_rename,
+    hd => hd1 : SyntaxNumeralSyntax.numeral_rename, he => he1 : TermQuotationEnvironmentSyntax.environment_rename,
+    hl => hl1 : SyntaxCodedMixedBinderSyntax.lifted_rename]
   have hdn1 := SyntaxNumerals.range hZ1 free.length w.castSucc d.castSucc hw1 hd1
   have hvex := SyntaxIdentityGraph.exists_map hZ1 w.castSucc d.castSucc hdn1
-  let V := SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1))
-  let Δ2 := Context.add V (Context.image Formula.raise Δ1)
-  apply Derives.exE (p := V) hvex
+  obtain_object V := SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1))
+    from hvex in Δ2 : Δ1
   have hZ2 := ZFContext.under hZ1 V
-  have hw2 : Derives Δ2 (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under hw1 V)
-  have ha2 : Derives Δ2 (SyntaxNumeralSyntax.numeral bs.length a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under ha1 V)
-  have hb2 : Derives Δ2 (SyntaxNumeralSyntax.numeral fs.length b.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under hb1 V)
-  have hc2 : Derives Δ2 (SyntaxNumeralSyntax.numeral bound.length c.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under hc1 V)
-  have hd2 : Derives Δ2 (SyntaxNumeralSyntax.numeral free.length d.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under hd1 V)
-  have he2 : Derives Δ2 (TermQuotationEnvironmentSyntax.environment bs fs w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc) := of_eq (by simp only [Formula.raise, TermQuotationEnvironmentSyntax.environment_rename]) (under he1 V)
-  have hl2 : Derives Δ2 (SyntaxCodedMixedBinderSyntax.lifted w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc A.castSucc.castSucc C.castSucc.castSucc K.castSucc.castSucc H.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxCodedMixedBinderSyntax.lifted_rename]) (under hl1 V)
+  move_facts (under · V) with [hw1 => hw2, ha1 => ha2 : SyntaxNumeralSyntax.numeral_rename,
+    hb1 => hb2 : SyntaxNumeralSyntax.numeral_rename, hc1 => hc2 : SyntaxNumeralSyntax.numeral_rename,
+    hd1 => hd2 : SyntaxNumeralSyntax.numeral_rename, he1 => he2 : TermQuotationEnvironmentSyntax.environment_rename,
+    hl1 => hl2 : SyntaxCodedMixedBinderSyntax.lifted_rename]
   have hU1 : Derives Δ1 U := .hyp (Or.inl rfl)
   have hu2 : Derives Δ2 (SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc c.castSucc.castSucc C.castSucc.castSucc (Fin.last m).castSucc) := of_eq (by simp only [U, Formula.raise, SyntaxFreeShiftSyntax.shiftMap_rename]) (under hU1 V)
   have hv2 : Derives Δ2 V := .hyp (Or.inl rfl)

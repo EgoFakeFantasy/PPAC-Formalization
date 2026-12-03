@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectActualFormulaHistory
+import PPAC.Migration.Internal.OriginalLogicalFromInduction
 import PPAC.Migration.Internal.FreeSubstProgramBinder
 
 /-! 实际自由变量项像转换的列表必满足自由变量替换码合同，不额外限制原转换结果。 -/
@@ -20,11 +20,9 @@ theorem from_converted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w J S 
     (hw : Derives Γ (omega w)) (hc : Derives Γ (IndexTermImageCodeSyntax.converted false w J S b a c)) :
     Derives Γ (SyntaxFreeSubstSyntax.codeConversion w b c S J) := by
   have hi := IndexTermImageCodeTyping.input_of_converted false w J S b a c hc
-  let B := SyntaxFreeSubstSyntax.codeConversion w.castSucc b.castSucc c.castSucc (Fin.last m) J.castSucc
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (SyntaxFreeSubstCode.from_map hZ w b c J hw (.conjR hi))
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hc1 : Derives Δ (IndexTermImageCodeSyntax.converted false w.castSucc J.castSucc S.castSucc b.castSucc a.castSucc c.castSucc) := of_eq (IndexTermImageCodeSyntax.converted_rename false w J S b a c Fin.castSucc) (under hc B)
+  obtain_object B := SyntaxFreeSubstSyntax.codeConversion w.castSucc b.castSucc c.castSucc (Fin.last m) J.castSucc
+    from (SyntaxFreeSubstCode.from_map hZ w b c J hw (.conjR hi)) in Δ : Γ
+  move_facts (under · B) with [hw => hw1, hc => hc1 : IndexTermImageCodeSyntax.converted_rename]
   have ha1 : Derives Δ (.mem a.castSucc w.castSucc) := under (.conjL (.conjL hi)) B
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have he := FreeSubstImageCode.converted_unique_same_code (ZFContext.under hZ B) w.castSucc b.castSucc a.castSucc c.castSucc (Fin.last m) J.castSucc S.castSucc hw1 ha1 hB hc1

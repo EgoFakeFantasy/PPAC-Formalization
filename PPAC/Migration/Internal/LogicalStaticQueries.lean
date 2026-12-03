@@ -4,7 +4,6 @@ import PPAC.Migration.Internal.HornApplicationBounds
 /-! 原零绑定界语法查询及任意固定有限查询合取；运行码全部属于对象层。 -/
 namespace PPAC.Migration.Internal.LogicalStaticQueries
 open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Automation
 open YesMetaZFC.Automation.ObjectHorn (Expr)
 

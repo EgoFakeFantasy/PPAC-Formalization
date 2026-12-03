@@ -1,12 +1,11 @@
 /- Pinned ProbePresentations.Word.transport_quotient/letterAct/mul/transportHom.
 Use the existing literal Word graph, reduction laws and pure Raw induction. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeWordTransport
 import PPAC.Migration.ConstructionProbeWordMonoidSyntax
 
 namespace PPAC.Migration.ConstructionProbeTransportHom
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw (Raw Old Cons old_unique)
 open ConstructionProbeRawAction (OldAct cons_letter)
 open ConstructionProbeWordQuotient (QuotientValue)
@@ -23,11 +22,7 @@ open ConstructionProbeLiftHom (PreservesProducts)
 open ForcingSupportSize (MapsTo Injection)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingConditionGraphs (function_input)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem transport_quotient {w D N S SN zero mul mulN A AN f H W WN a fa q Q r R : M.Carrier .set}
     (hH : MapsTo W WN H) (hSim : SimulationLaws w D N S SN zero mul mulN A AN f H)
@@ -90,19 +85,10 @@ def evalMapAt {m : Nat} (w D N S SN zero mul mulN A AN b fb W WN E EN H q : Fin 
   AN.succ.succ.succ.succ.succ fb.succ.succ.succ.succ.succ WN.succ.succ.succ.succ.succ
   EN.succ.succ.succ.succ.succ 4 2 0))))))))))
 
-theorem evalMapAt_freeClosed {m : Nat} (w D N S SN zero mul mulN A AN b fb W WN E EN H q : Fin m) :
-    (evalMapAt w D N S SN zero mul mulN A AN b fb W WN E EN H q).FreeClosed := by
-  simp -implicitDefEqProofs [evalMapAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,eval_freeClosed]
-
-theorem evalMapAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D N S SN zero mul mulN A AN b fb W WN E EN H q : Fin m) :
-    Project.Formula.satisfies env (evalMapAt w D N S SN zero mul mulN A AN b fb W WN E EN H q) ↔
-      EvalMapAt hM (env.bound w) (env.bound D) (env.bound N) (env.bound S) (env.bound SN) (env.bound zero)
-        (env.bound mul) (env.bound mulN) (env.bound A) (env.bound AN) (env.bound b) (env.bound fb)
-        (env.bound W) (env.bound WN) (env.bound E) (env.bound EN) (env.bound H) (env.bound q) := by
-  simp only [evalMapAt,EvalMapAt,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,eval_semantics hM]
-  rfl
+interpret_project_formula evalMapAt {m} (w D N S SN zero mul mulN A AN b fb W WN E EN H q) ↔ EvalMapAt hM
+  closed_with [ProjectSyntax.freeClosed, eval_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    eval_semantics hM]
 
 theorem eval_transport (hM : FirstOrder.Theory.Models M nativeZF)
     {w D N S SN zero mul mulN A AN b fb f g W WN E EN e eN I IN H : M.Carrier .set}

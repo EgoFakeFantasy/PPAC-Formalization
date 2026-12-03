@@ -18,11 +18,8 @@ theorem encoded_terms {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c
   apply Derives.conjI (.conjL hr)
   apply Derives.conjI (RelationGraph.sequence encodeMatrix (Source.SetLanguage.args2 w r) a w f hg
     (SyntaxFreeSubstExistence.encode_outputs hZ _ a hw))
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let E := edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add E (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] E : edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hr2 : Derives Δ (indexMap w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise, indexMap_rename]) (SyntaxRenameBinders.under_2 hr E)
   have hg2 : Derives Δ (encodedGraph w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc f.castSucc.castSucc) :=
@@ -40,12 +37,8 @@ theorem decode_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a c
   let ρ := Source.SetLanguage.args2 w f
   have he := RelationGraphFunction.exists_graph hZ decodeMatrix ρ a
     (SyntaxFreeSubstExistence.decode_total hZ ρ a c hw hf)
-  let G := decodedGraph w.castSucc f.castSucc a.castSucc (Fin.last m)
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  change Derives Γ (.ex G) at he
-  apply Derives.exE (p := G) he
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw G)
-  have hf1 : Derives Δ (termGraph w.castSucc f.castSucc a.castSucc c.castSucc) := of_eq (termGraph_rename w f a c Fin.castSucc) (under hf G)
+  obtain_object [change] G := decodedGraph w.castSucc f.castSucc a.castSucc (Fin.last m) from he in Δ : Γ
+  move_facts (under · G) with [hw => hw1, hf => hf1 : termGraph_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hm := decoded_index (ZFContext.under hZ G) _ _ _ _ _ hw1 hf1 hG
   have ho : Derives Δ (.ex (conversion w.castSucc.castSucc f.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc (Fin.last (m+1)))) := by
@@ -61,12 +54,8 @@ theorem encode_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c
   let ρ := Source.SetLanguage.args2 w r
   have he := RelationGraphFunction.exists_graph hZ encodeMatrix ρ a
     (SyntaxFreeSubstExistence.encode_total hZ ρ a c hw hr)
-  let G := encodedGraph w.castSucc r.castSucc a.castSucc (Fin.last m)
-  let Δ := Context.add G (Context.image Formula.raise Γ)
-  change Derives Γ (.ex G) at he
-  apply Derives.exE (p := G) he
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw G)
-  have hr1 : Derives Δ (indexMap w.castSucc r.castSucc a.castSucc c.castSucc) := of_eq (indexMap_rename w r a c Fin.castSucc) (under hr G)
+  obtain_object [change] G := encodedGraph w.castSucc r.castSucc a.castSucc (Fin.last m) from he in Δ : Γ
+  move_facts (under · G) with [hw => hw1, hr => hr1 : indexMap_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hf := encoded_terms (ZFContext.under hZ G) _ _ _ _ _ hw1 hr1 hG
   have ho : Derives Δ (.ex ((encodedGraph w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc (Fin.last (m+1))).conj
@@ -80,9 +69,5 @@ theorem encode_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a c
 theorem decode_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a r s : Fin m)
     (hr : Derives Γ (decodedGraph w f a r)) (hs : Derives Γ (decodedGraph w f a s)) : Derives Γ (.equal r s) :=
   RelationGraph.unique_graph hZ decodeMatrix (Source.SetLanguage.args2 w f) a r s hr hs
-
-theorem encode_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r a f g : Fin m)
-    (hf : Derives Γ (encodedGraph w r a f)) (hg : Derives Γ (encodedGraph w r a g)) : Derives Γ (.equal f g) :=
-  RelationGraph.unique_graph hZ encodeMatrix (Source.SetLanguage.args2 w r) a f g hf hg
 
 end PPAC.Migration.Internal.SyntaxFreeSubstGraph

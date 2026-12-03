@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectSyntaxRenameTerm
+import PPAC.Migration.Internal.SyntaxRenameTermIdentity
 
 /-! 任意纯关系矩阵的原Kuratowski函数图合同；参数和全部候选均为对象变量。 -/
 namespace PPAC.Migration.Internal.RelationGraphSyntax
@@ -27,43 +27,27 @@ def functionGraph {n m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m)
 def existsGraph {n m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d : Fin m) : Formula m := .ex
   (functionGraph P (paramsUp ρ) d.castSucc (Fin.last m))
 
-def graphFiber {n m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d : Fin m) : Formula m := .ex
-  ((functionGraph P (paramsUp ρ) d.castSucc (Fin.last m)).conj (.all
-    ((functionGraph P (paramsUp (paramsUp ρ)) d.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
-
-theorem entry_rename {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (x p : Fin m) (r : Fin m → Fin k) :
-    (entry P ρ x p).rename r = entry P (fun i => r (ρ i)) (r x) (r p) := by
+derive_rename entry {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (x p : Fin m) (r : Fin m → Fin k) by
   simp only [entry, Formula.rename, rel_rename, ordered_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem pairImage_rename {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d p : Fin m) (r : Fin m → Fin k) :
-    (pairImage P ρ d p).rename r = pairImage P (fun i => r (ρ i)) (r d) (r p) := by
+derive_rename pairImage {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d p : Fin m) (r : Fin m → Fin k) by
   simp only [pairImage, Formula.rename, entry_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem pairGraph_rename {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m) (r : Fin m → Fin k) :
-    (pairGraph P ρ d g).rename r = pairGraph P (fun i => r (ρ i)) (r d) (r g) := by
+derive_rename pairGraph {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m) (r : Fin m → Fin k) by
   simp only [pairGraph, Formula.iff, Formula.rename, pairImage_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem edgeLaw_rename {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m) (r : Fin m → Fin k) :
-    (edgeLaw P ρ d g).rename r = edgeLaw P (fun i => r (ρ i)) (r d) (r g) := by
+derive_rename edgeLaw {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m) (r : Fin m → Fin k) by
   simp only [edgeLaw, Formula.iff, Formula.rename, edge_rename, rel_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem functionGraph_rename {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m) (r : Fin m → Fin k) :
-    (functionGraph P ρ d g).rename r = functionGraph P (fun i => r (ρ i)) (r d) (r g) := by
+derive_rename functionGraph {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m) (r : Fin m → Fin k) by
   simp only [functionGraph, Formula.rename, functionOn_rename, edgeLaw_rename]
 
-theorem existsGraph_rename {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d : Fin m) (r : Fin m → Fin k) :
-    (existsGraph P ρ d).rename r = existsGraph P (fun i => r (ρ i)) (r d) := by
+derive_rename existsGraph {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d : Fin m) (r : Fin m → Fin k) by
   simp only [existsGraph, Formula.rename, functionGraph_rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem graphFiber_rename {n m k} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d : Fin m) (r : Fin m → Fin k) :
-    (graphFiber P ρ d).rename r = graphFiber P (fun i => r (ρ i)) (r d) := by
-  simp only [graphFiber, Formula.rename, functionGraph_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem entryMatrix_rel {n m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (x p : Fin m) :

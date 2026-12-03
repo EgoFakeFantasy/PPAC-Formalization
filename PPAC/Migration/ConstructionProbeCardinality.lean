@@ -5,16 +5,10 @@ import PPAC.Migration.ExistingCardinalBounds
 import YesMetaZFC.SetTheory.Card.Cofinality.Comparison
 
 namespace PPAC.Migration.ConstructionProbeCardinality
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo Small Injection)
 open ConstructionProbeLetters
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Extend the indexed quotient map over unused ordinal indices by a fixed letter,
 then apply the existing native least-preimage theorem. Empty quotients are separate. -/
@@ -96,34 +90,5 @@ theorem letters_cardinal_le (hM : FirstOrder.Theory.Models M nativeZF)
     ((ForcingSupportSize.native_small hM D mu).mp hD) hprod
   exact indexed_quotient_bound hM hmu.1.1 ((ForcingSupportSize.native_small hM C mu).mpr hBound) hp
     (fun _ hc => projection_onto hL hProjection hc)
-
-def boundSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 8
-    (.imp (Project.Formula.isOmega (.bound 0))
-      (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound 0) (.bound 7))
-        (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (1 : Fin 8) 7))
-          (.imp (representatives (0 : Fin 8) 1 4)
-            (.imp (letters (0 : Fin 8) 1 2 3 4 5)
-              (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (6 : Fin 8) 4 5))
-                (.imp (projectionGraph (0 : Fin 8) 1 2 3 4 6)
-                  (ProjectSyntax.encode id (ForcingSupportSize.small (5 : Fin 8) 7)))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-    ProjectSyntax.freeClosed,representatives_freeClosed,letters_freeClosed,projectionGraph_freeClosed]
-
-theorem bound_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence boundSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) boundSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),representatives_semantics hM,letters_semantics hM,
-    ForcingSupportSize.mapsTo_semantics (M := M),projectionGraph_semantics hM]
-  exact fun hw hmu hD hC hL hp hProjection => letters_cardinal_le hM hw hmu hD hC hL hp hProjection
-
-theorem bound_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence boundSentence) := ModelTransfer.derives (fun _ hM => bound_models hM)
 
 end PPAC.Migration.ConstructionProbeCardinality

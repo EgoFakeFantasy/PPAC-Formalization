@@ -1,4 +1,5 @@
-import PPAC.Migration.ObjectPairs
+import PPAC.Migration.OrderedPairLogic
+import PPAC.Migration.ZFEquivalence
 
 /-! 源PP/AC实际图公式的纯对象展开；functionOn同时排除杂项并保证完整定义域。 -/
 namespace PPAC.Migration.GraphSyntax
@@ -28,37 +29,28 @@ def functionOn {m} (f d : Fin m) : Formula m := (entriesOn f d).conj (totalOn f 
 
 theorem edge_original {m} (f x y : Fin m) : Source.SetLanguage.edge f x y = edge f x y := rfl
 
-theorem edge_rename {m k} (f x y : Fin m) (r : Fin m → Fin k) :
-    (edge f x y).rename r = edge (r f) (r x) (r y) := by
-  simp only [edge, Formula.rename, ordered_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename edge {m k} (f x y) with r using
+  [Formula.rename, ordered_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem hasEdge_rename {m k} (f x : Fin m) (r : Fin m → Fin k) :
-    (hasEdge f x).rename r = hasEdge (r f) (r x) := by
-  simp only [hasEdge, Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename hasEdge {m k} (f x) with r using
+  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem entryOn_rename {m k} (d p : Fin m) (r : Fin m → Fin k) :
-    (entryOn d p).rename r = entryOn (r d) (r p) := by
-  simp only [entryOn, Formula.rename, ordered_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename entryOn {m k} (d p) with r using
+  [Formula.rename, ordered_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem entriesOn_rename {m k} (f d : Fin m) (r : Fin m → Fin k) :
-    (entriesOn f d).rename r = entriesOn (r f) (r d) := by
-  simp only [entriesOn, Formula.rename, entryOn_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename entriesOn {m k} (f d) with r using
+  [Formula.rename, entryOn_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem valueAt_rename {m k} (f x y : Fin m) (r : Fin m → Fin k) :
-    (valueAt f x y).rename r = valueAt (r f) (r x) (r y) := by
-  simp only [valueAt, Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename valueAt {m k} (f x y) with r using
+  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem valueExists_rename {m k} (f x : Fin m) (r : Fin m → Fin k) :
-    (valueExists f x).rename r = valueExists (r f) (r x) := by
-  simp only [valueExists, Formula.rename, valueAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename valueExists {m k} (f x) with r using
+  [Formula.rename, valueAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem totalOn_rename {m k} (f d : Fin m) (r : Fin m → Fin k) :
-    (totalOn f d).rename r = totalOn (r f) (r d) := by
-  simp only [totalOn, Formula.rename, valueExists_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename totalOn {m k} (f d) with r using
+  [Formula.rename, valueExists_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem functionOn_rename {m k} (f d : Fin m) (r : Fin m → Fin k) :
-    (functionOn f d).rename r = functionOn (r f) (r d) := by
-  simp only [functionOn, Formula.rename, entriesOn_rename, totalOn_rename]
+derive_rename functionOn {m k} (f d) with r using [Formula.rename, entriesOn_rename, totalOn_rename]
 
 theorem entries_at {m} {Γ : Context m} (f d p : Fin m) (h : Derives Γ (entriesOn f d)) :
     Derives Γ ((Formula.mem p f).imp (entryOn d p)) := by

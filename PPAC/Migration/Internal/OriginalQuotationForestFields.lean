@@ -39,26 +39,14 @@ theorem forest_to_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (chil
     (hp : Derives Γ (forest children w p)) : Derives Γ (SyntaxForestSyntax.forest children.length w xs p) := by
   have hi := natural_fields hZ children w xs hw hf
   have he := SyntaxForests.exists_forest hZ children.length w xs hw hi
-  let P := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxForestSyntax.forest children.length w.castSucc (fun i => (xs i).castSucc) (Fin.last m))
-  let Δ := Context.add P (Context.image Formula.raise Γ)
-  apply Derives.exE (p := P) he
+  obtain_object P := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxForestSyntax.forest children.length w.castSucc (fun i => (xs i).castSucc) (Fin.last m))
+    from he in Δ : Γ
   have hZ1 := ZFContext.under hZ P
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw P)
-  have hf1 : Derives Δ (fields children w.castSucc (fun i => (xs i).castSucc)) := of_eq (fields_rename children w xs Fin.castSucc) (under hf P)
-  have hp1 : Derives Δ (forest children w.castSucc p.castSucc) := of_eq (forest_rename children w p Fin.castSucc) (under hp P)
+  move_facts (under · P) with [hw => hw1, hf => hf1 : fields_rename, hp => hp1 : forest_rename]
   have hP : Derives Δ P := .hyp (Or.inl rfl)
   have hQ := forest_of_fields children w.castSucc (Fin.last m) (fun i => (xs i).castSucc) hf1 (.conjR hP)
   have heq := OriginalTreeQuotationUnique.forest_unique hZ1 children w.castSucc (Fin.last m) p.castSucc hw1 hQ hp1
   have ho := fields_output_subst children.length w.castSucc (Fin.last m) p.castSucc (fun i => (xs i).castSucc) heq (.conjR hP)
   exact of_eq (by simp only [Formula.raise, SyntaxForestSyntax.forest_rename]) ho
-
-theorem forest_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (children : List Tree) (w p : Fin m)
-    (xs : Fin children.length → Fin m) (hw : Derives Γ (omega w)) (hf : Derives Γ (fields children w xs)) :
-    Derives Γ ((forest children w p).iff (SyntaxForestSyntax.forest children.length w xs p)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact forest_to_fields (ZFContext.add hZ _) children w p xs (add hw _) (add hf _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact forest_of_fields children w p xs (add hf _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.OriginalQuotationForestFields

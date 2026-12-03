@@ -8,13 +8,9 @@ import PPAC.Migration.ForcingOrdinalDecision
 import PPAC.Migration.ForcingFoundation
 
 namespace PPAC.Migration.ForcingCheckOrdinal
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args2 args3)
-open ReplacementPredicates (paramsUp rel)
-open MinimalPredicates (pred)
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces forces)
 open ForcingAtomicBasic (PreorderOn)
@@ -23,11 +19,7 @@ open ForcingCheckName (Checked checkName)
 open ForcingRawRank (Ordinal ordinal_semantics)
 open ForcingClassEvaluation (Predicate)
 open ForcingOrdinalTransitivity (TransF OrdF transF ordF)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- A set is wellorderable exactly when it embeds in some ordinal. Both
 quantified witnesses are internal sets; the injection is an internal graph. -/
@@ -319,101 +311,5 @@ theorem no_check_injection_of_not_wellorderable (hM : FirstOrder.Theory.Models M
   intro q hq hqp J hdomJ hinj
   exact (ForcingFormula.force_neg hM hpre hp _ _).mp hnot q hq hqp
     (wellorderable_of_check_injection hM hpre ht htop hchild hq halpha hnalpha hdomAlpha hdomJ hinj)
-
-def childClosed {k m : Nat} (H : Formula (k+1)) (lp : Fin k → Fin m) : Formula m :=
-  let up : Fin m → Fin (m+3) := fun i => i.castSucc.castSucc.castSucc
-  let nu := (Fin.last m).castSucc.castSucc
-  let chi := (Fin.last (m+1)).castSucc
-  let c := Fin.last (m+2)
-  .all ((pred H (paramsUp lp) (Fin.last m)).imp
-    (.all (.all ((Source.SetLanguage.edge nu chi c).imp
-      (pred H (fun i => up (lp i)) chi)))))
-
-theorem childClosed_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
-    (H : Formula (k+1)) (lp : Fin k → Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (childClosed H lp) ↔
-      ∀ nu, Predicate H (fun i => env (lp i)) nu → ∀ chi c,
-        PureKuratowski.PairMember M chi c nu → Predicate H (fun i => env (lp i)) chi := by
-  simp only [childClosed,Formula.Realize,ForcingClassEvaluation.predicate_semantics (M := M),
-    KuratowskiZF.source_edge,paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def sentence {k m : Nat} (L : Formula (k+2)) (H : Formula (k+1)) (lp : Fin k → Fin m)
-    (P top alpha nalpha Y J p : Fin m) : Source.Sentence :=
-  ((ForcingAtomicBasic.preorder L lp P).imp ((Formula.mem top P).imp
-    ((Formula.all ((Formula.mem (Fin.last m) P.castSucc).imp
-      (rel L (paramsUp lp) (Fin.last m) top.castSucc))).imp
-    ((childClosed H lp).imp ((Formula.mem p P).imp
-      ((OrdinalSyntax.ordinal alpha).imp ((checkName top alpha nalpha).imp
-        ((ordF L H lp P p nalpha).conj
-          ((formula L H lp (args1 Y) P p (Source.SetLanguage.membershipWellFounded 0)).conj
-            ((formula L H lp (args1 nalpha) P p (Source.SetLanguage.ordinal 0)).conj
-              (((pred H lp nalpha).imp ((pred H lp J).imp
-                ((formula L H lp (args3 J Y nalpha) P p (Source.SetLanguage.injection 0 1 2)).imp
-                  (formula L H lp (args1 Y) P p (wellorderable 0))))).conj
-                (((formula L H lp (args1 Y) P p (wellorderable 0).neg).imp
-                  ((pred H lp nalpha).imp ((pred H lp J).imp
-                    (formula L H lp (args3 J Y nalpha) P p (Source.SetLanguage.injection 0 1 2)).neg))))))))))))))).close
-
-theorem models {k m : Nat} (L : Formula (k+2)) (H : Formula (k+1)) (lp : Fin k → Fin m)
-    (P top alpha nalpha Y J p : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (sentence L H lp P top alpha nalpha Y J p)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hpre ht htop hchild hp halpha hnalpha
-  have hpre' := (ForcingAtomicBasic.preorder_semantics (M := M) env L lp P).mp hpre
-  have htop' : ∀ q, (Project.FirstOrderSemantics.reduct M).mem q (env P) →
-      MapRel L (fun i => env (lp i)) q (env top) := by
-    intro q hq
-    have hq' : Formula.Realize (Project.FirstOrderSemantics.reduct M).mem (Fin.lastCases q env)
-        (.mem (Fin.last m) P.castSucc) := by
-      simpa only [Formula.Realize,Fin.lastCases_last,Fin.lastCases_castSucc] using hq
-    let vq : Fin (m+1) → M.Carrier .set := Fin.lastCases q env
-    have h := (ForcingMapConditions.rel_semantics (M := M) vq L
-      (paramsUp lp) (Fin.last m) top.castSucc).mp (htop q hq')
-    simpa only [vq,paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc] using h
-  have hchild' := (childClosed_semantics (M := M) env H lp).mp hchild
-  have halpha' := (ordinal_semantics (M := M) env alpha).mp halpha
-  have hnalpha' := (ForcingCheckName.checkName_semantics (M := M) env top alpha nalpha).mp hnalpha
-  have harg1 (x : Fin m) : (fun i : Fin 1 => env (args1 x i)) = args1 (env x) := by
-    funext i
-    refine Fin.cases rfl (fun j => Fin.elim0 j) i
-  have harg3 (x y z : Fin m) : (fun i : Fin 3 => env (args3 x y z i)) = args3 (env x) (env y) (env z) := by
-    funext i
-    refine Fin.cases rfl (fun j => Fin.cases rfl (fun l => Fin.cases rfl (fun w => Fin.elim0 w) l) j) i
-  refine ⟨(ForcingOrdinalTransitivity.ordF_semantics (M := M) env L H lp P p nalpha).mpr
-    (ordF_checkOrdinal hM hpre' ht htop' halpha' hnalpha'),?_,?_,?_,?_⟩
-  · apply (ForcingFormula.formula_semantics (M := M) env L H lp (args1 Y) P p
-      (Source.SetLanguage.membershipWellFounded 0)).mpr
-    rw [harg1 Y]
-    exact forces_membershipWellFounded hM hpre' hchild' hp (args1 (env Y)) 0
-  · apply (ForcingFormula.formula_semantics (M := M) env L H lp (args1 nalpha) P p
-      (Source.SetLanguage.ordinal 0)).mpr
-    rw [harg1 nalpha]
-    exact forces_checkOrdinal hM hpre' ht htop' hchild' hp (args1 (env nalpha)) 0 halpha' hnalpha'
-  · intro hdomAlpha hdomJ hinj
-    have hdomAlpha' := (ForcingClassEvaluation.predicate_semantics (M := M) env H lp nalpha).mp hdomAlpha
-    have hdomJ' := (ForcingClassEvaluation.predicate_semantics (M := M) env H lp J).mp hdomJ
-    have hinj' := (ForcingFormula.formula_semantics (M := M) env L H lp (args3 J Y nalpha) P p
-      (Source.SetLanguage.injection 0 1 2)).mp hinj
-    rw [harg3 J Y nalpha] at hinj'
-    apply (ForcingFormula.formula_semantics (M := M) env L H lp (args1 Y) P p (wellorderable 0)).mpr
-    rw [harg1 Y]
-    exact wellorderable_of_check_injection hM hpre' ht htop' hchild' hp halpha' hnalpha' hdomAlpha' hdomJ' hinj'
-  · intro hnot hdomAlpha hdomJ hinj
-    have hnot' := (ForcingFormula.formula_semantics (M := M) env L H lp (args1 Y) P p (wellorderable 0).neg).mp hnot
-    rw [harg1 Y] at hnot'
-    have hdomAlpha' := (ForcingClassEvaluation.predicate_semantics (M := M) env H lp nalpha).mp hdomAlpha
-    have hdomJ' := (ForcingClassEvaluation.predicate_semantics (M := M) env H lp J).mp hdomJ
-    have hinj' := (ForcingFormula.formula_semantics (M := M) env L H lp (args3 J Y nalpha) P p
-      (Source.SetLanguage.injection 0 1 2)).mp hinj
-    rw [harg3 J Y nalpha] at hinj'
-    exact no_check_injection_of_not_wellorderable hM hpre' ht htop' hchild' hp hnot' halpha' hnalpha' hdomAlpha'
-      (env p) hp (hpre'.1 (env p) hp) (env J) hdomJ' hinj'
-
-theorem kernel_certificate {k m : Nat} (L : Formula (k+2)) (H : Formula (k+1)) (lp : Fin k → Fin m)
-    (P top alpha nalpha Y J p : Fin m) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (sentence L H lp P top alpha nalpha Y J p)) :=
-  ModelTransfer.derives (fun _ hM => models L H lp P top alpha nalpha Y J p hM)
 
 end PPAC.Migration.ForcingCheckOrdinal

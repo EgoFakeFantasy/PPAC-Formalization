@@ -11,10 +11,7 @@ theorem input_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
   have hr := Derives.impE (.conjL (ProjectCompilerRecursive.recursive_iff hZ w n b q hw)) hc
   have hn := Derives.conjL hr
   have hb := Derives.conjL (Derives.conjL (Derives.conjR hr))
-  let B := ProjectCompilerRecursiveSyntax.body w n b q
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (.conjR (.conjR hr))
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := ProjectCompilerRecursiveSyntax.body w n b q from (.conjR (.conjR hr)) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hn1 : Derives Δ (.mem n.castSucc w.castSucc) := under hn B
@@ -29,14 +26,9 @@ theorem input_from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
 
 theorem from_induction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hI : Derives Γ (allIH w n)) : Derives Γ (correct w n) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  apply Derives.impI
-  let F := Formula.mem (slot 3 2 : Fin (m+3)) (old 3 w)
-  let C := ProjectCompilerCodeSyntax.compiled (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)
-  let Δ := Context.add C (Context.add F (raisedContext 3 Γ))
+  assume_object [3] F : Formula.mem (slot 3 2 : Fin (m+3)) (old 3 w)
+  assume_object C : ProjectCompilerCodeSyntax.compiled (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)
+    in_context Δ := (Context.add F (raisedContext 3 Γ))
   have hf : Derives Δ F := .hyp (Or.inr (Or.inl rfl))
   have hc : Derives Δ C := .hyp (Or.inl rfl)
   have hw3 := of_eq (omega_rename w (old 3)) (add (HornBinderRules.under_body 3 hw F) C)

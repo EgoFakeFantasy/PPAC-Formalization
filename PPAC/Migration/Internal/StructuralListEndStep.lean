@@ -30,11 +30,7 @@ theorem code_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l y : F
     apply Derives.exE (p := H) hhEx
     have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 H
     have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise := under (lift1 hq) H
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-    have hi2 : Derives Δ (earlier w.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, earlier_rename] using lift hi
-    have hl2 : Derives Δ (hasLength w.castSucc.castSucc n.castSucc.castSucc l.castSucc.castSucc) := by simpa only [Formula.raise, hasLength_rename] using lift hl
-    have hy2 : Derives Δ (iteration false w.castSucc.castSucc n.castSucc.castSucc l.castSucc.castSucc y.castSucc.castSucc) := by
-      simpa only [Formula.raise, iteration_rename] using lift hy
+    move_facts lift with [hw => hw2, hi => hi2 : earlier_rename, hl => hl2, hy => hy2 : iteration_rename]
     have hH : Derives Δ H := .hyp (Or.inl rfl)
     have htW2 : Derives Δ (.mem (Fin.last m).castSucc w.castSucc.castSucc) := under htW H
     have hb := StructuralConsCore.components hZ2 _ _ _ _ hw2 (.conjL hH) htW2 (.conjR hH)

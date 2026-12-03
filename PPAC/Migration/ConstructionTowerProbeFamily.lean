@@ -1,12 +1,11 @@
 /- Pinned CompleteRounds.Round.probe / probe_transition / CompleteRound.probe.
 The actual selected execution/root graphs define ONE probe at each eligible
 position and cut. Internal Separation/function construction, no new selector. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionTowerExecution
 
 namespace PPAC.Migration.ConstructionTowerProbeFamily
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerExecution (StepSet)
 open ConstructionTowerMapSucc (SelectedAt)
 open ConstructionTowerTransitions (Before Matrix)
@@ -17,11 +16,7 @@ open ConstructionTowerIteration (Recursive)
 open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (FunctionOn)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Positions (J Steps Schedule request k Inputs : M.Carrier .set) : Prop := ∀ i,
   (Project.FirstOrderSemantics.reduct M).mem i Inputs ↔
@@ -35,26 +30,6 @@ def ProbeAt (J F Roots i k p : M.Carrier .set) : Prop :=
     PureKuratowski.PairMember M i root Roots ∧ Product F j k leg ∧
     PureKuratowski.PairMember M root p leg
 
-def positions {m : Nat} (J Steps Schedule request k Inputs : Fin m) : Project.Formula 1 m :=
-  (.forallE (.iff (.mem (.bound (0 : Fin (m+1))) (.bound Inputs.succ)) (.conj (.mem (.bound (0 : Fin (m+1)))
-  (.bound Steps.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Schedule.succ (0 : Fin
-  (m+1)) request.succ)) (.existsE (.conj (.mem (.bound (0 : Fin (m+2))) (.bound J.succ.succ)) (.conj
-  (Project.Formula.isSuccessor (.bound (0 : Fin (m+2))) (.bound (0 : Fin (m+1)).succ))
-  (ConstructionTowerTransitions.before (0 : Fin (m+2)) k.succ.succ))))))))
-
-theorem positions_freeClosed {m : Nat} (J Steps Schedule request k Inputs : Fin m) :
-    (positions J Steps Schedule request k Inputs).FreeClosed := by
-  simp -implicitDefEqProofs [positions,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isSuccessor,ConstructionTowerTransitions.before_freeClosed]
-
-theorem positions_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Steps Schedule request k Inputs : Fin m) :
-    Project.Formula.satisfies env (positions J Steps Schedule request k Inputs) ↔ Positions (env.bound J) (env.bound Steps) (env.bound Schedule) (env.bound request) (env.bound k) (env.bound Inputs) := by
-  simp only [positions,Positions,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,Project.Formula.satisfies_isSuccessor_iff,ConstructionTowerTransitions.before_semantics hM]
-  rfl
-
 
 def probeAt {m : Nat} (J F Roots i k p : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.conj (.mem (.bound (2 : Fin (m+3))) (.bound J.succ.succ.succ)) (.conj
@@ -65,18 +40,11 @@ def probeAt {m : Nat} (J F Roots i k p : Fin m) : Project.Formula 1 m :=
   : Fin (m+3)))) (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+3)) (1 : Fin (m+3))
   p.succ.succ.succ))))))))))
 
-theorem probeAt_freeClosed {m : Nat} (J F Roots i k p : Fin m) :
-    (probeAt J F Roots i k p).FreeClosed := by
-  simp -implicitDefEqProofs [probeAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isSuccessor,ConstructionTowerTransitions.before_freeClosed]
-
-theorem probeAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J F Roots i k p : Fin m) :
-    Project.Formula.satisfies env (probeAt J F Roots i k p) ↔ ProbeAt (env.bound J) (env.bound F) (env.bound Roots) (env.bound i) (env.bound k) (env.bound p) := by
-  simp only [probeAt,ProbeAt,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,Project.Formula.satisfies_isSuccessor_iff,ConstructionTowerTransitions.before_semantics hM,ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
+interpret_project_formula probeAt {m} (J F Roots i k p) ↔ ProbeAt
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.isSuccessor, ConstructionTowerTransitions.before_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    Project.Formula.satisfies_isSuccessor_iff, ConstructionTowerTransitions.before_semantics hM,
+    ForcingDiagramOrder.product_semantics (M := M)]
 
 
 theorem exists_positions (hM : FirstOrder.Theory.Models M nativeZF)
@@ -249,89 +217,5 @@ theorem transition (hM : FirstOrder.Theory.Models M nativeZF)
     (ConstructionTowerValidity.row_field 6 hRowK) (ConstructionTowerValidity.row_field 6 hRowL)
     hEntryJK hEntryKL hEntryJL
   exact ⟨y,⟨j,root,final,hj,hs,hJL,hRoot,hGlobal,(hComp root y).mpr ⟨x,hRootX,hxy⟩⟩,hxy⟩
-
-
-def familySentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 34 (.imp (ConstructionTowerIterationCases.context (0 : Fin 34) (1 : Fin 34)
-    (2 : Fin 34) (3 : Fin 34) (4 : Fin 34) (5 : Fin 34) (6 : Fin 34) (7 : Fin 34) (8 : Fin 34) (9 : Fin 34)
-    (10 : Fin 34) (11 : Fin 34) (12 : Fin 34) (13 : Fin 34) (14 : Fin 34)) (.imp
-    (ConstructionTowerIteration.recursive (0 : Fin 34) (1 : Fin 34) (2 : Fin 34) (3 : Fin 34) (4 : Fin 34)
-    (5 : Fin 34) (6 : Fin 34) (7 : Fin 34) (8 : Fin 34) (9 : Fin 34) (10 : Fin 34) (11 : Fin 34) (13 : Fin
-    34) (14 : Fin 34) (13 : Fin 34) (15 : Fin 34)) (.imp (ConstructionTowerTransitions.matrix (13 : Fin 34)
-    (15 : Fin 34) (10 : Fin 34) (16 : Fin 34) (17 : Fin 34)) (.imp (ConstructionTowerExecution.stepSet (13 :
-    Fin 34) (18 : Fin 34)) (.imp (ConstructionTowerExecution.graph (0 : Fin 34) (1 : Fin 34) (2 : Fin 34) (3
-    : Fin 34) (4 : Fin 34) (5 : Fin 34) (6 : Fin 34) (7 : Fin 34) (8 : Fin 34) (9 : Fin 34) (10 : Fin 34)
-    (11 : Fin 34) (14 : Fin 34) (15 : Fin 34) (17 : Fin 34) (13 : Fin 34) (18 : Fin 34) (19 : Fin 34)) (.imp
-    (ConstructionTowerHistory.chart 8 (18 : Fin 34) (19 : Fin 34) (20 : Fin 34)) (.imp
-    (ConstructionRequestSchedule.probeCode (10 : Fin 34) (22 : Fin 34) (23 : Fin 34) (24 : Fin 34) (21 : Fin
-    34)) (.imp (.mem (.bound (25 : Fin 34)) (.bound (13 : Fin 34))) (.imp (ConstructionTowerHistory.row (15
-    : Fin 34) (25 : Fin 34) (26 : Fin 34) (27 : Fin 34) (28 : Fin 34) (29 : Fin 34) (30 : Fin 34) (31 : Fin
-    34) (32 : Fin 34) (33 : Fin 34) (25 : Fin 34)) (.existsE (.existsE (.conj (positions (13 : Fin
-    34).succ.succ (18 : Fin 34).succ.succ (14 : Fin 34).succ.succ (21 : Fin 34).succ.succ (25 : Fin
-    34).succ.succ (1 : Fin 36)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (0 : Fin 36) (1 :
-    Fin 36) (26 : Fin 34).succ.succ)) (.conj (.forallE (.forallE (.iff (ProjectSyntax.encode id
-    (Source.SetLanguage.edge (0 : Fin 36).succ.succ (1 : Fin 38) (0 : Fin 38))) (.conj (.mem (.bound (1 :
-    Fin 38)) (.bound (1 : Fin 36).succ.succ)) (probeAt (13 : Fin 34).succ.succ.succ.succ (17 : Fin
-    34).succ.succ.succ.succ (20 : Fin 34).succ.succ.succ.succ (1 : Fin 38) (25 : Fin 34).succ.succ.succ.succ
-    (0 : Fin 38)))))) (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin
-    36).succ.succ (1 : Fin 38) (0 : Fin 38))) (ConstructionRoundFresh.probeWitness (0 : Fin
-    34).succ.succ.succ.succ (26 : Fin 34).succ.succ.succ.succ (27 : Fin 34).succ.succ.succ.succ (29 : Fin
-    34).succ.succ.succ.succ (33 : Fin 34).succ.succ.succ.succ (22 : Fin 34).succ.succ.succ.succ (23 : Fin
-    34).succ.succ.succ.succ (24 : Fin 34).succ.succ.succ.succ (0 : Fin 38))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionTowerIterationCases.context_freeClosed,ConstructionTowerIteration.recursive_freeClosed,ConstructionTowerTransitions.matrix_freeClosed,ConstructionTowerExecution.stepSet_freeClosed,ConstructionTowerExecution.graph_freeClosed,ConstructionTowerHistory.chart_freeClosed,ConstructionRequestSchedule.probeCode_freeClosed,ConstructionTowerHistory.row_freeClosed,positions_freeClosed,probeAt_freeClosed,ConstructionRoundFresh.probeWitness_freeClosed]
-
-theorem family_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence familySentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) familySentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionTowerIterationCases.context_semantics hM,ConstructionTowerIteration.recursive_semantics hM,
-    ConstructionTowerTransitions.matrix_semantics hM,ConstructionTowerExecution.stepSet_semantics,
-    ConstructionTowerExecution.graph_semantics hM,ConstructionTowerHistory.chart_semantics hM 8,
-    ConstructionRequestSchedule.probeCode_semantics hM,ConstructionTowerHistory.row_semantics hM,
-    positions_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M),probeAt_semantics hM,
-    ConstructionRoundFresh.probeWitness_semantics hM]
-  exact fun hCtx hRec hF hSteps hEvents hRoots hCode hk hCut =>
-    exists_family hM hCtx hRec hF hSteps hEvents hRoots hCode hk hCut
-
-theorem family_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence familySentence) := ModelTransfer.derives (fun _ hM => family_models hM)
-
-def transitionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 21 (.imp (Project.Formula.isOrdinal (.bound (10 : Fin 21))) (.imp
-    (ConstructionTowerValidity.valid (0 : Fin 21) (1 : Fin 21) (2 : Fin 21) (3 : Fin 21) (4 : Fin 21) (5 :
-    Fin 21) (6 : Fin 21) (7 : Fin 21) (8 : Fin 21) (9 : Fin 21) (10 : Fin 21) (11 : Fin 21)) (.imp
-    (ConstructionTowerTransitions.matrix (10 : Fin 21) (11 : Fin 21) (12 : Fin 21) (13 : Fin 21) (14 : Fin
-    21)) (.imp (ConstructionTowerTransitions.before (17 : Fin 21) (18 : Fin 21)) (.imp (ProjectSyntax.encode
-    id (ForcingDiagramOrder.product (14 : Fin 21) (17 : Fin 21) (18 : Fin 21) (19 : Fin 21))) (.imp (probeAt
-    (10 : Fin 21) (14 : Fin 21) (15 : Fin 21) (16 : Fin 21) (17 : Fin 21) (20 : Fin 21)) (.existsE (.conj
-    (probeAt (10 : Fin 21).succ (14 : Fin 21).succ (15 : Fin 21).succ (16 : Fin 21).succ (18 : Fin 21).succ
-    (0 : Fin 22)) (ProjectSyntax.encode id (Source.SetLanguage.edge (19 : Fin 21).succ (20 : Fin 21).succ (0
-    : Fin 22))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOrdinal,ConstructionTowerValidity.valid_freeClosed,ConstructionTowerTransitions.matrix_freeClosed,ConstructionTowerTransitions.before_freeClosed,probeAt_freeClosed]
-
-theorem transition_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence transitionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) transitionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_isOrdinal_iff,Project.Term.eval_bound,
-    ConstructionTowerValidity.valid_semantics hM,ConstructionTowerTransitions.matrix_semantics hM,
-    ConstructionTowerTransitions.before_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M),probeAt_semantics hM]
-  exact fun hJ hV hF hKL hLeg hProbe => transition hM hJ hV hF hKL hLeg hProbe
-
-theorem transition_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence transitionSentence) := ModelTransfer.derives (fun _ hM => transition_models hM)
 
 end PPAC.Migration.ConstructionTowerProbeFamily

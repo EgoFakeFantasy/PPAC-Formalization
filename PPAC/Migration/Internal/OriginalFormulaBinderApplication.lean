@@ -21,9 +21,8 @@ theorem at_successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag 
     apply HornApplicationRules.eliminate_application (unary tag true) w r V _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 5 (ZFContext.add hZ E) B
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ (p.rename (old 5)) := HornBinderRules.under_body 5 (add hp E) B
-    have hw1 : Derives Δ (omega (old 5 w)) := of_eq (omega_rename w (old 5)) (lift hw)
-    have hc1 : Derives Δ (OriginalTransformRowSyntax.row 3 (old 5 w) (old 5 mode) (old 5 depth) (old 5 parameter) (old 5 n) (old 5 q) (old 5 r)) := of_eq (OriginalTransformRowSyntax.row_rename 3 w mode depth parameter n q r (old 5)) (lift hc)
-    have hv1 : Derives Δ (HornUniversalTraceSyntax.value (old 5 w) (old 5 V)) := of_eq (HornUniversalTraceSyntax.value_rename w V (old 5)) (lift hv)
+    move_facts lift with [hw => hw1, hc => hc1 : OriginalTransformRowSyntax.row_rename,
+      hv => hv1 : HornUniversalTraceSyntax.value_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have ht := Derives.impE (.conjL (HornUniversalTraceRules.matrix_iff (unary tag true) (old 5 w) (old 5 V) (old 5 r) (slot 5) hv1)) (.conjR (.conjR hB))
     have hh := Derives.conjL ht
@@ -43,9 +42,8 @@ theorem at_successor_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag 
     apply HornBinderRules.eliminate_many 2 B _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 2 (ZFContext.add hZ E) B
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ (p.rename (old 2)) := HornBinderRules.under_body 2 (add hp E) B
-    have hw1 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (lift hw)
-    have hc1 : Derives Δ (OriginalTransformRowSyntax.row 3 (old 2 w) (old 2 mode) (old 2 depth) (old 2 parameter) (old 2 n) (old 2 q) (old 2 r)) := of_eq (OriginalTransformRowSyntax.row_rename 3 w mode depth parameter n q r (old 2)) (lift hc)
-    have hv1 : Derives Δ (HornUniversalTraceSyntax.value (old 2 w) (old 2 V)) := of_eq (HornUniversalTraceSyntax.value_rename w V (old 2)) (lift hv)
+    move_facts lift with [hw => hw1, hc => hc1 : OriginalTransformRowSyntax.row_rename,
+      hv => hv1 : HornUniversalTraceSyntax.value_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hs2 : Derives Δ (successor (old 2 childDepth) (old 2 depth)) := of_eq (successor_rename childDepth depth (old 2)) (lift hs)
     have hMode := OriginalArgumentsMetadata.field_natural hZ1 3 _ _ _ _ _ _ _ 0 hw1 hc1
@@ -71,13 +69,10 @@ theorem application_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag :
     (hv : Derives Γ (HornUniversalTraceSyntax.value w V)) :
     Derives Γ ((HornApplicationSyntax.application (unary tag true) w r V).iff (binderCase tag w mode depth parameter n q)) := by
   have he := InsertExistence.exists_insert depth depth (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union
-  let S := successor (Fin.last m) depth.castSucc
-  let Δ := Context.add S (Context.image Formula.raise Γ)
-  apply Derives.exE (p := S) he
+  obtain_object S := successor (Fin.last m) depth.castSucc from he in Δ : Γ
   have hZ1 := ZFContext.under hZ S
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw S)
-  have hc1 : Derives Δ (OriginalTransformRowSyntax.row 3 w.castSucc mode.castSucc depth.castSucc parameter.castSucc n.castSucc q.castSucc r.castSucc) := of_eq (OriginalTransformRowSyntax.row_rename 3 w mode depth parameter n q r Fin.castSucc) (under hc S)
-  have hv1 : Derives Δ (HornUniversalTraceSyntax.value w.castSucc V.castSucc) := of_eq (HornUniversalTraceSyntax.value_rename w V Fin.castSucc) (under hv S)
+  move_facts (under · S) with [hw => hw1, hc => hc1 : OriginalTransformRowSyntax.row_rename,
+    hv => hv1 : HornUniversalTraceSyntax.value_rename]
   have hS : Derives Δ S := .hyp (Or.inl rfl)
   have ha := at_successor_iff hZ1 tag hr w.castSucc mode.castSucc depth.castSucc parameter.castSucc n.castSucc q.castSucc r.castSucc V.castSucc (Fin.last m) hw1 hc1 hv1 hS
   have hb := OriginalFormulaBinderDepth.case_at_successor hZ1 tag w.castSucc mode.castSucc depth.castSucc parameter.castSucc n.castSucc q.castSucc (Fin.last m) hS

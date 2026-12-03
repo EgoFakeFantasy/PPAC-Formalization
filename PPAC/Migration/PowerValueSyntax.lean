@@ -26,39 +26,28 @@ def rangeExists {m} (a h : Fin m) : Formula m := .ex (range (Fin.last m) a.castS
 
 def matrix : Formula 3 := value 0 1 2
 
-theorem value_rename {m k} (h b w : Fin m) (r : Fin m → Fin k) :
-    (value h b w).rename r = value (r h) (r b) (r w) := by
-  simp only [value, edge_rename, powerOf_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename value {m k} (h b w) with r using
+  [edge_rename, powerOf_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-theorem valueExists_rename {m k} (h b : Fin m) (r : Fin m → Fin k) :
-    (valueExists h b).rename r = valueExists (r h) (r b) := by
-  simp only [valueExists, value_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename valueExists {m k} (h b) with r using
+  [value_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-theorem uniqueValue_rename {m k} (h b w : Fin m) (r : Fin m → Fin k) :
-    (uniqueValue h b w).rename r = uniqueValue (r h) (r b) (r w) := by
-  simp only [uniqueValue, value_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename uniqueValue {m k} (h b w) with r using
+  [value_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-theorem fiber_rename {m k} (h b : Fin m) (r : Fin m → Fin k) :
-    (fiber h b).rename r = fiber (r h) (r b) := by
-  simp only [fiber, value_rename, uniqueValue_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename fiber {m k} (h b) with r using
+  [value_rename, uniqueValue_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-theorem image_rename {m k} (a h w : Fin m) (r : Fin m → Fin k) :
-    (image a h w).rename r = image (r a) (r h) (r w) := by
-  simp only [image, value_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename image {m k} (a h w) with r using
+  [value_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-theorem range_rename {m k} (c a h : Fin m) (r : Fin m → Fin k) :
-    (range c a h).rename r = range (r c) (r a) (r h) := by
-  simp only [range, Formula.iff, image_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-
-theorem rangeExists_rename {m k} (a h : Fin m) (r : Fin m → Fin k) :
-    (rangeExists a h).rename r = rangeExists (r a) (r h) := by
-  simp only [rangeExists, range_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename range {m k} (c a h) with r using
+  [Formula.iff, image_rename, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_value {m} {Γ : Context m} (h b v w : Fin m)
     (he : Derives Γ (edge h b v)) (hp : Derives Γ (powerOf w v)) : Derives Γ (value h b w) := by

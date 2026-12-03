@@ -5,19 +5,12 @@ import PPAC.Migration.ConstructionProbeCostMargins
 import PPAC.Migration.ConstructionProbeCostSupremum
 
 namespace PPAC.Migration.ConstructionProbeOldCostSupremum
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts
-open ConstructionBaseMonoid (Divides)
 open ConstructionProbeOldCostFactors (Reflection)
 open ConstructionProbeCostSupremum (CostMember Family Cap)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Source S0 subset S1, using the literal old cost equation. -/
 theorem old_member_image (hM : FirstOrder.Theory.Models M nativeZF)

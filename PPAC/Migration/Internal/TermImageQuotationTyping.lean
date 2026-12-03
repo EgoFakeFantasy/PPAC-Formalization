@@ -11,12 +11,9 @@ theorem typed_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound fr
     (hw : Derives Γ (omega w)) (ha : Derives Γ (SyntaxNumeralSyntax.numeral values.length a))
     (hc : Derives Γ (SyntaxNumeralSyntax.numeral bound.length c)) (hd : Derives Γ (SyntaxNumeralSyntax.numeral free.length d))
     (hL : Derives Γ (images values w L)) : Derives Γ (SyntaxMixedImageCodeSyntax.typedFields w a c d L) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let B := (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj
+  assume_object [2] B : (Formula.mem (Fin.last m).castSucc a.castSucc.castSucc).conj
     (StructuralListFieldSyntax.field w.castSucc.castSucc L.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw B)
   have ha2 : Derives Δ (SyntaxNumeralSyntax.numeral values.length a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 ha B)
@@ -29,10 +26,7 @@ theorem typed_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound fr
       (SyntaxTermSyntax.term w.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)))) := by
     apply SyntaxPositionSyntax.below_imp
     intro j
-    apply Derives.impI
-    let J := SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc
-    let Ξ := Context.add J Δ
-    have hJ : Derives Ξ J := .hyp (Or.inl rfl)
+    assume_object J : SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc in_context Ξ := Δ with_fact hJ
     have hQ := Derives.impE (.conjL (TermImageQuotationFields.field_at (ZFContext.add hZ2 J) values w.castSucc.castSucc L.castSucc.castSucc j (Fin.last m).castSucc (Fin.last (m+1)) (add hw2 J) (add hL2 J) hJ)) (.conjR (add hB J))
     exact PureQuotationTermTyping.term_type (ZFContext.add hZ2 J) (values.get j) w.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1)) (add hw2 J) (add hc2 J) (add hd2 J) hQ
   exact Derives.impE hi hBelow

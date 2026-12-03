@@ -22,9 +22,8 @@ theorem constant_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (modeInde
     apply HornApplicationRules.eliminate_application (constant tag) w r V _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 3 (ZFContext.add hZ E) B
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ (p.rename (old 3)) := HornBinderRules.under_body 3 (add hp E) B
-    have hw1 : Derives Δ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (lift hw)
-    have hc1 : Derives Δ (OriginalTransformRowSyntax.row 3 (old 3 w) (old 3 mode) (old 3 depth) (old 3 parameter) (old 3 n) (old 3 q) (old 3 r)) := of_eq (OriginalTransformRowSyntax.row_rename 3 w mode depth parameter n q r (old 3)) (lift hc)
-    have hv1 : Derives Δ (HornUniversalTraceSyntax.value (old 3 w) (old 3 V)) := of_eq (HornUniversalTraceSyntax.value_rename w V (old 3)) (lift hv)
+    move_facts lift with [hw => hw1, hc => hc1 : OriginalTransformRowSyntax.row_rename,
+      hv => hv1 : HornUniversalTraceSyntax.value_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have ht := Derives.impE (.conjL (HornUniversalTraceRules.matrix_iff (constant tag) (old 3 w) (old 3 V) (old 3 r) (slot 3) hv1)) (.conjR (.conjR hB))
     have hh := Derives.conjL ht

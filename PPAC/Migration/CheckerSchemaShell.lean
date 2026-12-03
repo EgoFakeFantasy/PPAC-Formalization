@@ -62,9 +62,6 @@ def separation : Fragment 0 := .binder true (.binder false (.binder true (.binar
 def collection : Fragment 0 := .binder true (.binary 2 (.binder true (.binary 2 (.member 1) (.binder false (.hole 0))))
   (.binder false (.binder true (.binary 2 (.member 2) (.binder false (.binary 0 (.member 2) (.hole 1)))))))
 
-theorem separation_expr : expr separation = SchemaAxiomAssembly.coreProgram false := rfl
-theorem collection_expr : expr collection = SchemaAxiomAssembly.coreProgram true := rfl
-
 def meaning (w z c Q S : (V).Domain) (holes : Fin 3 → (V).Domain) :
     {k : Nat} → Fragment k → (Fin k → (V).Domain) → (V).Domain → (V).Domain → Prop
   | _, .hole i, _, b, t => Read (M := M) true w z b z (holes i) c t

@@ -1,6 +1,6 @@
 import PPAC.Migration.CheckerOpenTheory
 import PPAC.Migration.CheckerPropositionalRows
-import PPAC.Migration.Internal.ProofTreeInduction
+
 
 namespace PPAC.Migration.CheckerTreeInduction
 open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.SetTheory

@@ -8,9 +8,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem instantiate_at_codes_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A t n R S : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.instantiateCoded w a b A t R S))
     (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n A b)) : Derives Γ (instantiateExists w a b A t n) := by
-  let Q := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc R.castSucc S.castSucc A.castSucc b.castSucc a.castSucc b.castSucc n.castSucc (Fin.last m)
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  apply Derives.exE (p := Q) (SyntaxTopFormulaAtCodes.instantiate_formula_exists hZ w a b A t R S n hw he hn)
+  obtain_object Q := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc R.castSucc S.castSucc A.castSucc b.castSucc a.castSucc b.castSucc n.castSucc (Fin.last m)
+    from (SyntaxTopFormulaAtCodes.instantiate_formula_exists hZ w a b A t R S n hw he hn) in Δ : Γ
   have he1 : Derives Δ (SyntaxTopCodedEnvironmentSyntax.instantiateCoded w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc R.castSucc S.castSucc) := of_eq (SyntaxTopCodedEnvironmentSyntax.instantiateCoded_rename w a b A t R S Fin.castSucc) (under he Q)
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hh := intro_instantiated w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc n.castSucc (Fin.last m) R.castSucc S.castSucc he1 hQ
@@ -32,9 +31,8 @@ theorem instantiate_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
 theorem abstract_at_codes_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A B n R S : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (SyntaxTopCodedEnvironmentSyntax.abstractCoded w a b A B R S))
     (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a B)) : Derives Γ (abstractExists w a b A B n) := by
-  let Q := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc R.castSucc S.castSucc a.castSucc B.castSucc A.castSucc b.castSucc n.castSucc (Fin.last m)
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  apply Derives.exE (p := Q) (SyntaxTopFormulaAtCodes.abstract_formula_exists hZ w a b A B R S n hw he hn)
+  obtain_object Q := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc R.castSucc S.castSucc a.castSucc B.castSucc A.castSucc b.castSucc n.castSucc (Fin.last m)
+    from (SyntaxTopFormulaAtCodes.abstract_formula_exists hZ w a b A B R S n hw he hn) in Δ : Γ
   have he1 : Derives Δ (SyntaxTopCodedEnvironmentSyntax.abstractCoded w.castSucc a.castSucc b.castSucc A.castSucc B.castSucc R.castSucc S.castSucc) := of_eq (SyntaxTopCodedEnvironmentSyntax.abstractCoded_rename w a b A B R S Fin.castSucc) (under he Q)
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hh := intro_abstracted w.castSucc a.castSucc b.castSucc A.castSucc B.castSucc n.castSucc (Fin.last m) R.castSucc S.castSucc he1 hQ

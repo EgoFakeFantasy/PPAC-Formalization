@@ -19,13 +19,11 @@ theorem statement_rename {m k} (w I J R S a b c d n q : Fin m) (ρ : Fin m → F
     (statement w I J R S a b c d n q).rename ρ = statement (ρ w) (ρ I) (ρ J) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
   simp only [statement, Formula.rename, IndexTermImageCodeSyntax.environment_rename, SyntaxRenameJudgmentSyntax.renamed_rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
 
-theorem property_rename {m k} (w n : Fin m) (ρ : Fin m → Fin k) :
-    (property w n).rename ρ = property (ρ w) (ρ n) := by
-  simp only [property, Formula.rename, statement_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename property {m k} (w n) with ρ using
+  [Formula.rename, statement_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem earlier_rename {m k} (w n : Fin m) (ρ : Fin m → Fin k) :
-    (earlier w n).rename ρ = earlier (ρ w) (ρ n) := by
-  simp only [earlier, Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename earlier {m k} (w n) with ρ using
+  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem property_at {m} {Γ : Context m} (w I J R S a b c d n q : Fin m)
     (hp : Derives Γ (property w n)) : Derives Γ (statement w I J R S a b c d n q) :=

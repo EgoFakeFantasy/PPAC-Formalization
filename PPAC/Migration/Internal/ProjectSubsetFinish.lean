@@ -12,8 +12,7 @@ def prepared {m} (w b z x y : Fin m) (env : Fin 5 → Fin m) : Formula m :=
     ((ProjectBoundShiftSyntax.shifted w y (env 2)).conj
       ((SyntaxVariableSyntax.code true w z (env 3)).conj (SyntaxAtomSyntax.zeroScalar w (env 4)))))
 
-theorem prepared_rename {m l} (w b z x y : Fin m) (env : Fin 5 → Fin m) (ρ : Fin m → Fin l) :
-    (prepared w b z x y env).rename ρ = prepared (ρ w) (ρ b) (ρ z) (ρ x) (ρ y) (fun i => ρ (env i)) := by
+derive_rename prepared {m l} (w b z x y : Fin m) (env : Fin 5 → Fin m) (ρ : Fin m → Fin l) by
   simp only [prepared, Formula.rename, successor_rename, ProjectBoundShiftSyntax.shifted_rename,
     SyntaxVariableSyntax.code_rename, SyntaxAtomSyntax.zeroScalar_rename]
 

@@ -16,9 +16,7 @@ theorem premise_at {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e : Expr
     let Δ := Context.add R (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := R) (.hyp (Or.inl rfl))
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ p.raise := under (add hp E) R
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename n w env Fin.castSucc) (lift hn)
-    have hy1 := of_eq (graph_rename e w y env Fin.castSucc) (lift hy)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hy => hy1 : graph_rename]
     have hR : Derives Δ R := .hyp (Or.inl rfl)
     have he := HornExprUnique.unique (ZFContext.under (ZFContext.add hZ E) R) e _ _ _ _ hw1 hn1 (.conjL hR) hy1
     exact mem_subst he (.conjR hR)
@@ -38,10 +36,8 @@ theorem guard_at {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e f : Expr
     let Δ := Context.add R (Context.image Formula.raise (Context.image Formula.raise (Context.add E Γ)))
     apply SyntaxRenameBinders.eliminate_2 R _ (.hyp (Or.inl rfl))
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ p.raise.raise := SyntaxRenameBinders.under_2 (add hp E) R
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (lift hw)
-    have hn2 : Derives Δ (environmentNat n w.castSucc.castSucc (fun i => (env i).castSucc.castSucc)) := of_eq (by simp only [Formula.raise, environmentNat_rename]) (lift hn)
-    have ha2 : Derives Δ (graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, graph_rename]) (lift ha)
-    have hb2 : Derives Δ (graph f w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) b.castSucc.castSucc) := of_eq (by simp only [Formula.raise, graph_rename]) (lift hb)
+    move_facts lift with [hw => hw2, hn => hn2 : environmentNat_rename, ha => ha2 : graph_rename,
+      hb => hb2 : graph_rename]
     have hR : Derives Δ R := .hyp (Or.inl rfl)
     have hZ2 := SyntaxRenameBinders.zf_under_2 (ZFContext.add hZ E) R
     have hea := HornExprUnique.unique hZ2 e _ _ _ _ hw2 hn2 (.conjL hR) ha2

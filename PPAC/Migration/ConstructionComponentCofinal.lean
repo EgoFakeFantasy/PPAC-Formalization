@@ -2,24 +2,19 @@
 Reuse the actual internal ideal cofinal sequence, unique contraction vertices,
 and native definable function graphs. The final cofinality quantifies the
 ENTIRE original component, including vertices not reached from the root. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionComponentCarrier
 import PPAC.Migration.ConstructionProbeMappedPath
 import PPAC.Migration.ConstructionRoundStepSyntax
 
 namespace PPAC.Migration.ConstructionComponentCofinal
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionComponentVertices (Vertex Arrow Common)
 open ConstructionComponentCarrier (Code Carrier)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ConstructionFractionOrder (NatLe)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- An actual contraction target, with its complete encoded vertex data. -/
 def Step (D I mul q r U n v : M.Carrier .set) : Prop :=
@@ -55,15 +50,11 @@ def step {m : Nat} (D I mul q r U n v : Fin m) : Project.Formula 1 m :=
   (m+3)) (0 : Fin (m+3))) (ConstructionComponentVertices.arrow D.succ.succ.succ mul.succ.succ.succ
   r.succ.succ.succ U.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3)) n.succ.succ.succ))))))
 
-theorem step_freeClosed {m : Nat} (D I mul q r U n v : Fin m) :
-    (step D I mul q r U n v).FreeClosed := by
-  simp -implicitDefEqProofs [step,Definitional.Formula.FreeClosed,ConstructionComponentCarrier.code_freeClosed,ConstructionComponentVertices.vertex_freeClosed,ConstructionComponentVertices.arrow_freeClosed]
-
-theorem step_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q r U n v : Fin m) :
-    Project.Formula.satisfies env (step D I mul q r U n v) ↔ Step (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound r) (env.bound U) (env.bound n) (env.bound v) := by
-  simp only [step,Step,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,ConstructionComponentCarrier.code_semantics hM,ConstructionComponentVertices.vertex_semantics hM,ConstructionComponentVertices.arrow_semantics hM]
-  rfl
+interpret_project_formula step {m} (D I mul q r U n v) ↔ Step
+  closed_with [ConstructionComponentCarrier.code_freeClosed, ConstructionComponentVertices.vertex_freeClosed,
+    ConstructionComponentVertices.arrow_freeClosed]
+  interpreted_with [ConstructionComponentCarrier.code_semantics hM, ConstructionComponentVertices.vertex_semantics hM,
+    ConstructionComponentVertices.arrow_semantics hM]
 
 def encodedArrow {m : Nat} (D I mul q v w n : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj
@@ -78,15 +69,11 @@ def encodedArrow {m : Nat} (D I mul q v w n : Fin m) : Project.Formula 1 m :=
   D.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (3 : Fin (m+6)) (2
   : Fin (m+6)) (0 : Fin (m+6)) n.succ.succ.succ.succ.succ.succ)))))))))))
 
-theorem encodedArrow_freeClosed {m : Nat} (D I mul q v w n : Fin m) :
-    (encodedArrow D I mul q v w n).FreeClosed := by
-  simp -implicitDefEqProofs [encodedArrow,Definitional.Formula.FreeClosed,ConstructionComponentCarrier.code_freeClosed,ConstructionComponentVertices.vertex_freeClosed,ConstructionComponentVertices.arrow_freeClosed]
-
-theorem encodedArrow_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q v w n : Fin m) :
-    Project.Formula.satisfies env (encodedArrow D I mul q v w n) ↔ EncodedArrow (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound v) (env.bound w) (env.bound n) := by
-  simp only [encodedArrow,EncodedArrow,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,ConstructionComponentCarrier.code_semantics hM,ConstructionComponentVertices.vertex_semantics hM,ConstructionComponentVertices.arrow_semantics hM]
-  rfl
+interpret_project_formula encodedArrow {m} (D I mul q v w n) ↔ EncodedArrow
+  closed_with [ConstructionComponentCarrier.code_freeClosed, ConstructionComponentVertices.vertex_freeClosed,
+    ConstructionComponentVertices.arrow_freeClosed]
+  interpreted_with [ConstructionComponentCarrier.code_semantics hM, ConstructionComponentVertices.vertex_semantics hM,
+    ConstructionComponentVertices.arrow_semantics hM]
 
 def encodedCommon {m : Nat} (D I mul q v w : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj
@@ -102,15 +89,11 @@ def encodedCommon {m : Nat} (D I mul q v w : Fin m) : Project.Formula 1 m :=
   q.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (3 : Fin (m+6)) (2 : Fin (m+6)) (0 : Fin
   (m+6)))))))))))))
 
-theorem encodedCommon_freeClosed {m : Nat} (D I mul q v w : Fin m) :
-    (encodedCommon D I mul q v w).FreeClosed := by
-  simp -implicitDefEqProofs [encodedCommon,Definitional.Formula.FreeClosed,ConstructionComponentCarrier.code_freeClosed,ConstructionComponentVertices.vertex_freeClosed,ConstructionComponentVertices.common_freeClosed]
-
-theorem encodedCommon_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q v w : Fin m) :
-    Project.Formula.satisfies env (encodedCommon D I mul q v w) ↔ EncodedCommon (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound v) (env.bound w) := by
-  simp only [encodedCommon,EncodedCommon,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,ConstructionComponentCarrier.code_semantics hM,ConstructionComponentVertices.vertex_semantics hM,ConstructionComponentVertices.common_semantics hM]
-  rfl
+interpret_project_formula encodedCommon {m} (D I mul q v w) ↔ EncodedCommon
+  closed_with [ConstructionComponentCarrier.code_freeClosed, ConstructionComponentVertices.vertex_freeClosed,
+    ConstructionComponentVertices.common_freeClosed]
+  interpreted_with [ConstructionComponentCarrier.code_semantics hM, ConstructionComponentVertices.vertex_semantics hM,
+    ConstructionComponentVertices.common_semantics hM]
 
 
 /-- Replacement constructs the unique contraction map on the full ideal. -/
@@ -222,80 +205,11 @@ def chain {m : Nat} (w D I mul q zero v X f : Fin m) : Project.Formula 1 m :=
   I.succ.succ.succ.succ mul.succ.succ.succ.succ q.succ.succ.succ.succ (3 : Fin (m+4)) (1 : Fin (m+4)) (0 :
   Fin (m+4)))))))))))))))
 
-theorem chain_freeClosed {m : Nat} (w D I mul q zero v X f : Fin m) :
-    (chain w D I mul q zero v X f).FreeClosed := by
-  simp -implicitDefEqProofs [chain,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionBaseCostBound.natLeF_freeClosed,encodedArrow_freeClosed,encodedCommon_freeClosed]
-
-theorem chain_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D I mul q zero v X f : Fin m) :
-    Project.Formula.satisfies env (chain w D I mul q zero v X f) ↔
-      Chain (env.bound w) (env.bound D) (env.bound I) (env.bound mul) (env.bound q)
-        (env.bound zero) (env.bound v) (env.bound X) (env.bound f) := by
-  simp only [chain,Chain,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M),ConstructionBaseCostBound.natLeF_semantics hM,
-    encodedArrow_semantics hM,encodedCommon_semantics hM]
-  rfl
-
-def constructionSentence : Project.Sentence where
-  formula :=
-    (Project.Formula.forallClosure 18 (.imp (Project.Formula.isOmega (.bound (0 : Fin 18))) (.imp
-    (ConstructionFractionOrder.carrier (0 : Fin 18) (1 : Fin 18)) (.imp (ConstructionRealCuts.cutCarrier (0
-    : Fin 18) (1 : Fin 18) (2 : Fin 18)) (.imp (ConstructionRealCuts.cut (0 : Fin 18) (1 : Fin 18) (3 : Fin
-    18)) (.imp (ConstructionRoundStepSyntax.objectFields (0 : Fin 18) (1 : Fin 18) (2 : Fin 18) (3 : Fin 18)
-    (4 : Fin 18) (6 : Fin 18) (7 : Fin 18) (8 : Fin 18) (9 : Fin 18) (10 : Fin 18)) (.imp
-    (ConstructionComponentVertices.vertex (4 : Fin 18) (5 : Fin 18) (6 : Fin 18) (11 : Fin 18) (12 : Fin 18)
-    (13 : Fin 18) (14 : Fin 18)) (.imp (ConstructionComponentCarrier.code (16 : Fin 18) (12 : Fin 18) (13 :
-    Fin 18) (14 : Fin 18)) (.imp (ConstructionComponentCarrier.carrier (4 : Fin 18) (5 : Fin 18) (6 : Fin
-    18) (11 : Fin 18) (17 : Fin 18)) (.imp (Project.Formula.isEmpty (.bound (15 : Fin 18))) (.existsE (chain
-    (0 : Fin 18).succ (4 : Fin 18).succ (5 : Fin 18).succ (6 : Fin 18).succ (11 : Fin 18).succ (15 : Fin
-    18).succ (16 : Fin 18).succ (17 : Fin 18).succ (0 : Fin 19)))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,
-      Project.Formula.isEmpty,ConstructionFractionOrder.carrier_freeClosed,
-      ConstructionRealCuts.cutCarrier_freeClosed,ConstructionRealCuts.cut_freeClosed,
-      ConstructionRoundStepSyntax.objectFields_freeClosed,ConstructionComponentVertices.vertex_freeClosed,
-      ConstructionComponentCarrier.code_freeClosed,ConstructionComponentCarrier.carrier_freeClosed,
-      chain_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isEmpty_iff,Project.Term.eval_bound,
-    ConstructionFractionOrder.carrier_semantics hM,ConstructionRealCuts.cutCarrier_semantics hM,
-    ConstructionRealCuts.cut_semantics hM,ConstructionRoundStepSyntax.objectFields_semantics hM,
-    ConstructionComponentVertices.vertex_semantics hM,ConstructionComponentCarrier.code_semantics hM,
-    ConstructionComponentCarrier.carrier_semantics hM,chain_semantics hM]
-  exact fun hw hQ hR hTop hObj hv hCode hX hz =>
-    component_cofinal_chain hM hChoice hw hQ hR hTop hObj hv hCode hX hz
-
-/-- Choice is obtained inside the SAME L using the existing native-ZF
-interpretation; the ambient background remains nativeZF. -/
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative constructionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM constructionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) constructionSentence).mp (construction_models hL hChoice)
+interpret_project_formula chain {m} (w D I mul q zero v X f) ↔ Chain
+  closed_with [ProjectSyntax.freeClosed, ConstructionBaseCostBound.natLeF_freeClosed, encodedArrow_freeClosed,
+    encodedCommon_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingSupportSize.mapsTo_semantics (M := M), ConstructionBaseCostBound.natLeF_semantics hM,
+    encodedArrow_semantics hM, encodedCommon_semantics hM]
 
 end PPAC.Migration.ConstructionComponentCofinal

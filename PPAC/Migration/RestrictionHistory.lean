@@ -20,16 +20,12 @@ theorem through {m} {Γ : Context m} (h g f b x : Fin m)
   have hgm := restrict_at g.castSucc f.castSucc b.castSucc (Fin.last m) hg'
   have hhm := restrict_at h.castSucc f.castSucc x.castSucc (Fin.last m) hh'
   apply Derives.conjI
-  · apply Derives.impI
-    let M := Formula.mem (Fin.last m) h.castSucc
-    let Ξ := Context.add M Δ
+  · assume_object M : Formula.mem (Fin.last m) h.castSucc in_context Ξ := Δ
     have hpair : Derives Ξ ((Formula.mem (Fin.last m) f.castSucc).conj (entryOn x.castSucc (Fin.last m))) :=
       .impE (.conjL (add hhm _)) (.hyp (Or.inl rfl))
     have hb := RestrictionAlgebra.entry_subset_domain x.castSucc b.castSucc (Fin.last m) (add hs' M) (.conjR hpair)
     exact .conjI (.impE (.conjR (add hgm M)) (.conjI (.conjL hpair) hb)) (.conjR hpair)
-  · apply Derives.impI
-    let P := (Formula.mem (Fin.last m) g.castSucc).conj (entryOn x.castSucc (Fin.last m))
-    have hp : Derives (Context.add P Δ) P := .hyp (Or.inl rfl)
+  · assume_object P : (Formula.mem (Fin.last m) g.castSucc).conj (entryOn x.castSucc (Fin.last m)) with_fact hp
     have hf := Derives.conjL (Derives.impE (.conjL (add hgm P)) (.conjL hp))
     exact .impE (.conjR (add hhm P)) (.conjI hf (.conjR hp))
 end PPAC.Migration.RestrictionHistory

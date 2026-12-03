@@ -6,22 +6,15 @@ Uniqueness eliminates any need for a host choice of such witnesses. -/
 import PPAC.Migration.ForcingEligibleLaws
 
 namespace PPAC.Migration.ForcingEligibleFamily
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args2)
 open ForcingSupportSize (MapsTo Injection)
 open ForcingSupportedNames (Range)
 open ForcingLocalQuotient (Classes Projection)
-open ForcingProductSymmetry (orderFormula)
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Data {k : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
     (env : Fin k → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
@@ -224,48 +217,5 @@ theorem exists_family_over (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat
     (fun r O hr hO => (hImage O).mpr ⟨r,hr,hO⟩)
   exact ⟨image,objects,(ForcingSupportSize.native_mapsTo hM (env diagrams) image objects).mpr hObj,
     fun r O => (hEdge r O).trans (and_congr Iff.rfl (hRel r O))⟩
-
-theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (R : Formula (k+2)) (Hdom : Formula (k+1)) (env : Fin k → M.Carrier .set)
-    (rho : Fin 7 → Fin k) (G F mul g q nameBound labels E I diagrams : Fin k)
-    (hDiagrams : ForcingDiagramCarrier.Carrier (env (rho 0)) (env I) (env diagrams)) :
-    ∃ image objects, MapsTo (env diagrams) image objects ∧
-      Family R Hdom env (fun j => env (rho j)) (env G) (env F) (env mul) (env g) (env q)
-        (env nameBound) (env labels) (env E) (env diagrams) objects := by
-  exact exists_family_over hM R Hdom env id rho G F mul g q nameBound labels E I diagrams hDiagrams
-
-def constructionSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (G F mul g q nameBound labels E I diagrams : Fin k) : Source.Sentence :=
-  let up : Fin k → Fin (k+2) := fun i => i.castSucc.castSucc
-  ((ForcingDiagramCarrier.carrier (rho 0) I diagrams).imp
-    (.ex (.ex ((Source.SetLanguage.mapsTo (Fin.last (k+1)) (up diagrams) (Fin.last k).castSucc).conj
-      (family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) up
-        (fun j => up (rho j)) (up G) (up F) (up mul) (up g) (up q) (up nameBound)
-        (up labels) (up E) (up diagrams) (Fin.last (k+1))))))).close
-
-theorem construction_models {k : Nat} (rho : Fin 7 → Fin k) (G F mul g q nameBound labels E I diagrams : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (constructionSentence rho G F mul g q nameBound labels E I diagrams)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hDiagrams
-  obtain ⟨image,objects,hMap,hFamily⟩ := exists_family hM (orderFormula (rho 0) mul)
-    (ForcingPairUnion.domain rho G F) env rho G F mul g q nameBound labels E I diagrams
-    ((ForcingDiagramCarrier.carrier_semantics (M := M) env (rho 0) I diagrams).mp hDiagrams)
-  refine ⟨image,objects,?_,?_⟩
-  · apply (ForcingSupportSize.mapsTo_semantics (M := M) (Fin.lastCases objects (Fin.lastCases image env))
-      (Fin.last (k+1)) diagrams.castSucc.castSucc (Fin.last k).castSucc).mpr
-    simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hMap
-  · apply (family_semantics (M := M) (Fin.lastCases objects (Fin.lastCases image env))
-      (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F)
-      (fun i => i.castSucc.castSucc) (fun j => (rho j).castSucc.castSucc)
-      G.castSucc.castSucc F.castSucc.castSucc mul.castSucc.castSucc g.castSucc.castSucc
-      q.castSucc.castSucc nameBound.castSucc.castSucc labels.castSucc.castSucc E.castSucc.castSucc
-      diagrams.castSucc.castSucc (Fin.last (k+1))).mpr
-    simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hFamily
-
-theorem construction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (G F mul g q nameBound labels E I diagrams : Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (constructionSentence rho G F mul g q nameBound labels E I diagrams)) :=
-  ModelTransfer.derives (fun _ hM => construction_models rho G F mul g q nameBound labels E I diagrams hM)
 
 end PPAC.Migration.ForcingEligibleFamily

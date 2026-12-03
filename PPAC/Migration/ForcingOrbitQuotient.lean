@@ -1,24 +1,19 @@
 /- Fixed OrbitAssignments.OrbitRel/ComponentOrbit/orbit:136-182.
 Reuse the actual native separation, functional image and graph constructors
 already used by ForcingComponentGluing. No host quotient is the object quotient. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingOrbitAssignment
 import PPAC.Migration.ConstructionGermDetectors
 
 namespace PPAC.Migration.ForcingOrbitQuotient
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingOrbitAssignment (OrbitRel orbitRel)
 open ForcingConditionGraphs (Permutation IdentityGraph CompositionGraph function_input function_unique)
 open ForcingSupportSize (MapsTo Injection)
 open ConstructionComponentCarrier (EncodedVertex)
 open ConstructionComponentCofinal (EncodedCommon)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem identity_comp {D I idGraph r : M.Carrier .set}
     (hi : IdentityGraph I idGraph) (hr : Injection D I r) :
@@ -125,49 +120,9 @@ def eqClass {m : Nat} (D I mul q V v C : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound C.succ))
     (.conj (.mem (.bound 0) (.bound V.succ)) (orbitRel D.succ I.succ mul.succ q.succ v.succ 0)))
 
-theorem eqClass_freeClosed {m : Nat} (D I mul q V v C : Fin m) : (eqClass D I mul q V v C).FreeClosed := by
-  simp -implicitDefEqProofs [eqClass,Definitional.Formula.FreeClosed,ForcingOrbitAssignment.orbitRel_freeClosed]
-
-theorem eqClass_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q V v C : Fin m) :
-    Project.Formula.satisfies env (eqClass D I mul q V v C) ↔
-      Class (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound V) (env.bound v) (env.bound C) := by
-  simp only [eqClass,Class,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_conj_iff,Project.Term.eval_bound,
-    ForcingOrbitAssignment.orbitRel_semantics hM]
-  rfl
-
-def classes {m : Nat} (D I mul q V Q : Fin m) : Project.Formula 1 m :=
-  .forallE (.iff (.mem (.bound 0) (.bound Q.succ)) (.existsE (.conj
-    (.mem (.bound 0) (.bound V.succ.succ)) (eqClass D.succ.succ I.succ.succ mul.succ.succ q.succ.succ V.succ.succ 0 1))))
-
-theorem classes_freeClosed {m : Nat} (D I mul q V Q : Fin m) : (classes D I mul q V Q).FreeClosed := by
-  simp -implicitDefEqProofs [classes,Definitional.Formula.FreeClosed,eqClass_freeClosed]
-
-theorem classes_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q V Q : Fin m) :
-    Project.Formula.satisfies env (classes D I mul q V Q) ↔
-      Classes (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound V) (env.bound Q) := by
-  simp only [classes,Classes,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Term.eval_bound,eqClass_semantics hM]
-  rfl
-
-def projection {m : Nat} (D I mul q V pr : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ 1 0))
-    (.conj (.mem (.bound 1) (.bound V.succ.succ)) (eqClass D.succ.succ I.succ.succ mul.succ.succ q.succ.succ V.succ.succ 1 0))))
-
-theorem projection_freeClosed {m : Nat} (D I mul q V pr : Fin m) : (projection D I mul q V pr).FreeClosed := by
-  simp -implicitDefEqProofs [projection,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,eqClass_freeClosed]
-
-theorem projection_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q V pr : Fin m) :
-    Project.Formula.satisfies env (projection D I mul q V pr) ↔
-      Projection (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound V) (env.bound pr) := by
-  simp only [projection,Projection,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_conj_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,eqClass_semantics hM]
-  rfl
+interpret_project_formula eqClass {m} (D I mul q V v C) ↔ Class
+  closed_with [ForcingOrbitAssignment.orbitRel_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, ForcingOrbitAssignment.orbitRel_semantics hM]
 
 theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF)
     (D I mul q V v : M.Carrier .set) : ∃ C, Class D I mul q V v C := by
@@ -221,54 +176,5 @@ theorem quotient_laws (hM : FirstOrder.Theory.Models M nativeZF)
   have hEq := class_eq_iff hM hm hJ hq hV hwV hC hE
   exact ⟨hEq,fun h => hEq.mpr (orbit_common hM hq h),
     fun pi hPi hFix hMove => hEq.mpr (orbit_symm hM hq (orbit_move hm hPi hFix hMove))⟩
-
-def laws {m : Nat} (D I mul q pr : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ.succ.succ 3 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge pr.succ.succ.succ.succ 2 0)) (.conj (.iff (Project.Formula.extensionalEq (.bound 1) (.bound 0)) (orbitRel D.succ.succ.succ.succ I.succ.succ.succ.succ mul.succ.succ.succ.succ q.succ.succ.succ.succ 3 2)) (.conj (.imp (ConstructionComponentCofinal.encodedCommon D.succ.succ.succ.succ I.succ.succ.succ.succ mul.succ.succ.succ.succ q.succ.succ.succ.succ 3 2) (Project.Formula.extensionalEq (.bound 1) (.bound 0))) (.forallE (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I.succ.succ.succ.succ.succ 0)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph D.succ.succ.succ.succ.succ 0 q.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ)) (.imp (ForcingComponentMove.move D.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ q.succ.succ.succ.succ.succ 0 4 3) (Project.Formula.extensionalEq (.bound 2) (.bound 1))))))))))))))
-
-theorem laws_freeClosed {m : Nat} (D I mul q pr : Fin m) : (laws D I mul q pr).FreeClosed := by
-  simp -implicitDefEqProofs [laws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    Project.Formula.extensionalEq,ForcingOrbitAssignment.orbitRel_freeClosed,
-    ConstructionComponentCofinal.encodedCommon_freeClosed,ForcingComponentMove.move_freeClosed]
-
-theorem laws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q pr : Fin m) :
-    Project.Formula.satisfies env (laws D I mul q pr) ↔
-      Laws (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound pr) := by
-  simp only [laws,Laws,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingConditionGraphs.permutation_semantics (M := M),ForcingConditionGraphs.compositionGraph_semantics (M := M),
-    ForcingOrbitAssignment.orbitRel_semantics hM,ConstructionComponentCofinal.encodedCommon_semantics hM,
-    ForcingComponentMove.move_semantics hM]
-  rfl
-
-def constructionSentence {k : Nat} (D I mul one q : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul one)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins D mul) (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q D I)) (.existsE (.existsE (.existsE (.conj (ConstructionComponentCarrier.carrier D.succ.succ.succ I.succ.succ.succ mul.succ.succ.succ q.succ.succ.succ 2) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 0 2 1)) (.conj (classes D.succ.succ.succ I.succ.succ.succ mul.succ.succ.succ q.succ.succ.succ 2 1) (.conj (projection D.succ.succ.succ I.succ.succ.succ mul.succ.succ.succ q.succ.succ.succ 2 0) (laws D.succ.succ.succ I.succ.succ.succ mul.succ.succ.succ q.succ.succ.succ 0)))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionComponentCarrier.carrier_freeClosed,
-      classes_freeClosed,projection_freeClosed,laws_freeClosed]
-
-theorem construction_models {k : Nat} (D I mul one q : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence D I mul one q)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ForcingSupportSize.injection_semantics (M := M),ConstructionComponentCarrier.carrier_semantics hM,
-    ForcingSupportSize.mapsTo_semantics (M := M),classes_semantics hM,projection_semantics hM,laws_semantics hM]
-  intro hm hJ hq
-  obtain ⟨V,hV⟩ := ConstructionComponentCarrier.exists_carrier hM (bound D) (bound I) (bound mul) (bound q)
-  obtain ⟨Q,pr,hpr,hQ,hPr⟩ := exists_quotient hM (bound D) (bound I) (bound mul) (bound q) V
-  exact ⟨V,Q,pr,hV,hpr,hQ,hPr,quotient_laws hM hm hJ hq hV hPr⟩
-
-theorem construction_kernel_certificate {k : Nat} (D I mul one q : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence D I mul one q)) :=
-  ModelTransfer.derives (fun _ hM => construction_models D I mul one q hM)
 
 end PPAC.Migration.ForcingOrbitQuotient

@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectSyntaxRenameFields
+import PPAC.Migration.Internal.SyntaxRenameCodeFields
 
 /-! 实际恒等完整图及原自然映射码的纯对象合同；不抽取宿主identity函数。 -/
 namespace PPAC.Migration.Internal.SyntaxIdentityMapSyntax
@@ -26,16 +26,12 @@ theorem matrix_rel {m} (ρ : Fin 0 → Fin m) (x y : Fin m) : ReplacementPredica
     exact Fin.lastCases_last
   simp only [ReplacementPredicates.rel, Source.SetLanguage.relation, matrix, Formula.rename, h0, h1]
 
-theorem graph_rename {m k} (a r : Fin m) (ρ : Fin m → Fin k) : (graph a r).rename ρ = graph (ρ a) (ρ r) := by
-  simp only [graph, RelationGraphSyntax.functionGraph_rename, SyntaxAtomSyntax.zero_map]
+derive_rename graph {m k} (a r) with ρ using [RelationGraphSyntax.functionGraph_rename, SyntaxAtomSyntax.zero_map]
 
-theorem identityMap_rename {m k} (w a r : Fin m) (ρ : Fin m → Fin k) :
-    (identityMap w a r).rename ρ = identityMap (ρ w) (ρ a) (ρ r) := by
-  simp only [identityMap, Formula.rename, indexMap_rename, diagonal_rename]
+derive_rename identityMap {m k} (w a r) with ρ using [Formula.rename, indexMap_rename, diagonal_rename]
 
-theorem identityCode_rename {m k} (w a R : Fin m) (ρ : Fin m → Fin k) :
-    (identityCode w a R).rename ρ = identityCode (ρ w) (ρ a) (ρ R) := by
-  simp only [identityCode, Formula.rename, encoded_rename, diagonal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename identityCode {m k} (w a R) with ρ using
+  [Formula.rename, encoded_rename, diagonal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem existsMap_rename {m k} (w a : Fin m) (ρ : Fin m → Fin k) : (existsMap w a).rename ρ = existsMap (ρ w) (ρ a) := by
   simp only [existsMap, Formula.rename, identityMap_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]

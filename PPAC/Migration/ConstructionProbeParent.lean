@@ -7,20 +7,14 @@ import PPAC.Migration.ConstructionPersistentProfiles
 import PPAC.Migration.ConstructionProbeWordCardinality
 
 namespace PPAC.Migration.ConstructionProbeParent
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionRealCuts
 open ConstructionProbeRaw (Old)
 open ConstructionProbeWord (WordCarrier)
 open ConstructionProbeLetterIntervals (UniformMargins)
 open ConstructionProbeCostSupremum (Family Cap)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Source HeightCost.strictMono_height's order consequence, reusing the
 existing monoid antisymmetry and actual sum membership. -/

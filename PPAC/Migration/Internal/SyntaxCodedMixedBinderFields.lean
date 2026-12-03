@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.SyntaxCodedMixedBinderFiber
+import PPAC.Migration.Internal.SyntaxCodedMixedBinderTyping
 
 /-! 完整数值环境binder的原列表字段律：新零、旧bound后继、旧free保持，所有项像bound分量均移动。 -/
 namespace PPAC.Migration.Internal.SyntaxCodedMixedBinderFields

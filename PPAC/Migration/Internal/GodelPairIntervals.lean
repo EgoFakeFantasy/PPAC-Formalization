@@ -25,19 +25,13 @@ theorem upper_ceiling {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p
   have hqW := mul_range hZ _ _ _ _ hw hq
   have htW := add_range hZ _ _ _ _ hw hqW ht
   have hu := add_exists hZ w t a hw htW ha
-  let U := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc t.castSucc a.castSucc (Fin.last m))
-  let Δ := Context.add U (Context.image Formula.raise Γ)
-  change Derives Γ (.ex U) at hu
-  apply Derives.exE (p := U) hu
+  obtain_object [change] U := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc t.castSucc a.castSucc (Fin.last m))
+    from hu in Δ : Γ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ U
   have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw U
   have hU : Derives Δ U := .hyp (Or.inl rfl)
-  have hq1 : Derives Δ (product w.castSucc a.castSucc a.castSucc q.castSucc) := by simpa only [Formula.raise, product_rename] using under hq U
-  have ht1 : Derives Δ (sum w.castSucc q.castSucc a.castSucc t.castSucc) := by simpa only [Formula.raise, sum_rename] using under ht U
-  have hp1 : Derives Δ (sum w.castSucc t.castSucc b.castSucc p.castSucc) := by simpa only [Formula.raise, sum_rename] using under hp U
-  have hs1 : Derives Δ (successor s.castSucc a.castSucc) := by simpa only [Formula.raise, successor_rename] using under hs U
-  have hv1 : Derives Δ (product w.castSucc s.castSucc s.castSucc v.castSucc) := by simpa only [Formula.raise, product_rename] using under hv U
-  have hba1 : Derives Δ (below b.castSucc a.castSucc) := by simpa only [Formula.raise, below_rename] using under hba U
+  move_facts (under · U) with [hq => hq1 : product_rename, ht => ht1 : sum_rename, hp => hp1 : sum_rename,
+    hs => hs1 : successor_rename, hv => hv1 : product_rename, hba => hba1 : below_rename]
   have hpu := Derives.impE (Derives.conjL (NaturalAdditionMonotone.left_weak_iff hZ1 _ _ _ _ _ _ hw1 (under hb U) (under ha U) (under htW U) hp1 (.conjR hU))) hba1
   have hstep := square_step hZ1 _ _ _ _ _ _ _ hw1 (under ha U) hs1 hq1 hv1 ht1 (.conjR hU)
   exact NaturalOrderBasic.below_successor _ _ _ hstep hpu
@@ -49,10 +43,8 @@ theorem lower_ceiling {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p
     Derives Γ (.mem p v) := by
   have hqW := mul_range hZ _ _ _ _ hw hq
   have ht := add_exists hZ w q b hw hqW hb
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc q.castSucc b.castSucc (Fin.last m))
-  let Ξ := Context.add T (Context.image Formula.raise Γ)
-  change Derives Γ (.ex T) at ht
-  apply Derives.exE (p := T) ht
+  obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc q.castSucc b.castSucc (Fin.last m))
+    from ht in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ T
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw T
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
@@ -69,10 +61,8 @@ theorem lower_ceiling {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p
     simpa only [T, Formula.raise, Formula.rename, sum_rename] using under hT U
   have hU : Derives Δ U := .hyp (Or.inl rfl)
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := under (under h T) U
-  have hq2 : Derives Δ (product w.castSucc.castSucc b.castSucc.castSucc b.castSucc.castSucc q.castSucc.castSucc) := by simpa only [Formula.raise, product_rename] using lift hq
-  have hp2 : Derives Δ (sum w.castSucc.castSucc q.castSucc.castSucc a.castSucc.castSucc p.castSucc.castSucc) := by simpa only [Formula.raise, sum_rename] using lift hp
-  have hs2 : Derives Δ (successor s.castSucc.castSucc b.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
-  have hv2 : Derives Δ (product w.castSucc.castSucc s.castSucc.castSucc s.castSucc.castSucc v.castSucc.castSucc) := by simpa only [Formula.raise, product_rename] using lift hv
+  move_facts lift with [hq => hq2 : product_rename, hp => hp2 : sum_rename, hs => hs2 : successor_rename,
+    hv => hv2 : product_rename]
   have hpt := Derives.impE (Derives.conjL (NaturalAdditionMonotone.left_strict_iff hZ2 _ _ _ _ _ _ hw2 (lift ha) (lift hb) (lift hqW) hp2 (.conjR hT2))) (lift hab)
   have htu := sum_left_bound hZ2 _ _ _ _ hw2 (.conjL hT2) (lift hb) (.conjR hU)
   have hpu := NaturalOrderBasic.transitive hZ2 _ _ _ _ hw2 (.conjL hU) (.disjR hpt) htu

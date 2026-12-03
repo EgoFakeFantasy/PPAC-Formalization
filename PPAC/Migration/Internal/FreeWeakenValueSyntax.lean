@@ -8,15 +8,9 @@ open SyntaxRenameQuerySyntax (of_eq)
 def shifted {m} (w idx y : Fin m) : Formula m := .ex
   ((successor (Fin.last m) idx.castSucc).conj (SyntaxVariableSyntax.code false w.castSucc (Fin.last m) y.castSucc))
 
-def hasShifted {m} (w idx : Fin m) : Formula m := .ex (shifted w.castSucc idx.castSucc (Fin.last m))
-
 theorem shifted_rename {m k} (w idx y : Fin m) (ρ : Fin m → Fin k) :
     (shifted w idx y).rename ρ = shifted (ρ w) (ρ idx) (ρ y) := by
   simp only [shifted, Formula.rename, successor_rename, SyntaxVariableSyntax.code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem hasShifted_rename {m k} (w idx : Fin m) (ρ : Fin m → Fin k) :
-    (hasShifted w idx).rename ρ = hasShifted (ρ w) (ρ idx) := by
-  simp only [hasShifted, Formula.rename, shifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_shifted {m} {Γ : Context m} (w idx y s : Fin m) (hs : Derives Γ (successor s idx))
     (hc : Derives Γ (SyntaxVariableSyntax.code false w s y)) : Derives Γ (shifted w idx y) := by

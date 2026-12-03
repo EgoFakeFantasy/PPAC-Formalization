@@ -4,19 +4,13 @@ Use actual normalized names and the existing quotient/restriction family. -/
 import PPAC.Migration.ForcingWorksCovariance
 
 namespace PPAC.Migration.ForcingForcedAvailability
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingProductSymmetry (orderFormula)
 open ForcingPrincipalFilter (EqF)
 open ForcingSupportSize (MapsTo Injection)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Available {k : Nat} (R : Formula (k+2)) (env : Fin k → M.Carrier .set)
     (v : Fin 7 → M.Carrier .set) (G F mul bound d r tau n : M.Carrier .set) : Prop :=
@@ -248,124 +242,5 @@ theorem exists_fiber_principal (hM : FirstOrder.Theory.Models M nativeZF)
       hLabelMap hTop hLabels hq hAq hHq hE hd hg hObjMap hObj hS hMap hMaps hSys hr hDr hRoot htx hx hn hna).symm
   obtain ⟨fiber,hFiber⟩ := ForcingSystemFibers.exists_fiber hM (env (rho 0)) (env mul) objects maps r Or a U
   exact ⟨x,fiber,htx,hFiber,(hFiber x).mpr ⟨hx,hActual⟩⟩
-
-def carrierSentence {k m : Nat} (R : Formula (k+2)) (base : Fin k → Fin m) (rho : Fin 7 → Fin m)
-    (G F mul bound d r a tau : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.existsE
-    (carrier R (fun j => (base j).succ) (fun j => (rho j).succ)
-      G.succ F.succ mul.succ bound.succ d.succ r.succ a.succ tau.succ 0))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,carrier_freeClosed]
-
-theorem carrier_models {k m : Nat} (R : Formula (k+2)) (base : Fin k → Fin m) (rho : Fin 7 → Fin m)
-    (G F mul bound d r a tau : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (carrierSentence R base rho G F mul bound d r a tau)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_exists_iff,carrier_semantics hM]
-  exact exists_carrier hM R env base rho G F mul bound d r a tau
-
-theorem carrier_kernel_certificate {k m : Nat} (R : Formula (k+2)) (base : Fin k → Fin m) (rho : Fin 7 → Fin m)
-    (G F mul bound d r a tau : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (carrierSentence R base rho G F mul bound d r a tau)) :=
-  ModelTransfer.derives (fun _ hM => carrier_models R base rho G F mul bound d r a tau hM)
-
-/-- Pinned principal-fiber bridge, with the actual object and restriction families. -/
-def fiberSentence {k : Nat} (rho : Fin 7 → Fin k) (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq d g oi objects S mi maps r a Ar Hr X Q pr Or tau U z : Fin k) : Project.Sentence where
-  formula :=
-    let up : Fin k → Fin (k+2) := fun j => j.succ.succ
-    Project.Formula.forallClosure k
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-    (.imp (ConstructionSaturationIndex.hartogs mu I)
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu))
-    (.imp (ConstructionSaturationMergers.allMergers w history kappa)
-    (.imp (ConstructionTowerHistory.row history kappa (rho 0) mul one mark H C incoming base kappa)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G))
-    (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn labelMap K))
-    (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty top))
-    (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K labelMap top bit labels))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) q Aq))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G Aq Hq))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho Hq E))
-    (.imp (.mem (.bound d) (.bound (rho 3)))
-    (.imp (ForcingPrincipalFilter.principal (rho 3) d g)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo objects (rho 4) oi))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleFamily.family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id rho G F mul g q bound labels E (rho 4) objects))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleMapFamily.arrows (rho 0) mul (rho 4) S))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo maps S mi))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleMapFamily.family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id rho G F mul g q bound labels E S maps))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge objects r Or))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleFamily.data (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id rho G F mul g q bound labels E r Ar Hr X Q pr Or))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.sub (rho 0) mul r a q))
-    (.imp (ProjectSyntax.encode id (ForcingLabelBound.labelBound (rho 6) I K labelMap top bit bound))
-    (.imp (.mem (.bound a) (.bound (rho 0)))
-    (.imp (.mem (.bound tau) (.bound X))
-    (.imp (ProjectSyntax.encode id (ForcingSupportingRoot.code z d r))
-    (.imp (ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) id (Source.SetLanguage.args3 tau labels E) (rho 6) z (ForcingEligibility.isClass 0 1 2)))
-    (.imp (carrier (orderFormula (rho 0) mul) id rho G F mul bound d r a tau U)
-    (.existsE (.existsE (.conj
-      (ProjectSyntax.encode id (Source.SetLanguage.edge (up pr) (up tau) 1))
-      (.conj (ProjectSyntax.encode id (ForcingSystemFibers.fiber (up (rho 0)) (up mul) (up objects) (up maps) (up r) (up Or) (up a) (up U) 0))
-        (.mem (.bound 1) (.bound 0)))))))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionSaturationIndex.hartogs_freeClosed,ConstructionSaturationMergers.allMergers_freeClosed,
-      ConstructionTowerHistory.row_freeClosed,carrier_freeClosed,ForcingPrincipalFilter.principal_freeClosed]
-
-theorem fiber_models {k : Nat} (rho : Fin 7 → Fin k) (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq d g oi objects S mi maps r a Ar Hr X Q pr Or tau U z : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (fiberSentence rho w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq d g oi objects S mi maps r a Ar Hr X Q pr Or tau U z)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM,ForcingSupportSize.small_semantics (M := M),
-    ConstructionSaturationMergers.allMergers_semantics hM,ConstructionTowerHistory.row_semantics hM,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLabelPermutations.carrier_semantics (M := M),ForcingSupportFilter.filter_semantics (M := M),
-    ForcingConditionGraphs.functionOn_semantics (M := M),ForcingWithTopCarrier.empty_semantics (M := M),
-    ForcingLabelSet.labelSet_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ForcingSupportedNames.range_semantics (M := M),ForcingLabelPermutations.fixing_semantics (M := M),
-    ForcingSupportedNames.supported_semantics (M := M),ForcingPrincipalFilter.principal_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M),ForcingEligibleFamily.family_semantics (M := M),
-    ForcingEligibleMapFamily.arrows_semantics (M := M),ForcingEligibleMapFamily.family_semantics (M := M),
-    KuratowskiZF.source_edge,ForcingEligibleFamily.data_semantics (M := M),ForcingDiagramOrder.sub_semantics (M := M),
-    ForcingLabelBound.labelBound_semantics (M := M),ForcingSupportingRoot.code_semantics (M := M),
-    ForcingFormula.formula_semantics (M := M),carrier_semantics hM,ForcingSystemFibers.fiber_semantics (M := M)]
-  exact exists_fiber_principal hM hChoice env rho G F mul
-
-theorem fiber_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq d g oi objects S mi maps r a Ar Hr X Q pr Or tau U z : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (fiberSentence rho w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq d g oi objects S mi maps r a Ar Hr X Q pr Or tau U z))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let witness := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => witness }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (fiberSentence rho w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq d g oi objects S mi maps r a Ar Hr X Q pr Or tau U z)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (fiberSentence rho w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq d g oi objects S mi maps r a Ar Hr X Q pr Or tau U z)).mp
-      (fiber_models rho w mu history kappa one mark H C incoming base I K B G F mul labelMap top bit labels bound E q Aq Hq d g oi objects S mi maps r a Ar Hr X Q pr Or tau U z hL hChoice)
 
 end PPAC.Migration.ForcingForcedAvailability

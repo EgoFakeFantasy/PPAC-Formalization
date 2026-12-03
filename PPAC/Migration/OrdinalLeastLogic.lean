@@ -26,10 +26,7 @@ theorem least_of_minimal {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n 
     simpa only [Formula.raise, GlobalMinimalSyntax.minimal_rename] using Derives.rename Fin.castSucc hm
   have hp' : Derives Δ (property p (paramsUp ρ) a.castSucc) := by
     simpa only [Formula.raise, property_rename] using Derives.rename Fin.castSucc hp
-  apply Derives.impI
-  let P := property p (paramsUp ρ) (Fin.last m)
-  let Ξ := Context.add P Δ
-  have hP : Derives Ξ P := .hyp (Or.inl rfl)
+  assume_object P : property p (paramsUp ρ) (Fin.last m) in_context Ξ := Δ with_fact hP
   have hc := OrdinalComparison.compare a.castSucc (Fin.last m) (add he' P) (add hf' P) (add hs' P)
     (.conjL (add hp' P)) (.conjL hP)
   have hbelow : Derives Ξ ((Formula.mem (Fin.last m) a.castSucc).imp
@@ -63,11 +60,7 @@ theorem unique_formula {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n �
 
 theorem fiber_of_exists {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m)
     (hx : Derives Γ (leastExists p ρ)) : Derives Γ (fiber p ρ) := by
-  let A := least p (paramsUp ρ) (Fin.last m)
-  let Ξ := Context.add A (Context.image Formula.raise Γ)
-  change Derives Γ (.ex A) at hx
-  apply Derives.exE (p := A) hx
-  have hA : Derives Ξ A := .hyp (Or.inl rfl)
+  obtain_object [change] hA : A := least p (paramsUp ρ) (Fin.last m) from hx in Ξ : Γ
   have hu := unique_formula p (paramsUp ρ) (Fin.last m) hA
   have hout : Derives Ξ (fiber p (paramsUp ρ)) := by
     apply Derives.exI (Fin.last m)
@@ -75,16 +68,4 @@ theorem fiber_of_exists {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n �
       Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
     exact .conjI hA hu
   simpa only [Formula.raise, fiber_rename] using hout
-theorem least_subset {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a b : Fin m)
-    (ha : Derives Γ (least p ρ a)) (hb : Derives Γ (property p ρ b)) :
-    Derives Γ (RestrictionSyntax.subset a b) := by
-  have hc := Derives.impE (least_at p ρ a b ha) hb
-  apply Derives.disjE hc
-  · apply Derives.allI
-    have he0 : Derives (Context.add (.equal a b) Γ) (.equal a b) := .hyp (Or.inl rfl)
-    have he : Derives (Context.image Formula.raise (Context.add (.equal a b) Γ)) (.equal a.castSucc b.castSucc) :=
-      Derives.rename Fin.castSucc he0
-    apply Derives.impI
-    exact UnorderedPairLogic.mem_container_subst a.castSucc b.castSucc (Fin.last m) (add he _) (.hyp (Or.inl rfl))
-  · exact OrdinalTransitivity.subset_of_member b a (.conjL (.conjL (add hb _))) (.hyp (Or.inl rfl))
 end PPAC.Migration.OrdinalLeastLogic

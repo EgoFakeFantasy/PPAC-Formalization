@@ -84,16 +84,11 @@ theorem replace_promise {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mod
     (h4 : Derives Γ (IndexTermImageCodeSyntax.converted true w I R a a c))
     (h5 : Derives Γ (SyntaxMixedImageCodeSyntax.termList w b a c L))
     : Derives Γ (promise w mode depth L a b a c) := by
-  apply Derives.allI
-  apply Derives.impI
-  let E := SyntaxTermSyntax.term w.castSucc a.castSucc b.castSucc (Fin.last m)
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  have g0 : Derives Δ (omega w.castSucc) := of_eq (by simp only [omega_rename]) (under h0 E)
-  have g1 : Derives Δ (SyntaxNumeralSyntax.numeral 3 mode.castSucc) := of_eq (by simp only [SyntaxNumeralSyntax.numeral_rename]) (under h1 E)
-  have g2 : Derives Δ (OriginalTermTraceSyntax.metadata w.castSucc depth.castSucc L.castSucc) := of_eq (by simp only [OriginalTermTraceSyntax.metadata_rename]) (under h2 E)
-  have g3 : Derives Δ (SyntaxIdentityMapSyntax.identityCode w.castSucc a.castSucc I.castSucc) := of_eq (by simp only [SyntaxIdentityMapSyntax.identityCode_rename]) (under h3 E)
-  have g4 : Derives Δ (IndexTermImageCodeSyntax.converted true w.castSucc I.castSucc R.castSucc a.castSucc a.castSucc c.castSucc) := of_eq (by simp only [IndexTermImageCodeSyntax.converted_rename]) (under h4 E)
-  have g5 : Derives Δ (SyntaxMixedImageCodeSyntax.termList w.castSucc b.castSucc a.castSucc c.castSucc L.castSucc) := of_eq (by simp only [SyntaxMixedImageCodeSyntax.termList_rename]) (under h5 E)
+  assume_object [1] E : SyntaxTermSyntax.term w.castSucc a.castSucc b.castSucc (Fin.last m)
+    in_context Δ := (Context.image Formula.raise Γ)
+  move_facts (under · E) with [h0 => g0, h1 => g1 : SyntaxNumeralSyntax.numeral_rename,
+    h2 => g2 : OriginalTermTraceSyntax.metadata_rename, h3 => g3 : SyntaxIdentityMapSyntax.identityCode_rename,
+    h4 => g4 : IndexTermImageCodeSyntax.converted_rename, h5 => g5 : SyntaxMixedImageCodeSyntax.termList_rename]
   exact replace_fiber (ZFContext.under hZ E) w.castSucc mode.castSucc depth.castSucc a.castSucc b.castSucc c.castSucc L.castSucc I.castSucc R.castSucc (Fin.last m) g0 g1 g2 g3 g4 g5 (.hyp (Or.inl rfl))
 
 theorem weaken_promise {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth parameter a b B I J R S : Fin m)
@@ -105,17 +100,12 @@ theorem weaken_promise {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode
     (h5 : Derives Γ (IndexTermImageCodeSyntax.converted true w I R a a B))
     (h6 : Derives Γ (IndexTermImageCodeSyntax.converted false w J S b a B))
     : Derives Γ (promise w mode depth parameter a b a B) := by
-  apply Derives.allI
-  apply Derives.impI
-  let E := SyntaxTermSyntax.term w.castSucc a.castSucc b.castSucc (Fin.last m)
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  have g0 : Derives Δ (omega w.castSucc) := of_eq (by simp only [omega_rename]) (under h0 E)
-  have g1 : Derives Δ (SyntaxNumeralSyntax.numeral 0 mode.castSucc) := of_eq (by simp only [SyntaxNumeralSyntax.numeral_rename]) (under h1 E)
-  have g2 : Derives Δ (OriginalTermTraceSyntax.metadata w.castSucc depth.castSucc parameter.castSucc) := of_eq (by simp only [OriginalTermTraceSyntax.metadata_rename]) (under h2 E)
-  have g3 : Derives Δ (SyntaxIdentityMapSyntax.identityCode w.castSucc a.castSucc I.castSucc) := of_eq (by simp only [SyntaxIdentityMapSyntax.identityCode_rename]) (under h3 E)
-  have g4 : Derives Δ (SyntaxFreeShiftSyntax.shiftCode w.castSucc b.castSucc B.castSucc J.castSucc) := of_eq (by simp only [SyntaxFreeShiftSyntax.shiftCode_rename]) (under h4 E)
-  have g5 : Derives Δ (IndexTermImageCodeSyntax.converted true w.castSucc I.castSucc R.castSucc a.castSucc a.castSucc B.castSucc) := of_eq (by simp only [IndexTermImageCodeSyntax.converted_rename]) (under h5 E)
-  have g6 : Derives Δ (IndexTermImageCodeSyntax.converted false w.castSucc J.castSucc S.castSucc b.castSucc a.castSucc B.castSucc) := of_eq (by simp only [IndexTermImageCodeSyntax.converted_rename]) (under h6 E)
+  assume_object [1] E : SyntaxTermSyntax.term w.castSucc a.castSucc b.castSucc (Fin.last m)
+    in_context Δ := (Context.image Formula.raise Γ)
+  move_facts (under · E) with [h0 => g0, h1 => g1 : SyntaxNumeralSyntax.numeral_rename,
+    h2 => g2 : OriginalTermTraceSyntax.metadata_rename, h3 => g3 : SyntaxIdentityMapSyntax.identityCode_rename,
+    h4 => g4 : SyntaxFreeShiftSyntax.shiftCode_rename, h5 => g5 : IndexTermImageCodeSyntax.converted_rename,
+    h6 => g6 : IndexTermImageCodeSyntax.converted_rename]
   exact weaken_fiber (ZFContext.under hZ E) w.castSucc mode.castSucc depth.castSucc parameter.castSucc a.castSucc b.castSucc B.castSucc I.castSucc J.castSucc R.castSucc S.castSucc (Fin.last m) g0 g1 g2 g3 g4 g5 g6 (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.OriginalNumericTermFiber

@@ -161,32 +161,4 @@ theorem forces_foundation (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   exact hmin nu hnu b hb (hpre.2 b a t hb ha htc hba hat)
     (ForcingAtomicBasic.mem_mono hM hpre hb hba hnt) hns
 
-def sentence : Source.Sentence :=
-  let rho : Fin 7 → Fin 16 := fun i => ⟨i.val, Nat.lt_trans i.isLt (by decide)⟩
-  let R := orderFormula (0 : Fin 16) 13
-  let H := domain rho 11 12
-  ((ForcingDiagramPoset.leftCancelMonoid (0 : Fin 16) 13 14).imp
-    ((ForcingProductFamily.presentation (0 : Fin 16) 7 8 9 10 1 2 3 4 5 6).imp
-      ((Formula.mem (15 : Fin 16) 6).imp
-        (ForcingFormula.formula R H id Fin.elim0 6 15 Source.SetLanguage.foundation)))).close
-
-theorem models (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence sentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hm hp hc
-  let rho : Fin 7 → Fin 16 := fun i => ⟨i.val, Nat.lt_trans i.isLt (by decide)⟩
-  let R := orderFormula (0 : Fin 16) 13
-  let H := domain rho 11 12
-  have hm' := (ForcingDiagramPoset.leftCancelMonoid_semantics (M := M) env 0 13 14).mp hm
-  have hp' := (ForcingProductFamily.presentation_semantics (M := M) env 0 7 8 9 10 1 2 3 4 5 6).mp hp
-  have hpre := ForcingProductPoset.preorder env 0 13 6 hm' hp'.2.2.2.2.1 hp'.2.2.2.1 hp'.2.2.2.2.2
-  apply (ForcingFormula.formula_semantics (M := M) env R H id Fin.elim0 6 15 Source.SetLanguage.foundation).mpr
-  have hzero : (fun i : Fin 0 => env (Fin.elim0 i)) = (Fin.elim0 : Fin 0 → M.Carrier .set) :=
-    funext (fun i => Fin.elim0 i)
-  rw [hzero]
-  exact forces_foundation hM env rho 11 12 13 hpre hc
-
-theorem kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence sentence) :=
-  ModelTransfer.derives (fun _ hM => models hM)
-
 end PPAC.Migration.ForcingFoundation

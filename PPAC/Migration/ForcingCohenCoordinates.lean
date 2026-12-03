@@ -132,17 +132,6 @@ theorem inverse_graph {S pi inv f g : M.Carrier .set}
     obtain ⟨_, v, y, x, hw, hvx, hz⟩ := (hgg w z).mp hwz
     exact (hfg z w).mpr ⟨hg.2 w z hwz, x, y, v, hz, (hi x v).mpr hvx, hw⟩
 
-/-- Both lifts in the original coordinatePerm, for arbitrary level and value sets. -/
-theorem exists_coordinates (hM : FirstOrder.Theory.Models M nativeZF) (I K B : M.Carrier .set)
-    {pi : M.Carrier .set} (hp : Permutation I pi) :
-    ∃ C S f g, Cartesian I K C ∧ Cartesian C B S ∧
-      Permutation C f ∧ Graph C pi f ∧ Permutation S g ∧ Graph S f g := by
-  obtain ⟨C, hC⟩ := exists_cartesian hM I K
-  obtain ⟨S, hS⟩ := exists_cartesian hM C B
-  obtain ⟨f, hf, hfg⟩ := exists_lift hM hC hp
-  obtain ⟨g, hg, hgg⟩ := exists_lift hM hS hf
-  exact ⟨C, S, f, g, hC, hS, hf, hfg, hg, hgg⟩
-
 def constructionSentence : Source.Sentence :=
   ((permutation (0 : Fin 4) 3).imp (.ex (.ex (.ex (.ex ((cartesian (0 : Fin 4).castSucc.castSucc.castSucc.castSucc (1 : Fin 4).castSucc.castSucc.castSucc.castSucc (Fin.last 4).castSucc.castSucc.castSucc).conj
       ((cartesian (Fin.last 4).castSucc.castSucc.castSucc (2 : Fin 4).castSucc.castSucc.castSucc.castSucc (Fin.last 5).castSucc.castSucc).conj
@@ -150,34 +139,5 @@ def constructionSentence : Source.Sentence :=
       ((graph (Fin.last 4).castSucc.castSucc.castSucc (3 : Fin 4).castSucc.castSucc.castSucc.castSucc (Fin.last 6).castSucc).conj
       ((permutation (Fin.last 5).castSucc.castSucc (Fin.last 7)).conj
       (graph (Fin.last 5).castSucc.castSucc (Fin.last 6).castSucc (Fin.last 7)))))))))))).close
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence constructionSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp
-  obtain ⟨C, S, f, g, hC, hS, hf, hfg, hg, hgg⟩ := exists_coordinates hM (env 0) (env 1) (env 2)
-    ((permutation_semantics (M := M) env 0 3).mp hp)
-  let v : Fin 8 → M.Carrier .set := Fin.lastCases g (Fin.lastCases f (Fin.lastCases S (Fin.lastCases C env)))
-  refine ⟨C, S, f, g, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · apply (cartesian_semantics (M := M) v (0 : Fin 4).castSucc.castSucc.castSucc.castSucc
-      (1 : Fin 4).castSucc.castSucc.castSucc.castSucc (Fin.last 4).castSucc.castSucc.castSucc).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hC
-  · apply (cartesian_semantics (M := M) v (Fin.last 4).castSucc.castSucc.castSucc
-      (2 : Fin 4).castSucc.castSucc.castSucc.castSucc (Fin.last 5).castSucc.castSucc).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hS
-  · apply (permutation_semantics (M := M) v (Fin.last 4).castSucc.castSucc.castSucc (Fin.last 6).castSucc).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hf
-  · apply (graph_semantics (M := M) v (Fin.last 4).castSucc.castSucc.castSucc
-      (3 : Fin 4).castSucc.castSucc.castSucc.castSucc (Fin.last 6).castSucc).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hfg
-  · apply (permutation_semantics (M := M) v (Fin.last 5).castSucc.castSucc (Fin.last 7)).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hg
-  · apply (graph_semantics (M := M) v (Fin.last 5).castSucc.castSucc (Fin.last 6).castSucc (Fin.last 7)).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hgg
-
-theorem construction_kernel_certificate :
-    FirstOrder.Derives nativeZF [] (Translation.sentence constructionSentence) :=
-  ModelTransfer.derives (fun _ hM => construction_models hM)
 
 end PPAC.Migration.ForcingCohenCoordinates

@@ -3,25 +3,18 @@ Only pure abbreviations of accepted source fields, for the actual step.
 Reuse native composition/Conservative/Cap/profile interfaces throughout. -/
 import PPAC.Migration.ConstructionProbeParent
 import PPAC.Migration.ConstructionMergerParent
-import PPAC.Migration.ConstructionRequestMapsSyntax
+import PPAC.Migration.ConstructionRequestMaps
 import PPAC.Migration.ConstructionDirectedHeightCost
 
 namespace PPAC.Migration.ConstructionRoundFields
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeConservative (Conservative)
 open ConstructionProbeLiftHom (PreservesProducts)
 open ConstructionProbeMappedPath (NodeMap)
 open ConstructionPersistentProfiles (ProbeProfile HasOldGates)
 open ForcingSupportSize (MapsTo)
-open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def ObjectFields (hM : FirstOrder.Theory.Models M nativeZF)
     (w Q R top D mul e mark H C : M.Carrier .set) : Prop :=

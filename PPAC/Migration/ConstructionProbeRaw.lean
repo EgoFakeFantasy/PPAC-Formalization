@@ -1,20 +1,15 @@
 /- Pinned ProbeWords.Raw: actual finite words, represented by a finite internal
 sequence of letters (tail-to-head) and the compulsory terminal old element.
 Raw.cons uses the existing native sequence append, not an external Lean List. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeLetters
 import YesMetaZFC.SetTheory.Ord.FiniteSequenceParsing
 
 namespace PPAC.Migration.ConstructionProbeRaw
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo)
 open ConstructionProbeLetters (Representatives exists_representatives)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def FiniteSequence (w S f : M.Carrier .set) : Prop :=
   ∃ n, (Project.FirstOrderSemantics.reduct M).mem n w ∧ MapsTo n S f
@@ -23,16 +18,10 @@ def finiteSequence {m : Nat} (w S f : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (.mem (.bound 0) (.bound w.succ))
     (ProjectSyntax.encode id (Source.SetLanguage.mapsTo f.succ 0 S.succ)))
 
-theorem finiteSequence_freeClosed {m : Nat} (w S f : Fin m) : (finiteSequence w S f).FreeClosed := by
-  simp -implicitDefEqProofs [finiteSequence,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem finiteSequence_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w S f : Fin m) :
-    Project.Formula.satisfies env (finiteSequence w S f) ↔ FiniteSequence (env.bound w) (env.bound S) (env.bound f) := by
-  simp only [finiteSequence,FiniteSequence,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.mapsTo_semantics (M := M)]
-  rfl
+interpret_project_formula finiteSequence {m} (w S f) ↔ FiniteSequence
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingSupportSize.mapsTo_semantics (M := M)]
 
 def Raw (w D S q : M.Carrier .set) : Prop := ∃ f x,
   FiniteSequence w S f ∧ (Project.FirstOrderSemantics.reduct M).mem x D ∧ PureKuratowski.Code M q f x
@@ -237,45 +226,24 @@ def raw {m : Nat} (w D S q : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.conj (finiteSequence w.succ.succ S.succ.succ 1) (.conj (.mem (.bound 0) (.bound
     D.succ.succ)) (ProjectSyntax.encode id (PairSyntax.ordered q.succ.succ 1 0))))))
 
-theorem raw_freeClosed {m : Nat} (w D S q : Fin m) : (raw w D S q).FreeClosed := by
-  simp -implicitDefEqProofs [raw,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    finiteSequence_freeClosed]
-
-theorem raw_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D S q : Fin m) :
-    Project.Formula.satisfies env (raw w D S q) ↔ Raw (env.bound w) (env.bound D) (env.bound S) (env.bound q) := by
-  simp only [raw,Raw,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_code,
+interpret_project_formula raw {m} (w D S q) ↔ Raw
+  closed_with [ProjectSyntax.freeClosed, finiteSequence_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code,
     finiteSequence_semantics hM]
-  rfl
 
 def carrier {m : Nat} (w D S R : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound R.succ)) (raw w.succ D.succ S.succ 0)))
 
-theorem carrier_freeClosed {m : Nat} (w D S R : Fin m) : (carrier w D S R).FreeClosed := by
-  simp -implicitDefEqProofs [carrier,Definitional.Formula.FreeClosed,
-    raw_freeClosed]
-
-theorem carrier_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D S R : Fin m) :
-    Project.Formula.satisfies env (carrier w D S R) ↔ Carrier (env.bound w) (env.bound D) (env.bound S) (env.bound R) := by
-  simp only [carrier,Carrier,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,raw_semantics hM]
-  rfl
+interpret_project_formula carrier {m} (w D S R) ↔ Carrier
+  closed_with [raw_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, raw_semantics hM]
 
 def old {m : Nat} (zero D x q : Fin m) : Project.Formula 1 m :=
   (.conj (.mem (.bound x) (.bound D)) (ProjectSyntax.encode id (PairSyntax.ordered q zero x)))
 
-theorem old_freeClosed {m : Nat} (zero D x q : Fin m) : (old zero D x q).FreeClosed := by
-  simp -implicitDefEqProofs [old,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem old_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (zero D x q : Fin m) :
-    Project.Formula.satisfies env (old zero D x q) ↔ Old (env.bound zero) (env.bound D) (env.bound x) (env.bound q) := by
-  simp only [old,Old,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_code]
-  rfl
+interpret_project_formula old {m} (zero D x q) ↔ Old
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code]
 
 def cons {m : Nat} (w D S a t q : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound 4) (.bound
@@ -291,20 +259,12 @@ def cons {m : Nat} (w D S a t q : Fin m) : Project.Formula 1 m :=
     (Project.Formula.extensionalEq (.bound 1) (.bound 6)) (Project.Formula.extensionalEq (.bound 0) (.bound
     a.succ.succ.succ.succ.succ.succ.succ)))))))))))))))))))))
 
-theorem cons_freeClosed {m : Nat} (w D S a t q : Fin m) : (cons w D S a t q).FreeClosed := by
-  simp -implicitDefEqProofs [cons,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    Project.Formula.isSuccessor,Project.Formula.extensionalEq_freeClosed_iff]
-
-theorem cons_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D S a t q : Fin m) :
-    Project.Formula.satisfies env (cons w D S a t q) ↔ Cons (env.bound w) (env.bound D) (env.bound S) (env.bound a) (env.bound t) (env.bound q) := by
-  simp only [cons,Cons,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_disj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_isSuccessor_iff,Project.Term.eval_bound,
+interpret_project_formula cons {m} (w D S a t q) ↔ Cons
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.isSuccessor, Project.Formula.extensionalEq_freeClosed_iff]
+  interpreted_with [Project.Formula.satisfies_iff_iff, Project.Formula.satisfies_isSuccessor_iff,
     Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.project_models_iff.mp hM).1,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_code,
-    KuratowskiZF.source_edge,ForcingSupportSize.mapsTo_semantics (M := M)]
-  rfl
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code,
+    KuratowskiZF.source_edge, ForcingSupportSize.mapsTo_semantics (M := M)]
 
 def ConstructorLaws (w D S zero : M.Carrier .set) : Prop :=
   (∀ x, (Project.FirstOrderSemantics.reduct M).mem x D → ∃ q, Old zero D x q) ∧
@@ -317,15 +277,6 @@ def ConstructorLaws (w D S zero : M.Carrier .set) : Prop :=
   (∀ a t q, Cons w D S a t q → Raw w D S t ∧ Raw w D S q) ∧
   (∀ x a t q, Old zero D x q → ¬ Cons w D S a t q) ∧
   (∀ q, Raw w D S q → (∃ x, Old zero D x q) ∨ ∃ a t, Cons w D S a t q)
-
-theorem constructor_laws (hM : FirstOrder.Theory.Models M nativeZF) {w D S zero : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w) : ConstructorLaws w D S zero := by
-  exact ⟨fun _ hx => exists_old hM hx,fun _ _ _ => old_unique hM,fun _ _ _ => old_injective,
-    fun _ _ => old_raw hM hz hzw,fun _ _ hs ht => exists_cons hM hw hs ht,
-    fun _ _ _ _ => cons_unique hM hw,fun _ _ _ _ _ => cons_injective hM hw,
-    fun _ _ _ => cons_raw,fun _ _ _ _ ho hc => old_ne_cons hz ho hc,fun _ => cases_raw hM hw hz hzw⟩
 
 def constructorLaws {m : Nat} (w D S zero : Fin m) : Project.Formula 1 m :=
   (.conj (.forallE (.imp (.mem (.bound 0) (.bound D.succ)) (.existsE (old zero.succ.succ D.succ.succ 1 0))))
@@ -350,47 +301,9 @@ def constructorLaws {m : Nat} (w D S zero : Fin m) : Project.Formula 1 m :=
     (.imp (raw w.succ D.succ S.succ 0) (.disj (.existsE (old zero.succ.succ D.succ.succ 0 1)) (.existsE
     (.existsE (cons w.succ.succ.succ D.succ.succ.succ S.succ.succ.succ 1 0 2)))))))))))))))
 
-theorem constructorLaws_freeClosed {m : Nat} (w D S zero : Fin m) :
-    (constructorLaws w D S zero).FreeClosed := by
-  simp -implicitDefEqProofs [constructorLaws,Definitional.Formula.FreeClosed,
-    Project.Formula.extensionalEq_freeClosed_iff,old_freeClosed,cons_freeClosed,raw_freeClosed]
-
-theorem constructorLaws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D S zero : Fin m) :
-    Project.Formula.satisfies env (constructorLaws w D S zero) ↔
-      ConstructorLaws (env.bound w) (env.bound D) (env.bound S) (env.bound zero) := by
-  simp only [constructorLaws,ConstructorLaws,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.project_models_iff.mp hM).1,
-    old_semantics hM,cons_semantics hM,raw_semantics hM]
-  rfl
-
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 4
-    (.imp (Project.Formula.isOmega (.bound 0))
-      (.imp (Project.Formula.isEmpty (.bound 3))
-        (.imp (.mem (.bound 3) (.bound 0))
-          (.existsE (.conj (carrier (1 : Fin 5) 2 3 0) (constructorLaws (1 : Fin 5) 2 3 4))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-    Project.Formula.isEmpty,carrier_freeClosed,constructorLaws_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,carrier_semantics hM,
-    constructorLaws_semantics hM]
-  intro hw hz hzw
-  obtain ⟨R,hR⟩ := exists_carrier hM hw (bound 1) (bound 2)
-  exact ⟨R,hR,constructor_laws hM hw hz hzw⟩
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
+interpret_project_formula constructorLaws {m} (w D S zero) ↔ ConstructorLaws
+  closed_with [Project.Formula.extensionalEq_freeClosed_iff, old_freeClosed, cons_freeClosed, raw_freeClosed]
+  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.project_models_iff.mp hM).1,
+    old_semantics hM, cons_semantics hM, raw_semantics hM]
 
 end PPAC.Migration.ConstructionProbeRaw

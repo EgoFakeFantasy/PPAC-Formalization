@@ -44,9 +44,7 @@ theorem zero_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x 
   let Δ := Context.add B (raisedContext 1 Γ)
   apply HornApplicationRules.eliminate_application ObjectProjection.fieldZero w row V _ ha
   have hZ1 := HornBinderRules.zf_body 1 hZ B
-  have hw1 : Derives Δ (omega (old 1 w)) := of_eq (omega_rename w (old 1)) (HornBinderRules.under_body 1 hw B)
-  have hr1 : Derives Δ (ProjectionTraceSyntax.fieldRow (old 1 w) (old 1 x) (old 1 i) (old 1 y) (old 1 row)) :=
-    of_eq (ProjectionTraceSyntax.fieldRow_rename w x i y row (old 1)) (HornBinderRules.under_body 1 hr B)
+  move_facts (HornBinderRules.under_body 1 · B) with [hw => hw1, hr => hr1 : ProjectionTraceSyntax.fieldRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := zero_sound hZ1 _ _ _ _ _ _ hw1 (.conjL hB) (.conjL (.conjR (.conjR hB))) hr1
   exact of_eq (RawCodeFieldSyntax.field_rename w x i y (old 1)).symm ho
@@ -60,9 +58,7 @@ theorem positive_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
   let Δ := Context.add B (raisedContext 4 Γ)
   apply HornApplicationRules.eliminate_application ObjectProjection.fieldPositive w row V _ ha
   have hZ1 := HornBinderRules.zf_body 4 hZ B
-  have hw1 : Derives Δ (omega (old 4 w)) := of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 hw B)
-  have hr1 : Derives Δ (ProjectionTraceSyntax.fieldRow (old 4 w) (old 4 x) (old 4 i) (old 4 y) (old 4 row)) :=
-    of_eq (ProjectionTraceSyntax.fieldRow_rename w x i y row (old 4)) (HornBinderRules.under_body 4 hr B)
+  move_facts (HornBinderRules.under_body 4 · B) with [hw => hw1, hr => hr1 : ProjectionTraceSyntax.fieldRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hv1 : Derives Δ (ProjectionTraceSetSyntax.value (old 4 w) (old 4 V)) :=
     of_eq (ProjectionTraceSetSyntax.value_rename w V (old 4)) (HornBinderRules.under_body 4 hv B)

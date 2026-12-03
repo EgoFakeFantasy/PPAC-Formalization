@@ -1,12 +1,11 @@
 /- Pinned DirectLimits.cost_le_old_sup:222 / old_cost_supremum:251 /
 heightCost:295. Same actual monoid and two actual descended weight graphs.
 Preserve the actual least upper bound, including empty/incomparable intervals. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionDirectedWeights
 
 namespace PPAC.Migration.ConstructionDirectedHeightCost
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ConstructionDirectedMonoidData (Family HomLaws ConicalFamily)
 open ConstructionDirectedConservativeData
@@ -20,11 +19,7 @@ open ConstructionProbeLetterIntervals (UniformMargins MissedBound)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 variable {J E Domains F Muls Units C L projection B G unit w Q R top Heights Costs HL LC : M.Carrier .set}
 
 def ExactMargins (hM : FirstOrder.Theory.Models M nativeZF) (w Q D mul H C : M.Carrier .set) : Prop :=
@@ -298,18 +293,14 @@ def exactMargins {m : Nat} (w Q D mul H C : Fin m) : Project.Formula 1 m :=
   mul.succ.succ.succ.succ.succ.succ C.succ.succ.succ.succ.succ.succ (3 : Fin (m+4)).succ.succ (2 : Fin
   (m+4)).succ.succ (1 : Fin (m+6)))))))))))))))))
 
-theorem exactMargins_freeClosed {m : Nat} (w Q D mul H C : Fin m) :
-    (exactMargins w Q D mul H C).FreeClosed := by
-  simp -implicitDefEqProofs [exactMargins,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRealCuts.cut_freeClosed,ConstructionProbeCostSupremum.cap_freeClosed,ConstructionCutAddition.sumCut_freeClosed,ConstructionProbeIntervalsSyntax.missedBound_freeClosed]
-
-theorem exactMargins_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q D mul H C : Fin m) :
-    Project.Formula.satisfies env (exactMargins w Q D mul H C) ↔ ExactMargins hM (env.bound w) (env.bound Q) (env.bound D) (env.bound mul) (env.bound H) (env.bound C) := by
-  simp only [exactMargins,ExactMargins,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionRealCuts.cut_semantics hM,ConstructionProbeCostSupremum.cap_semantics hM,ConstructionCutAddition.sumCut_semantics hM,ConstructionProbeIntervalsSyntax.missedBound_semantics hM,ConstructionBaseMonoid.divides_semantics (M := M),Project.Formula.satisfies_subset_iff]
-  rfl
+interpret_project_formula exactMargins {m} (w Q D mul H C) ↔ ExactMargins hM
+  closed_with [ProjectSyntax.freeClosed, ConstructionRealCuts.cut_freeClosed,
+    ConstructionProbeCostSupremum.cap_freeClosed, ConstructionCutAddition.sumCut_freeClosed,
+    ConstructionProbeIntervalsSyntax.missedBound_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionRealCuts.cut_semantics hM, ConstructionProbeCostSupremum.cap_semantics hM,
+    ConstructionCutAddition.sumCut_semantics hM, ConstructionProbeIntervalsSyntax.missedBound_semantics hM,
+    ConstructionBaseMonoid.divides_semantics (M := M), Project.Formula.satisfies_subset_iff]
 
 
 def oldSuprema {m : Nat} (w Q D L mul G Ci LC f : Fin m) : Project.Formula 1 m :=
@@ -337,18 +328,14 @@ def oldSuprema {m : Nat} (w Q D L mul G Ci LC f : Fin m) : Project.Formula 1 m :
   (m+4)).succ.succ.succ.succ.succ (0 : Fin (m+4)).succ.succ.succ.succ.succ (0 : Fin (m+9)))
   (Project.Formula.extensionalEq (.bound (1 : Fin (m+9))) (.bound (0 : Fin (m+9))))))))))))))))))))))
 
-theorem oldSuprema_freeClosed {m : Nat} (w Q D L mul G Ci LC f : Fin m) :
-    (oldSuprema w Q D L mul G Ci LC f).FreeClosed := by
-  simp -implicitDefEqProofs [oldSuprema,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRealCuts.cut_freeClosed,ConstructionProbeCostSupremum.family_freeClosed,ConstructionProbeCostSupremum.cap_freeClosed,Project.Formula.extensionalEq]
-
-theorem oldSuprema_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q D L mul G Ci LC f : Fin m) :
-    Project.Formula.satisfies env (oldSuprema w Q D L mul G Ci LC f) ↔ OldSuprema hM (env.bound w) (env.bound Q) (env.bound D) (env.bound L) (env.bound mul) (env.bound G) (env.bound Ci) (env.bound LC) (env.bound f) := by
-  simp only [oldSuprema,OldSuprema,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionRealCuts.cut_semantics hM,ConstructionProbeCostSupremum.family_semantics hM,ConstructionProbeCostSupremum.cap_semantics hM,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-  rfl
+interpret_project_formula oldSuprema {m} (w Q D L mul G Ci LC f) ↔ OldSuprema hM
+  closed_with [ProjectSyntax.freeClosed, ConstructionRealCuts.cut_freeClosed,
+    ConstructionProbeCostSupremum.family_freeClosed, ConstructionProbeCostSupremum.cap_freeClosed,
+    Project.Formula.extensionalEq]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionRealCuts.cut_semantics hM, ConstructionProbeCostSupremum.family_semantics hM,
+    ConstructionProbeCostSupremum.cap_semantics hM,
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
 
 
 def laws {m : Nat} (w Q R top J Domains Muls Heights Costs L projection G HL LC : Fin m) : Project.Formula 1 m :=
@@ -381,17 +368,15 @@ def laws {m : Nat} (w Q R top J Domains Muls Heights Costs L projection G HL LC 
   L.succ.succ.succ.succ.succ.succ (3 : Fin (m+6)) G.succ.succ.succ.succ.succ.succ (1 : Fin (m+6))
   LC.succ.succ.succ.succ.succ.succ (0 : Fin (m+6))))))))))))))))))))))))))
 
-theorem laws_freeClosed {m : Nat} (w Q R top J Domains Muls Heights Costs L projection G HL LC : Fin m) :
-    (laws w Q R top J Domains Muls Heights Costs L projection G HL LC).FreeClosed := by
-  simp -implicitDefEqProofs [laws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedWeights.graph_freeClosed,ConstructionCutWeights.rangeBound_freeClosed,ConstructionProbeGateCap.bounds_freeClosed,ConstructionProbeIntervalsSyntax.uniformMargins_freeClosed,exactMargins_freeClosed,oldSuprema_freeClosed]
-
-theorem laws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top J Domains Muls Heights Costs L projection G HL LC : Fin m) :
-    Project.Formula.satisfies env (laws w Q R top J Domains Muls Heights Costs L projection G HL LC) ↔ Laws hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound J) (env.bound Domains) (env.bound Muls) (env.bound Heights) (env.bound Costs) (env.bound L) (env.bound projection) (env.bound G) (env.bound HL) (env.bound LC) := by
-  simp only [laws,Laws,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingSupportSize.mapsTo_semantics (M := M),ForcingDiagramOrder.product_semantics (M := M),ConstructionDirectedWeights.graph_semantics hM,ConstructionCutWeights.rangeBound_semantics hM,ConstructionProbeGateCap.bounds_semantics hM,ConstructionProbeIntervalsSyntax.uniformMargins_semantics hM,exactMargins_semantics hM,oldSuprema_semantics hM]
-  rfl
+interpret_project_formula laws {m} (w Q R top J Domains Muls Heights Costs L projection G HL LC) ↔ Laws hM
+  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedWeights.graph_freeClosed,
+    ConstructionCutWeights.rangeBound_freeClosed, ConstructionProbeGateCap.bounds_freeClosed,
+    ConstructionProbeIntervalsSyntax.uniformMargins_freeClosed, exactMargins_freeClosed, oldSuprema_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingSupportSize.mapsTo_semantics (M := M), ForcingDiagramOrder.product_semantics (M := M),
+    ConstructionDirectedWeights.graph_semantics hM, ConstructionCutWeights.rangeBound_semantics hM,
+    ConstructionProbeGateCap.bounds_semantics hM, ConstructionProbeIntervalsSyntax.uniformMargins_semantics hM,
+    exactMargins_semantics hM, oldSuprema_semantics hM]
 
 end PPAC.Migration.ConstructionDirectedHeightCost

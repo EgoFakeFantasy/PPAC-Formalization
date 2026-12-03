@@ -10,7 +10,6 @@ open Source (Formula)
 open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
 open ForcingMapConditions (MapRel IsFunction Mapped mapping)
 open ForcingAtomicRelations (Forces forces EqHalf)
-open ReplacementPredicates (paramsUp)
 attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
 set_option autoImplicit false
 set_option maxRecDepth 8192
@@ -54,18 +53,6 @@ def transport {n m : Nat} (f R : Formula (n+2)) (rho : Fin n → Fin m) (P : Fin
       ((ReplacementPredicates.rel f (fun i => u4 (rho i)) y4 b4).imp
       ((ReplacementPredicates.rel R (fun i => u4 (rho i)) a4 b4).iff
         (ReplacementPredicates.rel R (fun i => u4 (rho i)) x4 y4)))))))))))))
-
-theorem transport_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (f R : Formula (n+2))
-    (rho : Fin n → Fin m) (P : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (transport f R rho P) ↔
-      Transport f R (fun i => v (rho i)) (v P) := by
-  simp only [transport,Transport,Source.Formula.iff,Formula.Realize,ForcingMapConditions.function_semantics (M := M),
-    ForcingMapConditions.rel_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  constructor
-  · rintro ⟨hf,hi,hin,hon,ho⟩
-    exact ⟨hf,hi,hin,hon,fun x y a b hx hy hxa hyb => ⟨(ho x y a b hx hy hxa hyb).1,(ho x y a b hx hy hxa hyb).2⟩⟩
-  · rintro ⟨hf,hi,hin,hon,ho⟩
-    exact ⟨hf,hi,hin,hon,fun x y a b hx hy hxa hyb => ⟨(ho x y a b hx hy hxa hyb).mp,(ho x y a b hx hy hxa hyb).mpr⟩⟩
 
 theorem edge_map (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     {f R : Formula (n+2)} {v : Fin n → M.Carrier .set} {P : M.Carrier .set}
@@ -214,49 +201,11 @@ theorem atomic_symmetry (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
       exact (ForcingAtomicRelations.eq_iff hM R v P a b p).mpr ⟨hp,hl.mpr h1,hr.mpr h2⟩)
   exact fun a b => (hm a b).mp (all a b)
 
-def sentence {n : Nat} (f R : Formula (n+2)) (P a b : Fin n) : Source.Sentence :=
-  ((transport f R id P).imp (symmetry f R id P a b)).close
-
-theorem models {n : Nat} (f R : Formula (n+2)) (P a b : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence (sentence f R P a b)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v ht
-  exact (symmetry_semantics (M := M) v f R id P a b).mpr
-    (atomic_symmetry hM f R v (v P) ((transport_semantics (M := M) v f R id P).mp ht) (v a) (v b))
-
-theorem kernel_certificate {n : Nat} (f R : Formula (n+2)) (P a b : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (sentence f R P a b)) :=
-  ModelTransfer.derives (fun _ hM => models f R P a b hM)
-
-/-- Only the order on P is constrained, as in the original P order isomorphism. -/
-def orderOn {n : Nat} (R : Formula (n+2)) (P r : Fin n) : Formula n :=
-  let up : Fin n → Fin (n+4) := fun i => i.castSucc.castSucc.castSucc.castSucc
-  let x := (Fin.last n).castSucc.castSucc.castSucc
-  let y := (Fin.last (n+1)).castSucc.castSucc
-  let a := (Fin.last (n+2)).castSucc
-  let b := Fin.last (n+3)
-  .all (.all (.all (.all ((Formula.mem x (up P)).imp ((Formula.mem y (up P)).imp
-    ((ForcingConditionAction.act (up P) (up r) x a).imp
-    ((ForcingConditionAction.act (up P) (up r) y b).imp
-    ((ReplacementPredicates.rel R up a b).iff (ReplacementPredicates.rel R up x y)))))))))
-
 def OrderOn {n : Nat} (R : Formula (n+2)) (v : Fin n → M.Carrier .set) (P r : M.Carrier .set) : Prop :=
   ∀ x y a b, (Definitional.Project.FirstOrderSemantics.reduct M).mem x P →
     (Definitional.Project.FirstOrderSemantics.reduct M).mem y P →
     ForcingConditionAction.Act P r x a → ForcingConditionAction.Act P r y b →
     (MapRel R v a b ↔ MapRel R v x y)
-
-theorem orderOn_semantics {n : Nat} (v : Fin n → M.Carrier .set) (R : Formula (n+2)) (P r : Fin n) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (orderOn R P r) ↔
-      OrderOn R v (v P) (v r) := by
-  simp only [orderOn,OrderOn,Source.Formula.iff,Formula.Realize,ForcingConditionAction.act_semantics (M := M),
-    ForcingMapConditions.rel_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  constructor
-  · intro h x y a b hx hy hxa hyb
-    exact ⟨(h x y a b hx hy hxa hyb).1,(h x y a b hx hy hxa hyb).2⟩
-  · intro h x y a b hx hy hxa hyb
-    exact ⟨(h x y a b hx hy hxa hyb).mp,(h x y a b hx hy hxa hyb).mpr⟩
 
 /-- Discharge the map hypotheses for the already constructed literal actCode. -/
 theorem action_transport {n : Nat} (R : Formula (n+2)) (v : Fin n → M.Carrier .set) (P r : Fin n)
@@ -281,23 +230,5 @@ theorem action_transport {n : Nat} (R : Formula (n+2)) (v : Fin n → M.Carrier 
   · intro x y a b hx hy hxa hyb
     exact ho x y a b hx hy ((ForcingConditionAction.relation_semantics v P r x a).mp hxa)
       ((ForcingConditionAction.relation_semantics v P r y b).mp hyb)
-
-def actionSentence {n : Nat} (R : Formula (n+2)) (P r a b : Fin n) : Source.Sentence :=
-  ((ForcingConditionGraphs.permutation P r).imp ((orderOn R P r).imp
-    (symmetry (ForcingConditionAction.actFormula P r) R id P a b))).close
-
-theorem action_models {n : Nat} (R : Formula (n+2)) (P r a b : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence (actionSentence R P r a b)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v hr ho
-  exact (symmetry_semantics (M := M) v (ForcingConditionAction.actFormula P r) R id P a b).mpr
-    (atomic_symmetry hM (ForcingConditionAction.actFormula P r) R v (v P)
-      (action_transport R v P r ((ForcingConditionGraphs.permutation_semantics (M := M) v P r).mp hr)
-        ((orderOn_semantics (M := M) v R P r).mp ho)) (v a) (v b))
-
-theorem action_kernel_certificate {n : Nat} (R : Formula (n+2)) (P r a b : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (actionSentence R P r a b)) :=
-  ModelTransfer.derives (fun _ hM => action_models R P r a b hM)
 
 end PPAC.Migration.ForcingAtomicSymmetry

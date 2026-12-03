@@ -6,7 +6,6 @@ import PPAC.Migration.ExistingFiniteSequenceBounds
 
 namespace PPAC.Migration.ExistingTreeAddresses
 open YesMetaZFC SetTheory SetTheory.Definitional.Project
-open ExistingFiniteSequenceBounds
 open YesMetaZFC.SetTheory.ZF (modelsKP)
 universe u
 variable {M : SetTheory.Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
@@ -39,14 +38,6 @@ theorem fseq_end_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω F f p : Term 
       ⟨h.2.2.1, h.2.2.2.2.1⟩, h.2.2.2.2.2.1, h.2.2.2.2.2.2⟩,
     fun h => ⟨h.source.1, h.source.2, h.predecessor_mem_omega, h.length_successor,
       h.prefix_sequence.2, h.prefix_restriction, h.last_value⟩⟩
-
-theorem fseq_end_unique_l (hE : Extensional M) {ω F f p g q}
-    (h : Fseq_end_d I ω F f p) (k : Fseq_end_d I ω F g q) : f = g ∧ p = q := by
-  obtain ⟨n, m, h⟩ := h
-  obtain ⟨n', m', k⟩ := k
-  have he := h.source.length_unique hE k.source
-  subst n'
-  exact (h.components_unique hE k).2
 
 /-- 相同前缀和末项决定唯一的内部有限列；长度也从前缀图中恢复。 -/
 theorem fseq_end_rebuild_l (hE : Extensional M) {ω F G f p}
@@ -288,7 +279,7 @@ theorem tree_empty_domain_l (hE : Extensional M) {z t X} (hz : ∀ x, ¬ M.mem x
 
 /-- 空列或唯一的首项加尾列；尾列仍属于同一内部有限列空间。 -/
 theorem cons_cases_l (hZF : M.Models ZF) {ω A z t} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (hz : ∀ x, ¬ M.mem x z) (ht : M.mem t A) :
+    (hA : ExistingFiniteSequenceBounds.Fseq_space_d I ω ω A) (hz : ∀ x, ¬ M.mem x z) (ht : M.mem t A) :
     t = z ∨ ∃ a s, M.mem a ω ∧ M.mem s A ∧ Cons_d I z a s t := by
   classical
   obtain ⟨n, hn, ht⟩ := (hA t).mp ht
@@ -346,7 +337,7 @@ theorem cons_ne_empty_l {z a s t : M.Domain} (hz : ∀ p, ¬ M.mem p z)
 
 /-- 加首项后的节点直接接在根上，当且仅当其尾列为空。 -/
 theorem cons_root_l (hZF : M.Models ZF) {ω A z a s t} (hω : M.IsOmega ω)
-    (hA : Fseq_space_d I ω ω A) (hz : ∀ x, ¬ M.mem x z) (hzω : M.mem z ω)
+    (hA : ExistingFiniteSequenceBounds.Fseq_space_d I ω ω A) (hz : ∀ x, ¬ M.mem x z) (hzω : M.mem z ω)
     (ha : M.mem a ω) (hs : M.mem s A) (ht : Cons_d I z a s t) : Step_d I ω z t ↔ s = z := by
   obtain ⟨n, hn, hs⟩ := (hA s).mp hs
   obtain ⟨k, hk, hkn, htf⟩ := cons_type_l I hZF hω hz ha hn hs ht

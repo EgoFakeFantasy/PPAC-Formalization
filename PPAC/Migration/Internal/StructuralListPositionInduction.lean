@@ -10,14 +10,9 @@ theorem base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 4 → F
     (hw : Derives Γ (omega (ρ 0))) (hf : Derives Γ (sequence (ρ 2) d (ρ 0))) (hn : Derives Γ (edge (ρ 2) (ρ 1) (ρ 3))) :
     Derives Γ (OmegaInductionSyntax.base StructuralListPositionSyntax.matrix ρ) := by
   simp only [OmegaInductionSyntax.base, StructuralListPositionSyntax.matrix_pred, paramsUp]
-  apply Derives.allI
-  apply Derives.impI
-  let E := empty (Fin.last m)
-  let Δ := Context.add E (Context.image Formula.raise Γ)
+  assume_object [1] E : empty (Fin.last m) in_context Δ := (Context.image Formula.raise Γ)
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ E
-  have hw1 : Derives Δ (omega (ρ 0).castSucc) := by simpa only [Formula.raise, omega_rename] using under hw E
-  have hf1 : Derives Δ (sequence (ρ 2).castSucc d.castSucc (ρ 0).castSucc) := by simpa only [Formula.raise, sequence_rename] using under hf E
-  have hn1 : Derives Δ (edge (ρ 2).castSucc (ρ 1).castSucc (ρ 3).castSucc) := by simpa only [Formula.raise, edge_rename] using under hn E
+  move_facts (under · E) with [hw => hw1, hf => hf1 : sequence_rename, hn => hn1 : edge_rename]
   exact StructuralListPositionBase.positions_empty hZ1 _ _ _ _ _ _ hw1 hf1 hn1 (.hyp (Or.inl rfl))
 
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 4 → Fin m) (d : Fin m)
@@ -25,23 +20,14 @@ theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 4 → F
     (hl : Derives Γ (StructuralListTraceSyntax.links (ρ 0) (ρ 1) (ρ 2))) :
     Derives Γ (OmegaInductionSyntax.step StructuralListPositionSyntax.matrix ρ (ρ 0)) := by
   simp only [OmegaInductionSyntax.step, StructuralListPositionSyntax.matrix_pred, paramsUp]
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m).castSucc (ρ 0).castSucc.castSucc
-  let I := positions (ρ 0).castSucc.castSucc (ρ 1).castSucc.castSucc (ρ 2).castSucc.castSucc (ρ 3).castSucc.castSucc (Fin.last m).castSucc
-  let S := successor (Fin.last (m+1)) (Fin.last m).castSucc
-  let Δ := Context.add S (Context.add I (Context.add M (Context.image Formula.raise (Context.image Formula.raise Γ))))
+  assume_object [2] M : Formula.mem (Fin.last m).castSucc (ρ 0).castSucc.castSucc
+  assume_object I : positions (ρ 0).castSucc.castSucc (ρ 1).castSucc.castSucc (ρ 2).castSucc.castSucc (ρ 3).castSucc.castSucc (Fin.last m).castSucc
+  assume_object S : successor (Fin.last (m+1)) (Fin.last m).castSucc
+    in_context Δ := (Context.add I (Context.add M (Context.image Formula.raise (Context.image Formula.raise Γ))))
   have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) M) I) S
   have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise :=
     add (add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hq)) M) I) S
-  have hw2 : Derives Δ (omega (ρ 0).castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hf2 : Derives Δ (sequence (ρ 2).castSucc.castSucc d.castSucc.castSucc (ρ 0).castSucc.castSucc) := by
-    simpa only [Formula.raise, sequence_rename] using lift hf
-  have hl2 : Derives Δ (StructuralListTraceSyntax.links (ρ 0).castSucc.castSucc (ρ 1).castSucc.castSucc (ρ 2).castSucc.castSucc) := by
-    simpa only [Formula.raise, StructuralListTraceSyntax.links_rename] using lift hl
+  move_facts lift with [hw => hw2, hf => hf2 : sequence_rename, hl => hl2 : StructuralListTraceSyntax.links_rename]
   exact StructuralListPositionStep.positions_successor hZ2 _ _ _ _ _ _ _ hw2 hf2 hl2
     (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inl rfl)) (.hyp (Or.inr (Or.inl rfl)))
 

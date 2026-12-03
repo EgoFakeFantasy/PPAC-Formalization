@@ -7,9 +7,7 @@ import PPAC.Migration.ForcingSeparationAxiom
 import PPAC.Migration.ForcingLabelSeparation
 
 namespace PPAC.Migration.ForcingChoiceFailure
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args2 args3)
 open ForcingFormula (Force)
@@ -20,12 +18,8 @@ open ForcingProductSymmetry (orderFormula)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingClassEvaluation (Predicate)
 open ForcingHS (HS)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 800000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 section Logic
 variable (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
@@ -504,68 +498,5 @@ theorem on_core (hM : FirstOrder.Theory.Models M nativeZF)
     (args2 f family) (env (rho 6)) r (Source.SetLanguage.choiceOn 0 1)
   rw [Source.SetLanguage.choiceOn,ForcingSound.rename hM hpre _ _ _ _ hr] at hChoiceOn ⊢
   exact hChoiceOn
-
-/-- Original object formula: the product interpretation forces non-Choice at
-all internal original conditions, with no name rank cutoff. -/
-def outcomeFormula : Project.Formula 1 40 :=
-  .forallE (.imp (.mem (.bound 0) (.bound (33 : Fin 40).succ))
-    (ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (ForcingConcreteSystem.forcingRho 0) 18)
-      (domain ForcingConcreteSystem.forcingRho 34 35) Fin.succ Fin.elim0 (33 : Fin 40).succ 0 Source.SetLanguage.AC.neg)))
-
-theorem outcomeFormula_freeClosed : outcomeFormula.FreeClosed := by
-  simp -implicitDefEqProofs [outcomeFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem outcomeFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF)
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 40) :
-    Project.Formula.satisfies env outcomeFormula ↔
-      ∀ p, (Project.FirstOrderSemantics.reduct M).mem p (env.bound 33) →
-        Force (orderFormula (ForcingConcreteSystem.forcingRho 0) 18) (domain ForcingConcreteSystem.forcingRho 34 35)
-          env.bound Fin.elim0 (env.bound 33) p Source.SetLanguage.AC.neg := by
-  simp only [outcomeFormula,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingFormula.formula_semantics,id_eq]
-  rfl
-
-def sentence : Project.Sentence where
-  formula := .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE ((.conj ForcingConcreteSystem.coreFormula (.conj ForcingConcreteSystem.outcomeFormula (.conj ForcingNonwellorderableImage.imageOutcomeFormula outcomeFormula)))))))))))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ForcingConcreteSystem.coreFormula_freeClosed,ForcingConcreteSystem.outcomeFormula_freeClosed,ForcingNonwellorderableImage.imageOutcomeFormula_freeClosed,outcomeFormula_freeClosed]
-
-theorem models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence sentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  change Project.Formula.satisfies ({bound := Fin.elim0,free := free} :
-    SetTheory.Env (Project.FirstOrderSemantics.reduct M) 0) sentence.formula
-  obtain ⟨w,hw⟩ := ZF.exists_omega (ModelTransfer.project_models_iff.mp hM)
-  obtain ⟨bound,labels,labelMap,F,G,W,Product,Y,X,CS,CC,I,outerF,P,base,incoming,C,H,mark,one,mul,D,history,stageBound,K,mu,continuum,Power,groundTop,u,seedC,seedH,values,Q,three,B,high,zero,seedMul,hCore,hOutcome⟩ := ForcingConcreteSystem.construct hM hOrder hChoice hw
-  have hImages := ForcingNonwellorderableImage.on_core hM _ hCore hOutcome
-  have hNotChoice := on_core hM hChoice _ hCore
-  simp only [sentence,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ForcingConcreteSystem.coreFormula_semantics hM,ForcingConcreteSystem.outcomeFormula_semantics hM,ForcingNonwellorderableImage.imageOutcomeFormula_semantics hM,outcomeFormula_semantics hM]
-  exact ⟨w,bound,labels,labelMap,F,G,W,Product,Y,X,CS,CC,I,outerF,P,base,incoming,C,H,mark,one,mul,D,history,stageBound,K,mu,continuum,Power,groundTop,u,seedC,seedH,values,Q,three,B,high,zero,seedMul,hCore,hOutcome,hImages,hNotChoice⟩
-
-theorem kernel_certificate :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (sentence))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  obtain ⟨witness,_⟩ := ZF.exists_omega (ModelTransfer.project_models_iff.mp hL)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => witness }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (sentence)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (sentence)).mp
-      (models hL (ConstructionRoundSelection.l_order hM) hChoice)
 
 end PPAC.Migration.ForcingChoiceFailure

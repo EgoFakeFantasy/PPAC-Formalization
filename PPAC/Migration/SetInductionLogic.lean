@@ -58,16 +58,8 @@ theorem at_element {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fi
     (hs : Derives Γ ((Source.SetLanguage.separation p.neg).rename Fin.elim0))
     (hf : Derives Γ (Source.SetLanguage.foundation.rename Fin.elim0))
     (hc : Derives Γ (coverExists a)) (hp : Derives Γ (progressive p ρ)) : Derives Γ (pred p ρ a) := by
-  let B := cover (Fin.last m) a.castSucc
-  let Γb := Context.add B (Context.image Formula.raise Γ)
-  change Derives Γ (.ex B) at hc
-  apply Derives.exE (p := B) hc
-  have hsB : Derives Γb ((Source.SetLanguage.separation p.neg).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hs B
-  have hfB : Derives Γb (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hf B
-  have hpB : Derives Γb (progressive p (paramsUp ρ)) := by
-    simpa only [Formula.raise, progressive_rename] using under hp B
+  obtain_object [change] B := cover (Fin.last m) a.castSucc from hc in Γb : Γ
+  move_facts (under · B) with [hs => hsB : closed_rename, hf => hfB : closed_rename, hp => hpB : progressive_rename]
   have hB : Derives Γb B := .hyp (Or.inl rfl)
   have hh := BoundedInduction.induction_on_set p (paramsUp ρ) (Fin.last m) hsB hfB
     (bounded_progressive p (paramsUp ρ) (Fin.last m) (.conjR hB) hpB)

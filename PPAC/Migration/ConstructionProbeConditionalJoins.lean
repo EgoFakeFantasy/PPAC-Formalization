@@ -2,15 +2,13 @@
 Reuse the stronger shared-gate theorem at native identity graphs. The actual
 source old/different-head/equal-head cases then construct every Word join.
 Consumer: ConservativeCells.Probe.extension, MonoidBase.ProbeData.monoid. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeSharedGates
 import PPAC.Migration.ConstructionProbeGeneratorSyntax
 
 namespace PPAC.Migration.ConstructionProbeConditionalJoins
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw ConstructionProbeRawAction ConstructionProbeGates
-open ConstructionProbeGatesSyntax (headSome headSome_freeClosed headSome_semantics gate gate_freeClosed gate_semantics)
 open ConstructionProbeWord (WordCarrier word_raw)
 open ConstructionProbeOldEmbedding (OldGraph old_word old_dvd_iff_headDiv)
 open ConstructionProbeWordMonoid (MultiplicationGraph)
@@ -27,11 +25,7 @@ open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (function_input Permutation IdentityGraph)
 open ConstructionProbeCones (JoinProperty joinProperty joinProperty_freeClosed joinProperty_semantics)
 open ForcingDiagramPoset (Conical)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem identity_conservative {D mul f : M.Carrier .set}
     (hp : Permutation D f) (hi : IdentityGraph D f) : Conservative D D mul mul f := by
@@ -277,17 +271,10 @@ def coneJoinAt {m : Nat} (W G x : Fin m) : Project.Formula 1 m :=
           (.existsE (.conj (.mem (.bound 0) (.bound W.succ.succ.succ))
             (joinProperty W.succ.succ.succ G.succ.succ.succ x.succ.succ.succ 2 0)))))))))
 
-theorem coneJoinAt_freeClosed {m : Nat} (W G x : Fin m) : (coneJoinAt W G x).FreeClosed := by
-  simp -implicitDefEqProofs [coneJoinAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,joinProperty_freeClosed]
-
-theorem coneJoinAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (W G x : Fin m) :
-    Project.Formula.satisfies env (coneJoinAt W G x) ↔ ConeJoinAt (env.bound W) (env.bound G) (env.bound x) := by
-  simp only [coneJoinAt,ConeJoinAt,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionBaseMonoid.divides_semantics (M := M),joinProperty_semantics hM]
-  rfl
+interpret_project_formula coneJoinAt {m} (W G x) ↔ ConeJoinAt
+  closed_with [ProjectSyntax.freeClosed, joinProperty_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ConstructionBaseMonoid.divides_semantics (M := M), joinProperty_semantics hM]
 
 /-- The source Raw induction. y and the common multiple vary inside its pure schema. -/
 theorem cone_join (hM : FirstOrder.Theory.Models M nativeZF)
@@ -393,59 +380,5 @@ theorem exists_extension (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨W,unit,J,G,hW,hUnit,hJpairs,hG,hGraph,
     extension_laws hM hw hz hzw hm hc hAlpha hW hb hne hGraph hUnit hCone hJ⟩
 
-open ConstructionProbeAlphabet (alphabet alphabet_freeClosed alphabet_semantics)
-open ConstructionProbeWord (wordCarrier wordCarrier_freeClosed wordCarrier_semantics)
-open ConstructionProbeWordMonoidSyntax (multiplicationGraph multiplicationGraph_freeClosed multiplicationGraph_semantics)
-open ConstructionProbeSharedIntersections (conditionalJoins conditionalJoins_freeClosed conditionalJoins_semantics)
-open ConstructionProbeCones (coneLaws coneLaws_freeClosed coneLaws_semantics)
-
-def extensionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 13
-    (.imp (Project.Formula.isOmega (.bound (0 : Fin 13))) (.imp (Project.Formula.isEmpty (.bound (3 : Fin
-    13))) (.imp (.mem (.bound (3 : Fin 13)) (.bound (0 : Fin 13))) (.imp (ProjectSyntax.encode id
-    (ForcingDiagramPoset.leftCancelMonoid (1 : Fin 13) (4 : Fin 13) (8 : Fin 13))) (.imp
-    (ProjectSyntax.encode id (ForcingDiagramPoset.conical (1 : Fin 13) (4 : Fin 13) (8 : Fin 13))) (.imp
-    (alphabet (1 : Fin 13) (4 : Fin 13) (8 : Fin 13) (2 : Fin 13) (9 : Fin 13) (5 : Fin 13) (7 : Fin 13))
-    (.imp (.mem (.bound (6 : Fin 13)) (.bound (1 : Fin 13))) (.imp (.neg (Project.Formula.extensionalEq
-    (.bound (6 : Fin 13)) (.bound (8 : Fin 13)))) (.imp (coneLaws (0 : Fin 13) (1 : Fin 13) (4 : Fin 13)
-    (8 : Fin 13) (3 : Fin 13) (10 : Fin 13) (11 : Fin 13) (2 : Fin 13) (12 : Fin 13) (5 : Fin 13)) (.imp
-    (conditionalJoins (1 : Fin 13) (4 : Fin 13)) (.existsE (.existsE (.existsE (.existsE (.conj
-    (wordCarrier (0 : Fin 13).succ.succ.succ.succ (1 : Fin 13).succ.succ.succ.succ (2 : Fin
-    13).succ.succ.succ.succ (4 : Fin 13).succ.succ.succ.succ (5 : Fin 13).succ.succ.succ.succ (6 : Fin
-    13).succ.succ.succ.succ 3) (.conj (old (3 : Fin 13).succ.succ.succ.succ (1 : Fin
-    13).succ.succ.succ.succ (8 : Fin 13).succ.succ.succ.succ 2) (.conj
-    (ConstructionProbeLetters.representatives 3 3 1) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.mapsTo 0 1 3)) (.conj (multiplicationGraph (0 : Fin 13).succ.succ.succ.succ (1 :
-    Fin 13).succ.succ.succ.succ (2 : Fin 13).succ.succ.succ.succ (3 : Fin 13).succ.succ.succ.succ (4 :
-    Fin 13).succ.succ.succ.succ (5 : Fin 13).succ.succ.succ.succ (6 : Fin 13).succ.succ.succ.succ 3 (7 :
-    Fin 13).succ.succ.succ.succ 0) (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid
-    3 0 2)) (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.conical 3 0 2)) (conditionalJoins 3
-    0))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isEmpty,Project.Formula.extensionalEq,alphabet_freeClosed,wordCarrier_freeClosed,
-      multiplicationGraph_freeClosed,old_freeClosed,coneLaws_freeClosed,conditionalJoins_freeClosed,
-      ConstructionProbeLetters.representatives_freeClosed]
-
-theorem extension_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence extensionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) extensionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isEmpty_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),
-    alphabet_semantics hM,wordCarrier_semantics hM,multiplicationGraph_semantics hM,old_semantics hM,
-    coneLaws_semantics hM,conditionalJoins_semantics hM,ConstructionProbeLetters.representatives_semantics hM,
-    ForcingSupportSize.mapsTo_semantics (M := M)]
-  exact fun hw hz hzw hm hc hAlpha hb hne hCone hJ =>
-    exists_extension hM hw hz hzw hm hc hAlpha hb hne hCone hJ
-
-theorem extension_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence extensionSentence) := ModelTransfer.derives (fun _ hM => extension_models hM)
 
 end PPAC.Migration.ConstructionProbeConditionalJoins

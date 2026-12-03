@@ -29,14 +29,10 @@ theorem reverse_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n
     Derives Γ (LookupTableRecursiveSyntax.successorCase w n i y) := by
   have hiW := OmegaStructureAlgebra.successor_member w i j (ZFContext.arithmetic hZ).base.extensionality hw hj hi
   have hx := LookupTableProgramFacts.tail_of_returned hZ w n i y hw hiW hy
-  let T := StructuralListProjectionSyntax.selected false w.castSucc n.castSucc (Fin.last m)
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) hx
+  obtain_object T := StructuralListProjectionSyntax.selected false w.castSucc n.castSucc (Fin.last m) from hx in Δ : Γ
   have hZ1 := ZFContext.under hZ T
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw T)
-  have he1 : Derives Δ (earlier w.castSucc n.castSucc) := of_eq (earlier_rename w n Fin.castSucc) (under he T)
-  have hi1 : Derives Δ (successor i.castSucc j.castSucc) := of_eq (successor_rename i j Fin.castSucc) (under hi T)
-  have hy1 : Derives Δ (StrictLookupSyntax.returned w.castSucc n.castSucc i.castSucc y.castSucc) := of_eq (StrictLookupSyntax.returned_rename w n i y Fin.castSucc) (under hy T)
+  move_facts (under · T) with [hw => hw1, he => he1 : earlier_rename, hi => hi1 : successor_rename,
+    hy => hy1 : StrictLookupSyntax.returned_rename]
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have htW := StructuralListProjection.selected_range false w.castSucc n.castSucc (Fin.last m) hT
   have htN := LookupTableProgramFacts.tail_member hZ1 w.castSucc n.castSucc (Fin.last m) hw1 hT
@@ -72,9 +68,7 @@ theorem reverse {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y : Fin
       let Δ := Context.add J (Context.image Formula.raise (Context.add Z Γ))
       apply Derives.exE (p := J) hp
       have lift {p : Formula m} (hh : Derives Γ p) : Derives Δ p.raise := under (add hh Z) J
-      have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (lift hw)
-      have he1 : Derives Δ (earlier w.castSucc n.castSucc) := of_eq (earlier_rename w n Fin.castSucc) (lift he)
-      have hy1 : Derives Δ (StrictLookupSyntax.returned w.castSucc n.castSucc i.castSucc y.castSucc) := of_eq (StrictLookupSyntax.returned_rename w n i y Fin.castSucc) (lift hy)
+      move_facts lift with [hw => hw1, he => he1 : earlier_rename, hy => hy1 : StrictLookupSyntax.returned_rename]
       have hJ : Derives Δ J := .hyp (Or.inl rfl)
       have ho : Derives Δ (LookupTableRecursiveSyntax.step w.castSucc n.castSucc i.castSucc y.castSucc) := .disjR
         (reverse_successor (ZFContext.under (ZFContext.add hZ Z) J) w.castSucc n.castSucc i.castSucc y.castSucc (Fin.last m) hw1 he1 (.conjL hJ) (.conjR hJ) hy1)
@@ -84,11 +78,8 @@ theorem reverse {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y : Fin
 
 theorem property_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (he : Derives Γ (earlier w n)) : Derives Γ (property w n) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let I := Formula.mem (Fin.last m).castSucc w.castSucc.castSucc
-  let Δ := Context.add I (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] I : Formula.mem (Fin.last m).castSucc w.castSucc.castSucc
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ I
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw I)
   have hn2 : Derives Δ (.mem n.castSucc.castSucc w.castSucc.castSucc) := SyntaxRenameBinders.under_2 hn I

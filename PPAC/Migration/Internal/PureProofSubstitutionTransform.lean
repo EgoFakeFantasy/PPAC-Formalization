@@ -5,7 +5,6 @@ import PPAC.Migration.Internal.OriginalTransformExprQuery
 namespace PPAC.Migration.Internal.PureProofSubstitutionTransform
 open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax PureProofSubstitutionQueries
 open SyntaxRenameQuerySyntax (of_eq)
-open YesMetaZFC.Automation.ObjectHorn (Expr)
 
 theorem transform_query_at_mode {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z mode : Fin m) (env : Fin 6 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 6 w env)) (hz : Derives Γ (empty z))
@@ -37,15 +36,11 @@ theorem guarded_query_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z
     (ha : Derives Γ (PureSyntaxExprQuery.query substitutionArguments w env)) :
     Derives Γ ((OriginalTransformExprQuery.query substitutionTransform w env).iff
       (FreeSubstProgramSyntax.executed w z (env 2) (env 0) (env 3) (env 5) (env 1))) := by
-  let B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 3 (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (SyntaxNumerals.exists_numeral hZ 3 w hw)
+  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 3 (Fin.last m))
+    from (SyntaxNumerals.exists_numeral hZ 3 w hw) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hn1 : Derives Δ (environmentNat 6 w.castSucc (fun i => (env i).castSucc)) := of_eq (environmentNat_rename 6 w env Fin.castSucc) (under hn B)
-  have hz1 : Derives Δ (empty z.castSucc) := of_eq (empty_rename z Fin.castSucc) (under hz B)
-  have hf1 : Derives Δ (PureSyntaxExprQuery.query substitutionFormula w.castSucc (fun i => (env i).castSucc)) := of_eq (PureSyntaxExprQuery.query_rename _ w env Fin.castSucc) (under hf B)
-  have ha1 : Derives Δ (PureSyntaxExprQuery.query substitutionArguments w.castSucc (fun i => (env i).castSucc)) := of_eq (PureSyntaxExprQuery.query_rename _ w env Fin.castSucc) (under ha B)
+  move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename,
+    hf => hf1 : PureSyntaxExprQuery.query_rename, ha => ha1 : PureSyntaxExprQuery.query_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hout := guarded_query_at_mode hZ1 w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc) hw1 hn1 hz1 (.conjR hB) hf1 ha1
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, OriginalTransformExprQuery.query_rename, FreeSubstProgramSyntax.executed_rename]) hout
@@ -58,28 +53,19 @@ def specification {m} (w z : Fin m) (env : Fin 6 → Fin m) : Formula m :=
   (FormulaCodeSyntax.formulaCode w (env 5) z (env 2)).conj
     (FreeSubstProgramSyntax.executed w z (env 2) (env 0) (env 3) (env 5) (env 1))
 
-theorem bundle_rename {m l} (w : Fin m) (env : Fin 6 → Fin m) (ρ : Fin m → Fin l) :
-    (bundle w env).rename ρ = bundle (ρ w) (fun i => ρ (env i)) := by
-  simp only [bundle, Formula.rename, PureSyntaxExprQuery.query_rename, OriginalTransformExprQuery.query_rename]
-
-theorem specification_rename {m l} (w z : Fin m) (env : Fin 6 → Fin m) (ρ : Fin m → Fin l) :
-    (specification w z env).rename ρ = specification (ρ w) (ρ z) (fun i => ρ (env i)) := by
+derive_rename specification {m l} (w z : Fin m) (env : Fin 6 → Fin m) (ρ : Fin m → Fin l) by
   simp only [specification, Formula.rename, FormulaCodeSyntax.formulaCode_rename, FreeSubstProgramSyntax.executed_rename]
 
 theorem bundle_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fin m) (env : Fin 6 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 6 w env)) (hz : Derives Γ (empty z)) :
     Derives Γ ((bundle w env).iff (specification w z env)) := by
   apply Derives.conjI
-  · apply Derives.impI
-    let E := bundle w env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : bundle w env with_fact hE
     have hZ1 := ZFContext.add hZ E
     have htype := Derives.impE (.conjL (substitution_formula_iff hZ1 w z env (add hw E) (add hn E) (add hz E))) (.conjL hE)
     have hout := Derives.impE (.conjL (guarded_query_iff hZ1 w z env (add hw E) (add hn E) (add hz E) (.conjL hE) (.conjL (.conjR hE)))) (.conjR (.conjR hE))
     exact .conjI htype hout
-  · apply Derives.impI
-    let E := specification w z env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : specification w z env with_fact hE
     have hZ1 := ZFContext.add hZ E
     have hf := Derives.impE (.conjR (substitution_formula_iff hZ1 w z env (add hw E) (add hn E) (add hz E))) (.conjL hE)
     have hlist := Derives.impE (.conjR (EmptyBoundFreeInputs.list_iff hZ1 w (env 2) z (env 0) (env 3) (add hw E) (add hz E))) (.conjL (.conjR hE))

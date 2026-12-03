@@ -6,7 +6,6 @@ import PPAC.Migration.Internal.RawCodeGetLaws
 namespace PPAC.Migration.Internal.ProjectionGetLocal
 open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax
 open SyntaxRenameQuerySyntax (of_eq)
-open YesMetaZFC.Automation.ObjectHorn (Expr)
 open YesMetaZFC.Automation
 open ProjectionGetConstructors
 

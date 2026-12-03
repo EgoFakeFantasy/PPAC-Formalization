@@ -14,44 +14,34 @@ theorem field_graph {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : N
     (hg : Derives Γ (graph (Expr.node (.literal tag) (List.ofFn es)) w env r))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 tag w xs r)) : Derives Γ (graph (es i) w env (xs i)) := by
   have he0 := HornExprExistence.exists_value hZ (es 0) w env hw hn
-  let B0 := (Formula.mem (Fin.last (m+0)) w.castSucc).conj (graph (es 0) w.castSucc (fun a => (env a).castSucc) (Fin.last (m+0)))
-  let Δ1 := Context.add B0 (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B0) he0
+  obtain_object B0 := (Formula.mem (Fin.last (m+0)) w.castSucc).conj (graph (es 0) w.castSucc (fun a => (env a).castSucc) (Fin.last (m+0)))
+    from he0 in Δ1 : Γ
   have hZ1 := ZFContext.under hZ B0
-  have hw1 : Derives Δ1 (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B0)
-  have hn1 : Derives Δ1 (environmentNat n w.castSucc (fun a => (env a).castSucc)) := of_eq (environmentNat_rename n w env Fin.castSucc) (under hn B0)
+  move_facts (under · B0) with [hw => hw1, hn => hn1 : environmentNat_rename]
   have hB0 : Derives Δ1 B0 := .hyp (Or.inl rfl)
   have he1 := HornExprExistence.exists_value hZ1 (es 1) w.castSucc (fun a => (env a).castSucc) hw1 hn1
-  let B1 := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (graph (es 1) w.castSucc.castSucc (fun a => (env a).castSucc.castSucc) (Fin.last (m+1)))
-  let Δ2 := Context.add B1 (Context.image Formula.raise Δ1)
-  apply Derives.exE (p := B1) he1
+  obtain_object B1 := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (graph (es 1) w.castSucc.castSucc (fun a => (env a).castSucc.castSucc) (Fin.last (m+1)))
+    from he1 in Δ2 : Δ1
   have hZ2 := ZFContext.under hZ1 B1
-  have hw2 : Derives Δ2 (omega w.castSucc.castSucc) := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 B1)
-  have hn2 : Derives Δ2 (environmentNat n w.castSucc.castSucc (fun a => (env a).castSucc.castSucc)) := of_eq (environmentNat_rename n w.castSucc (fun a => (env a).castSucc) Fin.castSucc) (under hn1 B1)
+  move_facts (under · B1) with [hw1 => hw2, hn1 => hn2 : environmentNat_rename]
   have hB1 : Derives Δ2 B1 := .hyp (Or.inl rfl)
   have he2 := HornExprExistence.exists_value hZ2 (es 2) w.castSucc.castSucc (fun a => (env a).castSucc.castSucc) hw2 hn2
-  let B2 := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj (graph (es 2) w.castSucc.castSucc.castSucc (fun a => (env a).castSucc.castSucc.castSucc) (Fin.last (m+2)))
-  let Δ3 := Context.add B2 (Context.image Formula.raise Δ2)
-  apply Derives.exE (p := B2) he2
+  obtain_object B2 := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj (graph (es 2) w.castSucc.castSucc.castSucc (fun a => (env a).castSucc.castSucc.castSucc) (Fin.last (m+2)))
+    from he2 in Δ3 : Δ2
   have hZ3 := ZFContext.under hZ2 B2
-  have hw3 : Derives Δ3 (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename w.castSucc.castSucc Fin.castSucc) (under hw2 B2)
-  have hn3 : Derives Δ3 (environmentNat n w.castSucc.castSucc.castSucc (fun a => (env a).castSucc.castSucc.castSucc)) := of_eq (environmentNat_rename n w.castSucc.castSucc (fun a => (env a).castSucc.castSucc) Fin.castSucc) (under hn2 B2)
+  move_facts (under · B2) with [hw2 => hw3, hn2 => hn3 : environmentNat_rename]
   have hB2 : Derives Δ3 B2 := .hyp (Or.inl rfl)
   have he3 := HornExprExistence.exists_value hZ3 (es 3) w.castSucc.castSucc.castSucc (fun a => (env a).castSucc.castSucc.castSucc) hw3 hn3
-  let B3 := (Formula.mem (Fin.last (m+3)) w.castSucc.castSucc.castSucc.castSucc).conj (graph (es 3) w.castSucc.castSucc.castSucc.castSucc (fun a => (env a).castSucc.castSucc.castSucc.castSucc) (Fin.last (m+3)))
-  let Δ4 := Context.add B3 (Context.image Formula.raise Δ3)
-  apply Derives.exE (p := B3) he3
+  obtain_object B3 := (Formula.mem (Fin.last (m+3)) w.castSucc.castSucc.castSucc.castSucc).conj (graph (es 3) w.castSucc.castSucc.castSucc.castSucc (fun a => (env a).castSucc.castSucc.castSucc.castSucc) (Fin.last (m+3)))
+    from he3 in Δ4 : Δ3
   have hZ4 := ZFContext.under hZ3 B3
-  have hw4 : Derives Δ4 (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (omega_rename w.castSucc.castSucc.castSucc Fin.castSucc) (under hw3 B3)
-  have hn4 : Derives Δ4 (environmentNat n w.castSucc.castSucc.castSucc.castSucc (fun a => (env a).castSucc.castSucc.castSucc.castSucc)) := of_eq (environmentNat_rename n w.castSucc.castSucc.castSucc (fun a => (env a).castSucc.castSucc.castSucc) Fin.castSucc) (under hn3 B3)
+  move_facts (under · B3) with [hw3 => hw4, hn3 => hn4 : environmentNat_rename]
   have hB3 : Derives Δ4 B3 := .hyp (Or.inl rfl)
   have he4 := HornExprExistence.exists_value hZ4 (es 4) w.castSucc.castSucc.castSucc.castSucc (fun a => (env a).castSucc.castSucc.castSucc.castSucc) hw4 hn4
-  let B4 := (Formula.mem (Fin.last (m+4)) w.castSucc.castSucc.castSucc.castSucc.castSucc).conj (graph (es 4) w.castSucc.castSucc.castSucc.castSucc.castSucc (fun a => (env a).castSucc.castSucc.castSucc.castSucc.castSucc) (Fin.last (m+4)))
-  let Δ5 := Context.add B4 (Context.image Formula.raise Δ4)
-  apply Derives.exE (p := B4) he4
+  obtain_object B4 := (Formula.mem (Fin.last (m+4)) w.castSucc.castSucc.castSucc.castSucc.castSucc).conj (graph (es 4) w.castSucc.castSucc.castSucc.castSucc.castSucc (fun a => (env a).castSucc.castSucc.castSucc.castSucc.castSucc) (Fin.last (m+4)))
+    from he4 in Δ5 : Δ4
   have hZ5 := ZFContext.under hZ4 B4
-  have hw5 : Derives Δ5 (omega w.castSucc.castSucc.castSucc.castSucc.castSucc) := of_eq (omega_rename w.castSucc.castSucc.castSucc.castSucc Fin.castSucc) (under hw4 B4)
-  have hn5 : Derives Δ5 (environmentNat n w.castSucc.castSucc.castSucc.castSucc.castSucc (fun a => (env a).castSucc.castSucc.castSucc.castSucc.castSucc)) := of_eq (environmentNat_rename n w.castSucc.castSucc.castSucc.castSucc (fun a => (env a).castSucc.castSucc.castSucc.castSucc) Fin.castSucc) (under hn4 B4)
+  move_facts (under · B4) with [hw4 => hw5, hn4 => hn5 : environmentNat_rename]
   have hB4 : Derives Δ5 B4 := .hyp (Or.inl rfl)
   have h0 : Derives Δ5 (graph (es 0) w.castSucc.castSucc.castSucc.castSucc.castSucc (fun a => (env a).castSucc.castSucc.castSucc.castSucc.castSucc) (Fin.last (m+0)).castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, graph_rename]) (under (under (under (under (Derives.conjR hB0) B1) B2) B3) B4)
   have h1 : Derives Δ5 (graph (es 1) w.castSucc.castSucc.castSucc.castSucc.castSucc (fun a => (env a).castSucc.castSucc.castSucc.castSucc.castSucc) (Fin.last (m+1)).castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, graph_rename]) (under (under (under (Derives.conjR hB1) B2) B3) B4)

@@ -21,25 +21,18 @@ def consCase {m} (w mode depth parameter input output : Fin m) : Formula m := ex
 def outcomes {m} (w mode depth parameter input output : Fin m) : Formula m :=
   (nilData w input output).disj (consCase w mode depth parameter input output)
 
-theorem nilData_rename {m k} (w input output : Fin m) (ρ : Fin m → Fin k) :
-    (nilData w input output).rename ρ = nilData (ρ w) (ρ input) (ρ output) := by
-  simp only [nilData, Formula.rename, StructuralListSyntax.nilCode_rename]
+derive_rename nilData {m k} (w input output) with ρ using [Formula.rename, StructuralListSyntax.nilCode_rename]
 
-theorem consData_rename {m k} (w mode depth parameter input output h t H T : Fin m) (ρ : Fin m → Fin k) :
-    (consData w mode depth parameter input output h t H T).rename ρ = consData (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ input) (ρ output) (ρ h) (ρ t) (ρ H) (ρ T) := by
-  simp only [consData, Formula.rename, StructuralListSyntax.consCode_rename, OriginalTransformRowSyntax.run_rename]
+derive_rename consData {m k} (w mode depth parameter input output h t H T) with ρ using
+  [Formula.rename, StructuralListSyntax.consCode_rename, OriginalTransformRowSyntax.run_rename]
 
 theorem consBody_lift {m k} (w mode depth parameter input output : Fin m) (ρ : Fin m → Fin k) :
     (consBody w mode depth parameter input output).rename (lift 4 ρ) = consBody (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ input) (ρ output) := by
   simp only [consBody, consData_rename, lift_old, lift_slot]
 
-theorem consCase_rename {m k} (w mode depth parameter input output : Fin m) (ρ : Fin m → Fin k) :
-    (consCase w mode depth parameter input output).rename ρ = consCase (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ input) (ρ output) := by
-  simp only [consCase, existsMany_rename, consBody_lift]
+derive_rename consCase {m k} (w mode depth parameter input output) with ρ using [existsMany_rename, consBody_lift]
 
-theorem outcomes_rename {m k} (w mode depth parameter input output : Fin m) (ρ : Fin m → Fin k) :
-    (outcomes w mode depth parameter input output).rename ρ = outcomes (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ input) (ρ output) := by
-  simp only [outcomes, Formula.rename, nilData_rename, consCase_rename]
+derive_rename outcomes {m k} (w mode depth parameter input output) with ρ using [Formula.rename, nilData_rename, consCase_rename]
 
 theorem intro_cons {m} {Γ : Context m} (w mode depth parameter input output h t H T : Fin m)
     (hd : Derives Γ (consData w mode depth parameter input output h t H T)) :

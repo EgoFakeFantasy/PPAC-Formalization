@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectProjectCompilerTyping
+import PPAC.Migration.Internal.ProjectCompilerTyping
 
 /-! Object source-completeness property, with arbitrary internal source contexts and actual output witnesses. -/
 namespace PPAC.Migration.Internal.ProjectCompilerCompleteSyntax
@@ -8,10 +8,9 @@ open SyntaxRenameQuerySyntax (of_eq)
 def existsOutput {m} (w n b : Fin m) : Formula m := .ex
   (ProjectCompilerCodeSyntax.compiled w.castSucc n.castSucc b.castSucc (Fin.last m))
 
-theorem existsOutput_rename {m j} (w n b : Fin m) (σ : Fin m → Fin j) :
-    (existsOutput w n b).rename σ = existsOutput (σ w) (σ n) (σ b) := by
-  simp only [existsOutput, Formula.rename, ProjectCompilerCodeSyntax.compiled_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsOutput {m j} (w n b) with σ using
+  [Formula.rename, ProjectCompilerCodeSyntax.compiled_rename, Formula.liftRen, Fin.lastCases_last,
+   Fin.lastCases_castSucc]
 
 theorem intro_output {m} {Γ : Context m} (w n b q : Fin m)
     (hc : Derives Γ (ProjectCompilerCodeSyntax.compiled w n b q)) : Derives Γ (existsOutput w n b) := by
@@ -30,9 +29,7 @@ theorem propertyBody_lift {m j} (w n : Fin m) (σ : Fin m → Fin j) :
   simp only [propertyBody, Formula.rename, empty_rename, ProjectSourceCodeSyntax.sourceCode_rename,
     existsOutput_rename, lift_old, lift_slot]
 
-theorem correct_rename {m j} (w n : Fin m) (σ : Fin m → Fin j) :
-    (correct w n).rename σ = correct (σ w) (σ n) := by
-  simp only [correct, OriginalUniversalBlock.allMany_rename, propertyBody_lift]
+derive_rename correct {m j} (w n) with σ using [OriginalUniversalBlock.allMany_rename, propertyBody_lift]
 
 theorem at_correct {m} {Γ : Context m} (w n b f z : Fin m) (hc : Derives Γ (correct w n))
     (hz : Derives Γ (empty z)) (hi : Derives Γ (ProjectSourceCodeSyntax.sourceCode w n b f)) :
@@ -46,9 +43,8 @@ theorem at_correct {m} {Γ : Context m} (w n b f z : Fin m) (hc : Derives Γ (co
 def allIH {m} (w n : Fin m) : Formula m := .all
   ((Formula.mem (Fin.last m) n.castSucc).imp (correct w.castSucc (Fin.last m)))
 
-theorem allIH_rename {m j} (w n : Fin m) (σ : Fin m → Fin j) :
-    (allIH w n).rename σ = allIH (σ w) (σ n) := by
-  simp only [allIH, Formula.rename, correct_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename allIH {m j} (w n) with σ using
+  [Formula.rename, correct_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem below_correct {m} {Γ : Context m} (w n x : Fin m)
     (hI : Derives Γ (allIH w n)) (hx : Derives Γ (.mem x n)) : Derives Γ (correct w x) := by

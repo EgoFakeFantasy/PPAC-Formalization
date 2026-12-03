@@ -73,16 +73,11 @@ theorem typed_transform_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
     (hf : Derives Γ (FormulaCodeSyntax.formulaCode w (env input) A (env free))) :
     Derives Γ ((OriginalTransformExprQuery.query (transformQuery parameter input output) w env).iff
       (SyntaxTopFormulaSyntax.instantiated w z (env free) A (env parameter) (env input) (env output))) := by
-  let B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (SyntaxNumerals.exists_numeral hZ 2 w hw)
+  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last m))
+    from (SyntaxNumerals.exists_numeral hZ 2 w hw) in Δ : Γ
   have lift {p : Formula m} (h : Derives Γ p) : Derives Δ p.raise := under h B
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-  have hn1 := of_eq (environmentNat_rename a w env Fin.castSucc) (lift hn)
-  have hz1 := of_eq (empty_rename z Fin.castSucc) (lift hz)
-  have hA1 := of_eq (successor_rename A z Fin.castSucc) (lift hA)
-  have hp1 := of_eq (SyntaxTermSyntax.term_rename w z (env free) (env parameter) Fin.castSucc) (lift hp)
-  have hf1 := of_eq (FormulaCodeSyntax.formulaCode_rename w (env input) A (env free) Fin.castSucc) (lift hf)
+  move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : empty_rename,
+    hA => hA1 : successor_rename, hp => hp1 : SyntaxTermSyntax.term_rename, hf => hf1]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := typed_transform_at_mode (ZFContext.under hZ B) free parameter input output w.castSucc z.castSucc A.castSucc (Fin.last m) (fun i => (env i).castSucc)
     hw1 hn1 hz1 hA1 (.conjR hB) hp1 hf1

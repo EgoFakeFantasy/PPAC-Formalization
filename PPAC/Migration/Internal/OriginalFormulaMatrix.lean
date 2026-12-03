@@ -3,7 +3,6 @@ import PPAC.Migration.Internal.OriginalFormulaLocalData
 /-! 全十一原公式局部矩阵与纯数值head／真实子运行精确对应；原常量模式守卫实际消去。 -/
 namespace PPAC.Migration.Internal.OriginalFormulaMatrix
 open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax HornUniversalTraceRules
-open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Automation.ObjectSyntaxTransform (constant binary unary nilArguments)
 
 theorem constant_guard {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool) (tag : Nat) (w : Fin m) (env : Fin 3 → Fin m)

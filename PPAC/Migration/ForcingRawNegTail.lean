@@ -220,13 +220,9 @@ private theorem diagram {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let Δ := Context.add G (raisedContext 5 Γ)
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hZ5 := HornBinderRules.zf_body 5 hZ G
-  have hf5 := of_eq (frame_rename w z f B R D S j t E (old 5)) (HornBinderRules.under_body 5 hf G)
-  have hc5 := of_eq (ForcingConditionRebind.data_rename w a f alpha j n q cv (old 5))
-    (HornBinderRules.under_body 5 hc G)
-  have hI5 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w a I (old 5)) (HornBinderRules.under_body 5 hI G)
-  have hJ5 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w f J (old 5)) (HornBinderRules.under_body 5 hJ G)
-  have he5 := of_eq (IndexTermImageCodeSyntax.environment_rename w I J IB IF a f a f (old 5))
-    (HornBinderRules.under_body 5 he G)
+  move_facts (HornBinderRules.under_body 5 · G) with [hf => hf5 : frame_rename,
+    hc => hc5 : ForcingConditionRebind.data_rename, hI => hI5 : SyntaxIdentityMapSyntax.identityCode_rename,
+    hJ => hJ5 : SyntaxIdentityMapSyntax.identityCode_rename, he => he5 : IndexTermImageCodeSyntax.environment_rename]
   have hId := ForcingBinderFormula.identity_term_output hZ5 (old 5 w) (old 5 a) (old 5 f)
     (old 5 I) (old 5 J) (old 5 IB) (old 5 IF) (slot 5 0) (slot 5 1) (.conjL hf5) hI5 hJ5 he5 (.conjL hG)
   have first := SyntaxMixedFormulaAtomicSubst.term_source (old 5 w) (old 5 (cv 3)) (old 5 (cv 5))
@@ -252,13 +248,9 @@ private theorem at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (.conjL hf) (SyntaxIdentityCode.map_code w a I hI) (SyntaxIdentityCode.map_code w f J hJ))
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hZ2 := HornBinderRules.zf_body 2 hZ G
-  have hf2 := of_eq (frame_rename w z f B R D S j t E (old 2)) (HornBinderRules.under_body 2 hf G)
-  have hc2 := of_eq (ForcingConditionRebind.data_rename w a f alpha j n q cv (old 2))
-    (HornBinderRules.under_body 2 hc G)
-  have hq2 := of_eq (executions_rename w z a alpha f B R D S E n q Y O (old 2))
-    (HornBinderRules.under_body 2 hq G)
-  have hI2 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w a I (old 2)) (HornBinderRules.under_body 2 hI G)
-  have hJ2 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w f J (old 2)) (HornBinderRules.under_body 2 hJ G)
+  move_facts (HornBinderRules.under_body 2 · G) with [hf => hf2 : frame_rename,
+    hc => hc2 : ForcingConditionRebind.data_rename, hq => hq2,
+    hI => hI2 : SyntaxIdentityMapSyntax.identityCode_rename, hJ => hJ2 : SyntaxIdentityMapSyntax.identityCode_rename]
   have hChild := Derives.conjR (.conjR (.conjR hc2))
   have hw := Derives.conjL hf2
   have hType := SyntaxMixedFormulaJudgmentTyping.source_type hZ2 (old 2 w) (old 2 (cv 3)) (old 2 (cv 5))
@@ -283,10 +275,8 @@ private theorem at_rebind {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hType := SyntaxMixedFormulaJudgmentTyping.source_type hZ w (cv 3) (cv 5) a f alpha f n q hw
     (.conjR (.conjR (.conjR hc)))
   have guards := Derives.conjR (FormulaCodeProperties.guards w n a f hType)
-  let I := SyntaxIdentityMapSyntax.identityCode w.castSucc a.castSucc (Fin.last m)
-  let Δ := Context.add I (Context.image Formula.raise Γ)
-  apply Derives.exE (p := I) (SyntaxIdentityCode.exists_code hZ w a hw (.conjL guards))
-  have hI : Derives Δ I := .hyp (Or.inl rfl)
+  obtain_object hI : I := SyntaxIdentityMapSyntax.identityCode w.castSucc a.castSucc (Fin.last m)
+    from (SyntaxIdentityCode.exists_code hZ w a hw (.conjL guards)) in Δ : Γ
   let J := SyntaxIdentityMapSyntax.identityCode (old 2 w) (old 2 f) (Fin.last (m+1))
   let Ξ := Context.add J (Context.image Formula.raise Δ)
   apply Derives.exE (p := J) (SyntaxIdentityCode.exists_code (ZFContext.under hZ I) w.castSucc f.castSucc
@@ -344,9 +334,8 @@ private theorem query_after_update_typed {m} {Γ : Context m} (hZ : ZFContext.Ev
   intro l Δ r x hZ1 lift hx
   have frame0 : Derives Γ (frame w z f B R D S j t E) :=
     .conjI hw (.conjI hz (.conjI ht (.conjI hCons hSelected)))
-  have hf := of_eq (frame_rename _ _ _ _ _ _ _ _ _ _ r) (lift frame0)
-  have hc := of_eq (ForcingConditionRebind.compiled_rename _ _ _ _ _ _ _ r) (lift hRebind)
-  have hRaw := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (lift hOpened)
+  move_facts lift with [frame0 => hf : frame_rename, hRebind => hc : ForcingConditionRebind.compiled_rename,
+    hOpened => hRaw : substituted_rename]
   have eq := operand hZ1 (r w) (r z) (r a) (r A) (r f) (r B) (r R) (r D)
     (r S) (r j) (r t) (r E) (r n) (r q) (r Y) (x 0) hf hc (.conjI hRaw hx)
   exact of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r).symm
@@ -374,87 +363,5 @@ theorem query_after_update {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
         (r n) (r q) (of_eq (omega_rename _ r) (lift hw)) (.conjR (.conjR (.conjR rebound))))
   exact query_after_update_typed hZ w z a A f B R D S j t E n q Y hw hz ht hCons
     hSelected hType hRebind hOpened hLists
-
-theorem query_after_selected_replacement {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z a A f B R D S Base j t Q E n q Y : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (ht : Derives Γ (SyntaxTermSyntax.term w z B t))
-    (hCons : Derives Γ (StructuralListSyntax.consCode w t R D))
-    (hCurrent : Derives Γ (ForcingReflexiveImages.replacement w f z B Base j Q S))
-    (hSelected : Derives Γ (ForcingReflexiveImages.replacement w f z B Base j t E))
-    (hType : Derives Γ (FormulaCodeSyntax.formulaCode w n a f))
-    (hRebind : Derives Γ (ForcingConditionRebind.compiled w a f A j n q))
-    (hOpened : Derives Γ (query w D S A f z B q Y))
-    (hLists : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w a f z B R E)) :
-    Derives Γ (query w R E a f z B n Y) :=
-  query_after_update_typed hZ w z a A f B R D S j t E n q Y hw hz ht hCons
-    (ForcingReflexiveImages.replacement_between hZ w f z B Base j Q S t E hw ht hCurrent hSelected)
-    hType hRebind hOpened hLists
-
-/-- The literal negative tail is the implication from the original child
-at the freshly selected condition to the original falsum. -/
-theorem canonical_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z a alpha f B R D S Base j t Q E N Rebound Bot SourceTail Y O F : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (ht : Derives Γ (SyntaxTermSyntax.term w z B t))
-    (hCons : Derives Γ (StructuralListSyntax.consCode w t R D))
-    (hNew : Derives Γ (ForcingReflexiveImages.replacement w f z B Base j Q S))
-    (hOld : Derives Γ (ForcingReflexiveImages.replacement w f z B Base j t E))
-    (hc : Derives Γ (ForcingConditionRebind.compiled w a f alpha j N Rebound))
-    (hSrc : Derives Γ (binaryCode 2 w Rebound Bot SourceTail))
-    (hBot : Derives Γ (SyntaxNodeSyntax.constructor 0 0 w Fin.elim0 Bot))
-    (hRaw : Derives Γ (query w D S alpha f z B SourceTail Y))
-    (hOldQuery : Derives Γ (query w R E a f z B N O))
-    (hFalse : Derives Γ (SyntaxNodeSyntax.constructor 0 0 w Fin.elim0 F)) : Derives Γ (binaryCode 2 w O F Y) := by
-  have outputs := ForcingFormulaDiagram.binary_output hZ 2 w D S alpha f z B SourceTail Rebound Bot Y hw hSrc hRaw
-  let G := ForcingFormulaDiagram.binaryBody 2 w D S alpha f z B Rebound Bot Y
-  let Δ := Context.add G (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 G _ outputs
-  have hG : Derives Δ G := .hyp (Or.inl rfl)
-  have hZ2 := HornBinderRules.zf_body 2 hZ G
-  have hf : Derives Γ (frame w z f B R D S j t E) :=
-    .conjI hw (.conjI hz (.conjI ht (.conjI hCons
-      (ForcingReflexiveImages.replacement_between hZ w f z B Base j Q S t E hw ht hNew hOld))))
-  have hf2 := of_eq (frame_rename w z f B R D S j t E (old 2)) (HornBinderRules.under_body 2 hf G)
-  have hc2 := of_eq (ForcingConditionRebind.compiled_rename w a f alpha j N Rebound (old 2))
-    (HornBinderRules.under_body 2 hc G)
-  have hOldQuery2 := of_eq (substituted_rename w R E a f z B N O (old 2))
-    (HornBinderRules.under_body 2 hOldQuery G)
-  have eqOperand := operand hZ2 (old 2 w) (old 2 z) (old 2 a) (old 2 alpha) (old 2 f) (old 2 B) (old 2 R) (old 2 D) (old 2 S) (old 2 j) (old 2 t) (old 2 E) (old 2 N) (old 2 Rebound)
-    (slot 2 0) (old 2 O) hf2 hc2 (.conjI (.conjL (.conjR hG)) hOldQuery2)
-  have hBot2 : Derives Δ (SyntaxNodeSyntax.constructor 0 0 (old 2 w) Fin.elim0 (old 2 Bot)) :=
-    of_eq (by simp only [SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.zero_map])
-      (HornBinderRules.under_body 2 hBot G)
-  have hFalse2 : Derives Δ (SyntaxNodeSyntax.constructor 0 0 (old 2 w) Fin.elim0 (old 2 F)) :=
-    of_eq (by simp only [SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.zero_map])
-      (HornBinderRules.under_body 2 hFalse G)
-  have hw2 := Derives.conjL hf2
-  have eqBottom := SyntaxMixedFormulaNullary.unique hZ2 false (old 2 w) (old 2 D) (old 2 S)
-    (old 2 alpha) (old 2 f) (old 2 z) (old 2 B) (old 2 Bot) (slot 2 1) hw2 hBot2 (.conjR (.conjR hG))
-  have eqFalse := SyntaxConstructors.unique hZ2 0 0 (old 2 w) Fin.elim0 (old 2 Bot) (old 2 F) hw2 hBot2 hFalse2
-  have eF := eq_trans eqBottom eqFalse
-  have left := SyntaxRenameLogicalSubst.binary_x 2 (old 2 w) (slot 2 0) (slot 2 1)
-    (old 2 Y) (old 2 O) eqOperand (.conjL hG)
-  have whole := SyntaxRenameLogicalSubst.binary_y 2 (old 2 w) (old 2 O) (slot 2 1)
-    (old 2 Y) (old 2 F) eF left
-  exact of_eq (binaryCode_rename 2 w O F Y (old 2)).symm whole
-
-theorem compare {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z a alpha f B R D S Base j t Q E N Rebound Bot SourceTail Y O F Tail : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (ht : Derives Γ (SyntaxTermSyntax.term w z B t))
-    (hCons : Derives Γ (StructuralListSyntax.consCode w t R D))
-    (hNew : Derives Γ (ForcingReflexiveImages.replacement w f z B Base j Q S))
-    (hOld : Derives Γ (ForcingReflexiveImages.replacement w f z B Base j t E))
-    (hc : Derives Γ (ForcingConditionRebind.compiled w a f alpha j N Rebound))
-    (hSrc : Derives Γ (binaryCode 2 w Rebound Bot SourceTail))
-    (hBot : Derives Γ (SyntaxNodeSyntax.constructor 0 0 w Fin.elim0 Bot))
-    (hRaw : Derives Γ (query w D S alpha f z B SourceTail Y))
-    (hOldQuery : Derives Γ (query w R E a f z B N O))
-    (hFalse : Derives Γ (SyntaxNodeSyntax.constructor 0 0 w Fin.elim0 F))
-    (hTail : Derives Γ (binaryCode 2 w O F Tail)) : Derives Γ (.equal Y Tail) := by
-  have canonical := canonical_code hZ w z a alpha f B R D S Base j t Q E N Rebound Bot SourceTail Y O F
-    hw hz ht hCons hNew hOld hc hSrc hBot hRaw hOldQuery hFalse
-  exact SyntaxLogicalFields.binary_unique hZ 2 w O F Y Tail hw canonical hTail
 
 end PPAC.Migration.ForcingRawNegTail

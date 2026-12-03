@@ -8,23 +8,14 @@ theorem exists_cover {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (z
     (hr : Derives Γ ((Source.SetLanguage.replacement matrix).rename Fin.elim0))
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) : Derives Γ (coverExists a) := by
   have he := IterationValueCollection.exists_range hA z a w hr hw hz
-  let C := IterationValueSyntax.range (Fin.last m) w.castSucc z.castSucc a.castSucc
-  let Γc := Context.add C (Context.image Formula.raise Γ)
-  change Derives Γ (.ex C) at he
-  apply Derives.exE (p := C) he
+  obtain_object [change] C := IterationValueSyntax.range (Fin.last m) w.castSucc z.castSucc a.castSucc from he in Γc : Γ
   have hAC := IterationContext.under hA C
-  have hwC : Derives Γc (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw C
-  have hzC : Derives Γc (empty z.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using under hz C
+  move_facts (under · C) with [hw => hwC, hz => hzC : empty_rename]
   have hC : Derives Γc C := .hyp (Or.inl rfl)
   have hseed := IterationRangeSeed.seed_member hAC (Fin.last m) w.castSucc z.castSucc a.castSucc hwC hzC hC
   have hclosed := IterationRangeClosed.closed_range hAC (Fin.last m) w.castSucc z.castSucc a.castSucc hwC hzC hC
   have hb := union_instance (Fin.last m) hAC.union
-  let B := unionOf (Fin.last (m+1)) (Fin.last m).castSucc
-  let Γb := Context.add B (Context.image Formula.raise Γc)
-  change Derives Γc (.ex B) at hb
-  apply Derives.exE (p := B) hb
+  obtain_object [change] B := unionOf (Fin.last (m+1)) (Fin.last m).castSucc from hb in Γb : Γc
   have hsB : Derives Γb (.mem a.castSucc.castSucc (Fin.last m).castSucc) := under hseed B
   have hcB : Derives Γb (closedUnion (Fin.last m).castSucc) := by
     simpa only [Formula.raise, closedUnion_rename] using under hclosed B

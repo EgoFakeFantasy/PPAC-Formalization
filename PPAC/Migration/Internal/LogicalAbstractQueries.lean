@@ -4,7 +4,6 @@ import PPAC.Migration.Internal.LogicalStaticQueryList
 /-! 原逻辑21／24的实际mode1及自由界后继查询；不限于外部标准公式码。 -/
 namespace PPAC.Migration.Internal.LogicalAbstractQueries
 open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Automation
 open YesMetaZFC.Automation.ObjectHorn (Expr)
 

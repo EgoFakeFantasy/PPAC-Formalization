@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectNaturalMultiplication
+import PPAC.Migration.Internal.NaturalMultiplicationZero
 
 /-! 算术等词传输及有限参数映射；均由原eqSubst/rename构造证书。 -/
 namespace PPAC.Migration.Internal.NaturalAdditionTransport

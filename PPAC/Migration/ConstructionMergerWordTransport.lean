@@ -6,9 +6,7 @@ import PPAC.Migration.ConstructionMergerCopiesMap
 import PPAC.Migration.ConstructionProbeRawTransportSyntax
 
 namespace PPAC.Migration.ConstructionMergerWordTransport
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionMergerPushout (Presentation)
 open ConstructionProbeRaw (Raw Old Cons)
 open ConstructionProbeRawTransport (Graph)
@@ -21,12 +19,8 @@ open ConstructionBaseMonoid (Divides)
 open ForcingSupportSize (MapsTo Injection)
 open ForcingConditionGraphs (function_input function_unique)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 
 def rightFactorsAt {m : Nat} (GN H y : Fin m) : Project.Formula 1 m :=
@@ -515,129 +509,5 @@ theorem simulation_conservative (hM : FirstOrder.Theory.Models M nativeZF)
   exact he ▸ hCons
 
 end Transport
-
-/-- Reuse the existing complete producer, then certify conservation of its
-actual induced map. All 24 sets/graphs remain internal existential outputs. -/
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
-    {w n zero D mul e P N mulN eN f : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e) (hmN : ForcingDiagramPoset.LeftCancelMonoid N mulN eN)
-    (hP : ConstructionMergerRelations.Prescription n D P) (hValid : ConstructionMergerRelations.Valid n D mul P)
-    (hf : Conservative D N mul mulN f) (hPres : PreservesProducts mul mulN f)
-    (hOne : PureKuratowski.PairMember M e eN f)
-    (hJoins : ConstructionProbeSharedIntersections.ConditionalJoins D mul) :
-    ∃ PN C L projection A W T B G unit O roots CN LN projectionN AN WN TN BN GN unitN ON rootsN H,
-      ConstructionMergerPrescriptionMap.Graph P f PN ∧
-      Presentation w n zero D mul e P C L projection A W T B G unit O roots ∧
-      Presentation w n zero N mulN eN PN CN LN projectionN AN WN TN BN GN unitN ON rootsN ∧
-      Hom W WN G GN unit unitN H ∧ Conservative W WN G GN H ∧ ConstructionProbeMappedPath.NodeMap roots H rootsN ∧
-      ConstructionMergerPushout.TransportSnoc w D L projection N LN projectionN f H ∧
-      ConstructionProbePushout.IsPushout N W WN mulN G GN eN unit unitN O f H ON := by
-  obtain ⟨PN,C,L,projection,A,W,T,B,G,unit,O,roots,CN,LN,projectionN,AN,WN,TN,BN,GN,unitN,ON,rootsN,H,
-    hGraph,hA,hB,hH,hRoots,hSnoc,hPush⟩ := ConstructionMergerPushout.exists_system hM hw hz hzw hm hmN hP hValid hf hPres hOne hJoins
-  have hCons := simulation_conservative hA hB hM hw hz hzw hf hPres hOne
-    (ConstructionMergerPrescriptionMap.mapped hM hGraph) hJoins hH hPush.1 hRoots
-  exact ⟨PN,C,L,projection,A,W,T,B,G,unit,O,roots,CN,LN,projectionN,AN,WN,TN,BN,GN,unitN,ON,rootsN,H,
-    hGraph,hA,hB,hH,hCons,hRoots,hSnoc,hPush⟩
-
-/-- Every constructed set and graph is existentially quantified inside the
-pure-membership sentence, including both Merger carriers and the simulation. -/
-def sourceSentence {m : Nat} (w n zero D mul e P N mulN eN f : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero)) (.imp (.mem (.bound
-    zero) (.bound w)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul e)) (.imp
-    (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid N mulN eN)) (.imp
-    (ConstructionMergerRelations.prescription n D P) (.imp (ConstructionMergerRelations.valid n D mul P) (.imp
-    (ConstructionProbeConservativeSyntax.conservative D N mul mulN f) (.imp
-    (ConstructionProbeLiftHomSyntax.preservesProducts mul mulN f) (.imp (ProjectSyntax.encode id
-    (Source.SetLanguage.edge f e eN)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins D mul)
-    (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionMergerPrescriptionMapSyntax.graph
-    P.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    f.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    23) (.conj (ConstructionMergerPushout.presentation
-    w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    n.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    P.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    22 21 20 19 18 17 16 15 14 13 12) (.conj (ConstructionMergerPushout.presentation
-    w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    n.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    N.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    mulN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    eN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    23 11 10 9 8 7 6 5 4 3 2 1) (.conj (ConstructionProbePushoutSyntax.hom 18 7 15 4 14 3 0) (.conj (ConstructionProbeConservativeSyntax.conservative 18 7 15 4 0) (.conj
-    (ConstructionProbeMappedPathSyntax.nodeMap 12 0 1) (.conj (ConstructionMergerPushout.transportSnoc
-    w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    21 20
-    N.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    10 9
-    f.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    0) (ConstructionProbePushoutSyntax.isPushout
-    N.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    18 7
-    mulN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    15 4
-    eN.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    14 3 13
-    f.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    0 2)))))))))))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-      ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,
-      Project.Formula.isEmpty,
-      ConstructionMergerRelations.prescription_freeClosed,
-      ConstructionMergerRelations.valid_freeClosed,
-      ConstructionProbeConservativeSyntax.conservative_freeClosed,
-      ConstructionProbeLiftHomSyntax.preservesProducts_freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,
-      ConstructionMergerPrescriptionMapSyntax.graph_freeClosed,
-      ConstructionMergerPushout.presentation_freeClosed,
-      ConstructionProbePushoutSyntax.hom_freeClosed,
-      ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,
-      ConstructionMergerPushout.transportSnoc_freeClosed,
-      ConstructionProbePushoutSyntax.isPushout_freeClosed]
-
-theorem source_models {m : Nat} (w n zero D mul e P N mulN eN f : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (sourceSentence w n zero D mul e P N mulN eN f)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (sourceSentence w n zero D mul e P N mulN eN f)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,
-    Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ConstructionMergerRelations.prescription_semantics hM,
-    ConstructionMergerRelations.valid_semantics hM,
-    ConstructionProbeConservativeSyntax.conservative_semantics hM,
-    ConstructionProbeLiftHomSyntax.preservesProducts_semantics hM,
-    ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ConstructionMergerPrescriptionMapSyntax.graph_semantics hM,
-    ConstructionMergerPushout.presentation_semantics hM,
-    ConstructionProbePushoutSyntax.hom_semantics hM,
-    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,
-    ConstructionMergerPushout.transportSnoc_semantics hM,
-    ConstructionProbePushoutSyntax.isPushout_semantics hM]
-  exact exists_system hM
-
-theorem source_kernel_certificate {m : Nat} (w n zero D mul e P N mulN eN f : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (sourceSentence w n zero D mul e P N mulN eN f)) :=
-  ModelTransfer.derives (fun _ hM => source_models w n zero D mul e P N mulN eN f hM)
 
 end PPAC.Migration.ConstructionMergerWordTransport

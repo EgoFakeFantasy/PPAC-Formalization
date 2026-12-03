@@ -41,10 +41,8 @@ private theorem mapped_at {m} {Γ : Context m} (w j t f B D i q : Fin m)
 private theorem identity_edge {m} {Γ : Context m}
     (w f R i : Fin m) (hR : Derives Γ (SyntaxIdentityMapSyntax.identityMap w f R))
     (hi : Derives Γ (.mem i f)) : Derives Γ (edge R i i) := by
-  let E := (Formula.mem (Fin.last m) f.castSucc).conj (valueAt R.castSucc i.castSucc (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) (SyntaxIndexMapSyntax.value_exists w R f f i (.conjL hR) hi)
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := (Formula.mem (Fin.last m) f.castSucc).conj (valueAt R.castSucc i.castSucc (Fin.last m))
+    from (SyntaxIndexMapSyntax.value_exists w R f f i (.conjL hR) hi) in Δ : Γ
   have hd := of_eq (SyntaxRenameTermIdentity.diagonal_rename R Fin.castSucc) (under (.conjR hR) E)
   have he := SyntaxRenameTermIdentity.diagonal_at R.castSucc i.castSucc (Fin.last m) hd (.conjL (.conjR hE))
   exact of_eq (edge_rename R i i Fin.castSucc).symm
@@ -141,14 +139,11 @@ private theorem old_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hZ1 := ZFContext.under hZ T
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw T)
   have hT : Derives Δ T := .hyp (Or.inl rfl)
-  have hd1 := of_eq (ForcingExistChildCode.data_rename w a A B C f j N Q v Fin.castSucc) (under hd T)
-  have hx1 := of_eq (SyntaxVariableSyntax.code_rename true w i x Fin.castSucc) (under hx T)
-  have h2a := of_eq (SyntaxFreeShiftSyntax.shiftMap_rename w A B (v 3) Fin.castSucc) (under h2 T)
-  have h3a := of_eq (SyntaxFreeShiftSyntax.shiftMap_rename w B C (v 4) Fin.castSucc) (under h3 T)
-  have h4a := of_eq (SyntaxIdentityMapSyntax.identityMap_rename w f (v 5) Fin.castSucc) (under h4 T)
-  have h5a := of_eq (SyntaxTermImagePushSyntax.pushed_rename w (v 3) (v 5) A f B f (v 2) a (v 6) Fin.castSucc) (under h5 T)
-  have h7a := of_eq (SyntaxMixedImageLiftSyntax.lifted_rename w (v 4) (v 5) (v 6) (v 7) a f B f A C (v 1) (v 8) (v 9) Fin.castSucc) (under h7 T)
-  have heFa := of_eq (edge_rename (v 2) pred x Fin.castSucc) (under heF T)
+  move_facts (under · T) with [hd => hd1 : ForcingExistChildCode.data_rename,
+    hx => hx1 : SyntaxVariableSyntax.code_rename, h2 => h2a : SyntaxFreeShiftSyntax.shiftMap_rename,
+    h3 => h3a : SyntaxFreeShiftSyntax.shiftMap_rename, h4 => h4a : SyntaxIdentityMapSyntax.identityMap_rename,
+    h5 => h5a : SyntaxTermImagePushSyntax.pushed_rename, h7 => h7a : SyntaxMixedImageLiftSyntax.lifted_rename,
+    heF => heFa : edge_rename]
   have hiA := under hi T
   have hIA := of_eq (successor_rename I i Fin.castSucc) (under hI T)
   have heIA := shift_edge w.castSucc A.castSucc B.castSucc (v 3).castSucc i.castSucc I.castSucc h2a hiA hIA
@@ -192,9 +187,7 @@ def point {m} (w a A C f j : Fin m) (p : Fin 8 → Fin m) (v : Fin 12 → Fin m)
     ((SyntaxCodedMixedTermSyntax.substituted w (v 10) (v 11) A f C f (p 0) (p 1)).iff
       (SyntaxVariableSyntax.code true w (p 5) (p 1))))))
 
-theorem point_rename {m l} (w a A C f j : Fin m) (p : Fin 8 → Fin m) (v : Fin 12 → Fin m) (r : Fin m → Fin l) :
-    (point w a A C f j p v).rename r =
-      point (r w) (r a) (r A) (r C) (r f) (r j) (fun i => r (p i)) (fun i => r (v i)) := by
+derive_rename point {m l} (w a A C f j : Fin m) (p : Fin 8 → Fin m) (v : Fin 12 → Fin m) (r : Fin m → Fin l) by
   simp only [point, Formula.rename, Formula.iff, empty_rename, successor_rename,
     SyntaxVariableSyntax.code_rename, SyntaxCodedMixedTermSyntax.substituted_rename, Formula.neg]
 
@@ -209,22 +202,18 @@ private theorem point_from_data {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     exact head (ZFContext.add hZ _) w a A B C f j N Q (p 0) (p 1) (p 2) v
       (add hw _) (add hd _) (.conjR h) (.conjL h)
   · apply Derives.conjI
-    · apply Derives.impI
-      let E := (Formula.mem j f).conj ((SyntaxVariableSyntax.code false w j (p 0)).conj
-        ((empty (p 6)).conj (successor (p 7) (p 6))))
-      have h : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+    · assume_object E : (Formula.mem j f).conj ((SyntaxVariableSyntax.code false w j (p 0)).conj
+        ((empty (p 6)).conj (successor (p 7) (p 6)))) with_fact h
       exact free_selected (ZFContext.add hZ _) w a A B C f j N Q (p 0) (p 1) (p 6) (p 7) v
         (add hw _) (add hd _) (.conjL (.conjR h)) (.conjL h) (.conjL (.conjR (.conjR h))) (.conjR (.conjR (.conjR h)))
     · apply Derives.conjI
-      · apply Derives.impI
-        let E := (Formula.mem (p 2) f).conj ((SyntaxVariableSyntax.code false w (p 2) (p 0)).conj (Formula.equal (p 2) j).neg)
-        have h : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+      · assume_object E : (Formula.mem (p 2) f).conj ((SyntaxVariableSyntax.code false w (p 2) (p 0)).conj (Formula.equal (p 2) j).neg)
+          with_fact h
         exact free_other (ZFContext.add hZ _) w a A B C f j N Q (p 0) (p 1) (p 2) v
           (add hw _) (add hd _) (.conjL (.conjR h)) (.conjL h) (.conjR (.conjR h))
-      · apply Derives.impI
-        let E := (Formula.mem (p 3) a).conj ((Formula.mem (p 2) A).conj ((successor (p 2) (p 3)).conj
+      · assume_object E : (Formula.mem (p 3) a).conj ((Formula.mem (p 2) A).conj ((successor (p 2) (p 3)).conj
           ((successor (p 4) (p 2)).conj ((successor (p 5) (p 4)).conj (SyntaxVariableSyntax.code true w (p 2) (p 0))))))
-        have h : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+          with_fact h
         exact old_bound (ZFContext.add hZ _) w a A B C f j N Q (p 0) (p 1) (p 2) (p 3) (p 4) (p 5) v
           (add hw _) (add hd _) (.conjR (.conjR (.conjR (.conjR (.conjR h))))) (.conjL h)
           (.conjL (.conjR h)) (.conjL (.conjR (.conjR h))) (.conjL (.conjR (.conjR (.conjR h))))
@@ -237,9 +226,7 @@ private def lawsBody {m} (w a A C f j : Fin m) (v : Fin 12 → Fin m) : Formula 
 def laws {m} (w a A C f j : Fin m) (v : Fin 12 → Fin m) : Formula m :=
   OriginalUniversalBlock.allMany 8 (lawsBody w a A C f j v)
 
-theorem laws_rename {m l} (w a A C f j : Fin m) (v : Fin 12 → Fin m) (r : Fin m → Fin l) :
-    (laws w a A C f j v).rename r =
-      laws (r w) (r a) (r A) (r C) (r f) (r j) (fun i => r (v i)) := by
+derive_rename laws {m l} (w a A C f j : Fin m) (v : Fin 12 → Fin m) (r : Fin m → Fin l) by
   simp only [laws, OriginalUniversalBlock.allMany_rename, lawsBody, point_rename, lift_old, lift_slot]
 
 theorem from_data {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -256,53 +243,5 @@ theorem at_laws {m} {Γ : Context m} (w a A C f j : Fin m) (v : Fin 12 → Fin m
     (hl : Derives Γ (laws w a A C f j v)) : Derives Γ (point w a A C f j p v) :=
   of_eq (by simp only [lawsBody, point_rename, assign_old, assign_slot])
     (OriginalUniversalBlock.at_many 8 _ p hl)
-
-private def resultBody {m} (w a A B C f j N Q : Fin m) : Formula (m+12) :=
-  (ForcingExistChildCode.body w a A B C f j N Q).conj
-    (laws (old 12 w) (old 12 a) (old 12 A) (old 12 C) (old 12 f) (old 12 j) (slot 12))
-
-def result {m} (w a A B C f j N Q : Fin m) : Formula m :=
-  existsMany 12 (resultBody w a A B C f j N Q)
-
-theorem result_rename {m l} (w a A B C f j N Q : Fin m) (r : Fin m → Fin l) :
-    (result w a A B C f j N Q).rename r =
-      result (r w) (r a) (r A) (r B) (r C) (r f) (r j) (r N) (r Q) := by
-  simp only [result, existsMany_rename, resultBody, Formula.rename, ForcingExistChildCode.body,
-    ForcingExistChildCode.data_rename, laws_rename, lift_old, lift_slot]
-
-theorem derive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w a A B C f j N Q : Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (ForcingExistChildCode.compiled w a A B C f j N Q)) :
-    Derives Γ (result w a A B C f j N Q) := by
-  let D := ForcingExistChildCode.body w a A B C f j N Q
-  let Δ := Context.add D (raisedContext 12 Γ)
-  apply HornBinderRules.eliminate_many 12 D _ hc
-  have hD : Derives Δ D := .hyp (Or.inl rfl)
-  have hl := from_data (HornBinderRules.zf_body 12 hZ D) (old 12 w) (old 12 a) (old 12 A) (old 12 B)
-    (old 12 C) (old 12 f) (old 12 j) (old 12 N) (old 12 Q) (slot 12)
-    (of_eq (omega_rename w (old 12)) (HornBinderRules.under_body 12 hw D)) hD
-  have ho : Derives Δ (result (old 12 w) (old 12 a) (old 12 A) (old 12 B) (old 12 C)
-      (old 12 f) (old 12 j) (old 12 N) (old 12 Q)) := by
-    apply HornBinderRules.intro_many 12 _ (slot 12)
-    exact of_eq (by simp only [resultBody, D, ForcingExistChildCode.body, Formula.rename,
-      ForcingExistChildCode.data_rename, laws_rename, assign_old, assign_slot]) (.conjI hD hl)
-  exact of_eq (result_rename w a A B C f j N Q (old 12)).symm ho
-
-def input {m} (w a A B C f j N Q : Fin m) : Formula m :=
-  (omega w).conj (ForcingExistChildCode.compiled w a A B C f j N Q)
-
-def sentence {m} (w a A B C f j N Q : Fin m) : Source.Sentence :=
-  ((input w a A B C f j N Q).imp (result w a A B C f j N Q)).close
-
-theorem kernel_certificate {m} (w a A B C f j N Q : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence w a A B C f j N Q)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := input w a A B C f j N Q
-  let Γ := Context.add E (Source.SetLanguage.ZF.at m)
-  have h : Derives Γ E := .hyp (Or.inl rfl)
-  exact derive (ZFContext.add (ZFContext.source_ZF m) E) w a A B C f j N Q (.conjL h) (.conjR h)
 
 end PPAC.Migration.ForcingExistChildTerms

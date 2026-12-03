@@ -15,12 +15,6 @@ def codedLift {m} (w a c k u v l : Fin m) : Formula m := .ex (.ex (body w a c k 
 def existsLiftCode {m} (w a c k u v : Fin m) : Formula m := .ex
   (codedLift w.castSucc a.castSucc c.castSucc k.castSucc u.castSucc v.castSucc (Fin.last m))
 
-def fiber {m} (w a c k u v : Fin m) : Formula m := .ex
-  ((codedLift w.castSucc a.castSucc c.castSucc k.castSucc u.castSucc v.castSucc (Fin.last m)).conj
-    (.all ((codedLift w.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc k.castSucc.castSucc
-      u.castSucc.castSucc v.castSucc.castSucc (Fin.last (m+1))).imp
-        (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
-
 def outputAt {m} (w r a c u v l : Fin m) : Formula m := .ex
   ((lifted w.castSucc r.castSucc a.castSucc c.castSucc u.castSucc v.castSucc (Fin.last m)).conj
     (encoded w.castSucc (Fin.last m) u.castSucc v.castSucc l.castSucc))
@@ -29,17 +23,11 @@ theorem codedLift_rename {m n} (w a c k u v l : Fin m) (ρ : Fin m → Fin n) :
     (codedLift w a c k u v l).rename ρ = codedLift (ρ w) (ρ a) (ρ c) (ρ k) (ρ u) (ρ v) (ρ l) := by
   simp only [codedLift, body, Formula.rename, encoded_rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsLiftCode_rename {m n} (w a c k u v : Fin m) (ρ : Fin m → Fin n) :
-    (existsLiftCode w a c k u v).rename ρ = existsLiftCode (ρ w) (ρ a) (ρ c) (ρ k) (ρ u) (ρ v) := by
-  simp only [existsLiftCode, Formula.rename, codedLift_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsLiftCode {m n} (w a c k u v) with ρ using
+  [Formula.rename, codedLift_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem fiber_rename {m n} (w a c k u v : Fin m) (ρ : Fin m → Fin n) :
-    (fiber w a c k u v).rename ρ = fiber (ρ w) (ρ a) (ρ c) (ρ k) (ρ u) (ρ v) := by
-  simp only [fiber, Formula.rename, codedLift_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem outputAt_rename {m n} (w r a c u v l : Fin m) (ρ : Fin m → Fin n) :
-    (outputAt w r a c u v l).rename ρ = outputAt (ρ w) (ρ r) (ρ a) (ρ c) (ρ u) (ρ v) (ρ l) := by
-  simp only [outputAt, Formula.rename, lifted_rename, encoded_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename outputAt {m n} (w r a c u v l) with ρ using
+  [Formula.rename, lifted_rename, encoded_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_lift {m} {Γ : Context m} (w r g a c k u v l : Fin m)
     (hk : Derives Γ (encoded w r a c k)) (hg : Derives Γ (lifted w r a c u v g))

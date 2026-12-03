@@ -20,9 +20,8 @@ theorem application_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply HornApplicationRules.eliminate_application consArguments w r V _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 7 (ZFContext.add hZ E) B
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ (p.rename (old 7)) := HornBinderRules.under_body 7 (add hp E) B
-    have hw1 : Derives Δ (omega (old 7 w)) := of_eq (omega_rename w (old 7)) (lift hw)
-    have hc1 : Derives Δ (OriginalTransformRowSyntax.row 2 (old 7 w) (old 7 mode) (old 7 depth) (old 7 parameter) (old 7 input) (old 7 output) (old 7 r)) := of_eq (OriginalTransformRowSyntax.row_rename 2 _ _ _ _ _ _ _ (old 7)) (lift hc)
-    have hv1 : Derives Δ (HornUniversalTraceSyntax.value (old 7 w) (old 7 V)) := of_eq (HornUniversalTraceSyntax.value_rename w V (old 7)) (lift hv)
+    move_facts lift with [hw => hw1, hc => hc1 : OriginalTransformRowSyntax.row_rename,
+      hv => hv1 : HornUniversalTraceSyntax.value_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hmatrix := Derives.impE (.conjL (HornUniversalTraceRules.matrix_iff consArguments (old 7 w) (old 7 V) (old 7 r) (slot 7) hv1)) (.conjR (.conjR hB))
     have he := OriginalArgumentsMetadata.cons_metadata hZ1 _ _ _ _ _ _ _ (slot 7) hw1 (.conjL hB) (.conjL hmatrix) hc1
@@ -39,9 +38,8 @@ theorem application_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply HornBinderRules.eliminate_many 4 B _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 4 (ZFContext.add hZ E) B
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ (p.rename (old 4)) := HornBinderRules.under_body 4 (add hp E) B
-    have hw1 : Derives Δ (omega (old 4 w)) := of_eq (omega_rename w (old 4)) (lift hw)
-    have hc1 : Derives Δ (OriginalTransformRowSyntax.row 2 (old 4 w) (old 4 mode) (old 4 depth) (old 4 parameter) (old 4 input) (old 4 output) (old 4 r)) := of_eq (OriginalTransformRowSyntax.row_rename 2 _ _ _ _ _ _ _ (old 4)) (lift hc)
-    have hv1 : Derives Δ (HornUniversalTraceSyntax.value (old 4 w) (old 4 V)) := of_eq (HornUniversalTraceSyntax.value_rename w V (old 4)) (lift hv)
+    move_facts lift with [hw => hw1, hc => hc1 : OriginalTransformRowSyntax.row_rename,
+      hv => hv1 : HornUniversalTraceSyntax.value_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hfirst := Derives.conjL (Derives.conjR hB)
     have hrest := Derives.conjR (Derives.conjR hB)

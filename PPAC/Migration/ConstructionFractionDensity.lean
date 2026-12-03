@@ -1,18 +1,13 @@
 /- Dense ordered fraction input for the pinned Base.height/cost real
 interpretation. The internal mediant (a+c)/(b+d) supplies the witness.
 All arithmetic laws are consumed from the existing native ZF library. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionFractionOrder
 
 namespace PPAC.Migration.ConstructionFractionDensity
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 abbrev Add (hM : FirstOrder.Theory.Models M nativeZF) (a b s : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).IsOrdinalAddition (KuratowskiZF.interpretation hM) s a b
@@ -23,13 +18,9 @@ def Lt (hM : FirstOrder.Theory.Models M nativeZF) (w q r : M.Carrier .set) : Pro
 def lt {m : Nat} (w q r : Fin m) : Project.Formula 1 m :=
   .conj (le w q r) (.neg (le w r q))
 
-theorem lt_freeClosed {m : Nat} (w q r : Fin m) : (lt w q r).FreeClosed := by
-  simp -implicitDefEqProofs [lt,Definitional.Formula.FreeClosed,le_freeClosed]
-
-theorem lt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w q r : Fin m) :
-    Project.Formula.satisfies env (lt w q r) ↔ Lt hM (env.bound w) (env.bound q) (env.bound r) := by
-  simp only [lt,Lt,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_neg_iff,le_semantics hM]
+interpret_project_formula lt {m} (w q r) ↔ Lt hM
+  closed_with [le_freeClosed]
+  interpreted_with [le_semantics hM]
 
 theorem lt_irrefl {hM : FirstOrder.Theory.Models M nativeZF} {w q : M.Carrier .set} : ¬ Lt hM w q q :=
   fun h => h.2 h.1
@@ -135,26 +126,5 @@ theorem dense (hM : FirstOrder.Theory.Models M nativeZF) {w q r : M.Carrier .set
       (add_comm hM hw hAd hCd hleft') (add_comm hM hw hCb hCd hright')
   exact ⟨s,⟨ac,bd,hS⟩,(lt_iff_products hM hw hq hS habd hacb).mpr hineq,
     (lt_iff_products hM hw hS hr hacd hcbd).mpr hineq'⟩
-
-def densitySentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 1 (.imp (Project.Formula.isOmega (.bound 0))
-    (.forallE (.forallE (.imp (lt (2 : Fin 3) 1 0) (.existsE
-      (.conj (fraction (3 : Fin 4) 0) (.conj (lt (3 : Fin 4) 2 0) (lt (3 : Fin 4) 0 1))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,lt_freeClosed,fraction_freeClosed]
-
-theorem density_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence densitySentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) densitySentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound]
-  intro hw
-  simp only [Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,lt_semantics hM,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,fraction_semantics hM]
-  exact fun q r hqr => dense hM hw hqr
-
-theorem density_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence densitySentence) := ModelTransfer.derives (fun _ hM => density_models hM)
 
 end PPAC.Migration.ConstructionFractionDensity

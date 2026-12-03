@@ -8,13 +8,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem recursor_domain_subst {n m} {Γ : Context m} (q : Formula (n+3)) (τ : Fin n → Fin m) (f d e : Fin m)
     (he : Derives Γ (.equal d e)) (hf : Derives Γ (OrdinalRecursionSyntax.recursor q τ f d)) :
-    Derives Γ (OrdinalRecursionSyntax.recursor q τ f e) := by
-  have hi : Derives Γ ((OrdinalRecursionSyntax.recursor q (paramsUp τ) f.castSucc (Fin.last m)).instantiate d) := by
-    simpa only [Formula.instantiate, OrdinalRecursionSyntax.recursor_rename, paramsUp,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hf
-  have hout := Derives.eqSubst (OrdinalRecursionSyntax.recursor q (paramsUp τ) f.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, OrdinalRecursionSyntax.recursor_rename, paramsUp,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hout
+    Derives Γ (OrdinalRecursionSyntax.recursor q τ f e) :=
+  OrdinalRecursionSuccessorUnique.recursor_subst_domain q τ f d e he hf
 
 theorem edge_graph_subst {m} {Γ : Context m} (f g r y : Fin m)
     (he : Derives Γ (.equal f g)) (hf : Derives Γ (edge f r y)) : Derives Γ (edge g r y) := by
@@ -67,10 +62,7 @@ theorem evaluation_unique {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n
   let Y := witness p ρ w a r y
   let Γy := Context.add Y (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_evaluation p ρ w a r y _ hy
-  have heY : Derives Γy (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using OrderedPairElimination.under_two he Y
-  have hwY : Derives Γy (omega w.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw Y
+  move_facts (OrderedPairElimination.under_two · Y) with [he => heY : closed_rename, hw => hwY]
   have hrY : Derives Γy (.mem r.castSucc.castSucc w.castSucc.castSucc) := OrderedPairElimination.under_two hr Y
   have hordY : Derives Γy (.all ((Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).imp (ordinal (Fin.last (m+2))))) := by
     simpa only [Formula.raise, Formula.rename, ordinal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc] using OrderedPairElimination.under_two hord Y

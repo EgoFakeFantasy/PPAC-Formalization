@@ -16,24 +16,9 @@ def hasOutput {m} (w n i : Fin m) : Formula m := .ex
 
 def rejected {m} (w n i : Fin m) : Formula m := (hasOutput w n i).neg
 
-def checked {m} (w n i y : Fin m) : Formula m :=
-  ((Formula.mem n w).conj (.mem i w)).conj (returned w n i y)
-
 theorem returned_rename {m k} (w n i y : Fin m) (ρ : Fin m → Fin k) :
     (returned w n i y).rename ρ = returned (ρ w) (ρ n) (ρ i) (ρ y) := by
   simp only [returned, body, Formula.rename, iteration_rename, selected_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem hasOutput_rename {m k} (w n i : Fin m) (ρ : Fin m → Fin k) :
-    (hasOutput w n i).rename ρ = hasOutput (ρ w) (ρ n) (ρ i) := by
-  simp only [hasOutput, Formula.rename, returned_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem rejected_rename {m k} (w n i : Fin m) (ρ : Fin m → Fin k) :
-    (rejected w n i).rename ρ = rejected (ρ w) (ρ n) (ρ i) := by
-  simp only [rejected, Formula.neg, Formula.rename, hasOutput_rename]
-
-theorem checked_rename {m k} (w n i y : Fin m) (ρ : Fin m → Fin k) :
-    (checked w n i y).rename ρ = checked (ρ w) (ρ n) (ρ i) (ρ y) := by
-  simp only [checked, Formula.rename, returned_rename]
 
 theorem intro_returned {m} {Γ : Context m} (w n i y t : Fin m)
     (ht : Derives Γ (iteration false w n i t)) (hy : Derives Γ (selected true w t y)) :

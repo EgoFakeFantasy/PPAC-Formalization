@@ -4,18 +4,12 @@ import PPAC.Migration.ConstructibleSource
 import PPAC.Migration.ForcingFormula
 
 namespace PPAC.Migration.ForcingConstructible
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 800000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 private abbrev raw (M : FirstOrder.Structure.{0,0,0,u} ℒ) := Project.FirstOrderSemantics.reduct M
 private abbrev L {M : FirstOrder.Structure.{0,0,0,u} ℒ} (hM : FirstOrder.Theory.Models M nativeZF) :=
@@ -60,23 +54,6 @@ private theorem order_in_l {k : Nat} (hM : FirstOrder.Theory.Models M nativeZF)
   have h := ConstructibleSource.relative_realize hM R (Fin.lastCases y (Fin.lastCases x v))
   rw [val_last, val_last] at h
   exact h
-
-/-- Every member of the same carrier in L is still in L. Its actual
-reflexivity and transitivity therefore give the ambient preorder. -/
-theorem preorder_in_l {k : Nat} (hM : FirstOrder.Theory.Models M nativeZF)
-    (R : Formula (k+2)) (v : Fin k → ElemL hM) (P : ElemL hM)
-    (pre : ForcingAtomicBasic.PreorderOn (M := L hM) R v P) :
-    ForcingAtomicBasic.PreorderOn (M := M) (relative R) (fun i => (v i).val) P.val := by
-  let lift (x : M.Carrier .set) (hx : (raw M).mem x P.val) : ElemL hM :=
-    ⟨x, member_l hM P.property hx⟩
-  constructor
-  · intro x hx
-    exact (order_in_l hM R v (lift x hx) (lift x hx)).mpr (pre.1 (lift x hx) hx)
-  · intro x y z hx hy hz hxy hyz
-    have xy := (order_in_l hM R v (lift x hx) (lift y hy)).mp hxy
-    have yz := (order_in_l hM R v (lift y hy) (lift z hz)).mp hyz
-    exact (order_in_l hM R v (lift x hx) (lift z hz)).mpr
-      (pre.2 (lift x hx) (lift y hy) (lift z hz) hx hy hz xy yz)
 
 theorem predicate_in_l {k : Nat} (hM : FirstOrder.Theory.Models M nativeZF)
     (H : Formula (k+1)) (v : Fin k → ElemL hM) (x : ElemL hM) :
@@ -256,43 +233,5 @@ theorem atomic_iff {k : Nat} (hM : FirstOrder.Theory.Models M nativeZF)
   cases equality
   · exact atPair.1
   · exact atPair.2
-
-/-- Lift the original forcing clauses from L with the same condition carrier.
-The ambient name predicate is checked against the name predicate of the inner model. -/
-theorem basic_force_iff {k n : Nat} (hM : FirstOrder.Theory.Models M nativeZF)
-    (R : Formula (k+2)) (H D : Formula (k+1)) (v : Fin k → ElemL hM)
-    (hDom : ∀ x : M.Carrier .set, ForcingClassEvaluation.Predicate (M := M) D (fun i => (v i).val) x ↔
-      ∃ y : ElemL hM, y.val = x ∧ ForcingClassEvaluation.Predicate (M := L hM) H v y)
-    (P : ElemL hM) (a : ForcingFormula.Basic n) (names : Fin n → ElemL hM) (p : ElemL hM)
-    (hp : (raw (L hM)).mem p P) :
-    ForcingFormula.BasicForce (M := M) (relative R) D (fun i => (v i).val) (fun i => (names i).val) P.val p.val a ↔
-      ForcingFormula.BasicForce (M := L hM) R H v names P p a := by
-  induction a generalizing p with
-  | bot => rfl
-  | mem x y => exact atomic_iff hM R v P (names x) (names y) p hp false
-  | equal x y => exact atomic_iff hM R v P (names x) (names y) p hp true
-  | conj a b ihA ihB => exact and_congr (ihA names p hp) (ihB names p hp)
-  | neg a ih =>
-    constructor
-    · intro h q hq hqp proof
-      exact h q.val hq ((order_in_l hM R v q p).mpr hqp) ((ih names q hq).mpr proof)
-    · intro h q hq hqp proof
-      let qL : ElemL hM := ⟨q, member_l hM P.property hq⟩
-      exact h qL hq ((order_in_l hM R v qL p).mp hqp) ((ih names qL hq).mp proof)
-  | ex a ih =>
-    constructor
-    · intro h q hq hqp
-      obtain ⟨r,hr,hrq,x,hx,body⟩ := h q.val hq ((order_in_l hM R v q p).mpr hqp)
-      let rL : ElemL hM := ⟨r, member_l hM P.property hr⟩
-      obtain ⟨xL,same,hxL⟩ := (hDom x).mp hx
-      refine ⟨rL,hr,(order_in_l hM R v rL q).mp hrq,xL,hxL,(ih (Fin.lastCases xL names) rL hr).mp ?_⟩
-      rw [val_last, same]
-      exact body
-    · intro h q hq hqp
-      let qL : ElemL hM := ⟨q, member_l hM P.property hq⟩
-      obtain ⟨r,hr,hrq,x,hx,body⟩ := h qL hq ((order_in_l hM R v qL p).mp hqp)
-      refine ⟨r.val,hr,(order_in_l hM R v r qL).mpr hrq,x.val,(hDom x.val).mpr ⟨x,rfl,hx⟩,?_⟩
-      rw [← val_last (hM := hM) names x]
-      exact (ih (Fin.lastCases x names) r hr).mpr body
 
 end PPAC.Migration.ForcingConstructible

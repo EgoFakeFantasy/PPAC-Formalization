@@ -3,7 +3,6 @@ import PPAC.Migration.Internal.NaturalAdditionMonotone
 /-! 非零乘积与零因子刻画，实际读取非零乘数的内部前驱及旧积。 -/
 namespace PPAC.Migration.Internal.NaturalMultiplicationPositive
 open Source SourceAlgebra SourceLogic OmegaSyntax ZFArithmetic
-open NaturalAdditionSyntax (sum sum_rename)
 open NaturalMultiplicationSyntax (product product_rename)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
@@ -11,9 +10,7 @@ theorem nonzero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n p : Fin
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
     (ha0 : Derives Γ (empty a).neg) (hn0 : Derives Γ (empty n).neg) (hp : Derives Γ (product w a n p)) :
     Derives Γ (empty p).neg := by
-  apply Derives.impI
-  let M := empty p
-  let Γm := Context.add M Γ
+  assume_object M : empty p in_context Γm := Γ
   have hd := OmegaStructureAlgebra.decomposition_at w n
     (OmegaStructureInduction.decomposition w (ZFContext.separation hZ OmegaStructureSyntax.splitMatrix) hw) hn
   have ht := OmegaStructureAlgebra.nonzero_predecessor w n hd hn0
@@ -47,33 +44,4 @@ theorem nonzero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n p : Fin
   have hp0 : Derives Δ (empty p.castSucc.castSucc) := by
     simpa only [M, Formula.raise, empty_rename] using under (under (Derives.hyp (Γ := Γm) (Or.inl rfl)) T) Q
   exact .impE (empty_at p.castSucc.castSucc (Fin.last (m+1)) hp0) hmem
-
-theorem zero_left_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n p : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
-    (ha0 : Derives Γ (empty a)) (hp : Derives Γ (product w a n p)) : Derives Γ (empty p) := by
-  have hall := NaturalMultiplicationZero.all_left_zero (ZFContext.arithmetic hZ) w a (ZFContext.recAdd hZ) (ZFContext.recMul hZ)
-    (ZFContext.separation hZ NaturalMultiplicationZero.matrix) hw ha0
-  have hi : Derives Γ ((Formula.mem n w).imp (product w a n a)) := by
-    simpa only [Formula.instantiate, Formula.rename, product_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.allE n hall
-  have heq := mul_unique hZ w a n p a hw ha hn hp (.impE hi hn)
-  exact NaturalMultiplicationLaws.empty_subst a p (eq_symm heq) ha0
-
-theorem zero_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n p : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w)) (hp : Derives Γ (product w a n p)) :
-    Derives Γ ((empty p).iff ((empty a).disj (empty n))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    apply SourcePropositional.by_cases (empty a) ((empty a).disj (empty n))
-    · exact .disjL (.hyp (Or.inl rfl))
-    · apply Derives.disjR
-      apply Derives.classical
-      let Δ := Context.add (empty n).neg (Context.add (empty a).neg (Context.add (empty p) Γ))
-      have hZ3 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add hZ _) _) _
-      have hbad := nonzero hZ3 w a n p (add (add (add hw _) _) _) (add (add (add ha _) _) _) (add (add (add hn _) _) _)
-        (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl)) (add (add (add hp _) _) _)
-      exact .impE hbad (.hyp (Or.inr (Or.inr (Or.inl rfl))))
-  · apply Derives.impI
-    apply Derives.disjE (.hyp (Or.inl rfl))
-    · exact zero_left_output (ZFContext.add (ZFContext.add hZ _) _) _ _ _ _ (add (add hw _) _) (add (add ha _) _) (add (add hn _) _) (.hyp (Or.inl rfl)) (add (add hp _) _)
-    · exact NaturalMultiplicationLaws.zero_forward w a n p (.hyp (Or.inl rfl)) (add (add hp _) _)
 end PPAC.Migration.Internal.NaturalMultiplicationPositive

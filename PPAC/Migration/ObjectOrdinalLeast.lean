@@ -10,11 +10,6 @@ def existenceSentence {n} (p : Formula (n+1)) : Source.Sentence :=
 def uniquenessSentence {n} (p : Formula (n+1)) : Source.Sentence :=
   ((has p (id : Fin n → Fin n)).imp (fiber p id)).close
 
-def equalitySentence {n} (p : Formula (n+1)) : Source.Sentence :=
-  ((least p (fun i => i.castSucc.castSucc) (Fin.last n).castSucc).imp
-    ((least p (fun i => i.castSucc.castSucc) (Fin.last (n+1))).imp
-      (.equal (Fin.last n).castSucc (Fin.last (n+1))))).close
-
 theorem source_existence {n} (p : Formula (n+1)) : Derives (Source.SetLanguage.ZF.at 0) (existenceSentence p) := by
   apply close_derives
   apply Derives.impI
@@ -40,13 +35,6 @@ theorem source_uniqueness {n} (p : Formula (n+1)) : Derives (Source.SetLanguage.
     simpa only [Reverse.source_rename_id] using hi
   exact OrdinalLeastLogic.fiber_of_exists p id (.impE he (.hyp (Or.inl rfl)))
 
-theorem source_equality {n} (p : Formula (n+1)) : Derives (Source.SetLanguage.ZF.at 0) (equalitySentence p) := by
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  exact OrdinalLeastLogic.least_values_equal p (fun i => i.castSucc.castSucc)
-    (Fin.last n).castSucc (Fin.last (n+1)) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
 theorem existence_kernel_certificate {n} (p : Formula (n+1)) :
     YesMetaZFC.Logic.FirstOrder.Derives (TheoryTransport.theory Source.SetLanguage.ZF) []
       (Translation.sentence (existenceSentence p)) := TheoryTransport.sentence (source_existence p)
@@ -54,20 +42,4 @@ theorem existence_kernel_certificate {n} (p : Formula (n+1)) :
 theorem native_existence {n} (p : Formula (n+1)) :
     YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (existenceSentence p)) :=
   ZFReplay.replay (existence_kernel_certificate p)
-
-theorem uniqueness_kernel_certificate {n} (p : Formula (n+1)) :
-    YesMetaZFC.Logic.FirstOrder.Derives (TheoryTransport.theory Source.SetLanguage.ZF) []
-      (Translation.sentence (uniquenessSentence p)) := TheoryTransport.sentence (source_uniqueness p)
-
-theorem native_uniqueness {n} (p : Formula (n+1)) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (uniquenessSentence p)) :=
-  ZFReplay.replay (uniqueness_kernel_certificate p)
-
-theorem equality_kernel_certificate {n} (p : Formula (n+1)) :
-    YesMetaZFC.Logic.FirstOrder.Derives (TheoryTransport.theory Source.SetLanguage.ZF) []
-      (Translation.sentence (equalitySentence p)) := TheoryTransport.sentence (source_equality p)
-
-theorem native_equality {n} (p : Formula (n+1)) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (equalitySentence p)) :=
-  ZFReplay.replay (equality_kernel_certificate p)
 end PPAC.Migration.ObjectOrdinalLeast

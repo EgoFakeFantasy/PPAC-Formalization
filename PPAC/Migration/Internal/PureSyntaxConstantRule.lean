@@ -70,8 +70,7 @@ theorem application_nullary_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence 
   let B := HornApplicationSyntax.body (ObjectFormulaSyntax.constantRule (SyntaxAtomSyntax.nullaryTag truth)) w r R
   let Δ := Context.add B (raisedContext 2 Γ)
   apply HornApplicationRules.eliminate_application (ObjectFormulaSyntax.constantRule (SyntaxAtomSyntax.nullaryTag truth)) w r R _ ha
-  have hw1 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw B)
-  have hr1 : Derives Δ (PureSyntaxTrace.formulaRow (old 2 w) (old 2 b) (old 2 f) (old 2 n) (old 2 r)) := of_eq (PureSyntaxTrace.formulaRow_rename w b f n r (old 2)) (HornBinderRules.under_body 2 hr B)
+  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw1, hr => hr1 : PureSyntaxTrace.formulaRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ht := matrix_nullary (HornBinderRules.zf_body 2 hZ B) truth _ _ _ _ _ _ (slot 2) hw1 (.conjL hB) hr1 (.conjR (.conjR hB))
   exact of_eq (SyntaxAtomSyntax.nullary_rename truth w b f n (old 2)).symm ht
@@ -83,8 +82,7 @@ theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tru
   let B := HornApplicationSyntax.body (ObjectFormulaSyntax.constantRule (SyntaxAtomSyntax.nullaryTag truth)) w r R
   let Δ := Context.add B (raisedContext 2 Γ)
   apply HornApplicationRules.eliminate_application (ObjectFormulaSyntax.constantRule (SyntaxAtomSyntax.nullaryTag truth)) w r R _ ha
-  have hw1 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw B)
-  have hr1 : Derives Δ (PureSyntaxTrace.formulaRow (old 2 w) (old 2 b) (old 2 f) (old 2 n) (old 2 r)) := of_eq (PureSyntaxTrace.formulaRow_rename w b f n r (old 2)) (HornBinderRules.under_body 2 hr B)
+  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw1, hr => hr1 : PureSyntaxTrace.formulaRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ht := matrix_sound (HornBinderRules.zf_body 2 hZ B) truth _ _ _ _ _ _ (slot 2) hw1 (.conjL hB) hr1 (.conjR (.conjR hB))
   exact of_eq (FormulaCodeSyntax.formulaCode_rename w n b f (old 2)).symm ht

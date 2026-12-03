@@ -15,23 +15,19 @@ def codeBody {m} (w a b B : Fin m) : Formula (m+2) :=
 
 def actualCodes {m} (w a b B : Fin m) : Formula m := .ex (.ex (codeBody w a b B))
 
-theorem actualCodes_rename {m k} (w a b B : Fin m) (ρ : Fin m → Fin k) :
-    (actualCodes w a b B).rename ρ = actualCodes (ρ w) (ρ a) (ρ b) (ρ B) := by
-  simp only [actualCodes, codeBody, Formula.rename, identityCode_rename, shiftCode_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename actualCodes {m k} (w a b B) with ρ using
+  [codeBody, Formula.rename, identityCode_rename, shiftCode_rename, Formula.liftRen, Fin.lastCases_last,
+   Fin.lastCases_castSucc]
 
 theorem actual_codes_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b B : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w))
     (hB : Derives Γ (successor B b)) : Derives Γ (actualCodes w a b B) := by
-  let R := identityCode w.castSucc a.castSucc (Fin.last m)
-  let Ξ := Context.add R (Context.image Formula.raise Γ)
-  apply Derives.exE (p := R) (SyntaxIdentityCode.exists_code hZ w a hw ha)
+  obtain_object R := identityCode w.castSucc a.castSucc (Fin.last m)
+    from (SyntaxIdentityCode.exists_code hZ w a hw ha) in Ξ : Γ
   have hs : Derives Ξ (SyntaxFreeShiftSyntax.existsCode w.castSucc b.castSucc B.castSucc) :=
     of_eq (SyntaxFreeShiftSyntax.existsCode_rename w b B Fin.castSucc)
       (under (SyntaxFreeShiftCode.exists_code hZ w b B hw hb hB) R)
-  let S := shiftCode w.castSucc.castSucc b.castSucc.castSucc B.castSucc.castSucc (Fin.last (m+1))
-  let Δ := Context.add S (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := S) hs
+  obtain_object S := shiftCode w.castSucc.castSucc b.castSucc.castSucc B.castSucc.castSucc (Fin.last (m+1)) from hs in Δ : Ξ
   have hr : Derives Ξ R := .hyp (Or.inl rfl)
   have hr2 : Derives Δ (identityCode w.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc) :=
     of_eq (by simp only [R, Formula.raise, identityCode_rename]) (under hr S)
@@ -52,27 +48,6 @@ theorem actual_codes_elim {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       (Context.image Formula.raise (Context.image Formula.raise Γ))) P.raise.raise) : Derives Γ P :=
   SyntaxRenameBinders.eliminate_2 (codeBody w a b B) P
     (actual_codes_exists hZ w a b B hw ha hb hB) hc
-
-theorem negation_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w a b B n q x X : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hB : Derives Γ (successor B b))
-    (hn : Derives Γ (singleCode 4 w x n)) (hq : Derives Γ (singleCode 4 w X q)) :
-    Derives Γ ((weakened w a b B n q).iff (weakened w a b B x X)) := by
-  let C := codeBody w a b B
-  let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply actual_codes_elim hZ w a b B _ hw ha hb hB
-  have hZ2 := SyntaxRenameBinders.zf_under_2 hZ C
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, omega_rename]) (SyntaxRenameBinders.under_2 hw C)
-  have hn2 : Derives Δ (singleCode 4 w.castSucc.castSucc x.castSucc.castSucc n.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, singleCode_rename]) (SyntaxRenameBinders.under_2 hn C)
-  have hq2 : Derives Δ (singleCode 4 w.castSucc.castSucc X.castSucc.castSucc q.castSucc.castSucc) :=
-    of_eq (by simp only [Formula.raise, singleCode_rename]) (SyntaxRenameBinders.under_2 hq C)
-  have ho := SyntaxWeakenFreeLogical.negation_iff hZ2
-    w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc B.castSucc.castSucc n.castSucc.castSucc q.castSucc.castSucc x.castSucc.castSucc X.castSucc.castSucc
-    (Fin.last m).castSucc (Fin.last (m+1)) hw2 (.conjL hC) (.conjR hC) hn2 hq2
-  exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, weakened_rename]) ho
 
 theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
     (w a b B n q x y X Y : Fin m) (hw : Derives Γ (omega w))
@@ -117,18 +92,11 @@ theorem quantified_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (univer
     of_eq (by simp only [Formula.raise, singleCode_rename]) (SyntaxRenameBinders.under_2 hq C)
   have huN := OmegaStructureAlgebra.successor_member w.castSucc.castSucc u.castSucc.castSucc a.castSucc.castSucc
     (ZFContext.arithmetic hZ2).base.extensionality hw2 (SyntaxRenameBinders.under_2 ha C) hu2
-  let L := identityCode w.castSucc.castSucc.castSucc u.castSucc.castSucc.castSucc (Fin.last (m+2))
-  let Ξ := Context.add L (Context.image Formula.raise Δ)
-  apply Derives.exE (p := L) (SyntaxIdentityCode.exists_code hZ2 w.castSucc.castSucc u.castSucc.castSucc hw2 huN)
+  obtain_object L := identityCode w.castSucc.castSucc.castSucc u.castSucc.castSucc.castSucc (Fin.last (m+2))
+    from (SyntaxIdentityCode.exists_code hZ2 w.castSucc.castSucc u.castSucc.castSucc hw2 huN) in Ξ : Δ
   have hZ3 := ZFContext.under hZ2 L
-  have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) :=
-    of_eq (omega_rename _ Fin.castSucc) (under hw2 L)
-  have hu3 : Derives Ξ (successor u.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc) :=
-    of_eq (successor_rename _ _ Fin.castSucc) (under hu2 L)
-  have hn3 : Derives Ξ (singleCode (quantifierTag universal) w.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc) :=
-    of_eq (singleCode_rename _ _ _ _ Fin.castSucc) (under hn2 L)
-  have hq3 : Derives Ξ (singleCode (quantifierTag universal) w.castSucc.castSucc.castSucc X.castSucc.castSucc.castSucc q.castSucc.castSucc.castSucc) :=
-    of_eq (singleCode_rename _ _ _ _ Fin.castSucc) (under hq2 L)
+  move_facts (under · L) with [hw2 => hw3, hu2 => hu3 : successor_rename, hn2 => hn3 : singleCode_rename,
+    hq2 => hq3 : singleCode_rename]
   have hr3 : Derives Ξ (identityCode w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc) :=
     of_eq (identityCode_rename _ _ _ Fin.castSucc) (under (.conjL hC) L)
   have hs3 : Derives Ξ (shiftCode w.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc B.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc) :=

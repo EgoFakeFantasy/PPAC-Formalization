@@ -22,14 +22,11 @@ theorem variable_condition_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 1 (xs 0)))
     (hv : Derives Γ (SyntaxVariableSyntax.code bound w idx (xs 3))) :
     Derives Γ ((HornLookupConditionSyntax.condition w r).iff (variableStep bound w r)) := by
-  let B := HornUniversalTraceSyntax.value w.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (HornUniversalTraceValue.exists_value hZ w)
+  obtain_object B := HornUniversalTraceSyntax.value w.castSucc (Fin.last m)
+    from (HornUniversalTraceValue.exists_value hZ w) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hc1 := of_eq (SyntaxNodeSyntax.constructor_rename 5 1 w xs r Fin.castSucc) (under hc B)
-  have hm1 := of_eq (SyntaxNumeralSyntax.numeral_rename 1 (xs 0) Fin.castSucc) (under hm B)
-  have hv1 := of_eq (SyntaxVariableSyntax.code_rename bound w idx (xs 3) Fin.castSucc) (under hv B)
+  move_facts (under · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
+    hm => hm1 : SyntaxNumeralSyntax.numeral_rename, hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hr := SyntaxNodeInjective.constructor_range hZ1 5 1 _ _ _ hw1 hc1
   have he := SyntaxTypeLocalTransfer.iff_trans (HornUniversalTraceClosed.unfold_iff hZ1 _ _ _ hB hr)

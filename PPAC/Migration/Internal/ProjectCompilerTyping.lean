@@ -39,10 +39,4 @@ theorem output_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n b q z
     (hc : Derives Γ (ProjectCompilerCodeSyntax.compiled w n b q)) : Derives Γ (formulaCode w q b z) :=
   at_correct w n b q z (at_input hZ w n hw) hz hc
 
-theorem reject_untyped {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n b q z : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (ht : Derives Γ (formulaCode w q b z).neg) :
-    Derives Γ (ProjectCompilerCodeSyntax.compiled w n b q).neg := by
-  apply Derives.impI
-  exact .impE (add ht _) (output_type (ZFContext.add hZ _) w n b q z (add hw _) (add hz _) (.hyp (Or.inl rfl)))
-
 end PPAC.Migration.Internal.ProjectCompilerTyping

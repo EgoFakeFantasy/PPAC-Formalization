@@ -488,39 +488,10 @@ theorem one_model_all_codes_over {n} (env : Env V n) (g : Ground n)
     inc edge poset es ps (ground.params 1) top
   exact ⟨P,R,G,E,pairs,Q,B,c,T,f,t,data⟩
 
-/-- A common quotient and generic for all ambient internal codes. The constant
-paired assignments are exhibited, so the conclusion applies to closed sentences. -/
-theorem one_model_all_codes {n} (env : Env V n) (g : Ground n)
-    (inside : ∀ i, (V).mem (env.bound (g.params i)) (env.bound g.carrier))
-    (groundZF : FirstOrder.Theory.Models (codedGround hN (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩) nativeZF)
-    (core : ForcingConcreteSystem.Core groundZF (groundParameters (g.map env.bound) inside))
-    {w J : (V).Domain} (hw : (V).IsOmega w)
-    (index : (V).IsSetInjectionFromTo I J (env.bound g.carrier) w) :
-    ∃ P R G E pairs Q B c T f₀ t₀, let d := (g.up.useFilter 0).map (env.push G).bound
-      Poset hN d P R ∧ GenericThrough.GroundFilter I d.carrier P R d.relation (d.params 1) G ∧
-      (V).IsFunctionSpace I E w d.carrier ∧ (V).IsCartesianProduct I pairs E P ∧
-      SetTheory.Internal.Smdl_d I c Q B ∧ (V).IsFunctionSpace I T w Q ∧
-      (V).mem f₀ E ∧ Eventually I w f₀ (d.params 1) ∧ (V).mem t₀ T ∧ AssignmentReps hN d f₀ t₀ ∧
-      NamedQuotient hN d Q B ∧
-      (Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct
-          (codedGround hN (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩))) →
-        ConstructionDirectedCardinality.Choice (M := codedGround hN (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩) →
-        ∀ φ : Source.Sentence, Source.SetLanguage.targetTheory φ →
-          groundValue (fun x => (V).mem x Q) (fun x y => (V).PairMember I x y B) Fin.elim0 φ) ∧
-      AllCodes hN d w P R E pairs c T := by
-  obtain ⟨P,R,G,E,pairs,Q,B,c,T,f,t,_,rest⟩ := one_model_all_codes_over hN env g inside groundZF core hw index
-    (fun _ h => h) (fun _ _ _ _ => Iff.rfl)
-  exact ⟨P,R,G,E,pairs,Q,B,c,T,f,t,rest⟩
-
 
 private def rawAtomAt {n} (g : Ground n) (eq : Bool) (a b p : Fin n) : Project.Formula 1 n :=
   readGround g.carrier g.relation (Fin.lastCases p (Fin.lastCases b (Fin.lastCases a g.params))) (atomicBody eq)
 derive_free_closed rawAtomAt
-
-private theorem rawAtomAt_sat {n} (env : Env V n) (g : Ground n) (eq : Bool) (a b p : Fin n) :
-    Project.Formula.satisfies env (rawAtomAt g eq a b p) ↔ RawAtom hN (g.map env.bound) eq (env.bound a) (env.bound b) (env.bound p) := by
-  simp only [rawAtomAt,RawAtom,inGround,readGround_correct hN,mapLast]
-  rfl
 
 private def downAt {n} (s : Data (Fin n)) (eq : Bool) : Project.Formula 1 n :=
   let t := s.up.up.up.up
@@ -530,78 +501,11 @@ private def downAt {n} (s : Data (Fin n)) (eq : Bool) : Project.Formula 1 n :=
         (rawAtomAt t.ground eq 3 2 1) (rawAtomAt t.ground eq 3 2 0))))))
 derive_free_closed downAt
 
-private theorem downAt_sat {n} (env : Env V n) (s : Data (Fin n)) (eq : Bool) :
-    Project.Formula.satisfies env (downAt s eq) ↔ AtomicDown hN (s.ground.map env.bound) (env.bound s.P) (env.bound s.R) eq := by
-  simp only [downAt,AtomicDown,Project.Formula.satisfies_forallMem_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_orderedPairMem_iff I,rawAtomAt_sat hN]
-  rfl
-
-private theorem atoms_sat {n} (env : Env V n) (g : Ground n) (B : Fin n) :
-    Project.Formula.satisfies env (atomicTruth g B) ↔ AtomicEquations hN (g.map env.bound) (env.bound B) := by
-  simp only [atomicTruth,AtomicEquations,Project.Formula.satisfies_forallMem_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hN),
-    Project.Formula.satisfies_orderedPairMem_iff I,atHS hN,atClass hN,atAtom hN]
-  rfl
-
 private def coveredAt {n} (s : Data (Fin n)) : Project.Formula 1 n :=
   let t := s.up.up.up
   .forallE (.forallE (.forallE (.imp (Project.Formula.orderedPairMem conv (.bound 2) (.bound 1) (.bound t.program))
     (.imp (.mem .newest (.bound t.assignments)) (.imp (eventualAt t.w 0 (t.ground.params 1))
       (decidesAt t.frame t.ground.filter t.forceHistory 0 1))))))
 derive_free_closed coveredAt
-
-private theorem coveredAt_sat {n} (env : Env V n) (s : Data (Fin n)) :
-    Project.Formula.satisfies env (coveredAt s) ↔ covered hN (s.map env.bound) := by
-  simp only [coveredAt,covered,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_orderedPairMem_iff I,Project.Formula.satisfies_mem_iff,eventualAt_sat hN,decidesAt_sat hN]
-  rfl
-
-/-- The original-kernel truth lemma. Its premises describe the actual
-atomic forcing laws, quotient, tables and generic filter; no compound
-truth equation or induction principle is assumed. -/
-def uniformSentence {n} (s : Data (Fin n)) : Project.Sentence where
-  formula := Project.Formula.forallClosure n ([
-    Project.Formula.subset (.bound s.P) (.bound s.ground.carrier),downAt s false,downAt s true,
-    atomicTruth s.ground s.membership,GenericThrough.preorder conv s.P s.R,
-    GenericThrough.genericFilter conv s.ground.carrier s.ground.relation s.P s.R (s.ground.params 1) s.ground.filter,
-    Project.Formula.isOmega (.bound s.w),
-    Project.Formula.isFunctionSpace conv (.bound s.assignments) (.bound s.w) (.bound s.ground.carrier),
-    Project.Formula.isCartesianProduct conv (.bound s.pairs) (.bound s.assignments) (.bound s.P),
-    Project.Formula.isFunctionSpace conv (.bound s.classAssignments) (.bound s.w) (.bound s.Q),
-    .forallE (.iff (.mem .newest (.bound s.Q.succ)) (represented s.up.ground 0)),
-    SetTheory.Internal.sfm_m (𝒞 := conv) (.bound s.w) (.bound s.len) (.bound s.program),
-    historyAt s.frame s.pairs s.len s.forceHistory,
-    SetTheory.Internal.seval_m (𝒞 := conv) (.bound s.Q) (.bound s.membership) (.bound s.classAssignments)
-      (.bound s.program) (.bound s.len) (.bound s.truthHistory),coveredAt s].foldr (.imp · ·)
-      (Project.Formula.forallMem (.bound s.len) (agreeAt s.up 0)))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.subset,Project.Formula.isOmega,
-    Project.Formula.isFunctionSpace,SetTheory.Internal.seval_closed_l]
-
-theorem uniform_truth_kernel {n} (s : Data (Fin n)) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (uniformSentence s)) := by
-  apply ModelTransfer.derives
-  intro N hN
-  let pairI := KuratowskiZF.interpretation hN
-  have zf := ModelTransfer.project_models_iff.mp hN
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hN) (uniformSentence s)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  let env : Env (Project.FirstOrderSemantics.reduct N) n := ⟨bound,free⟩
-  simp only [List.foldr,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_subset_iff,downAt_sat hN,
-    atoms_sat hN,GenericThrough.preorder_sat pairI,GenericThrough.genericFilter_sat pairI,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isFunctionSpace_iff pairI zf.1,Project.Formula.satisfies_isCartesianProduct_iff pairI,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,atRep hN,
-    SetTheory.Internal.sfm_sat_l pairI zf.1,historyAt_sat hN,SetTheory.Internal.seval_sat_l pairI zf.1,coveredAt_sat hN,
-    Project.Formula.satisfies_forallMem_iff,agreeAt_sat hN]
-  intro sub memDown eqDown atoms pre filt hw es prod ts carrier program force truth ready
-  have allDown : ∀ eq, AtomicDown hN (s.ground.map bound) (bound s.P) (bound s.R) eq := by
-    intro eq
-    cases eq
-    · exact memDown
-    · exact eqDown
-  have m : ModelData hN (s.map bound) := ⟨sub,allDown,atoms,pre,filt,hw,es,prod,ts,carrier,program,force,truth⟩
-  exact uniform_truth hN env s m ready
 
 end PPAC.Migration.InternalQuotientTruth

@@ -37,9 +37,7 @@ theorem source_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound : 
     Derives Γ ((renamed w r s a b c d n q).iff (code isBound w j q)) := by
   have hMap := selected isBound w r s a b c d hm
   apply Derives.conjI
-  · apply Derives.impI
-    let R := renamed w r s a b c d n q
-    have hR : Derives (Context.add R Γ) R := .hyp (Or.inl rfl)
+  · assume_object R : renamed w r s a b c d n q with_fact hR
     have hZ1 := ZFContext.add hZ R
     cases isBound
     · apply Derives.disjE (.conjR hR)

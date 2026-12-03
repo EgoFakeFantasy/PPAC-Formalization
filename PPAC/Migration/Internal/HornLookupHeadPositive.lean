@@ -8,12 +8,10 @@ open SyntaxRenameQuerySyntax (of_eq)
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R n i y r : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (row w n i y r))
     (hc : Derives Γ (LookupTableProgramSyntax.zeroCase w n i y)) : Derives Γ (HornStepSyntax.originalStep w r R) := by
-  let T := StructuralListProjectionSyntax.body true w.castSucc n.castSucc y.castSucc (Fin.last m)
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) (.conjR hc)
+  obtain_object T := StructuralListProjectionSyntax.body true w.castSucc n.castSucc y.castSucc (Fin.last m)
+    from (.conjR hc) in Δ : Γ
   have hZ1 := ZFContext.under hZ T
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw T)
-  have hr1 : Derives Δ (row w.castSucc n.castSucc i.castSucc y.castSucc r.castSucc) := of_eq (row_rename _ _ _ _ _ Fin.castSucc) (under hr T)
+  move_facts (under · T) with [hw => hw1, hr => hr1 : row_rename]
   have hi1 : Derives Δ (empty i.castSucc) := of_eq (empty_rename i Fin.castSucc) (under (.conjL hc) T)
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have he := env2_natural w.castSucc y.castSucc (Fin.last m) (.conjL (.conjL hT)) (.conjR (.conjL hT))

@@ -28,9 +28,7 @@ theorem body_lift {m j} (w n : Fin m) (ρ : Fin m → Fin j) :
     (body w n).rename (lift 10 ρ) = body (ρ w) (ρ n) := by
   simp only [body, correctAt_rename, lift_old, lift_slot]
 
-theorem correct_rename {m j} (w n : Fin m) (ρ : Fin m → Fin j) :
-    (correct w n).rename ρ = correct (ρ w) (ρ n) := by
-  simp only [correct, allMany_rename, body_lift]
+derive_rename correct {m j} (w n) with ρ using [allMany_rename, body_lift]
 
 theorem correct_at {m} {Γ : Context m} (w n mode depth P a b c e R S q : Fin m)
     (hc : Derives Γ (correct w n))
@@ -45,9 +43,8 @@ theorem correct_at {m} {Γ : Context m} (w n mode depth P a b c e R S q : Fin m)
 def allFramesIH {m} (w n : Fin m) : Formula m := .all
   ((Formula.mem (Fin.last m) n.castSucc).imp (correct w.castSucc (Fin.last m)))
 
-theorem allFramesIH_rename {m j} (w n : Fin m) (ρ : Fin m → Fin j) :
-    (allFramesIH w n).rename ρ = allFramesIH (ρ w) (ρ n) := by
-  simp only [allFramesIH, Formula.rename, correct_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename allFramesIH {m j} (w n) with ρ using
+  [Formula.rename, correct_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem allFramesIH_at {m} {Γ : Context m} (w n x : Fin m)
     (hi : Derives Γ (allFramesIH w n)) (hx : Derives Γ (.mem x n)) : Derives Γ (correct w x) := by

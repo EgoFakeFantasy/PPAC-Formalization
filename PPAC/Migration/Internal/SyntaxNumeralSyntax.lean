@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectStructuralTreeEncode
+import PPAC.Migration.Internal.StructuralTreeEncode
 
 /-! 有限语法标签的纯对象数码；外部k仅索引有限公式，候选值是任意内部集合。 -/
 namespace PPAC.Migration.Internal.SyntaxNumeralSyntax

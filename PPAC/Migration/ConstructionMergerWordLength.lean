@@ -2,23 +2,18 @@
 Use the EXISTING internal finite sequence length and native ordinal addition;
 no external Nat recursion, parser, packet encoding or new arithmetic backend.
 Consumer: source product_left_cancel's old/snoc length contradiction. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerWordMonoid
 
 namespace PPAC.Migration.ConstructionMergerWordLength
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw (Raw Carrier Old Cons)
 open ConstructionMergerWordAction (Act ActionTable)
 open ConstructionMergerWordProduct (Laws)
 open ConstructionBaseMonoid (AdditionGraph)
 open ForcingDiagramOrder (Product product product_semantics)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Length (w D L q n : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem n w ∧ ∃ f x, MapsTo n L f ∧
@@ -84,16 +79,10 @@ def length {m0 : Nat} (w D L q n : Fin m0) : Project.Formula 1 m0 :=
   (Source.SetLanguage.mapsTo 1 n.succ.succ L.succ.succ)) (.conj (.mem (.bound 0) (.bound D.succ.succ))
   (PureKuratowskiProject.code (.bound q.succ.succ) (.bound 1) (.bound 0)))))))
 
-theorem length_freeClosed {m0 : Nat} (w D L q n : Fin m0) : (length w D L q n).FreeClosed := by
-  simp -implicitDefEqProofs [length,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,PureKuratowskiProject.code]
-
-theorem length_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (w D L q n : Fin m0) :
-    Project.Formula.satisfies env (length w D L q n) ↔ Length (env.bound w) (env.bound D) (env.bound L) (env.bound q) (env.bound n) := by
-  simp only [length,Length,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,KuratowskiZF.code_correct hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.mapsTo_semantics (M := M)]
-  rfl
+interpret_project_formula length {m0} (w D L q n) ↔ Length
+  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code]
+  interpreted_with [KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingSupportSize.mapsTo_semantics (M := M)]
 
 def lengthProductAt {m0 : Nat} (w D L W plus H q : Fin m0) : Project.Formula 1 m0 :=
   (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 4) (.bound

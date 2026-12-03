@@ -7,24 +7,17 @@ import PPAC.Migration.ForcingSupportedNames
 import PPAC.Migration.ForcingSeparation
 
 namespace PPAC.Migration.ForcingSupportingRoot
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingSupportSize (Injection Small)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
 open ForcingProductSymmetry (orderFormula orderFormula_semantics)
-open ForcingMapConditions (MapRel)
 open ForcingFormula (Force)
 open ForcingCohenConditions (Condition)
 open ForcingWithTopCarrier (Single)
 open ConstructionCohenCompatibility (Restricted)
 open ForcingSupportedNames (Supported)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The source coercion of the actual Cohen/diagram pair into WithTop. -/
 def Code (z d s : M.Carrier .set) : Prop :=
@@ -172,41 +165,6 @@ theorem forces_at_supporting_root (hM : FirstOrder.Theory.Models M nativeZF)
     ForcingFormula.mono hM hpre phi v hzPW hzTW
       ((orderFormula_semantics env (rho 0) mul zT zP).mpr hzTP) (hsym.mp hforce)⟩
 
-/-- Source forces_iff_restrict, also retaining the stronger diagram allowed by :279. -/
-theorem forces_iff_restrict (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k n : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
-    {w mu history kappa e mark H C incoming base I K B p s d A fixing dR z zR : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hMu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hI : (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu)
-    (hD : Small (env (rho 0)) mu) (hMergers : ConstructionSaturationMergers.AllMergers w history kappa)
-    (hRow : ConstructionTowerHistory.Row history kappa (env (rho 0)) (env mul) e mark H C incoming base kappa)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) e)
-    (hpres : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2))
-      (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hG : ForcingLabelPermutations.Carrier I (env G)) (hF : ForcingSupportFilter.Filter I (env G) mu (env F))
-    (hp : Injection (env (rho 0)) I p) (hs : Injection (env (rho 0)) I s)
-    (hsp : ForcingDiagramOrder.Le (env (rho 0)) (env mul) s p) (hd : Condition (env (rho 2)) w d)
-    (hRange : ForcingStabilizerTransport.Image p (env (rho 0)) A)
-    (hFix : ForcingLabelPermutations.Fixing (env G) A fixing) (hR : Restricted A d dR)
-    (hz : Code z d s) (hzR : Code zR dR p)
-    (phi : Formula n) (v : Fin n → M.Carrier .set)
-    (hsup : ∀ j, Supported (fun i => env (rho i)) fixing (v j))
-
-    : Force (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env v (env (rho 6)) z phi ↔
-      Force (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) env v (env (rho 6)) zR phi := by
-  constructor
-  · exact forces_at_supporting_root hM hChoice env rho G F mul hw hMu hI hD hMergers hRow hm
-      hpres hG hF hp hs hsp hd hRange hFix hR hz hzR phi v hsup
-  · intro h
-    have hpre := ForcingProductPoset.preorder env (rho 0) mul (rho 6) hm
-      hpres.2.2.2.2.1 hpres.2.2.2.1 hpres.2.2.2.2.2
-    exact ForcingFormula.mono hM hpre phi v (code_mem hpres (restricted_condition hM hd hR) hp hzR)
-      (code_mem hpres hd hs hz)
-      ((orderFormula_semantics env (rho 0) mul z zR).mpr
-        ((code_le hz hzR).mpr ⟨fun t ht => ((hR t).mp ht).1,hsp⟩)) h
-
 def code {k : Nat} (z d s : Fin k) : Formula k :=
   .ex ((PairSyntax.ordered (Fin.last k) d.castSucc s.castSucc).conj
     (ForcingWithTopCarrier.single z.castSucc (Fin.last k)))
@@ -220,12 +178,6 @@ theorem code_semantics {k : Nat} (env : Fin k → M.Carrier .set) (z d s : Fin k
 
 def tupleSupported {k n : Nat} (rho : Fin 7 → Fin k) (fixing : Fin k) (v : Fin n → Fin k) : Formula k :=
   ForcingSound.conjunction ((List.finRange n).map (fun j => ForcingEquivariantMix.fixedAll rho fixing (v j)))
-
-theorem tupleSupported_semantics {k n : Nat} (env : Fin k → M.Carrier .set)
-    (rho : Fin 7 → Fin k) (fixing : Fin k) (v : Fin n → Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (tupleSupported rho fixing v) ↔
-      ∀ j, Supported (fun i => env (rho i)) (env fixing) (env (v j)) := by
-  simp only [tupleSupported,ForcingTupleStabilizer.finite_conjunction,ForcingSupportedNames.supported_semantics (M := M)]
 
 def constructionSentence {k n : Nat} (rho : Fin 7 → Fin k)
     (w mu history kappa e mark H C incoming base I K B G F mul p s d A fixing dR z zR : Fin k) (v : Fin n → Fin k) (phi : Formula n) : Project.Sentence where
@@ -254,55 +206,5 @@ def constructionSentence {k n : Nat} (rho : Fin 7 → Fin k)
       Project.Formula.isInfiniteCardinal,ConstructionSaturationIndex.hartogs_freeClosed,
       ProjectSyntax.freeClosed,ConstructionSaturationMergers.allMergers_freeClosed,
       ConstructionTowerHistory.row_freeClosed,ConstructionCohenCompatibility.restricted_freeClosed]
-
-theorem construction_models {k n : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa e mark H C incoming base I K B G F mul p s d A fixing dR z zR : Fin k) (v : Fin n → Fin k) (phi : Formula n)
-    (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (constructionSentence rho w mu history kappa e mark H C incoming base I K B G F mul p s d A fixing dR z zR v phi)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (constructionSentence rho w mu history kappa e mark H C incoming base I K B G F mul p s d A fixing dR z zR v phi)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),ConstructionSaturationMergers.allMergers_semantics hM,
-    ConstructionTowerHistory.row_semantics hM,ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingProductFamily.presentation_semantics (M := M),ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingSupportFilter.filter_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ForcingDiagramOrder.le_semantics (M := M),ForcingCohenConditions.condition_semantics (M := M),
-    ForcingStabilizerTransport.image_semantics (M := M),ForcingLabelPermutations.fixing_semantics (M := M),
-    ConstructionCohenCompatibility.restricted_semantics hM,code_semantics (M := M),
-    ForcingTupleStabilizer.tupleHS_semantics (M := M),tupleSupported_semantics (M := M),
-    ForcingFormula.formula_semantics (M := M),Project.Term.eval_bound]
-  intro hw hMu hI hD hMergers hRow hm hpres hG hF hp hs hsp hd hRange hFix hR hz hzR _hHS hsup
-  exact forces_iff_restrict hM hChoice bound rho G F mul hw hMu hI hD hMergers hRow hm
-    hpres hG hF hp hs hsp hd hRange hFix hR hz hzR phi (fun i => bound (v i)) hsup
-
-theorem construction_kernel_certificate {k n : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa e mark H C incoming base I K B G F mul p s d A fixing dR z zR : Fin k) (v : Fin n → Fin k) (phi : Formula n) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (constructionSentence rho w mu history kappa e mark H C incoming base I K B G F mul p s d A fixing dR z zR v phi))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let zero := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => zero }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (constructionSentence rho w mu history kappa e mark H C incoming base I K B G F mul p s d A fixing dR z zR v phi)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (constructionSentence rho w mu history kappa e mark H C incoming base I K B G F mul p s d A fixing dR z zR v phi)).mp
-      (construction_models rho w mu history kappa e mark H C incoming base I K B G F mul p s d A fixing dR z zR v phi hL hChoice)
 
 end PPAC.Migration.ForcingSupportingRoot

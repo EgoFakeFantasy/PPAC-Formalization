@@ -5,9 +5,7 @@ substitute or new name/forcing recursion. -/
 import PPAC.Migration.ForcingLocalQuotient
 
 namespace PPAC.Migration.ForcingLocalTransport
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingConditionGraphs (Permutation CompositionGraph)
 open ForcingSupportSize (Injection)
@@ -17,12 +15,8 @@ open ForcingProductFamily (Presentation Action)
 open ForcingProductSymmetry (orderFormula)
 open ForcingMapConditions (Mapped)
 open ForcingSupportingRoot (Code)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 3000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The literal Cohen part of the same coordinate permutation. -/
 def CohenPart (C S X pi ac : M.Carrier .set) : Prop :=
@@ -38,16 +32,6 @@ theorem part_of_action {D C S X Y P W pi a : M.Carrier .set}
 theorem part_permutation {C S X pi ac : M.Carrier .set} (h : CohenPart C S X pi ac) : Permutation X ac := by
   obtain ⟨_,_,_,_,_,_,h,_⟩ := h
   exact h
-
-theorem image_mem_iff {X ac g g' d d' : M.Carrier .set} (hac : Permutation X ac)
-    (hIm : Image ac g g') (hd : PureKuratowski.PairMember M d d' ac) :
-    (Project.FirstOrderSemantics.reduct M).mem d' g' ↔ (Project.FirstOrderSemantics.reduct M).mem d g := by
-  constructor
-  · intro h
-    obtain ⟨e,he,hed⟩ := (hIm d').mp h
-    exact hac.2.1 e d d' hed hd ▸ he
-  · intro h
-    exact (hIm d').mpr ⟨d,h,hd⟩
 
 theorem filter_image {X ac g g' : M.Carrier .set} (hac : Permutation X ac)
     (ho : ForcingCohenOrderAction.OrderPreserving ac) (hg : CohenFilter X g) (hIm : Image ac g g') :
@@ -127,37 +111,6 @@ theorem local_eq_transport_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : N
     obtain ⟨z',hz'⟩ := ForcingSupportingRoot.exists_code hM d' R
     exact ⟨d',z',(hIm d').mpr ⟨d,hd,hdd⟩,hz',(hAt d d' z z' hd hdd hz hz').mp he⟩
 
-
-def Law {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul a : Fin k)
-    (I pi g g' : M.Carrier .set) : Prop := ∀ r R sigma tau sigma' tau',
-  Injection (env (rho 0)) I r → Injection (env (rho 0)) I R → CompositionGraph (env (rho 0)) pi r R →
-  Mapped (ForcingConditionAction.actFormula (rho 6) a) env sigma sigma' →
-  Mapped (ForcingConditionAction.actFormula (rho 6) a) env tau tau' →
-  (EqG (orderFormula (rho 0) mul) env (env (rho 6)) g' R sigma' tau' ↔
-    EqG (orderFormula (rho 0) mul) env (env (rho 6)) g r sigma tau)
-
-def Result {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul a : Fin k)
-    (I pi g : M.Carrier .set) : Prop := ∃ ac g',
-  CohenPart (env (rho 1)) (env (rho 2)) (env (rho 3)) pi ac ∧ Image ac g g' ∧
-    CohenFilter (env (rho 3)) g' ∧ Law env rho mul a I pi g g'
-
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul a : Fin k)
-    {I K B w pi g : M.Carrier .set}
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hpi : Permutation I pi)
-    (ha : Action (env (rho 0)) (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)) pi (env a))
-    (hg : CohenFilter (env (rho 3)) g) : Result env rho mul a I pi g := by
-  obtain ⟨ac,hc⟩ := part_of_action ha
-  have hac := part_permutation hc
-  obtain ⟨g',hIm,_⟩ := ForcingLabelConjugacy.exists_image hM hac.1 (J := g)
-  have ho : ForcingCohenOrderAction.OrderPreserving ac := by
-    obtain ⟨_,t,_,_,ht,_,_,hacg⟩ := hc
-    exact ForcingCohenOrderAction.graph_order hp.2.2.1 ht hacg
-  refine ⟨ac,g',hc,hIm,filter_image hac ho hg hIm,?_⟩
-  intro r R sigma tau sigma' tau' hr hR hComp hs ht
-  exact local_eq_transport_iff hM env rho mul a hp hpi ha hc hg hIm hr hR hComp hs ht
-
 def cohenPart {m : Nat} (C S X pi ac : Fin m) : Formula m :=
   let up := fun i : Fin m => i.castSucc.castSucc
   let f := (Fin.last m).castSucc
@@ -176,110 +129,5 @@ theorem cohenPart_semantics {m : Nat} (env : Fin m → M.Carrier .set) (C S X pi
     ForcingCohenCoordinates.graph_semantics (M := M),ForcingCohenOrderAction.actionGraph_semantics (M := M),
     Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
-
-def law {k m : Nat} (rho : Fin 7 → Fin k) (mul a : Fin k) (rr : Fin k → Fin m)
-    (I pi g g' : Fin m) : Formula m :=
-  let up := fun i : Fin m => i.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc
-  let ur := fun j => up (rr j)
-  let r := (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc
-  let R := (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc
-  let sigma := (Fin.last (m+2)).castSucc.castSucc.castSucc
-  let tau := (Fin.last (m+3)).castSucc.castSucc
-  let sigma' := (Fin.last (m+4)).castSucc
-  let tau' := Fin.last (m+5)
-  .all (.all (.all (.all (.all (.all
-    ((Source.SetLanguage.injection r (ur (rho 0)) (up I)).imp
-      ((Source.SetLanguage.injection R (ur (rho 0)) (up I)).imp
-        ((ForcingConditionGraphs.compositionGraph (ur (rho 0)) (up pi) r R).imp
-          ((ForcingMapConditions.mapping (ForcingConditionAction.actFormula (rho 6) a) ur sigma sigma').imp
-            ((ForcingMapConditions.mapping (ForcingConditionAction.actFormula (rho 6) a) ur tau tau').imp
-              ((ForcingLocalAtomic.eqG (orderFormula (rho 0) mul) ur (ur (rho 6)) (up g') R sigma' tau').iff
-                (ForcingLocalAtomic.eqG (orderFormula (rho 0) mul) ur (ur (rho 6)) (up g) r sigma tau))))))))))))
-
-theorem law_semantics {k m : Nat} (env : Fin m → M.Carrier .set) (rho : Fin 7 → Fin k) (mul a : Fin k)
-    (rr : Fin k → Fin m) (I pi g g' : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (law rho mul a rr I pi g g') ↔
-      Law (fun j => env (rr j)) rho mul a (env I) (env pi) (env g) (env g') := by
-  simp only [law,Law,Source.Formula.iff,Formula.Realize,ForcingSupportSize.injection_semantics (M := M),
-    ForcingConditionGraphs.compositionGraph_semantics (M := M),ForcingMapConditions.mapping_semantics (M := M),
-    ForcingLocalAtomic.eqG_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  constructor
-  · intro h r R sigma tau sigma' tau' hr hR hc hs ht
-    exact ⟨(h r R sigma tau sigma' tau' hr hR hc hs ht).1,(h r R sigma tau sigma' tau' hr hR hc hs ht).2⟩
-  · intro h r R sigma tau sigma' tau' hr hR hc hs ht
-    exact ⟨(h r R sigma tau sigma' tau' hr hR hc hs ht).mp,(h r R sigma tau sigma' tau' hr hR hc hs ht).mpr⟩
-
-def result {k : Nat} (rho : Fin 7 → Fin k) (mul a I pi g : Fin k) : Formula k :=
-  let up := fun i : Fin k => i.castSucc.castSucc
-  let ac := (Fin.last k).castSucc
-  let g' := Fin.last (k+1)
-  .ex (.ex ((cohenPart (up (rho 1)) (up (rho 2)) (up (rho 3)) (up pi) ac).conj
-    ((ForcingStabilizerTransport.image ac (up g) g').conj
-      ((ForcingLocalAtomic.cohenFilter (up (rho 3)) g').conj (law rho mul a up (up I) (up pi) (up g) g')))))
-
-theorem result_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul a I pi g : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (result rho mul a I pi g) ↔
-      Result env rho mul a (env I) (env pi) (env g) := by
-  simp only [result,Result,Formula.Realize,cohenPart_semantics (M := M),ForcingStabilizerTransport.image_semantics (M := M),
-    ForcingLocalAtomic.cohenFilter_semantics (M := M),law_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def constructionSentence {k : Nat} (rho : Fin 7 → Fin k) (mul a I K B w pi g : Fin k) : Source.Sentence :=
-  ((ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).imp
-    ((ForcingConditionGraphs.permutation I pi).imp
-      ((ForcingProductFamily.action (rho 0) (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6) pi a).imp
-        ((ForcingLocalAtomic.cohenFilter (rho 3) g).imp (result rho mul a I pi g))))).close
-
-theorem construction_models {k : Nat} (rho : Fin 7 → Fin k) (mul a I K B w pi g : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (constructionSentence rho mul a I K B w pi g)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hpi ha hg
-  exact (result_semantics env rho mul a I pi g).mpr (construct hM env rho mul a
-    ((ForcingProductFamily.presentation_semantics (M := M) env (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).mp hp)
-    ((ForcingConditionGraphs.permutation_semantics (M := M) env I pi).mp hpi)
-    ((ForcingProductFamily.action_semantics (M := M) env (rho 0) (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6) pi a).mp ha)
-    ((ForcingLocalAtomic.cohenFilter_semantics (M := M) env (rho 3) g).mp hg))
-
-theorem construction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (mul a I K B w pi g : Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (constructionSentence rho mul a I K B w pi g)) :=
-  ModelTransfer.derives (fun _ hM => construction_models rho mul a I K B w pi g hM)
-
-
-/-- Consume the existing actual action constructor; no action graph is postulated. -/
-def assemblySentence {k : Nat} (rho : Fin 7 → Fin k) (mul I K B w pi g : Fin k) : Source.Sentence :=
-  let up : Fin k → Fin (k+1) := Fin.castSucc
-  let rr := fun j => up (rho j)
-  ((ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).imp
-    ((ForcingConditionGraphs.permutation I pi).imp ((ForcingLocalAtomic.cohenFilter (rho 3) g).imp
-      (.ex ((ForcingProductFamily.action (rr 0) (rr 1) (rr 2) (rr 3) (rr 4) (rr 5) (rr 6) (up pi) (Fin.last k)).conj
-        (result rr (up mul) (Fin.last k) (up I) (up pi) (up g))))))).close
-
-theorem assembly_models {k : Nat} (rho : Fin 7 → Fin k) (mul I K B w pi g : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (assemblySentence rho mul I K B w pi g)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hpi hg
-  have hpres := (ForcingProductFamily.presentation_semantics (M := M) env (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).mp hp
-  have hperm := (ForcingConditionGraphs.permutation_semantics (M := M) env I pi).mp hpi
-  have hfilter := (ForcingLocalAtomic.cohenFilter_semantics (M := M) env (rho 3) g).mp hg
-  obtain ⟨a,ha⟩ := ForcingProductFamily.exists_action hM hpres hperm
-  refine ⟨a,?_,?_⟩
-  · apply (ForcingProductFamily.action_semantics (M := M) (Fin.lastCases a env)
-      (rho 0).castSucc (rho 1).castSucc (rho 2).castSucc (rho 3).castSucc (rho 4).castSucc (rho 5).castSucc (rho 6).castSucc pi.castSucc (Fin.last k)).mpr
-    simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using ha
-  · apply (result_semantics (Fin.lastCases a env) (fun j => (rho j).castSucc) mul.castSucc (Fin.last k) I.castSucc pi.castSucc g.castSucc).mpr
-    simp only [Fin.lastCases_castSucc]
-    refine construct hM (Fin.lastCases a env) (fun j => (rho j).castSucc) mul.castSucc (Fin.last k)
-      (I := env I) (K := env K) (B := env B) (w := env w) (pi := env pi) (g := env g) ?_ hperm ?_ ?_
-    · simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hpres
-    · simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using ha
-    · simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hfilter
-
-theorem assembly_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (mul I K B w pi g : Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (assemblySentence rho mul I K B w pi g)) :=
-  ModelTransfer.derives (fun _ hM => assembly_models rho mul I K B w pi g hM)
 
 end PPAC.Migration.ForcingLocalTransport

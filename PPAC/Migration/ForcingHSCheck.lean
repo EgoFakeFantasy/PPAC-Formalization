@@ -73,40 +73,4 @@ theorem check_hs (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   intro x
   exact (hm x).mp (hall x)
 
-def fixedFamily {k m : Nat} (A : Formula (k+2)) (rho : Fin k → Fin m) (G P t : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) G.castSucc).imp (.ex
-    ((ReplacementPredicates.rel A (paramsUp (paramsUp rho)) (Fin.last m).castSucc (Fin.last (m+1))).conj
-      ((ForcingConditionGraphs.endomap P.castSucc.castSucc (Fin.last (m+1))).conj
-        (ForcingConditionAction.act P.castSucc.castSucc (Fin.last (m+1)) t.castSucc.castSucc t.castSucc.castSucc)))))
-
-theorem fixedFamily_semantics {k m : Nat} (env : Fin m → M.Carrier .set) (A : Formula (k+2))
-    (rho : Fin k → Fin m) (G P t : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (fixedFamily A rho G P t) ↔
-      ∀ g, (Definitional.Project.FirstOrderSemantics.reduct M).mem g (env G) →
-        ∃ r, MapRel A (fun i => env (rho i)) g r ∧ ForcingConditionGraphs.Endomap (env P) r ∧
-          ForcingConditionAction.Act (env P) r (env t) (env t) := by
-  simp only [fixedFamily,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
-    ForcingConditionGraphs.endomap_semantics (M := M),ForcingConditionAction.act_semantics (M := M),
-    paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def sentence {k : Nat} (A : Formula (k+2)) (G P F t x name : Fin k) : Source.Sentence :=
-  ((Formula.mem G F).imp ((Formula.mem t P).imp ((fixedFamily A id G P t).imp
-    ((checkName t x name).imp (hs A id G P F name))))).close
-
-theorem models {k : Nat} (A : Formula (k+2)) (G P F t x name : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (sentence A G P F t x name)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env htop ht ha hn
-  exact (ForcingHS.hs_semantics (M := M) env A id G P F name).mpr
-    (check_hs hM A env (env G) (env P) (env F) (env t) htop ht
-      ((fixedFamily_semantics (M := M) env A id G P t).mp ha) (env x) (env name)
-      ((ForcingCheckName.checkName_semantics (M := M) env t x name).mp hn))
-
-theorem kernel_certificate {k : Nat} (A : Formula (k+2)) (G P F t x name : Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (sentence A G P F t x name)) :=
-  ModelTransfer.derives (fun _ hM => models A G P F t x name hM)
-
 end PPAC.Migration.ForcingHSCheck

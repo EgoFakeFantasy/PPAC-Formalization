@@ -51,11 +51,4 @@ theorem at_variable {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound :
     exact SyntaxTypeLocalTransfer.iff_trans hmiss (SyntaxTypeLocalTransfer.iff_trans hhit hread)
   · exact SyntaxTypeLocalTransfer.iff_trans (hit true (.readImage true) (.dispatchVariable false (.readImage false) .copySource) w R S n q hr) (read_arm_iff hZ true true w R S n q i hw hc)
 
-theorem copy_default_iff {m} {Γ : Context m} (w R S n q : Fin m)
-    (hb : Derives Γ (SyntaxVariableDecodeSyntax.recognized true w n).neg)
-    (hf : Derives Γ (SyntaxVariableDecodeSyntax.recognized false w n).neg) :
-    Derives Γ ((run termProgram w R S n q).iff (.equal q n)) :=
-  SyntaxTypeLocalTransfer.iff_trans (miss true (.readImage true) (.dispatchVariable false (.readImage false) .copySource) w R S n q hb)
-    (miss false (.readImage false) .copySource w R S n q hf)
-
 end PPAC.Migration.Internal.TermTransformProgramVariable

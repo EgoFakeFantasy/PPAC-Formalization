@@ -9,12 +9,8 @@ theorem iff_refl {m} {Γ : Context m} (p : Formula m) : Derives Γ (p.iff p) :=
   .conjI (.impI (.hyp (Or.inl rfl))) (.impI (.hyp (Or.inl rfl)))
 
 theorem iff_trans {m} {Γ : Context m} {p q r : Formula m}
-    (hp : Derives Γ (p.iff q)) (hq : Derives Γ (q.iff r)) : Derives Γ (p.iff r) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (add (.conjL hq) _) (.impE (add (.conjL hp) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (add (.conjR hp) _) (.impE (add (.conjR hq) _) (.hyp (Or.inl rfl)))
+    (hp : Derives Γ (p.iff q)) (hq : Derives Γ (q.iff r)) : Derives Γ (p.iff r) :=
+  StructuralListSuffixArithmetic.iff_trans hp hq
 
 theorem disj_congr {m} {Γ : Context m} {p p' q q' : Formula m}
     (hp : Derives Γ (p.iff p')) (hq : Derives Γ (q.iff q')) : Derives Γ ((p.disj q).iff (p'.disj q')) := by

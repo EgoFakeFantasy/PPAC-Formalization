@@ -159,8 +159,4 @@ theorem kernel_certificate {n : Nat} (p : Formula (n+1)) :
     FirstOrder.Derives nativeZF [] (Translation.sentence (sentence p)) :=
   ModelTransfer.derives (fun _ hM => models p hM)
 
-theorem source_certificate {n : Nat} (p : Formula (n+1)) :
-    Source.Derives (Source.SetLanguage.ZF.at 1) ((sentence p).rename Fin.elim0) :=
-  ReverseZFReplay.source_sentence (kernel_certificate p)
-
 end PPAC.Migration.ForcingNameInduction

@@ -2,18 +2,13 @@
 instantiate the EXISTING canonical Under-base producer using the ACTUAL
 record-history tables, with every weighted diagram premise derived from
 pointwise validity. No given diagram/tower/limit in the public constructor. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionTowerDiagram
 
 namespace PPAC.Migration.ConstructionTowerHistoryLimit
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerValidity (Valid)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 variable {w Q R top D mul e mark H C J S zero : M.Carrier .set}
 
 def Value (hM : FirstOrder.Theory.Models M nativeZF)
@@ -106,58 +101,10 @@ def value {m : Nat} (w Q R top D mul e mark H C J S zero output : Fin m) : Proje
   C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
   output.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))))))))))))))))
 
-theorem value_freeClosed {m : Nat} (w Q R top D mul e mark H C J S zero output : Fin m) :
-    (value w Q R top D mul e mark H C J S zero output).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ConstructionTowerHistory.charts_freeClosed,ConstructionTowerTransitions.order_freeClosed,ConstructionTowerTransitions.matrix_freeClosed,ConstructionTowerCanonicalLimit.value_freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C J S zero output : Fin m) :
-    Project.Formula.satisfies env (value w Q R top D mul e mark H C J S zero output) ↔ Value hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound J) (env.bound S) (env.bound zero) (env.bound output) := by
-  simp only [value,Value,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    
-    ConstructionTowerHistory.charts_semantics hM,ConstructionTowerTransitions.order_semantics hM,ConstructionTowerTransitions.matrix_semantics hM,ConstructionTowerCanonicalLimit.value_semantics hM]
-  rfl
-
-def constructionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 13 (.imp (ConstructionTowerValidity.valid (0 : Fin 13) (1 : Fin 13) (2 :
-    Fin 13) (3 : Fin 13) (4 : Fin 13) (5 : Fin 13) (6 : Fin 13) (7 : Fin 13) (8 : Fin 13) (9 : Fin 13) (10
-    : Fin 13) (11 : Fin 13)) (.imp (Project.Formula.isOrdinal (.bound (10 : Fin 13))) (.imp (.existsE
-    (.mem (.bound (0 : Fin 14)) (.bound (10 : Fin 13).succ))) (.imp (Project.Formula.isOmega (.bound (0 :
-    Fin 13))) (.imp (ConstructionFractionOrder.carrier (0 : Fin 13) (1 : Fin 13)) (.imp
-    (ConstructionRealCuts.cutCarrier (0 : Fin 13) (1 : Fin 13) (2 : Fin 13)) (.imp
-    (ConstructionRealCuts.cut (0 : Fin 13) (1 : Fin 13) (3 : Fin 13)) (.existsE (.conj (value (0 : Fin
-    13).succ (1 : Fin 13).succ (2 : Fin 13).succ (3 : Fin 13).succ (4 : Fin 13).succ (5 : Fin 13).succ (6
-    : Fin 13).succ (7 : Fin 13).succ (8 : Fin 13).succ (9 : Fin 13).succ (10 : Fin 13).succ (11 : Fin
-    13).succ (12 : Fin 13).succ (0 : Fin 14)) (.forallE (.imp (value (0 : Fin 13).succ.succ (1 : Fin
-    13).succ.succ (2 : Fin 13).succ.succ (3 : Fin 13).succ.succ (4 : Fin 13).succ.succ (5 : Fin
-    13).succ.succ (6 : Fin 13).succ.succ (7 : Fin 13).succ.succ (8 : Fin 13).succ.succ (9 : Fin
-    13).succ.succ (10 : Fin 13).succ.succ (11 : Fin 13).succ.succ (12 : Fin 13).succ.succ (0 : Fin 15))
-    (Project.Formula.extensionalEq (.bound (0 : Fin 15)) (.bound (1 : Fin 15)))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-      ConstructionTowerValidity.valid_freeClosed,Project.Formula.isOrdinal,Project.Formula.isOmega,
-      ConstructionFractionOrder.carrier_freeClosed,ConstructionRealCuts.cutCarrier_freeClosed,
-      ConstructionRealCuts.cut_freeClosed,value_freeClosed,Project.Formula.extensionalEq]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_isOrdinal_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ConstructionTowerValidity.valid_semantics hM,ConstructionFractionOrder.carrier_semantics hM,
-    ConstructionRealCuts.cutCarrier_semantics hM,ConstructionRealCuts.cut_semantics hM,value_semantics hM]
-  intro hV hJ hne hw hQ hR hTop
-  obtain ⟨output,hout⟩ := exists_value hM hV hJ hne hw hQ hR hTop (bound 12)
-  exact ⟨output,hout,fun other hOther => value_unique hM hV hJ hne hOther hout⟩
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
+interpret_project_formula value {m} (w Q R top D mul e mark H C J S zero output) ↔ Value hM
+  closed_with [ConstructionTowerHistory.charts_freeClosed, ConstructionTowerTransitions.order_freeClosed,
+    ConstructionTowerTransitions.matrix_freeClosed, ConstructionTowerCanonicalLimit.value_freeClosed]
+  interpreted_with [ConstructionTowerHistory.charts_semantics hM, ConstructionTowerTransitions.order_semantics hM,
+    ConstructionTowerTransitions.matrix_semantics hM, ConstructionTowerCanonicalLimit.value_semantics hM]
 
 end PPAC.Migration.ConstructionTowerHistoryLimit

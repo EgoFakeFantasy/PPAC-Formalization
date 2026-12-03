@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectFormulaCodeConstruction
+import PPAC.Migration.Internal.FormulaCodeFieldArity
 
 /-! 原有限字段向量的完整位置析取；索引和值候选均为对象变量，不是宿主解码结果。 -/
 namespace PPAC.Migration.Internal.SyntaxPositionSyntax
@@ -13,14 +13,12 @@ def positions {m} : (k : Nat) → (Fin k → Fin m) → Fin m → Fin m → Form
   | k+1, xs, i, y => (positions k (fun j => xs j.castSucc) i y).disj
       ((numeral k i).conj (.equal y (xs (Fin.last k))))
 
-theorem below_rename {m n} (k : Nat) (i : Fin m) (r : Fin m → Fin n) :
-    (below k i).rename r = below k (r i) := by
+derive_rename below {m n} (k : Nat) (i : Fin m) (r : Fin m → Fin n) by
   induction k with
   | zero => rfl
   | succ k ih => simp only [below, Formula.rename, numeral_rename, ih]
 
-theorem positions_rename {m n} (k : Nat) (xs : Fin k → Fin m) (i y : Fin m) (r : Fin m → Fin n) :
-    (positions k xs i y).rename r = positions k (fun j => r (xs j)) (r i) (r y) := by
+derive_rename positions {m n} (k : Nat) (xs : Fin k → Fin m) (i y : Fin m) (r : Fin m → Fin n) by
   induction k with
   | zero => rfl
   | succ k ih => simp only [positions, Formula.rename, numeral_rename, ih]

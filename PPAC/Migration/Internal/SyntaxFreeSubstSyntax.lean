@@ -50,21 +50,16 @@ def codeBody {m} (w a c L S : Fin m) : Formula (m+2) :=
 
 def codeConversion {m} (w a c L S : Fin m) : Formula m := .ex (.ex (codeBody w a c L S))
 
-theorem values_rename {m k} (w f c : Fin m) (ρ : Fin m → Fin k) :
-    (values w f c).rename ρ = values (ρ w) (ρ f) (ρ c) := by
-  simp only [values, Formula.rename, edge_rename, branch_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename values {m k} (w f c) with ρ using
+  [Formula.rename, edge_rename, branch_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem termGraph_rename {m k} (w f a c : Fin m) (ρ : Fin m → Fin k) :
-    (termGraph w f a c).rename ρ = termGraph (ρ w) (ρ f) (ρ a) (ρ c) := by
-  simp only [termGraph, Formula.rename, contexts_rename, SequenceSyntax.sequence_rename, values_rename]
+derive_rename termGraph {m k} (w f a c) with ρ using [Formula.rename, contexts_rename, SequenceSyntax.sequence_rename, values_rename]
 
-theorem decodedValue_rename {m k} (w f i j : Fin m) (ρ : Fin m → Fin k) :
-    (decodedValue w f i j).rename ρ = decodedValue (ρ w) (ρ f) (ρ i) (ρ j) := by
-  simp only [decodedValue, Formula.rename, edge_rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename decodedValue {m k} (w f i j) with ρ using
+  [Formula.rename, edge_rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem encodedValue_rename {m k} (w r i t : Fin m) (ρ : Fin m → Fin k) :
-    (encodedValue w r i t).rename ρ = encodedValue (ρ w) (ρ r) (ρ i) (ρ t) := by
-  simp only [encodedValue, Formula.rename, edge_rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename encodedValue {m k} (w r i t) with ρ using
+  [Formula.rename, edge_rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem decodeMatrix_rel {m} (ρ : Fin 2 → Fin m) (i j : Fin m) :
     rel decodeMatrix ρ i j = decodedValue (ρ 0) (ρ 1) i j := by
@@ -76,29 +71,23 @@ theorem encodeMatrix_rel {m} (ρ : Fin 2 → Fin m) (i t : Fin m) :
   simp only [rel, Source.SetLanguage.relation, encodeMatrix, encodedValue_rename,
     Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem decodedGraph_rename {m k} (w f a r : Fin m) (ρ : Fin m → Fin k) :
-    (decodedGraph w f a r).rename ρ = decodedGraph (ρ w) (ρ f) (ρ a) (ρ r) := by
+derive_rename decodedGraph {m k} (w f a r : Fin m) (ρ : Fin m → Fin k) by
   simp only [decodedGraph, RelationGraphSyntax.functionGraph_rename]
   rfl
 
-theorem encodedGraph_rename {m k} (w r a f : Fin m) (ρ : Fin m → Fin k) :
-    (encodedGraph w r a f).rename ρ = encodedGraph (ρ w) (ρ r) (ρ a) (ρ f) := by
+derive_rename encodedGraph {m k} (w r a f : Fin m) (ρ : Fin m → Fin k) by
   simp only [encodedGraph, RelationGraphSyntax.functionGraph_rename]
   rfl
 
-theorem conversion_rename {m k} (w f a c r : Fin m) (ρ : Fin m → Fin k) :
-    (conversion w f a c r).rename ρ = conversion (ρ w) (ρ f) (ρ a) (ρ c) (ρ r) := by
-  simp only [conversion, Formula.rename, termGraph_rename, indexMap_rename, decodedGraph_rename]
+derive_rename conversion {m k} (w f a c r) with ρ using [Formula.rename, termGraph_rename, indexMap_rename, decodedGraph_rename]
 
-theorem termList_rename {m k} (w a c L : Fin m) (ρ : Fin m → Fin k) :
-    (termList w a c L).rename ρ = termList (ρ w) (ρ a) (ρ c) (ρ L) := by
-  simp only [termList, listBody, Formula.rename, encoding_rename, termGraph_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename termList {m k} (w a c L) with ρ using
+  [listBody, Formula.rename, encoding_rename, termGraph_rename, Formula.liftRen, Fin.lastCases_last,
+   Fin.lastCases_castSucc]
 
-theorem codeConversion_rename {m k} (w a c L S : Fin m) (ρ : Fin m → Fin k) :
-    (codeConversion w a c L S).rename ρ = codeConversion (ρ w) (ρ a) (ρ c) (ρ L) (ρ S) := by
-  simp only [codeConversion, codeBody, Formula.rename, encoding_rename, conversion_rename, SyntaxMapCodeSyntax.encoded_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename codeConversion {m k} (w a c L S) with ρ using
+  [codeBody, Formula.rename, encoding_rename, conversion_rename, SyntaxMapCodeSyntax.encoded_rename,
+   Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem values_at {m} {Γ : Context m} (w f c i t : Fin m) (hv : Derives Γ (values w f c)) :
     Derives Γ ((edge f i t).imp (branch false w c t)) :=

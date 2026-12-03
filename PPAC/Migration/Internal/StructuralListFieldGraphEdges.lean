@@ -19,12 +19,8 @@ theorem decode_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l g i
 theorem build_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l g i y : Fin m)
     (hg : Derives Γ (graph w n l g)) (hi : Derives Γ (.mem i l)) (hy : Derives Γ (field w n i y)) : Derives Γ (edge g i y) := by
   have hp := OrderedPairExistence.exists_pair i y (ZFContext.arithmetic hZ).base.pairing
-  let P := ordered (Fin.last m) i.castSucc y.castSucc
-  let Δ := Context.add P (Context.image Formula.raise Γ)
-  change Derives Γ (.ex P) at hp
-  apply Derives.exE (p := P) hp
-  have hg1 : Derives Δ (graph w.castSucc n.castSucc l.castSucc g.castSucc) := by simpa only [Formula.raise, graph_rename] using under hg P
-  have hy1 : Derives Δ (field w.castSucc n.castSucc i.castSucc y.castSucc) := by simpa only [Formula.raise, field_rename] using under hy P
+  obtain_object [change] P := ordered (Fin.last m) i.castSucc y.castSucc from hp in Δ : Γ
+  move_facts (under · P) with [hg => hg1 : graph_rename, hy => hy1 : field_rename]
   have hP : Derives Δ P := .hyp (Or.inl rfl)
   have he := intro_entry _ _ _ _ _ hy1 hP
   have him := intro_image _ _ _ _ _ (under hi P) he
@@ -53,15 +49,10 @@ theorem full_law {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l g : Fi
 
 theorem bounded {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l g : Fin m)
     (hw : Derives Γ (omega w)) (hg : Derives Γ (graph w n l g)) : Derives Γ (SequenceSyntax.bounded g w) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let M := edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add M (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] M : edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ M
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw M
-  have hg2 : Derives Δ (graph w.castSucc.castSucc n.castSucc.castSucc l.castSucc.castSucc g.castSucc.castSucc) := by
-    simpa only [Formula.raise, graph_rename] using OrderedPairElimination.under_two hg M
+  move_facts (OrderedPairElimination.under_two · M) with [hw => hw2, hg => hg2 : graph_rename]
   have hd := decode_edge hZ2 _ _ _ _ _ _ hg2 (.hyp (Or.inl rfl))
   exact StructuralListFieldValues.range hZ2 _ _ _ _ hw2 (.conjR hd)
 end PPAC.Migration.Internal.StructuralListFieldGraphEdges

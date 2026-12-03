@@ -2,24 +2,18 @@
 height/cost graphs, original interval fields and exact product unit law.
 The resulting bounded weight package is not yet the full HeightCost margin. -/
 import PPAC.Migration.ConstructionCutProductUnit
-import PPAC.Migration.ConstructionProbeCostFoldSyntax
-import PPAC.Migration.ConstructionProbeHeightIntervalsSyntax
-import PPAC.Migration.ConstructionProbeHeightFoldSyntax
+import PPAC.Migration.ConstructionProbeCostFold
+import PPAC.Migration.ConstructionProbeHeightIntervalGraphs
+
 
 namespace PPAC.Migration.ConstructionProbeWeightBounds
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionRealCuts
 open ConstructionProbeRaw (Cons)
 open ConstructionProbeWord (WordCarrier)
 open ConstructionCutWeights (BoundedPositive RangeBound)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The actual source interval inequalities bound one affine height step. -/
 theorem height_step_bound (hM : FirstOrder.Theory.Models M nativeZF)

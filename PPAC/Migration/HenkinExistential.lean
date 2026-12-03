@@ -20,10 +20,7 @@ private theorem rules_out_refutation {m} {Γ : Context m} (zf : ZFContext.Eviden
   refine NativeProofQuotation.eliminate_objects zf 1 (fun r v =>
     (binaryCode 2 (r w) (r A) (r F) (v 0)).conj (implication test (r w) (r z) (r b) (r D) (v 0))) bad .bot ?_
   intro l Δ r v zf₁ move row
-  have ow' := of_eq (omega_rename _ r) (move ow)
-  have dt' := of_eq (formulaCode_rename _ _ _ _ r) (move dt)
-  have a' := of_eq (formulaCode_rename _ _ _ _ r) (move atp)
-  have f' := of_eq (formulaCode_rename _ _ _ _ r) (move ft)
+  move_facts move with [ow => ow', dt => dt', atp => a', ft => f']
   have shape := Derives.conjL row
   have nt := Derives.impE (.conjR (FormulaCodeKnownLogical.binary2_iff zf₁ _ _ _ _ _ _ ow' shape))
     (.conjI (.conjR (FormulaCodeProperties.guards _ _ _ _ dt')) (.conjI a' f'))

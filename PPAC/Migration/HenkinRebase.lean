@@ -340,36 +340,6 @@ theorem rebase_exists {w a b p B} (ow : ConstructibleParameters.omegaValue (V).m
   obtain ⟨i,t,q,_,hit,code⟩ := coverage hM hw hx fn zero step B hB later
   exact ⟨q,P,H,x,⟨hx,car,fn,zero,step⟩,i,t,hit,code⟩
 
-def sentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 4 (.imp (ProjectSyntax.encode id (OmegaSyntax.omega 0))
-    (.imp (ProjectSyntax.encode id (FormulaCodeSyntax.formulaCode 0 3 1 2))
-      (.existsE (.existsE (.existsE (.conj (history_m 3 4 5 6 2 1 0)
-        (Project.Formula.forallMem (.bound 3) (reached_m 4 6 2 0))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,history_m,ProjectSyntax.freeClosed,
-      Project.Formula.isFunctionFromTo,Project.Formula.isSuccessor,Project.Formula.isEmpty]
-
-omit hM in
-theorem kernel_certificate : FirstOrder.Derives nativeZF [] (Project.fo_sentence sentence) := by
-  apply ModelTransfer.derives
-  intro N hN
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hN) sentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro v
-  simp -implicitDefEqProofs only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    history_m,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,(KuratowskiZF.interpretation hN).realizes,
-    Project.Formula.satisfies_isFunctionFromTo_iff (KuratowskiZF.interpretation hN) (ModelTransfer.extensionality hN),
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_isSuccessor_iff,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hN),row_sat hN,next_sat hN,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hN),ConstructibleParameters.omega_at,typed_at,
-    Project.Formula.satisfies_forallMem_iff,reached_at hN]
-  intro ow ty
-  obtain ⟨P,H,x,start,car,fn,zero,step⟩ := history hN ow ty
-  exact ⟨P,H,x,⟨start,car,fn,zero,step⟩,coverage hN (ForcingSeparationTrace.source_omega hN v 0
-    ((ConstructibleParameters.omega_at _ v 0).mpr ow)) start fn zero step⟩
-
 private abbrev Trace (w a b p P H x : (V).Domain) :=
   PureKuratowski.Code M x b p ∧ (∀ k, (V).mem k P ↔ Row (M := M) w a k) ∧
   (V).IsSetFunctionFromTo I H w P ∧ (∀ z, (∀ t, ¬ (V).mem t z) → (V).PairMember I z x H) ∧

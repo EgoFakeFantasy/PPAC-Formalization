@@ -4,20 +4,13 @@ path-table constructors. No mapped path or factor equations are assumed. -/
 import PPAC.Migration.ConstructionProbeLiftHomSyntax
 
 namespace PPAC.Migration.ConstructionProbeMappedPath
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbePath
 open ConstructionProbeLiftHom (PreservesProducts)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
-open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingConditionGraphs (function_input function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def NodeMap (node f mapped : M.Carrier .set) : Prop := ∀ i y,
   PureKuratowski.PairMember M i y mapped ↔ ∃ x,
@@ -92,22 +85,5 @@ theorem terminal_map {w D N mul mulN e zero a fa node mapped f T U : M.Carrier .
   intro i x y hx hxy
   obtain ⟨hi,hx⟩ := (hT i x).mp hx
   exact (hU i y).mpr ⟨hi,mapped_terminal hp.1 hf hmap hPres ha hx hxy⟩
-
-theorem exists_mapped_path (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D mul e zero a node F T N mulN eN f fa : M.Carrier .set}
-    (hp : Path w D mul e zero a node) (hF : FactorTable w D mul node F)
-    (hT : TerminalTable w D mul node a T) (hmN : LeftCancelMonoid N mulN eN)
-    (hf : MapsTo D N f) (hPres : PreservesProducts mul mulN f)
-    (hOne : PureKuratowski.PairMember M e eN f) (ha : PureKuratowski.PairMember M a fa f) :
-    ∃ mapped pairs G U, NodeMap node f mapped ∧ Path w N mulN eN zero fa mapped ∧
-      OrderedPairs w pairs ∧ MapsTo pairs N G ∧ FactorTable w N mulN mapped G ∧
-      MapsTo w N U ∧ TerminalTable w N mulN mapped fa U ∧ FactorMap F G f ∧ TerminalMap T U f := by
-  obtain ⟨mapped,hmapped,hmap⟩ := exists_node_map hM hp.1 hf
-  have hpath := mapped_path hp hf hmapped hmap hPres hOne ha
-  obtain ⟨pairs,hpairs⟩ := exists_ordered_pairs hM w
-  obtain ⟨G,hGmap,hG⟩ := exists_factor_table hM hmN hpath hpairs
-  obtain ⟨U,hUmap,hU⟩ := exists_terminal_table hM hmN hpath
-  exact ⟨mapped,pairs,G,U,hmap,hpath,hpairs,hGmap,hG,hUmap,hU,
-    factor_map hp hf hmap hPres hF hG,terminal_map hp hf hmap hPres ha hT hU⟩
 
 end PPAC.Migration.ConstructionProbeMappedPath

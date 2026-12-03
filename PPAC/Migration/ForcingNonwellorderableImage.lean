@@ -5,25 +5,18 @@ import PPAC.Migration.ForcingMapCalculus
 import PPAC.Migration.ForcingConcreteSystem
 
 namespace PPAC.Migration.ForcingNonwellorderableImage
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args3)
 open ForcingMapConditions (MapRel)
-open ForcingAtomicRelations (Forces)
 open ForcingFormula (Force)
 open ForcingProductFamily (Presentation actionFormula)
 open ForcingProductSymmetry (orderFormula)
 open ForcingHS (HS)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingConcreteSystem (forcingRho)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 400000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 private abbrev MapForce {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
     (G F mul : Fin k) (f X Y p : M.Carrier .set) (phi : Formula 3) : Prop :=
@@ -363,90 +356,5 @@ theorem on_core (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨C,hC,hComp⟩ := compose env forcingRho 27 14 3 39 34 35 18 1 hM hp hG hNormal ht hpre hf hK hA hQ hB
   exact ⟨q,hq,hqp',C,hC,(ForcingFormula.force_conj _ _ _ _ _ _ _ _).mpr
     ⟨(hComp q hq).2.1 hfLaws.1 hKq.1,(hComp q hq).2.2 hfLaws.2 hKq.2⟩⟩
-
-/-- Native object sentence for all actual HS image names and conditions. -/
-def imageOutcomeFormula : Project.Formula 1 40 :=
-  let R := orderFormula (forcingRho 0) 18
-  let H := domain forcingRho 34 35
-  let up3 : Fin 40 → Fin 43 := fun j => j.succ.succ.succ
-  let up4 : Fin 40 → Fin 44 := fun j => j.succ.succ.succ.succ
-  let up5 : Fin 40 → Fin 45 := fun j => j.succ.succ.succ.succ.succ
-  let out : Project.Formula 1 43 :=
-    .existsE (.conj (.mem (.bound 0) (.bound (up4 33)))
-      (.conj (ProjectSyntax.encode id (ReplacementPredicates.rel R up4 0 1))
-        (.existsE (.conj
-          (ProjectSyntax.encode id (ForcingHS.hs actionFormula (fun j => up5 (forcingRho j))
-            (up5 34) (up5 33) (up5 35) 0))
-          (ProjectSyntax.encode id (ForcingFormula.formula R H up5 (args3 0 (up5 37) 3) (up5 33) 1
-            ((Source.SetLanguage.surjection 0 1 2).conj (Source.SetLanguage.injection 0 1 2))))))))
-  .forallE (.forallE (.forallE
-    (.imp (ProjectSyntax.encode id (ForcingHS.hs actionFormula (fun j => up3 (forcingRho j))
-      (up3 34) (up3 33) (up3 35) 2))
-    (.imp (ProjectSyntax.encode id (ForcingHS.hs actionFormula (fun j => up3 (forcingRho j))
-      (up3 34) (up3 33) (up3 35) 1))
-    (.imp (.mem (.bound 0) (.bound (up3 33)))
-    (.imp (ProjectSyntax.encode id (ForcingFormula.formula R H up3 (args3 2 (up3 37) 1) (up3 33) 0
-      (Source.SetLanguage.surjection 0 1 2)))
-    (.imp (ProjectSyntax.encode id (ForcingFormula.formula R H up3 (args1 1) (up3 33) 0
-      (ForcingCheckOrdinal.wellorderable 0).neg)) out)))))))
-
-theorem imageOutcomeFormula_freeClosed : imageOutcomeFormula.FreeClosed := by
-  simp -implicitDefEqProofs [imageOutcomeFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-private theorem args1_map {n : Nat} (v : Fin n → M.Carrier .set) (a : Fin n) :
-    (fun j => v (args1 a j)) = args1 (v a) := by
-  funext j
-  exact Fin.cases rfl (fun i => Fin.elim0 i) j
-
-theorem imageOutcomeFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF)
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 40) :
-    Project.Formula.satisfies env imageOutcomeFormula ↔ ImageOutcome env.bound := by
-  simp only [imageOutcomeFormula,ImageOutcome,MapForce,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingHS.hs_semantics,
-    ForcingFormula.formula_semantics,ForcingMapConditions.rel_semantics,args3_map,args1_map,id_eq]
-  rfl
-
-def sentence : Project.Sentence where
-  formula := .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE ((.conj ForcingConcreteSystem.coreFormula (.conj ForcingConcreteSystem.outcomeFormula imageOutcomeFormula))))))))))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ForcingConcreteSystem.coreFormula_freeClosed,ForcingConcreteSystem.outcomeFormula_freeClosed,imageOutcomeFormula_freeClosed]
-
-theorem models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence sentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  change Project.Formula.satisfies ({bound := Fin.elim0,free := free} :
-    SetTheory.Env (Project.FirstOrderSemantics.reduct M) 0) sentence.formula
-  obtain ⟨w,hw⟩ := ZF.exists_omega (ModelTransfer.project_models_iff.mp hM)
-  obtain ⟨bound,labels,labelMap,F,G,W,Product,Y,X,CS,CC,I,outerF,P,base,incoming,C,H,mark,one,mul,D,history,stageBound,K,mu,continuum,Power,groundTop,u,seedC,seedH,values,Q,three,B,high,zero,seedMul,hCore,hOutcome⟩ := ForcingConcreteSystem.construct hM hOrder hChoice hw
-  have hImages := on_core hM _ hCore hOutcome
-  simp only [sentence,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ForcingConcreteSystem.coreFormula_semantics hM,ForcingConcreteSystem.outcomeFormula_semantics hM,imageOutcomeFormula_semantics hM]
-  exact ⟨w,bound,labels,labelMap,F,G,W,Product,Y,X,CS,CC,I,outerF,P,base,incoming,C,H,mark,one,mul,D,history,stageBound,K,mu,continuum,Power,groundTop,u,seedC,seedH,values,Q,three,B,high,zero,seedMul,hCore,hOutcome,hImages⟩
-
-theorem kernel_certificate :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (sentence))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  obtain ⟨witness,_⟩ := ZF.exists_omega (ModelTransfer.project_models_iff.mp hL)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => witness }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (sentence)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (sentence)).mp
-      (models hL (ConstructionRoundSelection.l_order hM) hChoice)
 
 end PPAC.Migration.ForcingNonwellorderableImage

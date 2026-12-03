@@ -63,17 +63,14 @@ theorem apply_axiom {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : 
   apply Derives.exE (p := T) he
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hZ1 := ZFContext.under hZ T
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw T)
-  have hz1 := of_eq (empty_rename z Fin.castSucc) (under hz T)
-  have hctx1 := of_eq (SyntaxTermSyntax.contexts_rename w z (env 0) Fin.castSucc) (under hctx T)
-  have hn1 := of_eq (environmentNat_rename (n+1) w env Fin.castSucc) (under hn T)
+  move_facts (under · T) with [hw => hw1, hz => hz1 : empty_rename, hctx => hctx1 : SyntaxTermSyntax.contexts_rename,
+    hn => hn1 : environmentNat_rename]
   have hTypes1 : Derives Δ (LogicalStaticQueries.types n false w.castSucc z.castSucc (fun i => (env i).castSucc)) :=
     of_eq (by simp only [Formula.raise, LogicalStaticQueries.types, LogicalStaticQueries.conjoin_rename,
       LogicalStaticQueries.typed, Bool.false_eq_true, ↓reduceIte, formulaCode_rename]) (under hTypes T)
   have hs1 (i) (hi : i ∈ (Template.binary 7 left right).expr.variables) :=
     of_eq (formulaCode_rename w (env i) z (env 0) Fin.castSucc) (under (hs i hi) T)
-  have hL1 := of_eq (graph_rename left.expr w L env Fin.castSucc) (under hL T)
-  have hR1 := of_eq (graph_rename right.expr w R env Fin.castSucc) (under hR T)
+  move_facts (under · T) with [hL => hL1 : graph_rename, hR => hR1 : graph_rename]
   have hG := imp_graph left right w.castSucc L.castSucc R.castSucc (Fin.last m) (fun i => (env i).castSucc) hL1 hR1 (.conjR hT)
   have hAX := InternalProofTemplates.template_axiom hZ1 test tag (.binary 7 left right) ht hactual
     w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc) hw1 hz1 hctx1 hn1 hTypes1 hs1 hG
@@ -256,54 +253,18 @@ theorem compose {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formul
   apply Derives.exE (p := T) he
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have hZ1 := ZFContext.under hZ T
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw T)
-  have hz1 := of_eq (empty_rename z Fin.castSucc) (under hz T)
-  have hA1 := of_eq (formulaCode_rename w A z b Fin.castSucc) (under hA T)
-  have hB1 := of_eq (formulaCode_rename w B z b Fin.castSucc) (under hB T)
-  have hC1 := of_eq (formulaCode_rename w C z b Fin.castSucc) (under hC T)
+  move_facts (under · T) with [hw => hw1, hz => hz1 : empty_rename, hA => hA1, hB => hB1, hC => hC1]
   have hI1 : Derives Δ (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two A.castSucc B.castSucc) I.castSucc) :=
     of_eq (by simp only [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map]) (under hI T)
   have hJ1 : Derives Δ (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two B.castSucc C.castSucc) J.castSucc) :=
     of_eq (by simp only [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map]) (under hJ T)
   have hK1 : Derives Δ (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two A.castSucc C.castSucc) K.castSucc) :=
     of_eq (by simp only [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map]) (under hK T)
-  have hpI1 := of_eq (proved_rename test w z b I Fin.castSucc) (under hpI T)
-  have hpJ1 := of_eq (proved_rename test w z b J Fin.castSucc) (under hpJ T)
+  move_facts (under · T) with [hpI => hpI1 : proved_rename, hpJ => hpJ1 : proved_rename]
   have hpL := weaken_proof hZ1 test w.castSucc z.castSucc b.castSucc A.castSucc J.castSucc (Fin.last m)
     hw1 hz1 hA1 (imp_type hZ1 w.castSucc z.castSucc b.castSucc B.castSucc C.castSucc J.castSucc hw1 hB1 hC1 hJ1) (.conjR hT) hpJ1
   have out := distribute hZ1 test w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc C.castSucc I.castSucc J.castSucc K.castSucc (Fin.last m)
     hw1 hz1 hA1 hB1 hC1 hI1 hJ1 hK1 (.conjR hT) hpL hpI1
   exact of_eq (proved_rename test w z b K Fin.castSucc).symm out
-
-def input {m} (test : Formula 1) (w z b A B C I J K : Fin m) : Formula m :=
-  (formulaCode w A z b).conj ((formulaCode w B z b).conj ((formulaCode w C z b).conj
-    ((SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A B) I).conj
-      ((SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two B C) J).conj
-        ((SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A C) K).conj
-          ((proved test w z b I).conj (proved test w z b J)))))))
-
-def sentence {m} (target : Bool) (w z b A B C I J K : Fin m) : Source.Sentence :=
-  ((omega w).imp ((empty z).imp ((input (OriginalAxiomCodeTest.test target) w z b A B C I J K).imp
-    (proved (OriginalAxiomCodeTest.test target) w z b K)))).close
-
-theorem kernel_certificate {m} (target : Bool) (w z b A B C I J K : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence target w z b A B C I J K)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  let Γ := Context.add (input (OriginalAxiomCodeTest.test target) w z b A B C I J K)
-    (Context.add (empty z) (Context.add (omega w) (Source.SetLanguage.ZF.at m)))
-  have h : Derives Γ (input (OriginalAxiomCodeTest.test target) w z b A B C I J K) := .hyp (Or.inl rfl)
-  exact compose (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _)
-    (OriginalAxiomCodeTest.test target) w z b A B C I J K
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl)))
-    (.conjL h) (.conjL (.conjR h)) (.conjL (.conjR (.conjR h)))
-    (.conjL (.conjR (.conjR (.conjR h)))) (.conjL (.conjR (.conjR (.conjR (.conjR h)))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR h))))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h)))))))
-    (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h)))))))
 
 end PPAC.Migration.InternalProofImplication

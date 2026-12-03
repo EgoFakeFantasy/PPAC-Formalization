@@ -3,14 +3,12 @@ import PPAC.Migration.Internal.ProofTreeNodeTag
 /-! 原各child位置的递归前提精确化为实际Node入口；全部内部候选与原顺序保留。 -/
 namespace PPAC.Migration.Internal.ProofTreeChildren
 open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 
 def children {m a} (test : Formula 1) : List (Fin a) → Fin m → (Fin a → Fin m) → Formula m
   | .nil, _, _ => HornRuleSyntax.truth
   | .cons i is, w, env => (ProofTreeEntrySyntax.node test w (env i)).conj (children test is w env)
 
-theorem children_rename {m a l} (test : Formula 1) (is : List (Fin a)) (w : Fin m) (env : Fin a → Fin m) (ρ : Fin m → Fin l) :
-    (children test is w env).rename ρ = children test is (ρ w) (fun i => ρ (env i)) := by
+derive_rename children {m a l} (test : Formula 1) (is : List (Fin a)) (w : Fin m) (env : Fin a → Fin m) (ρ : Fin m → Fin l) by
   induction is with
   | nil => rfl
   | cons i is ih => simp only [children, Formula.rename, ProofTreeEntryFacts.node_rename, ih]

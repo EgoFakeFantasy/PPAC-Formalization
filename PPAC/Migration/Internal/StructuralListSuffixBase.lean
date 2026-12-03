@@ -6,13 +6,9 @@ open Source SourceAlgebra SourceLogic OmegaSyntax StructuralListSyntax Structura
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem aligned_empty {m} {Γ : Context m} (w f k r n : Fin m) (hr : Derives Γ (empty r)) : Derives Γ (aligned w f k r n) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let A := (Formula.mem (Fin.last m).castSucc.castSucc r.castSucc.castSucc.castSucc).conj
+  assume_object [3] A : (Formula.mem (Fin.last m).castSucc.castSucc r.castSucc.castSucc.castSucc).conj
     (NaturalAdditionSyntax.sum w.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc)
-  let Δ := Context.add A (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
   have hr3 : Derives Δ (empty r.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, empty_rename] using add (OrdinalRestriction.raise_three hr) A
   have hA : Derives Δ A := .hyp (Or.inl rfl)
   exact .botE (.impE (empty_at _ _ hr3) (.conjL hA))
@@ -26,8 +22,7 @@ theorem empty_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f k r : 
   change Derives Γ (.ex N) at hn
   apply Derives.exE (p := N) hn
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ N
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw N
-  have hr1 : Derives Δ (empty r.castSucc) := by simpa only [Formula.raise, empty_rename] using under hr N
+  move_facts (under · N) with [hw => hw1, hr => hr1 : empty_rename]
   have hN : Derives Δ N := .hyp (Or.inl rfl)
   have hl := StructuralListLengthConstruct.nil_length hZ1 w.castSucc (Fin.last m) r.castSucc hw1 (.conjR (.conjL hN)) hr1
   have hm := aligned_empty w.castSucc f.castSucc k.castSucc r.castSucc (Fin.last m) hr1
@@ -36,12 +31,9 @@ theorem empty_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f k r : 
 
 theorem empty_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l r : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (empty r)) : Derives Γ (property w f l r) := by
-  apply Derives.allI
-  apply Derives.impI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) w.castSucc
-  let S := NaturalAdditionSyntax.sum w.castSucc r.castSucc (Fin.last m) l.castSucc
-  let Δ := Context.add S (Context.add M (Context.image Formula.raise Γ))
+  assume_object [1] M : Formula.mem (Fin.last m) w.castSucc
+  assume_object S : NaturalAdditionSyntax.sum w.castSucc r.castSucc (Fin.last m) l.castSucc
+    in_context Δ := (Context.add M (Context.image Formula.raise Γ))
   have hZ1 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.under hZ M) S
   have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using add (under hw M) S
   have hr1 : Derives Δ (empty r.castSucc) := by simpa only [Formula.raise, empty_rename] using add (under hr M) S

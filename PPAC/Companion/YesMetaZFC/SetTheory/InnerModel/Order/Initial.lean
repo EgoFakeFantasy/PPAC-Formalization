@@ -22,14 +22,6 @@ theorem js_pred_delta_l {n} (U R x I : Term n) : (js_pred_m U R x I).IsDelta0 :=
   .conj (.forallMem _ (.conj (.mem _ _) (rd_entry0_delta_l ..)))
     (.forallMem _ (.imp (rd_entry0_delta_l ..) (.mem _ _)))
 
-theorem js_pred_sat_l (hE : Extensional M) {n} (ρ : Env M n) (U R x I : Term n) :
-    Formula.satisfies ρ (js_pred_m U R x I) ↔ Js_pred_d (U.eval ρ) (R.eval ρ) (x.eval ρ) (I.eval ρ) := by
-  simp only [js_pred_m, Js_pred_d, Formula.satisfies_conj_iff, Formula.satisfies_forallMem_iff,
-    Formula.satisfies_imp_iff, Formula.satisfies_mem_iff, rd_entry0_sat_l hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  exact ⟨fun ⟨h, g⟩ y => ⟨h y, fun hy => g y hy.1 hy.2⟩,
-    fun h => ⟨fun y => (h y).mp, fun y hy hxy => (h y).mpr ⟨hy, hxy⟩⟩⟩
-
 theorem js_initial_at_l (hM : M.Models KPi) {a U R x I : M.Domain} (ha : M.IsOrdinal a)
     (h : Js_value_d a U R) (hx : M.mem x U) : Js_initial_d x I ↔ Js_pred_d U R x I := by
   have slice y : Js_lt_d y x ↔ M.mem y U ∧ Rd_entry_d y x R :=
@@ -38,10 +30,6 @@ theorem js_initial_at_l (hM : M.Models KPi) {a U R x I : M.Domain} (ha : M.IsOrd
      fun ⟨hy, hyx⟩ => (js_less_at_l hM ha h hy hx).mpr hyx⟩
   exact ⟨fun hi y => (hi.2 y).trans (slice y), fun hi =>
     ⟨l_transitive_l hM (js_value_constructible_l hM ha h).1 hx, fun y => (hi y).trans (slice y).symm⟩⟩
-
-theorem js_initial_unique_l (hE : Extensional M) {x I K : M.Domain}
-    (hi : Js_initial_d x I) (hk : Js_initial_d x K) : I = K :=
-  hE.eq_of_same_members I K (fun y => (hi.2 y).trans (hk.2 y).symm)
 
 /-- 可见微层内作分离，得到的是真正全局初段；输出本身属于所选闭包。 -/
 theorem js_initial_in_l (hM : M.Models KPi) {C x : M.Domain} (hC : Rd_closed_d C)

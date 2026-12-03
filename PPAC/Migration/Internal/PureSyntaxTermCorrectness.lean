@@ -10,11 +10,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem condition_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f n r : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (PureSyntaxTrace.termRow w b f n r))
     (hc : Derives Γ (PureSyntaxTrace.condition w r)) : Derives Γ (SyntaxTermSyntax.term w b f n) := by
-  let B := PureSyntaxTrace.witness w.castSucc r.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hc
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hr1 : Derives Δ (PureSyntaxTrace.termRow w.castSucc b.castSucc f.castSucc n.castSucc r.castSucc) := of_eq (PureSyntaxTrace.termRow_rename w b f n r Fin.castSucc) (under hr B)
+  obtain_object B := PureSyntaxTrace.witness w.castSucc r.castSucc (Fin.last m) from hc in Δ : Γ
+  move_facts (under · B) with [hw => hw1, hr => hr1 : PureSyntaxTrace.termRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hs := PureSyntaxTrace.closed_at w.castSucc (Fin.last m) r.castSucc (.conjR (.conjR hB)) (.conjL (.conjR hB))
   have ht := PureSyntaxTermMatrix.step_sound (ZFContext.under hZ B) w.castSucc b.castSucc f.castSucc n.castSucc r.castSucc (Fin.last m) hw1 hr1 hs
@@ -40,8 +37,7 @@ theorem branch_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply SyntaxTermSyntax.eliminate_branch bound w (SyntaxTermSyntax.limit bound b f) n _ hb
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have ht1 : Derives Δ (SyntaxTermSyntax.term w.castSucc b.castSucc f.castSucc n.castSucc) := of_eq (SyntaxTermSyntax.term_rename w b f n Fin.castSucc) (under ht B)
+  move_facts (under · B) with [hw => hw1, ht => ht1 : SyntaxTermSyntax.term_rename]
   have hB0 : Derives Δ B := .hyp (Or.inl rfl)
   have hB : Derives Δ ((Formula.mem (Fin.last m) (SyntaxTermSyntax.limit bound b.castSucc f.castSucc)).conj
       (SyntaxVariableSyntax.code bound w.castSucc (Fin.last m) n.castSucc)) :=
@@ -94,10 +90,5 @@ theorem checked_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f n :
     exact checked_sound (ZFContext.add hZ _) w b f n (add hw _) (.hyp (Or.inl rfl))
   · apply Derives.impI
     exact checked_complete (ZFContext.add hZ _) w b f n (add hw _) (.hyp (Or.inl rfl))
-
-theorem empty_bound_free {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z f n : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (ht : Derives Γ (PureSyntaxTrace.term w z f n)) :
-    Derives Γ (SyntaxTermSyntax.branch false w f n) :=
-  EmptyBoundFreeInputs.term_free w z f n hz (checked_sound hZ w z f n hw ht)
 
 end PPAC.Migration.Internal.PureSyntaxTermCorrectness

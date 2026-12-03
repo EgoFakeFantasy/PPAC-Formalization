@@ -39,10 +39,7 @@ theorem empty_sequence {m} {Γ : Context m} (z b : Fin m) (hz : Derives Γ (empt
 theorem value_at {m} {Γ : Context m} (f n b i : Fin m)
     (hf : Derives Γ (sequence f n b)) (hi : Derives Γ (.mem i n)) : Derives Γ (value f i b) := by
   have hv := Derives.impE (total_at f n i (.conjR (.conjL hf))) hi
-  let Y := valueAt f.castSucc i.castSucc (Fin.last m)
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hv
-  apply Derives.exE (p := Y) hv
+  obtain_object [change] Y := valueAt f.castSucc i.castSucc (Fin.last m) from hv in Ξ : Γ
   have hbY : Derives Ξ (bounded f.castSucc b.castSucc) := by
     simpa only [Formula.raise, bounded_rename] using under (.conjR hf) Y
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
@@ -71,27 +68,4 @@ theorem appended_bounded {m} {Γ : Context m} (g f n y b : Fin m)
   apply Derives.disjE hc
   · exact .impE (add (add (bounded_at f.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hf') E) _) (.hyp (Or.inl rfl))
   · exact mem_subst (eq_symm (.conjR (.hyp (Or.inl rfl)))) (add (add hy' E) _)
-
-theorem laws_included {m} {Γ : Context m} (g h f n y : Fin m)
-    (hg : Derives Γ (GraphInsertSyntax.edgeLaw g f n y)) (hh : Derives Γ (GraphInsertSyntax.edgeLaw h f n y)) :
-    Derives Γ (GraphPointwiseSyntax.edgeIncluded g h) := by
-  apply Derives.allI
-  apply Derives.allI
-  let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
-  have hg' : Derives Δ (GraphInsertSyntax.edgeLaw g.castSucc.castSucc f.castSucc.castSucc n.castSucc.castSucc y.castSucc.castSucc) := by
-    simpa only [Formula.raise, GraphInsertSyntax.edgeLaw_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hg)
-  have hh' : Derives Δ (GraphInsertSyntax.edgeLaw h.castSucc.castSucc f.castSucc.castSucc n.castSucc.castSucc y.castSucc.castSucc) := by
-    simpa only [Formula.raise, GraphInsertSyntax.edgeLaw_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hh)
-  apply Derives.impI
-  exact .impE (.conjR (law_at h.castSucc.castSucc f.castSucc.castSucc n.castSucc.castSucc y.castSucc.castSucc
-    (Fin.last m).castSucc (Fin.last (m+1)) (add hh' _)))
-    (.impE (.conjL (law_at g.castSucc.castSucc f.castSucc.castSucc n.castSucc.castSucc y.castSucc.castSucc
-      (Fin.last m).castSucc (Fin.last (m+1)) (add hg' _))) (.hyp (Or.inl rfl)))
-
-theorem append_unique {m} {Γ : Context m} (g h k f n y b : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hg : Derives Γ (append g k f n y b)) (hh : Derives Γ (append h k f n y b)) : Derives Γ (.equal g h) :=
-  GraphPointwiseEntries.equal_of_edges g h k k he (.conjL (.conjL (.conjL hg))) (.conjL (.conjL (.conjL hh)))
-    (.conjI (laws_included g h f n y (.conjL (.conjR hg)) (.conjL (.conjR hh)))
-      (laws_included h g f n y (.conjL (.conjR hh)) (.conjL (.conjR hg))))
 end PPAC.Migration.Internal.SequenceLogic

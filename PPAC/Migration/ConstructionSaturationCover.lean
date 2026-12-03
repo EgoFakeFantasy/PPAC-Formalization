@@ -1,21 +1,15 @@
 /- Pinned ContinuousTower.exists_rep / CompleteRounds.Saturation.countable_stage.
 Read the SAME actual internal recursive history at its actual limit row.
 No supplied coverage, external stages or replacement colimit. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionSaturationBoundedness
 
 namespace PPAC.Migration.ConstructionSaturationCover
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerHistory (Row)
 open ConstructionTowerValidity (Valid row_field)
-open ForcingConditionGraphs (FunctionOn)
 open ForcingSupportSize (Small)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 variable {w Q R top D mul e mark H C zero one u K mu B history : M.Carrier .set}
 
 def Representative (history F kappa x : M.Carrier .set) : Prop :=
@@ -98,18 +92,10 @@ def birth {m : Nat} (F kappa input a i : Fin m) : Project.Formula 1 m :=
       (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product F.succ.succ.succ i.succ.succ.succ kappa.succ.succ.succ 1))
         (ProjectSyntax.encode id (Source.SetLanguage.edge 1 0 2))))))
 
-theorem birth_freeClosed {m : Nat} (F kappa input a i : Fin m) :
-    (birth F kappa input a i).FreeClosed := by
-  simp -implicitDefEqProofs [birth,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem birth_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (F kappa input a i : Fin m) :
-    Project.Formula.satisfies env (birth F kappa input a i) ↔
-      Birth (env.bound F) (env.bound kappa) (env.bound input) (env.bound a) (env.bound i) := by
-  simp only [birth,Birth,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge,ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
+interpret_project_formula birth {m} (F kappa input a i) ↔ Birth
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingDiagramOrder.product_semantics (M := M)]
 
 def preimage {m : Nat} (input leg a y : Fin m) : Project.Formula 1 m :=
   .existsE (.conj
@@ -291,169 +277,6 @@ theorem exists_covered_tower (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨kappa,B,hTower⟩ := ConstructionSaturationIndex.exists_tower hM hOrder hChoice
     hw hQ hR hCoordinates hone hTop hObj hz hzw hK hmu hpow hD hKSmall hOmegaOne
   exact ⟨kappa,B,tower_covered hM hOrder hChoice hTower⟩
-
-
-def factor {m : Nat} (history F kappa A input : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.conj (.mem (.bound (10 : Fin (m+11))) (.bound
-  kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.conj (ConstructionTowerHistory.row
-  history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (10 : Fin (m+11)) (9 : Fin (m+11)) (8 : Fin
-  (m+11)) (7 : Fin (m+11)) (6 : Fin (m+11)) (5 : Fin (m+11)) (4 : Fin (m+11)) (3 : Fin (m+11)) (2 : Fin
-  (m+11)) (10 : Fin (m+11))) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (10 : Fin (m+11))
-  kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+11)))) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (0 : Fin (m+11))
-  A.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin (m+11))))
-  (ConstructionProbeMappedPathSyntax.nodeMap (0 : Fin (m+11)) (1 : Fin (m+11))
-  input.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))))))))))))))))
-
-theorem factor_freeClosed {m : Nat} (history F kappa A input : Fin m) :
-    (factor history F kappa A input).FreeClosed := by
-  simp -implicitDefEqProofs [factor,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-
-theorem factor_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (history F kappa A input : Fin m) :
-    Project.Formula.satisfies env (factor history F kappa A input) ↔ Factor (env.bound history) (env.bound F) (env.bound kappa) (env.bound A) (env.bound input) := by
-  simp only [factor,Factor,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionTowerHistory.row_semantics hM,ForcingDiagramOrder.product_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
-  rfl
-
-
-def covered {m : Nat} (w history F kappa : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp
-  (ConstructionTowerHistory.row history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin (m+10)) (8 : Fin (m+10)) (7 : Fin (m+10))
-  (6 : Fin (m+10)) (5 : Fin (m+10)) (4 : Fin (m+10)) (3 : Fin (m+10)) (2 : Fin (m+10))
-  kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.imp (ProjectSyntax.encode id
-  (ForcingSupportSize.small (1 : Fin (m+10)) w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (0 : Fin (m+10)) (1 : Fin (m+10)) (9 : Fin (m+10))))
-  (factor history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+10)) (0 : Fin (m+10))))))))))))))))
-
-theorem covered_freeClosed {m : Nat} (w history F kappa : Fin m) :
-    (covered w history F kappa).FreeClosed := by
-  simp -implicitDefEqProofs [covered,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionTowerHistory.row_freeClosed,factor_freeClosed]
-
-theorem covered_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w history F kappa : Fin m) :
-    Project.Formula.satisfies env (covered w history F kappa) ↔ Covered (env.bound w) (env.bound history) (env.bound F) (env.bound kappa) := by
-  simp only [covered,Covered,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionTowerHistory.row_semantics hM,ForcingSupportSize.small_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),factor_semantics hM]
-  rfl
-
-
-def allHistoriesCovered {m : Nat} (w Q R top D mul e mark H C zero one K mu kappa B : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.imp (ConstructionSaturationIteration.recursive w.succ.succ.succ
-  Q.succ.succ.succ R.succ.succ.succ top.succ.succ.succ D.succ.succ.succ mul.succ.succ.succ e.succ.succ.succ
-  mark.succ.succ.succ H.succ.succ.succ C.succ.succ.succ zero.succ.succ.succ one.succ.succ.succ
-  K.succ.succ.succ mu.succ.succ.succ B.succ.succ.succ B.succ.succ.succ (2 : Fin (m+3))) (.imp
-  (ConstructionTowerTransitions.matrix B.succ.succ.succ (2 : Fin (m+3)) zero.succ.succ.succ (1 : Fin (m+3))
-  (0 : Fin (m+3))) (covered w.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3)) kappa.succ.succ.succ))))))
-
-theorem allHistoriesCovered_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one K mu kappa B : Fin m) :
-    (allHistoriesCovered w Q R top D mul e mark H C zero one K mu kappa B).FreeClosed := by
-  simp -implicitDefEqProofs [allHistoriesCovered,Definitional.Formula.FreeClosed,ConstructionSaturationIteration.recursive_freeClosed,ConstructionTowerTransitions.matrix_freeClosed,covered_freeClosed]
-
-theorem allHistoriesCovered_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one K mu kappa B : Fin m) :
-    Project.Formula.satisfies env (allHistoriesCovered w Q R top D mul e mark H C zero one K mu kappa B) ↔ AllHistoriesCovered hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound K) (env.bound mu) (env.bound kappa) (env.bound B) := by
-  simp only [allHistoriesCovered,AllHistoriesCovered,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    
-    ConstructionSaturationIteration.recursive_semantics hM,ConstructionTowerTransitions.matrix_semantics hM,covered_semantics hM]
-  rfl
-
-
-def coveredTower {m : Nat} (w Q R top D mul e mark H C zero one u K mu kappa B : Fin m) : Project.Formula 1 m :=
-  (.conj (ConstructionSaturationIndex.tower w Q R top D mul e mark H C zero one u K mu kappa B)
-  (allHistoriesCovered w Q R top D mul e mark H C zero one K mu kappa B))
-
-theorem coveredTower_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one u K mu kappa B : Fin m) :
-    (coveredTower w Q R top D mul e mark H C zero one u K mu kappa B).FreeClosed := by
-  simp -implicitDefEqProofs [coveredTower,Definitional.Formula.FreeClosed,ConstructionSaturationIndex.tower_freeClosed,allHistoriesCovered_freeClosed]
-
-theorem coveredTower_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one u K mu kappa B : Fin m) :
-    Project.Formula.satisfies env (coveredTower w Q R top D mul e mark H C zero one u K mu kappa B) ↔ CoveredTower hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound u) (env.bound K) (env.bound mu) (env.bound kappa) (env.bound B) := by
-  simp only [coveredTower,CoveredTower,
-    Project.Formula.satisfies_conj_iff,
-    
-    ConstructionSaturationIndex.tower_semantics hM,allHistoriesCovered_semantics hM]
-
-
-def constructionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 15 (.imp (Project.Formula.isOmega (.bound (0 : Fin 15))) (.imp
-    (ConstructionFractionOrder.carrier (0 : Fin 15) (1 : Fin 15)) (.imp (ConstructionRealCuts.cutCarrier (0
-    : Fin 15) (1 : Fin 15) (2 : Fin 15)) (.imp (ConstructionFractionOrder.coordinates (0 : Fin 15) (12 : Fin
-    15) (11 : Fin 15) (11 : Fin 15)) (.imp (Project.Formula.isOrdinalOne (.bound (11 : Fin 15))) (.imp
-    (ConstructionRealCuts.principal (0 : Fin 15) (1 : Fin 15) (12 : Fin 15) (3 : Fin 15)) (.imp
-    (ConstructionRoundStepSyntax.objectFields (0 : Fin 15) (1 : Fin 15) (2 : Fin 15) (3 : Fin 15) (4 : Fin
-    15) (5 : Fin 15) (6 : Fin 15) (7 : Fin 15) (8 : Fin 15) (9 : Fin 15)) (.imp (Project.Formula.isEmpty
-    (.bound (10 : Fin 15))) (.imp (.mem (.bound (10 : Fin 15)) (.bound (0 : Fin 15))) (.imp (.existsE (.mem
-    (.bound (0 : Fin 16)) (.bound (13 : Fin 15).succ))) (.imp (Project.Formula.isInfiniteCardinal
-    PureKuratowskiProject.convention (.bound (0 : Fin 15)) (.bound (14 : Fin 15))) (.imp
-    (Project.Formula.isCardinalExponentiation PureKuratowskiProject.convention (.bound (14 : Fin 15))
-    (.bound (14 : Fin 15)) (.bound (0 : Fin 15))) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small
-    (4 : Fin 15) (14 : Fin 15))) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (13 : Fin 15) (14
-    : Fin 15))) (.imp (ConstructionSaturationIndex.omegaOneLe (0 : Fin 15) (14 : Fin 15)) (.existsE (.existsE (coveredTower (0 : Fin
-    15).succ.succ (1 : Fin 15).succ.succ (2 : Fin 15).succ.succ (3 : Fin 15).succ.succ (4 : Fin
-    15).succ.succ (5 : Fin 15).succ.succ (6 : Fin 15).succ.succ (7 : Fin 15).succ.succ (8 : Fin
-    15).succ.succ (9 : Fin 15).succ.succ (10 : Fin 15).succ.succ (11 : Fin 15).succ.succ (12 : Fin
-    15).succ.succ (13 : Fin 15).succ.succ (14 : Fin 15).succ.succ (1 : Fin 17) (0 : Fin
-    17))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,ConstructionFractionOrder.carrier_freeClosed,
-      ConstructionRealCuts.cutCarrier_freeClosed,ConstructionFractionOrder.coordinates_freeClosed,
-      Project.Formula.isOrdinalOne,ConstructionRealCuts.principal_freeClosed,
-      ConstructionRoundStepSyntax.objectFields_freeClosed,Project.Formula.isEmpty,
-      Project.Formula.isInfiniteCardinal,Project.Formula.isCardinalExponentiation,Project.Formula.isFunctionSpace,
-      ConstructionSaturationIndex.omegaOneLe_freeClosed,coveredTower_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isOrdinalOne_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isCardinalExponentiation_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ConstructionFractionOrder.carrier_semantics hM,ConstructionRealCuts.cutCarrier_semantics hM,
-    ConstructionFractionOrder.coordinates_semantics hM,ConstructionRealCuts.principal_semantics hM,
-    ConstructionRoundStepSyntax.objectFields_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),ConstructionSaturationIndex.omegaOneLe_semantics hM,coveredTower_semantics hM]
-  exact fun hw hQ hR hCoordinates hone hTop hObj hz hzw hK hmu hpow hD hKSmall hOmegaOne =>
-    exists_covered_tower hM hOrder hChoice hw hQ hR hCoordinates hone hTop hObj hz hzw hK hmu hpow hD hKSmall hOmegaOne
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative constructionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM constructionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) constructionSentence).mp
-    (construction_models hL (ConstructionRoundSelection.l_order hM) hChoice)
 
 
 

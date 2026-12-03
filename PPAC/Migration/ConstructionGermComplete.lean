@@ -1,13 +1,12 @@
 /- Pinned StableSelectors.Complete.mono/downward and complete_of_covered.
 Consume actual countable detector sites and the existing Cohen fill operation.
 The bound and every sequence index lie in the model's internal omega. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCohenFill
 import PPAC.Migration.ConstructionGermDetectorSites
 
 namespace PPAC.Migration.ConstructionGermComplete
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingCohenCoordinates (Cartesian)
 open ForcingCohenConditions (Condition)
 open ConstructionCohenCompatibility (Entry)
@@ -17,12 +16,8 @@ open ConstructionGermDetectorSites (Covers)
 open ConstructionCohenFill (Fill)
 open ConstructionFractionOrder (NatLe)
 open ForcingSupportSize (Small)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Complete (w H N det alpha p : M.Carrier .set) : Prop := ∀ g,
   (Project.FirstOrderSemantics.reduct M).mem g H → ∀ delta,
@@ -111,55 +106,11 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
 def complete {m : Nat} (w H N det alpha p : Fin m) : Project.Formula 1 m :=
   (.forallE (.imp (.mem (.bound 0) (.bound H.succ)) (.forallE (.imp (.mem (.bound 0) (.bound N.succ.succ)) (.existsE (.conj (.mem (.bound 0) (.bound w.succ.succ.succ)) (.forallE (.imp (.mem (.bound 0) (.bound w.succ.succ.succ.succ)) (.imp (.disj (Project.Formula.extensionalEq (.bound 1) (.bound 0)) (.mem (.bound 1) (.bound 0))) (.forallE (.imp (.mem (.bound 0) (.bound alpha.succ.succ.succ.succ.succ)) (.existsE (.existsE (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound 3) (.bound 7) (.bound 5)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge det.succ.succ.succ.succ.succ.succ.succ.succ.succ 3 2)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge 8 2 1)) (ConstructionCohenCompatibility.entry p.succ.succ.succ.succ.succ.succ.succ.succ.succ 1 4 0)))))))))))))))))))
 
-theorem complete_freeClosed {m : Nat} (w H N det alpha p : Fin m) : (complete w H N det alpha p).FreeClosed := by
-  simp -implicitDefEqProofs [complete,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    PureKuratowskiProject.code,Project.Formula.extensionalEq,ConstructionCohenCompatibility.entry_freeClosed]
-
-theorem complete_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w H N det alpha p : Fin m) :
-    Project.Formula.satisfies env (complete w H N det alpha p) ↔
-      Complete (env.bound w) (env.bound H) (env.bound N) (env.bound det) (env.bound alpha) (env.bound p) := by
-  simp only [complete,Complete,NatLe,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_disj_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    KuratowskiZF.code_correct hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge,ConstructionCohenCompatibility.entry_semantics hM]
-  rfl
-
-def constructionSentence {m : Nat} (w D I mul q root chain H N X reps det J K C B S bit alpha p : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (ConstructionGermCosets.carrier D I mul q root H) (.imp (ConstructionGermDetectors.detectors D I chain X reps det) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian N w X)) (.imp (ConstructionGermDetectorSites.coversFormula w H det J) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small J w)) (.imp (Project.Formula.subset (.bound J) (.bound I)) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small alpha w)) (.imp (Project.Formula.subset (.bound alpha) (.bound K)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian I K C)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian C B S)) (.imp (.mem (.bound bit) (.bound B)) (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition S w p)) (.existsE (.existsE (.conj (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian J.succ.succ alpha.succ.succ 1)) (.conj (ProjectSyntax.encode id (ForcingSupportSize.small 1 w.succ.succ)) (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition S.succ.succ w.succ.succ 0)) (.conj (ConstructionCohenFill.fill 1 p.succ.succ bit.succ.succ 0) (.conj (Project.Formula.subset (.bound p.succ.succ) (.bound 0)) (complete w.succ.succ H.succ.succ N.succ.succ det.succ.succ alpha.succ.succ 0)))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega,
-      Project.Formula.subset,ConstructionGermCosets.carrier_freeClosed,ConstructionGermDetectors.detectors_freeClosed,
-      ConstructionGermDetectorSites.coversFormula_freeClosed,ConstructionCohenFill.fill_freeClosed,complete_freeClosed]
-
-theorem construction_models {m : Nat} (w D I mul q root chain H N X reps det J K C B S bit alpha p : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence w D I mul q root chain H N X reps det J K C B S bit alpha p)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence w D I mul q root chain H N X reps det J K C B S bit alpha p)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_subset_iff,
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingCohenConditions.condition_semantics (M := M),
-    ForcingSupportSize.small_semantics (M := M),ConstructionGermCosets.carrier_semantics hM,
-    ConstructionGermDetectors.detectors_semantics hM,ConstructionGermDetectorSites.coversFormula_semantics hM,
-    ConstructionCohenFill.fill_semantics hM,complete_semantics hM]
-  exact construction hM
-
-theorem construction_kernel_certificate {m : Nat} (w D I mul q root chain H N X reps det J K C B S bit alpha p : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (constructionSentence w D I mul q root chain H N X reps det J K C B S bit alpha p)) :=
-  ModelTransfer.derives (fun _ hM => construction_models w D I mul q root chain H N X reps det J K C B S bit alpha p hM)
-
-theorem relative_kernel_certificate {m : Nat} (w D I mul q root chain H N X reps det J K C B S bit alpha p : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative (constructionSentence w D I mul q root chain H N X reps det J K C B S bit alpha p))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  apply ConstructibleGround.relative_models hM (constructionSentence w D I mul q root chain H N X reps det J K C B S bit alpha p)
-  exact (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hL)
-    (constructionSentence w D I mul q root chain H N X reps det J K C B S bit alpha p)).mp (construction_models w D I mul q root chain H N X reps det J K C B S bit alpha p hL)
+interpret_project_formula complete {m} (w H N det alpha p) ↔ Complete
+  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code, Project.Formula.extensionalEq,
+    ConstructionCohenCompatibility.entry_freeClosed]
+  interpreted_with [NatLe, Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    KuratowskiZF.source_edge, ConstructionCohenCompatibility.entry_semantics hM]
 
 end PPAC.Migration.ConstructionGermComplete

@@ -6,19 +6,13 @@ import PPAC.Migration.ForcingNonwellorderableQuotient
 import PPAC.Migration.ConstructionConcreteBase
 
 namespace PPAC.Migration.ForcingConcreteSystem
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingProductFamily (actionFormula)
 open ForcingProductSymmetry (orderFormula)
 open ForcingMapConditions (MapRel)
 open ForcingSupportSize (Injection Small)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 2400000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 private def rho : Fin 7 → Fin 40 := Fin.cases 17 (Fin.cases 28 (Fin.cases 29 (Fin.cases 30 (Fin.cases 31 (Fin.cases 32 (fun _ => 33))))))
 
@@ -167,15 +161,6 @@ theorem consequences (hM : FirstOrder.Theory.Models M nativeZF)
     (up 27) (up 14) (up 3) (up 39) (up 34) (up 35) (up 18) (up 19) (up 13) (up 16) (up 20) (up 21) (up 22) (up 23) (up 24) (up 36) (up 1) (up 2) (up 37) 2 (up 38) (up 1) (up 2) (up 5) (up 6) (up 10) (up 0) (up 1) (up 2) (up 7) (up 8) (up 2) (up 9) (up 13) (up 15) (up 25) (up 26) 1 (up 14) (up 1) (up 11) (up 12) 0
     hK hm hJ hp hG hF hw hMu hI hSmallD hMergers hRow hLabelMap hTop hLabels hLabelBound hObjFields hMark hCard hEHS hName hUncountable hCoding hLo hBit hBitSuccessor hBits hTwo hKLeMu hParameters hAllIdeals hBound hctx hrec hindex hf hHigh hCoords hSpace hInitial hNot
 
-theorem construct (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
-    {w : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
-    ∃ bound labels labelMap F G W Product Y X CS CC I outerF P base incoming C H mark one mul D history stageBound K mu continuum Power groundTop u seedC seedH values Q three B high zero seedMul,
-      Core hM (frame w seedMul zero high B three Q values seedH seedC u groundTop Power continuum mu K stageBound history D mul one mark H C incoming base P outerF I CC CS X Y Product W G F labelMap labels bound) ∧ Outcome (frame w seedMul zero high B three Q values seedH seedC u groundTop Power continuum mu K stageBound history D mul one mark H C incoming base P outerF I CC CS X Y Product W G F labelMap labels bound) := by
-  obtain ⟨bound,labels,labelMap,F,G,W,Product,Y,X,CS,CC,I,outerF,P,base,incoming,C,H,mark,one,mul,D,history,stageBound,K,mu,continuum,Power,groundTop,u,seedC,seedH,values,Q,three,B,high,zero,seedMul,hCore⟩ := construct_core hM hOrder hChoice hw
-  exact ⟨bound,labels,labelMap,F,G,W,Product,Y,X,CS,CC,I,outerF,P,base,incoming,C,H,mark,one,mul,D,history,stageBound,K,mu,continuum,Power,groundTop,u,seedC,seedH,values,Q,three,B,high,zero,seedMul,hCore,consequences hM hOrder hChoice _ hCore⟩
-
 def coreFormula : Project.Formula 1 40 :=
   (.conj (Project.Formula.isOrdinal (.bound 14))
     (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) 18 19))
@@ -287,57 +272,10 @@ private theorem args3_map {n : Nat} (f : Fin n → M.Carrier .set) (a b c : Fin 
   funext j
   exact Fin.cases rfl (fun j => Fin.cases rfl (fun j => Fin.cases rfl (fun j => Fin.elim0 j) j) j) j
 
-theorem outcomeFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF)
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) 40) :
-    Project.Formula.satisfies env outcomeFormula ↔ Outcome env.bound := by
-  simp only [outcomeFormula,Outcome,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingHS.hs_semantics (M := M),ForcingQuotientName.quotient_semantics (M := M),
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ForcingFormula.formula_semantics (M := M),ForcingNonwellorderableQuotient.result,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ForcingMapConditions.rel_semantics (M := M),args3_map,id_eq]
-  rfl
-
 def sentence : Project.Sentence where
   formula := .existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE ((.conj coreFormula outcomeFormula)))))))))))))))))))))))))))))))))))))))))
   freeClosed := by
     simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,coreFormula_freeClosed,outcomeFormula_freeClosed]
-
-theorem models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence sentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  change Project.Formula.satisfies ({bound := Fin.elim0,free := free} :
-    SetTheory.Env (Project.FirstOrderSemantics.reduct M) 0) sentence.formula
-  obtain ⟨w,hw⟩ := ZF.exists_omega (ModelTransfer.project_models_iff.mp hM)
-  obtain ⟨bound,labels,labelMap,F,G,W,Product,Y,X,CS,CC,I,outerF,P,base,incoming,C,H,mark,one,mul,D,history,stageBound,K,mu,continuum,Power,groundTop,u,seedC,seedH,values,Q,three,B,high,zero,seedMul,hCore,hOutcome⟩ := construct hM hOrder hChoice hw
-  simp only [sentence,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    coreFormula_semantics hM,outcomeFormula_semantics hM]
-  exact ⟨w,bound,labels,labelMap,F,G,W,Product,Y,X,CS,CC,I,outerF,P,base,incoming,C,H,mark,one,mul,D,history,stageBound,K,mu,continuum,Power,groundTop,u,seedC,seedH,values,Q,three,B,high,zero,seedMul,hCore,hOutcome⟩
-
-theorem kernel_certificate :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (sentence))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let witness := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => witness }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (sentence)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (sentence)).mp
-      (models hL (ConstructionRoundSelection.l_order hM) hChoice)
 
 
 

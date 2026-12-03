@@ -20,20 +20,16 @@ def application {m} (w mode depth parameter n q symbol args newArgs : Fin m) : F
   ((OriginalFormulaApplicationSyntax.application w symbol args n).conj (OriginalFormulaApplicationSyntax.application w symbol newArgs q)).conj
     (OriginalTransformRowSyntax.run 2 w mode depth parameter args newArgs)
 
-theorem constant_rename {m j} (tag : Nat) (w n q : Fin m) (ρ : Fin m → Fin j) :
-    (constant tag w n q).rename ρ = constant tag (ρ w) (ρ n) (ρ q) := by
+derive_rename constant {m j} (tag : Nat) (w n q : Fin m) (ρ : Fin m → Fin j) by
   simp only [constant, Formula.rename, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.zero_map]
 
-theorem binary_rename {m j} (tag kind : Nat) (w mode depth parameter n q x y X Y : Fin m) (ρ : Fin m → Fin j) :
-    (binary tag kind w mode depth parameter n q x y X Y).rename ρ = binary tag kind (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ n) (ρ q) (ρ x) (ρ y) (ρ X) (ρ Y) := by
+derive_rename binary {m j} (tag kind : Nat) (w mode depth parameter n q x y X Y : Fin m) (ρ : Fin m → Fin j) by
   simp only [binary, Formula.rename, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map, OriginalTransformRowSyntax.run_rename]
 
-theorem unary_rename {m j} (tag : Nat) (w mode childDepth parameter n q x X : Fin m) (ρ : Fin m → Fin j) :
-    (unary tag w mode childDepth parameter n q x X).rename ρ = unary tag (ρ w) (ρ mode) (ρ childDepth) (ρ parameter) (ρ n) (ρ q) (ρ x) (ρ X) := by
+derive_rename unary {m j} (tag : Nat) (w mode childDepth parameter n q x X : Fin m) (ρ : Fin m → Fin j) by
   simp only [unary, Formula.rename, SyntaxNodeSyntax.constructor_rename, OriginalTransformRowSyntax.run_rename]
 
-theorem application_rename {m j} (w mode depth parameter n q symbol args newArgs : Fin m) (ρ : Fin m → Fin j) :
-    (application w mode depth parameter n q symbol args newArgs).rename ρ = application (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ n) (ρ q) (ρ symbol) (ρ args) (ρ newArgs) := by
-  simp only [application, Formula.rename, OriginalFormulaApplicationSyntax.application_rename, OriginalTransformRowSyntax.run_rename]
+derive_rename application {m j} (w mode depth parameter n q symbol args newArgs) with ρ using
+  [Formula.rename, OriginalFormulaApplicationSyntax.application_rename, OriginalTransformRowSyntax.run_rename]
 
 end PPAC.Migration.Internal.OriginalFormulaLocalData

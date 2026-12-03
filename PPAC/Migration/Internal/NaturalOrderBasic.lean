@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectNaturalMultiplicationAlgebra
+import PPAC.Migration.Internal.NaturalMultiplicationAlgebraLaws
 
 /-! 内部自然顺序始终为原相等/成员析取，不使用宿主Nat比较。 -/
 namespace PPAC.Migration.Internal.NaturalOrderBasic
@@ -20,13 +20,6 @@ theorem below_subst_left {m} {Γ : Context m} (a b c : Fin m) (he : Derives Γ (
   have ho := Derives.eqSubst (below (Fin.last m) c.castSucc) he hi
   simpa only [Formula.instantiate, below_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
 
-theorem below_subst_right {m} {Γ : Context m} (a b c : Fin m) (he : Derives Γ (.equal b c))
-    (hl : Derives Γ (below a b)) : Derives Γ (below a c) := by
-  have hi : Derives Γ ((below a.castSucc (Fin.last m)).instantiate b) := by
-    simpa only [Formula.instantiate, below_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hl
-  have ho := Derives.eqSubst (below a.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, below_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
-
 theorem member_successor {m} {Γ : Context m} (a b s : Fin m) (hs : Derives Γ (successor s b))
     (ha : Derives Γ (.mem a s)) : Derives Γ (below a b) := by
   have hc := InsertLogic.member_cases s b b a hs ha
@@ -39,14 +32,6 @@ theorem below_successor {m} {Γ : Context m} (a b s : Fin m) (hs : Derives Γ (s
   apply Derives.disjE ha
   · exact mem_subst (eq_symm (.hyp (Or.inl rfl))) (InsertLogic.new_member s b b (add hs _))
   · exact InsertLogic.old_member s b b a (add hs _) (.hyp (Or.inl rfl))
-
-theorem successor_iff {m} {Γ : Context m} (a b s : Fin m) (hs : Derives Γ (successor s b)) :
-    Derives Γ ((Formula.mem a s).iff (below a b)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact member_successor a b s (add hs _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact below_successor a b s (add hs _) (.hyp (Or.inl rfl))
 
 theorem below_not_reverse {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hl : Derives Γ (below a b))
@@ -82,13 +67,4 @@ theorem compare {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m
     Derives Γ (OrdinalComparison.comparison a b) :=
   OrdinalComparison.compare a b (ZFContext.arithmetic hZ).base.extensionality (ZFContext.arithmetic hZ).base.foundation
     (ZFContext.separation hZ OrdinalDifference.outsideMatrix) (ordinal hZ w a hw ha) (ordinal hZ w b hw hb)
-
-theorem total {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) :
-    Derives Γ ((below a b).disj (below b a)) := by
-  apply Derives.disjE (compare hZ w a b hw ha hb)
-  · exact .disjL (.disjL (.hyp (Or.inl rfl)))
-  · apply Derives.disjE (.hyp (Or.inl rfl))
-    · exact .disjL (.disjR (.hyp (Or.inl rfl)))
-    · exact .disjR (.disjR (.hyp (Or.inl rfl)))
 end PPAC.Migration.Internal.NaturalOrderBasic

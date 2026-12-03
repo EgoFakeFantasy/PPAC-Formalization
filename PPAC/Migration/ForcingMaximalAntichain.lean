@@ -2,22 +2,17 @@
 instance used by localized_maximum. Reuse the existing internal ordinal
 enumeration and native transfinite recursion. No host well-foundedness,
 Zorn axiom, supplied maximal set or new recursion/choice backend. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingLocalizedExistential
 import PPAC.Migration.ExistingOrdinalEnumeration
 
 namespace PPAC.Migration.ForcingMaximalAntichain
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionCohenCompatibility (Compatible)
 open ForcingCohenConditions (Condition)
 open ForcingConditionGraphs (FunctionOn)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 1200000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Prior (history x : M.Carrier .set) : Prop :=
   ∃ i A, PureKuratowski.PairMember M i A history ∧ (Project.FirstOrderSemantics.reduct M).mem x A
@@ -26,16 +21,9 @@ def prior {n : Nat} (history x : Fin n) : Project.Formula 1 n :=
   .existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge history.succ.succ 1 0))
     (.mem (.bound x.succ.succ) (.bound 0))))
 
-theorem prior_freeClosed {n : Nat} (history x : Fin n) : (prior history x).FreeClosed := by
-  simp -implicitDefEqProofs [prior,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem prior_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) n) (history x : Fin n) :
-    Project.Formula.satisfies env (prior history x) ↔ Prior (env.bound history) (env.bound x) := by
-  simp only [prior,Prior,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound]
-  rfl
+interpret_project_formula prior {n} (history x) ↔ Prior
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
 
 def Selected (hM : FirstOrder.Theory.Models M nativeZF) (enumeration history x : M.Carrier .set) : Prop :=
   ∃ i, (Project.FirstOrderSemantics.reduct M).IsSequenceOfLength (KuratowskiZF.interpretation hM) history i ∧
@@ -47,21 +35,12 @@ def selected {n : Nat} (enumeration history x : Fin n) : Project.Formula 1 n :=
       (.forallE (.imp (prior history.succ.succ 0)
         (.neg (ConstructionCompatiblePlacement.compatible x.succ.succ 0))))))
 
-theorem selected_freeClosed {n : Nat} (enumeration history x : Fin n) :
-    (selected enumeration history x).FreeClosed := by
-  simp -implicitDefEqProofs [selected,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    Project.Formula.isSequenceOfLength_freeClosed,prior_freeClosed,ConstructionCompatiblePlacement.compatible_freeClosed]
-
-theorem selected_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) n) (enumeration history x : Fin n) :
-    Project.Formula.satisfies env (selected enumeration history x) ↔
-      Selected hM (env.bound enumeration) (env.bound history) (env.bound x) := by
-  simp only [selected,Selected,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_isSequenceOfLength_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    prior_semantics hM,ConstructionCompatiblePlacement.compatible_semantics hM]
-  rfl
+interpret_project_formula selected {n} (enumeration history x) ↔ Selected hM
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.isSequenceOfLength_freeClosed, prior_freeClosed,
+    ConstructionCompatiblePlacement.compatible_freeClosed]
+  interpreted_with [Project.Formula.satisfies_isSequenceOfLength_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge, prior_semantics hM,
+    ConstructionCompatiblePlacement.compatible_semantics hM]
 
 def Operation (hM : FirstOrder.Theory.Models M nativeZF) (D enumeration history A : M.Carrier .set) : Prop :=
   ∀ x, (Project.FirstOrderSemantics.reduct M).mem x A ↔
@@ -71,18 +50,9 @@ def operation {n : Nat} (D enumeration history A : Fin n) : Project.Formula 1 n 
   .forallE (.iff (.mem (.bound 0) (.bound A.succ))
     (.conj (.mem (.bound 0) (.bound D.succ)) (.disj (prior history.succ 0) (selected enumeration.succ history.succ 0))))
 
-theorem operation_freeClosed {n : Nat} (D enumeration history A : Fin n) :
-    (operation D enumeration history A).FreeClosed := by
-  simp -implicitDefEqProofs [operation,Definitional.Formula.FreeClosed,prior_freeClosed,selected_freeClosed]
-
-theorem operation_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) n) (D enumeration history A : Fin n) :
-    Project.Formula.satisfies env (operation D enumeration history A) ↔
-      Operation hM (env.bound D) (env.bound enumeration) (env.bound history) (env.bound A) := by
-  simp only [operation,Operation,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,prior_semantics hM,selected_semantics hM]
-  rfl
+interpret_project_formula operation {n} (D enumeration history A) ↔ Operation hM
+  closed_with [prior_freeClosed, selected_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, prior_semantics hM, selected_semantics hM]
 
 theorem operation_exists_unique (hM : FirstOrder.Theory.Models M nativeZF) (D enumeration history : M.Carrier .set) :
     ∃ A, Operation hM D enumeration history A ∧ ∀ B, Operation hM D enumeration history B → B = A := by
@@ -127,17 +97,10 @@ def antichain {n : Nat} (A : Fin n) : Project.Formula 1 n :=
       (.imp (ConstructionCompatiblePlacement.compatible 1 0)
         (Project.Formula.extensionalEq (.bound 1) (.bound 0))))))
 
-theorem antichain_freeClosed {n : Nat} (A : Fin n) : (antichain A).FreeClosed := by
-  simp -implicitDefEqProofs [antichain,Definitional.Formula.FreeClosed,
-    ConstructionCompatiblePlacement.compatible_freeClosed,Project.Formula.extensionalEq]
-
-theorem antichain_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) n) (A : Fin n) :
-    Project.Formula.satisfies env (antichain A) ↔ Antichain (env.bound A) := by
-  simp only [antichain,Antichain,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,ConstructionCompatiblePlacement.compatible_semantics hM,
+interpret_project_formula antichain {n} (A) ↔ Antichain
+  closed_with [ConstructionCompatiblePlacement.compatible_freeClosed, Project.Formula.extensionalEq]
+  interpreted_with [ConstructionCompatiblePlacement.compatible_semantics hM,
     Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-  rfl
 
 private theorem compatible_symm {p q : M.Carrier .set} (h : Compatible p q) : Compatible q p :=
   fun x b c hb hc => (h x c b hc hb).symm
@@ -216,16 +179,10 @@ def allGood {n : Nat} (S i : Fin n) : Project.Formula 1 n :=
   .forallE (.imp (.mem (.bound 0) (.bound i.succ))
     (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge S.succ.succ 1 0)) (antichain 0))))
 
-theorem allGood_freeClosed {n : Nat} (S i : Fin n) : (allGood S i).FreeClosed := by
-  simp -implicitDefEqProofs [allGood,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,antichain_freeClosed]
-
-theorem allGood_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) n) (S i : Fin n) :
-    Project.Formula.satisfies env (allGood S i) ↔ AllGood (env.bound S) (env.bound i) := by
-  simp only [allGood,AllGood,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,antichain_semantics hM]
-  rfl
+interpret_project_formula allGood {n} (S i) ↔ AllGood
+  closed_with [ProjectSyntax.freeClosed, antichain_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    antichain_semantics hM]
 
 /-- Definable counterexamples and native ordinal induction, not a host
 well-founded induction on the model's ordinal elements. -/
@@ -317,86 +274,5 @@ theorem maximal_antichain (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨a,ha,hda⟩ := hPred d hd
     obtain ⟨r,hr,_,hdr,har⟩ := ConstructionCohenCompatibility.exists_union hM hw (hD d hd) (hD a (hAD a ha)) hda
     exact ⟨a,r,ha,hr,hdr,har⟩
-
-def Result (D S w A : M.Carrier .set) : Prop :=
-  (Project.FirstOrderSemantics.reduct M).MemberSubset A D ∧
-    (∀ p, (Project.FirstOrderSemantics.reduct M).mem p A →
-      ∀ q, (Project.FirstOrderSemantics.reduct M).mem q A → ∀ r, Condition S w r →
-        (Project.FirstOrderSemantics.reduct M).MemberSubset p r →
-        (Project.FirstOrderSemantics.reduct M).MemberSubset q r → p = q) ∧
-    ∀ d, (Project.FirstOrderSemantics.reduct M).mem d D →
-      ∃ a r, (Project.FirstOrderSemantics.reduct M).mem a A ∧ Condition S w r ∧
-        (Project.FirstOrderSemantics.reduct M).MemberSubset d r ∧
-        (Project.FirstOrderSemantics.reduct M).MemberSubset a r
-
-def result {n : Nat} (D S w A : Fin n) : Project.Formula 1 n :=
-  let up : Fin n → Fin (n+3) := fun j => j.succ.succ.succ
-  .conj (ProjectSyntax.encode id (Source.SetLanguage.subset A D))
-    (.conj
-      (.forallE (.imp (.mem (.bound 0) (.bound A.succ))
-        (.forallE (.imp (.mem (.bound 0) (.bound A.succ.succ))
-          (.forallE (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition (up S) (up w) 0))
-            (.imp (ProjectSyntax.encode id (Source.SetLanguage.subset 2 0))
-              (.imp (ProjectSyntax.encode id (Source.SetLanguage.subset 1 0))
-                (Project.Formula.extensionalEq (.bound 2) (.bound 1))))))))))
-      (.forallE (.imp (.mem (.bound 0) (.bound D.succ))
-        (.existsE (.existsE (.conj (.mem (.bound 1) (.bound (up A)))
-          (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition (up S) (up w) 0))
-            (.conj (ProjectSyntax.encode id (Source.SetLanguage.subset 2 0))
-              (ProjectSyntax.encode id (Source.SetLanguage.subset 1 0))))))))))
-
-theorem result_freeClosed {n : Nat} (D S w A : Fin n) : (result D S w A).FreeClosed := by
-  simp -implicitDefEqProofs [result,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq]
-
-theorem result_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) n) (D S w A : Fin n) :
-    Project.Formula.satisfies env (result D S w A) ↔ Result (env.bound D) (env.bound S) (env.bound w) (env.bound A) := by
-  simp only [result,Result,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenConditions.condition_semantics (M := M),ForcingLabelPermutations.subset_semantics (M := M),
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-  rfl
-
-/-- Source maximal_antichain at its actual Cohen consumer, retaining the
-literal common-lower-bound quantifiers and actual internal set witnesses. -/
-def sentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 3
-    (.imp (Project.Formula.isOmega (.bound 2))
-      (.imp (.forallE (.imp (.mem (.bound 0) (.bound 1))
-        (ProjectSyntax.encode id (ForcingCohenConditions.condition 2 3 0))))
-        (.existsE (result 1 2 3 0))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,ProjectSyntax.freeClosed,result_freeClosed]
-
-theorem models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) : (Project.fo_sentence sentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenConditions.condition_semantics (M := M),result_semantics hM]
-  intro hw hD
-  exact maximal_antichain hM hChoice hw hD
-
-theorem kernel_certificate :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (ConstructibleGround.relative sentence)) := by
-  apply ModelTransfer.derives
-  intro N hN
-  have hL := ConstructibleSource.model_zf hN
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hN)
-  obtain ⟨witness,_⟩ := ZF.exists_omega (ModelTransfer.project_models_iff.mp hL)
-  let env : Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hN)) 0 := ⟨Fin.elim0,fun _ => witness⟩
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hN
-  exact (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hL) _).mp (models hL hChoice)
 
 end PPAC.Migration.ForcingMaximalAntichain

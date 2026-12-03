@@ -88,10 +88,6 @@ theorem classified (three : Bool) (rule : Rule) (hr : rule ∈ rules) :
     · exact Or.inl ⟨3, payload (unary 9 true).head, by decide, rfl⟩
     · exact Or.inl ⟨3, payload (unary 10 true).head, by decide, rfl⟩
 
-theorem selected_mem (three : Bool) (rule : Rule) (hr : rule ∈ selected three) : rule ∈ rules := by
-  cases three <;> simp only [selected, mode, freeRule, Bool.false_eq_true, ite_false, ite_true, List.mem_cons, List.not_mem_nil, or_false] at hr <;>
-    rcases hr with rfl | rfl | rfl <;> simp [rules]
-
 def chosen (three bound : Bool) : Rule := if bound then boundIdentity (mode three) else freeRule three
 
 def wrongInput (bound : Bool) (rule : Rule) : Prop :=
@@ -133,8 +129,5 @@ theorem selected_classified (three bound : Bool) (rule : Rule) (hr : rule ∈ se
       · exact Or.inl rfl
       · exact Or.inr ⟨1, payload (varCode true (.var 2)), (HornRowFields.five (.literal 3) (.var 0) (.var 1) (varCode true (.var 2)) (.var 3)), by decide, rfl, rfl⟩
       · exact Or.inr ⟨2, payload (rawNode 2 (cons (.node (.var 3) []) (.var 4))), (HornRowFields.five (.var 0) (.var 1) (.var 2) (rawNode 2 (cons (.node (.var 3) []) (.var 4))) (rawNode 2 (cons (.node (.var 3) []) (.var 5)))), by decide, rfl, rfl⟩
-
-theorem chosen_mem (three bound : Bool) : chosen three bound ∈ rules := by
-  cases three <;> cases bound <;> simp [chosen, mode, freeRule, rules]
 
 end PPAC.Migration.Internal.OriginalScalarClasses

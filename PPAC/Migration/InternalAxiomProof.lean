@@ -24,8 +24,7 @@ private theorem query_rename {m n} (target : Bool) (w c f : Fin m) (r : Fin m �
     (axiomQuery target w c f).rename r = axiomQuery target (r w) (r c) (r f) := by
   simp only [axiomQuery, OriginalAxiomExprQuery.rowQuery_rename, ProofTreeEntryFacts.args2_map]
 
-theorem provable_rename {m n} (target : Bool) (w f : Fin m) (r : Fin m → Fin n) :
-    (provable target w f).rename r = provable target (r w) (r f) := by
+derive_rename provable {m n} (target : Bool) (w f : Fin m) (r : Fin m → Fin n) by
   simp only [provable, Formula.rename, ProofTreeEntryFacts.root_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
@@ -96,8 +95,7 @@ theorem from_query {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   apply Derives.exE (p := B) ht
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hZ1 := ZFContext.under hZ B
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hq1 := of_eq (query_rename target w c f Fin.castSucc) (under hq B)
+  move_facts (under · B) with [hw => hw1, hq => hq1 : query_rename]
   have hi1 : Derives Δ ((Formula.mem c.castSucc w.castSucc).conj (.mem f.castSucc w.castSucc)) := under hi B
   let env := SetLanguage.args3 (Fin.last m) f.castSucc c.castSucc
   have he := SyntaxConstructors.exists_constructor hZ1 3 1 w.castSucc env hw1
@@ -110,8 +108,7 @@ theorem from_query {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let Ξ := Context.add C (Context.image Formula.raise Δ)
   apply Derives.exE (p := C) he
   have hC : Derives Ξ C := .hyp (Or.inl rfl)
-  have hw2 := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 C)
-  have hq2 := of_eq (query_rename target w.castSucc c.castSucc f.castSucc Fin.castSucc) (under hq1 C)
+  move_facts (under · C) with [hw1 => hw2, hq1 => hq2 : query_rename]
   have hz2 := of_eq (empty_rename (Fin.last m) Fin.castSucc) (under (.conjL hB) C)
   have ht2 := of_eq (FormulaCodeSyntax.formulaCode_rename w.castSucc f.castSucc
     (Fin.last m) (Fin.last m) Fin.castSucc) (under (.conjR hB) C)
@@ -125,19 +122,6 @@ theorem from_query {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, ProofTreeEntryFacts.root_rename,
       Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjI (.conjL hC) hr)
   exact of_eq (by simp only [Formula.raise, provable_rename]) ho
-
-def sentence {m} (target : Bool) (w c f : Fin m) : Source.Sentence :=
-  ((omega w).imp ((axiomQuery target w c f).imp (provable target w f))).close
-
-theorem kernel_certificate {m} (target : Bool) (w c f : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence target w c f)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  exact from_query (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _)
-    target w c f (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 
 
 private theorem from_table {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -153,9 +137,7 @@ private theorem from_table {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       (SyntaxForestSyntax.intro_inputs 2 w (SetLanguage.args2 c f) (fun i =>
         Fin.cases hc (fun j => Fin.cases hf (fun u => Fin.elim0 u) j) i)))
   have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hw1 := of_eq (omega_rename w (old 1)) (HornBinderRules.under_body 1 hw B)
-  have ht1 := of_eq (OriginalAxiomCodeTest.table_rename target w c f (old 1))
-    (HornBinderRules.under_body 1 ht B)
+  move_facts (HornBinderRules.under_body 1 · B) with [hw => hw1, ht => ht1 : OriginalAxiomCodeTest.table_rename]
   have hZ1 := HornBinderRules.zf_body 1 hZ B
   have row := OriginalAxiomCodeTest.intro_row target (old 1 w) (slot 1 0) (old 1 c) (old 1 f) (.conjR hB) ht1
   have tested := Derives.impE (.conjR (OriginalAxiomCodeTest.test_iff_row hZ1 target (old 1 w) (slot 1 0) hw1)) row
@@ -181,8 +163,7 @@ theorem from_fixed_quotation {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (SyntaxConstructors.exists_constructor hZ 0 (NativeAxiomCertificateData.fixedTag kind) w Fin.elim0 hw
       (SyntaxForestSyntax.intro_inputs 0 w Fin.elim0 (fun i => Fin.elim0 i)))
   have hC : Derives Δ C := .hyp (Or.inl rfl)
-  have hw1 := of_eq (omega_rename w (old 1)) (HornBinderRules.under_body 1 hw C)
-  have hq1 := of_eq (PureQuotationSyntax.formula_rename _ w f (old 1)) (HornBinderRules.under_body 1 hq C)
+  move_facts (HornBinderRules.under_body 1 · C) with [hw => hw1, hq => hq1 : PureQuotationSyntax.formula_rename]
   have hZ1 := HornBinderRules.zf_body 1 hZ C
   have hf := OriginalTreeQuotationProperties.tree_range hZ1 _ (old 1 w) (old 1 f) hw1 hq1
   have table := OriginalAxiomCodeTest.intro_fixed target kind hk (old 1 w) (slot 1 0) (old 1 f) (.conjR hC) hq1
@@ -236,8 +217,7 @@ theorem from_schema_result {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have move {p : Formula m} (hp : Derives Γ p) : Derives Ξ (p.rename ρ) :=
     of_eq (rename_comp _ _ _)
       (HornBinderRules.under_body 1 (HornBinderRules.under_body 1 hp L) C)
-  have hw2 := of_eq (omega_rename w ρ) (move hw)
-  have hs2 := of_eq (SchemaIndexSyntax.chain_rename count scopes ρ) (move hs)
+  move_facts move with [hw => hw2, hs => hs2 : SchemaIndexSyntax.chain_rename]
   have hv2 : Derives Ξ (ProjectSourceCodeSyntax.sourceCode (ρ w) (ρ body)
       (SchemaIndexSyntax.sourceScope (SchemaAxiomCompilation.firstSite collection) sc) (ρ z)) :=
     of_eq (by simp only [ProjectSourceCodeSyntax.sourceCode_rename, sc, SchemaIndexSyntax.sourceScope_map]) (move hv)
@@ -273,10 +253,8 @@ private theorem schema_source_valid {m depth} {Γ : Context m} (hZ : ZFContext.E
   apply HornBinderRules.eliminate_many 1 Q _ hex
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hZ1 := HornBinderRules.zf_body 1 hZ Q
-  have hw1 := of_eq (omega_rename w (old 1)) (HornBinderRules.under_body 1 hw Q)
-  have hb1 := of_eq (SyntaxNumeralSyntax.numeral_rename depth b (old 1)) (HornBinderRules.under_body 1 hb Q)
-  have hz1 := of_eq (empty_rename z (old 1)) (HornBinderRules.under_body 1 hz Q)
-  have hr1 := of_eq (OriginalTreeQuotationSyntax.tree_rename _ w raw (old 1)) (HornBinderRules.under_body 1 hr Q)
+  move_facts (HornBinderRules.under_body 1 · Q) with [hw => hw1, hb => hb1 : SyntaxNumeralSyntax.numeral_rename,
+    hz => hz1 : empty_rename, hr => hr1 : OriginalTreeQuotationSyntax.tree_rename]
   have hcomp := ProjectCompilerQuotation.construct hZ1 input hc
     (old 1 w) (old 1 b) (old 1 z) (old 1 raw) (slot 1 0) hw1 hb1 hz1 hr1 (.conjR hQ)
   exact of_eq (ProjectSourceCodeSyntax.sourceCode_rename w raw b z (old 1)).symm
@@ -389,16 +367,5 @@ theorem from_native_quotation {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     exact from_schema_quotation hZ true schema.body schema.freeClosed _
       (fun hZ w count z raw f sc hw hn hz hs hr hv hq =>
         .impE (.conjR (SchemaAxiomQuotation.collection_iff hZ schema w count z raw f sc hw hn hz hs hr hv)) hq) w f hw hq
-
-theorem native_quotation_kernel_certificate {m} (φ : YesMetaZFC.Logic.FirstOrder.Sentence ℒ) (hφ : nativeZF φ)
-    (w f : Fin m) : YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
-      (Translation.sentence (((omega w).conj (PureQuotationSyntax.formula φ w f)).imp (provable false w f)).close) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let H := (omega w).conj (PureQuotationSyntax.formula φ w f)
-  have h : Derives (Context.add H (SetLanguage.ZF.at m)) H := .hyp (Or.inl rfl)
-  exact from_native_quotation (ZFContext.add (ZFContext.source_ZF m) _) φ hφ w f (.conjL h) (.conjR h)
 
 end PPAC.Migration.InternalAxiomProof

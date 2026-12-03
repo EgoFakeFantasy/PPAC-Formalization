@@ -17,22 +17,18 @@ def successorGraph {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d g : Fin m
 def successorExists {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d : Fin m) : Formula m := .ex
   (successorGraph p (paramsUp ρ) d.castSucc (Fin.last m))
 
-theorem extension_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (g s f d : Fin m) (r : Fin m → Fin k) :
-    (extension p ρ g s f d).rename r = extension p (fun i => r (ρ i)) (r g) (r s) (r f) (r d) := by
+derive_rename extension {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (g s f d : Fin m) (r : Fin m → Fin k) by
   simp only [extension, Formula.rename, OmegaSyntax.successor_rename, ordinal_rename, recursor_rename, restrict_rename]
 
-theorem extensionExists_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f d : Fin m) (r : Fin m → Fin k) :
-    (extensionExists p ρ f d).rename r = extensionExists p (fun i => r (ρ i)) (r f) (r d) := by
+derive_rename extensionExists {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f d : Fin m) (r : Fin m → Fin k) by
   simp only [extensionExists, Formula.rename, extension_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem successorGraph_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d g : Fin m) (r : Fin m → Fin k) :
-    (successorGraph p ρ d g).rename r = successorGraph p (fun i => r (ρ i)) (r d) (r g) := by
+derive_rename successorGraph {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d g : Fin m) (r : Fin m → Fin k) by
   simp only [successorGraph, Formula.rename, OmegaSyntax.successor_rename, recursor_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem successorExists_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d : Fin m) (r : Fin m → Fin k) :
-    (successorExists p ρ d).rename r = successorExists p (fun i => r (ρ i)) (r d) := by
+derive_rename successorExists {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d : Fin m) (r : Fin m → Fin k) by
   simp only [successorExists, Formula.rename, successorGraph_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 

@@ -9,9 +9,7 @@ theorem single_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (hg : Derives Γ (graph w c h n)) :
     Derives Γ ((single tag advance w b f h n).iff (singleCase tag advance w c b f n)) := by
   apply Derives.conjI
-  · apply Derives.impI
-    let P := single tag advance w b f h n
-    let Ξ := Context.add P Γ
+  · assume_object P : single tag advance w b f h n in_context Ξ := Γ
     let B := singleBody tag advance w b f h n
     let Δ := Context.add B (Context.image Formula.raise Ξ)
     apply SyntaxLogicalSyntax.eliminate_single tag advance w b f h n _ (.hyp (Or.inl rfl))
@@ -27,9 +25,7 @@ theorem single_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat)
       hw1 (under (add hn P) B) hg1 hB
     have hout : Derives Δ (singleCase tag advance w.castSucc c.castSucc b.castSucc f.castSucc n.castSucc) := SyntaxTypeRecursiveSyntax.intro_single tag advance w.castSucc c.castSucc b.castSucc f.castSucc (Fin.last m) n.castSucc hc hd
     simpa only [Formula.raise, singleCase_rename] using hout
-  · apply Derives.impI
-    let P := singleCase tag advance w c b f n
-    let Ξ := Context.add P Γ
+  · assume_object P : singleCase tag advance w c b f n in_context Ξ := Γ
     let B := singleCaseBody tag advance w c b f n
     let Δ := Context.add B (Context.image Formula.raise Ξ)
     apply SyntaxTypeRecursiveSyntax.eliminate_single tag advance w c b f n _ (.hyp (Or.inl rfl))
@@ -50,9 +46,7 @@ theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin
     (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) (hg : Derives Γ (graph w c h n)) :
     Derives Γ ((binary kind w b f h n).iff (binaryCase kind w c b f n)) := by
   apply Derives.conjI
-  · apply Derives.impI
-    let P := binary kind w b f h n
-    let Ξ := Context.add P Γ
+  · assume_object P : binary kind w b f h n in_context Ξ := Γ
     let B := binaryBody kind w b f h n
     let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Ξ))
     apply SyntaxLogicalSyntax.eliminate_binary kind w b f h n _ (.hyp (Or.inl rfl))
@@ -68,9 +62,7 @@ theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin
       hw1 (OrderedPairElimination.under_two (add hn P) B) hg1 hB
     have hout : Derives Δ (binaryCase kind w.castSucc.castSucc c.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc n.castSucc.castSucc) := SyntaxTypeRecursiveSyntax.intro_binary kind w.castSucc.castSucc c.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc hc hd
     simpa only [Formula.raise, binaryCase_rename] using hout
-  · apply Derives.impI
-    let P := binaryCase kind w c b f n
-    let Ξ := Context.add P Γ
+  · assume_object P : binaryCase kind w c b f n in_context Ξ := Γ
     let B := binaryCaseBody kind w c b f n
     let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Ξ))
     apply SyntaxTypeRecursiveSyntax.eliminate_binary kind w c b f n _ (.hyp (Or.inl rfl))

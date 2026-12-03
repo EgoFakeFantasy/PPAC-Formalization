@@ -8,9 +8,7 @@ import PPAC.Migration.ForcingRelationGraphFunctions
 import PPAC.Migration.ForcingOutsideLocal
 
 namespace PPAC.Migration.ForcingUniformInverseGraph
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args2)
 open ForcingMapConditions (MapRel)
@@ -19,11 +17,7 @@ open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ForcingStabilizer (Action)
 open ForcingUniformInverse (LeastValue Holds)
 open ForcingAtomicRelations (Forces)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem least_move (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G F mul : Fin k)
@@ -358,167 +352,5 @@ theorem outside_localList (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   obtain ⟨s,hs,hsr,hout⟩ := hstrong
   exact ⟨s,hs,hpre.2 s r q hs hr hq hsr hrq,x,hx,
     ForcingAtomicBasic.mem_mono hM hpre hs hsr hy,hout⟩
-
-def subset {k : Nat} (rho : Fin 7 → Fin k) (G F mul p Y list : Fin k) : Formula k :=
-  let up : Fin k → Fin (k+2) := fun j => j.castSucc.castSucc
-  .all ((ForcingHS.hs actionFormula (fun j => (rho j).castSucc) G.castSucc
-    (rho 6).castSucc F.castSucc (Fin.last k)).imp
-    (.all ((Formula.mem (Fin.last (k+1)) (up (rho 6))).imp
-      ((ReplacementPredicates.rel (orderFormula (rho 0) mul) up (Fin.last (k+1)) (up p)).imp
-        ((ForcingAtomicRelations.forces false (orderFormula (rho 0) mul) up (up (rho 6))
-          (Fin.last k).castSucc (up Y) (Fin.last (k+1))).imp
-          (ForcingAtomicRelations.forces false (orderFormula (rho 0) mul) up (up (rho 6))
-            (Fin.last k).castSucc (up list) (Fin.last (k+1))))))))
-
-theorem subset_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
-    (G F mul p Y list : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (subset rho G F mul p Y list) ↔
-      ∀ x, ForcingHS.HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) x →
-      ∀ q, (Project.FirstOrderSemantics.reduct M).mem q (env (rho 6)) →
-        MapRel (orderFormula (rho 0) mul) env q (env p) →
-        Forces false (orderFormula (rho 0) mul) env (env (rho 6)) x (env Y) q →
-        Forces false (orderFormula (rho 0) mul) env (env (rho 6)) x (env list) q := by
-  simp only [subset,Formula.Realize,ForcingHS.hs_semantics (M := M),
-    ForcingMapConditions.rel_semantics (M := M),ForcingAtomicRelations.forces_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def constructionResult {k : Nat} (rho : Fin 7 → Fin k)
-    (G F H mul top alpha enum nalpha Y p : Fin k) : Project.Formula 1 k :=
-  .existsE ((ProjectSyntax.encode id (ForcingRelationGraph.graph (orderFormula (rho 0) mul)
-    (relation rho mul alpha enum top) Fin.succ (rho 6) top Y nalpha 0)).conj
-    ((ProjectSyntax.encode id (ForcingHS.hs actionFormula (fun j => (rho j).succ)
-      G.succ (rho 6).succ F.succ 0)).conj
-    ((ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll (fun j => (rho j).succ) H.succ 0)).conj
-      (ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul)
-        (ForcingPairUnion.domain rho G F) Fin.succ (Source.SetLanguage.args3 0 Y.succ nalpha.succ)
-        (rho 6).succ p.succ (Source.SetLanguage.injection 0 1 2))))))
-
-def premises {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F H mul top bound names alpha enum list nalpha Y p : Fin k) :
-    List (Project.Formula 1 k) :=
-  [ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)),
-   ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G),
-   ProjectSyntax.encode id (ForcingNormalFilter.normal I G F),
-   ProjectSyntax.encode id (ForcingConjugationGraph.subgroup I G H),
-   .mem (.bound H) (.bound F),
-   ProjectSyntax.encode id (ForcingWithTopCarrier.empty top),
-   ProjectSyntax.encode id (ForcingAtomicBasic.preorder (orderFormula (rho 0) mul) id (rho 6)),
-   ProjectSyntax.encode id (ForcingLocalNames.carrier rho G F bound H names),
-   ProjectSyntax.encode id (OrdinalSyntax.ordinal alpha),
-   Project.Formula.isBijectionFromTo PureKuratowskiProject.convention (.bound enum) (.bound alpha) (.bound names),
-   ProjectSyntax.encode id (ForcingCollectedName.collected ForcingPowerName.trueTest Fin.elim0 alpha enum (rho 6) list),
-   ProjectSyntax.encode id (ForcingCheckName.checkName top alpha nalpha),
-   ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F Y),
-   ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho H Y),
-   .mem (.bound p) (.bound (rho 6)),
-   ProjectSyntax.encode id (subset rho G F mul p Y list)]
-
-def constructionSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F H mul top bound names alpha enum list nalpha Y p : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    ((premises rho I K B w G F H mul top bound names alpha enum list nalpha Y p).foldr
-      (fun a b => .imp a b) (constructionResult rho G F H mul top alpha enum nalpha Y p))
-  freeClosed := by
-    simp -implicitDefEqProofs [premises,constructionResult,List.foldr,
-      Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem construction_models {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F H mul top bound names alpha enum list nalpha Y p : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence rho I K B w G F H mul top bound names alpha enum list nalpha Y p)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [premises,List.foldr,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingProductFamily.presentation_semantics (M := M),ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingNormalFilter.normal_semantics (M := M),ForcingConjugationGraph.subgroup_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M),ForcingAtomicBasic.preorder_semantics (M := M),
-    ForcingLocalNames.carrier_semantics (M := M),ForcingRawRank.ordinal_semantics (M := M),
-    Project.Formula.satisfies_isBijectionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ForcingCollectedName.collected_semantics (M := M),ForcingCheckName.checkName_semantics (M := M),
-    ForcingHS.hs_semantics (M := M),ForcingSupportedNames.supported_semantics (M := M),subset_semantics (M := M)]
-  intro hp hG hF hH hHF ht hpre hNames hAlpha hEnum hList hChecked hY hfixY hpW hsub
-  obtain ⟨graph,hGraph,hHS,hFixed,hInject⟩ := construct hM env rho I K B w G F H mul top bound names alpha enum list nalpha Y (env p)
-    hp hG hF hH hHF ht hpre hNames hAlpha hEnum hList hChecked hY hfixY hpW hsub
-  simp only [constructionResult,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingRelationGraph.graph_semantics (M := M),ForcingHS.hs_semantics (M := M),
-    ForcingSupportedNames.supported_semantics (M := M),ForcingFormula.formula_semantics (M := M)]
-  exact ⟨graph,hGraph,hHS,hFixed,hInject⟩
-
-theorem construction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F H mul top bound names alpha enum list nalpha Y p : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence
-      (constructionSentence rho I K B w G F H mul top bound names alpha enum list nalpha Y p)) :=
-  ModelTransfer.derives (fun _ hM => construction_models rho I K B w G F H mul top bound names alpha enum list nalpha Y p hM)
-
-def outsideResult {k : Nat} (rho : Fin 7 → Fin k) (G F mul Y list p : Fin k) : Project.Formula 1 k :=
-  let up : Fin k → Fin (k+1) := Fin.succ
-  let up2 : Fin k → Fin (k+2) := fun j => j.succ.succ
-  let up3 : Fin k → Fin (k+3) := fun j => j.succ.succ.succ
-  .forallE ((Definitional.Formula.mem (.bound 0) (.bound (up (rho 6)))).imp
-    ((ProjectSyntax.encode id (ReplacementPredicates.rel (orderFormula (rho 0) mul) up 0 (up p))).imp
-      (.existsE ((Definitional.Formula.mem (.bound 0) (.bound (up2 (rho 6)))).conj
-        ((ProjectSyntax.encode id (ReplacementPredicates.rel (orderFormula (rho 0) mul) up2 0 1)).conj
-          (.existsE ((ProjectSyntax.encode id (ForcingHS.hs actionFormula (fun j => up3 (rho j))
-            (up3 G) (up3 (rho 6)) (up3 F) 0)).conj
-            ((ProjectSyntax.encode id (ForcingAtomicRelations.forces false (orderFormula (rho 0) mul)
-              up3 (up3 (rho 6)) 0 (up3 Y) 1)).conj
-              (ProjectSyntax.encode id (ForcingOutsideLocal.outside (orderFormula (rho 0) mul)
-                up3 (up3 (rho 6)) 1 0 (up3 list)))))))))))
-
-def outsideSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F H mul top bound names alpha enum list nalpha Y p : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (((premises rho I K B w G F H mul top bound names alpha enum list nalpha Y p).take 15).foldr
-      (fun a b => .imp a b)
-      ((ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul)
-        (ForcingPairUnion.domain rho G F) id (Source.SetLanguage.args1 Y) (rho 6) p
-        (ForcingCheckOrdinal.wellorderable 0).neg)).imp (outsideResult rho G F mul Y list p)))
-  freeClosed := by
-    simp -implicitDefEqProofs [premises,outsideResult,List.take_succ_cons,List.take_zero,List.foldr,
-      Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem outside_models {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F H mul top bound names alpha enum list nalpha Y p : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (outsideSentence rho I K B w G F H mul top bound names alpha enum list nalpha Y p)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [premises,List.take_succ_cons,List.take_zero,List.foldr,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingProductFamily.presentation_semantics (M := M),ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingNormalFilter.normal_semantics (M := M),ForcingConjugationGraph.subgroup_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M),ForcingAtomicBasic.preorder_semantics (M := M),
-    ForcingLocalNames.carrier_semantics (M := M),ForcingRawRank.ordinal_semantics (M := M),
-    Project.Formula.satisfies_isBijectionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ForcingCollectedName.collected_semantics (M := M),ForcingCheckName.checkName_semantics (M := M),
-    ForcingHS.hs_semantics (M := M),ForcingSupportedNames.supported_semantics (M := M),
-    ForcingFormula.formula_semantics (M := M),id_eq]
-  intro hp hG hF hH hHF ht hpre hNames hAlpha hEnum hList hChecked hY hfixY hpW hnot
-  have harg : (fun i => env (Source.SetLanguage.args1 Y i)) = Source.SetLanguage.args1 (env Y) := by
-    funext i
-    exact Fin.cases rfl (fun j => Fin.elim0 j) i
-  rw [harg] at hnot
-  have hout := outside_localList hM env rho I K B w G F H mul top bound names alpha enum list nalpha Y (env p)
-    hp hG hF hH hHF ht hpre hNames hAlpha hEnum hList hChecked hY hfixY hpW hnot
-  simp only [outsideResult,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingMapConditions.rel_semantics (M := M),ForcingHS.hs_semantics (M := M),
-    ForcingAtomicRelations.forces_semantics (M := M),ForcingOutsideLocal.outside_semantics (M := M)]
-  exact hout
-
-theorem outside_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w G F H mul top bound names alpha enum list nalpha Y p : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence
-      (outsideSentence rho I K B w G F H mul top bound names alpha enum list nalpha Y p)) :=
-  ModelTransfer.derives (fun _ hM => outside_models rho I K B w G F H mul top bound names alpha enum list nalpha Y p hM)
 
 end PPAC.Migration.ForcingUniformInverseGraph

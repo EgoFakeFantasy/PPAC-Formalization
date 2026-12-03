@@ -21,13 +21,10 @@ theorem head_tail {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bo
     (hx : Derives Γ (graph (rawPair tag first rest) w env x)) :
     Derives Γ (RawCodeProjectionSyntax.step head w x (if head then env first else env rest)) := by
   have he := GodelPairCore.exists_code hZ w (env first) (env rest) hw (environmentNat_at w env hn first) (environmentNat_at w env hn rest)
-  let B := (Formula.mem (Fin.last m) w.castSucc).conj (GodelPairSyntax.code w.castSucc (env first).castSucc (env rest).castSucc (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) he
+  obtain_object B := (Formula.mem (Fin.last m) w.castSucc).conj (GodelPairSyntax.code w.castSucc (env first).castSucc (env rest).castSucc (Fin.last m))
+    from he in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hn1 := of_eq (environmentNat_rename a w env Fin.castSucc) (under hn B)
-  have hx1 := of_eq (graph_rename (rawPair tag first rest) w x env Fin.castSucc) (under hx B)
+  move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename, hx => hx1 : graph_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hv (j : Fin a) : Derives Δ (graph (.var j) w.castSucc (fun i => (env i).castSucc) (env j).castSucc) := .conjI (environmentNat_at _ _ hn1 j) (.eqRefl _)
   have hp := intro_pair (.var first) (.var rest) w.castSucc (Fin.last m) (env first).castSucc (env rest).castSucc (fun i => (env i).castSucc)

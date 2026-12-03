@@ -20,9 +20,8 @@ theorem membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply HornBinderRules.eliminate_many 3 B _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 3 (ZFContext.add hZ E) B
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ (p.rename (old 3)) := HornBinderRules.under_body 3 (add h E) B
-    have hw1 : Derives Δ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (lift hw)
-    have hs1 : Derives Δ (SyntaxAtomSyntax.zeroScalar (old 3 w) (old 3 s)) := of_eq (SyntaxAtomSyntax.zeroScalar_rename w s (old 3)) (lift hs)
-    have ha1 : Derives Δ (MemberPairAgreementSyntax.agreement (old 3 w) (old 3 mode) (old 3 depth) (old 3 parameter) (old 3 R) (old 3 S) (old 3 c) (old 3 d) (old 3 x) (old 3 y)) := of_eq (MemberPairAgreementSyntax.agreement_rename w mode depth parameter R S c d x y (old 3)) (lift ha)
+    move_facts lift with [hw => hw1, hs => hs1 : SyntaxAtomSyntax.zeroScalar_rename,
+      ha => ha1 : MemberPairAgreementSyntax.agreement_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have he := MemberPairAgreementSyntax.agreement_at _ _ _ _ _ _ _ _ _ _ (slot 3 1) (slot 3 2) ha1 (.conjL (.conjR hB))
     have hp := Derives.impE (.conjL he) (.conjR (.conjR (.conjR hB)))
@@ -35,9 +34,8 @@ theorem membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply HornBinderRules.eliminate_many 2 B _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 2 (ZFContext.add hZ E) B
     have lift {p : Formula m} (h : Derives Γ p) : Derives Δ (p.rename (old 2)) := HornBinderRules.under_body 2 (add h E) B
-    have hw1 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (lift hw)
-    have hs1 : Derives Δ (SyntaxAtomSyntax.zeroScalar (old 2 w) (old 2 s)) := of_eq (SyntaxAtomSyntax.zeroScalar_rename w s (old 2)) (lift hs)
-    have ha1 : Derives Δ (MemberPairAgreementSyntax.agreement (old 2 w) (old 2 mode) (old 2 depth) (old 2 parameter) (old 2 R) (old 2 S) (old 2 c) (old 2 d) (old 2 x) (old 2 y)) := of_eq (MemberPairAgreementSyntax.agreement_rename w mode depth parameter R S c d x y (old 2)) (lift ha)
+    move_facts lift with [hw => hw1, hs => hs1 : SyntaxAtomSyntax.zeroScalar_rename,
+      ha => ha1 : MemberPairAgreementSyntax.agreement_rename]
     have hi1 : Derives Δ (SyntaxForestSyntax.inputs 2 (old 2 w) (SyntaxAtomSyntax.two (old 2 x) (old 2 y))) := of_eq (by simp only [SyntaxForestSyntax.inputs_rename, SyntaxAtomSyntax.two_map]) (lift hInputs)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hOut := MemberProgramIntro.from_output hZ1 (old 2 w) (old 2 mode) (old 2 depth) (old 2 parameter) (old 2 R) (old 2 S) (old 2 c) (old 2 d) (old 2 s) (old 2 x) (old 2 y) (old 2 q) (slot 2 0) (slot 2 1) hw1 hs1 ha1 (.conjL hB) (.conjL (.conjR hB)) (.conjR (.conjR hB)) hi1

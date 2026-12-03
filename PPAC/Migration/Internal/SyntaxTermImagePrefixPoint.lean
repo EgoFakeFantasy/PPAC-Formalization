@@ -8,9 +8,7 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem shifted_empty_conflict {m} {Γ : Context m} (f a i q : Fin m)
     (hi : Derives Γ (empty i)) (hv : Derives Γ (shifted f a i q)) : Derives Γ .bot := by
-  let B := shiftedBody f a i q
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hv
+  obtain_object B := shiftedBody f a i q from hv in Δ : Γ
   have hi1 : Derives Δ (empty i.castSucc) := of_eq (empty_rename i Fin.castSucc) (under hi B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact .impE (OmegaStructureAlgebra.successor_not_empty _ _ (.conjL (.conjR hB))) hi1

@@ -19,36 +19,19 @@ theorem successor_agrees {m} {Γ : Context m} (f g d e z a j k : Fin m)
   have hje := predecessor_member e j k hc hs hke
   have ha : Derives Γ (agreesAt f g j) := .impE (.impE hj hjd) hje
   have hu := GraphProperties.output_exists f d j (.conjL hf) hjd
-  let U := edge f.castSucc j.castSucc (Fin.last m)
-  let Γu := Context.add U (Context.image Formula.raise Γ)
-  change Derives Γ (.ex U) at hu
-  apply Derives.exE (p := U) hu
+  obtain_object [change] U := edge f.castSucc j.castSucc (Fin.last m) from hu in Γu : Γ
   have heU : Derives Γu (Source.SetLanguage.extensionality.rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using under he U
   have hfU : Derives Γu (next f.castSucc) := by
     simpa only [Formula.raise, next_rename] using under (.conjR (.conjR hf)) U
-  have hgU : Derives Γu (track g.castSucc e.castSucc z.castSucc a.castSucc) := by
-    simpa only [Formula.raise, track_rename] using under hg U
-  have haU : Derives Γu (agreesAt f.castSucc g.castSucc j.castSucc) := by
-    simpa only [Formula.raise, agreesAt_rename] using under ha U
-  have hsU : Derives Γu (successor k.castSucc j.castSucc) := by
-    simpa only [Formula.raise, successor_rename] using under hs U
+  move_facts (under · U) with [hg => hgU : track_rename, ha => haU : agreesAt_rename, hs => hsU : successor_rename]
   have hjeU : Derives Γu (.mem j.castSucc e.castSucc) := under hje U
   have hv := GraphProperties.output_exists g.castSucc e.castSucc j.castSucc (.conjL hgU) hjeU
-  let V := edge g.castSucc.castSucc j.castSucc.castSucc (Fin.last (m+1))
-  let Γv := Context.add V (Context.image Formula.raise Γu)
-  change Derives Γu (.ex V) at hv
-  apply Derives.exE (p := V) hv
-  have heV : Derives Γv (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under heU V
-  have hfV : Derives Γv (next f.castSucc.castSucc) := by
-    simpa only [Formula.raise, next_rename] using under hfU V
+  obtain_object [change] V := edge g.castSucc.castSucc j.castSucc.castSucc (Fin.last (m+1)) from hv in Γv : Γu
+  move_facts (under · V) with [heU => heV : closed_rename, hfU => hfV : next_rename]
   have hgV : Derives Γv (next g.castSucc.castSucc) := by
     simpa only [Formula.raise, next_rename] using under (.conjR (.conjR hgU)) V
-  have haV : Derives Γv (agreesAt f.castSucc.castSucc g.castSucc.castSucc j.castSucc.castSucc) := by
-    simpa only [Formula.raise, agreesAt_rename] using under haU V
-  have hsV : Derives Γv (successor k.castSucc.castSucc j.castSucc.castSucc) := by
-    simpa only [Formula.raise, successor_rename] using under hsU V
+  move_facts (under · V) with [haU => haV : agreesAt_rename, hsU => hsV : successor_rename]
   have hU : Derives Γu U := .hyp (Or.inl rfl)
   have hUV : Derives Γv (edge f.castSucc.castSucc j.castSucc.castSucc (Fin.last m).castSucc) := by
     simpa only [Formula.raise, U, edge_rename] using under hU V

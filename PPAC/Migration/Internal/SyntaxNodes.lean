@@ -8,10 +8,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem exists_node {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w tag : Fin m) (xs : Fin k → Fin m)
     (hw : Derives Γ (omega w)) (ht : Derives Γ (.mem tag w)) (hi : Derives Γ (inputs k w xs)) : Derives Γ (existsNode k w tag xs) := by
   have hp := SyntaxForests.exists_forest hZ k w xs hw hi
-  let P := (Formula.mem (Fin.last m) w.castSucc).conj (forest k w.castSucc (fun i => (xs i).castSucc) (Fin.last m))
-  let Ξ := Context.add P (Context.image Formula.raise Γ)
-  change Derives Γ (.ex P) at hp
-  apply Derives.exE (p := P) hp
+  obtain_object [change] P := (Formula.mem (Fin.last m) w.castSucc).conj (forest k w.castSucc (fun i => (xs i).castSucc) (Fin.last m))
+    from hp in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ P
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw P
   have hP : Derives Ξ P := .hyp (Or.inl rfl)
@@ -99,29 +97,4 @@ theorem child_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat)
   have ho := NaturalOrderBasic.ordinal hZ1 _ _ hw1 hnW
   have hsub := OrdinalTransitivity.subset_of_member _ _ (.conjL ho) (.conjR hb)
   exact .impE (RestrictionSyntax.subset_at _ _ _ hsub) hchild
-theorem exists_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w tag : Fin m) (xs : Fin k → Fin m)
-    (hw : Derives Γ (omega w)) (ht : Derives Γ (.mem tag w)) (hi : Derives Γ (inputs k w xs)) : Derives Γ (nodeFiber k w tag xs) := by
-  have he := exists_node hZ k w tag xs hw ht hi
-  let E := (Formula.mem (Fin.last m) w.castSucc).conj (node k w.castSucc tag.castSucc (fun i => (xs i).castSucc) (Fin.last m))
-  let Ξ := Context.add E (Context.image Formula.raise Γ)
-  change Derives Γ (.ex E) at he
-  apply Derives.exE (p := E) he
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ E
-  have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw E
-  have hE : Derives Ξ E := .hyp (Or.inl rfl)
-  have hu : Derives Ξ (.all ((node k w.castSucc.castSucc tag.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) := by
-    apply Derives.allI
-    apply Derives.impI
-    let R := node k w.castSucc.castSucc tag.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) (Fin.last (m+1))
-    let Δ := Context.add R (Context.image Formula.raise Ξ)
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 R
-    have hn2 : Derives Δ (node k w.castSucc.castSucc tag.castSucc.castSucc (fun i => (xs i).castSucc.castSucc) (Fin.last m).castSucc) := by
-      simpa only [E, Formula.raise, node_rename] using under (Derives.conjR hE) R
-    exact unique (ZFContext.under hZ1 R) k _ _ _ _ _ hw2 (.hyp (Or.inl rfl)) hn2
-  have hout : Derives Ξ (nodeFiber k w.castSucc tag.castSucc (fun i => (xs i).castSucc)) := by
-    apply Derives.exI (Fin.last m)
-    simp only [Formula.instantiate, Formula.rename, node_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-    exact .conjI hE hu
-  simpa only [Formula.raise, nodeFiber_rename] using hout
 end PPAC.Migration.Internal.SyntaxNodes

@@ -9,11 +9,8 @@ theorem decode_entry {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l g 
     (hg : Derives Γ (graph w n l g)) (hp : Derives Γ (.mem p g)) (ho : Derives Γ (ordered p i y)) :
     Derives Γ ((Formula.mem i l).conj (field w n i y)) := by
   have hx := Derives.impE (.conjL (graph_at w n l g p hg)) hp
-  let X := (Formula.mem (Fin.last m) l.castSucc).conj (entry w.castSucc n.castSucc (Fin.last m) p.castSucc)
-  let Ξ := Context.add X (Context.image Formula.raise Γ)
-  change Derives Γ (.ex X) at hx
-  apply Derives.exE (p := X) hx
-  have hX : Derives Ξ X := .hyp (Or.inl rfl)
+  obtain_object [change] hX : X := (Formula.mem (Fin.last m) l.castSucc).conj (entry w.castSucc n.castSucc (Fin.last m) p.castSucc)
+    from hx in Ξ : Γ
   let Y := (field w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).conj
     (ordered p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
   let Δ := Context.add Y (Context.image Formula.raise Ξ)
@@ -32,11 +29,8 @@ theorem decode_entry {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l g 
 theorem entry_on {m} {Γ : Context m} (w n l g p : Fin m) (hg : Derives Γ (graph w n l g))
     (hp : Derives Γ (.mem p g)) : Derives Γ (entryOn l p) := by
   have hx := Derives.impE (.conjL (graph_at w n l g p hg)) hp
-  let X := (Formula.mem (Fin.last m) l.castSucc).conj (entry w.castSucc n.castSucc (Fin.last m) p.castSucc)
-  let Ξ := Context.add X (Context.image Formula.raise Γ)
-  change Derives Γ (.ex X) at hx
-  apply Derives.exE (p := X) hx
-  have hX : Derives Ξ X := .hyp (Or.inl rfl)
+  obtain_object [change] hX : X := (Formula.mem (Fin.last m) l.castSucc).conj (entry w.castSucc n.castSucc (Fin.last m) p.castSucc)
+    from hx in Ξ : Γ
   let Y := (field w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).conj
     (ordered p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
   let Δ := Context.add Y (Context.image Formula.raise Ξ)

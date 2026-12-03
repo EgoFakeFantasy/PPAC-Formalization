@@ -2,12 +2,11 @@
 actual inner execution per outer stage, independently of the queried word.
 Consume CompleteRound.Built and map_succ_selected; do not rerun the round.
 The existing nine-field Pack and L least-denote/function constructors suffice. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionSaturationIterationValidity
 
 namespace PPAC.Migration.ConstructionBlockTraces
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerExecution (StepSet)
 open ConstructionTowerTransitions (Before Matrix)
 open ConstructionTowerHistory (Row Chart)
@@ -16,11 +15,7 @@ open ConstructionTowerIteration (Recursive)
 open ConstructionProbeMappedPath (NodeMap)
 open ForcingSupportSize (MapsTo Injection Small)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 open ConstructionRoundSelection (Pack)
 open ForcingConditionGraphs (FunctionOn)
@@ -103,16 +98,20 @@ def trace {m : Nat} (w Q R top D mul e mark H C zero one K mu Requests W G unitW
   7) (ConstructionTowerCardinality.allSmall 12 6
   mu.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)))))))))))))))))))))))))))))))))
 
-theorem trace_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code : Fin m) :
-    (trace w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code).FreeClosed := by
-  simp -implicitDefEqProofs [trace,Definitional.Formula.FreeClosed,ConstructionRoundSelection.pack_freeClosed,ProjectSyntax.freeClosed,ConstructionTowerIterationCases.context_freeClosed,ConstructionOrdinalScheduleSyntax.data_freeClosed,ConstructionTowerIteration.recursive_freeClosed,ConstructionTowerTransitions.matrix_freeClosed,ConstructionTowerExecution.stepSet_freeClosed,ConstructionTowerExecution.graph_freeClosed,ConstructionTowerHistory.chart_freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionTowerCardinality.allSmall_freeClosed]
-
-theorem trace_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code : Fin m) :
-    Project.Formula.satisfies env (trace w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code) ↔ Trace hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound K) (env.bound mu) (env.bound Requests) (env.bound W) (env.bound G) (env.bound unitW) (env.bound markW) (env.bound HW) (env.bound CW) (env.bound O) (env.bound code) := by
-  simp only [trace,Trace,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,ConstructionRoundSelection.pack_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionTowerIterationCases.context_semantics hM,ConstructionOrdinalScheduleSyntax.data_semantics hM,ForcingSupportSize.small_semantics (M := M),ConstructionTowerIteration.recursive_semantics hM,ConstructionTowerTransitions.matrix_semantics hM,ConstructionTowerExecution.stepSet_semantics,ConstructionTowerExecution.graph_semantics hM,ConstructionTowerHistory.chart_semantics hM 8,ConstructionTowerHistory.row_semantics hM,ConstructionTowerCardinality.allSmall_semantics hM]
-  rfl
+interpret_project_formula trace {m} (w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code) ↔ Trace hM
+  closed_with [ConstructionRoundSelection.pack_freeClosed, ProjectSyntax.freeClosed,
+    ConstructionTowerIterationCases.context_freeClosed, ConstructionOrdinalScheduleSyntax.data_freeClosed,
+    ConstructionTowerIteration.recursive_freeClosed, ConstructionTowerTransitions.matrix_freeClosed,
+    ConstructionTowerExecution.stepSet_freeClosed, ConstructionTowerExecution.graph_freeClosed,
+    ConstructionTowerHistory.chart_freeClosed, ConstructionTowerHistory.row_freeClosed,
+    ConstructionTowerCardinality.allSmall_freeClosed]
+  interpreted_with [ConstructionRoundSelection.pack_semantics hM,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ConstructionTowerIterationCases.context_semantics hM, ConstructionOrdinalScheduleSyntax.data_semantics hM,
+    ForcingSupportSize.small_semantics (M := M), ConstructionTowerIteration.recursive_semantics hM,
+    ConstructionTowerTransitions.matrix_semantics hM, ConstructionTowerExecution.stepSet_semantics,
+    ConstructionTowerExecution.graph_semantics hM, ConstructionTowerHistory.chart_semantics hM 8,
+    ConstructionTowerHistory.row_semantics hM, ConstructionTowerCardinality.allSmall_semantics hM]
 
 theorem trace_exists (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O : M.Carrier .set} (h : ConstructionCompleteRound.Built hM w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O) :
@@ -120,12 +119,6 @@ theorem trace_exists (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨u,A,I,indexTop,default,oldSchedule,oldPlace,r,order,J,collapse,inverse,Schedule,Place,last,history,P,F,Steps,Events,Roots,L,h⟩ := h
   obtain ⟨code,hcode⟩ := ConstructionRoundSelection.pack_exists hM J Schedule last history F Steps Events Roots L
   exact ⟨code,u,A,I,indexTop,default,oldSchedule,oldPlace,r,order,J,collapse,inverse,Schedule,Place,last,history,P,F,Steps,Events,Roots,L,hcode,h⟩
-
-theorem trace_built (hM : FirstOrder.Theory.Models M nativeZF)
-    {w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code : M.Carrier .set} (h : Trace hM w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code) :
-    ConstructionCompleteRound.Built hM w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O := by
-  obtain ⟨u,A,I,indexTop,default,oldSchedule,oldPlace,r,order,J,collapse,inverse,Schedule,Place,last,history,P,F,Steps,Events,Roots,L,_,h⟩ := h
-  exact ⟨u,A,I,indexTop,default,oldSchedule,oldPlace,r,order,J,collapse,inverse,Schedule,Place,last,history,P,F,Steps,Events,Roots,L,h⟩
 
 /-- A trace of the actual selected round, with both original outer rows and
 its original global inclusion retained. The code records the inner nine fields. -/
@@ -216,13 +209,6 @@ theorem at_exists (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨code,hTrace⟩ := trace_exists hM hBuilt
   exact ⟨code,j,raw,Requests,N,mulN,eN,markN,HN,CN,L,f,W,G,unitW,markW,HW,CW,NewOut,baseW,O,hs,hSource,hTarget,hPicked,hCandidate,hPack,hGlobal,hBase,hTrace⟩
 
-theorem at_selected (hM : FirstOrder.Theory.Models M nativeZF)
-    {w Q R top zero one K mu history F i code : M.Carrier .set} (h : At hM w Q R top zero one K mu history F i code) :
-    ∃ j raw, (Project.FirstOrderSemantics.reduct M).SuccessorOf j i ∧
-      ConstructionSaturationIterationValidity.SelectedAt hM w Q R top zero one K mu history F i j raw := by
-  obtain ⟨j,raw,Requests,N,mulN,eN,markN,HN,CN,L,f,W,G,unitW,markW,HW,CW,NewOut,baseW,O,hs,hSource,hTarget,hPicked,hCandidate,hPack,hGlobal,hBase,_⟩ := h
-  exact ⟨j,raw,hs,Requests,N,mulN,eN,markN,HN,CN,L,f,W,G,unitW,markW,HW,CW,NewOut,baseW,O,hSource,hTarget,hPicked,hCandidate,hPack,hGlobal,hBase⟩
-
 def PickedAt (hM : FirstOrder.Theory.Models M nativeZF)
     (w Q R top zero one K mu history F i code : M.Carrier .set) : Prop :=
   At hM w Q R top zero one K mu history F i code ∧ ∀ other, At hM w Q R top zero one K mu history F i other →
@@ -233,18 +219,10 @@ def pickedAt {m : Nat} (w Q R top zero one K mu history F i code : Fin m) : Proj
   zero.succ one.succ K.succ mu.succ history.succ F.succ i.succ 0) (.neg (InnerModel.js_less_m (.bound 0) (.bound
   code.succ))))))
 
-theorem pickedAt_freeClosed {m : Nat} (w Q R top zero one K mu history F i code : Fin m) :
-    (pickedAt w Q R top zero one K mu history F i code).FreeClosed := by
-  simp -implicitDefEqProofs [pickedAt,Definitional.Formula.FreeClosed,at_freeClosed,InnerModel.js_less_m_freeClosed]
-
-theorem pickedAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top zero one K mu history F i code : Fin m) :
-    Project.Formula.satisfies env (pickedAt w Q R top zero one K mu history F i code) ↔
-      PickedAt hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound zero) (env.bound one) (env.bound K) (env.bound mu) (env.bound history) (env.bound F) (env.bound i) (env.bound code) := by
-  simp only [pickedAt,PickedAt,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_neg_iff,Project.Term.eval_bound,
-    at_semantics hM,InnerModel.js_less_formula_l (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM))]
-  rfl
+interpret_project_formula pickedAt {m} (w Q R top zero one K mu history F i code) ↔ PickedAt hM
+  closed_with [at_freeClosed, InnerModel.js_less_m_freeClosed]
+  interpreted_with [at_semantics hM,
+    InnerModel.js_less_formula_l (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM))]
 
 theorem pickedAt_exists (hM : FirstOrder.Theory.Models M nativeZF)
     (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
@@ -275,26 +253,6 @@ def Family (hM : FirstOrder.Theory.Models M nativeZF)
     (w Q R top zero one K mu history F kappa traces : M.Carrier .set) : Prop :=
   FunctionOn kappa traces ∧ ∀ i code, PureKuratowski.PairMember M i code traces ↔
     (Project.FirstOrderSemantics.reduct M).mem i kappa ∧ PickedAt hM w Q R top zero one K mu history F i code
-
-def family {m : Nat} (w Q R top zero one K mu history F kappa traces : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn traces kappa)) (.forallE (.forallE (.iff
-  (ProjectSyntax.encode id (Source.SetLanguage.edge traces.succ.succ 1 0)) (.conj (.mem (.bound 1) (.bound
-  kappa.succ.succ)) (pickedAt w.succ.succ Q.succ.succ R.succ.succ top.succ.succ zero.succ.succ one.succ.succ
-  K.succ.succ mu.succ.succ history.succ.succ F.succ.succ 1 0))))))
-
-theorem family_freeClosed {m : Nat} (w Q R top zero one K mu history F kappa traces : Fin m) :
-    (family w Q R top zero one K mu history F kappa traces).FreeClosed := by
-  simp -implicitDefEqProofs [family,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,pickedAt_freeClosed]
-
-theorem family_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top zero one K mu history F kappa traces : Fin m) :
-    Project.Formula.satisfies env (family w Q R top zero one K mu history F kappa traces) ↔
-      Family hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound zero) (env.bound one) (env.bound K) (env.bound mu) (env.bound history) (env.bound F) (env.bound kappa) (env.bound traces) := by
-  simp only [family,Family,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingConditionGraphs.functionOn_semantics (M := M),pickedAt_semantics hM]
-  rfl
 
 /-- Construct the whole family from the already-selected outer successors. -/
 theorem exists_family (hM : FirstOrder.Theory.Models M nativeZF)
@@ -348,19 +306,6 @@ theorem recursive_family (hM : FirstOrder.Theory.Models M nativeZF)
     hCtx hRec hF (hB.transitive kappa hk i hi) hj hs
   exact ⟨j,raw,hs,hSelected⟩
 
-theorem family_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    {w Q R top zero one K mu history F kappa X Y : M.Carrier .set}
-    (hx : Family hM w Q R top zero one K mu history F kappa X) (hy : Family hM w Q R top zero one K mu history F kappa Y) : X = Y := by
-  have rel {f} (hf : FunctionOn kappa f) :
-      (Project.FirstOrderSemantics.reduct M).IsSetRelation (KuratowskiZF.interpretation hM) f := by
-    intro p hp
-    obtain ⟨i,code,_,hc⟩ := hf.1 p hp
-    exact ⟨i,code,hc⟩
-  apply SetTheory.Structure.IsSetRelation.eq_of_pairMember_iff (ModelTransfer.extensionality hM)
-    (rel hx.1) (rel hy.1)
-  intro i code
-  exact (hx.2 i code).trans (hy.2 i code).symm
-
 /-- Expose the nine fields from the SAME fixed trace row, ready for the
 existing Field/Chart syntax. No word, finite support or query parameter. -/
 theorem family_row (hM : FirstOrder.Theory.Models M nativeZF)
@@ -375,57 +320,5 @@ theorem family_row (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨u,A,I,indexTop,default,oldSchedule,oldPlace,r,order,J,collapse,inverse,Schedule,Place,last,
     inner,P,Finner,Steps,Events,Roots,L,hPack,_⟩ := hTrace
   exact ⟨J,Schedule,last,inner,Finner,Steps,Events,Roots,L,code,hcode,hPack⟩
-
-/-- Pure set-language sentence; the actual producer runs in the existing
-constructible interpretation. All outer-history and matrix parameters stay fixed. -/
-def constructionSentence {m : Nat} (w Q R top D mul e mark H C zero one u K mu B history P F kappa : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ConstructionSaturationIterationCases.context w Q R top D mul e mark H C zero one u K mu B) (.imp
-    (ConstructionSaturationIteration.recursive w Q R top D mul e mark H C zero one K mu B B history) (.imp
-    (ConstructionTowerTransitions.matrix B history zero P F) (.imp (.mem (.bound kappa) (.bound B)) (.existsE
-    (family w.succ Q.succ R.succ top.succ zero.succ one.succ K.succ mu.succ history.succ F.succ kappa.succ
-    0))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-      ConstructionSaturationIterationCases.context_freeClosed,
-      ConstructionSaturationIteration.recursive_freeClosed,ConstructionTowerTransitions.matrix_freeClosed,
-      family_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M))
-    {m : Nat} (w Q R top D mul e mark H C zero one u K mu B history P F kappa : Fin m) :
-    (Project.fo_sentence (constructionSentence w Q R top D mul e mark H C zero one u K mu B history P F kappa)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (constructionSentence w Q R top D mul e mark H C zero one u K mu B history P F kappa)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ConstructionSaturationIterationCases.context_semantics hM,
-    ConstructionSaturationIteration.recursive_semantics hM,ConstructionTowerTransitions.matrix_semantics hM,
-    family_semantics hM]
-  exact recursive_family hM hOrder hChoice
-
-theorem construction_kernel_certificate {m : Nat} (w Q R top D mul e mark H C zero one u K mu B history P F kappa : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative (constructionSentence w Q R top D mul e mark H C zero one u K mu B history P F kappa))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (constructionSentence w Q R top D mul e mark H C zero one u K mu B history P F kappa)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (constructionSentence w Q R top D mul e mark H C zero one u K mu B history P F kappa)).mp
-    (construction_models hL (ConstructionRoundSelection.l_order hM) hChoice w Q R top D mul e mark H C zero one u K mu B history P F kappa)
 
 end PPAC.Migration.ConstructionBlockTraces

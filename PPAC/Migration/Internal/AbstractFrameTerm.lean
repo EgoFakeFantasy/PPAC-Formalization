@@ -30,8 +30,7 @@ theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode de
   let D := SyntaxTermSyntax.branchWitness bound w (SyntaxTermSyntax.limit bound a b) n
   let Δ := Context.add D (Context.image Formula.raise Γ)
   have hZ1 := ZFContext.under hZ D
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw D)
-  have hf1 := of_eq (frame_rename w mode depth P a b c e R S Fin.castSucc) (under hF D)
+  move_facts (under · D) with [hw => hw1, hF => hf1 : frame_rename]
   have hD : Derives Δ D := .hyp (Or.inl rfl)
   have hb : Derives Δ ((Formula.mem (Fin.last m) (SyntaxTermSyntax.limit bound a.castSucc b.castSucc)).conj
       (SyntaxVariableSyntax.code bound w.castSucc (Fin.last m) n.castSucc)) :=
@@ -39,28 +38,5 @@ theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode de
   have ho := at_variable hZ1 bound w.castSucc mode.castSucc depth.castSucc P.castSucc a.castSucc b.castSucc c.castSucc e.castSucc R.castSucc S.castSucc n.castSucc q.castSucc (Fin.last m)
     hw1 hf1 (.conjL hb) (.conjR hb)
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, TermTransformProgramSyntax.run_rename]) ho
-
-theorem coded_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n q : Fin m)
-    (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S))
-    (ht : Derives Γ (SyntaxTermSyntax.term w a b n)) :
-    Derives Γ ((OriginalTransformRowSyntax.run 1 w mode depth P n q).iff
-      (SyntaxCodedMixedTermSyntax.substituted w R S a b c e n q)) :=
-  SyntaxTypeLocalTransfer.iff_trans (program_iff hZ w mode depth P a b c e R S n q hw hF ht)
-    (TermTransformProgramCorrectness.at_typed_term hZ w R S a b c e n q hw (term_lists w mode depth P a b c e R S hF) ht)
-
-theorem guarded_coded_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n q : Fin m)
-    (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S)) :
-    Derives Γ (((SyntaxTermSyntax.term w a b n).conj (OriginalTransformRowSyntax.run 1 w mode depth P n q)).iff
-      (SyntaxCodedMixedTermSyntax.substituted w R S a b c e n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := (SyntaxTermSyntax.term w a b n).conj (OriginalTransformRowSyntax.run 1 w mode depth P n q)
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    exact .impE (.conjL (coded_iff (ZFContext.add hZ E) w mode depth P a b c e R S n q (add hw E) (add hF E) (.conjL hE))) (.conjR hE)
-  · apply Derives.impI
-    let E := SyntaxCodedMixedTermSyntax.substituted w R S a b c e n q
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    have ht := SyntaxCodedMixedTermTyping.source_type w R S a b c e n q hE
-    exact .conjI ht (.impE (.conjR (coded_iff (ZFContext.add hZ E) w mode depth P a b c e R S n q (add hw E) (add hF E) ht)) hE)
 
 end PPAC.Migration.Internal.AbstractFrameTerm

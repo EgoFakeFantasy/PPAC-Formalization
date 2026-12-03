@@ -1,5 +1,5 @@
-import PPAC.Migration.Internal.SyntaxFreeSubstFields
-import PPAC.Migration.Internal.SyntaxRenameTerm
+import PPAC.Migration.Internal.SyntaxFreeSubstCodeUnique
+
 
 /-! 混合替换的实际完整项像表；两类源变量都可取任意合法目标bound/free项。 -/
 namespace PPAC.Migration.Internal.SyntaxTermImageSyntax
@@ -15,17 +15,12 @@ def imageMap {m} (w f a c d : Fin m) : Formula m := (Formula.mem a w).conj
 def maps {m} (w r s a b c d : Fin m) : Formula m :=
   (imageMap w r a c d).conj (imageMap w s b c d)
 
-theorem values_rename {m k} (w f c d : Fin m) (ρ : Fin m → Fin k) :
-    (values w f c d).rename ρ = values (ρ w) (ρ f) (ρ c) (ρ d) := by
-  simp only [values, Formula.rename, edge_rename, term_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename values {m k} (w f c d) with ρ using
+  [Formula.rename, edge_rename, term_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem imageMap_rename {m k} (w f a c d : Fin m) (ρ : Fin m → Fin k) :
-    (imageMap w f a c d).rename ρ = imageMap (ρ w) (ρ f) (ρ a) (ρ c) (ρ d) := by
-  simp only [imageMap, Formula.rename, contexts_rename, sequence_rename, values_rename]
+derive_rename imageMap {m k} (w f a c d) with ρ using [Formula.rename, contexts_rename, sequence_rename, values_rename]
 
-theorem maps_rename {m k} (w r s a b c d : Fin m) (ρ : Fin m → Fin k) :
-    (maps w r s a b c d).rename ρ = maps (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) := by
-  simp only [maps, Formula.rename, imageMap_rename]
+derive_rename maps {m k} (w r s a b c d) with ρ using [Formula.rename, imageMap_rename]
 
 theorem values_at {m} {Γ : Context m} (w f c d i q : Fin m) (hv : Derives Γ (values w f c d)) :
     Derives Γ ((edge f i q).imp (term w c d q)) :=

@@ -6,11 +6,8 @@ constructs the internal family in ZF without a new choice premise. -/
 import PPAC.Migration.ForcingPartialOrbitGraph
 
 namespace PPAC.Migration.ForcingPresentationFamily
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
-open Source.SetLanguage (args3)
 open ForcingProductFamily (Presentation actionFormula)
 open ForcingMapConditions (MapRel)
 open ForcingConditionGraphs (FunctionOn)
@@ -19,12 +16,8 @@ open ForcingSupportedNames (Range Supported)
 open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ForcingPairUnion (domain domain_semantics)
 open ForcingDefaultRelation (PartialUnique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Record (v : Fin 7 → M.Carrier .set) (I G X i sigma b root : M.Carrier .set) : Prop :=
   ∃ e, (Project.FirstOrderSemantics.reduct M).mem e X ∧ PureKuratowski.Code M i e root ∧
@@ -65,16 +58,6 @@ theorem member_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7
       Member (fun j => env (rho j)) (env I) (env G) (env X) (env i) := by
   simp only [member,Member,Formula.Realize,record_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
-
-def index {k : Nat} (rho : Fin 7 → Fin k) (I G X indices : Fin k) : Formula k :=
-  .all ((Formula.mem (Fin.last k) indices.castSucc).iff
-    (member (fun j => (rho j).castSucc) I.castSucc G.castSucc X.castSucc (Fin.last k)))
-
-theorem index_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G X indices : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (index rho I G X indices) ↔
-      Index (fun j => env (rho j)) (env I) (env G) (env X) (env indices) := by
-  simp only [index,Index,Source.Formula.iff,Formula.Realize,member_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact forall_congr' (fun _ => ⟨fun h => ⟨h.1,h.2⟩,fun h => ⟨h.mp,h.mpr⟩⟩)
 
 theorem construct_index (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I G X : Fin k)
@@ -304,92 +287,5 @@ theorem construct (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (fun i hIndexMember => exists_selected hM env rho I K B w G F mul top one values c lo hi X labels
       hPres hG hF hm hw hK hc ht hlo hhi hBits hX hLabels hLabelsHS ((hIndex i).mp hIndexMember))
   exact ⟨indices,f,hIndex,hFunction,hEdges⟩
-
-
-def family {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1)) (base : Fin k → Fin m)
-    (rho : Fin 7 → Fin m) (I K G F top one c hi X indices f : Fin m) : Formula m :=
-  (index rho I G X indices).conj ((Source.SetLanguage.functionOn f indices).conj
-    (.all (.all ((Source.SetLanguage.edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-      ((Formula.mem (Fin.last m).castSucc indices.castSucc.castSucc).conj
-        (selected R Hdom (fun j => (base j).castSucc.castSucc) (fun j => (rho j).castSucc.castSucc)
-          I.castSucc.castSucc K.castSucc.castSucc G.castSucc.castSucc F.castSucc.castSucc top.castSucc.castSucc
-          one.castSucc.castSucc c.castSucc.castSucc hi.castSucc.castSucc X.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))))
-
-theorem family_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
-    (R : Formula (k+2)) (Hdom : Formula (k+1)) (base : Fin k → Fin m)
-    (rho : Fin 7 → Fin m) (I K G F top one c hi X indices f : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (family R Hdom base rho I K G F top one c hi X indices f) ↔
-      Family R Hdom (fun j => env (base j)) (fun j => env (rho j)) (env I) (env K) (env G) (env F)
-        (env top) (env one) (env c) (env hi) (env X) (env indices) (env f) := by
-  simp only [family,Family,Source.Formula.iff,Formula.Realize,index_semantics (M := M),
-    ForcingConditionGraphs.functionOn_semantics (M := M),KuratowskiZF.source_edge,selected_semantics,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact and_congr Iff.rfl (and_congr Iff.rfl (forall_congr' fun i => forall_congr' fun graph =>
-    ⟨fun h => ⟨h.1,h.2⟩,fun h => ⟨h.mp,h.mpr⟩⟩))
-
-/-- The constructed set/function and exactly the three original consumer
-interfaces of completionGraph_surjection, with no given family or laws. -/
-def construction {k : Nat} (rho : Fin 7 → Fin k) (I K G F mul top one c hi X : Fin k) : Formula k :=
-  let R := orderFormula (rho 0) mul
-  let Hdom := domain rho G F
-  let up : Fin k → Fin (k+2) := fun j => j.castSucc.castSucc
-  let rr : Fin 7 → Fin (k+2) := fun j => up (rho j)
-  let indices := (Fin.last k).castSucc
-  let f := Fin.last (k+1)
-  .ex (.ex ((family R Hdom up rr (up I) (up K) (up G) (up F) (up top) (up one) (up c) (up hi) (up X) indices f).conj
-    ((ForcingCollectedHS.familyHS rr (up G) (up (rho 6)) (up F) indices f).conj
-      ((ForcingCompletionGraph.invariant rr (up G) indices f).conj
-        (ForcingCompletionGraph.partialFamily R Hdom up (up (rho 6)) indices f f f)))))
-
-def guards {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul top one values c lo hi X labels : Fin k) : Formula k :=
-  (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).conj
-    ((ForcingLabelPermutations.carrier I G).conj
-    ((ForcingNormalFilter.normal I G F).conj
-    ((ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one).conj
-    (((ForcingSupportSize.small K w).neg).conj
-    ((Source.SetLanguage.injection c K values).conj
-    ((ForcingWithTopCarrier.empty top).conj
-    ((Formula.mem lo B).conj
-    ((Formula.mem hi B).conj
-    (((Formula.equal lo hi).neg).conj
-    ((ForcingHS.hs actionFormula rho G (rho 6) F X).conj
-    ((ForcingLabelSet.labelSet (rho 6) I K c top hi labels).conj
-    ((ForcingHS.hs actionFormula rho G (rho 6) F labels)))))))))))))
-
-def sentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul top one values c lo hi X labels : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (ProjectSyntax.encode id (guards rho I K B w G F mul top one values c lo hi X labels))
-      (ProjectSyntax.encode id (construction rho I K G F mul top one c hi X))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega]
-
-theorem models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul top one values c lo hi X labels : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (sentence rho I K B w G F mul top one values c lo hi X labels)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),guards,Formula.Realize,
-    ForcingProductFamily.presentation_semantics (M := M),ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingNormalFilter.normal_semantics (M := M),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingSupportSize.small_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M),ForcingHS.hs_semantics (M := M),ForcingLabelSet.labelSet_semantics (M := M)]
-  intro hw h
-  obtain ⟨hPres,hG,hF,hm,hK,hc,ht,hlo,hhi,hBits,hX,hLabels,hLabelsHS⟩ := h
-  obtain ⟨indices,f,hFamily⟩ := construct hM env rho I K B w G F mul top one values c lo hi X labels
-    hPres hG hF hm hw hK hc ht hlo hhi hBits hX hLabels hLabelsHS
-  have hLaws := family_laws hFamily
-  simp only [construction,Formula.Realize,family_semantics (M := M),ForcingCollectedHS.familyHS_semantics (M := M),
-    ForcingCompletionGraph.invariant_semantics (M := M),ForcingCompletionGraph.partialFamily_semantics,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨indices,f,hFamily,hLaws.1,(fun i hi graph he => hLaws.2.1 i graph hi he),hLaws.2.2⟩
-
-/-- Original nativeZF object derivation of the actual full set-indexed
-presentation family; Choice is NOT a background assumption of this theorem. -/
-theorem kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul top one values c lo hi X labels : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (sentence rho I K B w G F mul top one values c lo hi X labels)) :=
-  ModelTransfer.derives (fun _ hM => models rho I K B w G F mul top one values c lo hi X labels hM)
 
 end PPAC.Migration.ForcingPresentationFamily

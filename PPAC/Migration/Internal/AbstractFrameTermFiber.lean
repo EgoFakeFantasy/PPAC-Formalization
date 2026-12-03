@@ -27,12 +27,9 @@ theorem fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P 
 theorem promise {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S : Fin m)
     (hw : Derives Γ (omega w)) (hF : Derives Γ (frame w mode depth P a b c e R S)) :
     Derives Γ (OriginalNumericTermValueSyntax.promise w mode depth P a b c e) := by
-  apply Derives.allI
-  apply Derives.impI
-  let E := SyntaxTermSyntax.term w.castSucc a.castSucc b.castSucc (Fin.last m)
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw E)
-  have hf1 := of_eq (frame_rename w mode depth P a b c e R S Fin.castSucc) (under hF E)
+  assume_object [1] E : SyntaxTermSyntax.term w.castSucc a.castSucc b.castSucc (Fin.last m)
+    in_context Δ := (Context.image Formula.raise Γ)
+  move_facts (under · E) with [hw => hw1, hF => hf1 : frame_rename]
   exact fiber (ZFContext.under hZ E) w.castSucc mode.castSucc depth.castSucc P.castSucc a.castSucc b.castSucc c.castSucc e.castSucc R.castSucc S.castSucc (Fin.last m)
     hw1 hf1 (.hyp (Or.inl rfl))
 

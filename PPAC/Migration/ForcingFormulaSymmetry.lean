@@ -25,25 +25,6 @@ def DomainTransport {k : Nat} (f : Formula (k+2)) (H : Formula (k+1))
   (∀ x, Predicate H params x → ∃ y, Predicate H params y ∧ Mapped f params x y) ∧
   (∀ y, Predicate H params y → ∃ x, Predicate H params x ∧ Mapped f params x y)
 
-def domainTransport {k m : Nat} (f : Formula (k+2)) (H : Formula (k+1))
-    (rho : Fin k → Fin m) : Formula m :=
-  let rr := fun i => (rho i).castSucc.castSucc
-  let x := (Fin.last m).castSucc
-  let y := Fin.last (m+1)
-  (Formula.all ((MinimalPredicates.pred H (ReplacementPredicates.paramsUp rho) (Fin.last m)).imp
-    (.ex ((MinimalPredicates.pred H rr y).conj (mapping f rr x y))))).conj
-  (Formula.all ((MinimalPredicates.pred H (ReplacementPredicates.paramsUp rho) (Fin.last m)).imp
-    (.ex ((MinimalPredicates.pred H rr y).conj (mapping f rr y x)))))
-
-theorem domainTransport_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
-    (f : Formula (k+2)) (H : Formula (k+1)) (rho : Fin k → Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (domainTransport f H rho) ↔
-      DomainTransport f H (fun i => env (rho i)) := by
-  simp only [domainTransport,DomainTransport,Formula.Realize,
-    ForcingClassEvaluation.predicate_semantics (M := M),ForcingMapConditions.mapping_semantics (M := M),
-    ReplacementPredicates.paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
 /-- Literal six-case source induction, with internal witnesses instead of host maps. -/
 theorem basic_symmetry (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     {f R : Formula (k+2)} {H : Formula (k+1)} {params : Fin k → M.Carrier .set}
@@ -128,51 +109,5 @@ theorem conclusion_models (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
   have ha := ForcingFormula.formula_semantics (M := M) env R H id v P p phi
   have hb := ForcingFormula.formula_semantics (M := M) env R H id w P p' phi
   exact ⟨fun h => hb.mpr (hs.mp (ha.mp h)),fun h => ha.mpr (hs.mpr (hb.mp h))⟩
-
-def sentence {k n : Nat} (f R : Formula (k+2)) (H : Formula (k+1))
-    (v w : Fin n → Fin k) (P p p' : Fin k) (phi : Formula n) : Source.Sentence :=
-  ((ForcingAtomicSymmetry.transport f R id P).imp ((domainTransport f H id).imp
-    (conclusion f R H v w P p p' phi))).close
-
-theorem models {k n : Nat} (f R : Formula (k+2)) (H : Formula (k+1))
-    (v w : Fin n → Fin k) (P p p' : Fin k) (phi : Formula n)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (sentence f R H v w P p p' phi)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env ht hd
-  exact conclusion_models hM f R H v w P p p' phi env
-    ((ForcingAtomicSymmetry.transport_semantics (M := M) env f R id P).mp ht)
-    ((domainTransport_semantics (M := M) env f H id).mp hd)
-
-theorem kernel_certificate {k n : Nat} (f R : Formula (k+2)) (H : Formula (k+1))
-    (v w : Fin n → Fin k) (P p p' : Fin k) (phi : Formula n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (sentence f R H v w P p p' phi)) :=
-  ModelTransfer.derives (fun _ hM => models f R H v w P p p' phi hM)
-
-/-- The condition action is the existing literal actCode, not an assumed new map. -/
-def actionSentence {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1))
-    (v w : Fin n → Fin k) (P r p p' : Fin k) (phi : Formula n) : Source.Sentence :=
-  ((ForcingConditionGraphs.permutation P r).imp ((ForcingAtomicSymmetry.orderOn R P r).imp
-    ((domainTransport (ForcingConditionAction.actFormula P r) H id).imp
-      (conclusion (ForcingConditionAction.actFormula P r) R H v w P p p' phi)))).close
-
-theorem action_models {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1))
-    (v w : Fin n → Fin k) (P r p p' : Fin k) (phi : Formula n)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (actionSentence R H v w P r p p' phi)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hr ho hd
-  exact conclusion_models hM (ForcingConditionAction.actFormula P r) R H v w P p p' phi env
-    (ForcingAtomicSymmetry.action_transport R env P r
-      ((ForcingConditionGraphs.permutation_semantics (M := M) env P r).mp hr)
-      ((ForcingAtomicSymmetry.orderOn_semantics (M := M) env R P r).mp ho))
-    ((domainTransport_semantics (M := M) env (ForcingConditionAction.actFormula P r) H id).mp hd)
-
-theorem action_kernel_certificate {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1))
-    (v w : Fin n → Fin k) (P r p p' : Fin k) (phi : Formula n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (actionSentence R H v w P r p p' phi)) :=
-  ModelTransfer.derives (fun _ hM => action_models R H v w P r p p' phi hM)
 
 end PPAC.Migration.ForcingFormulaSymmetry

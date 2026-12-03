@@ -6,7 +6,6 @@ import PPAC.Migration.ForcingLabelConjugacy
 namespace PPAC.Migration.ForcingConjugationGraph
 open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
 open Source (Formula)
-open Source.SetLanguage (args3)
 open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
 open ForcingConditionGraphs
 open ForcingNameConjugacy (Conjugate conjugate)
@@ -144,10 +143,6 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) {I G r i : M.Car
     have hback := reverse hM hi hr (fun x y => (hri y x).symm) htP hs hst
     exact ⟨s,(hG s).mpr hs,(hgraph s t).mpr ⟨(hG s).mpr hs,ht,hback⟩⟩
 
-theorem graph_unique (hM : FirstOrder.Theory.Models M nativeZF) {I G r i c d : M.Carrier .set}
-    (hc : Endomap G c) (hd : Endomap G d) (hcg : Graph I G r i c) (hdg : Graph I G r i d) : c = d :=
-  endomap_ext hM hc hd (fun s t => (hcg s t).trans (hdg s t).symm)
-
 /-- Full set-image conclusion of the source conjugate_fix, on the constructed carrier. -/
 theorem fixing_image {I G r i c J K S T : M.Carrier .set}
     (hG : Carrier I G) (hr : Permutation I r) (hi : Endomap I i) (hri : InverseGraph r i)
@@ -261,70 +256,5 @@ theorem subgroup_image {I G r i c K L : M.Carrier .set}
     obtain ⟨v,huv,_⟩ := hc.1.1.2 u (hKG u hu)
     exact ⟨v,(hKL v).mpr ⟨u,hu,huv⟩,composition_covariance hr hri ((hG s).mp (hKG s hs)).1
       ((hcg s t).mp hst).2.2 ((hcg a b).mp hab).2.2 ((hcg u v).mp huv).2.2 hmul⟩
-
-def subgroupSentence : Source.Sentence := ((carrier (0 : Fin 7) 1).imp ((permutation 0 2).imp
-  ((inverseGraph 2 3).imp ((permutation 1 4).imp ((graph 0 1 2 3 4).imp
-    ((subgroup 0 1 5).imp ((image 4 5 6).imp (subgroup 0 1 6)))))))).close
-
-theorem subgroup_models (_hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence subgroupSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hG hr hri hc hcg hK hKL
-  apply (subgroup_semantics (M := M) env 0 1 6).mpr
-  exact subgroup_image ((ForcingLabelPermutations.carrier_semantics (M := M) env 0 1).mp hG)
-    ((permutation_semantics (M := M) env 0 2).mp hr) ((inverseGraph_semantics (M := M) env 2 3).mp hri)
-    ((permutation_semantics (M := M) env 1 4).mp hc) ((graph_semantics (M := M) env 0 1 2 3 4).mp hcg)
-    ((subgroup_semantics (M := M) env 0 1 5).mp hK)
-    ((ForcingStabilizerTransport.image_semantics (M := M) env 4 5 6).mp hKL)
-
-theorem subgroup_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence subgroupSentence) :=
-  ModelTransfer.derives (fun _ hM => subgroup_models hM)
-
-def graphSentence : Source.Sentence := ((carrier (0 : Fin 4) 1).imp ((permutation 0 2).imp
-  ((permutation 0 3).imp ((inverseGraph 2 3).imp (.ex
-    ((permutation (1 : Fin 4).castSucc (Fin.last 4)).conj
-      (graph (0 : Fin 4).castSucc (1 : Fin 4).castSucc (2 : Fin 4).castSucc (3 : Fin 4).castSucc (Fin.last 4)))))))).close
-
-def imageSentence : Source.Sentence := ((carrier (0 : Fin 9) 1).imp ((permutation 0 2).imp
-  ((endomap 0 3).imp ((inverseGraph 2 3).imp ((permutation 1 4).imp ((graph 0 1 2 3 4).imp
-    ((image 2 5 6).imp ((Source.SetLanguage.subset 5 0).imp ((fixing 1 5 7).imp
-      ((fixing 1 6 8).imp (image 4 7 8))))))))))).close
-
-theorem graph_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence graphSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hG hr hi hri
-  obtain ⟨c,hc,hcg⟩ := exists_graph hM ((ForcingLabelPermutations.carrier_semantics (M := M) env 0 1).mp hG)
-    ((permutation_semantics (M := M) env 0 2).mp hr) ((permutation_semantics (M := M) env 0 3).mp hi)
-    ((inverseGraph_semantics (M := M) env 2 3).mp hri)
-  refine ⟨c,?_,?_⟩
-  · apply (permutation_semantics (M := M) (Fin.lastCases c env) (1 : Fin 4).castSucc (Fin.last 4)).mpr
-    simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hc
-  · apply (graph_semantics (M := M) (Fin.lastCases c env) (0 : Fin 4).castSucc (1 : Fin 4).castSucc
-      (2 : Fin 4).castSucc (3 : Fin 4).castSucc (Fin.last 4)).mpr
-    simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hcg
-
-theorem image_models (_hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence imageSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hG hr hi hri hc hcg hJK hJI hS hT
-  apply (ForcingStabilizerTransport.image_semantics (M := M) env 4 7 8).mpr
-  exact fixing_image ((ForcingLabelPermutations.carrier_semantics (M := M) env 0 1).mp hG)
-    ((permutation_semantics (M := M) env 0 2).mp hr) ((endomap_semantics (M := M) env 0 3).mp hi)
-    ((inverseGraph_semantics (M := M) env 2 3).mp hri) ((permutation_semantics (M := M) env 1 4).mp hc)
-    ((graph_semantics (M := M) env 0 1 2 3 4).mp hcg)
-    ((ForcingStabilizerTransport.image_semantics (M := M) env 2 5 6).mp hJK)
-    ((ForcingLabelPermutations.subset_semantics (M := M) env 5 0).mp hJI)
-    ((ForcingLabelPermutations.fixing_semantics (M := M) env 1 5 7).mp hS)
-    ((ForcingLabelPermutations.fixing_semantics (M := M) env 1 6 8).mp hT)
-
-theorem graph_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence graphSentence) :=
-  ModelTransfer.derives (fun _ hM => graph_models hM)
-
-theorem image_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence imageSentence) :=
-  ModelTransfer.derives (fun _ hM => image_models hM)
 
 end PPAC.Migration.ForcingConjugationGraph

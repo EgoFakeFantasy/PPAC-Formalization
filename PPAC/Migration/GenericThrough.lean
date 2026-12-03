@@ -212,12 +212,6 @@ theorem preorder_sat {n} (ρ : Env M n) (P R : Fin n) :
   · rintro ⟨refl,trans⟩
     exact ⟨refl,fun p hp q hq r hr => trans p q r hp hq hr⟩
 
-theorem denseRows_sat {n} (ρ : Env M n) (w P R D : Fin n) :
-    Formula.satisfies ρ (denseRows 𝒞 w P R D) ↔ ∀ i, M.mem i (ρ.bound w) → ∀ p, M.mem p (ρ.bound P) →
-      ∃ q, Good I (ρ.bound P) (ρ.bound R) (ρ.bound D) i p q := by
-  simp only [denseRows,Formula.satisfies_forallMem_iff,Formula.satisfies_exists_iff,good_sat I]
-  rfl
-
 theorem filterThrough_sat {n} (ρ : Env M n) (w P R D base G : Fin n) :
     Formula.satisfies ρ (filterThrough 𝒞 w P R D base G) ↔ Through I
       (ρ.bound w) (ρ.bound P) (ρ.bound R) (ρ.bound D) (ρ.bound base) (ρ.bound G) := by
@@ -227,29 +221,6 @@ theorem filterThrough_sat {n} (ρ : Env M n) (w P R D base G : Fin n) :
   rfl
 
 open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-private abbrev convention := PureKuratowskiProject.convention
-
-/-- The six universally quantified slots are omega, the poset, its relation,
-the indexed dense requests, a countability injection and the start condition. -/
-def sentence : Sentence where
-  formula := Formula.forallClosure 6 (.imp (Formula.isOmega (.bound 0))
-    (.imp (Formula.isInjectionFromTo convention (.bound 4) (.bound 1) (.bound 0))
-      (.imp (preorder convention 1 2) (.imp (.mem (.bound 5) (.bound 1))
-        (.imp (denseRows convention 0 1 2 3) (.existsE (filterThrough convention 1 2 3 4 6 0)))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Formula.isOmega,Formula.isInjectionFromTo]
-
-theorem kernel_certificate : Logic.FirstOrder.Derives nativeZF [] (fo_sentence sentence) := by
-  apply ModelTransfer.derives
-  intro N hN
-  let I := KuratowskiZF.interpretation hN
-  let zf := ModelTransfer.project_models_iff.mp hN
-  rw [FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hN) sentence]
-  intro free
-  apply (Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Formula.satisfies_imp_iff,Formula.satisfies_isOmega_iff,Formula.satisfies_isInjectionFromTo_iff I zf.1,
-    preorder_sat I,Formula.satisfies_mem_iff,Formula.satisfies_exists_iff,denseRows_sat I,filterThrough_sat I]
-  exact fun hw inj pre start dense => generic_through I zf hw inj pre start dense
 
 /-- R orders the actual conditions P. E reads membership in the coded
 ground X. No transitivity of this set-coded ground is used. -/
@@ -321,14 +292,6 @@ private theorem ground_rows (zf : M.Models ZF) {w X E P R J}
   obtain ⟨q,hq,iq⟩ := meets i hi
   exact ⟨q,hq,(indexed i q).mp ((read hi (subset q hq)).mp iq) A ha ai dense⟩
 
-theorem for_coded_ground (zf : M.Models ZF) {w X E P R J base}
-    (hw : M.IsOmega w) (countable : M.IsSetInjectionFromTo I J X w) (sub : M.MemberSubset P X)
-    (pre : IsPre I P R) (start : M.mem base P) : ∃ G, GroundFilter I X P R E base G := by
-  obtain ⟨K,inj⟩ := index_conditions I zf countable sub
-  obtain ⟨D,dense,ground⟩ := ground_rows I zf countable pre (E := E)
-  obtain ⟨G,through⟩ := generic_through I zf hw inj pre start (D := D) dense
-  exact ⟨G,ground base G through⟩
-
 /-- The same filter meets both families. A stronger condition may leave
 the first dense set, so the combined row remembers the weaker witness. -/
 private theorem two_requests (zf : M.Models ZF) {w P R J A B base}
@@ -380,39 +343,5 @@ def genericFilter {n} (𝒞 : OrderedPairConvention) (X E P R base G : Fin n) : 
     (trace_m 𝒞 (.bound P.succ) (.bound R.succ) (.bound E.succ) .newest)
     (Formula.existsMem (.bound G.succ) (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound E.succ.succ)))))
 derive_free_closed genericFilter
-
-theorem genericFilter_sat {n} (ρ : Env M n) (X E P R base G : Fin n) :
-    Formula.satisfies ρ (genericFilter 𝒞 X E P R base G) ↔ GroundFilter I
-      (ρ.bound X) (ρ.bound P) (ρ.bound R) (ρ.bound E) (ρ.bound base) (ρ.bound G) := by
-  simp only [genericFilter,filterWith,GroundFilter,trace_sat I,Formula.satisfies_mem_iff,
-    Formula.satisfies_subset_iff,Formula.satisfies_forallMem_iff,Formula.satisfies_existsMem_iff,
-    Formula.satisfies_imp_iff,Formula.satisfies_conj_iff,Formula.satisfies_orderedPairMem_iff I]
-  rfl
-
-
-def combinedSentence : Sentence where
-  formula := Formula.forallClosure 8 ([
-    Formula.isOmega (.bound 0),
-    Formula.isInjectionFromTo convention (.bound 5) (.bound 1) (.bound 0),
-    Formula.subset (.bound 3) (.bound 1), preorder convention 3 4, .mem (.bound 7) (.bound 3),
-    denseRows convention 0 3 4 6].foldr (.imp · ·)
-      (.existsE (.conj (genericFilter convention 2 3 4 5 8 0) (filterThrough convention 1 4 5 7 8 0))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Formula.isOmega,
-    Formula.isInjectionFromTo,Formula.subset]
-
-theorem combined_kernel_certificate : Logic.FirstOrder.Derives nativeZF [] (fo_sentence combinedSentence) := by
-  apply ModelTransfer.derives
-  intro N hN
-  let I := KuratowskiZF.interpretation hN
-  let zf := ModelTransfer.project_models_iff.mp hN
-  rw [FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hN) combinedSentence]
-  intro free
-  apply (Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [List.foldr,Formula.satisfies_imp_iff,Formula.satisfies_isOmega_iff,
-    Formula.satisfies_isInjectionFromTo_iff I zf.1,Formula.satisfies_subset_iff,preorder_sat I,
-    Formula.satisfies_mem_iff,denseRows_sat I,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-    genericFilter_sat I,filterThrough_sat I]
-  exact fun hw inj sub pre start dense => for_coded_ground_with_requests I zf hw inj sub pre start dense
 
 end PPAC.Migration.GenericThrough

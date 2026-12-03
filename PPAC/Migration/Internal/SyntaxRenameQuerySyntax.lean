@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectSyntaxMapCodeState
+import PPAC.Migration.Internal.SyntaxRenameStateExistence
 
 /-! 重命名历史读取真实状态集合值和原七字段状态码；量词真实提升bound自然码，free码不变。 -/
 namespace PPAC.Migration.Internal.SyntaxRenameQuerySyntax
@@ -23,13 +23,11 @@ def advanced {m} (w h x r s a b c d q : Fin m) : Formula m := .ex (.ex (.ex (adv
 
 theorem of_eq {m} {Γ : Context m} {p q : Formula m} (he : p = q) (hp : Derives Γ p) : Derives Γ q := he ▸ hp
 
-theorem contains_rename {m k} (w v r s a b c d q : Fin m) (ρ : Fin m → Fin k) :
-    (contains w v r s a b c d q).rename ρ = contains (ρ w) (ρ v) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ q) := by
-  simp only [contains, Formula.rename, state_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename contains {m k} (w v r s a b c d q) with ρ using
+  [Formula.rename, state_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem read_rename {m k} (w h x r s a b c d q : Fin m) (ρ : Fin m → Fin k) :
-    (read w h x r s a b c d q).rename ρ = read (ρ w) (ρ h) (ρ x) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ q) := by
-  simp only [read, Formula.rename, edge_rename, contains_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename read {m k} (w h x r s a b c d q) with ρ using
+  [Formula.rename, edge_rename, contains_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem advanced_rename {m k} (w h x r s a b c d q : Fin m) (ρ : Fin m → Fin k) :
     (advanced w h x r s a b c d q).rename ρ = advanced (ρ w) (ρ h) (ρ x) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ q) := by

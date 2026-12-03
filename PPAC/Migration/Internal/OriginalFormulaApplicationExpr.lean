@@ -9,9 +9,7 @@ open YesMetaZFC.Automation.ObjectHorn (Expr)
 theorem graph_of_application {m a} {Γ : Context m} (i j : Fin a) (w n : Fin m) (env : Fin a → Fin m)
     (hn : Derives Γ (environmentNat a w env)) (ha : Derives Γ (application w (env i) (env j) n)) :
     Derives Γ (graph (expr i j) w env n) := by
-  let B := body w (env i) (env j) n
-  let Δ := Context.add B (raisedContext 3 Γ)
-  apply HornBinderRules.eliminate_many 3 B _ ha
+  obtain_objects 3, B := body w (env i) (env j) n from ha in Δ : Γ
   have hn3 : Derives Δ (environmentNat a (old 3 w) (fun k => old 3 (env k))) := of_eq (environmentNat_rename a w env (old 3)) (HornBinderRules.under_body 3 hn B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hS := OriginalFormulaScalarExpr.scalar_graph i (old 3 w) (slot 3 0) (fun k => old 3 (env k)) hn3 (.conjL hB)
@@ -35,19 +33,16 @@ theorem application_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (i j
     have hn1 : Derives Δ (environmentNat a w.castSucc (fun k => (env k).castSucc)) := of_eq (environmentNat_rename a w env Fin.castSucc) (under (add hn E) X)
     have hX : Derives Δ X := .hyp (Or.inl rfl)
     have heP := StructuralConsCore.exists_cons hZ1 w.castSucc (Fin.last m) (env j).castSucc hw1 (.conjL hX) (environmentNat_at _ _ hn1 j)
-    let P := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (StructuralListSyntax.consCode w.castSucc.castSucc (Fin.last m).castSucc (env j).castSucc.castSucc (Fin.last (m+1)))
-    let Ξ := Context.add P (Context.image Formula.raise Δ)
-    apply Derives.exE (p := P) heP
+    obtain_object P := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (StructuralListSyntax.consCode w.castSucc.castSucc (Fin.last m).castSucc (env j).castSucc.castSucc (Fin.last (m+1)))
+      from heP in Ξ : Δ
     have hZ2 := ZFContext.under hZ1 P
     have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (omega_rename _ Fin.castSucc) (under hw1 P)
     have heT := SyntaxNumerals.exists_numeral hZ2 2 w.castSucc.castSucc hw2
-    let T := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last (m+2)))
-    let Xi3 := Context.add T (Context.image Formula.raise Ξ)
-    apply Derives.exE (p := T) heT
+    obtain_object T := (Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last (m+2)))
+      from heT in Xi3 : Ξ
     have hZ3 := ZFContext.under hZ2 T
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Xi3 p.raise.raise.raise := under (under (under (add hp E) X) P) T
-    have hw3 : Derives Xi3 (omega w.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (lift hw)
-    have hn3 : Derives Xi3 (environmentNat a w.castSucc.castSucc.castSucc (fun k => (env k).castSucc.castSucc.castSucc)) := of_eq (by simp only [Formula.raise, environmentNat_rename]) (lift hn)
+    move_facts lift with [hw => hw3, hn => hn3 : environmentNat_rename]
     have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
     have hG : Derives Xi3 (graph (expr i j) w.castSucc.castSucc.castSucc (fun k => (env k).castSucc.castSucc.castSucc) n.castSucc.castSucc.castSucc) := of_eq (by simp only [E, Formula.raise, graph_rename]) (under (under (under hE X) P) T)
     have hS3 : Derives Xi3 (SyntaxNodeSyntax.scalar w.castSucc.castSucc.castSucc (env i).castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNodeSyntax.scalar_rename]) (under (under (.conjR hX) P) T)

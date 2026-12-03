@@ -54,12 +54,10 @@ def consState {m} (head : Tree) (tail : List Tree) (w n h t : Fin m) : Formula m
 def consBody {m} (head : Tree) (tail : List Tree) (w n : Fin m) : Formula (m+2) :=
   consState head tail w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
 
-theorem nodeState_rename {m k} (tag : Nat) (children : List Tree) (w n p t : Fin m) (ρ : Fin m → Fin k) :
-    (nodeState tag children w n p t).rename ρ = nodeState tag children (ρ w) (ρ n) (ρ p) (ρ t) := by
+derive_rename nodeState {m k} (tag : Nat) (children : List Tree) (w n p t : Fin m) (ρ : Fin m → Fin k) by
   simp only [nodeState, Formula.rename, SyntaxNumeralSyntax.numeral_rename, forest_rename children, StructuralNodeSyntax.raw_rename]
 
-theorem consState_rename {m k} (head : Tree) (tail : List Tree) (w n h t : Fin m) (ρ : Fin m → Fin k) :
-    (consState head tail w n h t).rename ρ = consState head tail (ρ w) (ρ n) (ρ h) (ρ t) := by
+derive_rename consState {m k} (head : Tree) (tail : List Tree) (w n h t : Fin m) (ρ : Fin m → Fin k) by
   simp only [consState, Formula.rename, tree_rename, forest_rename, StructuralListSyntax.consCode_rename]
 
 def treeExists {m} (input : Tree) (w : Fin m) : Formula m := .ex
@@ -80,20 +78,16 @@ def treeFiber {m} (input : Tree) (w : Fin m) : Formula m := .ex
 def forestFiber {m} (input : List Tree) (w : Fin m) : Formula m := .ex
   ((forest input w.castSucc (Fin.last m)).conj (forestUnique input w.castSucc (Fin.last m)))
 
-theorem treeExists_rename {m k} (input : Tree) (w : Fin m) (ρ : Fin m → Fin k) :
-    (treeExists input w).rename ρ = treeExists input (ρ w) := by
+derive_rename treeExists {m k} (input : Tree) (w : Fin m) (ρ : Fin m → Fin k) by
   simp only [treeExists, Formula.rename, tree_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem forestExists_rename {m k} (input : List Tree) (w : Fin m) (ρ : Fin m → Fin k) :
-    (forestExists input w).rename ρ = forestExists input (ρ w) := by
+derive_rename forestExists {m k} (input : List Tree) (w : Fin m) (ρ : Fin m → Fin k) by
   simp only [forestExists, Formula.rename, forest_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem treeFiber_rename {m k} (input : Tree) (w : Fin m) (ρ : Fin m → Fin k) :
-    (treeFiber input w).rename ρ = treeFiber input (ρ w) := by
+derive_rename treeFiber {m k} (input : Tree) (w : Fin m) (ρ : Fin m → Fin k) by
   simp only [treeFiber, treeUnique, Formula.rename, tree_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem forestFiber_rename {m k} (input : List Tree) (w : Fin m) (ρ : Fin m → Fin k) :
-    (forestFiber input w).rename ρ = forestFiber input (ρ w) := by
+derive_rename forestFiber {m k} (input : List Tree) (w : Fin m) (ρ : Fin m → Fin k) by
   simp only [forestFiber, forestUnique, Formula.rename, forest_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_tree {m} {Γ : Context m} (tag : Nat) (children : List Tree) (w n p t : Fin m)

@@ -10,13 +10,8 @@ theorem single_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat
     (w n b f z : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hI : Derives Γ (allIH w n))
     (hc : Derives Γ (ProjectSourceCodeRecursiveSyntax.singleCase tag advance w b f n)) :
     Derives Γ (existsOutput w n b) := by
-  let B := ProjectSourceCodeRecursiveSyntax.singleCaseBody tag advance w b f n
-  let Δ := Context.add B (raisedContext 1 Γ)
-  apply HornBinderRules.eliminate_many 1 B _ (.conjR hc)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hw1 := of_eq (omega_rename w (old 1)) (HornBinderRules.under_body 1 hw B)
-  have hz1 := of_eq (empty_rename z (old 1)) (HornBinderRules.under_body 1 hz B)
-  have hI1 := of_eq (allIH_rename w n (old 1)) (HornBinderRules.under_body 1 hI B)
+  obtain_objects 1, hB : B := ProjectSourceCodeRecursiveSyntax.singleCaseBody tag advance w b f n from (.conjR hc) in Δ : Γ
+  move_facts (HornBinderRules.under_body 1 · B) with [hw => hw1, hz => hz1 : empty_rename, hI => hI1 : allIH_rename]
   have hb1 : Derives Δ (.mem (old 1 b) (old 1 w)) := HornBinderRules.under_body 1 (Derives.conjL (Derives.conjL hc)) B
   have ho := ProjectCompilerCompleteFields.single_fields (HornBinderRules.zf_body 1 hZ B) tag advance hs
     (old 1 w) (old 1 n) (old 1 b) (old 1 f) (old 1 z) (slot 1 0) hw1 hb1 hz1 hI1 hB
@@ -26,13 +21,8 @@ theorem binary_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fi
     (w n b f z : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hI : Derives Γ (allIH w n))
     (hc : Derives Γ (ProjectSourceCodeRecursiveSyntax.binaryCase kind w b f n)) :
     Derives Γ (existsOutput w n b) := by
-  let B := ProjectSourceCodeRecursiveSyntax.binaryCaseBody kind w b f n
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 B _ (.conjR hc)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hw2 := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw B)
-  have hz2 := of_eq (empty_rename z (old 2)) (HornBinderRules.under_body 2 hz B)
-  have hI2 := of_eq (allIH_rename w n (old 2)) (HornBinderRules.under_body 2 hI B)
+  obtain_objects 2, hB : B := ProjectSourceCodeRecursiveSyntax.binaryCaseBody kind w b f n from (.conjR hc) in Δ : Γ
+  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw2, hz => hz2 : empty_rename, hI => hI2 : allIH_rename]
   have hb2 : Derives Δ (.mem (old 2 b) (old 2 w)) := HornBinderRules.under_body 2 (Derives.conjL (Derives.conjL hc)) B
   have ho := ProjectCompilerCompleteFields.binary_fields (HornBinderRules.zf_body 2 hZ B) kind
     (old 2 w) (old 2 n) (old 2 b) (old 2 f) (old 2 z) (slot 2 0) (slot 2 1) hw2 hb2 hz2 hI2 hB

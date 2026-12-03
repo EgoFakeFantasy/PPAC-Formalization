@@ -2,22 +2,17 @@
 of unequal detector-site pairs and its simultaneous bit separation.
 The previously proved fusion theorem receives a constructed set relation,
 with persistence and density discharged by actual Cohen extensions. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCohenSeparation
 
 namespace PPAC.Migration.ConstructionCohenPairSeparation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingCohenCoordinates (Cartesian)
 open ForcingCohenConditions (Condition)
 open ConstructionCohenCompatibility (Entry)
 open ForcingSupportSize (Small)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Pairs (J A : M.Carrier .set) : Prop := ∀ z,
   (Project.FirstOrderSemantics.reduct M).mem z A ↔ ∃ j k,
@@ -35,18 +30,9 @@ def requirement {m : Nat} (K lo hi z p : Fin m) : Project.Formula 1 m :=
       (.conj (ConstructionCohenCompatibility.entry p.succ.succ.succ 2 0 lo.succ.succ.succ)
         (ConstructionCohenCompatibility.entry p.succ.succ.succ 1 0 hi.succ.succ.succ))))))
 
-theorem requirement_freeClosed {m : Nat} (K lo hi z p : Fin m) : (requirement K lo hi z p).FreeClosed := by
-  simp -implicitDefEqProofs [requirement,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,
-    ConstructionCohenCompatibility.entry_freeClosed]
-
-theorem requirement_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (K lo hi z p : Fin m) :
-    Project.Formula.satisfies env (requirement K lo hi z p) ↔
-      Requirement (env.bound K) (env.bound lo) (env.bound hi) (env.bound z) (env.bound p) := by
-  simp only [requirement,Requirement,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,KuratowskiZF.code_correct hM,
-    ConstructionCohenCompatibility.entry_semantics hM]
-  rfl
+interpret_project_formula requirement {m} (K lo hi z p) ↔ Requirement
+  closed_with [PureKuratowskiProject.code, ConstructionCohenCompatibility.entry_freeClosed]
+  interpreted_with [KuratowskiZF.code_correct hM, ConstructionCohenCompatibility.entry_semantics hM]
 
 theorem requirement_mono {K lo hi z p r : M.Carrier .set}
     (hSub : (Project.FirstOrderSemantics.reduct M).MemberSubset p r)
@@ -154,58 +140,6 @@ def pairs {m : Nat} (J A : Fin m) : Project.Formula 1 m :=
       (.conj (.mem (.bound 0) (.bound J.succ.succ.succ))
         (.conj (.neg (Project.Formula.extensionalEq (.bound 1) (.bound 0)))
           (PureKuratowskiProject.code (.bound 2) (.bound 1) (.bound 0))))))))
-
-theorem pairs_freeClosed {m : Nat} (J A : Fin m) : (pairs J A).FreeClosed := by
-  simp -implicitDefEqProofs [pairs,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,Project.Formula.extensionalEq]
-
-theorem pairs_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J A : Fin m) :
-    Project.Formula.satisfies env (pairs J A) ↔ Pairs (env.bound J) (env.bound A) := by
-  simp only [pairs,Pairs,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    KuratowskiZF.code_correct hM,Project.Term.eval_bound]
-  rfl
-
-def constructionSentence {m : Nat} (w I K C B S J p lo hi : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian I K C)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian C B S)) (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition S w p)) (.imp (.neg (ProjectSyntax.encode id (ForcingSupportSize.small K w))) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small J w)) (.imp (Project.Formula.subset (.bound J) (.bound I)) (.imp (.mem (.bound lo) (.bound B)) (.imp (.mem (.bound hi) (.bound B)) (.existsE (.existsE (.conj (pairs J.succ.succ 1) (.conj (ProjectSyntax.encode id (ForcingSupportSize.small 1 w.succ.succ)) (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition S.succ.succ w.succ.succ 0)) (.conj (Project.Formula.subset (.bound p.succ.succ) (.bound 0)) (.forallE (.imp (.mem (.bound 0) (.bound 2)) (requirement K.succ.succ.succ lo.succ.succ.succ hi.succ.succ.succ 0 1))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega,
-      Project.Formula.subset,pairs_freeClosed,requirement_freeClosed]
-
-theorem construction_models {m : Nat} (w I K C B S J p lo hi : Fin m) (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (constructionSentence w I K C B S J p lo hi)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence w I K C B S J p lo hi)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingCohenConditions.condition_semantics (M := M),
-    ForcingSupportSize.small_semantics (M := M),pairs_semantics hM,requirement_semantics hM]
-  exact construction hM hChoice
-
-theorem construction_kernel_certificate {m : Nat} (w I K C B S J p lo hi : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative (constructionSentence w I K C B S J p lo hi))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (constructionSentence w I K C B S J p lo hi)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (constructionSentence w I K C B S J p lo hi)).mp (construction_models w I K C B S J p lo hi hL hChoice)
 
 
 

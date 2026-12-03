@@ -8,21 +8,13 @@ theorem member_members {m} {Γ : Context m} (b c x y : Fin m)
     (hu : Derives Γ (unionOf b c)) (hc : Derives Γ (closedUnion c))
     (hx : Derives Γ (.mem x b)) (hy : Derives Γ (.mem y x)) : Derives Γ (.mem y b) := by
   have he := Derives.impE (.conjL (union_at b c x hu)) hx
-  let R := (Formula.mem (Fin.last m) c.castSucc).conj (.mem x.castSucc (Fin.last m))
-  let Γr := Context.add R (Context.image Formula.raise Γ)
-  change Derives Γ (.ex R) at he
-  apply Derives.exE (p := R) he
-  have huR : Derives Γr (unionOf b.castSucc c.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using under hu R
-  have hcR : Derives Γr (closedUnion c.castSucc) := by
-    simpa only [Formula.raise, closedUnion_rename] using under hc R
+  obtain_object [change] R := (Formula.mem (Fin.last m) c.castSucc).conj (.mem x.castSucc (Fin.last m)) from he in Γr : Γ
+  move_facts (under · R) with [hu => huR : unionOf_rename, hc => hcR : closedUnion_rename]
   have hyR : Derives Γr (.mem y.castSucc x.castSucc) := under hy R
   have hR : Derives Γr R := .hyp (Or.inl rfl)
   have ht := Derives.impE (closed_at c.castSucc (Fin.last m) hcR) (.conjL hR)
-  let T := (Formula.mem (Fin.last (m+1)) c.castSucc.castSucc).conj (unionOf (Fin.last (m+1)) (Fin.last m).castSucc)
-  let Γt := Context.add T (Context.image Formula.raise Γr)
-  change Derives Γr (.ex T) at ht
-  apply Derives.exE (p := T) ht
+  obtain_object [change] T := (Formula.mem (Fin.last (m+1)) c.castSucc.castSucc).conj (unionOf (Fin.last (m+1)) (Fin.last m).castSucc)
+    from ht in Γt : Γr
   have huT : Derives Γt (unionOf b.castSucc.castSucc c.castSucc.castSucc) := by
     simpa only [Formula.raise, unionOf_rename] using under huR T
   have hyT : Derives Γt (.mem y.castSucc.castSucc x.castSucc.castSucc) := under hyR T
@@ -43,10 +35,7 @@ theorem transitive_union {m} {Γ : Context m} (b c : Fin m)
     simpa only [Formula.raise, unionOf_rename] using Derives.rename Fin.castSucc hu
   have hc' : Derives (Context.image Formula.raise Γ) (closedUnion c.castSucc) := by
     simpa only [Formula.raise, closedUnion_rename] using Derives.rename Fin.castSucc hc
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) b.castSucc
-  let Δ := Context.add M (Context.image Formula.raise Γ)
-  have hx : Derives Δ M := .hyp (Or.inl rfl)
+  assume_object M : Formula.mem (Fin.last m) b.castSucc in_context Δ := (Context.image Formula.raise Γ) with_fact hx
   apply Derives.allI
   have hu'' : Derives (Context.image Formula.raise Δ) (unionOf b.castSucc.castSucc c.castSucc.castSucc) := by
     simpa only [Formula.raise, unionOf_rename] using Derives.rename Fin.castSucc (add hu' M)

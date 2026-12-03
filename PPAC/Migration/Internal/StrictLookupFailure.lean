@@ -8,13 +8,9 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem tail_has_head {m} {Γ : Context m} (w n : Fin m)
     (hc : Derives Γ (hasCons false w n)) : Derives Γ (hasCons true w n) := by
-  let T := selected false w.castSucc n.castSucc (Fin.last m)
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) hc
-  let B := StructuralListProjectionSyntax.body false w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Ξ := Context.add B (Context.image Formula.raise Δ)
-  apply Derives.exE (p := B) (.hyp (Or.inl rfl))
-  have hB : Derives Ξ B := .hyp (Or.inl rfl)
+  obtain_object T := selected false w.castSucc n.castSucc (Fin.last m) from hc in Δ : Γ
+  obtain_object hB : B := StructuralListProjectionSyntax.body false w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+    from (.hyp (Or.inl rfl)) in Ξ : Δ
   have hh := StructuralListProjectionSyntax.intro_selected true w.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1)) (Fin.last m).castSucc
     (.conjI (.conjI (.conjR (.conjL hB)) (.conjL (.conjL hB))) (.conjR hB))
   exact of_eq (by simp only [Formula.raise, hasCons_rename])
@@ -28,22 +24,15 @@ theorem no_head_no_tail {m} {Γ : Context m} (w n : Fin m) (hn : Derives Γ (has
 theorem successor_absurd {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n r s y : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hn : Derives Γ (hasCons true w n).neg) (hy : Derives Γ (returned w n s y)) : Derives Γ .bot := by
-  let Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m))
-  let Δ := Context.add Z (Context.image Formula.raise Γ)
-  apply Derives.exE (p := Z) (.conjL (.conjL hw))
+  obtain_object Z := (Formula.mem (Fin.last m) w.castSucc).conj (empty (Fin.last m)) from (.conjL (.conjL hw)) in Δ : Γ
   have hZ1 := ZFContext.under hZ Z
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw Z)
-  have hs1 : Derives Δ (successor s.castSucc r.castSucc) := of_eq (successor_rename s r Fin.castSucc) (under hs Z)
-  have hy1 : Derives Δ (returned w.castSucc n.castSucc s.castSucc y.castSucc) := of_eq (returned_rename w n s y Fin.castSucc) (under hy Z)
+  move_facts (under · Z) with [hw => hw1, hs => hs1 : successor_rename, hy => hy1 : returned_rename]
   have hn1 : Derives Δ (hasCons true w.castSucc n.castSucc).neg := of_eq (by simp only [Formula.raise, Formula.neg, Formula.rename, hasCons_rename]) (under hn Z)
   have hZval : Derives Δ Z := .hyp (Or.inl rfl)
   have hStep : Derives Δ (step false w.castSucc n.castSucc (Fin.last m)) := .disjR (.conjI (no_head_no_tail w.castSucc n.castSucc hn1) (.conjR hZval))
-  let T := body w.castSucc n.castSucc s.castSucc y.castSucc
-  let Ξ := Context.add T (Context.image Formula.raise Δ)
-  apply Derives.exE (p := T) hy1
+  obtain_object T := body w.castSucc n.castSucc s.castSucc y.castSucc from hy1 in Ξ : Δ
   have hZ2 := ZFContext.under hZ1 T
-  have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 T)
-  have hs2 : Derives Ξ (successor s.castSucc.castSucc r.castSucc.castSucc) := of_eq (successor_rename s.castSucc r.castSucc Fin.castSucc) (under hs1 T)
+  move_facts (under · T) with [hw1 => hw2, hs1 => hs2 : successor_rename]
   have hr2 : Derives Ξ (.mem r.castSucc.castSucc w.castSucc.castSucc) := under (under hr Z) T
   have hz2 : Derives Ξ (empty (Fin.last m).castSucc) := of_eq (empty_rename (Fin.last m) Fin.castSucc) (under (.conjR hZval) T)
   have hStep2 : Derives Ξ (step false w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc) := of_eq (step_rename false w.castSucc n.castSucc (Fin.last m) Fin.castSucc) (under hStep T)

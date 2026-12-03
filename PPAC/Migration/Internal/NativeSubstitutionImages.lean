@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectTermLiftQuotation
+import PPAC.Migration.Internal.TermQuotationLiftEnvironment
 
 /-! 原纯签名变量替换的确定有限项像列表；位置与原变量index相同，量词下两表提升严格交换。 -/
 namespace PPAC.Migration.Internal.NativeSubstitutionImages

@@ -42,10 +42,7 @@ theorem returned_output_subst {m} {Γ : Context m} (w n i y z : Fin m)
 
 theorem returned_field {m} {Γ : Context m} (w n i y : Fin m) (hy : Derives Γ (returned w n i y)) :
     Derives Γ (StructuralListFieldSyntax.field w n i y) := by
-  let B := StrictLookupSyntax.body w n i y
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hy
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := StrictLookupSyntax.body w n i y from hy in Δ : Γ
   exact of_eq (StructuralListFieldSyntax.field_rename w n i y Fin.castSucc).symm
     (StructuralListFieldSyntax.intro_field w.castSucc n.castSucc i.castSucc y.castSucc (Fin.last m) (.conjL hB) (.disjL (.conjR hB)))
 

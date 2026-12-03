@@ -27,9 +27,8 @@ private theorem substitute_proof {m} {Γ : Context m} (hZ : ZFContext.Evidence �
   apply Derives.exE (p := P) hp
   have hP : Derives Δ P := .hyp (Or.inl rfl)
   have hZ1 := ZFContext.under hZ P
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw P)
-  have hz1 := of_eq (empty_rename z Fin.castSucc) (under hz P)
-  have hx1 := of_eq (FreeSubstProgramSyntax.executed_rename w z b B L F N Fin.castSucc) (under hx P)
+  move_facts (under · P) with [hw => hw1, hz => hz1 : empty_rename,
+    hx => hx1 : FreeSubstProgramSyntax.executed_rename]
   have out := InternalProofOperations.substitution hZ1 test w.castSucc z.castSucc B.castSucc b.castSucc
     L.castSucc N.castSucc F.castSucc (Fin.last m) hw1 hz1
     (.conjI hx1 (.conjI (.conjL hP) (.conjL (.conjR hP))))
@@ -58,15 +57,11 @@ theorem raise_proof {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hWeak : Derives Γ (weakened w z b B F N))
     (hp : Derives Γ (proved test w z b F)) : Derives Γ (proved test w z B N) := by
   have hRen := Derives.impE (.conjL (SyntaxWeakenFreeUnique.at_codes_iff hZ w z b B F N I J hw hI hJ)) hWeak
-  let C := SyntaxFreeSubstSyntax.codeConversion w.castSucc b.castSucc B.castSucc (Fin.last m) J.castSucc
-  let Δ := Context.add C (Context.image Formula.raise Γ)
-  apply Derives.exE (p := C) (SyntaxFreeSubstCode.from_map hZ w b B J hw (SyntaxFreeShiftCode.map_code w b B J hJ))
-  have hC : Derives Δ C := .hyp (Or.inl rfl)
+  obtain_object hC : C := SyntaxFreeSubstSyntax.codeConversion w.castSucc b.castSucc B.castSucc (Fin.last m) J.castSucc
+    from (SyntaxFreeSubstCode.from_map hZ w b B J hw (SyntaxFreeShiftCode.map_code w b B J hJ)) in Δ : Γ
   have hZ1 := ZFContext.under hZ C
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw C)
-  have hz1 := of_eq (empty_rename z Fin.castSucc) (under hz C)
-  have hI1 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w z I Fin.castSucc) (under hI C)
-  have hr1 := of_eq (SyntaxRenameJudgmentSyntax.renamed_rename w I J z b z B F N Fin.castSucc) (under hRen C)
+  move_facts (under · C) with [hw => hw1, hz => hz1 : empty_rename,
+    hI => hI1 : SyntaxIdentityMapSyntax.identityCode_rename, hRen => hr1 : SyntaxRenameJudgmentSyntax.renamed_rename]
   have hs := SyntaxFormulaFreeSubstSyntax.intro_substituted w.castSucc z.castSucc b.castSucc B.castSucc (Fin.last m)
     F.castSucc N.castSucc I.castSucc J.castSucc hI1 hC hr1
   have hx := Derives.impE (.conjR (FreeSubstProgramCorrectness.executed_iff hZ1 w.castSucc z.castSucc b.castSucc
@@ -97,10 +92,8 @@ private theorem guarded_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (te
     (hI : Derives Γ (binaryCode 2 w G U I))
     (hp : Derives Γ (proved test w z B I)) : Derives Γ (implication test w z B G Y) := by
   have hY := SyntaxTopFormulaTyping.instantiate_target_type w z B A t F Y hInst
-  let E := (Formula.mem (Fin.last m) w.castSucc).conj (binaryCode 2 w.castSucc G.castSucc Y.castSucc (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) (exists_imp hZ w z B G Y hw hG hY)
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := (Formula.mem (Fin.last m) w.castSucc).conj (binaryCode 2 w.castSucc G.castSucc Y.castSucc (Fin.last m))
+    from (exists_imp hZ w z B G Y hw hG hY) in Δ : Γ
   have hproof := InternalProofQuantifier.guarded_eliminate (ZFContext.under hZ E) test
     w.castSucc z.castSucc B.castSucc A.castSucc F.castSucc t.castSucc Y.castSucc U.castSucc
     G.castSucc I.castSucc (Fin.last m)
@@ -148,11 +141,7 @@ private theorem with_raised_code {m} {Γ : Context m}
     (Formula.mem (x 0) (r w)).conj (binaryCode 2 (r w) (r W) (r U) (x 0)))
     (exists_imp hZ w z B W U hw hW hU) out ?_
   intro l Δ r x hZ1 lift hE
-  have hw1 := of_eq (omega_rename w r) (lift hw)
-  have hz1 := of_eq (empty_rename z r) (lift hz)
-  have hB1 := of_eq (successor_rename B b r) (lift hB)
-  have hWG1 := of_eq (weakened_rename w z b B G W r) (lift hWG)
-  have hWN1 := of_eq (weakened_rename w z b B N U r) (lift hWN)
+  move_facts lift with [hw => hw1, hz => hz1 : empty_rename, hB => hB1 : successor_rename, hWG => hWG1, hWN => hWN1]
   have hG1 := SyntaxWeakenFreeOutput.source_type hZ1 (r w) (r z) (r b) (r B) (r G) (r W) hw1 hWG1
   have scopes := Derives.conjR (FormulaCodeProperties.guards (r w) (r G) (r z) (r b) hG1)
   have hP1 := of_eq (binaryCode_rename 2 w G N P r) (lift hP)
@@ -269,64 +258,5 @@ theorem from_opened {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Fo
     exact .conjI (.conjL maps) (.conjI (.conjL (.conjR maps))
       (.conjI hWeakG (.conjI hWU (.conjI hAll inst))))
   exact from_frame hZ test w z b B A t (u 5) Parent (u 6) G W (u 8) (v 0) (v 1) hf hOld
-
-def sentence {m} (test : Formula 1) (w z a f alpha b A B t R S n x Parent G W : Fin m)
-    (v : Fin 10 → Fin m) (u : Fin 9 → Fin m) : Source.Sentence :=
-  (((ForcingFreshParentOpening.data w z a f alpha b A B t R S n x Parent v u).conj
-      ((weakened w z b B G W).conj (implication test w z b G Parent))).imp
-    (implication test w z B W (u 8))).close
-
-theorem kernel_certificate {m} (test : Formula 1) (w z a f alpha b A B t R S n x Parent G W : Fin m)
-    (v : Fin 10 → Fin m) (u : Fin 9 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
-      (Translation.sentence (sentence test w z a f alpha b A B t R S n x Parent G W v u)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  exact from_opened (ZFContext.add (ZFContext.source_ZF m) _) test w z a f alpha b A B t R S n x Parent G W v u
-    (.conjL (.hyp (Or.inl rfl))) (.conjL (.conjR (.hyp (Or.inl rfl)))) (.conjR (.conjR (.hyp (Or.inl rfl))))
-
-
-/-- Use the existing canonical context and row to discharge both old guards.
-The tail is the same operand of the actual opened implication. -/
-theorem consume_guards {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
-    (w z B C Refl Pre Extra Y Middle Tail : Fin m)
-    (Gb : Fin 5 → Fin m) (H ctx : Fin 6 → Fin m) (U F P : Fin 3 → Fin m) (N : Fin 5 → Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hExtra : Derives Γ (formulaCode w Extra z B)) (hY : Derives Γ (formulaCode w Y z B))
-    (hRow : Derives Γ (ForcingTransitiveGuardProof.row w z B C Refl Pre Gb H U F P N))
-    (hl : Derives Γ (ForcingProofContext.layoutData w z B Extra Pre H ctx))
-    (hOuter : Derives Γ (binaryCode 2 w (H 0) Middle Y))
-    (hInner : Derives Γ (binaryCode 2 w (H 5) Tail Middle))
-    (hp : Derives Γ (implication test w z B (ctx 3) Y)) :
-    Derives Γ (ForcingProofContext.resultData test w z B Extra Pre Tail H ctx) := by
-  have tOuter := Derives.conjR (Derives.impE
-    (.conjL (FormulaCodeKnownLogical.binary2_iff hZ w z B (H 0) Middle Y hw hOuter)) hY)
-  have tInner := Derives.conjR (Derives.impE
-    (.conjL (FormulaCodeKnownLogical.binary2_iff hZ w z B (H 5) Tail Middle hw hInner)) (.conjR tOuter))
-  have global := Derives.conjL (.conjR (.conjR (.conjR hl)))
-  have localGuard := Derives.conjL (.conjR (.conjR (.conjR (.conjR hl))))
-  have context := Derives.conjR (.conjR (.conjR (.conjR (.conjR hl))))
-  have tg := Derives.conjR global
-  have tl := Derives.conjR localGuard
-  have tc := Derives.conjR context
-  have c := Derives.conjL context
-  have pW := ForcingRelationGuardProof.project hZ test false w z B (ctx 3) (ctx 4) (ctx 5) hw hz tg tl tc c
-  have pY := ForcingRelationGuardProof.chain hZ test w z B (ctx 5) (ctx 3) Y hw hz tc tg hY pW hp
-  have projection := Derives.conjR
-    (ForcingProofContext.canonical_projections hZ test w z B C Refl Pre Extra Gb H U F P N ctx hw hz hExtra hRow hl)
-  have guards := ForcingTransitiveGuardProof.at_background hZ test w z B C Refl Pre Gb H U F P N hw hz hRow
-  have hGb := Derives.conjL hRow
-  have pMember := ForcingRelationGuardProof.chain hZ test w z B (ctx 5) (Gb 0) (H 0)
-    hw hz tc hGb (.conjL tOuter) projection (.conjL guards)
-  have pOrder := ForcingRelationGuardProof.chain hZ test w z B (ctx 5) (Gb 0) (H 5)
-    hw hz tc hGb (.conjL tInner) projection (.conjR guards)
-  have pMiddle := ForcingNegMemberProof.discharge hZ test w z B (ctx 5) (H 0) Middle Y
-    hw hz tc hY hOuter pMember pY
-  have pTail := ForcingNegMemberProof.discharge hZ test w z B (ctx 5) (H 5) Tail Middle
-    hw hz tc (.conjR tOuter) hInner pOrder pMiddle
-  exact .conjI hl (.conjI pTail (InternalProofCurry.from_implication hZ test w z B
-    (ctx 3) (ctx 4) (ctx 5) Tail hw hz tg tl (.conjR tInner) c pTail))
 
 end PPAC.Migration.ForcingOldParentInstance

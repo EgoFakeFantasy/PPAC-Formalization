@@ -27,14 +27,8 @@ theorem rule_mem (kind : Fin 4) : ObjectFormulaSyntax.binaryRule (SyntaxLogicalS
 
 theorem known_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w b f x y n : Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w x y n)) :
-    Derives Γ ((FormulaCodeSyntax.formulaCode w n b f).iff (FormulaCodeBranchSyntax.binaryTypes w b f x y)) := by
-  rcases kind with ⟨k, hk⟩
-  have hcases : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by omega
-  rcases hcases with rfl | rfl | rfl | rfl
-  · exact FormulaCodeKnownLogical.binary0_iff hZ w b f x y n hw hc
-  · exact FormulaCodeKnownLogical.binary1_iff hZ w b f x y n hw hc
-  · exact FormulaCodeKnownLogical.binary2_iff hZ w b f x y n hw hc
-  · exact FormulaCodeKnownLogical.binary3_iff hZ w b f x y n hw hc
+    Derives Γ ((FormulaCodeSyntax.formulaCode w n b f).iff (FormulaCodeBranchSyntax.binaryTypes w b f x y)) :=
+  SyntaxRenameLogicalConstruct.binary_types hZ kind w b f x y n hw hc
 
 theorem input_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (w n : Fin m) (env : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 4 w env)) :
@@ -104,11 +98,9 @@ theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kin
   let B := HornApplicationSyntax.body (ObjectFormulaSyntax.binaryRule (SyntaxLogicalSyntax.binaryTag kind)) w r R
   let Δ := Context.add B (raisedContext 4 Γ)
   apply HornApplicationRules.eliminate_application (ObjectFormulaSyntax.binaryRule (SyntaxLogicalSyntax.binaryTag kind)) w r R _ ha
-  have hw1 : Derives Δ (omega (old 4 w)) := of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 hw B)
-  have hi1 : Derives Δ (allIH (old 4 w) (old 4 n)) := of_eq (allIH_rename w n (old 4)) (HornBinderRules.under_body 4 hi B)
-  have hs1 : Derives Δ (RestrictionSyntax.subset (old 4 R) (old 4 w)) := of_eq (RestrictionSyntax.subset_rename R w (old 4)) (HornBinderRules.under_body 4 hs B)
-  have hc1 : Derives Δ (PureSyntaxTrace.closed (old 4 w) (old 4 R)) := of_eq (PureSyntaxTrace.closed_rename w R (old 4)) (HornBinderRules.under_body 4 hc B)
-  have hr1 : Derives Δ (PureSyntaxTrace.formulaRow (old 4 w) (old 4 b) (old 4 f) (old 4 n) (old 4 r)) := of_eq (PureSyntaxTrace.formulaRow_rename w b f n r (old 4)) (HornBinderRules.under_body 4 hr B)
+  move_facts (HornBinderRules.under_body 4 · B) with [hw => hw1, hi => hi1 : allIH_rename,
+    hs => hs1 : RestrictionSyntax.subset_rename, hc => hc1 : PureSyntaxTrace.closed_rename,
+    hr => hr1 : PureSyntaxTrace.formulaRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ht := matrix_sound (HornBinderRules.zf_body 4 hZ B) kind _ _ _ _ _ _ (slot 4) hw1 (.conjL hB) hi1 hs1 hc1 hr1 (.conjR (.conjR hB))
   exact of_eq (FormulaCodeSyntax.formulaCode_rename w n b f (old 4)).symm ht

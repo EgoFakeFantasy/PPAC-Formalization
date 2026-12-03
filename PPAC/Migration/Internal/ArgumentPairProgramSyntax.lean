@@ -16,9 +16,7 @@ theorem body_lift {m j} (w R S c d x y q : Fin m) (ρ : Fin m → Fin j) :
     (body w R S c d x y q).rename (lift 2 ρ) = body (ρ w) (ρ R) (ρ S) (ρ c) (ρ d) (ρ x) (ρ y) (ρ q) := by
   simp only [body, Formula.rename, typedInputs_rename, SyntaxForestSyntax.forest_rename, runs_rename, SyntaxAtomSyntax.two_map, lift_old, lift_slot]
 
-theorem returned_rename {m j} (w R S c d x y q : Fin m) (ρ : Fin m → Fin j) :
-    (returned w R S c d x y q).rename ρ = returned (ρ w) (ρ R) (ρ S) (ρ c) (ρ d) (ρ x) (ρ y) (ρ q) := by
-  simp only [returned, existsMany_rename, body_lift]
+derive_rename returned {m j} (w R S c d x y q) with ρ using [existsMany_rename, body_lift]
 
 theorem intro_returned {m} {Γ : Context m} (w R S c d x y q X Y : Fin m)
     (ht : Derives Γ (typedInputs 2 w c d (SyntaxAtomSyntax.two X Y)))

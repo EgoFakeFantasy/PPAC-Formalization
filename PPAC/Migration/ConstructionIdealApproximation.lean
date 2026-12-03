@@ -1,13 +1,12 @@
 /- Pinned DiagramOrder.HeightCost.directed_cofinal_sequence:
 exact internal supremum, monotone heights and 1/(n+1) approximation.
 These are representation adapters consumed by ConstructionIdealCofinal. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionSaturationCardinals
 import PPAC.Migration.ConstructionCutLocatedness
 
 namespace PPAC.Migration.ConstructionIdealApproximation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts
 open ConstructionFractionOrder (Coordinates Carrier)
 open ConstructionCutAddition (SumCut)
@@ -15,11 +14,7 @@ open ConstructionBaseMonoid (Divides)
 open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (function_input function_unique)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Supremum (U H r : M.Carrier .set) : Prop :=
   ∀ q, (Project.FirstOrderSemantics.reduct M).mem q r ↔ ∃ x h,
@@ -181,17 +176,13 @@ def approximates {m : Nat} (w Q H r i y : Fin m) : Project.Formula 1 m :=
   : Fin (m+6)) (2 : Fin (m+6)) (0 : Fin (m+6))) (Project.Formula.subset (.bound
   r.succ.succ.succ.succ.succ.succ) (.bound (0 : Fin (m+6))))))))))))))))
 
-theorem approximates_freeClosed {m : Nat} (w Q H r i y : Fin m) :
-    (approximates w Q H r i y).FreeClosed := by
-  simp -implicitDefEqProofs [approximates,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isSuccessor,Project.Formula.isOrdinalOne,ConstructionFractionOrder.coordinates_freeClosed,ConstructionRealCuts.principal_freeClosed,ConstructionCutAddition.sumCut_freeClosed]
-
-theorem approximates_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q H r i y : Fin m) :
-    Project.Formula.satisfies env (approximates w Q H r i y) ↔ Approximates hM (env.bound w) (env.bound Q) (env.bound H) (env.bound r) (env.bound i) (env.bound y) := by
-  simp only [approximates,Approximates,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,Project.Formula.satisfies_isSuccessor_iff,Project.Formula.satisfies_isOrdinalOne_iff,ConstructionFractionOrder.coordinates_semantics hM,ConstructionRealCuts.principal_semantics hM,ConstructionCutAddition.sumCut_semantics hM,Project.Formula.satisfies_subset_iff]
-  rfl
+interpret_project_formula approximates {m} (w Q H r i y) ↔ Approximates hM
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.isSuccessor, Project.Formula.isOrdinalOne,
+    ConstructionFractionOrder.coordinates_freeClosed, ConstructionRealCuts.principal_freeClosed,
+    ConstructionCutAddition.sumCut_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    Project.Formula.satisfies_isSuccessor_iff, Project.Formula.satisfies_isOrdinalOne_iff,
+    ConstructionFractionOrder.coordinates_semantics hM, ConstructionRealCuts.principal_semantics hM,
+    ConstructionCutAddition.sumCut_semantics hM, Project.Formula.satisfies_subset_iff]
 
 end PPAC.Migration.ConstructionIdealApproximation

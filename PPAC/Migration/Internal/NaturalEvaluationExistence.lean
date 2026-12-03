@@ -19,10 +19,7 @@ theorem from_recursor {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n →
     (ht : Derives Γ (trace p ρ w a r d f)) : Derives Γ (existsValue p ρ w a r) := by
   have hr := InsertLogic.new_member d r r (.conjL ht)
   have hy := Derives.impE (total_at f d r (.conjR (.conjL (.conjR ht)))) hr
-  let Y := valueAt f.castSucc r.castSucc (Fin.last m)
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hy
-  apply Derives.exE (p := Y) hy
+  obtain_object [change] Y := valueAt f.castSucc r.castSucc (Fin.last m) from hy in Ξ : Γ
   have htY : Derives Ξ (trace p (paramsUp ρ) w.castSucc a.castSucc r.castSucc d.castSucc f.castSucc) := by
     simpa only [Formula.raise, trace_rename, paramsUp] using under ht Y
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
@@ -35,10 +32,8 @@ theorem at_natural {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fi
     (ha : Derives Γ (OrdinalRecursionExistenceSyntax.allUnique (matrix p) (extend ρ w a))) :
     Derives Γ (existsValue p ρ w a r) := by
   have hd := Derives.impE (step_at w r (.conjL hw)) hr
-  let D := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) r.castSucc)
-  let Γd := Context.add D (Context.image Formula.raise Γ)
-  change Derives Γ (.ex D) at hd
-  apply Derives.exE (p := D) hd
+  obtain_object [change] D := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) r.castSucc)
+    from hd in Γd : Γ
   have hordD : Derives Γd (.all ((Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).imp (ordinal (Fin.last (m+1))))) := by
     simpa only [Formula.raise, Formula.rename, ordinal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc] using under hord D
   have haD : Derives Γd (OrdinalRecursionExistenceSyntax.allUnique (matrix p) (extend (paramsUp ρ) w.castSucc a.castSucc)) := by

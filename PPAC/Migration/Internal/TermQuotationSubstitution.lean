@@ -48,15 +48,12 @@ theorem term_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free :
     (hn : Derives Γ (OriginalTreeQuotationSyntax.tree (.node (SyntaxVariableSyntax.tag isBound) [leaf j.val]) w n)) :
     Derives Γ ((SyntaxCodedMixedTermSyntax.substituted w R S a b c d n q).iff (PureQuotationSyntax.term ((selected isBound bs fs).get j) w q)) := by
   have hi := SyntaxNumerals.exists_numeral hZ j.val w hw
-  let I := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral j.val (Fin.last m))
-  let Δ := Context.add I (Context.image Formula.raise Γ)
-  apply Derives.exE (p := I) hi
+  obtain_object I := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral j.val (Fin.last m))
+    from hi in Δ : Γ
   have hZ1 := ZFContext.under hZ I
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw I)
-  have ha1 : Derives Δ (SyntaxNumeralSyntax.numeral bs.length a.castSucc) := of_eq (SyntaxNumeralSyntax.numeral_rename _ a Fin.castSucc) (under ha I)
-  have hb1 : Derives Δ (SyntaxNumeralSyntax.numeral fs.length b.castSucc) := of_eq (SyntaxNumeralSyntax.numeral_rename _ b Fin.castSucc) (under hb I)
-  have he1 : Derives Δ (environment bs fs w.castSucc a.castSucc b.castSucc c.castSucc d.castSucc R.castSucc S.castSucc) := of_eq (environment_rename bs fs w a b c d R S Fin.castSucc) (under he I)
-  have hn1 : Derives Δ (OriginalTreeQuotationSyntax.tree (.node (SyntaxVariableSyntax.tag isBound) [leaf j.val]) w.castSucc n.castSucc) := of_eq (OriginalTreeQuotationSyntax.tree_rename _ w n Fin.castSucc) (under hn I)
+  move_facts (under · I) with [hw => hw1, ha => ha1 : SyntaxNumeralSyntax.numeral_rename,
+    hb => hb1 : SyntaxNumeralSyntax.numeral_rename, he => he1 : environment_rename,
+    hn => hn1 : OriginalTreeQuotationSyntax.tree_rename]
   have hI : Derives Δ I := .hyp (Or.inl rfl)
   have ho := at_index hZ1 isBound bs fs j w.castSucc a.castSucc b.castSucc c.castSucc d.castSucc R.castSucc S.castSucc n.castSucc (Fin.last m) q.castSucc hw1 ha1 hb1 he1 (.conjR hI) hn1
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, SyntaxCodedMixedTermSyntax.substituted_rename, PureQuotationSyntax.term_rename]) ho

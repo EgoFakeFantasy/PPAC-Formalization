@@ -18,8 +18,7 @@ set_option maxRecDepth 16384
 /-- The original Node predicate together with its actual two header fields. -/
 def annotated {m} (test : Formula 1) (w z b F p : Fin m) : Formula m :=
   (ProofTreeEntrySyntax.node test w p).conj ((RawCodeFieldSyntax.field w p z b).conj (ProofSubstitutionProjectionSyntax.atOne w p F))
-theorem annotated_rename {m l} (test : Formula 1) (w z b F p : Fin m) (r : Fin m → Fin l) :
-    (annotated test w z b F p).rename r = annotated test (r w) (r z) (r b) (r F) (r p) := by
+derive_rename annotated {m l} (test : Formula 1) (w z b F p : Fin m) (r : Fin m → Fin l) by
   simp only [annotated, Formula.rename, ProofTreeEntryFacts.node_rename, RawCodeFieldSyntax.field_rename, ProofSubstitutionProjectionSyntax.atOne_rename]
 
 private def fields {m} (b B p q : Fin m) : Fin 4 → Fin m := Fin.cases b (Fin.cases B (SyntaxAtomSyntax.two p q))
@@ -33,14 +32,12 @@ Root when its original free-context field is empty. -/
 def built {m} (test : Formula 1) (w z b B p q r : Fin m) : Formula m :=
   (Formula.mem r w).conj ((SyntaxNodeSyntax.constructor 4 2 w (fields b B p q) r).conj
     ((annotated test w z b B r).conj ((empty b).imp (ProofTreeEntrySyntax.root test w r B))))
-theorem built_rename {m l} (test : Formula 1) (w z b B p q r : Fin m) (rho : Fin m → Fin l) :
-    (built test w z b B p q r).rename rho = built test (rho w) (rho z) (rho b) (rho B) (rho p) (rho q) (rho r) := by
+derive_rename built {m l} (test : Formula 1) (w z b B p q r : Fin m) (rho : Fin m → Fin l) by
   simp only [built, Formula.rename, SyntaxNodeSyntax.constructor_rename, fields_map, annotated_rename, empty_rename, ProofTreeEntryFacts.root_rename]
 
 def existsBuilt {m} (test : Formula 1) (w z b B p q : Fin m) : Formula m := .ex
   (built test w.castSucc z.castSucc b.castSucc B.castSucc p.castSucc q.castSucc (Fin.last m))
-theorem existsBuilt_rename {m l} (test : Formula 1) (w z b B p q : Fin m) (r : Fin m → Fin l) :
-    (existsBuilt test w z b B p q).rename r = existsBuilt test (r w) (r z) (r b) (r B) (r p) (r q) := by
+derive_rename existsBuilt {m l} (test : Formula 1) (w z b B p q : Fin m) (r : Fin m → Fin l) by
   simp only [existsBuilt, Formula.rename, built_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 private theorem node_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w p : Fin m)
@@ -74,10 +71,8 @@ private theorem underInputs {m} {Γ : Context m} {test : Formula 1} {w z b A B I
 private theorem constructor_at_one {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b B p q r : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (SyntaxNodeSyntax.constructor 4 2 w (fields b B p q) r)) :
     Derives Γ (ProofSubstitutionProjectionSyntax.atOne w r B) := by
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 1 (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) (SyntaxNumerals.exists_numeral hZ 1 w hw)
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object hT : T := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 1 (Fin.last m))
+    from (SyntaxNumerals.exists_numeral hZ 1 w hw) in Δ : Γ
   have hr1 : Derives Δ (SyntaxNodeSyntax.constructor 4 2 w.castSucc (fields b.castSucc B.castSucc p.castSucc q.castSucc) r.castSucc) :=
     of_eq (by simp only [Formula.raise, SyntaxNodeSyntax.constructor_rename, fields_map]) (under hr T)
   have hf := RawCodeFieldAtConstructor.constructor_at (ZFContext.under hZ T) 4 2 w.castSucc (fields b.castSucc B.castSucc p.castSucc q.castSucc) r.castSucc 1 (Fin.last m) B.castSucc
@@ -147,54 +142,4 @@ theorem produce {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formul
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, built_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hm
   exact of_eq (existsBuilt_rename test w z b B p q Fin.castSucc).symm ho
-
-/-- The actual MP payload is uniquely determined by the same two proofs,
-conclusion and free scope; no canonical valid execution is assumed. -/
-theorem parent_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (w z b B p q r s : Fin m)
-    (hw : Derives Γ (omega w)) (hr : Derives Γ (built test w z b B p q r)) (hs : Derives Γ (built test w z b B p q s)) :
-    Derives Γ (.equal r s) :=
-  SyntaxConstructors.unique hZ 4 2 w (fields b B p q) r s hw (.conjL (.conjR hr)) (.conjL (.conjR hs))
-
-def sentence {m} (target : Bool) (w z b A B I p q : Fin m) : Source.Sentence :=
-  ((omega w).imp ((empty z).imp ((formulaCode w A z b).imp ((formulaCode w B z b).imp
-    ((SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two A B) I).imp
-      ((annotated (OriginalAxiomCodeTest.test target) w z b A p).imp
-        ((annotated (OriginalAxiomCodeTest.test target) w z b I q).imp
-          (existsBuilt (OriginalAxiomCodeTest.test target) w z b B p q)))))))).close
-
-theorem kernel_certificate {m} (target : Bool) (w z b A B I p q : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence target w z b A B I p q)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact produce (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) _) _) _) _)
-    (OriginalAxiomCodeTest.test target) w z b A B I p q
-    (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))))
-    (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))))
-    (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))
-    (.hyp (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-def uniqueSentence {m} (target : Bool) (w z b B p q r s : Fin m) : Source.Sentence :=
-  ((omega w).imp ((built (OriginalAxiomCodeTest.test target) w z b B p q r).imp
-    ((built (OriginalAxiomCodeTest.test target) w z b B p q s).imp (.equal r s)))).close
-
-theorem unique_kernel_certificate {m} (target : Bool) (w z b B p q r s : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (uniqueSentence target w z b B p q r s)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact parent_unique (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _)
-    (OriginalAxiomCodeTest.test target) w z b B p q r s
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 end PPAC.Migration.InternalMPProof

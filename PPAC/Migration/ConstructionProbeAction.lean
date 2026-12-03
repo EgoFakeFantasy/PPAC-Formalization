@@ -1,21 +1,16 @@
 /- Pinned ProbeWords.Path.act: actual quotient action, not representative-only laws. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeLetters
 
 namespace PPAC.Migration.ConstructionProbeAction
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingDiagramOrder (Product product product_semantics)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (MapsTo)
 open ConstructionProbePath (FactorTable)
 open ConstructionProbeTransitions (product_closed)
 open ConstructionProbeLetters
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem representative {w D mul F C L projection c : M.Carrier .set}
     (hC : Representatives w D C) (hL : Letters w D mul F C L)
@@ -128,17 +123,9 @@ def act {m : Nat} (D mul projection b c d : Fin m) : Project.Formula 1 m :=
         (.conj (ProjectSyntax.encode id (product mul.succ.succ.succ b.succ.succ.succ 1 0))
           (ProjectSyntax.encode id (product projection.succ.succ.succ 2 0 d.succ.succ.succ))))))))
 
-theorem act_freeClosed {m : Nat} (D mul projection b c d : Fin m) : (act D mul projection b c d).FreeClosed := by
-  simp -implicitDefEqProofs [act,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem act_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul projection b c d : Fin m) :
-    Project.Formula.satisfies env (act D mul projection b c d) ↔
-      Act (env.bound D) (env.bound mul) (env.bound projection) (env.bound b) (env.bound c) (env.bound d) := by
-  simp only [act,Act,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_exists_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M)]
-  rfl
+interpret_project_formula act {m} (D mul projection b c d) ↔ Act
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M)]
 
 def actPair {m : Nat} (D mul projection p d : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0))
@@ -204,10 +191,6 @@ def ActionLaws (mul e L A : M.Carrier .set) : Prop :=
   (∀ b a ba c d f, Product mul b a ba → Product A a c d → Product A b d f → Product A ba c f) ∧
   (∀ b c d z, Product A b c z → Product A b d z → c = d)
 
-def LetterActionLaw (D mul projection A : M.Carrier .set) : Prop :=
-  ∀ b i x bx c d, (Project.FirstOrderSemantics.reduct M).mem b D →
-    Product projection i x c → Product mul b x bx → (Product A b c d ↔ Product projection i bx d)
-
 theorem action_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w D mul e node F C L projection A : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hF : FactorTable w D mul node F)
@@ -219,28 +202,14 @@ theorem action_laws (hM : FirstOrder.Theory.Models M nativeZF)
       (act_mul hM hm hF hC hp hE hba ((hA a c d).mp hac) ((hA b d f).mp hbd)),
     fun b c d z hc hd => act_injective hm hF hE ((hA b c z).mp hc) ((hA b d z).mp hd)⟩
 
-theorem letter_action_law (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D mul e node F C L projection A : M.Carrier .set}
-    (hm : LeftCancelMonoid D mul e) (hF : FactorTable w D mul node F)
-    (hC : Representatives w D C) (hp : MapsTo C L projection)
-    (hE : EqualityLaw w D mul F projection) (hA : ActionTable D mul projection A) : LetterActionLaw D mul projection A :=
-  fun b _ _ _ c d hb hc hbx => (hA b c d).trans (act_letter_iff hM hm hF hC hp hE hb hc hbx)
-
 def actionTable {m : Nat} (D mul projection A : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.iff (ProjectSyntax.encode id (product A.succ.succ.succ 2 1 0)) (act
     D.succ.succ.succ mul.succ.succ.succ projection.succ.succ.succ 2 1 0)))))
 
-theorem actionTable_freeClosed {m : Nat} (D mul projection A : Fin m) : (actionTable D mul projection A).FreeClosed := by
-  simp -implicitDefEqProofs [actionTable,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,act_freeClosed]
-
-theorem actionTable_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul projection A : Fin m) :
-    Project.Formula.satisfies env (actionTable D mul projection A) ↔
-      ActionTable (env.bound D) (env.bound mul) (env.bound projection) (env.bound A) := by
-  simp only [actionTable, ActionTable, Project.Formula.satisfies_forall_iff, Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M),
-    act_semantics hM]
-  rfl
+interpret_project_formula actionTable {m} (D mul projection A) ↔ ActionTable
+  closed_with [ProjectSyntax.freeClosed, act_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M), act_semantics hM]
 
 def actionLaws {m : Nat} (mul e L A : Fin m) : Project.Formula 1 m :=
   (.conj (.forallE (.imp (.mem (.bound 0) (.bound L.succ)) (ProjectSyntax.encode id (product A.succ e.succ 0
@@ -252,85 +221,9 @@ def actionLaws {m : Nat} (mul e L A : Fin m) : Project.Formula 1 m :=
     A.succ.succ.succ.succ 3 2 0)) (.imp (ProjectSyntax.encode id (product A.succ.succ.succ.succ 3 1 0))
     (Project.Formula.extensionalEq (.bound 2) (.bound 1))))))))))
 
-theorem actionLaws_freeClosed {m : Nat} (mul e L A : Fin m) : (actionLaws mul e L A).FreeClosed := by
-  simp -implicitDefEqProofs [actionLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem actionLaws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (mul e L A : Fin m) :
-    Project.Formula.satisfies env (actionLaws mul e L A) ↔
-      ActionLaws (env.bound mul) (env.bound e) (env.bound L) (env.bound A) := by
-  simp only [actionLaws, ActionLaws, Project.Formula.satisfies_forall_iff, GodelDefRecursion.encode_semantics
-    (ModelTransfer.extensionality hM), product_semantics (M := M), Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_conj_iff, Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM), Project.Term.eval_bound]
-  rfl
-
-def letterActionLaw {m : Nat} (D mul projection A : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 5) (.bound
-    D.succ.succ.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (product
-    projection.succ.succ.succ.succ.succ.succ 4 3 1)) (.imp (ProjectSyntax.encode id (product
-    mul.succ.succ.succ.succ.succ.succ 5 3 2)) (.iff (ProjectSyntax.encode id (product
-    A.succ.succ.succ.succ.succ.succ 5 1 0)) (ProjectSyntax.encode id (product
-    projection.succ.succ.succ.succ.succ.succ 4 2 0))))))))))))
-
-theorem letterActionLaw_freeClosed {m : Nat} (D mul projection A : Fin m) : (letterActionLaw D mul projection A).FreeClosed := by
-  simp -implicitDefEqProofs [letterActionLaw,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem letterActionLaw_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul projection A : Fin m) :
-    Project.Formula.satisfies env (letterActionLaw D mul projection A) ↔
-      LetterActionLaw (env.bound D) (env.bound mul) (env.bound projection) (env.bound A) := by
-  simp only [letterActionLaw, LetterActionLaw, Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    product_semantics (M := M), Project.Formula.satisfies_imp_iff, Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound]
-  rfl
-
-def constructionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 7 (.imp (Project.Formula.isOmega (.bound 0)) (.imp (.forallE (.neg
-    (.mem (.bound 0) (.bound 5)))) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (1 : Fin
-    7) 2 3)) (.imp (ConstructionProbePath.path (0 : Fin 7) 1 2 3 4 5 6) (.existsE (.existsE (.existsE (.existsE
-    (.existsE (.existsE (.conj (ConstructionProbePath.factorTable (6 : Fin 13) 7 8 12 5) (.conj (representatives
-    (6 : Fin 13) 7 4) (.conj (letters (6 : Fin 13) 7 8 5 4 3) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.mapsTo (2 : Fin 13) 4 3)) (.conj (projectionGraph (6 : Fin 13) 7 8 5 4 2) (.conj
-    (equalityLaw (6 : Fin 13) 7 8 5 2) (.conj (representatives (7 : Fin 13) 3 1) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.mapsTo (0 : Fin 13) 1 3)) (.conj (actionTable (7 : Fin 13) 8 2 0) (.conj (actionLaws (8 : Fin 13) 9 3 0) (letterActionLaw (7 : Fin 13) 8 2 0))))))))))))))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionProbePath.path_freeClosed,ConstructionProbePath.factorTable_freeClosed,
-    representatives_freeClosed,letters_freeClosed,projectionGraph_freeClosed,equalityLaw_freeClosed,
-    actionTable_freeClosed,actionLaws_freeClosed,letterActionLaw_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbePath.path_semantics hM,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ConstructionProbePath.factorTable_semantics hM,representatives_semantics hM,
-    letters_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M),
-    projectionGraph_semantics hM,equalityLaw_semantics hM,actionTable_semantics hM,
-    actionLaws_semantics hM,letterActionLaw_semantics hM]
-  intro hw hz hm hp
-  obtain ⟨pairs,hpairs⟩ := ConstructionProbePath.exists_ordered_pairs hM (bound 0)
-  obtain ⟨F,_,hF⟩ := ConstructionProbePath.exists_factor_table hM hm hp hpairs
-  obtain ⟨T,_,hT⟩ := ConstructionProbePath.exists_terminal_table hM hm hp
-  have hTable := ConstructionProbePath.table_laws hM hw hz hm hp hF hT
-  have hLaws := ConstructionProbeTransitions.meets_laws hM hw hm hp hF hTable
-  obtain ⟨C,hC⟩ := exists_representatives hM (bound 0) (bound 1)
-  obtain ⟨L,hL⟩ := exists_letters hM (bound 0) (bound 1) (bound 2) F C
-  obtain ⟨projection,hp,hProjection⟩ := exists_projection hM hL
-  have hE := equality_law hM hC hLaws hProjection
-  obtain ⟨I,A,hI,hA,hAction⟩ := exists_action hM hm hF hC hL hp hProjection hE
-  exact ⟨F,C,L,projection,I,A,hF,hC,hL,hp,hProjection,hE,hI,hA,hAction,
-    action_laws hM hm hF hC hL hp hProjection hE hAction,
-    letter_action_law hM hm hF hC hp hE hAction⟩
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
+interpret_project_formula actionLaws {m} (mul e L A) ↔ ActionLaws
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M),
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
 
 end PPAC.Migration.ConstructionProbeAction

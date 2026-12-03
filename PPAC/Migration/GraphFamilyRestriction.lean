@@ -1,4 +1,4 @@
-import PPAC.Migration.GraphFamilyExistence
+import PPAC.Migration.GraphFamilyFunction
 import PPAC.Migration.GraphPointwise
 import PPAC.Migration.RestrictionAlgebra
 import PPAC.Migration.TransitiveCoverLogic
@@ -13,14 +13,8 @@ theorem edge_to_member {m} {Γ : Context m} (g c h d x y : Fin m)
     (hf : Derives Γ (functionOn h d)) (hx : Derives Γ (.mem x d)) (hy : Derives Γ (edge g x y)) :
     Derives Γ (edge h x y) := by
   have hv := GraphProperties.output_exists h d x hf hx
-  let V := edge h.castSucc x.castSucc (Fin.last m)
-  let Ξ := Context.add V (Context.image Formula.raise Γ)
-  change Derives Γ (.ex V) at hv
-  apply Derives.exE (p := V) hv
-  have huV : Derives Ξ (unionOf g.castSucc c.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using under hu V
-  have hcV : Derives Ξ (compatible c.castSucc) := by
-    simpa only [Formula.raise, compatible_rename] using under hc V
+  obtain_object [change] V := edge h.castSucc x.castSucc (Fin.last m) from hv in Ξ : Γ
+  move_facts (under · V) with [hu => huV : unionOf_rename, hc => hcV : compatible_rename]
   have hmV : Derives Ξ (.mem h.castSucc c.castSucc) := under hm V
   have hyV : Derives Ξ (edge g.castSucc x.castSucc y.castSucc) := by
     simpa only [Formula.raise, edge_rename] using under hy V
@@ -49,10 +43,8 @@ theorem member_restriction {m} {Γ : Context m} (g c h d : Fin m)
     exact .conjI (.impE (add (subset_at h.castSucc g.castSucc (Fin.last m)
       (TransitiveCoverLogic.subset_union g.castSucc c.castSucc h.castSucc hu' hm')) _) (.hyp (Or.inl rfl)))
       (.impE (add (entries_at h.castSucc d.castSucc (Fin.last m) (.conjL hf')) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    let P := (Formula.mem (Fin.last m) g.castSucc).conj (entryOn d.castSucc (Fin.last m))
-    let Γp := Context.add P Δ
-    have hP : Derives Γp P := .hyp (Or.inl rfl)
+  · assume_object P : (Formula.mem (Fin.last m) g.castSucc).conj (entryOn d.castSucc (Fin.last m))
+      in_context Γp := Δ with_fact hP
     let B := entryWitnesses d.castSucc (Fin.last m)
     let Ξ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γp))
     apply entry_elim d.castSucc (Fin.last m) _ (.conjR hP)
@@ -78,10 +70,7 @@ theorem member_restriction {m} {Γ : Context m} (g c h d : Fin m)
 theorem input_into_union {m} {Γ : Context m} (g c h x : Fin m)
     (hu : Derives Γ (unionOf g c)) (hm : Derives Γ (.mem h c)) (hx : Derives Γ (hasEdge h x)) :
     Derives Γ (hasEdge g x) := by
-  let Y := edge h.castSucc x.castSucc (Fin.last m)
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hx
-  apply Derives.exE (p := Y) hx
+  obtain_object [change] Y := edge h.castSucc x.castSucc (Fin.last m) from hx in Ξ : Γ
   have huY : Derives Ξ (unionOf g.castSucc c.castSucc) := by
     simpa only [Formula.raise, unionOf_rename] using under hu Y
   have hmY : Derives Ξ (.mem h.castSucc c.castSucc) := under hm Y

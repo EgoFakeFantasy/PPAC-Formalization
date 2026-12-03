@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.SyntaxCodedMixedTermFiber
+import PPAC.Migration.Internal.SyntaxCodedMixedTermUnique
 
 /-! 混合项替换的已知源变量码精确读取原对应环境列表字段；输出项类别不受源类别限制。 -/
 namespace PPAC.Migration.Internal.SyntaxCodedMixedTermFields

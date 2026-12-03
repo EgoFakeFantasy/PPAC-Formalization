@@ -14,10 +14,7 @@ theorem zero_preimage {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : F
 theorem base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (OmegaInductionSyntax.base GodelUnpairSyntax.matrix (fun _ : Fin 1 => w)) := by
   simp only [OmegaInductionSyntax.base, GodelUnpairSyntax.matrix_pred, paramsUp]
-  apply Derives.allI
-  apply Derives.impI
-  let Z := empty (Fin.last m)
-  let Δ := Context.add Z (Context.image Formula.raise Γ)
+  assume_object [1] Z : empty (Fin.last m) in_context Δ := (Context.image Formula.raise Γ)
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ Z
   have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Z
   exact zero_preimage hZ1 _ _ hw1 (.hyp (Or.inl rfl))

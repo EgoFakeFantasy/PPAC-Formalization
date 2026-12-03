@@ -4,17 +4,11 @@ representation equivalences; fraction code equality is never assumed. -/
 import PPAC.Migration.ConstructionCutArithmetic
 
 namespace PPAC.Migration.ConstructionCutAssociativity
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity ConstructionRealCuts
 open ConstructionFractionAddition (Sum)
 open ConstructionCutAddition (SumMember SumCut)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem equiv_trans (hM : FirstOrder.Theory.Models M nativeZF) {w q r s : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)

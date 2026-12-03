@@ -62,9 +62,7 @@ theorem tree_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (count : Nat)
       (OriginalTreeQuotationSyntax.tree (wrapped count input) w y)) := by
   have he := OriginalTreeQuotationExistence.tree_exists hZ (wrapped count input) w hw
   apply Derives.conjI
-  · apply Derives.impI
-    let E := SyntaxUnaryIterationSyntax.forallClosure w a n y
-    let Ξ := Context.add E Γ
+  · assume_object E : SyntaxUnaryIterationSyntax.forallClosure w a n y in_context Ξ := Γ
     let P := (Source.Formula.mem (Fin.last m) w.castSucc).conj
       (OriginalTreeQuotationSyntax.tree (wrapped count input) w.castSucc (Fin.last m))
     let Δ := Context.add P (Context.image Formula.raise Ξ)
@@ -107,83 +105,5 @@ theorem original_closure_tree {depth : Nat} (input : YesMetaZFC.SetTheory.Defini
         PureSyntaxQuotation.formulaTree (fo_sentence (YesMetaZFC.SetTheory.Definitional.Project.Sentence.forallClosure input hc)) := by rfl
     rw [hL,hR] at hi
     exact (wrapped_unary depth (PureSyntaxQuotation.formulaTree (fo_formula input hc))).symm.trans hi
-
-theorem native_formula_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {depth : Nat}
-    (input : YesMetaZFC.SetTheory.Definitional.Project.Formula 1 depth) (hc : input.FreeClosed) (w a n y : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (SyntaxNumeralSyntax.numeral depth n))
-    (ha : Derives Γ (PureQuotationSyntax.formula (fo_formula input hc) w a)) :
-    Derives Γ ((SyntaxUnaryIterationSyntax.forallClosure w a n y).iff
-      (PureQuotationSyntax.formula (fo_sentence (YesMetaZFC.SetTheory.Definitional.Project.Sentence.forallClosure input hc)) w y)) := by
-  have hh := tree_iff hZ depth (PureSyntaxQuotation.formulaTree (fo_formula input hc)) w a n y hw hn ha
-  exact of_eq (congrArg (fun t => (SyntaxUnaryIterationSyntax.forallClosure w a n y).iff (OriginalTreeQuotationSyntax.tree t w y))
-    (original_closure_tree input hc)) hh
-
-private theorem separationCore_closed {k : Nat} (schema : YesMetaZFC.SetTheory.Definitional.Project.UnarySchema k) :
-    (YesMetaZFC.SetTheory.Axioms.Schema.separationCore schema).FreeClosed :=
-  (YesMetaZFC.SetTheory.Definitional.Formula.freeClosed_forallClosure _).mp
-    (YesMetaZFC.SetTheory.Axioms.Schema.separation schema).freeClosed
-
-private theorem collectionCore_closed {k : Nat} (schema : YesMetaZFC.SetTheory.Definitional.Project.BinarySchema k) :
-    (YesMetaZFC.SetTheory.Axioms.Schema.collectionCore schema).FreeClosed :=
-  (YesMetaZFC.SetTheory.Definitional.Formula.freeClosed_forallClosure _).mp
-    (YesMetaZFC.SetTheory.Axioms.Schema.collection schema).freeClosed
-
-theorem separation_iff {m k} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (schema : YesMetaZFC.SetTheory.Definitional.Project.UnarySchema k) (w a n y : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (SyntaxNumeralSyntax.numeral k n))
-    (ha : Derives Γ (PureQuotationSyntax.formula (fo_formula (YesMetaZFC.SetTheory.Axioms.Schema.separationCore schema) (separationCore_closed schema)) w a)) :
-    Derives Γ ((SyntaxUnaryIterationSyntax.forallClosure w a n y).iff
-      (PureQuotationSyntax.formula (NativeAxiomCertificateData.sentence (.separation schema)) w y)) :=
-  of_eq (by rfl) (native_formula_iff hZ (YesMetaZFC.SetTheory.Axioms.Schema.separationCore schema) (separationCore_closed schema) w a n y hw hn ha)
-
-theorem collection_iff {m k} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (schema : YesMetaZFC.SetTheory.Definitional.Project.BinarySchema k) (w a n y : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (SyntaxNumeralSyntax.numeral k n))
-    (ha : Derives Γ (PureQuotationSyntax.formula (fo_formula (YesMetaZFC.SetTheory.Axioms.Schema.collectionCore schema) (collectionCore_closed schema)) w a)) :
-    Derives Γ ((SyntaxUnaryIterationSyntax.forallClosure w a n y).iff
-      (PureQuotationSyntax.formula (NativeAxiomCertificateData.sentence (.collection schema)) w y)) :=
-  of_eq (by rfl) (native_formula_iff hZ (YesMetaZFC.SetTheory.Axioms.Schema.collectionCore schema) (collectionCore_closed schema) w a n y hw hn ha)
-
-def sentence {m} {depth : Nat} (input : YesMetaZFC.SetTheory.Definitional.Project.Formula 1 depth) (hc : input.FreeClosed)
-    (w a n y : Fin m) : Source.Sentence :=
-  ((omega w).imp ((SyntaxNumeralSyntax.numeral depth n).imp
-    ((PureQuotationSyntax.formula (fo_formula input hc) w a).imp
-      ((SyntaxUnaryIterationSyntax.forallClosure w a n y).iff
-        (PureQuotationSyntax.formula (fo_sentence (YesMetaZFC.SetTheory.Definitional.Project.Sentence.forallClosure input hc)) w y))))).close
-
-theorem source_certificate {m} {depth : Nat} (input : YesMetaZFC.SetTheory.Definitional.Project.Formula 1 depth) (hc : input.FreeClosed)
-    (w a n y : Fin m) : Derives (Source.SetLanguage.ZF.at 0) (sentence input hc w a n y) := by
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  let Δ := Context.add (PureQuotationSyntax.formula (fo_formula input hc) w a)
-    (Context.add (SyntaxNumeralSyntax.numeral depth n) (Context.add (omega w) (Source.SetLanguage.ZF.at m)))
-  have hZ : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _
-  exact native_formula_iff hZ input hc w a n y (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-theorem kernel_certificate {m} {depth : Nat} (input : YesMetaZFC.SetTheory.Definitional.Project.Formula 1 depth) (hc : input.FreeClosed)
-    (w a n y : Fin m) : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence input hc w a n y)) :=
-  ZFReplay.replay (TheoryTransport.sentence (source_certificate input hc w a n y))
-
-def separationSentence {m k} (schema : YesMetaZFC.SetTheory.Definitional.Project.UnarySchema k) (w a n y : Fin m) : Source.Sentence :=
-  ((omega w).imp ((SyntaxNumeralSyntax.numeral k n).imp
-    ((PureQuotationSyntax.formula (fo_formula (YesMetaZFC.SetTheory.Axioms.Schema.separationCore schema) (separationCore_closed schema)) w a).imp
-      ((SyntaxUnaryIterationSyntax.forallClosure w a n y).iff
-        (PureQuotationSyntax.formula (NativeAxiomCertificateData.sentence (.separation schema)) w y))))).close
-
-def collectionSentence {m k} (schema : YesMetaZFC.SetTheory.Definitional.Project.BinarySchema k) (w a n y : Fin m) : Source.Sentence :=
-  ((omega w).imp ((SyntaxNumeralSyntax.numeral k n).imp
-    ((PureQuotationSyntax.formula (fo_formula (YesMetaZFC.SetTheory.Axioms.Schema.collectionCore schema) (collectionCore_closed schema)) w a).imp
-      ((SyntaxUnaryIterationSyntax.forallClosure w a n y).iff
-        (PureQuotationSyntax.formula (NativeAxiomCertificateData.sentence (.collection schema)) w y))))).close
-
-theorem separation_kernel_certificate {m k} (schema : YesMetaZFC.SetTheory.Definitional.Project.UnarySchema k) (w a n y : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (separationSentence schema w a n y)) :=
-  kernel_certificate (YesMetaZFC.SetTheory.Axioms.Schema.separationCore schema) (separationCore_closed schema) w a n y
-
-theorem collection_kernel_certificate {m k} (schema : YesMetaZFC.SetTheory.Definitional.Project.BinarySchema k) (w a n y : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (collectionSentence schema w a n y)) :=
-  kernel_certificate (YesMetaZFC.SetTheory.Axioms.Schema.collectionCore schema) (collectionCore_closed schema) w a n y
 
 end PPAC.Migration.SchemaClosureQuotation

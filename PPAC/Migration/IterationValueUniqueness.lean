@@ -18,10 +18,7 @@ theorem unique_at {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (n z 
   let Γp := Context.add P (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_value n z a r _ hr
   have hAP := IterationContext.under_two hA P
-  have hwP : Derives Γp (omega w.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw P
-  have hzP : Derives Γp (empty z.castSucc.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using OrderedPairElimination.under_two hz P
+  move_facts (OrderedPairElimination.under_two · P) with [hw => hwP, hz => hzP : empty_rename]
   have hnP : Derives Γp (.mem n.castSucc.castSucc w.castSucc.castSucc) := OrderedPairElimination.under_two hn P
   have htP : Derives Γp (value n.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc t.castSucc.castSucc) := by
     simpa only [Formula.raise, value_rename] using OrderedPairElimination.under_two ht P
@@ -29,10 +26,7 @@ theorem unique_at {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (n z 
   let Γq := Context.add Q (Context.image Formula.raise (Context.image Formula.raise Γp))
   apply eliminate_value n.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc t.castSucc.castSucc _ htP
   have hAQ := IterationContext.under_two hAP Q
-  have hwQ : Derives Γq (omega w.castSucc.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hwP Q
-  have hzQ : Derives Γq (empty z.castSucc.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using OrderedPairElimination.under_two hzP Q
+  move_facts (OrderedPairElimination.under_two · Q) with [hwP => hwQ, hzP => hzQ : empty_rename]
   have hnQ : Derives Γq (.mem n.castSucc.castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc.castSucc) :=
     OrderedPairElimination.under_two hnP Q
   have hP : Derives Γp P := .hyp (Or.inl rfl)

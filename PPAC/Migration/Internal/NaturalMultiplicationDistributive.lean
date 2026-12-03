@@ -15,8 +15,7 @@ theorem zero_property {m} {Γ : Context m} (w a b p n : Fin m) (hp : Derives Γ 
   apply Derives.allI
   let Δ := Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise.raise := OrdinalRestriction.raise_three h
-  have hp' : Derives Δ (product w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc p.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, product_rename] using lift hp
-  have hn' : Derives Δ (empty n.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, empty_rename] using lift hn
+  move_facts lift with [hp => hp' : product_rename, hn => hn' : empty_rename]
   apply Derives.impI
   apply Derives.impI
   apply Derives.impI
@@ -33,10 +32,8 @@ theorem step_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p
   let Δ := Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise.raise := OrdinalRestriction.raise_three h
   have hZ' := ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc
-  have hw' : Derives Δ (omega w.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hp' : Derives Δ (product w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc p.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, product_rename] using lift hp
-  have hi' : Derives Δ (property w.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc p.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, property_rename] using lift hi
-  have hs' : Derives Δ (successor s.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
+  move_facts lift with [hw => hw', hp => hp' : product_rename, hi => hi' : property_rename,
+    hs => hs' : successor_rename]
   apply Derives.impI
   apply Derives.impI
   apply Derives.impI
@@ -62,8 +59,7 @@ theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p : Fin m)
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
   have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)
   have hZ' := ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc
-  have hw' : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hp' : Derives Δ (product w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc p.castSucc.castSucc) := by simpa only [Formula.raise, product_rename] using lift hp
+  move_facts lift with [hw => hw', hp => hp' : product_rename]
   apply Derives.impI
   apply Derives.impI
   apply Derives.impI
@@ -93,16 +89,11 @@ theorem distribute_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w
   have hpW := mul_range hZ _ _ _ _ hw hp
   have hqW := mul_range hZ _ _ _ _ hw hq
   have ht := add_exists hZ w p q hw hpW hqW
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc p.castSucc q.castSucc (Fin.last m))
-  let Ξ := Context.add T (Context.image Formula.raise Γ)
-  change Derives Γ (.ex T) at ht
-  apply Derives.exE (p := T) ht
+  obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc p.castSucc q.castSucc (Fin.last m))
+    from ht in Ξ : Γ
   have hZT : ZFContext.Evidence Ξ := ZFContext.under hZ T
-  have hwT : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw T
-  have hpT : Derives Ξ (product w.castSucc a.castSucc b.castSucc p.castSucc) := by simpa only [Formula.raise, product_rename] using under hp T
-  have hdT : Derives Ξ (sum w.castSucc b.castSucc n.castSucc d.castSucc) := by simpa only [Formula.raise, sum_rename] using under hd T
-  have hqT : Derives Ξ (product w.castSucc a.castSucc n.castSucc q.castSucc) := by simpa only [Formula.raise, product_rename] using under hq T
-  have hrT : Derives Ξ (product w.castSucc a.castSucc d.castSucc r.castSucc) := by simpa only [Formula.raise, product_rename] using under hr T
+  move_facts (under · T) with [hw => hwT, hp => hpT : product_rename, hd => hdT : sum_rename,
+    hq => hqT : product_rename, hr => hrT : product_rename]
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
   have hm := distribute hZT _ _ _ _ _ _ _ _ hwT (under ha T) (under hb T) (under hn T) hpT hdT hqT (.conjR hT)
   have hdW := add_range hZT _ _ _ _ hwT (under hb T) hdT

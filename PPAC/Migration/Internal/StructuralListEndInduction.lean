@@ -22,12 +22,8 @@ theorem ends_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n
 theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (BoundedInduction.progressive StructuralListEndSyntax.matrix (fun _ : Fin 1 => w) w) := by
   simp only [BoundedInduction.progressive, BoundedInduction.below, StructuralListEndSyntax.matrix_pred, paramsUp]
-  apply Derives.allI
-  apply Derives.impI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) w.castSucc
-  let I := earlier w.castSucc (Fin.last m)
-  let Δ := Context.add I (Context.add M (Context.image Formula.raise Γ))
+  assume_object [1] M : Formula.mem (Fin.last m) w.castSucc
+  assume_object I : earlier w.castSucc (Fin.last m) in_context Δ := (Context.add M (Context.image Formula.raise Γ))
   have hZ1 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename hZ Fin.castSucc) M) I
   have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using add (add (Derives.rename Fin.castSucc hw) M) I
   exact ends_from_earlier hZ1 _ _ hw1 (.hyp (Or.inl rfl))

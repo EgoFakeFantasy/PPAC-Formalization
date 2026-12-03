@@ -4,9 +4,7 @@ import PPAC.Migration.ConstructionDirectedConservative
 import PPAC.Migration.ConstructionPersistentProfiles
 
 namespace PPAC.Migration.ConstructionDirectedProfiles
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ConstructionDirectedMonoidData (Family ProductAt HomLaws ConicalFamily)
 open ConstructionDirectedConservativeData
@@ -21,11 +19,7 @@ open ForcingSupportSize (MapsTo Injection)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ConstructionProbeAlphabetMap (FactorConservation DivisionReflection)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 variable {J E Domains F Muls Units C L projection B G unit : M.Carrier .set}
 
 /-- Literal source hP: EVERY later stage has the profile of the SAME mapped
@@ -251,87 +245,5 @@ theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨f,hf,hFG,hProd,hOne,hCov⟩ := hStages i D mul e hi hD hm he
   exact ⟨f,hf,hFG,hProd,hOne,hCov,
     profile_transport hM hFam hE hT hCons hC hp hL hP hEq hG hGraph hMon hImage hi hD hm he hf hFG⟩
-
-def persistentProfile {m : Nat} (J E Domains F Muls w i a b d p node : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem
-  (.bound (8 : Fin (m+9))) (.bound J.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge E.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin (m+9)))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge Domains.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin (m+9)) (7 : Fin
-  (m+9)))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Muls.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin (m+9)) (6 : Fin (m+9)))) (.imp
-  (ProjectSyntax.encode id (ForcingDiagramOrder.product F.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin (m+9)) (5 : Fin (m+9)))) (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (4 : Fin (m+9))
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin (m+9)))) (.imp
-  (ConstructionProbeMappedPathSyntax.nodeMap node.succ.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin
-  (m+9)) (4 : Fin (m+9))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (5 : Fin (m+9))
-  a.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin (m+9)))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge (5 : Fin (m+9)) b.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin (m+9))))
-  (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (5 : Fin (m+9))
-  d.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+9)))) (.imp (ProjectSyntax.encode id
-  (Source.SetLanguage.edge (5 : Fin (m+9)) p.succ.succ.succ.succ.succ.succ.succ.succ.succ (0 : Fin (m+9))))
-  (ConstructionPersistentProfiles.probeProfile w.succ.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin
-  (m+9)) (6 : Fin (m+9)) (3 : Fin (m+9)) (2 : Fin (m+9)) (1 : Fin (m+9)) (0 : Fin (m+9)) (4 : Fin
-  (m+9)))))))))))))))))))))))
-
-theorem persistentProfile_freeClosed {m : Nat} (J E Domains F Muls w i a b d p node : Fin m) :
-    (persistentProfile J E Domains F Muls w i a b d p node).FreeClosed := by
-  simp -implicitDefEqProofs [persistentProfile,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,ConstructionPersistentProfiles.probeProfile_freeClosed]
-
-theorem persistentProfile_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F Muls w i a b d p node : Fin m) :
-    Project.Formula.satisfies env (persistentProfile J E Domains F Muls w i a b d p node) ↔
-      PersistentProfile (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound Muls)
-        (env.bound w) (env.bound i) (env.bound a) (env.bound b) (env.bound d) (env.bound p) (env.bound node) := by
-  simp only [persistentProfile,PersistentProfile,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,
-    ConstructionPersistentProfiles.probeProfile_semantics hM]
-  rfl
-
-def profileTransport {m : Nat} (J E Domains F Muls i D L G f : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound (4 : Fin (m+6))) (.bound
-  D.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound (3 : Fin (m+6))) (.bound
-  D.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound (2 : Fin (m+6))) (.bound
-  D.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound (1 : Fin (m+6))) (.bound
-  D.succ.succ.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (0 : Fin (m+6))
-  (5 : Fin (m+6)) D.succ.succ.succ.succ.succ.succ)) (.imp (persistentProfile J.succ.succ.succ.succ.succ.succ
-  E.succ.succ.succ.succ.succ.succ Domains.succ.succ.succ.succ.succ.succ F.succ.succ.succ.succ.succ.succ
-  Muls.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) i.succ.succ.succ.succ.succ.succ (4 : Fin (m+6)) (3 : Fin
-  (m+6)) (2 : Fin (m+6)) (1 : Fin (m+6)) (0 : Fin (m+6))) (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.conj (ConstructionProbeMappedPathSyntax.nodeMap (5 : Fin (m+11))
-  f.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin (m+11))) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge f.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin (m+11)) (3 : Fin
-  (m+11)))) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge
-  f.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin (m+11)) (2 : Fin (m+11)))) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (7 : Fin (m+11)) (1 : Fin (m+11)))) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge
-  f.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin (m+11)) (0 : Fin (m+11))))
-  (ConstructionPersistentProfiles.probeProfile (10 : Fin (m+11))
-  L.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  G.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin (m+11)) (2 : Fin (m+11)) (1 : Fin (m+11))
-  (0 : Fin (m+11)) (4 : Fin (m+11)))))))))))))))))))))))))
-
-theorem profileTransport_freeClosed {m : Nat} (J E Domains F Muls i D L G f : Fin m) :
-    (profileTransport J E Domains F Muls i D L G f).FreeClosed := by
-  simp -implicitDefEqProofs [profileTransport,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    persistentProfile_freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,
-    ConstructionPersistentProfiles.probeProfile_freeClosed]
-
-theorem profileTransport_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F Muls i D L G f : Fin m) :
-    Project.Formula.satisfies env (profileTransport J E Domains F Muls i D L G f) ↔
-      ProfileTransport (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound Muls)
-        (env.bound i) (env.bound D) (env.bound L) (env.bound G) (env.bound f) := by
-  simp only [profileTransport,ProfileTransport,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M),persistentProfile_semantics hM,
-    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,ConstructionPersistentProfiles.probeProfile_semantics hM]
-  rfl
 
 end PPAC.Migration.ConstructionDirectedProfiles

@@ -23,20 +23,14 @@ theorem goodBody_lift {m k} (w r : Fin m) (ρ : Fin m → Fin k) :
     (goodBody w r).rename (lift 3 ρ) = goodBody (ρ w) (ρ r) := by
   simp only [goodBody, Formula.rename, row_rename, LookupTableExecutionSyntax.executed_rename, lift_old, lift_slot]
 
-theorem goodRow_rename {m k} (w r : Fin m) (ρ : Fin m → Fin k) :
-    (goodRow w r).rename ρ = goodRow (ρ w) (ρ r) := by simp only [goodRow, existsMany_rename, goodBody_lift]
+derive_rename goodRow {m k} (w r) with ρ using [existsMany_rename, goodBody_lift]
 
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (r : Fin m) : MinimalPredicates.pred matrix ρ r = goodRow (ρ 0) r := by
   simp only [matrix, MinimalPredicates.pred, goodRow_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem value_rename {m k} (w R : Fin m) (ρ : Fin m → Fin k) :
-    (value w R).rename ρ = value (ρ w) (ρ R) := by
+derive_rename value {m k} (w R : Fin m) (ρ : Fin m → Fin k) by
   simp only [value, MinimalPredicates.separated_rename]
   rfl
-
-theorem existsValue_rename {m k} (w : Fin m) (ρ : Fin m → Fin k) :
-    (existsValue w).rename ρ = existsValue (ρ w) := by
-  simp only [existsValue, Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_good {m} {Γ : Context m} (w n i y r : Fin m) (hr : Derives Γ (row w n i y r))
     (he : Derives Γ (LookupTableExecutionSyntax.executed w n i y)) : Derives Γ (goodRow w r) := by

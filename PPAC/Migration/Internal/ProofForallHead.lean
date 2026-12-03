@@ -25,12 +25,10 @@ def atQuantifier {m} (w row v : Fin m) (env : Fin 4 → Fin m) : Formula m :=
 def normalized {m} (w row : Fin m) (env : Fin 4 → Fin m) : Formula m := .ex
   (atQuantifier w.castSucc row.castSucc (Fin.last m) (fun j => (env j).castSucc))
 
-theorem atQuantifier_rename {m l} (w row v : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) :
-    (atQuantifier w row v env).rename ρ = atQuantifier (ρ w) (ρ row) (ρ v) (fun j => ρ (env j)) := by
+derive_rename atQuantifier {m l} (w row v : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
   simp only [atQuantifier, Formula.rename, SyntaxNodeSyntax.constructor_rename, fields_map]
 
-theorem normalized_rename {m l} (w row : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) :
-    (normalized w row env).rename ρ = normalized (ρ w) (ρ row) (fun j => ρ (env j)) := by
+derive_rename normalized {m l} (w row : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
   simp only [normalized, Formula.rename, atQuantifier_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_normalized {m} {Γ : Context m} (w row v : Fin m) (env : Fin 4 → Fin m)
@@ -67,8 +65,7 @@ theorem head_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w row : Fin 
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (HornExprExistence.exists_value (ZFContext.add hZ E) quantified w env (add hw E) (add hn E))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 4 w env Fin.castSucc) (lift hn)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hE : Derives Δ (graph ObjectProofNode.forallShape.head w.castSucc (fun j => (env j).castSucc) row.castSucc) :=
       of_eq (graph_rename _ w row env Fin.castSucc) (under (Derives.hyp (Γ := Context.add E Γ) (Or.inl rfl)) B)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -82,8 +79,7 @@ theorem head_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w row : Fin 
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 4 w env Fin.castSucc) (lift hn)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hZ1 := ZFContext.under (ZFContext.add hZ E) B
     have hq := Derives.impE (.conjR (quantified_iff hZ1 _ _ _ hw1 hn1)) (.conjL hB)

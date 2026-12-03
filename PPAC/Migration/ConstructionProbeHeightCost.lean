@@ -5,20 +5,14 @@ import PPAC.Migration.ConstructionProbeUniformMargins
 import PPAC.Migration.ConstructionProbeOldCostSupremum
 
 namespace PPAC.Migration.ConstructionProbeHeightCost
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionRealCuts
 open ConstructionProbeRaw (Old)
 open ConstructionProbeWord (WordCarrier)
 open ConstructionProbeLetterIntervals (UniformMargins)
 open ConstructionProbeCostSupremum (Family Cap)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Source HeightCost on all internal Word elements, with exact equations,
 whole-graph uniqueness and old missed-cost supremum preservation. -/

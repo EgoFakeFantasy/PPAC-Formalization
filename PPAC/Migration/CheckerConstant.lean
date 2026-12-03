@@ -49,8 +49,7 @@ theorem no_false_truth {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b 
     Derives Γ .bot := by
   refine with_read zf false w z b free root c t denied .bot ?_
   intro l Δ r H zf₁ p same move checked value
-  have ow := of_eq (omega_rename _ r) (move hw)
-  have quote := of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (move head)
+  move_facts move with [hw => ow, head => quote : PureQuotationSyntax.formula_rename]
   have orig := OriginalQuotationNodeFields.tree_to_constructor zf₁ 1 List.nil (r w) (r root) Fin.elim0 ow (.eqRefl _) quote
   have shape := HornExprConstructor.output_subst 0 1 (r w) (r root) p.compiled Fin.elim0 same orig
   have leaf := constant_leaf_from_history zf₁ true H p.node p.output ow shape checked p.present

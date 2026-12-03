@@ -251,34 +251,6 @@ def quotientData {n} (g : Ground n) (Q R c : Fin n) : Project.Formula 1 n :=
 
 derive_free_closed quotientData
 
-def quotientExists {n} (g : Ground n) : Project.Sentence where
-  formula := Project.Formula.forallClosure n
-    (.imp (Project.Formula.existsMem (.bound g.carrier) (hs g.up 0))
-      (.existsE (.existsE (.existsE (quotientData g.up.up.up 2 1 0)))))
-  freeClosed := by simp [Definitional.Formula.FreeClosed]
-
-/-- Original-kernel set-existence theorem for the named quotient and its
-specific relation. The premise supplies a ground HS name to inhabit it. -/
-theorem quotient_kernel_certificate {n} (g : Ground n) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (quotientExists g)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (quotientExists g)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) n := ⟨bound,free⟩
-  simp only [Project.Formula.satisfies_imp_iff, Project.Formula.satisfies_existsMem_iff,
-    Project.Formula.satisfies_exists_iff, Project.Term.eval_bound, atHS hM]
-  intro name
-  obtain ⟨Q,R,c,model,carrier,edges⟩ := build hM g env name
-  refine ⟨Q,R,c,?_⟩
-  simp only [quotientData, Project.Formula.satisfies_conj_iff, SetTheory.Internal.smdl_sat_l
-    (KuratowskiZF.interpretation hM),Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),
-    Project.Term.eval_bound,atRep hM,atMembership hM]
-  exact ⟨model,carrier,edges⟩
-
 theorem valueOnCarrier {A : Type u} (D : A → Prop) (E : A → A → Prop) {n}
     (v : Fin n → {a // D a}) (φ : Source.Formula n) :
     groundValue D E (fun i => (v i).val) φ ↔ Source.Formula.Realize
@@ -383,23 +355,6 @@ theorem core_has_name {N : FirstOrder.Structure.{0,0,0,u} ℒ}
       obtain ⟨a,ha⟩ := family.1 g hg
       exact ⟨a,ha,(family.2 g a hg ha).1⟩)
     ((filter (v 34)).mpr (ForcingSupportFilter.top_supported hN group (v 13))) empty
-
-/-- The actual core provides the empty HS name used by the native quotient
-certificate. All forty ground parameters are the same parameters in the core. -/
-theorem quotient_of_core {n} (g : Ground n) (env : SetTheory.Env V n)
-    (inside : ∀ i, (V).mem (env.bound (g.params i)) (env.bound g.carrier))
-    (hN : FirstOrder.Theory.Models (codedGround hM (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩) nativeZF)
-    (core : ForcingConcreteSystem.Core hN (groundParameters (g.map env.bound) inside)) :
-    ∃ Q R c, Project.Formula.satisfies (((env.push Q).push R).push c) (quotientData g.up.up.up 2 1 0) := by
-  let s := g.map env.bound
-  let v := groundParameters s inside
-  have seed := (hs_correct hM s inside (v 1)).mpr (core_has_name hN v core)
-  have certificate := (quotient_kernel_certificate g).semantically_entails M hM
-  have all := (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (quotientExists g)).mp certificate
-  have root := (Project.Formula.satisfies_forallClosure_iff env.free _).mp (all env.free) env.bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_existsMem_iff,
-    Project.Formula.satisfies_exists_iff,Project.Term.eval_bound] at root
-  exact root ⟨s.params 1, inside 1, (atHS hM (env.push (s.params 1)) g.up 0).mpr seed⟩
 
 section AtomicTruth
 variable {N : FirstOrder.Structure.{0,0,0,u} ℒ}
@@ -508,96 +463,6 @@ def atomicTruth {n} (s : Ground n) (R : Fin n) : Project.Formula 1 n :=
             (atFilter false s.up.up.up.up 3 2))))))))))
 derive_free_closed atomicTruth
 
-/-- Exact source-model specialization. The same set code witnesses the
-construction and both equations for all pairs of ground HS representatives. -/
-theorem quotient_atomic_truth_of_core {n} (g : Ground n) (env : SetTheory.Env V n)
-    (inside : ∀ i, (V).mem (env.bound (g.params i)) (env.bound g.carrier))
-    (hN : FirstOrder.Theory.Models (codedGround hM (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩) nativeZF)
-    (core : ForcingConcreteSystem.Core hN (groundParameters (g.map env.bound) inside))
-    (filter : DirectedConditions (N := codedGround hM (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩)
-      (groundParameters (g.map env.bound) inside) (fun p => (V).mem p.val (env.bound g.filter))) :
-    ∃ Q R c, Project.Formula.satisfies (((env.push Q).push R).push c)
-      ((quotientData g.up.up.up 2 1 0).conj (atomicTruth g.up.up.up 1)) := by
-  obtain ⟨Q,R,c,structureCode⟩ := quotient_of_core hM g env inside hN core
-  refine ⟨Q,R,c,(Project.Formula.satisfies_conj_iff ..).mpr ⟨structureCode,?_⟩⟩
-  have hence := ((Project.Formula.satisfies_conj_iff ..).mp
-    ((Project.Formula.satisfies_conj_iff ..).mp structureCode).2).2
-  simp only [Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),atMembership hM] at hence
-  simp only [atomicTruth,Project.Formula.satisfies_forallMem_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),atHS hM,atAtom hM,atClass hM]
-  intro a ha haHS b hb hbHS C D ca cb
-  have result := class_atoms hM (g.map env.bound) inside hN core filter ⟨a,ha⟩ ⟨b,hb⟩ C D haHS hbHS ca cb
-  exact ⟨result.1,(hence C D).trans result.2⟩
-
-/-- The coded quotient's single truth set uses the ambient omega, the
-foundation's legal program codes and all assignments into this same carrier. -/
-def truthSet {n} (w Q c codes assignments S : Fin n) : Project.Formula 1 n :=
-  .conj (SetTheory.Internal.scode_m (𝒞 := pairConvention) (.bound w) (.bound codes))
-    (.conj (Project.Formula.isFunctionSpace pairConvention (.bound assignments) (.bound w) (.bound Q))
-      (.conj (Project.Formula.isRelation pairConvention (.bound S)) (.forallE (.forallE
-        (.iff (Project.Formula.orderedPairMem pairConvention (.bound 1) .newest (.bound S.succ.succ))
-          (.conj (.mem (.bound 1) (.bound codes.succ.succ))
-            (.conj (.mem .newest (.bound assignments.succ.succ))
-              (SetTheory.Internal.satisfies_m (𝒞 := pairConvention) (.bound w.succ.succ)
-                (.bound c.succ.succ) (.bound 1) .newest))))))))
-
-theorem truthSet_closed {n} (w Q c codes assignments S : Fin n) : (truthSet w Q c codes assignments S).FreeClosed := by
-  simp -implicitDefEqProofs [truthSet, Definitional.Formula.FreeClosed, Project.Formula.isFunctionSpace,
-    SetTheory.Internal.satisfies_closed_l, Project.Formula.isRelation]
-
-private theorem attach_truth_set {n} (env : SetTheory.Env V n) (w Q R c : Fin n)
-    (omega : (V).IsOmega (env.bound w))
-    (structureCode : SetTheory.Internal.Smdl_d (KuratowskiZF.interpretation hM)
-      (env.bound c) (env.bound Q) (env.bound R)) :
-    Project.Formula.satisfies env (.existsE (.existsE (.existsE
-      (truthSet w.succ.succ.succ Q.succ.succ.succ c.succ.succ.succ 2 1 0)))) := by
-  have zf := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨codes,assignments,S,coded,funSpace,relation,truth⟩ :=
-    SetTheory.Internal.smdl_satisfaction_l (KuratowskiZF.interpretation hM) zf omega structureCode
-  simp only [Project.Formula.satisfies_exists_iff]
-  refine ⟨codes,assignments,S,?_⟩
-  simp only [truthSet,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,
-    SetTheory.Internal.scode_sat_l (KuratowskiZF.interpretation hM) zf.1,
-    Project.Formula.satisfies_isFunctionSpace_iff (KuratowskiZF.interpretation hM) zf.1,
-    Project.Formula.satisfies_isRelation_iff (KuratowskiZF.interpretation hM),
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),
-    SetTheory.Internal.satisfies_sat_l (KuratowskiZF.interpretation hM) zf.1]
-  exact ⟨coded,funSpace,relation,truth⟩
-
-def quotientWithTruth {n} (g : Ground n) (w : Fin n) : Project.Sentence where
-  formula := Project.Formula.forallClosure n (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.existsMem (.bound g.carrier) (hs g.up 0))
-      (.existsE (.existsE (.existsE (.conj (quotientData g.up.up.up 2 1 0)
-        (.existsE (.existsE (.existsE (truthSet w.succ.succ.succ.succ.succ.succ 5 3 2 1 0))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,truthSet_closed]
-
-theorem quotient_truth_set_kernel_certificate {n} (g : Ground n) (w : Fin n) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (quotientWithTruth g w)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have fromQuotient := (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (quotientExists g)).mp ((quotient_kernel_certificate g).semantically_entails M hM)
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (quotientWithTruth g w)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) n := ⟨bound,free⟩
-  have read := (Project.Formula.satisfies_forallClosure_iff free _).mp (fromQuotient free) bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff] at read
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff]
-  intro omega seed
-  obtain ⟨Q,R,c,data⟩ := read seed
-  refine ⟨Q,R,c,data,?_⟩
-  have model := ((SetTheory.Internal.smdl_sat_l (KuratowskiZF.interpretation hM) ..).mp
-    ((Project.Formula.satisfies_conj_iff ..).mp data).1)
-  have truth := attach_truth_set hM (((env.push Q).push R).push c) w.succ.succ.succ 2 1 0 omega model
-  simpa only [Project.Formula.satisfies_exists_iff] using! truth
-
 /-- Interpret the *same* order as the one used by the forcing compiler.
 The poset is the coded ground's members of slot 33. -/
 def conditionAt {n} (g : Ground n) (p : Fin n) : Project.Formula 1 n :=
@@ -644,13 +509,6 @@ def Poset (s : GroundData (V).Domain) (P R : (V).Domain) :=
   (∀ p, (V).mem p P ↔ condition hM s p) ∧ ∀ p q, (V).PairMember (KuratowskiZF.interpretation hM) p q R ↔
     (V).mem p P ∧ (V).mem q P ∧ below hM s p q
 
-private theorem atPoset {n} (env : SetTheory.Env V n) (g : Ground n) (P R : Fin n) :
-    Project.Formula.satisfies env (posetData g P R) ↔ Poset hM (g.map env.bound) (env.bound P) (env.bound R) := by
-  simp only [posetData,Poset,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,atCondition hM,atBelow hM,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM)]
-  rfl
-
 theorem makePoset {n} (env : SetTheory.Env V n) (g : Ground n) :
     ∃ P R, Poset hM (g.map env.bound) P R := by
   let zf := ModelTransfer.project_models_iff.mp hM
@@ -676,80 +534,7 @@ private def ActualPre (s : GroundData (V).Domain) := (∀ p, condition hM s p �
   ∀ p q r, condition hM s p → condition hM s q → condition hM s r →
     below hM s p q → below hM s q r → below hM s p r
 
-private theorem atPre {n} (env : SetTheory.Env V n) (g : Ground n) :
-    Project.Formula.satisfies env (actualPreorder g) ↔ ActualPre hM (g.map env.bound) := by
-  simp only [actualPreorder,ActualPre,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,atCondition hM,atBelow hM]
-  rfl
-
-private theorem makeGeneric {n} (env : SetTheory.Env V n) (g : Ground n) (w J : (V).Domain)
-    (hw : (V).IsOmega w) (countable : (V).IsSetInjectionFromTo (KuratowskiZF.interpretation hM) J (env.bound g.carrier) w)
-    (pre : ActualPre hM (g.map env.bound)) (base : condition hM (g.map env.bound) (env.bound (g.params 1))) :
-    ∃ P R G, Poset hM (g.map env.bound) P R ∧ GenericThrough.GroundFilter (KuratowskiZF.interpretation hM)
-      (env.bound g.carrier) P R (env.bound g.relation) (env.bound (g.params 1)) G := by
-  obtain ⟨P,R,pres⟩ := makePoset hM env g
-  have order : GenericThrough.IsPre (KuratowskiZF.interpretation hM) P R :=
-    ⟨fun p hp => (pres.2 p p).mpr ⟨hp,hp,pre.1 p ((pres.1 p).mp hp)⟩,
-      fun p q r hp hq hr pq qr => (pres.2 p r).mpr ⟨hp,hr,pre.2 p q r ((pres.1 p).mp hp)
-        ((pres.1 q).mp hq) ((pres.1 r).mp hr) (((pres.2 p q).mp pq).2.2) (((pres.2 q r).mp qr).2.2)⟩⟩
-  obtain ⟨G,hG⟩ := GenericThrough.for_coded_ground (KuratowskiZF.interpretation hM)
-    (ModelTransfer.project_models_iff.mp hM) hw countable (fun p hp => ((pres.1 p).mp hp).1) order ((pres.1 _).mpr base)
-      (E := env.bound g.relation)
-  exact ⟨P,R,G,pres,hG⟩
-
 def Ground.useFilter {n} (g : Ground n) (filter : Fin n) : Ground n := {g with filter := filter}
-
-def modelAndTruth {n} (g : Ground n) (w : Fin n) : Project.Formula 1 n :=
-  .existsE (.existsE (.existsE (.conj (quotientData g.up.up.up 2 1 0)
-    (.existsE (.existsE (.existsE (truthSet w.succ.succ.succ.succ.succ.succ 5 3 2 1 0)))))))
-
-private theorem modelAndTruth_closed {n} (g : Ground n) (w : Fin n) : (modelAndTruth g w).FreeClosed := by
-  simp -implicitDefEqProofs [modelAndTruth,Definitional.Formula.FreeClosed,truthSet_closed]
-
-def genericModel {n} (g : Ground n) (w : Fin n) : Project.Formula 1 n :=
-  let s := g.up.up.up
-  .existsE (.existsE (.existsE (.conj (posetData s 2 1)
-    (.conj (GenericThrough.genericFilter pairConvention s.carrier s.relation 2 1 (s.params 1) 0)
-      (modelAndTruth (s.useFilter 0) w.succ.succ.succ)))))
-
-def genericModelSentence {n} (g : Ground n) (w J : Fin n) : Project.Sentence where
-  formula := Project.Formula.forallClosure n (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isInjectionFromTo pairConvention (.bound J) (.bound g.carrier) (.bound w))
-      (.imp (actualPreorder g) (.imp (conditionAt g (g.params 1))
-        (.imp (hs g (g.params 1)) (genericModel g w))))))
-  freeClosed := by simp -implicitDefEqProofs [genericModel,Definitional.Formula.FreeClosed,
-    Project.Formula.isOmega,Project.Formula.isInjectionFromTo,modelAndTruth_closed]
-
-/-- One existential filter through the original top meets all ground-coded
-dense sets. That very filter forms the quotient carrying the truth set. -/
-theorem generic_model_kernel_certificate {n} (g : Ground n) (w J : Fin n) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (genericModelSentence g w J)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  let I := KuratowskiZF.interpretation hM
-  have zf := ModelTransfer.project_models_iff.mp hM
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (genericModelSentence g w J)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) n := ⟨bound,free⟩
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInjectionFromTo_iff I zf.1,Project.Term.eval_bound,atPre hM,atCondition hM,atHS hM]
-  intro omega countable pre base name
-  obtain ⟨P,R,G,poset,meets⟩ := makeGeneric hM env g (bound w) (bound J) omega countable pre base
-  let s := g.up.up.up.useFilter 0
-  let atG := ((env.push P).push R).push G
-  have cert := (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (quotientWithTruth s w.succ.succ.succ)).mp
-      ((quotient_truth_set_kernel_certificate s w.succ.succ.succ).semantically_entails M hM)
-  have build := (Project.Formula.satisfies_forallClosure_iff free _).mp (cert free) atG.bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_existsMem_iff,atHS hM] at build
-  have result : Project.Formula.satisfies atG (modelAndTruth s w.succ.succ.succ) :=
-    build omega ⟨bound (g.params 1),base.1,name⟩
-  simp only [genericModel,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GenericThrough.genericFilter_sat I,atPoset hM]
-  exact ⟨P,R,G,poset,meets,result⟩
 
 theorem core_top {N : FirstOrder.Structure.{0,0,0,u} ℒ} (hN : FirstOrder.Theory.Models N nativeZF)
     (v : Fin 40 → N.Carrier .set) (core : ForcingConcreteSystem.Core hN v) :
@@ -772,28 +557,6 @@ theorem pre_of_core (s : GroundData (V).Domain) (inside : ∀ i, (V).mem (s.para
     exact (below_correct hM s inside x z).mpr (pre.2 x y z hp.2 hq.2 hr.2
       ((below_correct hM s inside x y).mp pq) ((below_correct hM s inside y z).mp qr))
 
-/-- Supply the native constructor with the actual core's preorder, top
-condition and empty HS name in the same internally countable ground. -/
-theorem generic_model_of_core {n} (env : SetTheory.Env V n) (g : Ground n) (w J : Fin n)
-    (inside : ∀ i, (V).mem (env.bound (g.params i)) (env.bound g.carrier))
-    (hN : FirstOrder.Theory.Models (codedGround hM (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩) nativeZF)
-    (core : ForcingConcreteSystem.Core hN (groundParameters (g.map env.bound) inside))
-    (omega : (V).IsOmega (env.bound w))
-    (index : (V).IsSetInjectionFromTo (KuratowskiZF.interpretation hM) (env.bound J) (env.bound g.carrier) (env.bound w)) :
-    Project.Formula.satisfies env (genericModel g w) := by
-  let s := g.map env.bound
-  let v := groundParameters s inside
-  have pre := pre_of_core hM s inside hN core
-  have base : condition hM s (env.bound (g.params 1)) := ⟨inside 1,core_top hN v core⟩
-  have name := (hs_correct hM s inside (v 1)).mpr (core_has_name hN v core)
-  have cert := (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (genericModelSentence g w J)).mp
-    ((generic_model_kernel_certificate g w J).semantically_entails M hM)
-  have build := (Project.Formula.satisfies_forallClosure_iff env.free _).mp (cert env.free) env.bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInjectionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    atPre hM,atCondition hM,atHS hM] at build
-  exact build omega index pre base name
-
 /-- Genericity for all dense sets belonging to the decoded ground. -/
 structure ModelGeneric {N : FirstOrder.Structure.{0,0,0,u} ℒ}
     (v : Fin 40 → N.Carrier .set) (G : N.Carrier .set → Prop) : Prop extends DirectedConditions v G where
@@ -802,21 +565,6 @@ structure ModelGeneric {N : FirstOrder.Structure.{0,0,0,u} ℒ}
     ∃ q, (Project.FirstOrderSemantics.reduct N).mem q (v 33) ∧ Below v q p ∧
       (Project.FirstOrderSemantics.reduct N).mem q A) →
     ∃ p, G p ∧ (Project.FirstOrderSemantics.reduct N).mem p A
-
-/-- Separation in the ground turns a definable dense request (with arbitrary
-ground parameters) into an actual set reached by this very filter. -/
-theorem ModelGeneric.meets_defined {N : FirstOrder.Structure.{0,0,0,u} ℒ} (hN : FirstOrder.Theory.Models N nativeZF)
-    {v : Fin 40 → N.Carrier .set} {G : N.Carrier .set → Prop} (generic : ModelGeneric v G)
-    {k} (φ : Project.UnarySchema k) (ρ : SetTheory.Env (Project.FirstOrderSemantics.reduct N) k)
-    (dense : ∀ p, (Project.FirstOrderSemantics.reduct N).mem p (v 33) → ∃ q,
-      (Project.FirstOrderSemantics.reduct N).mem q (v 33) ∧ Below v q p ∧ φ.denote ρ q) :
-    ∃ p, G p ∧ φ.denote ρ p := by
-  obtain ⟨A,read⟩ := ZF.separation_exists_d (ModelTransfer.project_models_iff.mp hN) φ ρ (v 33)
-  obtain ⟨p,hp,hit⟩ := generic.meets A (by
-    intro p hp
-    obtain ⟨q,hq,pq,yes⟩ := dense p hp
-    exact ⟨q,hq,pq,(read q).mpr ⟨hq,yes⟩⟩)
-  exact ⟨p,hp,((read p).mp hit).2⟩
 
 theorem ground_filter_correct (s : GroundData (V).Domain)
     (inside : ∀ i, (V).mem (s.params i) s.carrier) {P R G : (V).Domain}
@@ -844,34 +592,6 @@ theorem ground_filter_correct (s : GroundData (V).Domain)
       have qP := (poset.1 q.val).mpr ⟨q.property,hq⟩
       exact ⟨q.val,qP,(poset.2 q.val p).mpr ⟨qP,hp,(below_correct hM s inside q t).mpr qp⟩,mem⟩)
     exact ⟨⟨r,((poset.1 r).mp (sub r hr)).1⟩,hr,hit⟩
-
-/-- Construct the filter, rather than taking one as an argument. The actual
-quotient returned here has both atomic equations and its own satisfaction set. -/
-theorem generic_atomic_model_of_core {n} (env : SetTheory.Env V n) (g : Ground n) (w J : Fin n)
-    (inside : ∀ i, (V).mem (env.bound (g.params i)) (env.bound g.carrier))
-    (hN : FirstOrder.Theory.Models (codedGround hM (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩) nativeZF)
-    (core : ForcingConcreteSystem.Core hN (groundParameters (g.map env.bound) inside))
-    (omega : (V).IsOmega (env.bound w))
-    (index : (V).IsSetInjectionFromTo (KuratowskiZF.interpretation hM) (env.bound J) (env.bound g.carrier) (env.bound w)) :
-    ∃ G, ModelGeneric (N := codedGround hM (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩)
-        (groundParameters (g.map env.bound) inside) (fun p => (V).mem p.val G) ∧
-      let f := g.up.useFilter 0
-      ∃ Q R c, Project.Formula.satisfies ((((env.push G).push Q).push R).push c)
-        ((quotientData f.up.up.up 2 1 0).conj ((atomicTruth f.up.up.up 1).conj
-          (.existsE (.existsE (.existsE (truthSet w.succ.succ.succ.succ.succ.succ.succ 5 3 2 1 0)))))) := by
-  let s := g.map env.bound
-  let v := groundParameters s inside
-  have base : condition hM s (env.bound (g.params 1)) := ⟨inside 1,core_top hN v core⟩
-  obtain ⟨P,R,G,poset,ground⟩ := makeGeneric hM env g _ _ omega index (pre_of_core hM s inside hN core) base
-  have generic := ground_filter_correct hM s inside poset ground
-  refine ⟨G,generic,?_⟩
-  let f := g.up.useFilter 0
-  obtain ⟨Q,B,c,cert⟩ := quotient_atomic_truth_of_core hM f (env.push G) inside hN core generic.toDirectedConditions
-  obtain ⟨model,atoms⟩ := (Project.Formula.satisfies_conj_iff ..).mp cert
-  have code := (SetTheory.Internal.smdl_sat_l (KuratowskiZF.interpretation hM) ..).mp
-    ((Project.Formula.satisfies_conj_iff ..).mp model).1
-  have truth := attach_truth_set hM ((((env.push G).push Q).push B).push c) w.succ.succ.succ.succ 2 1 0 omega code
-  exact ⟨Q,B,c,(Project.Formula.satisfies_conj_iff ..).mpr ⟨model,(Project.Formula.satisfies_conj_iff ..).mpr ⟨atoms,truth⟩⟩⟩
 
 
 section GenericTruth
@@ -1239,97 +959,6 @@ structure AtomInput (n : Nat) where
   classA : Fin n
   classB : Fin n
 
-private def atomCodeBody {n} (g : Ground n) (d : AtomInput n) (eq : Bool) : Project.Formula 1 n :=
-  let b (i : Fin n) : Project.Term n := .bound i
-  let edge (i a r : Fin n) := Project.Formula.orderedPairMem pairConvention (b i) (b a) (b r)
-  let assumptions : List (Project.Formula 1 n) := [
-    atomicTruth g d.edges,
-    SetTheory.Internal.smdl_m (𝒞 := pairConvention) (b d.model) (b d.carrier) (b d.edges),
-    SetTheory.Internal.sformula_m (𝒞 := pairConvention) (b d.omega) (b d.code) (b d.length) (b d.program) (b d.root),
-    Project.Formula.isFunctionSpace pairConvention (b d.space) (b d.omega) (b d.carrier),
-    .mem (b d.assignment) (b d.space), edge d.root d.node d.program,
-    SetTheory.Internal.sop_m (𝒞 := pairConvention) (if eq then 1 else 0) (b d.node) (b d.left) (b d.right),
-    edge d.left d.classA d.assignment, edge d.right d.classB d.assignment,
-    .mem (b d.nameA) (b g.carrier), hs g d.nameA, .mem (b d.nameB) (b g.carrier), hs g d.nameB,
-    classAt g d.nameA d.classA, classAt g d.nameB d.classB]
-  assumptions.foldr (.imp · ·) (.iff (SetTheory.Internal.satisfies_m (𝒞 := pairConvention) (b d.omega)
-    (b d.model) (b d.code) (b d.assignment)) (atFilter eq g d.nameA d.nameB))
-
-def atomCodeSentence {n} (g : Ground n) (d : AtomInput n) (eq : Bool) : Project.Sentence where
-  formula := Project.Formula.forallClosure n (atomCodeBody g d eq)
-  freeClosed := by simp -implicitDefEqProofs [atomCodeBody,Definitional.Formula.FreeClosed,
-    Project.Formula.isFunctionSpace,SetTheory.Internal.satisfies_closed_l]
-
-/-- The actual internal satisfaction predicate agrees with forcing at each
-atomic root, even when its operand numbers are nonstandard. -/
-theorem internal_atom_truth_kernel {n} (g : Ground n) (d : AtomInput n) (eq : Bool) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (atomCodeSentence g d eq)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  let I := KuratowskiZF.interpretation hM
-  have zf := ModelTransfer.project_models_iff.mp hM
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (atomCodeSentence g d eq)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [atomCodeBody,List.foldr,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    SetTheory.Internal.smdl_sat_l I,SetTheory.Internal.sformula_sat_l I zf.1,
-    Project.Formula.satisfies_isFunctionSpace_iff I zf.1,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_orderedPairMem_iff I,SetTheory.Internal.sop_sat_l I,
-    SetTheory.Internal.satisfies_sat_l I zf.1,atClass hM,atAtom hM,atHS hM,Project.Term.eval_bound]
-  intro atoms model program space assignment row op left right a ha b hb ca cb
-  simp only [atomicTruth,Project.Formula.satisfies_forallMem_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_orderedPairMem_iff I,atHS hM,atAtom hM,atClass hM] at atoms
-  have eqs := atoms (bound d.nameA) a ha (bound d.nameB) b hb (bound d.classA) (bound d.classB) ca cb
-  obtain ⟨H,table⟩ := SetTheory.Internal.seval_exists_l I zf (bound d.carrier) (bound d.edges)
-    (bound d.space) (bound d.program) program.2.1.2.1.1
-  have decode := SetTheory.Internal.satisfies_decode_l I zf.1 model program space (f := bound d.assignment)
-  cases eq
-  · exact decode.trans ((SetTheory.Internal.ssat_rel_l I zf program.2.1 table row op space assignment left right).trans eqs.2)
-  · exact decode.trans ((SetTheory.Internal.ssat_eq_l I zf program.2.1 table row op space assignment left right).trans eqs.1)
-
-
-/-- A single internally constructed symmetric quotient realizes every source
-target axiom and every externally indexed instance on this same forcing core. -/
-theorem model_of_target_on_core {m} (g : Ground m) (env : SetTheory.Env V m)
-    (inside : ∀ i, (V).mem (env.bound (g.params i)) (env.bound g.carrier))
-    (hN : FirstOrder.Theory.Models (codedGround hM (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩) nativeZF)
-    (core : ForcingConcreteSystem.Core hN (groundParameters (g.map env.bound) inside))
-    (order : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct
-      (codedGround hM (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩))))
-    (choice : ConstructionDirectedCardinality.Choice (M := codedGround hM (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩))
-    {w J : (V).Domain} (hw : (V).IsOmega w)
-    (index : (V).IsSetInjectionFromTo (KuratowskiZF.interpretation hM) J (env.bound g.carrier) w) :
-    ∃ P T G Q R c, Poset hM (g.map env.bound) P T ∧ GenericThrough.GroundFilter (KuratowskiZF.interpretation hM)
-      (env.bound g.carrier) P T (env.bound g.relation) (env.bound (g.params 1)) G ∧
-      SetTheory.Internal.Smdl_d (KuratowskiZF.interpretation hM) c Q R ∧
-      (∀ C, (V).mem C Q ↔ hasRep hM ((g.up.useFilter 0).map (env.push G).bound) C) ∧
-      (∀ A B, (V).PairMember (KuratowskiZF.interpretation hM) A B R ↔
-        memRep hM ((g.up.useFilter 0).map (env.push G).bound) A B) ∧
-      ∀ φ : Source.Sentence, Source.SetLanguage.targetTheory φ →
-        groundValue (fun x => (V).mem x Q) (fun x y => (V).PairMember (KuratowskiZF.interpretation hM) x y R)
-          Fin.elim0 φ := by
-  let s := g.map env.bound
-  let v := groundParameters s inside
-  have base : condition hM s (env.bound (g.params 1)) := ⟨inside 1,core_top hN v core⟩
-  obtain ⟨P,T,G,poset,through⟩ := makeGeneric hM env g w J hw index (pre_of_core hM s inside hN core) base
-  have generic := ground_filter_correct hM s inside poset through
-  let f := g.up.useFilter 0
-  let fenv := env.push G
-  let root := v 1
-  have hsRoot := (hs_correct hM (f.map fenv.bound) inside root).mpr (core_has_name hN v core)
-  obtain ⟨Q,R,c,code,carrier,edges⟩ := build hM f fenv ⟨root.val,root.property,hsRoot⟩
-  refine ⟨P,T,G,Q,R,c,poset,through,code,carrier,edges,?_⟩
-  intro φ hφ
-  have truth := quotient_source_truth hM f fenv inside hN core generic carrier edges φ Fin.elim0 Fin.elim0
-    (fun i => Fin.elim0 i)
-  refine truth.mpr ⟨root,through.1,?_⟩
-  have forced := ForcingTargetTheory.forces_target hN order choice v core (core_top hN v core) φ hφ
-  simpa only [hsBody,systemOrder,groundParameters,codedGround,s,v,root,f,fenv,Ground.useFilter,
-    Ground.up,GroundData.map,SetTheory.Env.push,Fin.cases_succ] using! forced
-
 
 def AssignmentReps (s : GroundData (V).Domain) (names classes : (V).Domain) : Prop :=
   ∀ j a C, (V).PairMember (KuratowskiZF.interpretation hM) j a names →
@@ -1348,112 +977,5 @@ theorem update_reps (s : GroundData (V).Domain) {i names classes a C names' clas
   · rcases (cu.2 j B).mp jB with ⟨he,_⟩ | ⟨_,jB⟩
     · exact (hne he).elim
     · exact old j b B jb jB
-
-private def LocalNameWitness (s : GroundData (V).Domain) (i names : (V).Domain)
-    (F : (V).Domain → (V).Domain → Prop) (p : (V).Domain) :=
-  ∃ a u, (V).mem a s.carrier ∧ isHS hM s a ∧
-    SetTheory.Internal.Senv_update_d (KuratowskiZF.interpretation hM) names i a u ∧ F u p
-
-/-- Existential induction at an arbitrary internal instruction. The induction
-hypothesis is used only at the specified child and the updated assignments.
-A is the ground separation set for its local witness request. -/
-theorem coded_exists_truth_step {m} (g : Ground m) (env : SetTheory.Env V m)
-    (inside : ∀ i, (V).mem (env.bound (g.params i)) (env.bound g.carrier))
-    (hN : FirstOrder.Theory.Models (codedGround hM (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩) nativeZF)
-    (core : ForcingConcreteSystem.Core hN (groundParameters (g.map env.bound) inside))
-    (gen : ModelGeneric (N := codedGround hM (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩)
-      (groundParameters (g.map env.bound) inside) (fun p => (V).mem p.val (env.bound g.filter)))
-    {w Q R space prog len H root c i j f names : (V).Domain}
-    (carrier : ∀ C, (V).mem C Q ↔ hasRep hM (g.map env.bound) C)
-    (program : SetTheory.Internal.Sfm_d (KuratowskiZF.interpretation hM) w len prog)
-    (table : SetTheory.Internal.Seval_d (KuratowskiZF.interpretation hM) Q R space prog len H)
-    (row : (V).PairMember (KuratowskiZF.interpretation hM) root c prog)
-    (opcode : SetTheory.Internal.Sop_d (KuratowskiZF.interpretation hM) 3 c i j)
-    (hi : (V).mem i w) (allEnv : (V).IsFunctionSpace (KuratowskiZF.interpretation hM) space w Q)
-    (hf : (V).mem f space) (hn : (V).IsSetFunctionFromTo (KuratowskiZF.interpretation hM) names w (env.bound g.carrier))
-    (paired : AssignmentReps hM (g.map env.bound) names f)
-    (F : (V).Domain → (V).Domain → Prop)
-    (ih : ∀ u t, (V).IsSetFunctionFromTo (KuratowskiZF.interpretation hM) u w (env.bound g.carrier) →
-      (V).mem t space → AssignmentReps hM (g.map env.bound) u t →
-      (SetTheory.Internal.Ssat_d (KuratowskiZF.interpretation hM) Q R space prog len j t ↔
-       ∃ p : {p // (V).mem p (env.bound g.carrier)}, (V).mem p.val (env.bound g.filter) ∧ F u p.val))
-    (A : {a // (V).mem a (env.bound g.carrier)})
-    (fiber : ∀ p : {p // (V).mem p (env.bound g.carrier)},
-      (V).PairMember (KuratowskiZF.interpretation hM) p.val A.val (env.bound g.relation) ↔
-      (V).PairMember (KuratowskiZF.interpretation hM) p.val (env.bound (g.params 33)) (env.bound g.relation) ∧
-        LocalNameWitness hM (g.map env.bound) i names F p.val)
-    (mono : ∀ u (p q : {p // (V).mem p (env.bound g.carrier)}),
-      (V).PairMember (KuratowskiZF.interpretation hM) p.val (env.bound (g.params 33)) (env.bound g.relation) →
-      (V).PairMember (KuratowskiZF.interpretation hM) q.val (env.bound (g.params 33)) (env.bound g.relation) →
-      Below (N := codedGround hM (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩)
-        (groundParameters (g.map env.bound) inside) q p → F u p.val → F u q.val) :
-    SetTheory.Internal.Ssat_d (KuratowskiZF.interpretation hM) Q R space prog len root f ↔
-      OnGeneric (N := codedGround hM (g.map env.bound) ⟨env.bound (g.params 1),inside 1⟩)
-        (fun p => (V).mem p.val (env.bound g.filter))
-        (DenseBelow (groundParameters (g.map env.bound) inside)
-          (fun p => LocalNameWitness hM (g.map env.bound) i names F p.val)) := by
-  let s := g.map env.bound
-  let v := groundParameters s inside
-  let I := KuratowskiZF.interpretation hM
-  have zf := ModelTransfer.project_models_iff.mp hM
-  have logic := SetTheory.Internal.ssat_exists_l I zf program table row opcode hf
-  have request := (gen.truth_steps hN (core_preorder hN v core) A fiber (by
-    rintro p q hp hq qp ⟨a,u,ha,hs,nu,good⟩
-    exact ⟨a,u,ha,hs,nu,mono u p q hp hq qp good⟩)).2
-  refine logic.trans (Iff.trans ?_ request.symm)
-  constructor
-  · rintro ⟨C,t,hC,cu,child⟩
-    obtain ⟨a,ha,hs,rep⟩ := (carrier C).mp hC
-    obtain ⟨u,nu,hu⟩ := SetTheory.Internal.senv_update_exists_l I zf hn hi ha
-    have ht := (allEnv t).mpr (cu.function_l I ((allEnv f).mp hf) hi hC)
-    obtain ⟨p,hp,hit⟩ := (ih u t hu ht (update_reps hM s paired hs rep nu cu)).mp child
-    exact ⟨p,hp,a,u,ha,hs,nu,hit⟩
-  · rintro ⟨p,hp,a,u,ha,hs,nu,hit⟩
-    obtain ⟨C,rep⟩ := makeClass hM g env a
-    have hC := (carrier C).mpr ⟨a,ha,hs,rep⟩
-    obtain ⟨t,cu,ht⟩ := SetTheory.Internal.senv_update_exists_l I zf ((allEnv f).mp hf) hi hC
-    have child := (ih u t (nu.function_l I hn hi ha) ((allEnv t).mpr ht)
-      (update_reps hM s paired hs rep nu cu)).mpr ⟨p,hp,hit⟩
-    exact ⟨C,t,hC,cu,child⟩
-
-
-/-- The NOR instruction uses one decision in the same filter. Its decision
-set exists in the ground as the union of the two operand fibers. -/
-theorem coded_nor_truth_step {N : FirstOrder.Structure.{0,0,0,u} ℒ} (hN : FirstOrder.Theory.Models N nativeZF)
-    {v : Fin 40 → N.Carrier .set} {G : N.Carrier .set → Prop} (gen : ModelGeneric v G)
-    (pre : ForcingAtomicBasic.PreorderOn systemOrder v (v 33))
-    {w Q R space prog len H root c i j f : (V).Domain}
-    (program : SetTheory.Internal.Sfm_d (KuratowskiZF.interpretation hM) w len prog)
-    (table : SetTheory.Internal.Seval_d (KuratowskiZF.interpretation hM) Q R space prog len H)
-    (row : (V).PairMember (KuratowskiZF.interpretation hM) root c prog)
-    (opcode : SetTheory.Internal.Sop_d (KuratowskiZF.interpretation hM) 2 c i j) (hf : (V).mem f space)
-    {L B : N.Carrier .set → Prop} (lset bset : N.Carrier .set)
-    (readL : ∀ p, (Project.FirstOrderSemantics.reduct N).mem p lset ↔ (Project.FirstOrderSemantics.reduct N).mem p (v 33) ∧ L p)
-    (readB : ∀ p, (Project.FirstOrderSemantics.reduct N).mem p bset ↔ (Project.FirstOrderSemantics.reduct N).mem p (v 33) ∧ B p)
-    (monoL : ∀ p q, (Project.FirstOrderSemantics.reduct N).mem p (v 33) →
-      (Project.FirstOrderSemantics.reduct N).mem q (v 33) → Below v q p → L p → L q)
-    (monoB : ∀ p q, (Project.FirstOrderSemantics.reduct N).mem p (v 33) →
-      (Project.FirstOrderSemantics.reduct N).mem q (v 33) → Below v q p → B p → B q)
-    (left : SetTheory.Internal.Ssat_d (KuratowskiZF.interpretation hM) Q R space prog len i f ↔ OnGeneric G L)
-    (right : SetTheory.Internal.Ssat_d (KuratowskiZF.interpretation hM) Q R space prog len j f ↔ OnGeneric G B) :
-    SetTheory.Internal.Ssat_d (KuratowskiZF.interpretation hM) Q R space prog len root f ↔
-      OnGeneric G (NoExtension v (fun p => L p ∨ B p)) := by
-  let I := KuratowskiZF.interpretation hM
-  have zf := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨A,union⟩ := KP.exists_unionOfTwo (ZF.modelsKP (ModelTransfer.project_models_iff.mp hN)) lset bset
-  have fiber p : (Project.FirstOrderSemantics.reduct N).mem p A ↔
-      (Project.FirstOrderSemantics.reduct N).mem p (v 33) ∧ (L p ∨ B p) := by
-    rw [union p,readL p,readB p,and_or_left]
-  have neg := (gen.truth_steps hN pre A fiber (fun p q hp hq qp => Or.imp (monoL p q hp hq qp) (monoB p q hp hq qp))).1
-  have anyHit : OnGeneric G (fun p => L p ∨ B p) ↔ OnGeneric G L ∨ OnGeneric G B := by
-    constructor
-    · rintro ⟨p,hp,a|b⟩
-      · exact Or.inl ⟨p,hp,a⟩
-      · exact Or.inr ⟨p,hp,b⟩
-    · rintro (⟨p,hp,a⟩ | ⟨p,hp,b⟩)
-      · exact ⟨p,hp,Or.inl a⟩
-      · exact ⟨p,hp,Or.inr b⟩
-  exact (SetTheory.Internal.ssat_nor_l I zf program table row opcode hf).trans
-    ((not_congr ((or_congr left right).trans anyHit.symm)).trans neg.symm)
 
 end PPAC.Migration.SymmetricQuotient

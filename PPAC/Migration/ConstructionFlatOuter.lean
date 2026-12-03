@@ -4,9 +4,7 @@ existing regular terminal limit. No new coverage, ordinal or L foundation. -/
 import PPAC.Migration.ConstructionFlatStages
 
 namespace PPAC.Migration.ConstructionFlatOuter
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionBlockCuts (Cut)
 open ConstructionBlockBoundary (Realized)
 open ConstructionFirstAppearance (At)
@@ -14,11 +12,7 @@ open ConstructionTowerHistory (Field Row)
 open ForcingConditionGraphs (function_unique function_input)
 open ForcingWithTopCarrier (Empty)
 open ForcingSupportedNames (Range)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Read the SAME outer matrix leg in the actual outer range graph. -/
 theorem outer_range (hM : FirstOrder.Theory.Models M nativeZF)
@@ -209,131 +203,5 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨S,hS⟩ := ConstructionFlatStages.construction hM hv hB hf hr ht hd
   obtain ⟨ODomains,OE,OImages,ho⟩ := ConstructionBlockContinuity.outer_continuous hM hOrder hChoice hctx hrec hf hB hr
   exact ⟨traces,Indices,A,r,I,R,S,ODomains,OE,OImages,ht,hd,hS,ho,assembly hM hv hindex hf hr ht hd hS.1 ho⟩
-
-def bottoms {m : Nat} (kappa zero S OImages : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.imp (.mem (.bound 1) (.bound kappa.succ.succ)) (.imp (ConstructionBlockCuts.cut 1
-  zero.succ.succ 0) (.forallE (.iff (ConstructionFirstAppearance.atStage S.succ.succ.succ 1 0)
-  (ConstructionFirstAppearance.atStage OImages.succ.succ.succ 2 0)))))))
-
-theorem bottoms_freeClosed {m : Nat} (kappa zero S OImages : Fin m) :
-    (bottoms kappa zero S OImages).FreeClosed := by
-  simp -implicitDefEqProofs [bottoms,Definitional.Formula.FreeClosed,ConstructionBlockCuts.cut_freeClosed,ConstructionFirstAppearance.atStage_freeClosed]
-
-theorem bottoms_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (kappa zero S OImages : Fin m) :
-    Project.Formula.satisfies env (bottoms kappa zero S OImages) ↔ Bottoms (env.bound kappa) (env.bound zero) (env.bound S) (env.bound OImages) := by
-  simp only [bottoms,Bottoms,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_iff_iff,ConstructionBlockCuts.cut_semantics hM,ConstructionFirstAppearance.atStage_semantics hM]
-  rfl
-
-def covers {m : Nat} (V I R S : Fin m) : Project.Formula 1 m :=
-  (.forallE (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty 0)) (.forallE (.imp (.mem (.bound 0)
-  (.bound V.succ.succ)) (.existsE (.conj (.mem (.bound 0) (.bound I.succ.succ.succ)) (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.edge R.succ.succ.succ 0 2))
-  (ConstructionFirstAppearance.atStage S.succ.succ.succ 0 1))))))))
-
-theorem covers_freeClosed {m : Nat} (V I R S : Fin m) :
-    (covers V I R S).FreeClosed := by
-  simp -implicitDefEqProofs [covers,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionFirstAppearance.atStage_freeClosed]
-
-theorem covers_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (V I R S : Fin m) :
-    Project.Formula.satisfies env (covers V I R S) ↔ Covers (env.bound V) (env.bound I) (env.bound R) (env.bound S) := by
-  simp only [covers,Covers,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingWithTopCarrier.empty_semantics (M := M),ConstructionFirstAppearance.atStage_semantics hM]
-  rfl
-
-def assemblySentence {m : Nat} (w Q values top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R S ODomains OE OImages : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ConstructionTowerValidity.valid w Q values top D mul e mark H C B history) (.imp
-    (ConstructionSaturationIndex.data w mu kappa B) (.imp (ConstructionTowerTransitions.matrix B history
-    zero P outerF) (.imp (ConstructionTowerHistory.row history kappa V mulV unitV markV HV CV terminalLegs
-    baseV kappa) (.imp (ConstructionBlockTraces.family w Q values top zero one K mu history outerF kappa
-    traces) (.imp (ConstructionBlockIndex.data kappa traces Indices A r I R) (.imp
-    (ConstructionFlatStages.graph history outerF kappa V zero traces I S) (.imp
-    (ConstructionBlockContinuity.outerData B history outerF terminalLegs V ODomains OE OImages) (.conj
-    (bottoms kappa zero S OImages) (covers V I R S))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ConstructionTowerValidity.valid_freeClosed,ConstructionSaturationIndex.data_freeClosed,ConstructionTowerTransitions.matrix_freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionBlockTraces.family_freeClosed,ConstructionBlockIndex.data_freeClosed,ConstructionFlatStages.graph_freeClosed,ConstructionBlockContinuity.outerData_freeClosed,bottoms_freeClosed,covers_freeClosed]
-
-theorem assembly_models (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (w Q values top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R S ODomains OE OImages : Fin m) : (Project.fo_sentence (assemblySentence w Q values top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R S ODomains OE OImages)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (assemblySentence w Q values top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R S ODomains OE OImages)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,ConstructionTowerValidity.valid_semantics hM,ConstructionSaturationIndex.data_semantics hM,ConstructionTowerTransitions.matrix_semantics hM,ConstructionTowerHistory.row_semantics hM,ConstructionBlockTraces.family_semantics hM,ConstructionBlockIndex.data_semantics hM,ConstructionFlatStages.graph_semantics hM,ConstructionBlockContinuity.outerData_semantics hM,bottoms_semantics hM,covers_semantics hM]
-  exact assembly hM
-
-theorem assembly_kernel_certificate {m : Nat} (w Q values top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R S ODomains OE OImages : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (assemblySentence w Q values top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R S ODomains OE OImages)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact assembly_models hM w Q values top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces Indices A r I R S ODomains OE OImages
-
-def constructionSentence {m : Nat} (w Q values top D mul e mark H C zero one u K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ConstructionSaturationIterationCases.context w Q values top D mul e mark H C zero one u K mu B)
-    (.imp (ConstructionSaturationIteration.recursive w Q values top D mul e mark H C zero one K mu B B
-    history) (.imp (ConstructionSaturationIndex.data w mu kappa B) (.imp
-    (ConstructionTowerTransitions.matrix B history zero P outerF) (.imp (ConstructionTowerHistory.row
-    history kappa V mulV unitV markV HV CV terminalLegs baseV kappa) (.existsE (.existsE (.existsE (.existsE
-    (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionBlockTraces.family
-    w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    values.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    K.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mu.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    outerF.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9) (.conj (ConstructionBlockIndex.data
-    kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9 8 7 6 5 4) (.conj
-    (ConstructionFlatStages.result history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    outerF.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9 5 3) (.conj
-    (ConstructionBlockContinuity.outerData B.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    outerF.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    terminalLegs.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 2 1 0) (.conj (bottoms
-    kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-    zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 3 0) (covers
-    V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 5 4 3)))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ConstructionSaturationIterationCases.context_freeClosed,ConstructionSaturationIteration.recursive_freeClosed,ConstructionSaturationIndex.data_freeClosed,ConstructionTowerTransitions.matrix_freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionBlockTraces.family_freeClosed,ConstructionBlockIndex.data_freeClosed,ConstructionFlatStages.result_freeClosed,ConstructionBlockContinuity.outerData_freeClosed,bottoms_freeClosed,covers_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {m : Nat}
-    (w Q values top D mul e mark H C zero one u K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV : Fin m) : (Project.fo_sentence (constructionSentence w Q values top D mul e mark H C zero one u K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (constructionSentence w Q values top D mul e mark H C zero one u K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,ConstructionSaturationIterationCases.context_semantics hM,ConstructionSaturationIteration.recursive_semantics hM,ConstructionSaturationIndex.data_semantics hM,ConstructionTowerTransitions.matrix_semantics hM,ConstructionTowerHistory.row_semantics hM,ConstructionBlockTraces.family_semantics hM,ConstructionBlockIndex.data_semantics hM,ConstructionFlatStages.result_semantics hM,ConstructionBlockContinuity.outerData_semantics hM,bottoms_semantics hM,covers_semantics hM]
-  exact construction hM hOrder hChoice
-
-theorem construction_kernel_certificate {m : Nat} (w Q values top D mul e mark H C zero one u K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative (constructionSentence w Q values top D mul e mark H C zero one u K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (constructionSentence w Q values top D mul e mark H C zero one u K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (constructionSentence w Q values top D mul e mark H C zero one u K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV)).mp
-    (construction_models hL (ConstructionRoundSelection.l_order hM) hChoice w Q values top D mul e mark H C zero one u K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV)
 
 end PPAC.Migration.ConstructionFlatOuter

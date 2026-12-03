@@ -17,14 +17,9 @@ theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (r : Fin m) :
     MinimalPredicates.pred matrix ρ r = HornLookupConditionSyntax.condition (ρ 0) r := by
   simp only [matrix, MinimalPredicates.pred, HornLookupConditionSyntax.condition_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem value_rename {m k} (w V : Fin m) (ρ : Fin m → Fin k) :
-    (value w V).rename ρ = value (ρ w) (ρ V) := by
+derive_rename value {m k} (w V : Fin m) (ρ : Fin m → Fin k) by
   simp only [value, MinimalPredicates.separated_rename]
   rfl
-
-theorem existsValue_rename {m k} (w : Fin m) (ρ : Fin m → Fin k) :
-    (existsValue w).rename ρ = existsValue (ρ w) := by
-  simp only [existsValue, Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem value_at {m} {Γ : Context m} (w V r : Fin m) (hv : Derives Γ (value w V)) :
     Derives Γ ((Formula.mem r V).iff ((Formula.mem r w).conj (HornLookupConditionSyntax.condition w r))) := by

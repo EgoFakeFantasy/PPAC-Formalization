@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectOriginalMemberApplication
+import PPAC.Migration.Internal.OriginalFormulaMemberCase
 
 /-! 固定有限原子参数向量的类型及独立项程序逐字段关系；运行值均为对象变量。 -/
 namespace PPAC.Migration.Internal.ArgumentForestProgramSyntax
@@ -14,14 +14,12 @@ def runs {m} : (k : Nat) → Fin m → Fin m → Fin m → (Fin k → Fin m) →
   | k+1, w, R, S, xs, ys => (TermTransformProgramSyntax.run TermTransformProgramSyntax.termProgram w R S (xs 0) (ys 0)).conj
     (runs k w R S (fun i => xs i.succ) (fun i => ys i.succ))
 
-theorem typedInputs_rename {m j} (k : Nat) (w a b : Fin m) (xs : Fin k → Fin m) (ρ : Fin m → Fin j) :
-    (typedInputs k w a b xs).rename ρ = typedInputs k (ρ w) (ρ a) (ρ b) (fun i => ρ (xs i)) := by
+derive_rename typedInputs {m j} (k : Nat) (w a b : Fin m) (xs : Fin k → Fin m) (ρ : Fin m → Fin j) by
   induction k with
   | zero => rfl
   | succ k ih => simp only [typedInputs, Formula.rename, SyntaxTermSyntax.term_rename, ih]
 
-theorem runs_rename {m j} (k : Nat) (w R S : Fin m) (xs ys : Fin k → Fin m) (ρ : Fin m → Fin j) :
-    (runs k w R S xs ys).rename ρ = runs k (ρ w) (ρ R) (ρ S) (fun i => ρ (xs i)) (fun i => ρ (ys i)) := by
+derive_rename runs {m j} (k : Nat) (w R S : Fin m) (xs ys : Fin k → Fin m) (ρ : Fin m → Fin j) by
   induction k with
   | zero => rfl
   | succ k ih => simp only [runs, Formula.rename, TermTransformProgramSyntax.run_rename, ih]

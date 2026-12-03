@@ -21,9 +21,8 @@ theorem exists_pair {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s
   have hA2 : Derives Ξ (successor A.castSucc.castSucc a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (SyntaxRenameBinders.under_2 hA B)
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   have ht := SyntaxTermImagePushBoth.target_maps w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc C.castSucc.castSucc d.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hB
-  let K := SyntaxTermImagePrefixSyntax.prefixed w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc a.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc (Fin.last (m+2))
-  let Δ := Context.add K (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := K) (SyntaxTermImagePrefixGraph.exists_prefix hZ2 w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc C.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc A.castSucc.castSucc hw2 (.conjL ht) hn2 hA2)
+  obtain_object K := SyntaxTermImagePrefixSyntax.prefixed w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc a.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc (Fin.last (m+2))
+    from (SyntaxTermImagePrefixGraph.exists_prefix hZ2 w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc C.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc A.castSucc.castSucc hw2 (.conjL ht) hn2 hA2) in Δ : Ξ
   have hb3 : Derives Δ (SyntaxTermImagePushBoth.both w.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc) :=
     of_eq (by simp only [B, Formula.raise, SyntaxTermImagePushBoth.both_rename]) (under hB K)
   have hK : Derives Δ K := .hyp (Or.inl rfl)

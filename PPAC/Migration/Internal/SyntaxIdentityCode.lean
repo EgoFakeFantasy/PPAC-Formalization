@@ -15,37 +15,23 @@ theorem diagonal_subst {m} {Γ : Context m} (r s : Fin m)
 
 theorem map_code {m} {Γ : Context m} (w a R : Fin m) (hi : Derives Γ (identityCode w a R)) :
     Derives Γ (mapCode w a a R) := by
-  let B := (encoded w.castSucc (Fin.last m) a.castSucc a.castSucc R.castSucc).conj (diagonal (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hi
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := (encoded w.castSucc (Fin.last m) a.castSucc a.castSucc R.castSucc).conj (diagonal (Fin.last m))
+    from hi in Δ : Γ
   have ho := SyntaxMapCodeSyntax.intro_code w.castSucc (Fin.last m) a.castSucc a.castSucc R.castSucc (.conjL hB)
   exact of_eq (mapCode_rename w a a R Fin.castSucc).symm ho
 
 theorem at_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a R r : Fin m)
     (hi : Derives Γ (identityCode w a R)) (hr : Derives Γ (encoded w r a a R)) : Derives Γ (diagonal r) := by
-  let B := (encoded w.castSucc (Fin.last m) a.castSucc a.castSucc R.castSucc).conj (diagonal (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hi
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := (encoded w.castSucc (Fin.last m) a.castSucc a.castSucc R.castSucc).conj (diagonal (Fin.last m))
+    from hi in Δ : Γ
   have hr1 : Derives Δ (encoded w.castSucc r.castSucc a.castSucc a.castSucc R.castSucc) := of_eq (encoded_rename w r a a R Fin.castSucc) (under hr B)
   have he := SyntaxMapCode.unique_graph (ZFContext.under hZ B) w.castSucc (Fin.last m) r.castSucc a.castSucc a.castSucc R.castSucc (.conjL hB) hr1
   exact of_eq (diagonal_rename r Fin.castSucc).symm (diagonal_subst _ _ he (.conjR hB))
 
-theorem encoded_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a R r : Fin m)
-    (hr : Derives Γ (encoded w r a a R)) : Derives Γ ((identityCode w a R).iff (diagonal r)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact at_graph (ZFContext.add hZ _) w a R r (.hyp (Or.inl rfl)) (add hr _)
-  · apply Derives.impI
-    exact SyntaxIdentityMapSyntax.intro_code w a r R (add hr _) (.hyp (Or.inl rfl))
-
 theorem exists_at_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a r : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (identityMap w a r)) : Derives Γ (SyntaxIdentityMapSyntax.existsCode w a) := by
   have he := SyntaxMapCodeExistence.exists_code hZ w r a a hw (.conjL hi)
-  let B := encoded w.castSucc r.castSucc a.castSucc a.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) he
+  obtain_object B := encoded w.castSucc r.castSucc a.castSucc a.castSucc (Fin.last m) from he in Δ : Γ
   have hd : Derives Δ (diagonal r.castSucc) := of_eq (diagonal_rename r Fin.castSucc) (under (.conjR hi) B)
   have hb : Derives Δ B := .hyp (Or.inl rfl)
   have hc := SyntaxIdentityMapSyntax.intro_code w.castSucc a.castSucc r.castSucc (Fin.last m) hb hd
@@ -56,9 +42,7 @@ theorem exists_at_graph {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a r
 
 theorem exists_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) : Derives Γ (SyntaxIdentityMapSyntax.existsCode w a) := by
-  let B := identityMap w.castSucc a.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (SyntaxIdentityGraph.exists_map hZ w a ha)
+  obtain_object B := identityMap w.castSucc a.castSucc (Fin.last m) from (SyntaxIdentityGraph.exists_map hZ w a ha) in Δ : Γ
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have ho := exists_at_graph (ZFContext.under hZ B) w.castSucc a.castSucc (Fin.last m) hw1 (.hyp (Or.inl rfl))
   exact of_eq (SyntaxIdentityMapSyntax.existsCode_rename w a Fin.castSucc).symm ho

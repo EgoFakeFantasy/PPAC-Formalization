@@ -3,13 +3,11 @@ Use the additive form of the source bounds and construct the actual bounded
 sum cuts. The source old point-margin consequence remains an explicit input;
 the inside/outside conclusions and the letter floor are not assumed. -/
 import PPAC.Migration.ConstructionCutAddition
-import PPAC.Migration.ConstructionProbeLetterFloorSyntax
+import PPAC.Migration.ConstructionProbeLetterFloor
 import PPAC.Migration.ConstructionProbeSharedIntersections
 
 namespace PPAC.Migration.ConstructionProbeCostBounds
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts ConstructionCutAddition
 open ConstructionProbeLetterFloor
 open ConstructionProbeAlphabet (InCone)
@@ -21,11 +19,7 @@ open ConstructionProbeSharedIntersections (ConditionalJoins)
 open ConstructionBaseMonoid (Divides)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Non-strict additive consequence of the source old HeightCost.point_margin. -/
 def PointBound (hM : FirstOrder.Theory.Models M nativeZF) (w D mul H C : M.Carrier .set) : Prop :=

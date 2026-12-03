@@ -22,15 +22,11 @@ theorem checked {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Exp
     (hb : Derives Γ (graph bound w env B)) (hs : Derives Γ (RestrictionSyntax.subset R w))
     (hc : Derives Γ (PureSyntaxTrace.closed w R)) (hp : Derives Γ (HornRuleSyntax.premise (head bound free child) w R env)) :
     Derives Γ (PureSyntaxTrace.formula w B (env free) (env child)) := by
-  let A := (graph (head bound free child) w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (.mem (Fin.last m) R.castSucc)
-  let Δ := Context.add A (Context.image Formula.raise Γ)
-  apply Derives.exE (p := A) hp
+  obtain_object A := (graph (head bound free child) w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (.mem (Fin.last m) R.castSucc)
+    from hp in Δ : Γ
   have hZ1 := ZFContext.under hZ A
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw A)
-  have hn1 : Derives Δ (environmentNat a w.castSucc (fun i => (env i).castSucc)) := of_eq (environmentNat_rename a w env Fin.castSucc) (under hn A)
-  have hb1 : Derives Δ (graph bound w.castSucc (fun i => (env i).castSucc) B.castSucc) := of_eq (graph_rename bound w B env Fin.castSucc) (under hb A)
-  have hs1 : Derives Δ (RestrictionSyntax.subset R.castSucc w.castSucc) := of_eq (RestrictionSyntax.subset_rename R w Fin.castSucc) (under hs A)
-  have hc1 : Derives Δ (PureSyntaxTrace.closed w.castSucc R.castSucc) := of_eq (PureSyntaxTrace.closed_rename w R Fin.castSucc) (under hc A)
+  move_facts (under · A) with [hw => hw1, hn => hn1 : environmentNat_rename, hb => hb1 : graph_rename,
+    hs => hs1 : RestrictionSyntax.subset_rename, hc => hc1 : PureSyntaxTrace.closed_rename]
   have hv (i : Fin a) : Derives Δ (graph (.var i) w.castSucc (fun j => (env j).castSucc) (env i).castSucc) := .conjI (environmentNat_at _ _ hn1 i) (.eqRefl _)
   have hA : Derives Δ A := .hyp (Or.inl rfl)
   have hi := HornExprConstructor.constructor_iff hZ1 3 4 (fields bound free child) w.castSucc (Fin.last m) (fun i => (env i).castSucc)

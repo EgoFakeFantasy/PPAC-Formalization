@@ -2,26 +2,20 @@
 place_not_isMax. Choose an INTERNAL order on the ACTUAL request product,
 then extend that SAME carrier by its already constructed WithTop codes.
 Reuse donor ordinal enumeration and native least-preimage/order-type kernels. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCompleteScheduleSyntax
 import PPAC.Migration.ExistingOrdinalEnumeration
 import PPAC.Migration.ConstructionDirectedCardinality
 
 namespace PPAC.Migration.ConstructionScheduleOrder
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingWithTopCarrier (Empty Single)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
-/-- Actual chosen source order on the Request x K product; object ZFC explicit. -/
-theorem exists_product_order (hM : FirstOrder.Theory.Models M nativeZF)
-    (hc : ConstructionDirectedCardinality.Choice (M := M)) (Requests K A : M.Carrier .set)
-    (_hA : ConstructionProbeLetters.Representatives Requests K A) :
+/-- Pull back an ordinal enumeration to a coded well-order on any set in the model. -/
+theorem exists_well_order (hM : FirstOrder.Theory.Models M nativeZF)
+    (hc : ConstructionDirectedCardinality.Choice (M := M)) (A : M.Carrier .set) :
     ∃ r, (Project.FirstOrderSemantics.reduct M).IsSetCodedWellOrder (KuratowskiZF.interpretation hM) r A := by
   let N := Project.FirstOrderSemantics.reduct M
   let I := KuratowskiZF.interpretation hM
@@ -87,6 +81,13 @@ theorem exists_product_order (hM : FirstOrder.Theory.Models M nativeZF)
       exact Or.inl (fun _ => Iff.rfl)
     · exact Or.inr ((rel x y).mpr ⟨hX x hx,hX y hy,a,b,he,hf,lt⟩)
 
+/-- Actual chosen source order on the Request x K product; object ZFC explicit. -/
+theorem exists_product_order (hM : FirstOrder.Theory.Models M nativeZF)
+    (hc : ConstructionDirectedCardinality.Choice (M := M)) (Requests K A : M.Carrier .set)
+    (_hA : ConstructionProbeLetters.Representatives Requests K A) :
+    ∃ r, (Project.FirstOrderSemantics.reduct M).IsSetCodedWellOrder (KuratowskiZF.interpretation hM) r A :=
+  exists_well_order hM hc A
+
 def Lt (r x y : M.Carrier .set) : Prop :=
   (¬ Empty x ∧ Empty y) ∨ ∃ p q, Single x p ∧ Single y q ∧ PureKuratowski.PairMember M p q r
 
@@ -97,17 +98,10 @@ def lt {m : Nat} (r x y : Fin m) : Project.Formula 1 m :=
       (.conj (ProjectSyntax.encode id (ForcingWithTopCarrier.single y.succ.succ 0))
         (ProjectSyntax.encode id (Source.SetLanguage.edge r.succ.succ 1 0))))))
 
-theorem lt_freeClosed {m : Nat} (r x y : Fin m) : (lt r x y).FreeClosed := by
-  simp -implicitDefEqProofs [lt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem lt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (r x y : Fin m) :
-    Project.Formula.satisfies env (lt r x y) ↔ Lt (env.bound r) (env.bound x) (env.bound y) := by
-  simp only [lt,Lt,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_exists_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingWithTopCarrier.empty_semantics,
-    ForcingWithTopCarrier.single_semantics,KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula lt {m} (r x y) ↔ Lt
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingWithTopCarrier.empty_semantics, ForcingWithTopCarrier.single_semantics, KuratowskiZF.source_edge]
 
 /-- Extend the actual chosen product order to the SAME accepted WithTop carrier. -/
 theorem exists_index_order (hM : FirstOrder.Theory.Models M nativeZF)

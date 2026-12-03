@@ -237,56 +237,6 @@ theorem conjunction_between {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (t
     (.weaken (fun _ h => Or.inr h) (of_eq (transferBetween_rename test w z a f b G R S y (old 2)) (HornBinderRules.under_body 2 hy B)))
     (.hyp (Or.inl rfl))
 
-/-- The actual AND row in each interpretation supplies both strict compiled
-children, so the shared child hypothesis can be applied at their original indices. -/
-theorem from_conjunction_compilations {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
-    (leftAtoms rightAtoms : ForcingAtomCode.Templates k) (R : Formula (k+2)) (H : Formula (k+1))
-    (w z f j a A B C n x y P Q b G : Fin m) (T S : Fin 2 → Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hn : Derives Γ (OrdinalSyntax.ordinal n))
-    (hA : Derives Γ (successor A a)) (hB : Derives Γ (successor B A)) (hC : Derives Γ (successor C B))
-    (head : Derives Γ (SyntaxLogicalSyntax.binaryCode 0 w x y n))
-    (left : Derives Γ (ForcingCodeRecursion.compiledFor leftAtoms R H w z f j a n P))
-    (right : Derives Γ (ForcingCodeRecursion.compiledFor rightAtoms R H w z f j a n Q))
-    (hG : Derives Γ (formulaCode w G z b))
-    (child : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (v X Y : Fin l), ZFContext.Evidence Δ →
-      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
-      Derives Δ (.mem v (r n)) →
-      Derives Δ (ForcingCodeRecursion.compiledFor leftAtoms R H (r w) (r z) (r f) (r j) (r a) v X) →
-      Derives Δ (ForcingCodeRecursion.compiledFor rightAtoms R H (r w) (r z) (r f) (r j) (r a) v Y) →
-      Derives Δ (transferBetween test (r w) (r z) (r a) (r f) (r b) (r G) (r ∘ T) (r ∘ S) (SyntaxAtomSyntax.two X Y))) :
-    Derives Γ (transferBetween test w z a f b G T S (SyntaxAtomSyntax.two P Q)) := by
-  let out := transferBetween test w z a f b G T S (SyntaxAtomSyntax.two P Q)
-  refine ForcingCodeBinary.with_compiled_childrenFor leftAtoms hZ 0 R H w z f j a A B C n P x y
-    hw hn hA hB hC head left out ?_
-  intro l Δ r X Y hZ₁ carry bounds atX atY leftAnd
-  refine ForcingCodeBinary.with_compiled_childrenFor rightAtoms hZ₁ 0 R H (r w) (r z) (r f) (r j)
-    (r a) (r A) (r B) (r C) (r n) (r Q) (r x) (r y)
-    (of_eq (omega_rename _ r) (carry hw)) (of_eq (OrdinalSyntax.ordinal_rename _ r) (carry hn))
-    (of_eq (successor_rename _ _ r) (carry hA)) (of_eq (successor_rename _ _ r) (carry hB))
-    (of_eq (successor_rename _ _ r) (carry hC))
-    (of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ r) (carry head))
-    (of_eq (ForcingCodeRecursion.compiled_renameFor _ _ _ _ _ _ _ _ _ _ r) (carry right)) (out.rename r) ?_
-  intro l₁ Ξ s U V hZ₂ move _ atU atV rightAnd
-  let ρ := s ∘ r
-  have pass {F : Formula m} (p : Derives Γ F) : Derives Ξ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (move (carry p))
-  have hx := child ρ (ρ x) (s X) U hZ₂ pass (move (.conjL bounds))
-    (of_eq (ForcingCodeRecursion.compiled_renameFor _ _ _ _ _ _ _ _ _ _ s) (move atX)) atU
-  have hy := child ρ (ρ y) (s Y) V hZ₂ pass (move (.conjR bounds))
-    (of_eq (ForcingCodeRecursion.compiled_renameFor _ _ _ _ _ _ _ _ _ _ s) (move atY)) atV
-  have shapeL : Derives Ξ (SyntaxLogicalSyntax.binaryCode 0 (ρ w) (s X) (s Y) (ρ P)) :=
-    of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ s) (move (.conjL leftAnd))
-  have shapeR : Derives Ξ (SyntaxLogicalSyntax.binaryCode 0 (ρ w) U V (ρ Q)) := .conjL rightAnd
-  have joined := conjunction_between hZ₂ test (ρ w) (ρ z) (ρ a) (ρ f) (ρ b) (ρ G)
-    (ρ ∘ T) (ρ ∘ S) (SyntaxAtomSyntax.two (ρ P) (ρ Q)) (SyntaxAtomSyntax.two (s X) U) (SyntaxAtomSyntax.two (s Y) V)
-    (of_eq (omega_rename _ ρ) (pass hw)) (of_eq (empty_rename _ ρ) (pass hz))
-    (of_eq (formulaCode_rename _ _ _ _ ρ) (pass hG))
-    (fun i => Fin.cases shapeL (fun u => Fin.cases shapeR (fun v => Fin.elim0 v) u) i) hx hy
-  have renamed := (transferBetween_rename test w z a f b G T S (SyntaxAtomSyntax.two P Q) ρ).trans
-    (congrArg (transferBetween test (ρ w) (ρ z) (ρ a) (ρ f) (ρ b) (ρ G) (ρ ∘ T) (ρ ∘ S))
-      (SyntaxAtomSyntax.two_map P Q ρ))
-  exact of_eq ((rename_comp out r s).trans renamed).symm joined
-
 /-- Apply the object induction predicate to the two actual compiler outputs. -/
 def comparisonAt {m l : Nat} (matrix : Formula (m+2)) (ρ : Fin m → Fin l) (X Y : Fin l) : Formula l :=
   matrix.rename (Fin.lastCases Y (Fin.lastCases X ρ))
@@ -362,8 +312,7 @@ private theorem implication_comparison {k m l : Nat} {base : Context m} {Γ : Co
   let r := s ∘ ρ
   have proofAt {F : Formula m} (h : Derives base F) : Derives Δ (F.rename r) :=
     of_eq (rename_comp F ρ s) (carry (baseProof h))
-  have pX := of_eq (comparisonAt_rename _ _ _ _ s) (carry hX)
-  have pY := of_eq (comparisonAt_rename _ _ _ _ s) (carry hY)
+  move_facts carry with [hX => pX, hY => pY]
   have negY := rules.negative r (s Y) (s Y') (u 0) (v 0) hZ₁ proofAt (.conjL dataL) (.conjL dataR) pY
   have body := rules.conjunction r (s X) (s X') (u 0) (v 0) (u 1) (v 1) hZ₁ proofAt
     (.conjL (.conjL (.conjR dataL))) (.conjL (.conjL (.conjR dataR))) pX negY
@@ -423,8 +372,7 @@ theorem binary_comparison {k m l : Nat} {base : Context m} {Γ : Context l} (hZ 
     let r := s ∘ ρ
     have proofAt {F : Formula m} (h : Derives base F) : Derives Δ (F.rename r) :=
       of_eq (rename_comp F ρ s) (carry (baseProof h))
-    have pX := of_eq (comparisonAt_rename _ _ _ _ s) (carry hX)
-    have pY := of_eq (comparisonAt_rename _ _ _ _ s) (carry hY)
+    move_facts carry with [hX => pX, hY => pY]
     have mp := implication_comparison hZ₁ rules r proofAt (s X) (s X') (s Y) (s Y') (u 0) (v 0)
       (.conjL dataL) (.conjL dataR) pX pY
     have mpr := implication_comparison hZ₁ rules r proofAt (s Y) (s Y') (s X) (s X') (u 1) (v 1)
@@ -663,73 +611,5 @@ theorem conjunction {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Fo
     Derives Γ (transfer test w z a f b G R S n) :=
   conjunction_between hZ test w z a f b G R S (fun _ => n) (fun _ => x) (fun _ => y)
     hw hz hg (fun _ => hc) hx hy
-
-private theorem compiled_conjunction {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (Reln : Source.Formula (k+2)) (Dom : Source.Formula (k+1))
-    (w z f j a A B C n c x y cx cy : Fin m)
-    (hi : Derives Γ (ForcingCodeBinary.input 0 Reln Dom w z f j a A B C n c x y cx cy)) :
-    Derives Γ (SyntaxLogicalSyntax.binaryCode 0 w cx cy c) :=
-  .conjL (ForcingCodeBinary.binary hZ 0 Reln Dom w z f j a A B C n c x y cx cy
-    (.conjL hi) (.conjL (.conjR hi)) (.conjL (.conjR (.conjR hi)))
-    (.conjL (.conjR (.conjR (.conjR hi)))) (.conjL (.conjR (.conjR (.conjR (.conjR hi)))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR hi))))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hi)))))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hi))))))))
-    (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR hi)))))))))
-
-/-- Compare the original conjunction output with the conjunction of the two
-transported formulas. The ambient AND is read from the original compilation. -/
-theorem source_step_between {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
-    (Reln : Source.Formula (k+2)) (Dom : Source.Formula (k+1))
-    (w z f j a A B C n c x y cx cy c' cx' cy' b G : Fin m) (R S : Fin 2 → Fin m)
-    (hz : Derives Γ (empty z)) (hg : Derives Γ (formulaCode w G z b))
-    (hi : Derives Γ (ForcingCodeBinary.input 0 Reln Dom w z f j a A B C n c x y cx cy))
-    (other : Derives Γ (SyntaxLogicalSyntax.binaryCode 0 w cx' cy' c'))
-    (hx : Derives Γ (transferBetween test w z a f b G R S (SyntaxAtomSyntax.two cx cx')))
-    (hy : Derives Γ (transferBetween test w z a f b G R S (SyntaxAtomSyntax.two cy cy'))) :
-    Derives Γ (transferBetween test w z a f b G R S (SyntaxAtomSyntax.two c c')) :=
-  conjunction_between hZ test w z a f b G R S (SyntaxAtomSyntax.two c c')
-    (SyntaxAtomSyntax.two cx cx') (SyntaxAtomSyntax.two cy cy') (.conjL hi) hz hg
-    (fun i => Fin.cases (compiled_conjunction hZ Reln Dom w z f j a A B C n c x y cx cy hi)
-      (fun j => Fin.cases other (fun u => Fin.elim0 u) j) i) hx hy
-
-theorem source_step {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
-    (Reln : Source.Formula (k+2)) (Dom : Source.Formula (k+1))
-    (w z f j a A B C n c x y cx cy b G : Fin m) (R S : Fin 2 → Fin m)
-    (hz : Derives Γ (empty z)) (hg : Derives Γ (formulaCode w G z b))
-    (hi : Derives Γ (ForcingCodeBinary.input 0 Reln Dom w z f j a A B C n c x y cx cy))
-    (hx : Derives Γ (transfer test w z a f b G R S cx))
-    (hy : Derives Γ (transfer test w z a f b G R S cy)) :
-    Derives Γ (transfer test w z a f b G R S c) :=
-  conjunction hZ test w z a f b G R S c cx cy (.conjL hi) hz hg
-    (compiled_conjunction hZ Reln Dom w z f j a A B C n c x y cx cy hi) hx hy
-
-def sentence {k m} (target : Bool) (Reln : Source.Formula (k+2)) (Dom : Source.Formula (k+1))
-    (w z f j a A B C n c x y cx cy b G : Fin m) (R S : Fin 2 → Fin m) : Source.Sentence :=
-  ((empty z).imp ((formulaCode w G z b).imp
-    ((ForcingCodeBinary.input 0 Reln Dom w z f j a A B C n c x y cx cy).imp
-      ((transfer (OriginalAxiomCodeTest.test target) w z a f b G R S cx).imp
-        ((transfer (OriginalAxiomCodeTest.test target) w z a f b G R S cy).imp
-          (transfer (OriginalAxiomCodeTest.test target) w z a f b G R S c)))))).close
-
-theorem kernel_certificate {k m} (target : Bool) (Reln : Source.Formula (k+2)) (Dom : Source.Formula (k+1))
-    (w z f j a A B C n c x y cx cy b G : Fin m) (R S : Fin 2 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
-      (Translation.sentence (sentence target Reln Dom w z f j a A B C n c x y cx cy b G R S)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact source_step (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add
-    (ZFContext.add (ZFContext.source_ZF m) _) _) _) _) _) (OriginalAxiomCodeTest.test target)
-    Reln Dom w z f j a A B C n c x y cx cy b G R S
-    (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))
-    (.hyp (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
-    (.hyp (Or.inr (Or.inr (Or.inl rfl))))
-    (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.ForcingConjunctionMono

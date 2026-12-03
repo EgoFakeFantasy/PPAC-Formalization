@@ -8,10 +8,7 @@ theorem member_ordinal {m} {Γ : Context m} (u c x : Fin m)
     (hu : Derives Γ (unionOf u c)) (hc : Derives Γ (ordinals c)) (hx : Derives Γ (.mem x u)) :
     Derives Γ (ordinal x) := by
   have hex := Derives.impE (.conjL (union_at u c x hu)) hx
-  let W := (Formula.mem (Fin.last m) c.castSucc).conj (.mem x.castSucc (Fin.last m))
-  let Ξ := Context.add W (Context.image Formula.raise Γ)
-  change Derives Γ (.ex W) at hex
-  apply Derives.exE (p := W) hex
+  obtain_object [change] W := (Formula.mem (Fin.last m) c.castSucc).conj (.mem x.castSucc (Fin.last m)) from hex in Ξ : Γ
   have hc' : Derives Ξ (ordinals c.castSucc) := by
     simpa only [Formula.raise, ordinals_rename] using under hc W
   have hW : Derives Ξ W := .hyp (Or.inl rfl)
@@ -32,14 +29,8 @@ theorem member_members {m} {Γ : Context m} (u c x y : Fin m)
     (hu : Derives Γ (unionOf u c)) (hc : Derives Γ (ordinals c))
     (hx : Derives Γ (.mem x u)) (hy : Derives Γ (.mem y x)) : Derives Γ (.mem y u) := by
   have hex := Derives.impE (.conjL (union_at u c x hu)) hx
-  let W := (Formula.mem (Fin.last m) c.castSucc).conj (.mem x.castSucc (Fin.last m))
-  let Ξ := Context.add W (Context.image Formula.raise Γ)
-  change Derives Γ (.ex W) at hex
-  apply Derives.exE (p := W) hex
-  have hu' : Derives Ξ (unionOf u.castSucc c.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using under hu W
-  have hc' : Derives Ξ (ordinals c.castSucc) := by
-    simpa only [Formula.raise, ordinals_rename] using under hc W
+  obtain_object [change] W := (Formula.mem (Fin.last m) c.castSucc).conj (.mem x.castSucc (Fin.last m)) from hex in Ξ : Γ
+  move_facts (under · W) with [hu => hu' : unionOf_rename, hc => hc' : ordinals_rename]
   have hy' : Derives Ξ (.mem y.castSucc x.castSucc) := under hy W
   have hW : Derives Ξ W := .hyp (Or.inl rfl)
   have ha := Derives.impE (ordinals_at c.castSucc (Fin.last m) hc') (.conjL hW)
@@ -75,18 +66,9 @@ theorem exists_union {m} {Γ : Context m} (c : Fin m)
     (hu : Derives Γ (Source.SetLanguage.union.rename Fin.elim0))
     (hc : Derives Γ (ordinals c)) : Derives Γ (ordinalUnionExists c) := by
   have hex := union_instance c hu
-  let U := unionOf (Fin.last m) c.castSucc
-  let Ξ := Context.add U (Context.image Formula.raise Γ)
-  change Derives Γ (.ex U) at hex
-  apply Derives.exE (p := U) hex
-  have he' : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he U
-  have hf' : Derives Ξ (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hf U
-  have hs' : Derives Ξ ((Source.SetLanguage.separation OrdinalDifference.outsideMatrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hs U
-  have hc' : Derives Ξ (ordinals c.castSucc) := by
-    simpa only [Formula.raise, ordinals_rename] using under hc U
+  obtain_object [change] U := unionOf (Fin.last m) c.castSucc from hex in Ξ : Γ
+  move_facts (under · U) with [he => he' : closed_rename, hf => hf' : closed_rename, hs => hs' : closed_rename,
+    hc => hc' : ordinals_rename]
   have hU : Derives Ξ U := .hyp (Or.inl rfl)
   have ho := ordinal (Fin.last m) c.castSucc he' hf' hs' hU hc'
   have hl := UnionUpperBounds.least (Fin.last m) c.castSucc hU

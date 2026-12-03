@@ -14,76 +14,24 @@ open ForcingMapConditions (MapRel)
 open ForcingCollectedName (Admissible admissible Collected collected)
 open ForcingStabilizer (Action action)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
-open ReplacementPredicates (paramsUp rel)
 attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
 set_option autoImplicit false
 set_option maxRecDepth 8192
 universe u
 variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
-def familyHS {m : Nat} (rho : Fin 7 → Fin m) (G P F J f : Fin m) : Formula m :=
-  .all (.all ((Formula.mem (Fin.last m).castSucc J.castSucc.castSucc).imp
-    ((Source.SetLanguage.edge f.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).imp
-      (ForcingHS.hs actionFormula (paramsUp (paramsUp rho)) G.castSucc.castSucc
-        P.castSucc.castSucc F.castSucc.castSucc (Fin.last (m+1))))))
-
 def FamilyHS (v : Fin 7 → M.Carrier .set) (G P F J f : M.Carrier .set) : Prop :=
   ∀ i child, (Definitional.Project.FirstOrderSemantics.reduct M).mem i J →
     PureKuratowski.PairMember M i child f → ForcingHS.HS actionFormula v G P F child
-
-theorem familyHS_semantics {m : Nat} (env : Fin m → M.Carrier .set)
-    (rho : Fin 7 → Fin m) (G P F J f : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (familyHS rho G P F J f) ↔
-      FamilyHS (fun i => env (rho i)) (env G) (env P) (env F) (env J) (env f) := by
-  simp only [familyHS,FamilyHS,Formula.Realize,KuratowskiZF.source_edge,ForcingHS.hs_semantics (M := M),
-    paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def moveEntries {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (J f P a : Fin m) : Formula m :=
-  let up := paramsUp (paramsUp (paramsUp (paramsUp rho)))
-  let jj := J.castSucc.castSucc.castSucc.castSucc
-  let ff := f.castSucc.castSucc.castSucc.castSucc
-  let pp := P.castSucc.castSucc.castSucc.castSucc
-  let aa := a.castSucc.castSucc.castSucc.castSucc
-  let x := (Fin.last m).castSucc.castSucc.castSucc
-  let p := (Fin.last (m+1)).castSucc.castSucc
-  let y := (Fin.last (m+2)).castSucc
-  let q := Fin.last (m+3)
-  .all (.all (.all (.all ((admissible R up jj ff pp x p).imp
-    ((action pp aa x y).imp ((Source.SetLanguage.edge aa p q).imp (admissible R up jj ff pp y q)))))))
 
 def MoveEntries {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (J f P a : M.Carrier .set) : Prop :=
   ∀ child p image q, Admissible R env J f P child p → Action P a child image →
     PureKuratowski.PairMember M p q a → Admissible R env J f P image q
 
-theorem moveEntries_semantics {n m : Nat} (env : Fin m → M.Carrier .set) (R : Formula (n+2))
-    (rho : Fin n → Fin m) (J f P a : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (moveEntries R rho J f P a) ↔
-      MoveEntries R (fun i => env (rho i)) (env J) (env f) (env P) (env a) := by
-  simp only [moveEntries,MoveEntries,Formula.Realize,ForcingCollectedName.admissible_semantics (M := M),
-    ForcingStabilizer.action_semantics (M := M),KuratowskiZF.source_edge,paramsUp,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def permutes {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (ra : Fin 7 → Fin m)
-    (H J f P : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) H.castSucc).imp (.all
-    ((rel actionFormula (paramsUp (paramsUp ra)) (Fin.last m).castSucc (Fin.last (m+1))).imp
-      (moveEntries R (paramsUp (paramsUp rho)) J.castSucc.castSucc f.castSucc.castSucc
-        P.castSucc.castSucc (Fin.last (m+1))))))
-
 def Permutes {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set) (v : Fin 7 → M.Carrier .set)
     (H J f P : M.Carrier .set) : Prop :=
   ∀ g, (Definitional.Project.FirstOrderSemantics.reduct M).mem g H → ∀ a,
     MapRel actionFormula v g a → MoveEntries R env J f P a
-
-theorem permutes_semantics {n m : Nat} (env : Fin m → M.Carrier .set) (R : Formula (n+2))
-    (rho : Fin n → Fin m) (ra : Fin 7 → Fin m) (H J f P : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (permutes R rho ra H J f P) ↔
-      Permutes R (fun i => env (rho i)) (fun i => env (ra i)) (env H) (env J) (env f) (env P) := by
-  simp only [permutes,Permutes,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
-    moveEntries_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
 
 /-- Literal source contract: a moved selected family entry has a selected index. -/
 def IndexedPermutes {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set)
@@ -189,39 +137,5 @@ theorem collect_HS (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   · intro child p he
     obtain ⟨_,i,hi,hic,_⟩ := (ForcingCollectedName.edge_collected hM hn child p).mp he
     exact hfamily i child hi hic
-
-def sentence {n : Nat} (R : Formula (n+2)) (rho : Fin 7 → Fin n) (I K B w G F H J f : Fin n) : Source.Sentence :=
-  ((ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).imp
-    ((ForcingLabelPermutations.carrier I G).imp ((ForcingNormalFilter.normal I G F).imp
-      ((ForcingConjugationGraph.subgroup I G H).imp ((Formula.mem H F).imp
-        ((familyHS rho G (rho 6) F J f).imp ((permutes R id rho H J f (rho 6)).imp
-          (.ex ((collected R (paramsUp id) J.castSucc f.castSucc (rho 6).castSucc (Fin.last n)).conj
-            (ForcingHS.hs actionFormula (paramsUp rho) G.castSucc (rho 6).castSucc F.castSucc (Fin.last n))))))))))).close
-
-theorem models {n : Nat} (R : Formula (n+2)) (rho : Fin 7 → Fin n) (I K B w G F H J f : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence (sentence R rho I K B w G F H J f)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hG hF hH hHF hf hperm
-  have hp' := (ForcingProductFamily.presentation_semantics (M := M) env (rho 0) I K B w
-    (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).mp hp
-  have hG' := (ForcingLabelPermutations.carrier_semantics (M := M) env I G).mp hG
-  have hF' := (ForcingNormalFilter.normal_semantics (M := M) env I G F).mp hF
-  have hH' := (ForcingConjugationGraph.subgroup_semantics (M := M) env I G H).mp hH
-  have hf' := (familyHS_semantics (M := M) env rho G (rho 6) F J f).mp hf
-  have hperm' := (permutes_semantics (M := M) env R id rho H J f (rho 6)).mp hperm
-  obtain ⟨name,hn⟩ := ForcingCollectedName.exists_collected hM R env (env J) (env f) (env (rho 6))
-  have hHS := collect_HS hM R env (fun j => env (rho j)) hp' hG' hF' hH' hHF hf' hperm' hn
-  refine ⟨name,?_,?_⟩
-  · apply (ForcingCollectedName.collected_semantics (M := M) (Fin.lastCases name env) R (paramsUp id)
-      J.castSucc f.castSucc (rho 6).castSucc (Fin.last n)).mpr
-    simpa only [paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc,id_eq] using hn
-  · apply (ForcingHS.hs_semantics (M := M) (Fin.lastCases name env) actionFormula (paramsUp rho)
-      G.castSucc (rho 6).castSucc F.castSucc (Fin.last n)).mpr
-    simpa only [paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc] using hHS
-
-theorem kernel_certificate {n : Nat} (R : Formula (n+2)) (rho : Fin 7 → Fin n) (I K B w G F H J f : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (sentence R rho I K B w G F H J f)) :=
-  ModelTransfer.derives (fun _ hM => models R rho I K B w G F H J f hM)
 
 end PPAC.Migration.ForcingCollectedHS

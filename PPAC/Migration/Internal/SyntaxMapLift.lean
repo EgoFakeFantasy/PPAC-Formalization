@@ -59,9 +59,7 @@ theorem exists_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c k u
   let Δ := Context.add R (Context.image Formula.raise Γ)
   change Derives Γ (.ex R) at hk
   apply Derives.exE hk
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw R
-  have hu1 : Derives Δ (successor u.castSucc a.castSucc) := by simpa only [Formula.raise, successor_rename] using under hu R
-  have hv1 : Derives Δ (successor v.castSucc c.castSucc) := by simpa only [Formula.raise, successor_rename] using under hv R
+  move_facts (under · R) with [hw => hw1, hu => hu1 : successor_rename, hv => hv1 : successor_rename]
   have ho := exists_at_source (ZFContext.under hZ R) w.castSucc (Fin.last m) a.castSucc c.castSucc k.castSucc u.castSucc v.castSucc hw1 (.hyp (Or.inl rfl)) hu1 hv1
   simpa only [Formula.raise, existsLiftCode_rename] using ho
 
@@ -74,8 +72,7 @@ theorem unique_at_source {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r 
   let Ξ := Context.add G (Context.image Formula.raise Γ)
   change Derives Γ (.ex G) at he
   apply Derives.exE he
-  have hk1 : Derives Ξ (encoded w.castSucc r.castSucc a.castSucc c.castSucc k.castSucc) := by simpa only [Formula.raise, encoded_rename] using under hk G
-  have hq1 : Derives Ξ (codedLift w.castSucc a.castSucc c.castSucc k.castSucc u.castSucc v.castSucc q.castSucc) := by simpa only [Formula.raise, codedLift_rename] using under hq G
+  move_facts (under · G) with [hk => hk1 : encoded_rename, hq => hq1]
   have hEq := at_source (ZFContext.under hZ G) _ _ _ _ _ _ _ _ hk1 hq1
   let H := (lifted w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc
     u.castSucc.castSucc v.castSucc.castSucc (Fin.last (m+1))).conj

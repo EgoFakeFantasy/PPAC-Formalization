@@ -64,26 +64,4 @@ theorem rw_successor_local_l (hKP : M.Models KP) {C U R V S : M.Domain} (hC : Rd
     Y, hb Y (by simp), E, hb E (by simp), hy, he, ha, hq, hp,
     rw_fold_cert_mono_l hd (hbT D (hb D (by simp)))⟩, hV, hS⟩
 
-/-- 微后继的同一 Σ₁ 公式可在非可容许的传递 rud 闭包内解释。 -/
-theorem rw_successor_absolute_l (hKP : M.Models KP) {C : M.Domain} (hC : Rd_closed_d C)
-    (hc : M.TransitiveSet C) (hn : Nonempty {x : M.Domain // M.mem x C}) (ρ : Env (rt_model_l C hn) 2)
-    (U V : (rt_model_l C hn).Domain) (hu : M.TransitiveSet U.val)
-    (hR : ∃ T, M.mem T C ∧ M.TransitiveSet T ∧ M.mem (ρ.bound 0).val T) :
-    rw_successor_s.schema.denote ρ U V ↔ Rw_successor_d U.val (ρ.bound 0).val V.val (ρ.bound 1).val := by
-  let η := image_env_l Subtype.val ρ
-  have matrix (B : (rt_model_l C hn).Domain) :
-      Formula.satisfies (((ρ.push U).push V).push B) rw_successor_s.matrix.body ↔
-        Rw_successor_cert_d B.val U.val (ρ.bound 0).val V.val (ρ.bound 1).val := by
-    apply (rt_model_delta_l hc hn rw_successor_s.matrix.delta0 _).trans
-    apply Iff.trans ?_ (rw_successor_matrix_l hKP η U.val V.val B.val)
-    exact Formula.closed_env_l _ rw_successor_s.matrix.freeClosed
-      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
-  rw [S1_binary.sat_l]
-  simp only [matrix]
-  constructor
-  · rintro ⟨B, h⟩; exact rw_successor_cert_sound_l h
-  · intro h
-    obtain ⟨B, hBC, _, hb, _⟩ := rw_successor_local_l hKP hC hc U.property hu hR h
-    exact ⟨⟨B, hBC⟩, hb⟩
-
 end YesMetaZFC.SetTheory.InnerModel

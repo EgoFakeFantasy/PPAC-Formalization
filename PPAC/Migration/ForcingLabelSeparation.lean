@@ -8,9 +8,7 @@ import PPAC.Migration.ForcingCheckReflection
 import PPAC.Migration.ConstructionCohenSeparation
 
 namespace PPAC.Migration.ForcingLabelSeparation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingAtomicRelations (Forces)
 open ForcingMapConditions (MapRel)
 open ForcingProductSymmetry (orderFormula orderFormula_semantics)
@@ -18,12 +16,8 @@ open ForcingProductFamily (Presentation)
 open ForcingLabelNames (Label)
 open ForcingCheckName (Checked)
 open ForcingProductBits (Bit)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 400000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem mem_label_of_bit (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
@@ -120,52 +114,5 @@ theorem label_not_equal (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   exact not_mem_label_of_bit hM env rho mul hp hm hc ht hBits hLeft hcx hx
     ((ForcingProductBits.bit_coe hzW' hz').mpr hneg)
     ((ForcingAtomicLaws.mem_congr_right hM hpre hEq').mpr hmRight)
-
-/-- All internal conditions, including top, and arbitrary internal ground
-coding injections are retained. The target set `values` only bounds the range
-of the already set-coded injection; it is universally quantified. -/
-def separationSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w one mul values c top lo hi root j l left right p : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (.neg (ProjectSyntax.encode id (ForcingSupportSize.small K w)))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection c K values))
-    (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty top))
-    (.imp (.mem (.bound lo) (.bound B))
-    (.imp (.mem (.bound hi) (.bound B))
-    (.imp (.neg (Project.Formula.extensionalEq (.bound lo) (.bound hi)))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection root (rho 0) I))
-    (.imp (.mem (.bound j) (.bound I))
-    (.imp (.mem (.bound l) (.bound I))
-    (.imp (.neg (Project.Formula.extensionalEq (.bound j) (.bound l)))
-    (.imp (ProjectSyntax.encode id (ForcingLabelNames.label (rho 6) K c top j hi left))
-    (.imp (ProjectSyntax.encode id (ForcingLabelNames.label (rho 6) K c top l hi right))
-    (.neg (ProjectSyntax.encode id (ForcingAtomicRelations.forces true (orderFormula (rho 0) mul) id (rho 6) left right p))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,Project.Formula.extensionalEq]
-
-theorem separation_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w one mul values c top lo hi root j l left right p : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (separationSentence rho I K B w one mul values c top lo hi root j l left right p)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingProductFamily.presentation_semantics (M := M),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingSupportSize.small_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M),ForcingLabelNames.label_semantics (M := M),
-    ForcingAtomicRelations.forces_semantics (M := M)]
-  exact label_not_equal hM env rho mul
-
-theorem separation_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w one mul values c top lo hi root j l left right p : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (separationSentence rho I K B w one mul values c top lo hi root j l left right p)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact separation_models rho I K B w one mul values c top lo hi root j l left right p hM
 
 end PPAC.Migration.ForcingLabelSeparation

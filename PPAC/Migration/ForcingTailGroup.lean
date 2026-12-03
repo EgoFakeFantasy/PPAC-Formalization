@@ -1,13 +1,12 @@
 /- Pinned CodeLinks.tailGroup/root_le_tailGroup/tailGroup_supported and
 ConcreteSystem.Chain.tailFixer/fixes_mem_stabilizer. The full internal set of
 coordinate permutations is separated; root and component conditions are proved. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingTailCovariance
 import PPAC.Migration.ForcingCohenRankConsumers
 
 namespace PPAC.Migration.ForcingTailGroup
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (Injection Small)
 open ForcingConditionGraphs (Permutation CompositionGraph InverseGraph)
 open ForcingLabelPermutations (Fixes Fixing)
@@ -16,11 +15,7 @@ open ForcingTailCovariance (TailFixes)
 open ConstructionComponentCarrier (Code)
 open ConstructionComponentCofinal (Chain EncodedCommon)
 open ConstructionFractionOrder (NatLe)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def TailGroup (w D G chain group : M.Carrier .set) : Prop :=
   ∀ pi, (Project.FirstOrderSemantics.reduct M).mem pi group ↔
@@ -30,18 +25,9 @@ def tailGroup {m : Nat} (w D G chain group : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound group.succ))
     (.conj (.mem (.bound 0) (.bound G.succ)) (ForcingTailCovariance.tailFixes w.succ D.succ 0 chain.succ)))
 
-theorem tailGroup_freeClosed {m : Nat} (w D G chain group : Fin m) :
-    (tailGroup w D G chain group).FreeClosed := by
-  simp -implicitDefEqProofs [tailGroup,Definitional.Formula.FreeClosed,ForcingTailCovariance.tailFixes_freeClosed]
-
-theorem tailGroup_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D G chain group : Fin m) :
-    Project.Formula.satisfies env (tailGroup w D G chain group) ↔
-      TailGroup (env.bound w) (env.bound D) (env.bound G) (env.bound chain) (env.bound group) := by
-  simp only [tailGroup,TailGroup,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ForcingTailCovariance.tailFixes_semantics hM]
-  rfl
+interpret_project_formula tailGroup {m} (w D G chain group) ↔ TailGroup
+  closed_with [ForcingTailCovariance.tailFixes_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, ForcingTailCovariance.tailFixes_semantics hM]
 
 theorem exists_tailGroup (hM : FirstOrder.Theory.Models M nativeZF) (w D G chain : M.Carrier .set) :
     ∃ group, TailGroup (M := M) w D G chain group := by
@@ -196,76 +182,5 @@ theorem tailGroup_supported (hM : FirstOrder.Theory.Models M nativeZF)
   intro pi hpi
   have h := (tailGroup_mem hM hm hJoins hq hJ hG hChain hGroup).mp hpi
   exact ⟨h.2.1,h.2.2.1⟩
-
-def stabilizes {m : Nat} (D I mul q root group : Fin m) : Project.Formula 1 m :=
-  .forallE (.imp (.mem (.bound 0) (.bound group.succ)) (.conj
-    (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph D.succ 0 q.succ q.succ))
-    (.existsE (.conj (ForcingComponentMove.move D.succ.succ I.succ.succ mul.succ.succ q.succ.succ 1 root.succ.succ 0)
-      (ConstructionComponentCofinal.encodedCommon D.succ.succ I.succ.succ mul.succ.succ q.succ.succ root.succ.succ 0)))))
-
-theorem stabilizes_freeClosed {m : Nat} (D I mul q root group : Fin m) :
-    (stabilizes D I mul q root group).FreeClosed := by
-  simp -implicitDefEqProofs [stabilizes,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ForcingComponentMove.move_freeClosed,ConstructionComponentCofinal.encodedCommon_freeClosed]
-
-theorem stabilizes_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q root group : Fin m) :
-    Project.Formula.satisfies env (stabilizes D I mul q root group) ↔
-      ∀ pi, (Project.FirstOrderSemantics.reduct M).mem pi (env.bound group) →
-        CompositionGraph (env.bound D) pi (env.bound q) (env.bound q) ∧
-          ∃ rootT, ForcingComponentMove.Move (env.bound D) (env.bound I) (env.bound mul) (env.bound q) pi (env.bound root) rootT ∧
-            EncodedCommon (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound root) rootT := by
-  simp only [stabilizes,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_exists_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingConditionGraphs.compositionGraph_semantics (M := M),
-    ForcingComponentMove.move_semantics hM,ConstructionComponentCofinal.encodedCommon_semantics hM,Project.Term.eval_bound]
-  rfl
-
-def constructionSentence {m : Nat} (w D I mul unit q zero root vertices chain G F mu r a U : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isOrdinal (.bound mu)) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small D mu))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul unit))
-    (.imp (ConstructionProbeSharedIntersections.conditionalJoins D mul)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q D I))
-    (.imp (ConstructionComponentCofinal.chain w D I mul q zero root vertices chain)
-    (.imp (ConstructionComponentCarrier.code root r a U)
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G))
-    (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F))
-    (.existsE (.existsE (.existsE (.conj
-      (tailGroup w.succ.succ.succ D.succ.succ.succ G.succ.succ.succ chain.succ.succ.succ 2) (.conj
-      (ProjectSyntax.encode id (ForcingSupportedNames.range D.succ.succ.succ r.succ.succ.succ 1)) (.conj
-      (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G.succ.succ.succ 1 0)) (.conj
-      (ProjectSyntax.encode id (Source.SetLanguage.subset 0 2)) (.conj
-      (ProjectSyntax.encode id (ForcingConjugationGraph.subgroup I.succ.succ.succ G.succ.succ.succ 2)) (.conj
-      (.mem (.bound 2) (.bound F.succ.succ.succ))
-      (stabilizes D.succ.succ.succ I.succ.succ.succ mul.succ.succ.succ q.succ.succ.succ root.succ.succ.succ 2))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,Project.Formula.isOrdinal,
-      ProjectSyntax.freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,
-      ConstructionComponentCofinal.chain_freeClosed,ConstructionComponentCarrier.code_freeClosed,
-      tailGroup_freeClosed,stabilizes_freeClosed]
-
-theorem construction_models {m : Nat} (w D I mul unit q zero root vertices chain G F mu r a U : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence w D I mul unit q zero root vertices chain G F mu r a U)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isOrdinal_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.small_semantics (M := M),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ForcingSupportSize.injection_semantics (M := M),ConstructionComponentCofinal.chain_semantics hM,
-    ConstructionComponentCarrier.code_semantics hM,ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingSupportFilter.filter_semantics (M := M),tailGroup_semantics hM,ForcingSupportedNames.range_semantics (M := M),
-    ForcingLabelPermutations.fixing_semantics (M := M),ForcingLabelPermutations.subset_semantics (M := M),
-    ForcingConjugationGraph.subgroup_semantics (M := M),stabilizes_semantics hM,Project.Term.eval_bound]
-  exact fun hw hMu hD hm hJoins hq hChain hCode hG hF =>
-    tailGroup_supported hM hw hMu hD hm hJoins hq hChain hCode hG hF
-
-theorem construction_kernel_certificate {m : Nat} (w D I mul unit q zero root vertices chain G F mu r a U : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence w D I mul unit q zero root vertices chain G F mu r a U)) :=
-  ModelTransfer.derives (fun _ hM => construction_models w D I mul unit q zero root vertices chain G F mu r a U hM)
 
 end PPAC.Migration.ForcingTailGroup

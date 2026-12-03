@@ -17,9 +17,8 @@ theorem property_rename {m k} (w n : Fin m) (ρ : Fin m → Fin k) :
     (property w n).rename ρ = property (ρ w) (ρ n) := by
   simp only [property, Formula.rename, Formula.iff, LookupTableExecutionSyntax.executed_rename, StrictLookupSyntax.returned_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem earlier_rename {m k} (w n : Fin m) (ρ : Fin m → Fin k) :
-    (earlier w n).rename ρ = earlier (ρ w) (ρ n) := by
-  simp only [earlier, Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename earlier {m k} (w n) with ρ using
+  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem property_at {m} {Γ : Context m} (w n i y : Fin m) (hp : Derives Γ (property w n)) (hi : Derives Γ (.mem i w)) :
     Derives Γ ((LookupTableExecutionSyntax.executed w n i y).iff (StrictLookupSyntax.returned w n i y)) := by

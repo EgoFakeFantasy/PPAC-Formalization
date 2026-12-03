@@ -17,9 +17,7 @@ def data {m} (w a b c d C D R S I J : Fin m) (v : Fin 6 → Fin m) : Formula m :
     ((SyntaxTermImagePushBoth.both w I J c d C D (v 0) (v 1) a b (v 2) (v 3)).conj
       (encodings w (v 2) (v 3) a b C D (v 4) (v 5)))
 
-theorem data_rename {m l} (w a b c d C D R S I J : Fin m) (v : Fin 6 → Fin m) (ρ : Fin m → Fin l) :
-    (data w a b c d C D R S I J v).rename ρ =
-      data (ρ w) (ρ a) (ρ b) (ρ c) (ρ d) (ρ C) (ρ D) (ρ R) (ρ S) (ρ I) (ρ J) (fun i => ρ (v i)) := by
+derive_rename data {m l} (w a b c d C D R S I J : Fin m) (v : Fin 6 → Fin m) (ρ : Fin m → Fin l) by
   simp only [data, Formula.rename, encodings_rename, SyntaxTermImagePushBoth.both_rename]
 
 def body {m} (w a b c d C D R S I J : Fin m) : Formula (m+6) :=
@@ -29,10 +27,7 @@ def body {m} (w a b c d C D R S I J : Fin m) : Formula (m+6) :=
 def produced {m} (w a b c d C D R S I J : Fin m) : Formula m :=
   existsMany 6 (body w a b c d C D R S I J)
 
-theorem produced_rename {m l} (w a b c d C D R S I J : Fin m) (ρ : Fin m → Fin l) :
-    (produced w a b c d C D R S I J).rename ρ =
-      produced (ρ w) (ρ a) (ρ b) (ρ c) (ρ d) (ρ C) (ρ D) (ρ R) (ρ S) (ρ I) (ρ J) := by
-  simp only [produced, existsMany_rename, body, data_rename, lift_old, lift_slot]
+derive_rename produced {m l} (w a b c d C D R S I J) with ρ using [existsMany_rename, body, data_rename, lift_old, lift_slot]
 
 private theorem at_push {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a b c d C D R S I J r s g h : Fin m)
@@ -44,9 +39,8 @@ private theorem at_push {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   apply HornBinderRules.eliminate_many 2 E _
     (SyntaxMixedImageCodePairs.exists_codes hZ w g h a b C D hw
       (SyntaxTermImagePushBoth.target_maps w I J c d C D r s a b g h hp))
-  have he2 := of_eq (encodings_rename w r s a b c d R S (old 2)) (HornBinderRules.under_body 2 he E)
-  have hp2 := of_eq (SyntaxTermImagePushBoth.both_rename w I J c d C D r s a b g h (old 2))
-    (HornBinderRules.under_body 2 hp E)
+  move_facts (HornBinderRules.under_body 2 · E) with [he => he2 : encodings_rename,
+    hp => hp2 : SyntaxTermImagePushBoth.both_rename]
   have hE : Derives Δ E := .hyp (Or.inl rfl)
   have hd : Derives Δ (data (old 2 w) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 C) (old 2 D)
       (old 2 R) (old 2 S) (old 2 I) (old 2 J)
@@ -81,9 +75,8 @@ theorem produce {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b c d C D
     (hw : Derives Γ (omega w)) (hm : Derives Γ (SyntaxIndexMapSyntax.maps w I J c d C D))
     (ht : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w a b c d R S)) :
     Derives Γ (produced w a b c d C D R S I J) := by
-  let E := encodings (old 2 w) (slot 2 0) (slot 2 1) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 R) (old 2 S)
-  let Δ := Context.add E (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 E _ (SyntaxMixedImageCodePairs.exists_graphs hZ w a b c d R S hw ht)
+  obtain_objects 2, E := encodings (old 2 w) (slot 2 0) (slot 2 1) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 R) (old 2 S)
+    from (SyntaxMixedImageCodePairs.exists_graphs hZ w a b c d R S hw ht) in Δ : Γ
   have ho := at_graphs (HornBinderRules.zf_body 2 hZ E)
     (old 2 w) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 C) (old 2 D)
     (old 2 R) (old 2 S) (old 2 I) (old 2 J) (slot 2 0) (slot 2 1)
@@ -194,13 +187,7 @@ private theorem term_diagram {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hf : Derives Γ (frame w a b c d C D R S I J F G P Q I2 J2 R2 S2 v)) :
     Derives Γ (ForcingTermDiagram.diagram w (four a c C C) (four b d D D)
       (four R P R2 (v 4)) (four S Q S2 (v 5))) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let E := (ForcingTermDiagram.step (old 5 w) (four (old 5 a) (old 5 c) (old 5 C) (old 5 C))
+  assume_object [5] E : (ForcingTermDiagram.step (old 5 w) (four (old 5 a) (old 5 c) (old 5 C) (old 5 C))
       (four (old 5 b) (old 5 d) (old 5 D) (old 5 D))
       (four (old 5 R) (old 5 P) (old 5 R2) (old 5 (v 4))) (four (old 5 S) (old 5 Q) (old 5 S2) (old 5 (v 5)))
       0 (slot 5 0) (slot 5 1)).conj
@@ -215,9 +202,7 @@ private theorem term_diagram {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
         (ForcingTermDiagram.step (old 5 w) (four (old 5 a) (old 5 c) (old 5 C) (old 5 C))
       (four (old 5 b) (old 5 d) (old 5 D) (old 5 D))
       (four (old 5 R) (old 5 P) (old 5 R2) (old 5 (v 4))) (four (old 5 S) (old 5 Q) (old 5 S2) (old 5 (v 5)))
-      3 (slot 5 0) (slot 5 4))))
-  let Δ := Context.add E (raisedContext 5 Γ)
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+      3 (slot 5 0) (slot 5 4)))) in_context Δ := (raisedContext 5 Γ) with_fact hE
   have h5 := of_eq (frame_rename w a b c d C D R S I J F G P Q I2 J2 R2 S2 v (old 5))
     (HornBinderRules.under_body 5 hf E)
   have hZ5 := HornBinderRules.zf_body 5 hZ E
@@ -264,11 +249,7 @@ def comparisonInput {m} (w a b c d C D R S I J F G P Q n u t o : Fin m) (v : Fin
         ((SyntaxMixedFormulaJudgmentSyntax.substituted w P Q c d C D u t).conj
           (SyntaxMixedFormulaJudgmentSyntax.substituted w (v 4) (v 5) a b C D n o)))))
 
-theorem comparisonInput_rename {m l} (w a b c d C D R S I J F G P Q n u t o : Fin m)
-    (v : Fin 6 → Fin m) (ρ : Fin m → Fin l) :
-    (comparisonInput w a b c d C D R S I J F G P Q n u t o v).rename ρ =
-      comparisonInput (ρ w) (ρ a) (ρ b) (ρ c) (ρ d) (ρ C) (ρ D) (ρ R) (ρ S) (ρ I) (ρ J)
-        (ρ F) (ρ G) (ρ P) (ρ Q) (ρ n) (ρ u) (ρ t) (ρ o) (fun i => ρ (v i)) := by
+derive_rename comparisonInput {m l} (w a b c d C D R S I J F G P Q n u t o : Fin m) (v : Fin 6 → Fin m) (ρ : Fin m → Fin l) by
   simp only [comparisonInput, Formula.rename, omega_rename, data_rename,
     IndexTermRenameTransportSyntax.realization_rename, SyntaxMixedFormulaJudgmentSyntax.substituted_rename]
 
@@ -281,16 +262,12 @@ theorem compare {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hr := Derives.conjL (.conjR (.conjR hi))
   have hm := IndexTermRenameTransportSyntax.index_maps _ _ _ _ _ _ _ _ _ _ _ hr
   have hc := SyntaxIndexMapSyntax.target_contexts w I J c d C D hm
-  let E := SyntaxIdentityMapSyntax.identityCode w.castSucc C.castSucc (Fin.last m)
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) (SyntaxIdentityCode.exists_code hZ w C hw (.conjL hc))
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := SyntaxIdentityMapSyntax.identityCode w.castSucc C.castSucc (Fin.last m)
+    from (SyntaxIdentityCode.exists_code hZ w C hw (.conjL hc)) in Δ : Γ
   have hZ1 := ZFContext.under hZ E
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw E)
-  let H := SyntaxIdentityMapSyntax.identityCode w.castSucc.castSucc D.castSucc.castSucc (Fin.last (m+1))
-  let Ξ := Context.add H (Context.image Formula.raise Δ)
-  apply Derives.exE (p := H) (SyntaxIdentityCode.exists_code hZ1 w.castSucc D.castSucc hw1 (under (.conjR hc) E))
-  have hH : Derives Ξ H := .hyp (Or.inl rfl)
+  obtain_object hH : H := SyntaxIdentityMapSyntax.identityCode w.castSucc.castSucc D.castSucc.castSucc (Fin.last (m+1))
+    from (SyntaxIdentityCode.exists_code hZ1 w.castSucc D.castSucc hw1 (under (.conjR hc) E)) in Ξ : Δ
   have hI : Derives Ξ (SyntaxIdentityMapSyntax.identityCode (old 2 w) (old 2 C) (slot 2 0)) :=
     of_eq (SyntaxIdentityMapSyntax.identityCode_rename w.castSucc C.castSucc (Fin.last m) Fin.castSucc) (under hE H)
   have hZ2 := ZFContext.under hZ1 H
@@ -327,33 +304,5 @@ theorem compare {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (old 4 n) (old 4 u) (old 4 t) (old 4 o) (fun i => old 4 (v i)) hf
     (.conjL (.conjR (.conjR (.conjR h4)))) (.conjL (.conjR (.conjR (.conjR (.conjR h4)))))
     (.conjR (.conjR (.conjR (.conjR (.conjR h4)))))
-
-def comparisonSentence {m} (w a b c d C D R S I J F G P Q n u t o : Fin m) (v : Fin 6 → Fin m) : Source.Sentence :=
-  ((comparisonInput w a b c d C D R S I J F G P Q n u t o v).imp (.equal t o)).close
-
-theorem comparison_kernel_certificate {m} (w a b c d C D R S I J F G P Q n u t o : Fin m) (v : Fin 6 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
-      (Translation.sentence (comparisonSentence w a b c d C D R S I J F G P Q n u t o v)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  exact compare (ZFContext.add (ZFContext.source_ZF m) _) w a b c d C D R S I J F G P Q n u t o v (.hyp (Or.inl rfl))
-
-def produceSentence {m} (w a b c d C D R S I J : Fin m) : Source.Sentence :=
-  (((omega w).conj ((SyntaxIndexMapSyntax.maps w I J c d C D).conj
-    (SyntaxMixedImageCodeSyntax.termLists w a b c d R S))).imp (produced w a b c d C D R S I J)).close
-
-theorem produce_kernel_certificate {m} (w a b c d C D R S I J : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (produceSentence w a b c d C D R S I J)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := (omega w).conj ((SyntaxIndexMapSyntax.maps w I J c d C D).conj
-    (SyntaxMixedImageCodeSyntax.termLists w a b c d R S))
-  have h : Derives (Context.add E (Source.SetLanguage.ZF.at m)) E := .hyp (Or.inl rfl)
-  exact produce (ZFContext.add (ZFContext.source_ZF m) E) w a b c d C D R S I J
-    (.conjL h) (.conjL (.conjR h)) (.conjR (.conjR h))
 
 end PPAC.Migration.ForcingReindexedImages

@@ -12,12 +12,8 @@ theorem forward {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence Γ)
   let Ξ := Context.add W (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_graphMember a h z _ hz
   have hAW := OrdinalRecursionContext.under_two hA W
-  have hsepW : Derives Ξ ((Source.SetLanguage.separation RestrictionSyntax.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using OrderedPairElimination.under_two hsep W
-  have haW : Derives Ξ (ordinal a.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using OrderedPairElimination.under_two ha W
-  have hhW : Derives Ξ (graph h.castSucc.castSucc a.castSucc.castSucc) := by
-    simpa only [Formula.raise, graph_rename] using OrderedPairElimination.under_two hh W
+  move_facts (OrderedPairElimination.under_two · W) with [hsep => hsepW : closed_rename, ha => haW : ordinal_rename,
+    hh => hhW : graph_rename]
   have hW : Derives Ξ W := .hyp (Or.inl rfl)
   have hl := HierarchyHistory.layer_of_edge hAW hsepW h.castSucc.castSucc a.castSucc.castSucc
     (Fin.last m).castSucc (Fin.last (m+1)) haW hhW (.conjL hW) (.conjL (.conjR hW))
@@ -35,10 +31,7 @@ theorem backward {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence Γ)
   have hAW := OrdinalRecursionContext.under_two hA W
   have hdW : Derives Ξ (OrdinalRecursionDeterminism.deterministic PowerUnionSyntax.matrix Fin.elim0) := by
     simpa only [Formula.raise, OrdinalRecursionDeterminism.deterministic_rename, empty_parameters] using OrderedPairElimination.under_two hd W
-  have haW : Derives Ξ (ordinal a.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using OrderedPairElimination.under_two ha W
-  have hhW : Derives Ξ (graph h.castSucc.castSucc a.castSucc.castSucc) := by
-    simpa only [Formula.raise, graph_rename] using OrderedPairElimination.under_two hh W
+  move_facts (OrderedPairElimination.under_two · W) with [ha => haW : ordinal_rename, hh => hhW : graph_rename]
   have hW : Derives Ξ W := .hyp (Or.inl rfl)
   have he := HierarchyHistory.edge_of_layer hAW h.castSucc.castSucc a.castSucc.castSucc
     (Fin.last m).castSucc (Fin.last (m+1)) hdW haW hhW (.conjL hW) (.conjL (.conjR hW))

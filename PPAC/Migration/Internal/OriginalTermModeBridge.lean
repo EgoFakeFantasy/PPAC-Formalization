@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectOriginalArgumentRun
+import PPAC.Migration.Internal.OriginalArgumentsRunEquation
 
 /-! 内部实际模式数码与原mode0/3项接口的精确桥；候选项/结果均任意内部对象。 -/
 namespace PPAC.Migration.Internal.OriginalTermModeBridge

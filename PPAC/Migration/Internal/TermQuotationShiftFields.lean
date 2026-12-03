@@ -21,11 +21,9 @@ theorem branch_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBoun
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply SyntaxRenameTermSyntax.eliminate_branch isBound w (SyntaxIndexMapSyntax.selectMap isBound U V) (SyntaxTermSyntax.limit isBound c d) n q _ hh
   have hZ2 := ZFContext.under_two hZ B
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (OrderedPairElimination.under_two hw B)
-  have hc2 : Derives Δ (SyntaxVariableSyntax.code isBound w.castSucc.castSucc i.castSucc.castSucc n.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxVariableSyntax.code_rename]) (OrderedPairElimination.under_two hc B)
-  have hi2 : Derives Δ (SyntaxNumeralSyntax.numeral k i.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (OrderedPairElimination.under_two hi B)
-  have hU2 : Derives Δ (SyntaxFreeShiftSyntax.shiftMap w.castSucc.castSucc c.castSucc.castSucc C.castSucc.castSucc U.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxFreeShiftSyntax.shiftMap_rename]) (OrderedPairElimination.under_two hU B)
-  have hV2 : Derives Δ (SyntaxIdentityMapSyntax.identityMap w.castSucc.castSucc d.castSucc.castSucc V.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxIdentityMapSyntax.identityMap_rename]) (OrderedPairElimination.under_two hV B)
+  move_facts (OrderedPairElimination.under_two · B) with [hw => hw2, hc => hc2 : SyntaxVariableSyntax.code_rename,
+    hi => hi2 : SyntaxNumeralSyntax.numeral_rename, hU => hU2 : SyntaxFreeShiftSyntax.shiftMap_rename,
+    hV => hV2 : SyntaxIdentityMapSyntax.identityMap_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have he := SyntaxVariableDecode.index_eq hZ2 isBound w.castSucc.castSucc (Fin.last m).castSucc i.castSucc.castSucc n.castSucc.castSucc hw2 (.conjL (.conjR (.conjR hB))) hc2
   have hnum := SyntaxNumeralSyntax.output_subst k i.castSucc.castSucc (Fin.last m).castSucc (eq_symm he) hi2

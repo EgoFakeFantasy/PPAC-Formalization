@@ -11,9 +11,8 @@ def property {m} (w a b u n : Fin m) : Formula m := .all (.all
       (sum w.castSucc.castSucc a.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))))
 def matrix : Formula 5 := property 0 1 2 3 4
 
-theorem property_rename {m k} (w a b u n : Fin m) (r : Fin m → Fin k) :
-    (property w a b u n).rename r = property (r w) (r a) (r b) (r u) (r n) := by
-  simp only [property, Formula.rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename property {m k} (w a b u n) with r using
+  [Formula.rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {m} (ρ : Fin 4 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) (ρ 2) (ρ 3) x := by
   have h0 : Fin.lastCases x ρ (0 : Fin 5) = ρ 0 := by
@@ -68,10 +67,8 @@ theorem step_point {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w 
   have huW := NaturalAdditionCore.closure _ _ _ _ hA.base.extensionality hw ha hab
   have hv0 := NaturalAdditionCore.exists_sum hA w b n hc hw hb hn
   have hy0 := NaturalAdditionCore.exists_sum hA w u n hc hw huW hn
-  let V := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc b.castSucc n.castSucc (Fin.last m))
-  let Ξ := Context.add V (Context.image Formula.raise Γ)
-  change Derives Γ (.ex V) at hv0
-  apply Derives.exE (p := V) hv0
+  obtain_object [change] V := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc b.castSucc n.castSucc (Fin.last m))
+    from hv0 in Ξ : Γ
   let Y := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (sum w.castSucc.castSucc u.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1)))
   let Δ := Context.add Y (Context.image Formula.raise Ξ)
   have hy0' : Derives Ξ (existsSum w.castSucc u.castSucc n.castSucc) := by
@@ -80,13 +77,8 @@ theorem step_point {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w 
   apply Derives.exE (p := Y) hy0'
   have lift {q : Formula m} (h : Derives Γ q) : Derives Δ q.raise.raise := under (under h V) Y
   have hA' : ArithmeticContext.Evidence Δ := ArithmeticContext.under (ArithmeticContext.under hA V) Y
-  have hc' : Derives Δ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by simpa only [Formula.raise, closed_rename] using lift hc
-  have hw' : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hab' : Derives Δ (sum w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc u.castSucc.castSucc) := by simpa only [Formula.raise, sum_rename] using lift hab
-  have hi' : Derives Δ (property w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc u.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, property_rename] using lift hi
-  have hs' : Derives Δ (successor s.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
-  have hv' : Derives Δ (sum w.castSucc.castSucc b.castSucc.castSucc s.castSucc.castSucc v.castSucc.castSucc) := by simpa only [Formula.raise, sum_rename] using lift hv
-  have hy' : Derives Δ (sum w.castSucc.castSucc u.castSucc.castSucc s.castSucc.castSucc y.castSucc.castSucc) := by simpa only [Formula.raise, sum_rename] using lift hy
+  move_facts lift with [hc => hc' : closed_rename, hw => hw', hab => hab' : sum_rename, hi => hi' : property_rename,
+    hs => hs' : successor_rename, hv => hv' : sum_rename, hy => hy' : sum_rename]
   have hV : Derives Δ V.raise := under (Derives.hyp (Γ := Ξ) (Or.inl rfl)) Y
   have hvs : Derives Δ (sum w.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc) := by
     simpa only [V, Formula.raise, Formula.rename, sum_rename] using Derives.conjR hV
@@ -114,11 +106,8 @@ theorem step_property {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) 
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
   have lift {q : Formula m} (h : Derives Γ q) : Derives Δ q.raise.raise := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)
   have hA' := ArithmeticContext.rename (ArithmeticContext.rename hA Fin.castSucc) Fin.castSucc
-  have hc' : Derives Δ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by simpa only [Formula.raise, closed_rename] using lift hc
-  have hw' : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hab' : Derives Δ (sum w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc u.castSucc.castSucc) := by simpa only [Formula.raise, sum_rename] using lift hab
-  have hi' : Derives Δ (property w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc u.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, property_rename] using lift hi
-  have hs' : Derives Δ (successor s.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
+  move_facts lift with [hc => hc' : closed_rename, hw => hw', hab => hab' : sum_rename, hi => hi' : property_rename,
+    hs => hs' : successor_rename]
   apply Derives.impI
   apply Derives.impI
   exact step_point (ArithmeticContext.add (ArithmeticContext.add hA' _) _) _ _ _ _ _ _ _ _ (add (add hc' _) _) (add (add hw' _) _)
@@ -143,9 +132,7 @@ theorem step {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a b u 
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
   have lift {q : Formula m} (h : Derives Γ q) : Derives Δ q.raise.raise := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)
   have hA' := ArithmeticContext.rename (ArithmeticContext.rename hA Fin.castSucc) Fin.castSucc
-  have hc' : Derives Δ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by simpa only [Formula.raise, closed_rename] using lift hc
-  have hw' : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hab' : Derives Δ (sum w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc u.castSucc.castSucc) := by simpa only [Formula.raise, sum_rename] using lift hab
+  move_facts lift with [hc => hc' : closed_rename, hw => hw', hab => hab' : sum_rename]
   apply Derives.impI
   apply Derives.impI
   apply Derives.impI

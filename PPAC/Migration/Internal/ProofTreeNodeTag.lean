@@ -8,10 +8,9 @@ open SyntaxRenameQuerySyntax (of_eq)
 def zeroTag {m} (w row : Fin m) : Formula m := .ex
   ((empty (Fin.last m)).conj (PairingProjectionSyntax.step true true w.castSucc row.castSucc (Fin.last m)))
 
-theorem zeroTag_rename {m l} (w row : Fin m) (ρ : Fin m → Fin l) :
-    (zeroTag w row).rename ρ = zeroTag (ρ w) (ρ row) := by
-  simp only [zeroTag, Formula.rename, empty_rename, PairingProjectionSyntax.step_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename zeroTag {m l} (w row) with ρ using
+  [Formula.rename, empty_rename, PairingProjectionSyntax.step_rename, Formula.liftRen, Fin.lastCases_last,
+   Fin.lastCases_castSucc]
 
 theorem node_empty_tag {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat)
     (w tag row : Fin m) (xs : Fin k → Fin m) (hw : Derives Γ (omega w))
@@ -20,8 +19,7 @@ theorem node_empty_tag {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Na
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply SyntaxNodeSyntax.eliminate_node k w tag xs row _ hr
   have hZ1 := ZFContext.under hZ B
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have ht1 := of_eq (empty_rename tag Fin.castSucc) (under ht B)
+  move_facts (under · B) with [hw => hw1, ht => ht1 : empty_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hp := SyntaxForests.range hZ1 k w.castSucc (fun i => (xs i).castSucc) (Fin.last m) hw1 (.conjL (.conjR hB))
   have hs := PairingProjection.selected_code true true w.castSucc tag.castSucc (Fin.last m) row.castSucc (.conjL hB) hp (.conjR (.conjR hB))
@@ -55,9 +53,7 @@ theorem local_at_zero {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.Ev
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (lift hz)
-    have hs1 := of_eq (PairingProjectionSyntax.step_rename true true w row z Fin.castSucc) (lift hs)
+    move_facts lift with [hw => hw1, hz => hz1 : empty_rename, hs => hs1 : PairingProjectionSyntax.step_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have he := PairingProjection.functional_point (ZFContext.under (ZFContext.add hZ E) B) true true w.castSucc row.castSucc (Fin.last m) z.castSucc hw1 (.conjL hB) hs1
     have ht := NaturalMultiplicationLaws.empty_subst z.castSucc (Fin.last m) (eq_symm he) hz1
@@ -75,12 +71,10 @@ theorem local_at_zero {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.Ev
 theorem local_iff {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.Evidence Γ) (w row code : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (SyntaxNodeSyntax.constructor 1 0 w (fun _ => code) row)) :
     Derives Γ ((ProofTreeRowLocalSyntax.localCondition test w row).iff (ProofAllNodeSyntax.table test w code)) := by
-  let B := (empty (Fin.last m)).conj (PairingProjectionSyntax.step true true w.castSucc row.castSucc (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (constructor_zero_tag hZ 1 w row (fun _ => code) hw hr)
+  obtain_object B := (empty (Fin.last m)).conj (PairingProjectionSyntax.step true true w.castSucc row.castSucc (Fin.last m))
+    from (constructor_zero_tag hZ 1 w row (fun _ => code) hw hr) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hr1 := of_eq (SyntaxNodeSyntax.constructor_rename 1 0 w (fun _ => code) row Fin.castSucc) (under hr B)
+  move_facts (under · B) with [hw => hw1, hr => hr1 : SyntaxNodeSyntax.constructor_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := RawCodeFieldAtConstructor.iff_trans (local_at_zero test hZ1 w.castSucc row.castSucc (Fin.last m) hw1 (.conjL hB) (.conjR hB))
     (ProofTreeNodeFieldLocal.atZero_iff test hZ1 w.castSucc row.castSucc code.castSucc hw1 hr1)

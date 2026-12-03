@@ -5,9 +5,7 @@ Consumer: reordered's selected/omitted cell steps and countable reordering. -/
 import PPAC.Migration.ConstructionFutureInduction
 
 namespace PPAC.Migration.ConstructionFutureTower
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionSelectedCellRestriction (Base)
 open ConstructionUnionPushout (Square)
 open ConstructionConservativeHull (Closure)
@@ -19,12 +17,8 @@ open ConstructionRealCuts (Subset)
 open ForcingConditionGraphs (function_unique function_input)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ConstructionProbeSharedIntersections (ConditionalJoins)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem sup_comm {V GV e A B F : M.Carrier .set} (h : Sup V GV e A B F) : Sup V GV e B A F :=
   ⟨h.1,h.2.2.1,h.2.1,fun D hD hBD hAD => h.2.2.2 D hD hAD hBD⟩

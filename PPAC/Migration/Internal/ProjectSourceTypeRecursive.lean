@@ -28,12 +28,8 @@ theorem at_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n v b 
   let Δ := Context.add H (Context.image Formula.raise Γ)
   apply Derives.exE (p := H) hh
   have hZ1 := ZFContext.under hZ H
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw H
-  have ha1 : Derives Δ (powerOf a.castSucc w.castSucc) := by simpa only [Formula.raise, powerOf_rename] using under ha H
-  have hc1 : Derives Δ (powerOf c.castSucc a.castSucc) := by simpa only [Formula.raise, powerOf_rename] using under hc H
-  have ho1 : Derives Δ (OrdinalSyntax.ordinal n.castSucc) := by simpa only [Formula.raise, OrdinalSyntax.ordinal_rename] using under ho H
-  have hv1 : Derives Δ (evaluation w.castSucc c.castSucc n.castSucc v.castSucc) := by
-    simpa only [Formula.raise, evaluation_rename] using under hv H
+  move_facts (under · H) with [hw => hw1, ha => ha1 : powerOf_rename, hc => hc1 : powerOf_rename,
+    ho => ho1 : OrdinalSyntax.ordinal_rename, hv => hv1 : evaluation_rename]
   have hH : Derives Δ H := .hyp (Or.inl rfl)
   have ht := ProjectSourceTypeJudgment.at_value hZ1 w.castSucc c.castSucc n.castSucc b.castSucc f.castSucc v.castSucc ho1 (under hn H) hv1
   have hs := at_state hZ1 w.castSucc a.castSucc c.castSucc b.castSucc f.castSucc (Fin.last m) n.castSucc v.castSucc hw1 ha1 hc1 (under hn H) (.conjL hH) (.conjR hH)
@@ -48,9 +44,7 @@ theorem recursive_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c n
     let Ξ := Context.add N Γ
     have hn : Derives Ξ N := .hyp (Or.inl rfl)
     have he := ProjectSourceTypeEvaluationExistence.at_natural (ZFContext.add hZ N) w c n (add hw N) hn
-    let V := evaluation w.castSucc c.castSucc n.castSucc (Fin.last m)
-    let Δ := Context.add V (Context.image Formula.raise Ξ)
-    apply Derives.exE (p := V) he
+    obtain_object V := evaluation w.castSucc c.castSucc n.castSucc (Fin.last m) from he in Δ : Ξ
     have hZ1 := ZFContext.under (ZFContext.add hZ N) V
     have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under (add hw N) V
     have ha1 : Derives Δ (powerOf a.castSucc w.castSucc) := by simpa only [Formula.raise, powerOf_rename] using under (add ha N) V

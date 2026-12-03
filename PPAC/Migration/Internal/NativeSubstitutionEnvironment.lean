@@ -14,15 +14,6 @@ theorem exists_environment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {sb
     (of_eq (by simp only [NativeSubstitutionImages.images_length]) ha)
     (of_eq (by simp only [NativeSubstitutionImages.images_length]) hb) hc hd
 
-theorem actual_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {sb sf tb tf : PureSyntaxQuotation.Ctx}
-    (σ : Mapping sb tb tf) (τ : Mapping sf tb tf) (w a b c d : Fin m) (hw : Derives Γ (omega w))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral sb.length a)) (hb : Derives Γ (SyntaxNumeralSyntax.numeral sf.length b))
-    (hc : Derives Γ (SyntaxNumeralSyntax.numeral tb.length c)) (hd : Derives Γ (SyntaxNumeralSyntax.numeral tf.length d)) :
-    Derives Γ (fiber σ τ w a b c d) :=
-  TermQuotationEnvironment.actual_fiber hZ _ _ w a b c d hw
-    (of_eq (by simp only [NativeSubstitutionImages.images_length]) ha)
-    (of_eq (by simp only [NativeSubstitutionImages.images_length]) hb) hc hd
-
 theorem at_lifted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {sb sf tb tf : PureSyntaxQuotation.Ctx}
     (σ : Mapping sb tb tf) (τ : Mapping sf tb tf) (w R S a b c d A C K H : Fin m) (hw : Derives Γ (omega w))
     (ha : Derives Γ (SyntaxNumeralSyntax.numeral sb.length a)) (hb : Derives Γ (SyntaxNumeralSyntax.numeral sf.length b))

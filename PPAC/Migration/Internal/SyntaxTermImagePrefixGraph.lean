@@ -19,9 +19,8 @@ theorem exists_prefix {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a c
   let Δ := Context.add G (Context.image Formula.raise Γ)
   have he1 : Derives Γ (.ex G) := of_eq (by simp only [G, matrix_graph, paramsUp, id_eq]) he
   apply Derives.exE (p := G) he1
-  have hf1 : Derives Δ (imageMap w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc) := of_eq (imageMap_rename w f a c d Fin.castSucc) (under hf G)
-  have hz1 : Derives Δ (SyntaxTermSyntax.term w.castSucc c.castSucc d.castSucc z.castSucc) := of_eq (SyntaxTermSyntax.term_rename w c d z Fin.castSucc) (under hz G)
-  have hA1 : Derives Δ (successor A.castSucc a.castSucc) := of_eq (successor_rename A a Fin.castSucc) (under hA G)
+  move_facts (under · G) with [hf => hf1 : imageMap_rename, hz => hz1 : SyntaxTermSyntax.term_rename,
+    hA => hA1 : successor_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hp : Derives Δ (prefixed w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc z.castSucc A.castSucc (Fin.last m)) :=
     .conjI hf1 (.conjI hz1 (.conjI hA1 (.conjI (.conjL hG) (.conjR hG))))
@@ -48,9 +47,7 @@ theorem edge_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f a c d z 
   apply Derives.conjI
   · apply Derives.impI
     exact .conjR (.impE (add (.conjL he) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    let V := value f a z i q
-    have hV : Derives (Context.add V Γ) V := .hyp (Or.inl rfl)
+  · assume_object V : value f a z i q with_fact hV
     have hi := SyntaxTermImagePrefixPoint.source_member (ZFContext.add hZ V) w f a z A i q
       (add hw V) (add (.conjL (.conjL hg)) V) (add (.conjL (.conjR (.conjR hg))) V) hV
     exact .impE (add (.conjR he) V) (.conjI hi hV)

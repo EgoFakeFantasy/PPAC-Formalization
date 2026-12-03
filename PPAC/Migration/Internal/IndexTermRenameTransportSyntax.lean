@@ -8,9 +8,8 @@ def realization {m} (w r s f g a b c d R S : Fin m) : Formula m :=
   (SyntaxVariableImageSyntax.mapped true w r a c d f).conj
     ((SyntaxVariableImageSyntax.mapped false w s b c d g).conj (SyntaxMixedImageCodeSyntax.encodings w f g a b c d R S))
 
-theorem realization_rename {m k} (w r s f g a b c d R S : Fin m) (ρ : Fin m → Fin k) :
-    (realization w r s f g a b c d R S).rename ρ = realization (ρ w) (ρ r) (ρ s) (ρ f) (ρ g) (ρ a) (ρ b) (ρ c) (ρ d) (ρ R) (ρ S) := by
-  simp only [realization, Formula.rename, SyntaxVariableImageSyntax.mapped_rename, SyntaxMixedImageCodeSyntax.encodings_rename]
+derive_rename realization {m k} (w r s f g a b c d R S) with ρ using
+  [Formula.rename, SyntaxVariableImageSyntax.mapped_rename, SyntaxMixedImageCodeSyntax.encodings_rename]
 
 theorem index_maps {m} {Γ : Context m} (w r s f g a b c d R S : Fin m)
     (he : Derives Γ (realization w r s f g a b c d R S)) : Derives Γ (SyntaxIndexMapSyntax.maps w r s a b c d) :=
@@ -35,9 +34,8 @@ theorem selected_encoded {m} {Γ : Context m} (isBound : Bool) (w r s f g a b c 
 def realizationExists {m} (w r s a b c d R S : Fin m) : Formula m := .ex (.ex
   (realization w.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc))
 
-theorem realizationExists_rename {m k} (w r s a b c d R S : Fin m) (ρ : Fin m → Fin k) :
-    (realizationExists w r s a b c d R S).rename ρ = realizationExists (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ R) (ρ S) := by
-  simp only [realizationExists, Formula.rename, realization_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename realizationExists {m k} (w r s a b c d R S) with ρ using
+  [Formula.rename, realization_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_realization {m} {Γ : Context m} (w r s f g a b c d R S : Fin m)
     (he : Derives Γ (realization w r s f g a b c d R S)) : Derives Γ (realizationExists w r s a b c d R S) := by

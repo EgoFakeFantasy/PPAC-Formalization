@@ -6,9 +6,7 @@ import PPAC.Migration.ForcingTailCovariance
 import PPAC.Migration.ForcingPersistentSelection
 
 namespace PPAC.Migration.ForcingPersistentCodes
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingSupportSize (MapsTo Injection)
 open ForcingProductFamily (Presentation)
@@ -17,12 +15,8 @@ open ConstructionComponentCarrier (Code)
 open ConstructionComponentCofinal (Chain)
 open ConstructionFractionOrder (NatLe)
 open ForcingPrincipalFilter (EqF)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Same {k : Nat} (R : Formula (k+2)) (env : Fin k → M.Carrier .set)
     (W w chain d a b : M.Carrier .set) : Prop :=
@@ -143,52 +137,6 @@ theorem same_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k m : Nat}
     ConstructionComponentCarrier.code_semantics hM,ForcingPrincipalFilter.eqF_semantics hM]
   rfl
 
-def lawsSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mul one q zero root vertices chain names a b c d e : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-      (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-        (.imp (Project.Formula.isOmega (.bound w))
-          (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain)
-            (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo a w names))
-              (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo b w names))
-                (.imp (.mem (.bound d) (.bound (rho 3)))
-                  (.imp (.mem (.bound e) (.bound (rho 3)))
-                    (.imp (Project.Formula.subset (.bound d) (.bound e))
-                      (.conj (same (orderFormula (rho 0) mul) id (rho 6) w chain d a a)
-                        (.conj (.imp (same (orderFormula (rho 0) mul) id (rho 6) w chain d a b)
-                          (same (orderFormula (rho 0) mul) id (rho 6) w chain d b a))
-                          (.conj (.imp (same (orderFormula (rho 0) mul) id (rho 6) w chain d a b)
-                            (.imp (same (orderFormula (rho 0) mul) id (rho 6) w chain d b c)
-                              (same (orderFormula (rho 0) mul) id (rho 6) w chain d a c)))
-                            (.imp (same (orderFormula (rho 0) mul) id (rho 6) w chain d a b)
-                              (same (orderFormula (rho 0) mul) id (rho 6) w chain e a b))))))))))))))
-  freeClosed := by
-    simp [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionComponentCofinal.chain_freeClosed,same_freeClosed]
-    exact Project.Formula.isOmega_freeClosed _ rfl
-
-theorem laws_models {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mul one q zero root vertices chain names a b c d e : Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (lawsSentence rho I K B w mul one q zero root vertices chain names a b c d e)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_subset_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ConstructionComponentCofinal.chain_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M),same_semantics hM]
-  intro hm hp hw hChain ha hb hd he hde
-  exact ⟨same_refl hM env rho mul hm hp hw hChain ha hd,
-    same_symm hM,fun hab hbc => same_trans hM env rho mul hm hp hw hChain hb hd hab hbc,
-    fun hab => same_mono hM env rho mul hm hp hChain he hde hab⟩
-
-theorem laws_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mul one q zero root vertices chain names a b c d e : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (lawsSentence rho I K B w mul one q zero root vertices chain names a b c d e)) :=
-  ModelTransfer.derives (fun _ hM => laws_models rho I K B w mul one q zero root vertices chain names a b c d e hM)
-
 
 theorem at_eq_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (Hdom : Formula (k+1)) (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
@@ -220,109 +168,5 @@ theorem at_eq_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     obtain ⟨rfl,rfl,rfl⟩ := ConstructionComponentCarrier.code_injective hc hc''
     exact hv'.1
   exact hxy.trans (ForcingLocalQuotient.equality_law hM env rho mul hm hp hg hri hD.2.2.2.2.2.1 sigma tau u v hs ht)
-
-theorem same_iff_represents_eq (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (Hdom : Formula (k+1)) (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
-    {I K B w one d G F g q bound labels E objects maps root gluePr Q zero vertices chain names a b x y : M.Carrier .set}
-    (hm : ForcingDiagramPoset.LeftCancelMonoid (env (rho 0)) (env mul) one)
-    (hp : Presentation (env (rho 0)) I K B w (env (rho 1)) (env (rho 2)) (env (rho 3)) (env (rho 4)) (env (rho 5)) (env (rho 6)))
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hd : (Project.FirstOrderSemantics.reduct M).mem d (env (rho 3)))
-    (hg : ForcingPrincipalFilter.Principal (env (rho 3)) d g)
-    (hChain : Chain w (env (rho 0)) I (env mul) q zero root vertices chain)
-    (ha : MapsTo w names a) (hb : MapsTo w names b)
-    (hAll : ForcingComponentGluing.AllFiberMaps (env (rho 0)) I (env mul) q objects maps root Q gluePr)
-    (hx : ForcingTailCodes.Represents (orderFormula (rho 0) mul) Hdom env (fun j => env (rho j)) I G F (env mul) g q bound labels E objects maps root gluePr w chain a x)
-    (hy : ForcingTailCodes.Represents (orderFormula (rho 0) mul) Hdom env (fun j => env (rho j)) I G F (env mul) g q bound labels E objects maps root gluePr w chain b y) :
-    Same (orderFormula (rho 0) mul) env (env (rho 6)) w chain d a b ↔ x = y := by
-  obtain ⟨N,hN,hx⟩ := hx
-  obtain ⟨L,hL,hy⟩ := hy
-  have hiff : ∀ i, (Project.FirstOrderSemantics.reduct M).mem i w → NatLe N i → NatLe L i →
-      (x = y ↔ ∃ vertex sigma tau r index U,
-        PureKuratowski.PairMember M i vertex chain ∧ PureKuratowski.PairMember M i sigma a ∧
-        PureKuratowski.PairMember M i tau b ∧ Code vertex r index U ∧
-        EqF (orderFormula (rho 0) mul) env (env (rho 6)) d r sigma tau) := by
-    intro i hi hNi hLi
-    obtain ⟨vertex,sigma,hv,hs,hAt⟩ := hx i hi hNi
-    obtain ⟨vertex',tau,hv',ht,hAt'⟩ := hy i hi hLi
-    have he := ForcingConditionGraphs.function_unique hChain.1.1 hv hv'
-    subst vertex'
-    have hAtCopy := hAt
-    obtain ⟨r,index,U,_,_,_,_,_,_,_,_,_,_,hc,_⟩ := hAtCopy
-    have hEq := (at_eq_iff hM Hdom env rho mul hm hp (ForcingPrincipalFilter.principal_filter hd hg) hAll hc hAt hAt').trans
-      (ForcingPrincipalFilter.eqG_principal hM env rho mul hm hp hd (chain_diagram hChain hv hc) hg)
-    constructor
-    · intro heq
-      exact ⟨vertex,sigma,tau,r,index,U,hv,hs,ht,hc,hEq.mp heq⟩
-    · rintro ⟨vertex',sigma',tau',r',index',U',hv',hs',ht',hc',heq⟩
-      have hvv := ForcingConditionGraphs.function_unique hChain.1.1 hv hv'
-      have hss := ForcingConditionGraphs.function_unique ha.1 hs hs'
-      have htt := ForcingConditionGraphs.function_unique hb.1 ht ht'
-      subst vertex'; subst sigma'; subst tau'
-      obtain ⟨rfl,rfl,rfl⟩ := ConstructionComponentCarrier.code_injective hc hc'
-      exact hEq.mpr heq
-  have join : ∀ n l, (Project.FirstOrderSemantics.reduct M).mem n w → (Project.FirstOrderSemantics.reduct M).mem l w →
-      ∃ j, (Project.FirstOrderSemantics.reduct M).mem j w ∧ NatLe n j ∧ NatLe l j := by
-    intro n l hn hl
-    rcases ConstructionFractionOrder.nat_compare hM hw hn hl with he | hnl | hln
-    · exact ⟨l,hl,Or.inl he,Or.inl rfl⟩
-    · exact ⟨l,hl,Or.inr hnl,Or.inl rfl⟩
-    · exact ⟨n,hn,Or.inl rfl,Or.inr hln⟩
-  obtain ⟨J,hJ,hNJ,hLJ⟩ := join N L hN hL
-  have ord := hw.members_areOrdinals (ModelTransfer.project_models_iff.mp hM)
-  constructor
-  · rintro ⟨T,hT,hSame⟩
-    obtain ⟨i,hi,hJi,hTi⟩ := join J T hJ hT
-    exact (hiff i hi (ZF.eqOrMem_trans (ord i hi) hNJ hJi) (ZF.eqOrMem_trans (ord i hi) hLJ hJi)).mpr (hSame i hi hTi)
-  · intro heq
-    refine ⟨J,hJ,?_⟩
-    intro i hi hJi
-    exact (hiff i hi (ZF.eqOrMem_trans (ord i hi) hNJ hJi) (ZF.eqOrMem_trans (ord i hi) hLJ hJi)).mp heq
-
-
--- Pinned same_iff_represents_eq: equality in the actual principal-filter gluing.
-def equalitySentence {k : Nat} (Hdom : Formula (k+1)) (rho : Fin 7 → Fin k)
-    (I K B w mul one d G F g q bound labels E objects maps root gluePr Q zero vertices chain names a b x y : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (.mem (.bound d) (.bound (rho 3)))
-    (.imp (ForcingPrincipalFilter.principal (rho 3) d g)
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo a w names))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo b w names))
-    (.imp (ForcingComponentGluing.allFiberMaps (rho 0) I mul q objects maps root Q gluePr)
-    (.imp (ForcingTailCodes.represents (orderFormula (rho 0) mul) Hdom id rho I G F mul g q bound labels E objects maps root gluePr w chain a x)
-    (.imp (ForcingTailCodes.represents (orderFormula (rho 0) mul) Hdom id rho I G F mul g q bound labels E objects maps root gluePr w chain b y)
-    (.iff (same (orderFormula (rho 0) mul) id (rho 6) w chain d a b)
-      (Project.Formula.extensionalEq (.bound x) (.bound y))))))))))))))
-  freeClosed := by
-    simp [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ForcingPrincipalFilter.principal_freeClosed,ConstructionComponentCofinal.chain_freeClosed,
-      ForcingComponentGluing.allFiberMaps_freeClosed,ForcingTailCodes.represents_freeClosed,same_freeClosed]
-    exact Project.Formula.isOmega_freeClosed _ rfl
-
-theorem equality_models {k : Nat} (Hdom : Formula (k+1)) (rho : Fin 7 → Fin k)
-    (I K B w mul one d G F g q bound labels E objects maps root gluePr Q zero vertices chain names a b x y : Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (equalitySentence Hdom rho I K B w mul one d G F g q bound labels E objects maps root gluePr Q zero vertices chain names a b x y)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ForcingPrincipalFilter.principal_semantics,ConstructionComponentCofinal.chain_semantics hM,
-    ForcingSupportSize.mapsTo_semantics (M := M),ForcingComponentGluing.allFiberMaps_semantics hM,
-    ForcingTailCodes.represents_semantics hM,same_semantics hM]
-  exact same_iff_represents_eq hM Hdom env rho mul
-
-theorem equality_kernel_certificate {k : Nat} (Hdom : Formula (k+1)) (rho : Fin 7 → Fin k)
-    (I K B w mul one d G F g q bound labels E objects maps root gluePr Q zero vertices chain names a b x y : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (equalitySentence Hdom rho I K B w mul one d G F g q bound labels E objects maps root gluePr Q zero vertices chain names a b x y)) :=
-  ModelTransfer.derives (fun _ hM => equality_models Hdom rho I K B w mul one d G F g q bound labels E objects maps root gluePr Q zero vertices chain names a b x y hM)
 
 end PPAC.Migration.ForcingPersistentCodes

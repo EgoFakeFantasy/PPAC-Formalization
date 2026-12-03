@@ -143,18 +143,6 @@ theorem preserve {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (v : Fin 9 �
   rw [implication_rename]
   exact from_open_refutation zf₁ (r ∘ v) _ (of_eq (input_move v r) (move (add data H))) (.conjL both) (.conjR both)
 
-def sentence : Sentence := ((input (id : Fin 9 → Fin 9)).imp
-  ((HenkinConditions.consistent 0 1 2 7 8).imp (HenkinConditions.consistent 0 1 4 5 8))).close
-
-theorem kernel_certificate : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence sentence) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  exact preserve (ZFContext.add (ZFContext.add (ZFContext.source_ZF _) _) _) id
-    (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
 open HornBinderSyntax (existsMany old slot)
 
 /-- Record the exact weakening and substitution at the fresh free variable.
@@ -202,9 +190,7 @@ theorem open_exists {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b bod
   refine ForcingExistentialTransfer.with_fresh_term zf w z b ow ez
     (.conjR (.conjR (FormulaCodeProperties.guards _ _ _ _ ty))) _ ?_
   intro l Δ r A B t zf₁ move ha hb fresh term
-  have ow₁ := of_eq (omega_rename _ r) (move ow)
-  have node := of_eq (singleCode_rename _ _ _ _ r) (move head)
-  have typed := of_eq (formulaCode_rename _ _ _ _ r) (move ty)
+  move_facts move with [ow => ow₁, head => node : singleCode_rename, ty => typed]
   have bodyType := Derives.conjR (.impE (.conjL (FormulaCodeKnownLogical.quantified_iff zf₁ false
     _ _ _ _ _ _ ow₁ node ha)) typed)
   have weak := SyntaxWeakenFreeOutput.exists_output zf₁ (r w) A (r b) B (r body) ow₁ (.conjI bodyType hb)
@@ -215,8 +201,7 @@ theorem open_exists {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b bod
   let σ := s ∘ r
   have pass {p : Formula m} (x : Derives Γ p) : Derives Ξ (p.rename σ) := of_eq (rename_comp p r s) (lift (move x))
   have ow₂ := of_eq (omega_rename _ σ) (pass ow)
-  have term₂ := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ s) (lift term)
-  have ha₂ := of_eq (successor_rename _ _ s) (lift ha)
+  move_facts lift with [term => term₂ : SyntaxTermSyntax.term_rename, ha => ha₂ : successor_rename]
   have ins := SyntaxTopFormulaExistence.instantiate_exists zf₂ (σ w) (σ z) (s B) (s A) (s t) (vs 0) ow₂
     (.conjI (.conjI term₂ ha₂) (SyntaxWeakenFreeOutput.target_type _ _ _ _ _ _ raised))
   rw [opened_move]
@@ -235,21 +220,6 @@ theorem open_exists {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b bod
   · exact of_eq (singleCode_rename _ _ _ _ ρ) (get head)
   · exact of_eq (PureQuotationSyntax.formula_rename _ _ _ ρ) (get q)
   · exact of_eq (HenkinConditions.consistent_rename _ _ _ _ _ ρ) (get consistent)
-
-def existenceSentence : Sentence := ((omega (0 : Fin 6)).imp ((empty 1).imp ((formulaCode 0 4 1 2).imp
-  ((singleCode 10 0 3 4).imp ((PureQuotationSyntax.formula (.falsum : PureSyntaxQuotation.Fm [] []) 0 5).imp
-    ((HenkinConditions.consistent 0 1 2 4 5).imp (opened 0 1 2 3 5))))))).close
-
-theorem exists_kernel : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence existenceSentence) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  repeat apply Derives.impI
-  exact open_exists (by repeat first | apply ZFContext.add | exact ZFContext.source_ZF _) 0 1 2 3 4 5
-    (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))))
-    (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))
-    (.hyp (Or.inr (Or.inr (Or.inr (Or.inl rfl))))) (.hyp (Or.inr (Or.inr (Or.inl rfl))))
-    (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 
 /-- At a state which proves an existential, retain its entire old diagram
 after the fresh variable is added. The new condition proves both projections. -/
@@ -358,20 +328,6 @@ theorem extend {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b D body e
     (of_eq (implication_rename test _ _ _ _ _ ρ) (get has))
     (of_eq (opening_move _ _ _ _ _ _ e) (tr o₂)) (of_eq (SyntaxWeakenFreeSyntax.weakened_rename _ _ _ _ _ _ e) (tr raised)) pair
 
-def guardedSentence : Sentence := ((omega (0 : Fin 7)).imp ((empty 1).imp ((formulaCode 0 3 1 2).imp
-  ((formulaCode 0 5 1 2).imp ((singleCode 10 0 4 5).imp
-    ((PureQuotationSyntax.formula (.falsum : PureSyntaxQuotation.Fm [] []) 0 6).imp
-    ((HenkinConditions.consistent 0 1 2 3 6).imp ((implication test 0 1 2 3 5).imp
-    (extension 0 1 2 3 4 6))))))))).close
-
-theorem extension_kernel : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence guardedSentence) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  repeat apply Derives.impI
-  apply extend (by repeat first | apply ZFContext.add | exact ZFContext.source_ZF _) 0 1 2 3 4 5 6
-  all_goals apply Derives.hyp; repeat first | exact Or.inl rfl | apply Or.inr
-
 /-- A single existential request either has an original refutation under D,
 or produces a consistent extension carrying both D and the fresh witness. -/
 def request {m} (w z b D body ex F : Fin m) : Formula m :=
@@ -404,18 +360,5 @@ theorem decide_exists {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b D
     exact of_eq (by simp only [Formula.instantiate,Formula.rename,HenkinConditions.positiveAt,binaryCode_rename,formulaCode_rename,HenkinConditions.consistent_rename,implication_rename,extension_move,
       Formula.liftRen,Fin.lastCases_last,Fin.lastCases_castSucc,id_eq]) (.conjI pos out)
   · exact .disjL (.hyp (Or.inl rfl))
-
-def requestSentence : Sentence := ((omega (0 : Fin 7)).imp ((empty 1).imp ((formulaCode 0 3 1 2).imp
-  ((formulaCode 0 5 1 2).imp ((singleCode 10 0 4 5).imp
-    ((PureQuotationSyntax.formula (.falsum : PureSyntaxQuotation.Fm [] []) 0 6).imp
-    (request 0 1 2 3 4 5 6))))))).close
-
-theorem request_kernel : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence requestSentence) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  repeat apply Derives.impI
-  apply decide_exists (by repeat first | apply ZFContext.add | exact ZFContext.source_ZF _) 0 1 2 3 4 5 6
-  all_goals apply Derives.hyp; repeat first | exact Or.inl rfl | apply Or.inr
 
 end PPAC.Migration.HenkinWitness

@@ -17,31 +17,8 @@ theorem rule_mem : ObjectTermSyntax.nilRule ∈ PureSyntaxRules.rules :=
 
 theorem nil_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w y : Fin m) (env : Fin a → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat a w env)) :
-    Derives Γ ((graph (Expr.list []) w env y).iff (StructuralListSyntax.nilCode w y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := graph (Expr.list []) w env y
-    have he := SyntaxForests.exists_forest (ZFContext.add hZ E) 0 w Fin.elim0 (add hw E) (.eqRefl w)
-    let B := (Formula.mem (Fin.last m) w.castSucc).conj (StructuralListSyntax.nilCode w.castSucc (Fin.last m))
-    let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
-    apply Derives.exE (p := B) he
-    have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under (add hw E) B)
-    have hn1 : Derives Δ (environmentNat a w.castSucc (fun i => (env i).castSucc)) := of_eq (environmentNat_rename a w env Fin.castSucc) (under (add hn E) B)
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    have hy1 : Derives Δ (graph (Expr.list []) w.castSucc (fun i => (env i).castSucc) y.castSucc) := of_eq (graph_rename _ w y env Fin.castSucc) (under hE B)
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
-    have heq := HornExprUnique.unique (ZFContext.under (ZFContext.add hZ E) B) (Expr.list []) _ _ _ _ hw1 hn1 hy1
-      (HornExprStructural.nil_graph _ _ _ (.conjR hB))
-    have hn0 := Derives.conjR hB
-    have heq0 := eq_symm heq
-    have hout : Derives Δ (StructuralListSyntax.nilCode w.castSucc y.castSucc) := by
-      let P := StructuralListSyntax.nilCode w.castSucc.castSucc (Fin.last (m+1))
-      have h0 : P.instantiate (Fin.last m) = StructuralListSyntax.nilCode w.castSucc (Fin.last m) := by simp only [P, Formula.instantiate, StructuralListSyntax.nilCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-      have h1 : P.instantiate y.castSucc = StructuralListSyntax.nilCode w.castSucc y.castSucc := by simp only [P, Formula.instantiate, StructuralListSyntax.nilCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-      exact of_eq h1 (Derives.eqSubst P heq0 (of_eq h0.symm hn0))
-    exact of_eq (StructuralListSyntax.nilCode_rename w y Fin.castSucc).symm hout
-  · apply Derives.impI
-    exact HornExprStructural.nil_graph w y env (.hyp (Or.inl rfl))
+    Derives Γ ((graph (Expr.list []) w env y).iff (StructuralListSyntax.nilCode w y)) :=
+  OriginalArgumentsNilValue.nil_iff hZ w y env hw hn
 
 theorem matrix_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f k n r R : Fin m)
     (env : Fin 2 → Fin m) (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 2 w env))
@@ -96,8 +73,7 @@ theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b
   let B := HornApplicationSyntax.body ObjectTermSyntax.nilRule w r R
   let Δ := Context.add B (raisedContext 2 Γ)
   apply HornApplicationRules.eliminate_application ObjectTermSyntax.nilRule w r R _ ha
-  have hw1 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw B)
-  have hr1 : Derives Δ (PureSyntaxTrace.argumentRow (old 2 w) (old 2 b) (old 2 f) (old 2 k) (old 2 n) (old 2 r)) := of_eq (PureSyntaxTrace.argumentRow_rename w b f k n r (old 2)) (HornBinderRules.under_body 2 hr B)
+  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw1, hr => hr1 : PureSyntaxTrace.argumentRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ht := matrix_sound (HornBinderRules.zf_body 2 hZ B) _ _ _ _ _ _ _ (slot 2) hw1 (.conjL hB) hr1 (.conjR (.conjR hB))
   exact of_eq (SyntaxMixedImageCodeSyntax.termList_rename w k b f n (old 2)).symm ht

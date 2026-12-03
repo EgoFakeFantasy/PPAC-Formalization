@@ -50,12 +50,6 @@ theorem v_step_unique_l (hE : Extensional M) {F V W} (hV : V_step_d I F V) (hW :
 
 theorem v_ordinal_l {α V} (h : V_d I α V) : M.IsOrdinal α := h.elim fun _ hF => hF.1.1.1
 
-theorem v_empty_l {e V} (he : ∀ x, ¬ M.mem x e) (hV : V_d I e V) : ∀ x, ¬ M.mem x V := by
-  obtain ⟨F, hF, hv⟩ := hV
-  intro x hx
-  obtain ⟨β, W, hβ, _⟩ := (hv x).mp hx
-  exact he β ((hF.1.2.2 β).mpr ⟨W, hβ⟩)
-
 namespace ZF
 
 /-- 对任意实际集合函数图，先前值域幂集之并都是模型内集合。 -/
@@ -123,10 +117,6 @@ theorem v_mono_l (hZF : M.Models ZF) {α β V W} (hV : V_d I α V) (hW : V_d I �
   obtain ⟨γ, U, hγ, hU, hxU⟩ := (v_unfold_l I hZF hV x).mp hx
   exact (v_unfold_l I hZF hW x).mpr ⟨γ, U, hαβ γ hγ, hU, hxU⟩
 
-theorem v_mem_l (hZF : M.Models ZF) {α β V W} (hV : V_d I α V) (hW : V_d I β W)
-    (hαβ : M.mem α β) : M.mem V W :=
-  (v_unfold_l I hZF hW V).mpr ⟨α, V, hαβ, hV, fun _ hx => hx⟩
-
 theorem v_transitive_l (hZF : M.Models ZF) {α V} (hV : V_d I α V) : M.TransitiveSet V := by
   intro x hx y hy
   obtain ⟨β, W, hβ, hW, hxW⟩ := (v_unfold_l I hZF hV x).mp hx
@@ -146,19 +136,6 @@ theorem v_successor_l (hZF : M.Models ZF) {α β V W} (hV : V_d I α V) (hW : V_
     exact fun y hy => v_mono_l I hZF hU hV hγα y (hxU y hy)
   · intro hx
     exact (v_unfold_l I hZF hW x).mpr ⟨α, V, hβ.predecessor_mem, hV, hx⟩
-
-/-- 没有最后索引时，当前层正是所有较早层的并；也包含零长度情形。 -/
-theorem v_limit_mem_l (hZF : M.Models ZF) {α V} (hV : V_d I α V)
-    (hlim : ∀ β, M.mem β α → ∃ γ, M.mem γ α ∧ M.mem β γ) (x) :
-    M.mem x V ↔ ∃ β W, M.mem β α ∧ V_d I β W ∧ M.mem x W := by
-  constructor
-  · intro hx
-    obtain ⟨β, W, hβ, hW, hxW⟩ := (v_unfold_l I hZF hV x).mp hx
-    obtain ⟨γ, hγ, hβγ⟩ := hlim β hβ
-    obtain ⟨U, hU⟩ := v_exists_l I hZF ((v_ordinal_l I hV).mem hγ)
-    exact ⟨γ, U, hγ, hU, (v_unfold_l I hZF hU x).mpr ⟨β, W, hβγ, hW, hxW⟩⟩
-  · rintro ⟨β, W, hβ, hW, hx⟩
-    exact v_mono_l I hZF hW hV ((v_ordinal_l I hV).transitive.memberSubset hβ) x hx
 
 end ZF
 end YesMetaZFC.SetTheory

@@ -7,9 +7,7 @@ import PPAC.Migration.ForcingLocalizedMaximum
 import PPAC.Migration.ForcingOrdinalChoice
 
 namespace PPAC.Migration.ForcingGroundFamilyChoice
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args2 args3)
 open ForcingFormula (Force)
@@ -24,12 +22,8 @@ open ForcingCohenConditions (Condition)
 open ForcingConditionGraphs (FunctionOn)
 open ForcingCheckName (Checked)
 open ForcingSupportingRoot (Code)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 private theorem checked_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Carrier .set)
     {I K B w G F t x checked : M.Carrier .set}
@@ -285,120 +279,5 @@ theorem ground_family_choice (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨_,_,ci',hci',hForce⟩ := hSelect i nu hif
   have eq := ForcingCheckName.unique hM hci' hci
   exact eq ▸ hForce
-
-def resultFormula {k : Nat} (rho : Fin 7 → Fin k) (G F Hq mul checkedX family zq : Fin k) : Project.Formula 1 k :=
-  .existsE (.conj (ProjectSyntax.encode id (ForcingHS.hs actionFormula (fun j => (rho j).succ) G.succ (rho 6).succ F.succ 0))
-    (.conj (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll (fun j => (rho j).succ) Hq.succ 0))
-      (ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) (fun j => j.succ)
-        (args3 0 checkedX.succ family.succ) (rho 6).succ zq.succ (Source.SetLanguage.choiceForFamily 0 1 2)))))
-
-theorem resultFormula_freeClosed {k : Nat} (rho : Fin 7 → Fin k) (G F Hq mul checkedX family zq : Fin k) :
-    (resultFormula rho G F Hq mul checkedX family zq).FreeClosed := by
-  simp -implicitDefEqProofs [resultFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem resultFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) k) (rho : Fin 7 → Fin k) (G F Hq mul checkedX family zq : Fin k) :
-    Project.Formula.satisfies env (resultFormula rho G F Hq mul checkedX family zq) ↔
-      ∃ graph, ForcingHS.HS actionFormula (fun j => env.bound (rho j)) (env.bound G) (env.bound (rho 6)) (env.bound F) graph ∧
-        Supported (fun j => env.bound (rho j)) (env.bound Hq) graph ∧
-        Force (orderFormula (rho 0) mul) (domain rho G F) env.bound (args3 graph (env.bound checkedX) (env.bound family))
-          (env.bound (rho 6)) (env.bound zq) (Source.SetLanguage.choiceForFamily 0 1 2) := by
-  simp only [resultFormula,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingHS.hs_semantics (M := M),
-    ForcingSupportedNames.supported_semantics (M := M),ForcingFormula.formula_semantics (M := M)]
-  simp only [SetTheory.Env.push,Fin.cases_zero,Fin.cases_succ,id_eq]
-  rfl
-
-def sentence {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa unit mark H C incoming base I K B G F mul index p q d0 Jp Hp Jq Hq z0 top X checkedX family zq : Fin k) :
-    Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    ([Project.Formula.isOmega (.bound w),
-      Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu),
-      ConstructionSaturationIndex.hartogs mu I,
-      ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu),
-      ConstructionSaturationCardinals.cardinalsF (rho 0) mul mark mu,
-      ConstructionSaturationMergers.allMergers w history kappa,
-      ConstructionTowerHistory.row history kappa (rho 0) mul unit mark H C incoming base kappa,
-      ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul unit),
-      ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)),
-      ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G),
-      ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F),
-      .mem (.bound mark) (.bound (rho 0)),
-      ForcingRootProbes.rootProbes index (rho 0) mul unit mark,
-      .neg (ProjectSyntax.encode id (ForcingSupportSize.small index w)),
-      ProjectSyntax.encode id (Source.SetLanguage.injection p (rho 0) I),
-      ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I),
-      ProjectSyntax.encode id (ForcingDiagramOrder.sub (rho 0) mul q mark p),
-      ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) p Jp),
-      ProjectSyntax.encode id (ForcingLabelPermutations.fixing G Jp Hp),
-      ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) q Jq),
-      ProjectSyntax.encode id (ForcingLabelPermutations.fixing G Jq Hq),
-      ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho Hp family),
-      ProjectSyntax.encode id (ForcingCohenConditions.condition (rho 2) w d0),
-      ForcingLocalRecordPullback.supported (rho 0) q d0,
-      ProjectSyntax.encode id (ForcingSupportingRoot.code z0 d0 p),
-      ProjectSyntax.encode id (ForcingWithTopCarrier.empty top),
-      ProjectSyntax.encode id (ForcingCheckName.checkName top X checkedX),
-      ProjectSyntax.encode id (ForcingSupportingRoot.code zq d0 q),
-      ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) id
-        (args2 family checkedX) (rho 6) z0 (Source.SetLanguage.nonemptyFamily 0 1))].foldr Definitional.Formula.imp
-      (resultFormula rho G F Hq mul checkedX family zq))
-  freeClosed := by
-    simp -implicitDefEqProofs [List.foldr,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,Project.Formula.isInfiniteCardinal,ConstructionSaturationIndex.hartogs_freeClosed,
-      ConstructionSaturationCardinals.cardinalsF_freeClosed,ConstructionSaturationMergers.allMergers_freeClosed,
-      ConstructionTowerHistory.row_freeClosed,ForcingRootProbes.rootProbes_freeClosed,
-      ForcingLocalRecordPullback.supported_freeClosed,resultFormula_freeClosed]
-
-theorem models {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa unit mark H C incoming base I K B G F mul index p q d0 Jp Hp Jq Hq z0 top X checkedX family zq : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (sentence rho w mu history kappa unit mark H C incoming base I K B G F mul index p q d0 Jp Hp Jq Hq z0 top X checkedX family zq)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [List.foldr,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ConstructionSaturationIndex.hartogs_semantics hM,ConstructionSaturationCardinals.cardinalsF_semantics hM,
-    ConstructionSaturationMergers.allMergers_semantics hM,ConstructionTowerHistory.row_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.small_semantics (M := M),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLabelPermutations.carrier_semantics (M := M),ForcingSupportFilter.filter_semantics (M := M),
-    ForcingRootProbes.rootProbes_semantics hM,ForcingSupportSize.injection_semantics (M := M),
-    ForcingDiagramOrder.sub_semantics (M := M),ForcingSupportedNames.range_semantics (M := M),
-    ForcingLabelPermutations.fixing_semantics (M := M),ForcingSupportedNames.supported_semantics (M := M),
-    ForcingCohenConditions.condition_semantics (M := M),ForcingLocalRecordPullback.supported_semantics hM,
-    ForcingSupportingRoot.code_semantics (M := M),ForcingWithTopCarrier.empty_semantics (M := M),
-    ForcingCheckName.checkName_semantics (M := M),ForcingFormula.formula_semantics (M := M),resultFormula_semantics hM,id_eq]
-  have hvec : (fun j => env (args2 family checkedX j)) = args2 (env family) (env checkedX) := by
-    funext j
-    exact Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)) j
-  rw [hvec]
-  exact ground_family_choice hM hChoice env rho w mu history kappa unit mark H C incoming base I K B G F mul index p q d0 Jp Hp Jq Hq z0 top X checkedX family zq
-
-/-- Native ZF's original kernel; the existing internal L interpretation
-discharges ground Choice, and all original source background guards remain. -/
-theorem kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa unit mark H C incoming base I K B G F mul index p q d0 Jp Hp Jq Hq z0 top X checkedX family zq : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (ConstructibleGround.relative
-      (sentence rho w mu history kappa unit mark H C incoming base I K B G F mul index p q d0 Jp Hp Jq Hq z0 top X checkedX family zq))) := by
-  apply ModelTransfer.derives
-  intro N hN
-  have hL := ConstructibleSource.model_zf hN
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hN)
-  obtain ⟨witness,_⟩ := ZF.exists_omega (ModelTransfer.project_models_iff.mp hL)
-  let env : Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hN)) 0 := ⟨Fin.elim0,fun _ => witness⟩
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hN
-  exact (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hL) _).mp
-    (models rho w mu history kappa unit mark H C incoming base I K B G F mul index p q d0 Jp Hp Jq Hq z0 top X checkedX family zq hL hChoice)
 
 end PPAC.Migration.ForcingGroundFamilyChoice

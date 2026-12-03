@@ -1,22 +1,17 @@
 /- Pinned rawHeight: an actual affine operation for the already accepted
 Raw evalHom. Native function construction supplies a total extension; on
 letters and cut values its equation is exactly offset + scale * value. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCutProduct
 import PPAC.Migration.ConstructionProbeHomEvaluationSyntax
 
 namespace PPAC.Migration.ConstructionProbeHeightOperation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionRealCuts
 open ConstructionProbeLetters (Representatives)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Affine (hM : FirstOrder.Theory.Models M nativeZF) (w Q O V s v y : M.Carrier .set) : Prop :=
   ∃ o d p, PureKuratowski.PairMember M s o O ∧ PureKuratowski.PairMember M s d V ∧
@@ -28,18 +23,11 @@ def affine {m : Nat} (w Q O V s v y : Fin m) : Project.Formula 1 m :=
       (.conj (ConstructionCutProduct.value w.succ.succ.succ Q.succ.succ.succ 1 v.succ.succ.succ 0)
         (ConstructionCutAddition.sumCut w.succ.succ.succ Q.succ.succ.succ 2 0 y.succ.succ.succ))))))
 
-theorem affine_freeClosed {m : Nat} (w Q O V s v y : Fin m) : (affine w Q O V s v y).FreeClosed := by
-  simp -implicitDefEqProofs [affine,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionCutProduct.value_freeClosed,ConstructionCutAddition.sumCut_freeClosed]
-
-theorem affine_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q O V s v y : Fin m) :
-    Project.Formula.satisfies env (affine w Q O V s v y) ↔
-      Affine hM (env.bound w) (env.bound Q) (env.bound O) (env.bound V) (env.bound s) (env.bound v) (env.bound y) := by
-  simp only [affine,Affine,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionCutProduct.value_semantics hM,ConstructionCutAddition.sumCut_semantics hM]
-  rfl
+interpret_project_formula affine {m} (w Q O V s v y) ↔ Affine hM
+  closed_with [ProjectSyntax.freeClosed, ConstructionCutProduct.value_freeClosed,
+    ConstructionCutAddition.sumCut_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionCutProduct.value_semantics hM, ConstructionCutAddition.sumCut_semantics hM]
 
 theorem affine_total (hM : FirstOrder.Theory.Models M nativeZF) {w Q R S O V s v : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
@@ -76,18 +64,10 @@ def operationCase {m : Nat} (w Q R S zero O V s v y : Fin m) : Project.Formula 1
     (.conj (.neg (.conj (.mem (.bound s) (.bound S)) (.mem (.bound v) (.bound R))))
       (Project.Formula.extensionalEq (.bound y) (.bound zero)))
 
-theorem operationCase_freeClosed {m : Nat} (w Q R S zero O V s v y : Fin m) :
-    (operationCase w Q R S zero O V s v y).FreeClosed := by
-  simp -implicitDefEqProofs [operationCase,Definitional.Formula.FreeClosed,affine_freeClosed]
-
-theorem operationCase_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R S zero O V s v y : Fin m) :
-    Project.Formula.satisfies env (operationCase w Q R S zero O V s v y) ↔
-      Case hM (env.bound w) (env.bound Q) (env.bound R) (env.bound S) (env.bound zero)
-        (env.bound O) (env.bound V) (env.bound s) (env.bound v) (env.bound y) := by
-  simp only [operationCase,Case,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound,affine_semantics hM]
+interpret_project_formula operationCase {m} (w Q R S zero O V s v y) ↔ Case hM
+  closed_with [affine_freeClosed]
+  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    affine_semantics hM]
 
 theorem case_unique (hM : FirstOrder.Theory.Models M nativeZF) {w Q R S zero O V s v y z : M.Carrier .set}
     (hO : MapsTo S R O) (hV : MapsTo S R V)

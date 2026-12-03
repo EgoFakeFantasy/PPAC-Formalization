@@ -45,21 +45,13 @@ theorem compatible {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (boundTag :
     (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R S a b c e A C K H))
     (hU : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w c C U)) (hV : Derives Γ (SyntaxIdentityMapSyntax.identityMap w e V))
     (hHead : Derives Γ (SyntaxMixedImageHead.head w C e z n)) : Derives Γ (AbstractOperationFrameSyntax.compatible boundTag w D A b K H) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let G := (Formula.mem (slot 3 0) (SyntaxTermSyntax.limit boundTag (old 3 A) (old 3 b))).conj
-    (SyntaxVariableSyntax.code boundTag (old 3 w) (slot 3 0) (slot 3 1))
-  let Δ := Context.add G (raisedContext 3 Γ)
+  assume_object [3] G : (Formula.mem (slot 3 0) (SyntaxTermSyntax.limit boundTag (old 3 A) (old 3 b))).conj
+    (SyntaxVariableSyntax.code boundTag (old 3 w) (slot 3 0) (slot 3 1)) in_context Δ := (raisedContext 3 Γ)
   have hZ3 := HornBinderRules.zf_body 3 hZ G
-  have hw3 : Derives Δ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (HornBinderRules.under_body 3 hw G)
-  have hF3 : Derives Δ (frame (old 3 w) (old 3 mode) (old 3 depth) (old 3 P) (old 3 a) (old 3 b) (old 3 c) (old 3 e) (old 3 R) (old 3 S)) := of_eq (frame_rename w mode depth P a b c e R S (old 3)) (HornBinderRules.under_body 3 hF G)
-  have hD3 : Derives Δ (successor (old 3 D) (old 3 depth)) := of_eq (successor_rename D depth (old 3)) (HornBinderRules.under_body 3 hD G)
-  have hl3 : Derives Δ (SyntaxCodedMixedBinderSyntax.lifted (old 3 w) (old 3 R) (old 3 S) (old 3 a) (old 3 b) (old 3 c) (old 3 e) (old 3 A) (old 3 C) (old 3 K) (old 3 H)) := of_eq (SyntaxCodedMixedBinderSyntax.lifted_rename w R S a b c e A C K H (old 3)) (HornBinderRules.under_body 3 hl G)
-  have hU3 : Derives Δ (SyntaxFreeShiftSyntax.shiftMap (old 3 w) (old 3 c) (old 3 C) (old 3 U)) := of_eq (SyntaxFreeShiftSyntax.shiftMap_rename w c C U (old 3)) (HornBinderRules.under_body 3 hU G)
-  have hV3 : Derives Δ (SyntaxIdentityMapSyntax.identityMap (old 3 w) (old 3 e) (old 3 V)) := of_eq (SyntaxIdentityMapSyntax.identityMap_rename w e V (old 3)) (HornBinderRules.under_body 3 hV G)
-  have hHead3 : Derives Δ (SyntaxMixedImageHead.head (old 3 w) (old 3 C) (old 3 e) (old 3 z) (old 3 n)) := of_eq (SyntaxMixedImageHead.head_rename w C e z n (old 3)) (HornBinderRules.under_body 3 hHead G)
+  move_facts (HornBinderRules.under_body 3 · G) with [hw => hw3, hF => hF3 : frame_rename,
+    hD => hD3 : successor_rename, hl => hl3 : SyntaxCodedMixedBinderSyntax.lifted_rename,
+    hU => hU3 : SyntaxFreeShiftSyntax.shiftMap_rename, hV => hV3 : SyntaxIdentityMapSyntax.identityMap_rename,
+    hHead => hHead3 : SyntaxMixedImageHead.head_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   cases boundTag
   · exact AbstractFrameLiftValues.free hZ3 (old 3 w) (old 3 mode) (old 3 depth) (old 3 P) (old 3 D) (old 3 R) (old 3 S) (old 3 a) (old 3 b) (old 3 c) (old 3 e) (old 3 A) (old 3 C) (old 3 K) (old 3 H) (old 3 U) (old 3 V) (old 3 z) (old 3 n) (slot 3 0) (slot 3 1) (slot 3 2) hw3 hF3 hD3 hl3 hU3 hV3 hHead3 (.conjL hG) (.conjR hG)

@@ -14,10 +14,6 @@ theorem rowFields_map {m k} (a b c : Fin m) (ρ : Fin m → Fin k) :
 def childMember {m} (w trace : Fin m) (env : Fin 4 → Fin m) : Formula m := .ex
   ((SyntaxNodeSyntax.constructor 3 0 w.castSucc (rowFields (env 1).castSucc (env 2).castSucc (env 3).castSucc) (Fin.last m)).conj (.mem (Fin.last m) trace.castSucc))
 
-theorem childMember_rename {m k} (w trace : Fin m) (env : Fin 4 → Fin m) (ρ : Fin m → Fin k) :
-    (childMember w trace env).rename ρ = childMember (ρ w) (ρ trace) (fun i => ρ (env i)) := by
-  simp only [childMember, Formula.rename, SyntaxNodeSyntax.constructor_rename, rowFields_map, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
 theorem head_matrix_iff_graph {m} {Γ : Context m} (w row trace : Fin m) (env : Fin 2 → Fin m) :
     Derives Γ ((matrix lookupHead w row trace env).iff (graph lookupHead.head w env row)) := by
   apply Derives.conjI

@@ -2,29 +2,23 @@
 intermediate supremum families. Collect unique definable carriers and
 multiplication graphs using the existing native constructors. Do not assume
 Choice or that an ordinary supremum is already a conservative subobject. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionIntermediate
 
 namespace PPAC.Migration.ConstructionFutureFamily
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionConservativeHull (Closure ProductGraph)
 open ConstructionCellGeneration (Submonoid)
 open ConstructionIntermediate (Sup)
 open ConstructionSelectedCellRestriction (Base)
 open ConstructionCellRestriction (Stages)
-open ConstructionRealCuts (Subset)
 open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (FunctionOn IdentityGraph function_input function_unique)
 open ConstructionProbeLetters (Representatives)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ConstructionProbeSharedIntersections (ConditionalJoins)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Native Separation gives the literal retained intersection. -/
 theorem intersection_exists (hM : FirstOrder.Theory.Models M nativeZF) (retained D : M.Carrier .set) :
@@ -147,50 +141,36 @@ def MulAt (GV Domains i G : M.Carrier .set) : Prop :=
 def cutAt {m : Nat} (retained S i C : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge S.succ i.succ 0)) (ConstructionAttachmentCoefficients.intersection C.succ retained.succ 0)))
 
-theorem cutAt_freeClosed {m : Nat} (retained S i C : Fin m) : (cutAt retained S i C).FreeClosed := by
-  simp -implicitDefEqProofs [cutAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionAttachmentCoefficients.intersection_freeClosed]
-
-theorem cutAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (retained S i C : Fin m) :
-    Project.Formula.satisfies env (cutAt retained S i C) ↔ CutAt (env.bound retained) (env.bound S) (env.bound i) (env.bound C) := by
-  simp only [cutAt,CutAt,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionAttachmentCoefficients.intersection_semantics]
-  rfl
+interpret_project_formula cutAt {m} (retained S i C) ↔ CutAt
+  closed_with [ProjectSyntax.freeClosed, ConstructionAttachmentCoefficients.intersection_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionAttachmentCoefficients.intersection_semantics]
 
 def supAt {m : Nat} (V GV e A Cuts i F : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Cuts.succ i.succ 0)) (ConstructionIntermediate.sup V.succ GV.succ e.succ A.succ 0 F.succ)))
 
-theorem supAt_freeClosed {m : Nat} (V GV e A Cuts i F : Fin m) : (supAt V GV e A Cuts i F).FreeClosed := by
-  simp -implicitDefEqProofs [supAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionIntermediate.sup_freeClosed]
-
-theorem supAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (V GV e A Cuts i F : Fin m) :
-    Project.Formula.satisfies env (supAt V GV e A Cuts i F) ↔ SupAt (env.bound V) (env.bound GV) (env.bound e) (env.bound A) (env.bound Cuts) (env.bound i) (env.bound F) := by
-  simp only [supAt,SupAt,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionIntermediate.sup_semantics hM]
-  rfl
+interpret_project_formula supAt {m} (V GV e A Cuts i F) ↔ SupAt
+  closed_with [ProjectSyntax.freeClosed, ConstructionIntermediate.sup_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionIntermediate.sup_semantics hM]
 
 def multiplication {m : Nat} (D GV G : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ConstructionProbeLetters.representatives D.succ D.succ 0) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo G.succ 0 D.succ)) (ConstructionConservativeHull.productGraph D.succ GV.succ G.succ))))
 
-theorem multiplication_freeClosed {m : Nat} (D GV G : Fin m) : (multiplication D GV G).FreeClosed := by
-  simp -implicitDefEqProofs [multiplication,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeLetters.representatives_freeClosed,ConstructionConservativeHull.productGraph_freeClosed]
-
-theorem multiplication_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D GV G : Fin m) :
-    Project.Formula.satisfies env (multiplication D GV G) ↔ Multiplication (env.bound D) (env.bound GV) (env.bound G) := by
-  simp only [multiplication,Multiplication,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionProbeLetters.representatives_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M),ConstructionConservativeHull.productGraph_semantics hM]
-  rfl
+interpret_project_formula multiplication {m} (D GV G) ↔ Multiplication
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbeLetters.representatives_freeClosed,
+    ConstructionConservativeHull.productGraph_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ConstructionProbeLetters.representatives_semantics hM, ForcingSupportSize.mapsTo_semantics (M := M),
+    ConstructionConservativeHull.productGraph_semantics hM]
 
 def mulAt {m : Nat} (GV Domains i G : Fin m) : Project.Formula 1 m :=
   (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ i.succ 0)) (multiplication 0 GV.succ G.succ)))
 
-theorem mulAt_freeClosed {m : Nat} (GV Domains i G : Fin m) : (mulAt GV Domains i G).FreeClosed := by
-  simp -implicitDefEqProofs [mulAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,multiplication_freeClosed]
-
-theorem mulAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (GV Domains i G : Fin m) :
-    Project.Formula.satisfies env (mulAt GV Domains i G) ↔ MulAt (env.bound GV) (env.bound Domains) (env.bound i) (env.bound G) := by
-  simp only [mulAt,MulAt,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,multiplication_semantics hM]
-  rfl
+interpret_project_formula mulAt {m} (GV Domains i G) ↔ MulAt
+  closed_with [ProjectSyntax.freeClosed, multiplication_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    multiplication_semantics hM]
 
 def Cuts (I retained S Cuts : M.Carrier .set) : Prop := FunctionOn I Cuts ∧ ∀ i x,
   PureKuratowski.PairMember M i x Cuts ↔ (Project.FirstOrderSemantics.reduct M).mem i I ∧ CutAt retained S i x
@@ -353,84 +333,5 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨FutureMuls,hFutureMuls⟩ := exists_products hM hv hFutures.1 (suprema_submonoids hFutures)
   have hCutsMono := cuts_mono hCuts hMono
   exact ⟨CutsGraph,Futures,CutMuls,FutureMuls,hCuts,hFutures,hCutMuls,hFutureMuls,hCutsMono,suprema_mono hFutures hCutsMono⟩
-
-def cutsFormula {m : Nat} (I retained S CutsGraph : Fin m) : Project.Formula 1 m :=
-  .conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn CutsGraph I))
-    (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge CutsGraph.succ.succ 1 0))
-      (.conj (.mem (.bound 1) (.bound I.succ.succ)) (cutAt retained.succ.succ S.succ.succ 1 0)))))
-
-theorem cutsFormula_freeClosed {m : Nat} (I retained S CutsGraph : Fin m) : (cutsFormula I retained S CutsGraph).FreeClosed := by
-  simp -implicitDefEqProofs [cutsFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,cutAt_freeClosed]
-
-theorem cutsFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (I retained S CutsGraph : Fin m) :
-    Project.Formula.satisfies env (cutsFormula I retained S CutsGraph) ↔ Cuts (env.bound I) (env.bound retained) (env.bound S) (env.bound CutsGraph) := by
-  simp only [cutsFormula,Cuts,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.functionOn_semantics (M := M),KuratowskiZF.source_edge,cutAt_semantics hM]
-  rfl
-
-def supremaFormula {m : Nat} (I V GV e A CutsGraph Futures : Fin m) : Project.Formula 1 m :=
-  .conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn Futures I))
-    (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge Futures.succ.succ 1 0))
-      (.conj (.mem (.bound 1) (.bound I.succ.succ)) (supAt V.succ.succ GV.succ.succ e.succ.succ A.succ.succ CutsGraph.succ.succ 1 0)))))
-
-theorem supremaFormula_freeClosed {m : Nat} (I V GV e A CutsGraph Futures : Fin m) : (supremaFormula I V GV e A CutsGraph Futures).FreeClosed := by
-  simp -implicitDefEqProofs [supremaFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,supAt_freeClosed]
-
-theorem supremaFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (I V GV e A CutsGraph Futures : Fin m) :
-    Project.Formula.satisfies env (supremaFormula I V GV e A CutsGraph Futures) ↔ Suprema (env.bound I) (env.bound V) (env.bound GV) (env.bound e) (env.bound A) (env.bound CutsGraph) (env.bound Futures) := by
-  simp only [supremaFormula,Suprema,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.functionOn_semantics (M := M),KuratowskiZF.source_edge,supAt_semantics hM]
-  rfl
-
-def productsFormula {m : Nat} (I GV Domains Muls : Fin m) : Project.Formula 1 m :=
-  .conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn Muls I))
-    (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge Muls.succ.succ 1 0))
-      (.conj (.mem (.bound 1) (.bound I.succ.succ)) (mulAt GV.succ.succ Domains.succ.succ 1 0)))))
-
-theorem productsFormula_freeClosed {m : Nat} (I GV Domains Muls : Fin m) : (productsFormula I GV Domains Muls).FreeClosed := by
-  simp -implicitDefEqProofs [productsFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,mulAt_freeClosed]
-
-theorem productsFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (I GV Domains Muls : Fin m) :
-    Project.Formula.satisfies env (productsFormula I GV Domains Muls) ↔ Products (env.bound I) (env.bound GV) (env.bound Domains) (env.bound Muls) := by
-  simp only [productsFormula,Products,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.functionOn_semantics (M := M),KuratowskiZF.source_edge,mulAt_semantics hM]
-  rfl
-
-/-- All four families are existentially quantified internal sets. -/
-def constructionSentence {m : Nat} (I R V GV e A PA GA ia S retained : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid V GV e)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.conical V GV e)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins V GV) (.imp (ConstructionSelectedCellRestriction.baseFormula V GV e A PA GA ia) (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn S I)) (.imp (ConstructionCellRestriction.stages V GV e S) (.imp (ConstructionConservativeHull.closure V GV e retained) (.imp (ConstructionBlockStages.monotoneImages I R S) (.existsE (.existsE (.existsE (.existsE (.conj (cutsFormula I.succ.succ.succ.succ retained.succ.succ.succ.succ S.succ.succ.succ.succ 3) (.conj (supremaFormula I.succ.succ.succ.succ V.succ.succ.succ.succ GV.succ.succ.succ.succ e.succ.succ.succ.succ A.succ.succ.succ.succ 3 2) (.conj (productsFormula I.succ.succ.succ.succ GV.succ.succ.succ.succ 3 1) (.conj (productsFormula I.succ.succ.succ.succ GV.succ.succ.succ.succ 2 0) (.conj (ConstructionBlockStages.monotoneImages I.succ.succ.succ.succ R.succ.succ.succ.succ 3) (ConstructionBlockStages.monotoneImages I.succ.succ.succ.succ R.succ.succ.succ.succ 2))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionSelectedCellRestriction.baseFormula_freeClosed,
-      ConstructionCellRestriction.stages_freeClosed,ConstructionConservativeHull.closure_freeClosed,
-      ConstructionBlockStages.monotoneImages_freeClosed,cutsFormula_freeClosed,supremaFormula_freeClosed,productsFormula_freeClosed]
-
-theorem construction_models {m : Nat} (I R V GV e A PA GA ia S retained : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence I R V GV e A PA GA ia S retained)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence I R V GV e A PA GA ia S retained)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingDiagramPoset.conical_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ConstructionSelectedCellRestriction.baseFormula_semantics hM,ForcingConditionGraphs.functionOn_semantics (M := M),
-    ConstructionCellRestriction.stages_semantics hM,ConstructionConservativeHull.closure_semantics hM,
-    ConstructionBlockStages.monotoneImages_semantics hM,cutsFormula_semantics hM,supremaFormula_semantics hM,productsFormula_semantics hM]
-  exact construction hM
-
-theorem construction_kernel_certificate {m : Nat} (I R V GV e A PA GA ia S retained : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence I R V GV e A PA GA ia S retained)) :=
-  ModelTransfer.derives (fun _ hM => construction_models I R V GV e A PA GA ia S retained hM)
 
 end PPAC.Migration.ConstructionFutureFamily

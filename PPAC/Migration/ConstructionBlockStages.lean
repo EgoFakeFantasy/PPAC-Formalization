@@ -3,13 +3,12 @@ Hom.range_comp_of_surjective. Reuse ConstructionTowerSuccessor.exists_family
 and stable_comp for ALL actual composites; construct their exact range graph
 inside the SAME terminal carrier. No replacement terminal object or new
 recursor. Consumers: literal block stages and the flattened Timeline. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionTowerSuccessor
 import PPAC.Migration.ConstructionFirstAppearance
 
 namespace PPAC.Migration.ConstructionBlockStages
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingConditionGraphs (FunctionOn function_input function_unique)
 open ForcingSupportSize (MapsTo)
 open ForcingSupportedNames (Range)
@@ -17,11 +16,7 @@ open ConstructionRealCuts (Subset)
 open ConstructionDirectedWeightData (WeightFamily Stable)
 open ConstructionDirectedSystem (Transition TransitionLaws)
 open ConstructionProbeMappedPath (NodeMap)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def StageRange (Domains Legs i R : M.Carrier .set) : Prop :=
   ∃ D f, PureKuratowski.PairMember M i D Domains ∧ PureKuratowski.PairMember M i f Legs ∧ Range D f R
@@ -48,16 +43,6 @@ def Earlier (J r Images j : M.Carrier .set) : Prop := ∀ x,
   ConstructionFirstAppearance.At Images j x → ∃ i,
     (Project.FirstOrderSemantics.reduct M).mem i J ∧ PureKuratowski.PairMember M i j r ∧
       ConstructionFirstAppearance.At Images i x
-
-def Covers (J Domains K N : M.Carrier .set) : Prop := ∀ y,
-  (Project.FirstOrderSemantics.reduct M).mem y N → ∃ i D f x,
-    (Project.FirstOrderSemantics.reduct M).mem i J ∧ PureKuratowski.PairMember M i D Domains ∧
-    PureKuratowski.PairMember M i f K ∧ (Project.FirstOrderSemantics.reduct M).mem x D ∧
-    PureKuratowski.PairMember M x y f
-
-def ImageCover (J Images R : M.Carrier .set) : Prop := ∀ z,
-  (Project.FirstOrderSemantics.reduct M).mem z R → ∃ i,
-    (Project.FirstOrderSemantics.reduct M).mem i J ∧ ConstructionFirstAppearance.At Images i z
 
 def Result (J E Domains F K O V Out Images : M.Carrier .set) : Prop :=
   ConstructionTowerSuccessor.Graph J Domains K O V Out ∧ WeightFamily J Domains V Out ∧
@@ -93,35 +78,21 @@ def stageRange {m : Nat} (Domains Legs i R : Fin m) : Project.Formula 1 m :=
   1)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Legs.succ.succ i.succ.succ 0))
   (ProjectSyntax.encode id (ForcingSupportedNames.range 1 0 R.succ.succ))))))
 
-theorem stageRange_freeClosed {m : Nat} (Domains Legs i R : Fin m) :
-    (stageRange Domains Legs i R).FreeClosed := by
-  simp -implicitDefEqProofs [stageRange,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem stageRange_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (Domains Legs i R : Fin m) :
-    Project.Formula.satisfies env (stageRange Domains Legs i R) ↔ StageRange (env.bound Domains) (env.bound Legs) (env.bound i) (env.bound R) := by
-  simp only [stageRange,StageRange,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingSupportedNames.range_semantics (M := M)]
-  rfl
+interpret_project_formula stageRange {m} (Domains Legs i R) ↔ StageRange
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingSupportedNames.range_semantics (M := M)]
 
 def ranges {m : Nat} (J Domains Legs Images : Fin m) : Project.Formula 1 m :=
   (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn Images J)) (.forallE (.forallE (.iff
   (ProjectSyntax.encode id (Source.SetLanguage.edge Images.succ.succ 1 0)) (.conj (.mem (.bound 1) (.bound
   J.succ.succ)) (stageRange Domains.succ.succ Legs.succ.succ 1 0))))))
 
-theorem ranges_freeClosed {m : Nat} (J Domains Legs Images : Fin m) :
-    (ranges J Domains Legs Images).FreeClosed := by
-  simp -implicitDefEqProofs [ranges,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,stageRange_freeClosed]
-
-theorem ranges_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains Legs Images : Fin m) :
-    Project.Formula.satisfies env (ranges J Domains Legs Images) ↔ Ranges (env.bound J) (env.bound Domains) (env.bound Legs) (env.bound Images) := by
-  simp only [ranges,Ranges,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,stageRange_semantics hM,ForcingConditionGraphs.functionOn_semantics (M := M)]
-  rfl
+interpret_project_formula ranges {m} (J Domains Legs Images) ↔ Ranges
+  closed_with [ProjectSyntax.freeClosed, stageRange_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    stageRange_semantics hM, ForcingConditionGraphs.functionOn_semantics (M := M)]
 
 def monotoneImages {m : Nat} (J E Images : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 3) (.bound J.succ.succ.succ.succ)) (.imp (.mem
@@ -130,33 +101,19 @@ def monotoneImages {m : Nat} (J E Images : Fin m) : Project.Formula 1 m :=
   Images.succ.succ.succ.succ 3 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
   Images.succ.succ.succ.succ 2 0)) (Project.Formula.subset (.bound 1) (.bound 0)))))))))))
 
-theorem monotoneImages_freeClosed {m : Nat} (J E Images : Fin m) :
-    (monotoneImages J E Images).FreeClosed := by
-  simp -implicitDefEqProofs [monotoneImages,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem monotoneImages_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Images : Fin m) :
-    Project.Formula.satisfies env (monotoneImages J E Images) ↔ MonotoneImages (env.bound J) (env.bound E) (env.bound Images) := by
-  simp only [monotoneImages,MonotoneImages,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula monotoneImages {m} (J E Images) ↔ MonotoneImages
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_subset_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
 
 def bounded {m : Nat} (V Images : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Images.succ.succ 1 0))
   (Project.Formula.subset (.bound 0) (.bound V.succ.succ)))))
 
-theorem bounded_freeClosed {m : Nat} (V Images : Fin m) :
-    (bounded V Images).FreeClosed := by
-  simp -implicitDefEqProofs [bounded,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem bounded_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (V Images : Fin m) :
-    Project.Formula.satisfies env (bounded V Images) ↔ Bounded (env.bound V) (env.bound Images) := by
-  simp only [bounded,Bounded,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula bounded {m} (V Images) ↔ Bounded
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_subset_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
 
 def prior {m : Nat} (J r Domains F j : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ j.succ.succ
@@ -165,69 +122,6 @@ def prior {m : Nat} (J r Domains F j : Fin m) : Project.Formula 1 m :=
   j.succ.succ.succ.succ)) (ConstructionDirectedSystem.transition J.succ.succ.succ.succ
   Domains.succ.succ.succ.succ F.succ.succ.succ.succ 1 j.succ.succ.succ.succ 0 2)))))))))
 
-theorem prior_freeClosed {m : Nat} (J r Domains F j : Fin m) :
-    (prior J r Domains F j).FreeClosed := by
-  simp -implicitDefEqProofs [prior,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedSystem.transition_freeClosed]
-
-theorem prior_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J r Domains F j : Fin m) :
-    Project.Formula.satisfies env (prior J r Domains F j) ↔ Prior (env.bound J) (env.bound r) (env.bound Domains) (env.bound F) (env.bound j) := by
-  simp only [prior,Prior,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionDirectedSystem.transition_semantics hM]
-  rfl
-
-def earlier {m : Nat} (J r Images j : Fin m) : Project.Formula 1 m :=
-  (.forallE (.imp (ConstructionFirstAppearance.atStage Images.succ j.succ 0) (.existsE (.conj (.mem (.bound 0)
-  (.bound J.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge r.succ.succ 0 j.succ.succ))
-  (ConstructionFirstAppearance.atStage Images.succ.succ 0 1))))))
-
-theorem earlier_freeClosed {m : Nat} (J r Images j : Fin m) :
-    (earlier J r Images j).FreeClosed := by
-  simp -implicitDefEqProofs [earlier,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionFirstAppearance.atStage_freeClosed]
-
-theorem earlier_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J r Images j : Fin m) :
-    Project.Formula.satisfies env (earlier J r Images j) ↔ Earlier (env.bound J) (env.bound r) (env.bound Images) (env.bound j) := by
-  simp only [earlier,Earlier,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionFirstAppearance.atStage_semantics hM]
-  rfl
-
-def covers {m : Nat} (J Domains K N : Fin m) : Project.Formula 1 m :=
-  (.forallE (.imp (.mem (.bound 0) (.bound N.succ)) (.existsE (.existsE (.existsE (.existsE (.conj (.mem
-  (.bound 3) (.bound J.succ.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Domains.succ.succ.succ.succ.succ 3 2)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge
-  K.succ.succ.succ.succ.succ 3 1)) (.conj (.mem (.bound 0) (.bound 2)) (ProjectSyntax.encode id
-  (Source.SetLanguage.edge 1 0 4))))))))))))
-
-theorem covers_freeClosed {m : Nat} (J Domains K N : Fin m) :
-    (covers J Domains K N).FreeClosed := by
-  simp -implicitDefEqProofs [covers,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem covers_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains K N : Fin m) :
-    Project.Formula.satisfies env (covers J Domains K N) ↔ Covers (env.bound J) (env.bound Domains) (env.bound K) (env.bound N) := by
-  simp only [covers,Covers,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
-
-def imageCover {m : Nat} (J Images R : Fin m) : Project.Formula 1 m :=
-  (.forallE (.imp (.mem (.bound 0) (.bound R.succ)) (.existsE (.conj (.mem (.bound 0) (.bound J.succ.succ))
-  (ConstructionFirstAppearance.atStage Images.succ.succ 0 1)))))
-
-theorem imageCover_freeClosed {m : Nat} (J Images R : Fin m) :
-    (imageCover J Images R).FreeClosed := by
-  simp -implicitDefEqProofs [imageCover,Definitional.Formula.FreeClosed,ConstructionFirstAppearance.atStage_freeClosed]
-
-theorem imageCover_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Images R : Fin m) :
-    Project.Formula.satisfies env (imageCover J Images R) ↔ ImageCover (env.bound J) (env.bound Images) (env.bound R) := by
-  simp only [imageCover,ImageCover,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,ConstructionFirstAppearance.atStage_semantics hM]
-  rfl
-
 def result {m : Nat} (J E Domains F K O V Out Images : Fin m) : Project.Formula 1 m :=
   (.conj (ConstructionTowerSuccessor.graph J Domains K O V Out) (.conj
   (ConstructionDirectedWeightData.weightFamily J Domains V Out) (.conj
@@ -235,15 +129,14 @@ def result {m : Nat} (J E Domains F K O V Out Images : Fin m) : Project.Formula 
   Domains F Out) (.conj (ranges J Domains Out Images) (.conj (bounded V Images) (monotoneImages J E
   Images)))))))
 
-theorem result_freeClosed {m : Nat} (J E Domains F K O V Out Images : Fin m) :
-    (result J E Domains F K O V Out Images).FreeClosed := by
-  simp -implicitDefEqProofs [result,Definitional.Formula.FreeClosed,ConstructionTowerSuccessor.graph_freeClosed,ConstructionDirectedWeightData.weightFamily_freeClosed,ConstructionTowerSuccessor.compositeFamily_freeClosed,ConstructionDirectedWeightData.stable_freeClosed,ranges_freeClosed,bounded_freeClosed,monotoneImages_freeClosed]
-
-theorem result_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F K O V Out Images : Fin m) :
-    Project.Formula.satisfies env (result J E Domains F K O V Out Images) ↔ Result (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound K) (env.bound O) (env.bound V) (env.bound Out) (env.bound Images) := by
-  simp only [result,Result,
-    Project.Formula.satisfies_conj_iff,ConstructionTowerSuccessor.graph_semantics hM,ConstructionDirectedWeightData.weightFamily_semantics hM,ConstructionTowerSuccessor.compositeFamily_semantics hM,ConstructionDirectedWeightData.stable_semantics hM,ranges_semantics hM,bounded_semantics hM,monotoneImages_semantics hM]
+interpret_project_formula result {m} (J E Domains F K O V Out Images) ↔ Result
+  closed_with [ConstructionTowerSuccessor.graph_freeClosed, ConstructionDirectedWeightData.weightFamily_freeClosed,
+    ConstructionTowerSuccessor.compositeFamily_freeClosed, ConstructionDirectedWeightData.stable_freeClosed,
+    ranges_freeClosed, bounded_freeClosed, monotoneImages_freeClosed]
+  interpreted_with [ConstructionTowerSuccessor.graph_semantics hM,
+    ConstructionDirectedWeightData.weightFamily_semantics hM, ConstructionTowerSuccessor.compositeFamily_semantics hM,
+    ConstructionDirectedWeightData.stable_semantics hM, ranges_semantics hM, bounded_semantics hM,
+    monotoneImages_semantics hM]
 
 theorem exists_ranges (hM : FirstOrder.Theory.Models M nativeZF)
     {J Domains V Legs : M.Carrier .set} (hD : FunctionOn J Domains) (hL : WeightFamily J Domains V Legs) :
@@ -354,19 +247,6 @@ theorem ranges_earlier {J E r Domains F V Legs Images j : M.Carrier .set}
   obtain ⟨A,hAi,_⟩ := hR.1.2 i hi
   exact ⟨i,hi,hij,A,hAi,(range_at hD hL.1 hR hDi hfi hAi z).mpr ⟨y,hy,hyz'⟩⟩
 
-theorem ranges_cover {J Domains K N O V Out Images R : M.Carrier .set}
-    (hD : FunctionOn J Domains) (hOut : WeightFamily J Domains V Out)
-    (hComp : ConstructionTowerSuccessor.CompositeFamily J K O Out)
-    (hR : Ranges J Domains Out Images) (hCover : Covers J Domains K N) (hRange : Range N O R) :
-    ImageCover J Images R := by
-  intro z hz
-  obtain ⟨y,hy,hyz⟩ := (hRange z).mp hz
-  obtain ⟨i,D,f,x,hi,hDi,hfi,hx,hxy⟩ := hCover y hy
-  obtain ⟨out,hout,_⟩ := hOut.1.2 i hi
-  obtain ⟨A,hAi,_⟩ := hR.1.2 i hi
-  exact ⟨i,hi,A,hAi,(range_at hD hOut.1 hR hDi hout hAi z).mpr
-    ⟨x,hx,((hComp i f out hi hfi hout) x z).mpr ⟨y,hxy,hyz⟩⟩⟩
-
 /-- Source Subobject.range: multiplication, factors and actual conditional
 joins are closed in the exact range of a conservative homomorphism. -/
 theorem range_closed
@@ -408,145 +288,5 @@ theorem range_closed
     have eq := ConstructionCountableConservativeHull.join_unique hv hc
       (Or.inl ⟨hf.1.2 j fj hjfj,hJoinV⟩) (Or.inl ⟨hz,hJoin⟩)
     exact (hR z).mpr ⟨j,hj,eq ▸ hjfj⟩
-
-def constructionSentence {m : Nat} (J E Domains F K N O V : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn Domains J)) (.imp
-    (ConstructionDirectedWeightData.weightFamily J Domains N K) (.imp (ConstructionDirectedWeightData.stable J
-    E Domains F K) (.imp (ConstructionDirectedSystem.transitionLaws J E Domains F) (.imp (ProjectSyntax.encode
-    id (Source.SetLanguage.mapsTo O N V)) (.existsE (.existsE (result J.succ.succ E.succ.succ
-    Domains.succ.succ F.succ.succ K.succ.succ O.succ.succ V.succ.succ 1 0))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedWeightData.weightFamily_freeClosed,ConstructionDirectedWeightData.stable_freeClosed,ConstructionDirectedSystem.transitionLaws_freeClosed,result_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (J E Domains F K N O V : Fin m) : (Project.fo_sentence (constructionSentence J E Domains F K N O V)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (constructionSentence J E Domains F K N O V)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionDirectedWeightData.weightFamily_semantics hM,ConstructionDirectedWeightData.stable_semantics hM,ConstructionDirectedSystem.transitionLaws_semantics hM,result_semantics hM,ForcingConditionGraphs.functionOn_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M)]
-  exact exists_block hM
-
-theorem construction_kernel_certificate {m : Nat} (J E Domains F K N O V : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence J E Domains F K N O V)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact construction_models hM J E Domains F K N O V
-
-def boundarySentence {m : Nat} (D N f O out A B : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo f D N)) (.imp (.forallE (.imp (.mem (.bound 0)
-    (.bound N.succ)) (.existsE (.conj (.mem (.bound 0) (.bound D.succ.succ)) (ProjectSyntax.encode id
-    (Source.SetLanguage.edge f.succ.succ 0 1)))))) (.imp (ConstructionProbeMappedPathSyntax.nodeMap f O out)
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range D out A)) (.imp (ProjectSyntax.encode id
-    (ForcingSupportedNames.range N O B)) (Project.Formula.extensionalEq (.bound A) (.bound B)))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-
-theorem boundary_models (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (D N f O out A B : Fin m) : (Project.fo_sentence (boundarySentence D N f O out A B)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (boundarySentence D N f O out A B)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M),ForcingSupportedNames.range_semantics (M := M)]
-  exact range_comp_surjective hM
-
-theorem boundary_kernel_certificate {m : Nat} (D N f O out A B : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (boundarySentence D N f O out A B)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact boundary_models hM D N f O out A B
-
-def limitSentence {m : Nat} (J E r Domains F V Legs Images j : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn Domains J)) (.imp
-    (ConstructionDirectedWeightData.weightFamily J Domains V Legs) (.imp
-    (ConstructionDirectedWeightData.stable J E Domains F Legs) (.imp (ranges J Domains Legs Images) (.imp
-    (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge r.succ.succ 1 0))
-    (ProjectSyntax.encode id (Source.SetLanguage.edge E.succ.succ 1 0))))) (.imp (prior J r Domains F j)
-    (earlier J r Images j)))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedWeightData.weightFamily_freeClosed,ConstructionDirectedWeightData.stable_freeClosed,ranges_freeClosed,prior_freeClosed,earlier_freeClosed]
-
-theorem limit_models (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (J E r Domains F V Legs Images j : Fin m) : (Project.fo_sentence (limitSentence J E r Domains F V Legs Images j)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (limitSentence J E r Domains F V Legs Images j)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionDirectedWeightData.weightFamily_semantics hM,ConstructionDirectedWeightData.stable_semantics hM,ranges_semantics hM,prior_semantics hM,earlier_semantics hM,ForcingConditionGraphs.functionOn_semantics (M := M)]
-  exact ranges_earlier
-
-theorem limit_kernel_certificate {m : Nat} (J E r Domains F V Legs Images j : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (limitSentence J E r Domains F V Legs Images j)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact limit_models hM J E r Domains F V Legs Images j
-
-def coverageSentence {m : Nat} (J Domains K N O V Out Images R : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn Domains J)) (.imp
-    (ConstructionDirectedWeightData.weightFamily J Domains V Out) (.imp
-    (ConstructionTowerSuccessor.compositeFamily J K O Out) (.imp (ranges J Domains Out Images) (.imp (covers J
-    Domains K N) (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range N O R)) (imageCover J Images
-    R)))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedWeightData.weightFamily_freeClosed,ConstructionTowerSuccessor.compositeFamily_freeClosed,ranges_freeClosed,covers_freeClosed,imageCover_freeClosed]
-
-theorem coverage_models (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (J Domains K N O V Out Images R : Fin m) : (Project.fo_sentence (coverageSentence J Domains K N O V Out Images R)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (coverageSentence J Domains K N O V Out Images R)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionDirectedWeightData.weightFamily_semantics hM,ConstructionTowerSuccessor.compositeFamily_semantics hM,ranges_semantics hM,covers_semantics hM,imageCover_semantics hM,ForcingConditionGraphs.functionOn_semantics (M := M),ForcingSupportedNames.range_semantics (M := M)]
-  exact ranges_cover
-
-theorem coverage_kernel_certificate {m : Nat} (J Domains K N O V Out Images R : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (coverageSentence J Domains K N O V Out Images R)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact coverage_models hM J Domains K N O V Out Images R
-
-def subobjectSentence {m : Nat} (D V mul G e unit f R : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul e)) (.imp
-    (ConstructionProbeSharedIntersections.conditionalJoins D mul) (.imp (ProjectSyntax.encode id
-    (ForcingDiagramPoset.leftCancelMonoid V G unit)) (.imp (ProjectSyntax.encode id
-    (ForcingDiagramPoset.conical V G unit)) (.imp (ConstructionProbePushoutSyntax.hom D V mul G e unit f)
-    (.imp (ConstructionProbeConservativeSyntax.conservative D V mul G f) (.imp (ProjectSyntax.encode id
-    (ForcingSupportedNames.range D f R)) (ConstructionConservativeHull.closure V G unit R))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionProbePushoutSyntax.hom_freeClosed,ConstructionProbeConservativeSyntax.conservative_freeClosed,ConstructionConservativeHull.closure_freeClosed]
-
-theorem subobject_models (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (D V mul G e unit f R : Fin m) : (Project.fo_sentence (subobjectSentence D V mul G e unit f R)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (subobjectSentence D V mul G e unit f R)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ConstructionProbePushoutSyntax.hom_semantics hM,ConstructionProbeConservativeSyntax.conservative_semantics hM,ConstructionConservativeHull.closure_semantics hM,ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),ForcingSupportedNames.range_semantics (M := M)]
-  exact range_closed
-
-theorem subobject_kernel_certificate {m : Nat} (D V mul G e unit f R : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (subobjectSentence D V mul G e unit f R)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact subobject_models hM D V mul G e unit f R
 
 end PPAC.Migration.ConstructionBlockStages

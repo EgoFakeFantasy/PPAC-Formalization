@@ -23,11 +23,6 @@ theorem range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : Pu
     (values : List (PureSyntaxQuotation.Tm bound free)) (w L : Fin m) (hw : Derives Γ (omega w)) (hL : Derives Γ (images values w L)) :
     Derives Γ (.mem L w) := OriginalTreeQuotationProperties.forest_range hZ (trees values) w L hw hL
 
-theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
-    (values : List (PureSyntaxQuotation.Tm bound free)) (w L K : Fin m) (hw : Derives Γ (omega w))
-    (hL : Derives Γ (images values w L)) (hK : Derives Γ (images values w K)) : Derives Γ (.equal L K) :=
-  OriginalTreeQuotationUnique.forest_unique hZ (trees values) w L K hw hL hK
-
 theorem exists_images {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound free : PureSyntaxQuotation.Ctx}
     (values : List (PureSyntaxQuotation.Tm bound free)) (w : Fin m) (hw : Derives Γ (omega w)) : Derives Γ (existsImages values w) :=
   OriginalTreeQuotationExistence.forest_exists hZ (trees values) w hw

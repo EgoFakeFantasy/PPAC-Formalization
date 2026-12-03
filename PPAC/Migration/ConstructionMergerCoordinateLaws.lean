@@ -6,9 +6,7 @@ Consumer: literal copiesHeight finite average / copiesCost finite product. -/
 import PPAC.Migration.ConstructionMergerCoordinates
 
 namespace PPAC.Migration.ConstructionMergerCoordinateLaws
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeLetters (Representatives)
 open ConstructionProbeAction (projected_indices)
 open ConstructionMergerCopies (EqualityLaw)
@@ -22,11 +20,7 @@ open ConstructionProbeLetterFloor (HeightOrder)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem empty_cut_mem (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R zero top : M.Carrier .set} (hR : CutCarrier hM w Q R)
@@ -137,27 +131,6 @@ theorem coordinate_laws (hM : FirstOrder.Theory.Models M nativeZF)
     exact coordHeight_mono hm hC hp hEq hCopy hz hOrder hCH ha hb hReach
   · intro i z v a b ha hb hReach hne hRep
     exact coordHeight_strict hM hm hc hC hp hEq hCopy hR hHeight hUniform hCH ha hb hReach hne hRep
-
-def laws {m0 : Nat} (n D L A projection Height Cost zero top CH CC : Fin m0) : Project.Formula 1 m0 :=
-  (.conj (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ.succ.succ.succ 3 2 1)) (.conj (.iff (ProjectSyntax.encode id (ForcingDiagramOrder.product CH.succ.succ.succ.succ 3 1 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge Height.succ.succ.succ.succ 2 0))) (.iff (ProjectSyntax.encode id (ForcingDiagramOrder.product CC.succ.succ.succ.succ 3 1 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge Cost.succ.succ.succ.succ 2 0))))))))) (.conj (.forallE (.forallE (.imp (.mem (.bound 1) (.bound n.succ.succ)) (.imp (.mem (.bound 0) (.bound L.succ.succ)) (.imp (.neg (ConstructionMergerCoordinates.hasRep projection.succ.succ 1 0)) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product CH.succ.succ 1 0 zero.succ.succ)) (ProjectSyntax.encode id (ForcingDiagramOrder.product CC.succ.succ 1 0 top.succ.succ)))))))) (.conj (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product CH.succ.succ.succ 2 1 0)) (.conj (Project.Formula.subset (.bound zero.succ.succ.succ) (.bound 0)) (.conj (Project.Formula.subset (.bound 0) (.bound top.succ.succ.succ)) (.neg (Project.Formula.subset (.bound top.succ.succ.succ) (.bound 0))))))))) (.conj (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product CC.succ.succ.succ 2 1 0)) (.conj (.existsE (.mem (.bound 0) (.bound 1))) (Project.Formula.subset (.bound 0) (.bound top.succ.succ.succ))))))) (.conj (.forallE (.forallE (.forallE (.imp (ConstructionMergerCoordinates.hasRep projection.succ.succ.succ 2 1) (.imp (ConstructionMergerCopyCones.reaches D.succ.succ.succ A.succ.succ.succ 1 0) (ConstructionMergerCoordinates.hasRep projection.succ.succ.succ 2 0)))))) (.conj (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product CH.succ.succ.succ.succ.succ 4 3 1)) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product CH.succ.succ.succ.succ.succ 4 2 0)) (.imp (ConstructionMergerCopyCones.reaches D.succ.succ.succ.succ.succ A.succ.succ.succ.succ.succ 3 2) (Project.Formula.subset (.bound 1) (.bound 0)))))))))) (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product CH.succ.succ.succ.succ.succ 4 3 1)) (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product CH.succ.succ.succ.succ.succ 4 2 0)) (.imp (ConstructionMergerCopyCones.reaches D.succ.succ.succ.succ.succ A.succ.succ.succ.succ.succ 3 2) (.imp (.neg (Project.Formula.extensionalEq (.bound 3) (.bound 2))) (.imp (ConstructionMergerCoordinates.hasRep projection.succ.succ.succ.succ.succ 4 3) (.conj (Project.Formula.subset (.bound 1) (.bound 0)) (.neg (Project.Formula.subset (.bound 0) (.bound 1))))))))))))))))))))
-
-theorem laws_freeClosed {m0 : Nat} (n D L A projection Height Cost zero top CH CC : Fin m0) :
-    (laws n D L A projection Height Cost zero top CH CC).FreeClosed := by
-  simp -implicitDefEqProofs [laws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq,
-    ConstructionMergerCoordinates.hasRep_freeClosed,ConstructionMergerCopyCones.reaches_freeClosed]
-
-theorem laws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (n D L A projection Height Cost zero top CH CC : Fin m0) :
-    Project.Formula.satisfies env (laws n D L A projection Height Cost zero top CH CC) ↔
-      Laws (env.bound n) (env.bound D) (env.bound L) (env.bound A) (env.bound projection) (env.bound Height) (env.bound Cost) (env.bound zero) (env.bound top) (env.bound CH) (env.bound CC) := by
-  simp only [laws,Laws,ConstructionProbeIntervals.Strict,ConstructionRealCuts.Subset,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_subset_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingDiagramOrder.product_semantics (M := M),ConstructionMergerCoordinates.hasRep_semantics hM,
-    ConstructionMergerCopyCones.reaches_semantics hM]
-  rfl
 
 theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e P zero Q R Height Cost top : M.Carrier .set}

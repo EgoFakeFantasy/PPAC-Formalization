@@ -5,20 +5,14 @@ import PPAC.Migration.ConstructionProbeAlphabetMapSyntax
 import PPAC.Migration.ConstructionProbeReduced
 
 namespace PPAC.Migration.ConstructionProbeRawTransport
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw ConstructionProbeRawAction ConstructionProbeReduced
 open ConstructionProbeMappedPath (NodeMap exists_node_map)
 open ConstructionProbeAlphabetMap (DivisionReflection ConeMap ActionMap)
 open ConstructionProbeLiftHom (PreservesProducts)
 open ForcingSupportSize (MapsTo Injection)
 open ForcingConditionGraphs (function_input function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Value (w D S SN f g q r : M.Carrier .set) : Prop := ∃ n h x H fx,
   (Project.FirstOrderSemantics.reduct M).mem n w ∧ MapsTo n S h ∧
@@ -227,15 +221,6 @@ def ConstructorLaws (w D N S SN zero f g H : M.Carrier .set) : Prop :=
   (∀ s gs t T q Q, PureKuratowski.PairMember M s gs g → Cons w D S s t q →
     PureKuratowski.PairMember M t T H → PureKuratowski.PairMember M q Q H → Cons w N SN gs T Q)
 
-theorem constructor_laws (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D N S SN zero f g H : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hf : MapsTo D N f) (hg : MapsTo S SN g) (hG : Graph w D S SN f g H) :
-    ConstructorLaws w D N S SN zero f g H :=
-  ⟨fun _ _ _ _ hfx hx hqr => transport_old hM hz hf hx hfx ((hG _ _).mp hqr),
-    fun _ _ _ _ _ _ hgs hcons ht hq => transport_cons hM hw hf hg hcons hgs ((hG _ _).mp ht) ((hG _ _).mp hq)⟩
-
 def SimulationLaws (w D N S SN zero mul mulN A AN f H : M.Carrier .set) : Prop :=
   (∀ b fb q r, PureKuratowski.PairMember M b fb f → PureKuratowski.PairMember M q r H →
     (HeadDiv w N SN zero mulN AN fb r ↔ HeadDiv w D S zero mul A b q) ∧
@@ -243,20 +228,5 @@ def SimulationLaws (w D N S SN zero mul mulN A AN f H : M.Carrier .set) : Prop :
   (∀ b fb q r q' r', PureKuratowski.PairMember M b fb f → PureKuratowski.PairMember M q r H →
     PureKuratowski.PairMember M q' r' H → OldAct w D S zero mul A b q q' →
       OldAct w N SN zero mulN AN fb r r')
-
-theorem simulation_laws (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D N S SN zero mul mulN A AN f g H : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ z, ¬ (Project.FirstOrderSemantics.reduct M).mem z zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hf : MapsTo D N f) (hg : MapsTo S SN g)
-    (hDiv : DivisionReflection D N mul mulN f) (hCone : ConeMap S SN A AN f g)
-    (hPres : PreservesProducts mul mulN f) (hAct : ActionMap A AN f g)
-    (hG : Graph w D S SN f g H) : SimulationLaws w D N S SN zero mul mulN A AN f H :=
-  ⟨fun _ _ _ _ hb hqr =>
-    ⟨headDiv_transport hM hw hz hzw hf hg hDiv hCone hb ((hG _ _).mp hqr),
-      reduced_transport hM hw hf hg hDiv hCone hb ((hG _ _).mp hqr)⟩,
-    fun _ _ _ _ _ _ hb hqr hqr' hact =>
-      transport_oldAct hM hw hz hf hg hPres hAct hb ((hG _ _).mp hqr) ((hG _ _).mp hqr') hact⟩
 
 end PPAC.Migration.ConstructionProbeRawTransport

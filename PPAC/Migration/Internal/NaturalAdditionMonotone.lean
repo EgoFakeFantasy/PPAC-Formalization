@@ -17,14 +17,9 @@ theorem monotone {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y 
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
     (hx : Derives Γ (sum w a n x)) (hy : Derives Γ (sum w b n y)) (hl : Derives Γ (below a b)) : Derives Γ (below x y) := by
   have hd := NaturalDifference.exists_of_below hZ w a b hw ha hb hl
-  let D := witness w.castSucc a.castSucc b.castSucc (Fin.last m)
-  let Ξ := Context.add D (Context.image Formula.raise Γ)
-  change Derives Γ (.ex D) at hd
-  apply Derives.exE (p := D) hd
+  obtain_object [change] D := witness w.castSucc a.castSucc b.castSucc (Fin.last m) from hd in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ D
-  have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw D
-  have hx1 : Derives Ξ (sum w.castSucc a.castSucc n.castSucc x.castSucc) := by simpa only [Formula.raise, sum_rename] using under hx D
-  have hy1 : Derives Ξ (sum w.castSucc b.castSucc n.castSucc y.castSucc) := by simpa only [Formula.raise, sum_rename] using under hy D
+  move_facts (under · D) with [hw => hw1, hx => hx1 : sum_rename, hy => hy1 : sum_rename]
   have hD : Derives Ξ D := .hyp (Or.inl rfl)
   have hxy := translate_difference hZ1 _ _ _ _ _ _ _ hw1 (under ha D) (under hn D) (.conjL hD) (.conjR hD) hx1 hy1
   have hxW := add_range hZ1 _ _ _ _ hw1 (under ha D) hx1
@@ -36,14 +31,9 @@ theorem strict_monotone {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
     (hx : Derives Γ (sum w a n x)) (hy : Derives Γ (sum w b n y)) (hl : Derives Γ (.mem a b)) : Derives Γ (.mem x y) := by
   have hd := NaturalDifferencePositive.positive_of_member hZ w a b hw ha hb hl
-  let D := positiveWitness w.castSucc a.castSucc b.castSucc (Fin.last m)
-  let Ξ := Context.add D (Context.image Formula.raise Γ)
-  change Derives Γ (.ex D) at hd
-  apply Derives.exE (p := D) hd
+  obtain_object [change] D := positiveWitness w.castSucc a.castSucc b.castSucc (Fin.last m) from hd in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ D
-  have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw D
-  have hx1 : Derives Ξ (sum w.castSucc a.castSucc n.castSucc x.castSucc) := by simpa only [Formula.raise, sum_rename] using under hx D
-  have hy1 : Derives Ξ (sum w.castSucc b.castSucc n.castSucc y.castSucc) := by simpa only [Formula.raise, sum_rename] using under hy D
+  move_facts (under · D) with [hw => hw1, hx => hx1 : sum_rename, hy => hy1 : sum_rename]
   have hD : Derives Ξ D := .hyp (Or.inl rfl)
   have hxy := translate_difference hZ1 _ _ _ _ _ _ _ hw1 (under ha D) (under hn D) (.conjL (.conjL hD)) (.conjR hD) hx1 hy1
   have hxW := add_range hZ1 _ _ _ _ hw1 (under ha D) hx1

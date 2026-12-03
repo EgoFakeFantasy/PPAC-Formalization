@@ -17,16 +17,13 @@ def holds {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) : Formula m :=
 
 def sentence {n} (p : Formula (n+1)) : Source.Sentence := ((progressive p id).imp (holds p id)).close
 
-theorem below_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (x : Fin m) (r : Fin m → Fin k) :
-    (below p ρ x).rename r = below p (fun i => r (ρ i)) (r x) := by
+derive_rename below {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (x : Fin m) (r : Fin m → Fin k) by
   simp only [below, Formula.rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem progressive_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) :
-    (progressive p ρ).rename r = progressive p (fun i => r (ρ i)) := by
+derive_rename progressive {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
   simp only [progressive, Formula.rename, below_rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem holds_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) :
-    (holds p ρ).rename r = holds p (fun i => r (ρ i)) := by
+derive_rename holds {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
   simp only [holds, Formula.rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem below_at {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (x y : Fin m)

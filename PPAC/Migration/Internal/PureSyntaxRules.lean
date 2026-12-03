@@ -17,8 +17,6 @@ def remaining : List Rule :=
 
 def rules : List Rule := ObjectTermSyntax.variableRule false :: ObjectTermSyntax.variableRule true :: remaining
 
-theorem rule_count : rules.length = 15 := rfl
-
 theorem remaining_classified : remaining.all (fun r => OriginalRuleTags.nonzeroOuter r.head) = true := by decide
 
 theorem remaining_nonzero (rule : Rule) (hr : rule ∈ remaining) : OriginalRuleTags.nonzeroOuter rule.head = true :=

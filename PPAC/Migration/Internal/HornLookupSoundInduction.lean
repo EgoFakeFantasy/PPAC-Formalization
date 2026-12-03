@@ -15,15 +15,12 @@ def curried {m} (w R n : Fin m) : Formula m := .all
 theorem matrix_pred {m} (ρ : Fin 2 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) x := by
   simp only [matrix, MinimalPredicates.pred, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem curried_rename {m k} (w R n : Fin m) (ρ : Fin m → Fin k) :
-    (curried w R n).rename ρ = curried (ρ w) (ρ R) (ρ n) := by
-  simp only [curried, Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename curried {m k} (w R n) with ρ using
+  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem earlier_of_curried {m} {Γ : Context m} (w R n : Fin m) (hc : Derives Γ (curried w R n)) : Derives Γ (earlier w R n) := by
-  apply Derives.allI
-  apply Derives.impI
-  let C := (Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)
-  let Δ := Context.add C (Context.image Formula.raise Γ)
+  assume_object [1] C : (Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)
+    in_context Δ := (Context.image Formula.raise Γ)
   have hc1 : Derives Δ (curried w.castSucc R.castSucc n.castSucc) := of_eq (curried_rename w R n Fin.castSucc) (under hc C)
   have hh : Derives Δ ((Formula.mem (Fin.last m) w.castSucc).imp ((Formula.mem (Fin.last m) n.castSucc).imp (property w.castSucc R.castSucc (Fin.last m)))) := of_eq
     (by simp only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (Derives.allE (Fin.last m) hc1)
@@ -34,12 +31,9 @@ theorem progressive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 
     (hw : Derives Γ (omega (ρ 0))) (hc : Derives Γ (closed (ρ 0) (ρ 1))) :
     Derives Γ (BoundedInduction.progressive matrix ρ (ρ 0)) := by
   simp only [BoundedInduction.progressive, BoundedInduction.below, matrix_pred, paramsUp]
-  apply Derives.allI
-  apply Derives.impI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) (ρ 0).castSucc
-  let I := curried (ρ 0).castSucc (ρ 1).castSucc (Fin.last m)
-  let Δ := Context.add I (Context.add M (Context.image Formula.raise Γ))
+  assume_object [1] M : Formula.mem (Fin.last m) (ρ 0).castSucc
+  assume_object I : curried (ρ 0).castSucc (ρ 1).castSucc (Fin.last m)
+    in_context Δ := (Context.add M (Context.image Formula.raise Γ))
   have hZ1 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename hZ Fin.castSucc) M) I
   have hw1 : Derives Δ (omega (ρ 0).castSucc) := of_eq (omega_rename (ρ 0) Fin.castSucc) (add (add (Derives.rename Fin.castSucc hw) M) I)
   have hc1 : Derives Δ (closed (ρ 0).castSucc (ρ 1).castSucc) := of_eq (closed_rename (ρ 0) (ρ 1) Fin.castSucc) (add (add (Derives.rename Fin.castSucc hc) M) I)

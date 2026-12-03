@@ -4,9 +4,7 @@ auxiliary hereditary transitivity property, not the ACwo ordinal formula. -/
 import PPAC.Migration.ForcingOrdinalMembership
 
 namespace PPAC.Migration.ForcingOrdinalTransitivity
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ReplacementPredicates (paramsUp rel)
 open ForcingMapConditions (MapRel)
@@ -16,11 +14,7 @@ open ForcingClassEvaluation (Predicate)
 open ForcingCollectedName (Collected)
 open ForcingOrdinalRanks (Ranks)
 open ForcingOrdinalMembership
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def TransF {k : Nat} (L : Formula (k+2)) (H : Formula (k+1))
     (lp : Fin k → M.Carrier .set) (P p name : M.Carrier .set) : Prop :=
@@ -104,18 +98,6 @@ theorem ordF_mono {k : Nat} {L : Formula (k+2)} {H : Formula (k+1)}
     (ho : OrdF L H lp P p name) : OrdF L H lp P q name :=
   ⟨transF_mono hpre hp hq hqp ho.1,
     fun nu hnu r hr hrq => ho.2 nu hnu r hr (hpre.2 r q p hr hq hp hrq hqp)⟩
-
-theorem ordF_congr (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
-    {P p sigma tau : M.Carrier .set} (hpre : PreorderOn L lp P)
-    (he : Forces true L lp P sigma tau p) : OrdF L H lp P p sigma ↔ OrdF L H lp P p tau := by
-  have forward {sigma tau : M.Carrier .set} (he : Forces true L lp P sigma tau p)
-      (ho : OrdF L H lp P p sigma) : OrdF L H lp P p tau := by
-    refine ⟨(transF_congr hM hpre he).mp ho.1,?_⟩
-    intro nu hnu q hq hqp hm
-    exact ho.2 nu hnu q hq hqp ((ForcingAtomicLaws.mem_congr_right hM hpre
-      (ForcingAtomicBasic.eq_mono hM hpre hq hqp he)).mpr hm)
-  exact ⟨forward he,forward (ForcingAtomicBasic.eq_symm hM he)⟩
 
 theorem ordF_mem (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
@@ -258,86 +240,5 @@ theorem ordF_selectionType (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat
   exact ⟨t,ht,hts,htrans chi hchi psi hpsi t ht (hpre.1 t ht)
     (ForcingAtomicBasic.mem_mono hM hpre ht htr hchiM)
     (ForcingAtomicBasic.mem_mono hM hpre ht htr hpsiM)⟩
-
-def rankBody {k n m : Nat} (L : Formula (k+2)) (H : Formula (k+1)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a name p : Fin m) : Formula m :=
-  (ForcingAtomicBasic.preorder L lp P).imp
-    ((ForcingOrdinalRanks.ranks R rp X order P history).imp ((Formula.mem a X).imp
-      ((Source.SetLanguage.edge history a name).imp (ordF L H lp P p name))))
-
-def typeBody {k n m : Nat} (L : Formula (k+2)) (H : Formula (k+1)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history selection p : Fin m) : Formula m :=
-  (ForcingAtomicBasic.preorder L lp P).imp
-    ((ForcingOrdinalRanks.ranks R rp X order P history).imp
-      ((ForcingCollectedName.collected R rp X history P selection).imp (ordF L H lp P p selection)))
-
-def ordinalSentence {k n m : Nat} (initial : Bool)
-    (L : Formula (k+2)) (H : Formula (k+1)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a name p : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp
-    (Project.Formula.isSetCodedWellOrder PureKuratowskiProject.convention (.bound order) (.bound X))
-    (ProjectSyntax.encode id (if initial then rankBody L H lp R rp P X order history a name p
-      else typeBody L H lp R rp P X order history name p)))
-  freeClosed := by
-    split <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem ordinal_models {k n m : Nat} (initial : Bool)
-    (L : Formula (k+2)) (H : Formula (k+1)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a name p : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (ordinalSentence initial L H lp R rp P X order history a name p)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  cases initial <;> simp only [Bool.false_eq_true,ite_false,ite_true,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_isSetCodedWellOrder_iff (KuratowskiZF.interpretation hM),Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),rankBody,typeBody,Formula.Realize,
-    ForcingAtomicBasic.preorder_semantics (M := M),ForcingOrdinalRanks.ranks_semantics (M := M),
-    ForcingCollectedName.collected_semantics (M := M),KuratowskiZF.source_edge,ordF_semantics (M := M)]
-  · intro hOrder hpre hRanks hs
-    exact ordF_selectionType hM hpre hOrder hRanks hs
-  · intro hOrder hpre hRanks ha han
-    exact ordF_selectedRank hM hpre hOrder hRanks ha han
-
-/-- Both source OrdF conclusions in the original pure membership proof kernel. -/
-theorem ordinal_kernel_certificate {k n m : Nat} (initial : Bool)
-    (L : Formula (k+2)) (H : Formula (k+1)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a name p : Fin m) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ordinalSentence initial L H lp R rp P X order history a name p)) :=
-  ModelTransfer.derives (fun _ hM => ordinal_models initial L H lp R rp P X order history a name p hM)
-
-def formulaBridgeSentence {k n m : Nat} (L : Formula (k+2)) (H : Formula (k+1))
-    (lp : Fin k → Fin m) (v : Fin n → Fin m) (P p : Fin m) (x : Fin n) : Source.Sentence :=
-  ((ForcingAtomicBasic.preorder L lp P).imp ((Formula.mem p P).imp
-    (((ForcingFormula.formula L H lp v P p (Source.SetLanguage.transitiveSet x)).iff
-      (transF L H lp P p (v x))).conj
-      ((ForcingFormula.formula L H lp v P p (Source.SetLanguage.ordinal x)).imp
-        (ordF L H lp P p (v x)))))).close
-
-theorem formula_bridge_models {k n m : Nat} (L : Formula (k+2)) (H : Formula (k+1))
-    (lp : Fin k → Fin m) (v : Fin n → Fin m) (P p : Fin m) (x : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (formulaBridgeSentence L H lp v P p x)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hpre hp
-  have hpre' := (ForcingAtomicBasic.preorder_semantics (M := M) env L lp P).mp hpre
-  refine ⟨?_,?_⟩
-  · have hf := ForcingFormula.formula_semantics (M := M) env L H lp v P p (Source.SetLanguage.transitiveSet x)
-    have ht := transF_semantics (M := M) env L H lp P p (v x)
-    have hm := forces_transitiveSet hM (H := H) hpre' hp (fun i => env (v i)) x
-    exact ⟨fun h => ht.mpr (hm.mp (hf.mp h)),fun h => hf.mpr (hm.mpr (ht.mp h))⟩
-  · intro ho
-    exact (ordF_semantics (M := M) env L H lp P p (v x)).mpr
-      (ordF_of_forces_ordinal hM hpre' hp (fun i => env (v i)) x
-        ((ForcingFormula.formula_semantics (M := M) env L H lp v P p (Source.SetLanguage.ordinal x)).mp ho))
-
-theorem formula_bridge_kernel_certificate {k n m : Nat} (L : Formula (k+2)) (H : Formula (k+1))
-    (lp : Fin k → Fin m) (v : Fin n → Fin m) (P p : Fin m) (x : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (formulaBridgeSentence L H lp v P p x)) :=
-  ModelTransfer.derives (fun _ hM => formula_bridge_models L H lp v P p x hM)
 
 end PPAC.Migration.ForcingOrdinalTransitivity

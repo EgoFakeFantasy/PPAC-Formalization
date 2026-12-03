@@ -2,22 +2,12 @@ import PPAC.Migration.Internal.SyntaxMixedFormulaReadTransfer
 
 /-! 严格子源码守卫下的全部逻辑字段双条件；仍使用原19条源规则。 -/
 namespace PPAC.Migration.Internal.SyntaxMixedFormulaFieldsTransfer
-open SyntaxRenameQuerySyntax (of_eq)
 open Source SourceAlgebra SourceLogic OrdinalSyntax SyntaxMixedFormulaQuerySyntax FormulaCodeCongruence SyntaxTypeLocalTransfer
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem guarded_congr {m} {Γ : Context m} {B p q : Formula m}
-    (hh : Derives (Context.add B Γ) (p.iff q)) : Derives Γ ((B.conj p).iff (B.conj q)) := by
-  have hi := Derives.impI hh
-  apply Derives.conjI
-  · apply Derives.impI
-    have hp : Derives (Context.add (B.conj p) Γ) (B.conj p) := .hyp (Or.inl rfl)
-    have he := Derives.impE (add hi _) (.conjL hp)
-    exact .conjI (.conjL hp) (.impE (.conjL he) (.conjR hp))
-  · apply Derives.impI
-    have hq : Derives (Context.add (B.conj q) Γ) (B.conj q) := .hyp (Or.inl rfl)
-    have he := Derives.impE (add hi _) (.conjL hq)
-    exact .conjI (.conjL hq) (.impE (.conjR he) (.conjR hq))
+    (hh : Derives (Context.add B Γ) (p.iff q)) : Derives Γ ((B.conj p).iff (B.conj q)) :=
+  SyntaxRenameFieldsTransfer.guarded_congr hh
 
 theorem single_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)
     (w h r s a b c d n q x X : Fin m) (hn : Derives Γ (ordinal n))

@@ -27,133 +27,89 @@ import PPAC.Migration.Internal.LogicalRule26Head
 namespace PPAC.Migration.Internal.LogicalStaticPatterns
 open YesMetaZFC.Automation
 
-theorem rule0_arity : ObjectLogicalAxiom.rule0.arity = 4 := rfl
-
 theorem rule0_queries : ObjectLogicalAxiom.rule0.queries = LogicalStaticQueries.originalQueries 3 false := rfl
 
 theorem rule0_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule0.head.variables := by decide
-
-theorem rule1_arity : ObjectLogicalAxiom.rule1.arity = 2 := rfl
 
 theorem rule1_queries : ObjectLogicalAxiom.rule1.queries = LogicalStaticQueries.originalQueries 1 false := rfl
 
 theorem rule1_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule1.head.variables := by decide
 
-theorem rule2_arity : ObjectLogicalAxiom.rule2.arity = 3 := rfl
-
 theorem rule2_queries : ObjectLogicalAxiom.rule2.queries = LogicalStaticQueries.originalQueries 2 false := rfl
 
 theorem rule2_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule2.head.variables := by decide
-
-theorem rule3_arity : ObjectLogicalAxiom.rule3.arity = 3 := rfl
 
 theorem rule3_queries : ObjectLogicalAxiom.rule3.queries = LogicalStaticQueries.originalQueries 2 false := rfl
 
 theorem rule3_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule3.head.variables := by decide
 
-theorem rule4_arity : ObjectLogicalAxiom.rule4.arity = 2 := rfl
-
 theorem rule4_queries : ObjectLogicalAxiom.rule4.queries = LogicalStaticQueries.originalQueries 1 false := rfl
 
 theorem rule4_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule4.head.variables := by decide
-
-theorem rule5_arity : ObjectLogicalAxiom.rule5.arity = 3 := rfl
 
 theorem rule5_queries : ObjectLogicalAxiom.rule5.queries = LogicalStaticQueries.originalQueries 2 false := rfl
 
 theorem rule5_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule5.head.variables := by decide
 
-theorem rule6_arity : ObjectLogicalAxiom.rule6.arity = 3 := rfl
-
 theorem rule6_queries : ObjectLogicalAxiom.rule6.queries = LogicalStaticQueries.originalQueries 2 false := rfl
 
 theorem rule6_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule6.head.variables := by decide
-
-theorem rule7_arity : ObjectLogicalAxiom.rule7.arity = 1 := rfl
 
 theorem rule7_queries : ObjectLogicalAxiom.rule7.queries = LogicalStaticQueries.originalQueries 0 false := rfl
 
 theorem rule7_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule7.head.variables := by decide
 
-theorem rule8_arity : ObjectLogicalAxiom.rule8.arity = 2 := rfl
-
 theorem rule8_queries : ObjectLogicalAxiom.rule8.queries = LogicalStaticQueries.originalQueries 1 false := rfl
 
 theorem rule8_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule8.head.variables := by decide
-
-theorem rule9_arity : ObjectLogicalAxiom.rule9.arity = 2 := rfl
 
 theorem rule9_queries : ObjectLogicalAxiom.rule9.queries = LogicalStaticQueries.originalQueries 1 false := rfl
 
 theorem rule9_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule9.head.variables := by decide
 
-theorem rule10_arity : ObjectLogicalAxiom.rule10.arity = 2 := rfl
-
 theorem rule10_queries : ObjectLogicalAxiom.rule10.queries = LogicalStaticQueries.originalQueries 1 false := rfl
 
 theorem rule10_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule10.head.variables := by decide
-
-theorem rule11_arity : ObjectLogicalAxiom.rule11.arity = 3 := rfl
 
 theorem rule11_queries : ObjectLogicalAxiom.rule11.queries = LogicalStaticQueries.originalQueries 2 false := rfl
 
 theorem rule11_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule11.head.variables := by decide
 
-theorem rule12_arity : ObjectLogicalAxiom.rule12.arity = 3 := rfl
-
 theorem rule12_queries : ObjectLogicalAxiom.rule12.queries = LogicalStaticQueries.originalQueries 2 false := rfl
 
 theorem rule12_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule12.head.variables := by decide
-
-theorem rule13_arity : ObjectLogicalAxiom.rule13.arity = 3 := rfl
 
 theorem rule13_queries : ObjectLogicalAxiom.rule13.queries = LogicalStaticQueries.originalQueries 2 false := rfl
 
 theorem rule13_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule13.head.variables := by decide
 
-theorem rule14_arity : ObjectLogicalAxiom.rule14.arity = 3 := rfl
-
 theorem rule14_queries : ObjectLogicalAxiom.rule14.queries = LogicalStaticQueries.originalQueries 2 false := rfl
 
 theorem rule14_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule14.head.variables := by decide
-
-theorem rule15_arity : ObjectLogicalAxiom.rule15.arity = 3 := rfl
 
 theorem rule15_queries : ObjectLogicalAxiom.rule15.queries = LogicalStaticQueries.originalQueries 2 false := rfl
 
 theorem rule15_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule15.head.variables := by decide
 
-theorem rule16_arity : ObjectLogicalAxiom.rule16.arity = 4 := rfl
-
 theorem rule16_queries : ObjectLogicalAxiom.rule16.queries = LogicalStaticQueries.originalQueries 3 false := rfl
 
 theorem rule16_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule16.head.variables := by decide
-
-theorem rule17_arity : ObjectLogicalAxiom.rule17.arity = 3 := rfl
 
 theorem rule17_queries : ObjectLogicalAxiom.rule17.queries = LogicalStaticQueries.originalQueries 2 false := rfl
 
 theorem rule17_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule17.head.variables := by decide
 
-theorem rule18_arity : ObjectLogicalAxiom.rule18.arity = 3 := rfl
-
 theorem rule18_queries : ObjectLogicalAxiom.rule18.queries = LogicalStaticQueries.originalQueries 2 false := rfl
 
 theorem rule18_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule18.head.variables := by decide
-
-theorem rule19_arity : ObjectLogicalAxiom.rule19.arity = 3 := rfl
 
 theorem rule19_queries : ObjectLogicalAxiom.rule19.queries = LogicalStaticQueries.originalQueries 2 false := rfl
 
 theorem rule19_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule19.head.variables := by decide
 
-theorem rule22_arity : ObjectLogicalAxiom.rule22.arity = 2 := rfl
-
 theorem rule22_queries : ObjectLogicalAxiom.rule22.queries = LogicalStaticQueries.originalQueries 1 false := rfl
 
 theorem rule22_head_variables : ∀ i, i ∈ ObjectLogicalAxiom.rule22.head.variables := by decide
-
-theorem rule26_arity : ObjectLogicalAxiom.rule26.arity = 2 := rfl
 
 theorem rule26_queries : ObjectLogicalAxiom.rule26.queries = LogicalStaticQueries.originalQueries 1 true := rfl
 

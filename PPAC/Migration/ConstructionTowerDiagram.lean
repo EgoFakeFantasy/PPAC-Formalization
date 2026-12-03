@@ -5,9 +5,7 @@ No colimit/ordinal recursion/choice backend is duplicated. -/
 import PPAC.Migration.ConstructionTowerValidity
 
 namespace PPAC.Migration.ConstructionTowerDiagram
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerHistory (Row Charts)
 open ConstructionTowerValidity (Valid row_field)
 open ConstructionTowerTransitions (Before Order Matrix)
@@ -20,11 +18,7 @@ open ConstructionTowerLimit (ProfileTransitions OriginLegs OriginNatural OriginP
 open ForcingConditionGraphs (FunctionOn function_unique)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 variable {w Q R top D mul e mark H C J S E Domains F Muls Units Marks Heights Costs Incoming Origins Times P zero : M.Carrier .set}
 
 def Data (hM : FirstOrder.Theory.Models M nativeZF)
@@ -399,14 +393,6 @@ theorem data_freeClosed {m : Nat} (w Q R top D mul e mark H C J E Domains F Muls
     (data w Q R top D mul e mark H C J E Domains F Muls Units Marks Heights Costs Origins).FreeClosed := by
   simp -implicitDefEqProofs [data,Definitional.Formula.FreeClosed,ConstructionDirectedSystem.indexLaws_freeClosed,ConstructionDirectedSystem.transitionLaws_freeClosed,ConstructionDirectedMonoidData.family_freeClosed,ConstructionDirectedMonoidData.homLaws_freeClosed,ConstructionDirectedConservativeData.conservativeTransitions_freeClosed,ConstructionDirectedWeightData.weightFamily_freeClosed,ConstructionDirectedWeightData.stable_freeClosed,ConstructionDirectedWeightData.heightBounds_freeClosed,ConstructionDirectedWeightData.costBounds_freeClosed,ConstructionDirectedWeightData.uniformFamily_freeClosed,ConstructionDirectedWeightData.supremumLaws_freeClosed,ConstructionDirectedMonoidData.conicalFamily_freeClosed,ConstructionDirectedConservativeData.joinsFamily_freeClosed,ConstructionDirectedMarks.markFamily_freeClosed,ConstructionDirectedMarks.stable_freeClosed,ConstructionTowerLimit.profileTransitions_freeClosed,ConstructionTowerLimit.originLegs_freeClosed,ConstructionTowerLimit.originNatural_freeClosed,ConstructionTowerLimit.originProfiles_freeClosed]
 
-theorem data_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C J E Domains F Muls Units Marks Heights Costs Origins : Fin m) :
-    Project.Formula.satisfies env (data w Q R top D mul e mark H C J E Domains F Muls Units Marks Heights Costs Origins) ↔ Data hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound Muls) (env.bound Units) (env.bound Marks) (env.bound Heights) (env.bound Costs) (env.bound Origins) := by
-  simp only [data,Data,
-    Project.Formula.satisfies_conj_iff,
-    
-    ConstructionDirectedSystem.indexLaws_semantics hM,ConstructionDirectedSystem.transitionLaws_semantics hM,ConstructionDirectedMonoidData.family_semantics hM,ConstructionDirectedMonoidData.homLaws_semantics hM,ConstructionDirectedConservativeData.conservativeTransitions_semantics hM,ConstructionDirectedWeightData.weightFamily_semantics hM,ConstructionDirectedWeightData.stable_semantics hM,ConstructionDirectedWeightData.heightBounds_semantics hM,ConstructionDirectedWeightData.costBounds_semantics hM,ConstructionDirectedWeightData.uniformFamily_semantics hM,ConstructionDirectedWeightData.supremumLaws_semantics hM,ConstructionDirectedMonoidData.conicalFamily_semantics hM,ConstructionDirectedConservativeData.joinsFamily_semantics hM,ConstructionDirectedMarks.markFamily_semantics hM,ConstructionDirectedMarks.stable_semantics hM,ConstructionTowerLimit.profileTransitions_semantics hM,ConstructionTowerLimit.originLegs_semantics hM,ConstructionTowerLimit.originNatural_semantics hM,ConstructionTowerLimit.originProfiles_semantics hM]
-
 
 theorem exists_data (hM : FirstOrder.Theory.Models M nativeZF)
     (zero : M.Carrier .set)
@@ -420,52 +406,5 @@ theorem exists_data (hM : FirstOrder.Theory.Models M nativeZF)
     ConstructionTowerTransitions.exists_tables hM zero hV.1 (ConstructionTowerValidity.incoming_rows hM hV)
   exact ⟨Domains,Muls,Units,Marks,Heights,Costs,Incoming,Origins,Times,E,P,F,
     hCharts,hE,hF,data_of_valid hM hJ hV hCharts hE hF⟩
-
-def extractionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 13 (.imp (Project.Formula.isOrdinal (.bound (10 : Fin 13))) (.imp
-    (ConstructionTowerValidity.valid (0 : Fin 13) (1 : Fin 13) (2 : Fin 13) (3 : Fin 13) (4 : Fin 13) (5 :
-    Fin 13) (6 : Fin 13) (7 : Fin 13) (8 : Fin 13) (9 : Fin 13) (10 : Fin 13) (11 : Fin 13)) (.existsE
-    (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.existsE (.conj (ConstructionTowerHistory.charts (10 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (11 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (11 : Fin 25) (10 : Fin 25) (9 : Fin 25)
-    (8 : Fin 25) (7 : Fin 25) (6 : Fin 25) (5 : Fin 25) (4 : Fin 25) (3 : Fin 25)) (.conj
-    (ConstructionTowerTransitions.order (10 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin 25)) (.conj
-    (ConstructionTowerTransitions.matrix (10 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (11 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (12 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin 25) (0 : Fin 25)) (data (0 :
-    Fin 13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (10 : Fin
-    13).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin 25) (11 : Fin 25) (0 : Fin 25)
-    (10 : Fin 25) (9 : Fin 25) (8 : Fin 25) (7 : Fin 25) (6 : Fin 25) (4 : Fin 25))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOrdinal,
-      ConstructionTowerValidity.valid_freeClosed,ConstructionTowerHistory.charts_freeClosed,
-      ConstructionTowerTransitions.order_freeClosed,ConstructionTowerTransitions.matrix_freeClosed,data_freeClosed]
-
-theorem extraction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence extractionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) extractionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_isOrdinal_iff,Project.Term.eval_bound,
-    ConstructionTowerValidity.valid_semantics hM,ConstructionTowerHistory.charts_semantics hM,
-    ConstructionTowerTransitions.order_semantics hM,ConstructionTowerTransitions.matrix_semantics hM,data_semantics hM]
-  exact fun hJ hV => exists_data hM (bound 12) hJ hV
-
-theorem extraction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence extractionSentence) := ModelTransfer.derives (fun _ hM => extraction_models hM)
 
 end PPAC.Migration.ConstructionTowerDiagram

@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectFormulaCode
+import PPAC.Migration.Internal.FormulaCodeKnownAtomic
 
 /-! 原精确构造及完整FormulaCode的实际码纤维；所有码见证均为对象存在量词。 -/
 namespace PPAC.Migration.Internal.FormulaCodeConstructSyntax
@@ -21,21 +21,17 @@ def law {m} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (b f : Fin m) : For
   ((constructor k tag w.castSucc (fun i => (xs i).castSucc) (Fin.last m)).imp
     (formulaCode w.castSucc (Fin.last m) b.castSucc f.castSucc))
 
-theorem typedAt_rename {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (n b f : Fin m) (s : Fin m → Fin l) :
-    (typedAt k tag w xs n b f).rename s = typedAt k tag (s w) (fun i => s (xs i)) (s n) (s b) (s f) := by
+derive_rename typedAt {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (n b f : Fin m) (s : Fin m → Fin l) by
   simp only [typedAt, Formula.rename, constructor_rename, formulaCode_rename]
 
-theorem typedExists_rename {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (b f : Fin m) (s : Fin m → Fin l) :
-    (typedExists k tag w xs b f).rename s = typedExists k tag (s w) (fun i => s (xs i)) (s b) (s f) := by
+derive_rename typedExists {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (b f : Fin m) (s : Fin m → Fin l) by
   simp only [typedExists, Formula.rename, typedAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem typedFiber_rename {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (b f : Fin m) (s : Fin m → Fin l) :
-    (typedFiber k tag w xs b f).rename s = typedFiber k tag (s w) (fun i => s (xs i)) (s b) (s f) := by
+derive_rename typedFiber {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (b f : Fin m) (s : Fin m → Fin l) by
   simp only [typedFiber, Formula.rename, typedAt_rename, constructor_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem law_rename {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (b f : Fin m) (s : Fin m → Fin l) :
-    (law k tag w xs b f).rename s = law k tag (s w) (fun i => s (xs i)) (s b) (s f) := by
+derive_rename law {m l} (k tag : Nat) (w : Fin m) (xs : Fin k → Fin m) (b f : Fin m) (s : Fin m → Fin l) by
   simp only [law, Formula.rename, constructor_rename, formulaCode_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 

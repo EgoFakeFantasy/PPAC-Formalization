@@ -13,16 +13,14 @@ def advancedBody {m} (w x r s a b c d q : Fin m) : Formula (m+3) :=
 
 def advanced {m} (w x r s a b c d q : Fin m) : Formula m := .ex (.ex (.ex (advancedBody w x r s a b c d q)))
 
-theorem advanced_rename {m k} (w x r s a b c d q : Fin m) (ρ : Fin m → Fin k) :
-    (advanced w x r s a b c d q).rename ρ = advanced (ρ w) (ρ x) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ q) := by
-  simp only [advanced, advancedBody, Formula.rename, SyntaxMapLiftSyntax.codedLift_rename, renamed_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename advanced {m k} (w x r s a b c d q) with ρ using
+  [advancedBody, Formula.rename, SyntaxMapLiftSyntax.codedLift_rename, renamed_rename, Formula.liftRen,
+   Fin.lastCases_last, Fin.lastCases_castSucc]
 
 def check {m} (advance : Bool) (w x r s a b c d q : Fin m) : Formula m :=
   if advance then advanced w x r s a b c d q else renamed w r s a b c d x q
 
-theorem check_rename {m k} (advance : Bool) (w x r s a b c d q : Fin m) (ρ : Fin m → Fin k) :
-    (check advance w x r s a b c d q).rename ρ = check advance (ρ w) (ρ x) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ q) := by
+derive_rename check {m k} (advance : Bool) (w x r s a b c d q : Fin m) (ρ : Fin m → Fin k) by
   cases advance <;> simp only [check, Bool.false_eq_true, ↓reduceIte, renamed_rename, advanced_rename]
 
 def singleData {m} (tag : Nat) (advance : Bool) (w r s a b c d n q x X : Fin m) : Formula m :=
@@ -33,12 +31,10 @@ def singleBody {m} (tag : Nat) (advance : Bool) (w r s a b c d n q : Fin m) : Fo
 
 def single {m} (tag : Nat) (advance : Bool) (w r s a b c d n q : Fin m) : Formula m := .ex (.ex (singleBody tag advance w r s a b c d n q))
 
-theorem singleData_rename {m k} (tag : Nat) (advance : Bool) (w r s a b c d n q x X : Fin m) (ρ : Fin m → Fin k) :
-    (singleData tag advance w r s a b c d n q x X).rename ρ = singleData tag advance (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) (ρ x) (ρ X) := by
+derive_rename singleData {m k} (tag : Nat) (advance : Bool) (w r s a b c d n q x X : Fin m) (ρ : Fin m → Fin k) by
   simp only [singleData, Formula.rename, singleCode_rename, check_rename]
 
-theorem single_rename {m k} (tag : Nat) (advance : Bool) (w r s a b c d n q : Fin m) (ρ : Fin m → Fin k) :
-    (single tag advance w r s a b c d n q).rename ρ = single tag advance (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
+derive_rename single {m k} (tag : Nat) (advance : Bool) (w r s a b c d n q : Fin m) (ρ : Fin m → Fin k) by
   simp only [single, singleBody, Formula.rename, singleData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_single {m} {Γ : Context m} (tag : Nat) (advance : Bool) (w r s a b c d n q x X : Fin m)
@@ -56,12 +52,10 @@ def binaryBody {m} (kind : Fin 4) (w r s a b c d n q : Fin m) : Formula (m+4) :=
 
 def binary {m} (kind : Fin 4) (w r s a b c d n q : Fin m) : Formula m := .ex (.ex (.ex (.ex (binaryBody kind w r s a b c d n q))))
 
-theorem binaryData_rename {m k} (kind : Fin 4) (w r s a b c d n q x y X Y : Fin m) (ρ : Fin m → Fin k) :
-    (binaryData kind w r s a b c d n q x y X Y).rename ρ = binaryData kind (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) (ρ x) (ρ y) (ρ X) (ρ Y) := by
+derive_rename binaryData {m k} (kind : Fin 4) (w r s a b c d n q x y X Y : Fin m) (ρ : Fin m → Fin k) by
   simp only [binaryData, Formula.rename, binaryCode_rename, renamed_rename]
 
-theorem binary_rename {m k} (kind : Fin 4) (w r s a b c d n q : Fin m) (ρ : Fin m → Fin k) :
-    (binary kind w r s a b c d n q).rename ρ = binary kind (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
+derive_rename binary {m k} (kind : Fin 4) (w r s a b c d n q : Fin m) (ρ : Fin m → Fin k) by
   simp only [binary, binaryBody, Formula.rename, binaryData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_binary {m} {Γ : Context m} (kind : Fin 4) (w r s a b c d n q x y X Y : Fin m)
@@ -97,9 +91,7 @@ def localRenameBody {m} (w R S a b c d n q : Fin m) : Formula (m+2) :=
 
 def localRename {m} (w R S a b c d n q : Fin m) : Formula m := .ex (.ex (localRenameBody w R S a b c d n q))
 
-theorem localRenameData_rename {m k} (w R S a b c d n q r s : Fin m) (ρ : Fin m → Fin k) :
-    (localRenameData w R S a b c d n q r s).rename ρ = localRenameData (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) (ρ r) (ρ s) := by
-  simp only [localRenameData, Formula.rename, encoded_rename, cases_rename]
+derive_rename localRenameData {m k} (w R S a b c d n q r s) with ρ using [Formula.rename, encoded_rename, cases_rename]
 
 theorem localRename_rename {m k} (w R S a b c d n q : Fin m) (ρ : Fin m → Fin k) :
     (localRename w R S a b c d n q).rename ρ = localRename (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
@@ -115,14 +107,10 @@ theorem intro_localRename {m} {Γ : Context m} (w R S a b c d n q r s : Fin m)
 def content {m} (w R S a b c d n q : Fin m) : Formula m :=
   (FormulaCodeSyntax.formulaCode w n a b).conj (localRename w R S a b c d n q)
 
-theorem content_rename {m k} (w R S a b c d n q : Fin m) (ρ : Fin m → Fin k) :
-    (content w R S a b c d n q).rename ρ = content (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
-  simp only [content, Formula.rename, FormulaCodeSyntax.formulaCode_rename, localRename_rename]
+derive_rename content {m k} (w R S a b c d n q) with ρ using [Formula.rename, FormulaCodeSyntax.formulaCode_rename, localRename_rename]
 
 def criterion {m} (w r s a b c d n q : Fin m) : Formula m :=
   (Formula.mem n w).conj ((SyntaxRenameStateSyntax.legal w r s a b c d q).conj (content w r s a b c d n q))
 
-theorem criterion_rename {m k} (w r s a b c d n q : Fin m) (ρ : Fin m → Fin k) :
-    (criterion w r s a b c d n q).rename ρ = criterion (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
-  simp only [criterion, Formula.rename, SyntaxRenameStateSyntax.legal_rename, content_rename]
+derive_rename criterion {m k} (w r s a b c d n q) with ρ using [Formula.rename, SyntaxRenameStateSyntax.legal_rename, content_rename]
 end PPAC.Migration.Internal.SyntaxRenameRecursiveSyntax

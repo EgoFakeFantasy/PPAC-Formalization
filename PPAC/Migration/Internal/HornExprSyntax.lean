@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectLookupTableProgram
+import PPAC.Migration.Internal.LookupTableCorrectnessInduction
 import YesMetaZFC.Automation.ObjectSyntaxTransform
 
 /-! 直接编译上游 ObjectHorn.Expr。表达式仅为外部固定模式；所有运行值均为内部对象。 -/
@@ -24,15 +24,7 @@ def graph {m n} : Expr n → Fin m → (Fin n → Fin m) → Fin m → Formula m
 def existsValue {m n} (e : Expr n) (w : Fin m) (env : Fin n → Fin m) : Formula m := .ex
   ((Formula.mem (Fin.last m) w.castSucc).conj (graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)))
 
-def uniqueValue {m n} (e : Expr n) (w : Fin m) (env : Fin n → Fin m) (y : Fin m) : Formula m := .all
-  ((graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).imp (.equal (Fin.last m) y.castSucc))
-
-def fiber {m n} (e : Expr n) (w : Fin m) (env : Fin n → Fin m) : Formula m := .ex
-  ((graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj
-    ((Formula.mem (Fin.last m) w.castSucc).conj (uniqueValue e w.castSucc (fun i => (env i).castSucc) (Fin.last m))))
-
-theorem environmentNat_rename {m k} (n : Nat) (w : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) :
-    (environmentNat n w env).rename ρ = environmentNat n (ρ w) (fun i => ρ (env i)) := by
+derive_rename environmentNat {m k} (n : Nat) (w : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) by
   induction n with
   | zero => rfl
   | succ n ih => simp only [environmentNat, Formula.rename, ih]
@@ -54,17 +46,8 @@ theorem graph_rename {m k n} (e : Expr n) (w y : Fin m) (env : Fin n → Fin m) 
   | succ e ih => simp only [graph, Formula.rename, ih, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
   | pair e f ih ihf => simp only [graph, Formula.rename, ih, ihf, GodelPairSyntax.code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsValue_rename {m k n} (e : Expr n) (w : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) :
-    (existsValue e w env).rename ρ = existsValue e (ρ w) (fun i => ρ (env i)) := by
+derive_rename existsValue {m k n} (e : Expr n) (w : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) by
   simp only [existsValue, Formula.rename, graph_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem uniqueValue_rename {m k n} (e : Expr n) (w y : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) :
-    (uniqueValue e w env y).rename ρ = uniqueValue e (ρ w) (fun i => ρ (env i)) (ρ y) := by
-  simp only [uniqueValue, Formula.rename, graph_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem fiber_rename {m k n} (e : Expr n) (w : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) :
-    (fiber e w env).rename ρ = fiber e (ρ w) (fun i => ρ (env i)) := by
-  simp only [fiber, Formula.rename, graph_rename, uniqueValue_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_existsValue {m n} {Γ : Context m} (e : Expr n) (w y : Fin m) (env : Fin n → Fin m)
     (hy : Derives Γ (.mem y w)) (hg : Derives Γ (graph e w env y)) : Derives Γ (existsValue e w env) := by

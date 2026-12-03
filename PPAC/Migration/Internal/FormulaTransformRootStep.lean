@@ -1,12 +1,10 @@
 import PPAC.Migration.Internal.OriginalAtomicRunDispatch
-import PPAC.Migration.Internal.FormulaTransformValue
 import PPAC.Migration.Internal.FormulaTransformStepCorrectness
 import PPAC.Migration.Internal.SyntaxMixedFormulaCaseTyping
 
 /-! 真实十一分支程序的目标类型与根执行方程；保留并实际推出合法性守卫，不要求原运行归纳前提。 -/
 namespace PPAC.Migration.Internal.FormulaTransformRootStep
 open Source SourceAlgebra SourceLogic OmegaSyntax FormulaCodeCongruence SyntaxTypeLocalTransfer
-open SyntaxRenameQuerySyntax (of_eq)
 open OriginalAtomicRunDispatch (disj_imp)
 
 theorem recursive_target_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d n q : Fin m)

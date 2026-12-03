@@ -3,14 +3,13 @@ act_injective:179. Reuse the actual internal Raw carrier and constructors.
 Raw.Cons appends the final internal letter, exactly source snoc; no reversal.
 No opposite monoid or right-cancellation hypothesis is introduced.
 Consumer: the original Word.product fold and product_left_cancel. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerAction
 import PPAC.Migration.ConstructionProbeHomEvaluation
 import PPAC.Migration.ConstructionProbeEvaluationLaws
 
 namespace PPAC.Migration.ConstructionMergerWordAction
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw (Raw Carrier Old Cons)
 open ConstructionProbeLetters (Representatives exists_representatives)
 open ConstructionProbeAction (projected projected_range)
@@ -19,11 +18,7 @@ open ConstructionMergerAction (RightFreeAction)
 open ForcingDiagramOrder (Product product product_semantics)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Act (w D L zero mul A q m out : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem m D ∧
@@ -138,16 +133,10 @@ def act {m0 : Nat} (w D L zero mul A q m out : Fin m0) : Project.Formula 1 m0 :=
   A.succ.succ.succ 2 m.succ.succ.succ 0)) (ConstructionProbeRaw.cons w.succ.succ.succ D.succ.succ.succ
   L.succ.succ.succ 0 1 out.succ.succ.succ))))))))
 
-theorem act_freeClosed {m0 : Nat} (w D L zero mul A q m out : Fin m0) : (act w D L zero mul A q m out).FreeClosed := by
-  simp -implicitDefEqProofs [act,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeRaw.old_freeClosed,ConstructionProbeRaw.cons_freeClosed]
-
-theorem act_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (w D L zero mul A q m out : Fin m0) :
-    Project.Formula.satisfies env (act w D L zero mul A q m out) ↔ Act (env.bound w) (env.bound D) (env.bound L) (env.bound zero) (env.bound mul) (env.bound A) (env.bound q) (env.bound m) (env.bound out) := by
-  simp only [act,Act,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_disj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,ConstructionProbeRaw.old_semantics hM,ConstructionProbeRaw.cons_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M)]
-  rfl
+interpret_project_formula act {m0} (w D L zero mul A q m out) ↔ Act
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbeRaw.old_freeClosed, ConstructionProbeRaw.cons_freeClosed]
+  interpreted_with [ConstructionProbeRaw.old_semantics hM, ConstructionProbeRaw.cons_semantics hM,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M)]
 
 def actPair {m0 : Nat} (w D L zero mul A p out : Fin m0) : Project.Formula 1 m0 :=
   (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0)) (act
@@ -238,17 +227,9 @@ def actionTable {m0 : Nat} (w D L zero mul A T : Fin m0) : Project.Formula 1 m0 
   2 1 0)) (act w.succ.succ.succ D.succ.succ.succ L.succ.succ.succ zero.succ.succ.succ mul.succ.succ.succ
   A.succ.succ.succ 2 1 0)))))
 
-theorem actionTable_freeClosed {m0 : Nat} (w D L zero mul A T : Fin m0) :
-    (actionTable w D L zero mul A T).FreeClosed := by
-  simp -implicitDefEqProofs [actionTable,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,act_freeClosed]
-
-theorem actionTable_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (w D L zero mul A T : Fin m0) :
-    Project.Formula.satisfies env (actionTable w D L zero mul A T) ↔
-      ActionTable (env.bound w) (env.bound D) (env.bound L) (env.bound zero) (env.bound mul) (env.bound A) (env.bound T) := by
-  simp only [actionTable,ActionTable,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    product_semantics (M := M),act_semantics hM]
-  rfl
+interpret_project_formula actionTable {m0} (w D L zero mul A T) ↔ ActionTable
+  closed_with [ProjectSyntax.freeClosed, act_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M), act_semantics hM]
 
 end PPAC.Migration.ConstructionMergerWordAction

@@ -1,24 +1,19 @@
 /- Pinned StableSelectors.detectorSites_countable and representative_eventually.
 The actual whole quotient count bounds the full image of all chosen coset
 representatives acting on all detector sequences. Consumer: good_dense. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionGermDetectors
 
 namespace PPAC.Migration.ConstructionGermDetectorSites
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionGermDetectors (Representatives Nonidentity Detectors Laws)
 open ConstructionGermCosets (Carrier Classes)
 open ConstructionComponentCofinal (Chain)
 open ForcingSupportSize (MapsTo Small)
 open ForcingConditionGraphs (function_input function_unique)
 open ConstructionFractionOrder (NatLe)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Value (reps det p y : M.Carrier .set) : Prop := ∃ C t pi x,
   PureKuratowski.Code M p C t ∧ PureKuratowski.PairMember M C pi reps ∧
@@ -36,34 +31,10 @@ def value {m : Nat} (reps det p y : Fin m) : Project.Formula 1 m :=
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge det.succ.succ.succ.succ 2 0))
       (ProjectSyntax.encode id (Source.SetLanguage.edge 1 0 y.succ.succ.succ.succ))))))))
 
-theorem value_freeClosed {m : Nat} (reps det p y : Fin m) : (value reps det p y).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,ProjectSyntax.freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (reps det p y : Fin m) :
-    Project.Formula.satisfies env (value reps det p y) ↔ Value (env.bound reps) (env.bound det) (env.bound p) (env.bound y) := by
-  simp only [value,Value,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    KuratowskiZF.code_correct hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
-
-def sites {m : Nat} (Q X reps det S : Fin m) : Project.Formula 1 m :=
-  .forallE (.iff (.mem (.bound 0) (.bound S.succ)) (.existsE (.existsE (.existsE (.existsE
-    (.conj (.mem (.bound 3) (.bound Q.succ.succ.succ.succ.succ))
-    (.conj (.mem (.bound 2) (.bound X.succ.succ.succ.succ.succ))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge reps.succ.succ.succ.succ.succ 3 1))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge det.succ.succ.succ.succ.succ 2 0))
-      (ProjectSyntax.encode id (Source.SetLanguage.edge 1 0 4)))))))))))
-
-theorem sites_freeClosed {m : Nat} (Q X reps det S : Fin m) : (sites Q X reps det S).FreeClosed := by
-  simp -implicitDefEqProofs [sites,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem sites_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (Q X reps det S : Fin m) :
-    Project.Formula.satisfies env (sites Q X reps det S) ↔ Sites (env.bound Q) (env.bound X) (env.bound reps) (env.bound det) (env.bound S) := by
-  simp only [sites,Sites,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula value {m} (reps det p y) ↔ Value
+  closed_with [PureKuratowskiProject.code, ProjectSyntax.freeClosed]
+  interpreted_with [KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    KuratowskiZF.source_edge]
 
 theorem value_unique {D I mul q root H Q X reps det p y z : M.Carrier .set}
     (hH : Carrier D I mul q root H) (hReps : Representatives H Q reps) (hDet : MapsTo X I det)
@@ -161,17 +132,11 @@ theorem covers (hM : FirstOrder.Theory.Models M nativeZF)
 def coversFormula {m : Nat} (w H det S : Fin m) : Project.Formula 1 m :=
   (.forallE (.imp (.mem (.bound 0) (.bound H.succ)) (.existsE (.conj (.mem (.bound 0) (.bound w.succ.succ)) (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (PureKuratowskiProject.code (.bound 2) (.bound 4) (.bound 3)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge det.succ.succ.succ.succ.succ.succ.succ 2 1)) (.imp (.disj (Project.Formula.extensionalEq (.bound 5) (.bound 3)) (.mem (.bound 5) (.bound 3))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 6 1 0)) (.mem (.bound 0) (.bound S.succ.succ.succ.succ.succ.succ.succ)))))))))))))))
 
-theorem coversFormula_freeClosed {m : Nat} (w H det S : Fin m) : (coversFormula w H det S).FreeClosed := by
-  simp -implicitDefEqProofs [coversFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,PureKuratowskiProject.code,Project.Formula.extensionalEq]
-
-theorem coversFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w H det S : Fin m) :
-    Project.Formula.satisfies env (coversFormula w H det S) ↔ Covers (env.bound w) (env.bound H) (env.bound det) (env.bound S) := by
-  simp only [coversFormula,Covers,NatLe,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    KuratowskiZF.code_correct hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula coversFormula {m} (w H det S) ↔ Covers
+  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code, Project.Formula.extensionalEq]
+  interpreted_with [NatLe, Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    KuratowskiZF.code_correct hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    KuratowskiZF.source_edge]
 
 theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
     (hChoice : ConstructionDirectedCardinality.Choice (M := M))
@@ -187,48 +152,5 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨reps,N,X,det,hReps,hN,hX,hDet,hLaws⟩ := ConstructionGermDetectors.construction hM hChoice hzw hC hH hQ
   obtain ⟨S,hSites,hCount,hSub⟩ := exists_sites hM hw hH hReps hN hX hDet hSmall
   exact ⟨reps,N,X,det,S,hReps,hN,hX,hDet,hLaws,hSites,hCount,hSub,covers hM hQ hReps hDet hSites hLaws⟩
-
-def constructionSentence {m : Nat} (w D I mul q zero root vertices chain H Q : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (.mem (.bound zero) (.bound w)) (.imp (ConstructionComponentCofinal.chain w D I mul q zero root vertices chain) (.imp (ConstructionGermCosets.carrier D I mul q root H) (.imp (ConstructionGermCosets.classes w D chain H Q) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small Q w)) (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionGermDetectors.representatives H.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ 4) (.conj (ConstructionGermDetectors.nonidentity w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ chain.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ 4 3) (.conj (Project.Formula.isCartesianProduct PureKuratowskiProject.convention (.bound 2) (.bound 3) (.bound w.succ.succ.succ.succ.succ)) (.conj (ConstructionGermDetectors.detectors D.succ.succ.succ.succ.succ I.succ.succ.succ.succ.succ chain.succ.succ.succ.succ.succ 2 4 1) (.conj (ConstructionGermDetectors.laws w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ chain.succ.succ.succ.succ.succ 1) (.conj (sites Q.succ.succ.succ.succ.succ 2 4 1 0) (.conj (ProjectSyntax.encode id (ForcingSupportSize.small 0 w.succ.succ.succ.succ.succ)) (.conj (Project.Formula.subset (.bound 0) (.bound I.succ.succ.succ.succ.succ)) (coversFormula w.succ.succ.succ.succ.succ H.succ.succ.succ.succ.succ 1 0))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,Project.Formula.isCartesianProduct,ProjectSyntax.freeClosed,
-      ConstructionComponentCofinal.chain_freeClosed,ConstructionGermCosets.carrier_freeClosed,ConstructionGermCosets.classes_freeClosed,
-      ConstructionGermDetectors.representatives_freeClosed,ConstructionGermDetectors.nonidentity_freeClosed,ConstructionGermDetectors.detectors_freeClosed,
-      ConstructionGermDetectors.laws_freeClosed,sites_freeClosed,coversFormula_freeClosed]
-
-theorem construction_models {m : Nat} (w D I mul q zero root vertices chain H Q : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (constructionSentence w D I mul q zero root vertices chain H Q)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence w D I mul q zero root vertices chain H Q)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_subset_iff,
-    Project.Formula.satisfies_isCartesianProduct_iff (KuratowskiZF.interpretation hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.small_semantics (M := M),
-    ConstructionComponentCofinal.chain_semantics hM,ConstructionGermCosets.carrier_semantics hM,ConstructionGermCosets.classes_semantics hM,
-    ConstructionGermDetectors.representatives_semantics hM,ConstructionGermDetectors.nonidentity_semantics hM,
-    ConstructionGermDetectors.detectors_semantics hM,ConstructionGermDetectors.laws_semantics hM,sites_semantics hM,coversFormula_semantics hM]
-  exact construction hM hChoice
-
-theorem construction_kernel_certificate {m : Nat} (w D I mul q zero root vertices chain H Q : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative (constructionSentence w D I mul q zero root vertices chain H Q))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (constructionSentence w D I mul q zero root vertices chain H Q)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (constructionSentence w D I mul q zero root vertices chain H Q)).mp (construction_models w D I mul q zero root vertices chain H Q hL hChoice)
 
 end PPAC.Migration.ConstructionGermDetectorSites

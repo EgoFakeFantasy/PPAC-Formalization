@@ -75,23 +75,9 @@ theorem eq_symm (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   obtain ⟨hp,h1,h2⟩ := (ForcingAtomicRelations.eq_iff hM R params P x y p).mp h
   exact (ForcingAtomicRelations.eq_iff hM R params P y x p).mpr ⟨hp,h2,h1⟩
 
-def dense {n m : Nat} (equality : Bool) (R : Formula (n+2)) (rho : Fin n → Fin m) (P x y p : Fin m) : Formula m :=
-  .all ((Formula.mem (Fin.last m) P.castSucc).imp
-    ((ReplacementPredicates.rel R (paramsUp rho) (Fin.last m) p.castSucc).imp
-      (.ex ((Formula.mem (Fin.last (m+1)) P.castSucc.castSucc).conj
-        ((ReplacementPredicates.rel R (paramsUp (paramsUp rho)) (Fin.last (m+1)) (Fin.last m).castSucc).conj
-          (forces equality R (paramsUp (paramsUp rho)) P.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc (Fin.last (m+1))))))))
-
 def Dense {n : Nat} (equality : Bool) (R : Formula (n+2)) (params : Fin n → M.Carrier .set) (P x y p : M.Carrier .set) : Prop :=
   ∀ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P → MapRel R params q p →
     ∃ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R params r q ∧ Forces equality R params P x y r
-
-theorem dense_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (equality : Bool) (R : Formula (n+2))
-    (rho : Fin n → Fin m) (P x y p : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (dense equality R rho P x y p) ↔
-      Dense equality R (fun i => v (rho i)) (v P) (v x) (v y) (v p) := by
-  simp only [dense,Dense,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
-    ForcingAtomicRelations.forces_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
 
 theorem mem_of_dense (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P x y p : M.Carrier .set}
@@ -166,104 +152,5 @@ theorem eq_refl (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
       exact mem_of_edge_eq hM hpre hr hsr he ((hm nu).mp (ih nu r he) s hs)
     exact (ForcingAtomicRelations.eq_iff hM R params P y y q).mpr ⟨hq,half,half⟩)
   exact (hm x).mp (all x) p hp
-
-def monotoneBody {n m : Nat} (equality : Bool) (R : Formula (n+2)) (params : Fin n → Fin m)
-    (P x y p q : Fin m) : Formula m :=
-  (preorder R params P).imp ((Formula.mem q P).imp ((ReplacementPredicates.rel R params q p).imp
-    ((forces equality R params P x y p).imp (forces equality R params P x y q))))
-
-def monotoneSentence {n : Nat} (equality : Bool) (R : Formula (n+2)) (P x y p q : Fin n) : Source.Sentence :=
-  (monotoneBody equality R id P x y p q).close
-
-def denseSentence {n : Nat} (equality : Bool) (R : Formula (n+2)) (P x y p : Fin n) : Source.Sentence :=
-  ((preorder R id P).imp ((Formula.mem p P).imp ((dense equality R id P x y p).imp
-    (forces equality R id P x y p)))).close
-
-def symmetrySentence {n : Nat} (R : Formula (n+2)) (P x y p : Fin n) : Source.Sentence :=
-  ((forces true R id P x y p).imp (forces true R id P y x p)).close
-
-def reflexivitySentence {n : Nat} (R : Formula (n+2)) (P x p : Fin n) : Source.Sentence :=
-  ((preorder R id P).imp ((Formula.mem p P).imp (forces true R id P x x p))).close
-
-def edgeSentence {n : Nat} (R : Formula (n+2)) (P x y nu p r : Fin n) : Source.Sentence :=
-  ((preorder R id P).imp ((Formula.mem r P).imp ((ReplacementPredicates.rel R id p r).imp
-    ((Source.SetLanguage.edge y nu r).imp ((forces true R id P x nu p).imp (forces false R id P x y p)))))).close
-
-theorem monotone_body_models {n m : Nat} (equality : Bool) (R : Formula (n+2)) (params : Fin n → Fin m)
-    (P x y p q : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (monotoneBody equality R params P x y p q).close).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v hpre hq hqp h
-  have hp := (preorder_semantics (M := M) v R params P).mp hpre
-  have hqp' := (ForcingMapConditions.rel_semantics (M := M) v R params q p).mp hqp
-  have h' := (ForcingAtomicRelations.forces_semantics (M := M) v equality R params P x y p).mp h
-  apply (ForcingAtomicRelations.forces_semantics (M := M) v equality R params P x y q).mpr
-  cases equality with
-  | false => exact mem_mono hM hp hq hqp' h'
-  | true => exact eq_mono hM hp hq hqp' h'
-
-theorem monotone_models {n : Nat} (equality : Bool) (R : Formula (n+2)) (P x y p q : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence (monotoneSentence equality R P x y p q)).TrueIn M :=
-  monotone_body_models equality R id P x y p q hM
-
-theorem dense_models {n : Nat} (equality : Bool) (R : Formula (n+2)) (P x y p : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence (denseSentence equality R P x y p)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v hpre hp hd
-  have hpre' := (preorder_semantics (M := M) v R id P).mp hpre
-  have hd' := (dense_semantics (M := M) v equality R id P x y p).mp hd
-  apply (ForcingAtomicRelations.forces_semantics (M := M) v equality R id P x y p).mpr
-  cases equality with
-  | false => exact mem_of_dense hM hpre' hp hd'
-  | true => exact eq_of_dense hM hpre' hp hd'
-
-theorem symmetry_models {n : Nat} (R : Formula (n+2)) (P x y p : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence (symmetrySentence R P x y p)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v h
-  exact (ForcingAtomicRelations.forces_semantics (M := M) v true R id P y x p).mpr
-    (eq_symm hM ((ForcingAtomicRelations.forces_semantics (M := M) v true R id P x y p).mp h))
-
-theorem reflexivity_models {n : Nat} (R : Formula (n+2)) (P x p : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence (reflexivitySentence R P x p)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v hpre hp
-  exact (ForcingAtomicRelations.forces_semantics (M := M) v true R id P x x p).mpr
-    (eq_refl hM ((preorder_semantics (M := M) v R id P).mp hpre) (v x) (v p) hp)
-
-theorem edge_models {n : Nat} (R : Formula (n+2)) (P x y nu p r : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence (edgeSentence R P x y nu p r)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v hpre hr hpr he h
-  exact (ForcingAtomicRelations.forces_semantics (M := M) v false R id P x y p).mpr
-    (mem_of_edge_eq hM ((preorder_semantics (M := M) v R id P).mp hpre) hr
-      ((ForcingMapConditions.rel_semantics (M := M) v R id p r).mp hpr)
-      ((KuratowskiZF.source_edge v y nu r).mp he)
-      ((ForcingAtomicRelations.forces_semantics (M := M) v true R id P x nu p).mp h))
-
-theorem monotone_kernel_certificate {n : Nat} (equality : Bool) (R : Formula (n+2)) (P x y p q : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (monotoneSentence equality R P x y p q)) :=
-  ModelTransfer.derives (fun _ hM => monotone_models equality R P x y p q hM)
-
-theorem dense_kernel_certificate {n : Nat} (equality : Bool) (R : Formula (n+2)) (P x y p : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (denseSentence equality R P x y p)) :=
-  ModelTransfer.derives (fun _ hM => dense_models equality R P x y p hM)
-
-theorem symmetry_kernel_certificate {n : Nat} (R : Formula (n+2)) (P x y p : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (symmetrySentence R P x y p)) :=
-  ModelTransfer.derives (fun _ hM => symmetry_models R P x y p hM)
-
-theorem reflexivity_kernel_certificate {n : Nat} (R : Formula (n+2)) (P x p : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (reflexivitySentence R P x p)) :=
-  ModelTransfer.derives (fun _ hM => reflexivity_models R P x p hM)
-
-theorem edge_kernel_certificate {n : Nat} (R : Formula (n+2)) (P x y nu p r : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (edgeSentence R P x y nu p r)) :=
-  ModelTransfer.derives (fun _ hM => edge_models R P x y nu p r hM)
 
 end PPAC.Migration.ForcingAtomicBasic

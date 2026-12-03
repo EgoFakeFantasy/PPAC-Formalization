@@ -17,8 +17,7 @@ theorem total {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b n c t : F
     (fun r u => ProjectCompilerCodeSyntax.compiled (r w) (u 0) (r b) (r n))
     (SchemaBodyReification.exact_preimage zf w z b n hw hz ty) out ?_
   intro l Δ r raw zf₁ move comp
-  have ow := of_eq (omega_rename _ r) (move hw)
-  have ez := of_eq (empty_rename _ r) (move hz)
+  move_facts move with [hw => ow, hz => ez : empty_rename]
   have src := ProjectCompilerSourceValid.valid_input zf₁ _ _ _ _ _ ow (SyntaxNumerals.range zf₁ 0 _ _ ow ez) comp
   refine with_compiled_filter_donor_program zf₁ (r w) (r z) (r b) (r n) ow ez ?_ (out.rename r) ?_
   · apply Derives.exI (raw 0)

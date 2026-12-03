@@ -6,20 +6,14 @@ recursion or support backend; values range over the actual internal carrier. -/
 import PPAC.Migration.ForcingSupportOrbit
 
 namespace PPAC.Migration.ForcingProductBits
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingProductFamily (Presentation)
 open ForcingConditionGraphs (Permutation)
 open ForcingSupportingRoot (Code code_mem)
 open ConstructionCohenCompatibility (Entry)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Exact source Bit on the internally presented WithTop carrier.
 Membership in W replaces the source's condition subtype; top has no code. -/
@@ -126,115 +120,5 @@ theorem bit_move (hM : FirstOrder.Theory.Models M nativeZF)
       exact e ▸ hi
     · intro h
       exact ⟨j,hjj,h⟩
-
-/-- All variables are object-quantified; this is literal Cohen membership. -/
-def coeSentence : Source.Sentence :=
-  ((Formula.mem (0 : Fin 7) 1).imp
-    ((ForcingSupportingRoot.code 0 2 3).imp
-      ((bit 1 0 4 5 6).iff (coordinateEntry 2 4 5 6)))).close
-
-theorem coe_models (_hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence coeSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hc
-  have h := bit_coe (j := env 4) (alpha := env 5) (b := env 6) hp ((ForcingSupportingRoot.code_semantics (M := M) env 0 2 3).mp hc)
-  constructor
-  · intro hb
-    exact (coordinateEntry_semantics (M := M) env 2 4 5 6).mpr
-      (h.mp ((bit_semantics (M := M) env 1 0 4 5 6).mp hb))
-  · intro hb
-    exact (bit_semantics (M := M) env 1 0 4 5 6).mpr
-      (h.mpr ((coordinateEntry_semantics (M := M) env 2 4 5 6).mp hb))
-
-theorem coe_kernel_certificate :
-    FirstOrder.Derives nativeZF [] (Translation.sentence coeSentence) :=
-  ModelTransfer.derives (fun _ hM => coe_models hM)
-
-def topSentence : Source.Sentence :=
-  ((ForcingWithTopCarrier.empty (0 : Fin 5)).imp ((bit 1 0 2 3 4).neg)).close
-
-theorem top_models (_hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence topSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hb
-  exact not_bit_top ((ForcingWithTopCarrier.empty_semantics (M := M) env 0).mp hp)
-    ((bit_semantics (M := M) env 1 0 2 3 4).mp hb)
-
-theorem top_kernel_certificate :
-    FirstOrder.Derives nativeZF [] (Translation.sentence topSentence) :=
-  ModelTransfer.derives (fun _ hM => top_models hM)
-
-def monoSentence : Source.Sentence :=
-  ((ForcingProductFamily.presentation (0 : Fin 17) 1 2 3 4 5 6 7 8 9 10).imp
-    ((Formula.mem 13 10).imp
-      ((ForcingWithTopAction.le 0 11 13 12).imp
-        ((bit 10 12 14 15 16).imp (bit 10 13 14 15 16))))).close
-
-theorem mono_models (_hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence monoSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hq hle hb
-  exact (bit_semantics (M := M) env 10 13 14 15 16).mpr
-    (bit_mono ((ForcingProductFamily.presentation_semantics (M := M) env 0 1 2 3 4 5 6 7 8 9 10).mp hp)
-      hq ((ForcingWithTopAction.le_semantics (M := M) env 0 11 13 12).mp hle)
-      ((bit_semantics (M := M) env 10 12 14 15 16).mp hb))
-
-theorem mono_kernel_certificate :
-    FirstOrder.Derives nativeZF [] (Translation.sentence monoSentence) :=
-  ModelTransfer.derives (fun _ hM => mono_models hM)
-
-def functionalSentence : Source.Sentence :=
-  ((ForcingProductFamily.presentation (0 : Fin 16) 1 2 3 4 5 6 7 8 9 10).imp
-    ((bit 10 11 12 13 14).imp
-      ((bit 10 11 12 13 15).imp (Formula.equal 14 15)))).close
-
-theorem functional_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence functionalSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hb hc
-  exact bit_functional hM
-    ((ForcingProductFamily.presentation_semantics (M := M) env 0 1 2 3 4 5 6 7 8 9 10).mp hp)
-    ((bit_semantics (M := M) env 10 11 12 13 14).mp hb)
-    ((bit_semantics (M := M) env 10 11 12 13 15).mp hc)
-
-theorem functional_kernel_certificate :
-    FirstOrder.Derives nativeZF [] (Translation.sentence functionalSentence) :=
-  ModelTransfer.derives (fun _ hM => functional_models hM)
-
-/-- Exact movement of the actual condition and index; no assumed Bit covariance. -/
-def moveSentence : Source.Sentence :=
-  ((ForcingProductFamily.presentation (0 : Fin 19) 1 2 3 4 5 6 7 8 9 10).imp
-    ((ForcingConditionGraphs.permutation 1 11).imp
-      ((ForcingProductFamily.action 0 5 6 7 8 9 10 11 12).imp
-        ((Source.SetLanguage.edge 12 13 14).imp
-          ((Source.SetLanguage.edge 11 15 16).imp
-            ((bit 10 14 16 17 18).iff (bit 10 13 15 17 18))))))).close
-
-theorem move_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence moveSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hpi hA hpq hjj
-  have h := bit_move (alpha := env 17) (b := env 18) hM
-    ((ForcingProductFamily.presentation_semantics (M := M) env 0 1 2 3 4 5 6 7 8 9 10).mp hp)
-    ((ForcingConditionGraphs.permutation_semantics (M := M) env 1 11).mp hpi)
-    ((ForcingProductFamily.action_semantics (M := M) env 0 5 6 7 8 9 10 11 12).mp hA)
-    ((KuratowskiZF.source_edge (M := M) env 12 13 14).mp hpq)
-    ((KuratowskiZF.source_edge (M := M) env 11 15 16).mp hjj)
-  constructor
-  · intro hb
-    exact (bit_semantics (M := M) env 10 13 15 17 18).mpr
-      (h.mp ((bit_semantics (M := M) env 10 14 16 17 18).mp hb))
-  · intro hb
-    exact (bit_semantics (M := M) env 10 14 16 17 18).mpr
-      (h.mpr ((bit_semantics (M := M) env 10 13 15 17 18).mp hb))
-
-theorem move_kernel_certificate :
-    FirstOrder.Derives nativeZF [] (Translation.sentence moveSentence) :=
-  ModelTransfer.derives (fun _ hM => move_models hM)
 
 end PPAC.Migration.ForcingProductBits

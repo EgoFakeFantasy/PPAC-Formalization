@@ -22,25 +22,6 @@ open NaturalAdditionBounds (below below_rename)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 set_option maxRecDepth 32768
 
-/-- An actual schema row is closed at the same empty scope used by the
-forcing compiler, even when its internal parameter count is nonstandard. -/
-theorem branch_type_in_scope {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (collection : Bool) (w z c n : Fin m) (hw : Derives Γ (omega w))
-    (hz : Derives Γ (empty z)) (row : Derives Γ (OriginalAxiomCodeTest.schemaBranch collection w c n)) :
-    Derives Γ (formulaCode w n z z) := by
-  have closed := OriginalAxiomCodeTest.schemaBranch_typed hZ collection w c n hw row
-  refine eliminate_objects hZ 1
-    (fun r v => (empty (v 0)).conj (formulaCode (r w) (r n) (v 0) (v 0)))
-    closed (formulaCode w n z z) ?_
-  intro l Δ r v hZ₁ carry data
-  have equal := OmegaUniversal.empty_unique (v 0) (r z)
-    (ZFContext.arithmetic hZ₁).base.extensionality (.conjL data) (of_eq (empty_rename z r) (carry hz))
-  let F := formulaCode (r w).castSucc (r n).castSucc (Fin.last l) (Fin.last l)
-  have atScope (s : Fin l) : F.instantiate s = formulaCode (r w) (r n) s s := by
-    simp only [F, Formula.instantiate, formulaCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq (formulaCode_rename w n z z r).symm
-    (of_eq (atScope (r z)) (.eqSubst F equal (of_eq (atScope (v 0)).symm (.conjR data))))
-
 private def closureBoundPoint {m} (w count core result : Fin m) : Formula m :=
   (Formula.mem core w).imp
     ((SyntaxUnaryIterationSyntax.forallClosure w core count result).imp (below core result))
@@ -75,8 +56,7 @@ private theorem closure_bound_successor {m} {Γ : Context m} (hZ : ZFContext.Evi
     (Formula.mem (v 0) (r w)).conj (SyntaxUnaryIterationSyntax.forallClosure (r w) (r core) (r count) (v 0)))
     (SyntaxUnaryIterationCore.exists_iteration hZ 9 w core count hw hm hc) (below core result) ?_
   intro l Δ r v hZ₁ carry prev
-  have hw₁ := of_eq (omega_rename w r) (carry hw)
-  have close₁ := of_eq (SyntaxUnaryIterationSyntax.forallClosure_rename _ _ _ _ r) (carry closure)
+  move_facts carry with [hw => hw₁, closure => close₁]
   have node := SyntaxUnaryIterationLaws.successor_forward hZ₁ 9 (r w) (r core) (r count) (r next) (v 0) (r result)
     hw₁ (carry hm) (carry hc) (of_eq (successor_rename _ _ r) (carry hs)) (.conjR prev) close₁
   have nextW := SyntaxUnaryIterationCore.range hZ₁ 9 (r w) (r core) (r next) (r result) hw₁ (carry hm) close₁
@@ -325,59 +305,6 @@ theorem with_forced_schema_matrix {k m} {Γ : Context m} (hZ : ZFContext.Evidenc
       exact compiled)
   exact of_eq (rename_comp out r s).symm root
 
-/-- Open the site-2 forcing output for the true `schema` callback of
-`target_theory_leaf_from_remaining_rows`, retaining the site-1 output. -/
-theorem with_forced_collection_second_matrix {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Formula (k+2)) (H : Formula (k+1))
-    (w z f j count zero raw x y F : Fin m)
-    (scopes : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j))
-    (atZero : Derives Γ (empty zero))
-    (second : Derives Γ (SchemaAxiomCompilation.compiledMatrix 2 w count zero raw y scopes))
-    (atMatrix : Derives Γ (ForcingCodeRecursion.compiled R H w z f j (targetScope 1 scopes) x F))
-    (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (s : Fin m → Fin l) (G : Fin l), ZFContext.Evidence Δ →
-      (∀ {J}, Derives Γ J → Derives Δ (J.rename s)) →
-      Derives Δ (ForcingCodeRecursion.compiled R H (s w) (s z) (s f) (s j)
-        (targetScope 1 (s ∘ scopes)) (s x) (s F)) →
-      Derives Δ (ForcingCodeRecursion.compiled R H (s w) (s z) (s f) (s j)
-        (targetScope 2 (s ∘ scopes)) (s y) G) →
-      Derives Δ (out.rename s)) : Derives Γ out := by
-  let a := targetScope 2 scopes
-  have ht := SchemaAxiomCompilation.compiled_target_type 2 w count zero raw y scopes second
-  have equal := OmegaUniversal.empty_unique zero z
-    (ZFContext.arithmetic hZ).base.extensionality atZero hz
-  have typed := FormulaCodeTransport.code_free w y a zero z equal ht
-  have produced := ForcingCodeTotal.total hZ R H w z f j a y hw hz hf hj typed
-  refine eliminate_objects hZ 1 (fun s v => ForcingCodeRecursion.compiled R H
-    (s w) (s z) (s f) (s j) (s a) (s y) (v 0)) produced out ?_
-  intro l Δ s v hZ₁ carry atSecond
-  exact use s (v 0) hZ₁ carry
-    (by
-      rw [targetScope_map]
-      exact of_eq (ForcingCodeRecursion.compiled_rename R H w z f j (targetScope 1 scopes) x F s)
-        (carry atMatrix))
-    (by rw [targetScope_map]; exact atSecond)
-
-/-- Read the schema matrix and the accepted formula in a single original
-forcing compiler history. The matrix's bound is supplied by the schema
-program and its internal parameter closure. -/
-theorem schema_matrix_reads {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Formula (k+2)) (H : Formula (k+1)) (w z f j g d a x n F Q : Fin m)
-    (hw : Derives Γ (omega w)) (hd : Derives Γ (.mem d w))
-    (hn : Derives Γ (.mem n d)) (hx : Derives Γ (below x n))
-    (history : Derives Γ (ForcingCodeRecursion.graph R H w z f j g d))
-    (matrix : Derives Γ (ForcingCodeRecursion.compiled R H w z f j a x F))
-    (parent : Derives Γ (ForcingCodeRecursion.compiled R H w z f j z n Q)) :
-    Derives Γ ((ForcingCodeStep.read w g n z f Q).conj (ForcingCodeStep.read w g x a f F)) := by
-  have ordinal := NaturalOrderBasic.ordinal hZ w d hw hd
-  have inDomain := NaturalArithmeticBounds.below_mem_trans hZ w x n d hw hd hx hn
-  exact .conjI
-    (ForcingCodeRecursion.compiled_to_read hZ R H w z f j g d z n Q ordinal hn history parent)
-    (ForcingCodeRecursion.compiled_to_read hZ R H w z f j g d a x F ordinal inDomain history matrix)
-
 /-- A checked formula already closed at both scopes is unchanged by the
 actual reifier. Both empty image lists are aligned to the original index
 identity before applying formula identity on arbitrary internal codes. -/
@@ -396,8 +323,7 @@ theorem reified_at_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   let R := v 2
   let S := v 3
   let out : Formula l := .equal (r N) (r n)
-  have hw₁ := of_eq (omega_rename w r) (carry hw)
-  have hz₁ := of_eq (empty_rename z r) (carry hz)
+  move_facts carry with [hw => hw₁, hz => hz₁ : empty_rename]
   have lists := SyntaxMixedImageCodePairs.term_lists W (v 0) (v 1) Z Z Z Z R S (.conjL (.conjR (.conjR data)))
   have hsub := Derives.conjR (.conjR (.conjR data))
   have hzW := OmegaStructureAlgebra.zero_member W Z (ZFContext.arithmetic hZ₁).base.extensionality hw₁ hz₁
@@ -437,53 +363,6 @@ theorem reified_at_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   exact eq_symm (SyntaxIdentityInduction.identity hZ₃ (q W) (t I) (t I) (q Z) (q Z)
     (q (r n)) (q (r N)) hw₃ id₃ id₃ renamed)
 
-/-- Recover one actual compiler history containing both the original schema
-formula and its matrix. Read exactly the two supplied compiler outputs,
-using the original schema formula even when the parent query used reification. -/
-theorem with_schema_matrix_reads {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Formula (k+2)) (H : Formula (k+1)) (w z f j a x n N F Q : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (bound : Derives Γ (below x n))
-    (reified : Derives Γ (ForcingOpenCode.reified w z z n N))
-    (parent : Derives Γ (ForcingCodeRecursion.compiled R H w z f j z N Q))
-    (matrix : Derives Γ (ForcingCodeRecursion.compiled R H w z f j a x F))
-    (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (d g : Fin l), ZFContext.Evidence Δ →
-      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
-      Derives Δ (.mem d (r w)) → Derives Δ (.mem (r n) d) →
-      Derives Δ (ForcingCodeRecursion.graph R H (r w) (r z) (r f) (r j) g d) →
-      Derives Δ (ForcingCodeStep.read (r w) g (r n) (r z) (r f) (r Q)) →
-      Derives Δ (ForcingCodeStep.read (r w) g (r x) (r a) (r f) (r F)) →
-      Derives Δ (out.rename r)) : Derives Γ out := by
-  have nW := Derives.conjL (FormulaCodeProperties.guards w n z z (.conjL reified))
-  have eq := reified_at_zero hZ w z n N hw hz reified
-  let code := ForcingCodeRecursion.compiled R H w.castSucc z.castSucc f.castSucc j.castSucc z.castSucc (Fin.last m) Q.castSucc
-  have atCode (u : Fin m) : code.instantiate u = ForcingCodeRecursion.compiled R H w z f j z u Q := by
-    simp only [code, Formula.instantiate, ForcingCodeRecursion.compiled_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have root := of_eq (atCode n) (.eqSubst code eq (of_eq (atCode N).symm parent))
-  refine eliminate_objects hZ 1 (fun r v => (Formula.mem (v 0) (r w)).conj (successor (v 0) (r n)))
-    (.impE (OmegaSyntax.step_at w n (.conjL hw)) nW) out ?_
-  intro l Δ r v hZ₁ carry next
-  let d := v 0
-  have hw₁ := of_eq (omega_rename w r) (carry hw)
-  have dW := Derives.conjL next
-  have dN := InsertLogic.new_member _ _ _ (.conjR next)
-  have g := ForcingCodeRecursion.exists_graph hZ₁ R H (r w) (r z) (r f) (r j) d
-    (NaturalOrderBasic.ordinal hZ₁ (r w) d hw₁ dW)
-  refine eliminate_objects hZ₁ 1 (fun s y => ForcingCodeRecursion.graph R H
-    (s (r w)) (s (r z)) (s (r f)) (s (r j)) (y 0) (s d)) g (out.rename r) ?_
-  intro l₁ Δ₁ s y hZ₂ move history
-  let ρ := s ∘ r
-  have pass {J : Formula m} (h : Derives Γ J) : Derives Δ₁ (J.rename ρ) :=
-    of_eq (rename_comp J r s) (move (carry h))
-  have reads := schema_matrix_reads hZ₂ R H (ρ w) (ρ z) (ρ f) (ρ j) (y 0) (s d)
-    (ρ a) (ρ x) (ρ n) (ρ F) (ρ Q) (of_eq (omega_rename w ρ) (pass hw)) (move dW) (move dN)
-    (of_eq (below_rename x n ρ) (pass bound)) history
-    (of_eq (ForcingCodeRecursion.compiled_rename _ _ _ _ _ _ _ _ _ ρ) (pass matrix))
-    (of_eq (ForcingCodeRecursion.compiled_rename _ _ _ _ _ _ _ _ _ ρ) (pass root))
-  exact of_eq (rename_comp out r s).symm
-    (use ρ (s d) (y 0) hZ₂ pass (move dW) (move dN) history (.conjL reads) (.conjR reads))
-
 /-- The actual collection formula and its two matrix outputs on one
 original compiler graph, at the two scopes specified by the schema. -/
 structure CollectionReads {k m} (Γ : Context m) (R : Formula (k+2)) (H : Formula (k+1))
@@ -498,41 +377,6 @@ structure CollectionReads {k m} (Γ : Context m) (R : Formula (k+2)) (H : Formul
   parentRead : Derives Γ (ForcingCodeStep.read w graph n z f parent)
   firstRead : Derives Γ (ForcingCodeStep.read w graph x a f F)
   secondRead : Derives Γ (ForcingCodeStep.read w graph y b f secondForced)
-
-theorem with_collection_reads {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Formula (k+2)) (H : Formula (k+1)) (w z f j n N parent count zero raw x y F : Fin m) (scopes : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) f))
-    (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+1) j)) (atZero : Derives Γ (empty zero))
-    (bx : Derives Γ (below x n)) (by₁ : Derives Γ (below y n)) (reified : Derives Γ (ForcingOpenCode.reified w z z n N))
-    (atParent : Derives Γ (ForcingCodeRecursion.compiled R H w z f j z N parent))
-    (first : Derives Γ (ForcingCodeRecursion.compiled R H w z f j (targetScope 1 scopes) x F))
-    (second : Derives Γ (SchemaAxiomCompilation.compiledMatrix 2 w count zero raw y scopes))
-    (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
-      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
-      CollectionReads Δ R H (r w) (r z) (r f) (r j) (r n) (r parent) (targetScope 1 (r ∘ scopes))
-        (r x) (r F) (targetScope 2 (r ∘ scopes)) (r y) → Derives Δ (out.rename r)) : Derives Γ out := by
-  refine with_forced_collection_second_matrix hZ R H w z f j count zero raw x y F scopes hw hz hf hj atZero second first out ?_
-  intro l Δ r G zf move first₁ second₁
-  refine with_schema_matrix_reads zf R H (r w) (r z) (r f) (r j) (targetScope 1 (r ∘ scopes)) (r x)
-    (r n) (r N) (r F) (r parent) (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
-    (of_eq (below_rename _ _ r) (move bx)) (of_eq (ForcingOpenCode.reified_rename _ _ _ _ _ r) (move reified))
-    (of_eq (ForcingCodeRecursion.compiled_rename _ _ _ _ _ _ _ _ _ r) (move atParent)) first₁ (out.rename r) ?_
-  intro k₁ Ξ s d g zf₁ up natural rootBound history parentRead firstRead
-  let e := s ∘ r
-  have pass {J : Formula m} (h : Derives Γ J) := of_eq (rename_comp J r s) (up (move h))
-  have hω := of_eq (omega_rename _ e) (pass hw)
-  have yBound := NaturalArithmeticBounds.below_mem_trans zf₁ (e w) (e y) (e n) d hω natural
-    (of_eq (below_rename _ _ e) (pass by₁)) rootBound
-  have second₂ := of_eq (ForcingCodeRecursion.compiled_rename _ _ _ _ _ _ _ _ _ s) (up second₁)
-  have secondRead := ForcingCodeRecursion.compiled_to_read zf₁ R H (e w) (e z) (e f) (e j) g d _ (e y) (s G)
-    (NaturalOrderBasic.ordinal zf₁ (e w) d hω natural) yBound history second₂
-  have scope (i : Fin 3) : targetScope i (e ∘ scopes) = s (targetScope i (r ∘ scopes)) :=
-    targetScope_map i (r ∘ scopes) s
-  refine of_eq (rename_comp out r s).symm (use e zf₁ pass ⟨s G, d, g, natural, rootBound, history, ?_, parentRead, ?_, ?_⟩)
-  · rw [scope 2]; exact second₂
-  · rw [scope 1]; exact firstRead
-  · rw [scope 2]; exact secondRead
 
 def preimage {m} (w b n : Fin m) : Formula m :=
   .ex (compiled w.castSucc (Fin.last m) b.castSucc n.castSucc)
@@ -601,9 +445,7 @@ private theorem atomic_preimage {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
           (SyntaxNodeSyntax.constructor 2 2 (s (r w)) (s ∘ pair) (y 0)))
         (SyntaxConstructors.exists_constructor hZ1 2 2 (r w) pair hw1 inputs) (out.rename r) ?_
       intro l1 Ξ s y hZ2 move node
-      have w2 := of_eq (omega_rename (r w) s) (move hw1)
-      have z2 := of_eq (empty_rename (r z) s) (move hz1)
-      have t := of_eq (SyntaxAtomSyntax.memberAt_rename (r w) (r b) (r z) (v 0) (v 1) (v 2) (r n) s) (move row)
+      move_facts move with [hw1 => w2, hz1 => z2 : empty_rename, row => t : SyntaxAtomSyntax.memberAt_rename]
       have source : Derives Ξ (ProjectAtomicSyntax.sourceAt 0 (s (r w)) (s (r b)) (s (v 1)) (s (v 2)) (y 0)) :=
         .conjI (move hb) (.conjI (bound_branch _ _ _ _ z2 (.conjL (.conjR (.conjL t))))
           (.conjI (bound_branch _ _ _ _ z2 (.conjR (.conjR (.conjL t)))) (.conjR node)))
@@ -698,8 +540,7 @@ private theorem single_at_depth {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   let code := u 0
   have carry {p : Formula m} (hp : Derives Γ p) : Derives Θ (p.rename e) :=
     of_eq (rename_comp p r s) (move (lift hp))
-  have hw2 := of_eq (omega_rename w e) (carry hw)
-  have hz2 := of_eq (empty_rename z e) (carry hz)
+  move_facts carry with [hw => hw2, hz => hz2 : empty_rename]
   have actual := of_eq (compiled_rename _ _ _ _ s) (move comp)
   have member := SyntaxConstructors.child_member hZ2 1 tag (e w) (fun _ => s raw) code 0 hw2 (.conjR parent)
   have checked : Derives Θ (ProjectCompilerCaseSyntax.check advance codeMatrix (parameters (e w))
@@ -733,8 +574,7 @@ private theorem single_preimage {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     (r w) (r b) (r z) (v 0) (r n)) (.conjR row) out ?_
   intro l Δ r v hZ1 lift data
   let x := v 0
-  have hw1 := of_eq (omega_rename w r) (lift hw)
-  have hz1 := of_eq (empty_rename z r) (lift hz)
+  move_facts lift with [hw => hw1, hz => hz1 : empty_rename]
   have hb1 := lift (.conjL (.conjL row))
   have ih1 := of_eq (below_rename w z n r) (lift ih)
   have node := Derives.conjL data
@@ -813,16 +653,11 @@ private theorem from_members {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (ih : Derives Γ (below w z n)) :
     Derives Γ (correct w z n) := by
   unfold correct
-  apply Derives.allI
-  apply Derives.impI
   let b := Fin.last m
-  let T := formulaCode w.castSucc n.castSucc b z.castSucc
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  have t : Derives Δ T := .hyp (Or.inl rfl)
+  assume_object [1] T : formulaCode w.castSucc n.castSucc b z.castSucc
+    in_context Δ := (Context.image Formula.raise Γ) with_fact t
   have hZ1 := ZFContext.under hZ T
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw T)
-  have hz1 := of_eq (empty_rename z Fin.castSucc) (under hz T)
-  have ih1 := of_eq (below_rename w z n Fin.castSucc) (under ih T)
+  move_facts (under · T) with [hw => hw1, hz => hz1 : empty_rename, ih => ih1 : below_rename]
   have cases := Derives.impE (.conjL (FormulaCodeRecursive.recursive_iff hZ1 w.castSucc n.castSucc b z.castSucc hw1)) t
   let row := FormulaCodeRecursiveSyntax.allCases w.castSucc n.castSucc b z.castSucc
   have natural := Derives.conjL cases
@@ -926,8 +761,7 @@ theorem checked_schema {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (collec
     (exact_preimage hZ w z b n hw hz typed) out ?_
   intro l Δ r p hZ1 lift hc
   let sc := r ∘ scopes
-  have hw1 := of_eq (omega_rename w r) (lift hw)
-  have hz1 := of_eq (empty_rename z r) (lift hz)
+  move_facts lift with [hw => hw1, hz => hz1 : empty_rename]
   have zNat := SyntaxNumerals.range hZ1 0 (r w) (r z) hw1 hz1
   have raw := ProjectCompilerSourceValid.valid_input hZ1 (r w) (p 0) (r b) (r n) (r z) hw1 zNat hc
   have raw' : Derives Δ (ProjectSourceCodeSyntax.sourceCode (r w) (p 0)
@@ -943,8 +777,7 @@ theorem checked_schema {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (collec
   intro k Θ s q hZ2 move hq
   let e := s ∘ r
   let scopes2 := s ∘ sc
-  have hw2 := of_eq (omega_rename _ s) (move hw1)
-  have hz2 := of_eq (empty_rename _ s) (move hz1)
+  move_facts move with [hw1 => hw2, hz1 => hz2 : empty_rename]
   have raw2 : Derives Θ (ProjectSourceCodeSyntax.sourceCode (e w) (s (p 0))
       (SchemaIndexSyntax.sourceScope (SchemaAxiomCompilation.firstSite collection) scopes2) (e z)) :=
     of_eq (by simp only [ProjectSourceCodeSyntax.sourceCode_rename, scopes2, e, Function.comp_def,
@@ -961,26 +794,5 @@ theorem checked_schema {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (collec
   simp only [out, schemaProof_rename]
   apply HornBinderRules.intro_many 2 _ (SyntaxAtomSyntax.two (s (p 0)) (q 0))
   exact of_eq (by simp only [schemaProofData_rename, Function.comp_def, assign_old, assign_slot] <;> rfl) pair
-
-def checkedSchemaSentence {m} (collection : Bool) (w z count n : Fin m) (scopes : Fin 4 → Fin m) : Sentence :=
-  (((omega w).conj ((empty z).conj ((Formula.mem count w).conj
-    ((SchemaIndexSyntax.chain count scopes).conj
-      (formulaCode w n (SchemaIndexSyntax.sourceScope (SchemaAxiomCompilation.firstSite collection) scopes) z))))).imp
-      (schemaProof collection w z count n scopes)).close
-
-theorem checked_schema_kernel_certificate {m} (collection : Bool) (w z count n : Fin m) (scopes : Fin 4 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
-      (Translation.sentence (checkedSchemaSentence collection w z count n scopes)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := (omega w).conj ((empty z).conj ((Formula.mem count w).conj
-    ((SchemaIndexSyntax.chain count scopes).conj
-      (formulaCode w n (SchemaIndexSyntax.sourceScope (SchemaAxiomCompilation.firstSite collection) scopes) z))))
-  have input : Derives (Context.add E (SetLanguage.ZF.at m)) E := .hyp (Or.inl rfl)
-  exact checked_schema (ZFContext.add (ZFContext.source_ZF m) E) collection w z count n scopes
-    (.conjL input) (.conjL (.conjR input)) (.conjL (.conjR (.conjR input)))
-    (.conjL (.conjR (.conjR (.conjR input)))) (.conjR (.conjR (.conjR (.conjR input))))
 
 end PPAC.Migration.SchemaBodyReification

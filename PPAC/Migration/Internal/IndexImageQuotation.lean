@@ -24,22 +24,14 @@ private theorem same_field_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hmem : Derives Γ (.mem i a)) (hi : Derives Γ (SyntaxNumeralSyntax.numeral j.val i))
     (hp : Derives Γ (SchemaIndexQuotation.value j.val (indices j) r)) :
     Derives Γ ((field w T i q).iff (field w L i q)) := by
-  let P := (Source.Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral (indices j) (Fin.last m))
-  let Δ := Context.add P (Context.image Formula.raise Γ)
-  apply Derives.exE (p := P) (SyntaxNumerals.exists_numeral hZ (indices j) w hw)
-  have hP : Derives Δ P := .hyp (Or.inl rfl)
+  obtain_object hP : P := (Source.Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral (indices j) (Fin.last m))
+    from (SyntaxNumerals.exists_numeral hZ (indices j) w hw) in Δ : Γ
   have hZ1 := ZFContext.under hZ P
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw P)
-  have hc1 : Derives Δ (converted bound w.castSucc I.castSucc T.castSucc a.castSucc c.castSucc d.castSucc) :=
-    of_eq (converted_rename bound w I T a c d Fin.castSucc) (under hc P)
+  move_facts (under · P) with [hw => hw1, hc => hc1 : converted_rename]
   have hr1 : Derives Δ (SyntaxMapCodeSyntax.encoded w.castSucc r.castSucc a.castSucc (SyntaxTermSyntax.limit bound c.castSucc d.castSucc) I.castSucc) :=
     of_eq (by simp only [Formula.raise,SyntaxMapCodeSyntax.encoded_rename,SyntaxTermSyntax.limit_map]) (under hr P)
-  have hL1 : Derives Δ (TermImageQuotationSyntax.images values w.castSucc L.castSucc) :=
-    of_eq (TermImageQuotationSyntax.images_rename values w L Fin.castSucc) (under hL P)
-  have hi1 : Derives Δ (SyntaxNumeralSyntax.numeral j.val i.castSucc) :=
-    of_eq (SyntaxNumeralSyntax.numeral_rename _ i Fin.castSucc) (under hi P)
-  have hp1 : Derives Δ (SchemaIndexQuotation.value j.val (indices j) r.castSucc) :=
-    of_eq (SchemaIndexQuotation.value_rename _ _ r Fin.castSucc) (under hp P)
+  move_facts (under · P) with [hL => hL1 : TermImageQuotationSyntax.images_rename,
+    hi => hi1 : SyntaxNumeralSyntax.numeral_rename, hp => hp1 : SchemaIndexQuotation.value_rename]
   have he := SchemaIndexQuotation.value_at _ _ _ _ _ hp1 hi1 (.conjR hP)
   have hT := IndexTermImageCodeFields.at_edge hZ1 bound w.castSucc I.castSucc T.castSucc a.castSucc c.castSucc d.castSucc r.castSucc i.castSucc (Fin.last m) q.castSucc hc1 hr1 he
   have hF := TermImageQuotationFields.field_at hZ1 values w.castSucc L.castSucc j i.castSucc q.castSucc hw1 hL1 hi1
@@ -72,27 +64,18 @@ theorem converted_images {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hr : Derives Γ (SyntaxMapCodeSyntax.encoded w r a (SyntaxTermSyntax.limit bound c d) I))
     (hp : ∀ j, Derives Γ (SchemaIndexQuotation.value j.val (indices j) r)) :
     Derives Γ (TermImageQuotationSyntax.images values w T) := by
-  let P := (Source.Formula.mem (Fin.last m) w.castSucc).conj (TermImageQuotationSyntax.images values w.castSucc (Fin.last m))
-  let Δ := Context.add P (Context.image Formula.raise Γ)
-  apply Derives.exE (p := P) (TermImageQuotationFields.exists_images hZ values w hw)
-  have hP : Derives Δ P := .hyp (Or.inl rfl)
+  obtain_object hP : P := (Source.Formula.mem (Fin.last m) w.castSucc).conj (TermImageQuotationSyntax.images values w.castSucc (Fin.last m))
+    from (TermImageQuotationFields.exists_images hZ values w hw) in Δ : Γ
   have hZ1 := ZFContext.under hZ P
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw P)
-  have ha1 : Derives Δ (SyntaxNumeralSyntax.numeral values.length a.castSucc) :=
-    of_eq (SyntaxNumeralSyntax.numeral_rename _ a Fin.castSucc) (under ha P)
-  have hc1 : Derives Δ (converted bound w.castSucc I.castSucc T.castSucc a.castSucc c.castSucc d.castSucc) :=
-    of_eq (converted_rename bound w I T a c d Fin.castSucc) (under hc P)
+  move_facts (under · P) with [hw => hw1, ha => ha1 : SyntaxNumeralSyntax.numeral_rename,
+    hc => hc1 : converted_rename]
   have hr1 : Derives Δ (SyntaxMapCodeSyntax.encoded w.castSucc r.castSucc a.castSucc (SyntaxTermSyntax.limit bound c.castSucc d.castSucc) I.castSucc) :=
     of_eq (by simp only [Formula.raise,SyntaxMapCodeSyntax.encoded_rename,SyntaxTermSyntax.limit_map]) (under hr P)
   have hp1 (j : Fin values.length) : Derives Δ (SchemaIndexQuotation.value j.val (indices j) r.castSucc) :=
     of_eq (SchemaIndexQuotation.value_rename _ _ r Fin.castSucc) (under (hp j) P)
   have hAgree : Derives Δ (StructuralListCodeSyntax.agree w.castSucc a.castSucc T.castSucc (Fin.last m)) := by
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    let B := Source.Formula.mem (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc
-    let Ξ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Δ))
-    have hB : Derives Ξ B := .hyp (Or.inl rfl)
+    assume_object [2] B : Source.Formula.mem (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc
+      in_context Ξ := (Context.image Formula.raise (Context.image Formula.raise Δ)) with_fact hB
     have hZ3 := SyntaxRenameBinders.zf_under_2 hZ1 B
     have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) :=
       of_eq (by simp only [Formula.raise,omega_rename]) (SyntaxRenameBinders.under_2 hw1 B)
@@ -110,9 +93,7 @@ theorem converted_images {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have hBelow := Derives.impE (.conjL (SyntaxNumeralMembers.member_iff hZ3 values.length a.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc ha3)) hB
     apply Derives.impE (SyntaxPositionSyntax.below_imp values.length (Fin.last (m+1)).castSucc _ ?_) hBelow
     intro j
-    apply Derives.impI
-    let J := SyntaxNumeralSyntax.numeral j.val (Fin.last (m+1)).castSucc
-    have hJ : Derives (Context.add J Ξ) J := .hyp (Or.inl rfl)
+    assume_object J : SyntaxNumeralSyntax.numeral j.val (Fin.last (m+1)).castSucc with_fact hJ
     exact same_field_at (ZFContext.add hZ3 J) values bound indices shape _ _ _ _ _ _ _ _ _ _ j
       (add hw3 J) (add hc3 J) (add hr3 J) (add hL3 J) (add hB J) hJ (add (hp3 j) J)
   have ht := IndexTermImageCodeTyping.term_list bound _ _ _ _ _ _ hc1

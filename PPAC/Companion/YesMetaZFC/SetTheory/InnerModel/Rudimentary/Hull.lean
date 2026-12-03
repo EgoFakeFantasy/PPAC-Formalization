@@ -58,9 +58,4 @@ theorem rd_closure_transitive_l (hM : M.Models KPi) {U C : M.Domain}
     (hu : M.TransitiveSet U) (hc : Rd_closure_d U C) : M.TransitiveSet C :=
   hc.elim fun _ h => rd_iter_transitive_l hM hu h.2
 
-theorem rd_closure_mono_l (hM : M.Models KPi) {U V C D : M.Domain} (huv : M.MemberSubset U V)
-    (hc : Rd_closure_d U C) (hd : Rd_closure_d V D) : M.MemberSubset C D :=
-  (rd_closure_spec_l hM hc).2.2 D (rd_closure_spec_l hM hd).1
-    (fun t ht => (rd_closure_spec_l hM hd).2.1 t (huv t ht))
-
 end YesMetaZFC.SetTheory.InnerModel

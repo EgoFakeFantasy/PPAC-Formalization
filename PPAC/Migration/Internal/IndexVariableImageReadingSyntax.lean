@@ -11,12 +11,10 @@ def reads {m} (isBound : Bool) (w r f : Fin m) : Formula m := .all (.all (.all
   (point isBound w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc
     (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)))))
 
-theorem point_rename {m k} (isBound : Bool) (w r f i j q : Fin m) (ρ : Fin m → Fin k) :
-    (point isBound w r f i j q).rename ρ = point isBound (ρ w) (ρ r) (ρ f) (ρ i) (ρ j) (ρ q) := by
+derive_rename point {m k} (isBound : Bool) (w r f i j q : Fin m) (ρ : Fin m → Fin k) by
   simp only [point, Formula.iff, Formula.rename, GraphSyntax.edge_rename, SyntaxVariableSyntax.code_rename]
 
-theorem reads_rename {m k} (isBound : Bool) (w r f : Fin m) (ρ : Fin m → Fin k) :
-    (reads isBound w r f).rename ρ = reads isBound (ρ w) (ρ r) (ρ f) := by
+derive_rename reads {m k} (isBound : Bool) (w r f : Fin m) (ρ : Fin m → Fin k) by
   simp only [reads, Formula.rename, point_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem at_indices {m} {Γ : Context m} (isBound : Bool) (w r f i j q : Fin m)

@@ -14,30 +14,15 @@ theorem check_source {m} {Γ : Context m} (advance : Bool) (w x r s a b c d q z1
   exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hp))
 
 theorem single_child {m} {Γ : Context m} (tag : Nat) (w x n z1 : Fin m)
-    (he : Derives Γ (.equal x z1)) (hp : Derives Γ (SyntaxLogicalSyntax.singleCode tag w x n)) : Derives Γ (SyntaxLogicalSyntax.singleCode tag w z1 n) := by
-  let P := SyntaxLogicalSyntax.singleCode tag w.castSucc (Fin.last m) n.castSucc
-  have e0 : P.instantiate x = SyntaxLogicalSyntax.singleCode tag w x n := by
-    simp only [P, Formula.instantiate, SyntaxLogicalSyntax.singleCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate z1 = SyntaxLogicalSyntax.singleCode tag w z1 n := by
-    simp only [P, Formula.instantiate, SyntaxLogicalSyntax.singleCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hp))
+    (he : Derives Γ (.equal x z1)) (hp : Derives Γ (SyntaxLogicalSyntax.singleCode tag w x n)) : Derives Γ (SyntaxLogicalSyntax.singleCode tag w z1 n) :=
+  SyntaxRenameLogicalSubst.single_child tag w x n z1 he hp
 
 theorem binary_x {m} {Γ : Context m} (kind : Fin 4) (w x y n z1 : Fin m)
-    (he : Derives Γ (.equal x z1)) (hp : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w x y n)) : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w z1 y n) := by
-  let P := SyntaxLogicalSyntax.binaryCode kind w.castSucc (Fin.last m) y.castSucc n.castSucc
-  have e0 : P.instantiate x = SyntaxLogicalSyntax.binaryCode kind w x y n := by
-    simp only [P, Formula.instantiate, SyntaxLogicalSyntax.binaryCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate z1 = SyntaxLogicalSyntax.binaryCode kind w z1 y n := by
-    simp only [P, Formula.instantiate, SyntaxLogicalSyntax.binaryCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hp))
+    (he : Derives Γ (.equal x z1)) (hp : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w x y n)) : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w z1 y n) :=
+  SyntaxRenameLogicalSubst.binary_x kind w x y n z1 he hp
 
 theorem binary_y {m} {Γ : Context m} (kind : Fin 4) (w x y n z1 : Fin m)
-    (he : Derives Γ (.equal y z1)) (hp : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w x y n)) : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w x z1 n) := by
-  let P := SyntaxLogicalSyntax.binaryCode kind w.castSucc x.castSucc (Fin.last m) n.castSucc
-  have e0 : P.instantiate y = SyntaxLogicalSyntax.binaryCode kind w x y n := by
-    simp only [P, Formula.instantiate, SyntaxLogicalSyntax.binaryCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have e1 : P.instantiate z1 = SyntaxLogicalSyntax.binaryCode kind w x z1 n := by
-    simp only [P, Formula.instantiate, SyntaxLogicalSyntax.binaryCode_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hp))
+    (he : Derives Γ (.equal y z1)) (hp : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w x y n)) : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w x z1 n) :=
+  SyntaxRenameLogicalSubst.binary_y kind w x y n z1 he hp
 
 end PPAC.Migration.Internal.SyntaxMixedFormulaLogicalSubst

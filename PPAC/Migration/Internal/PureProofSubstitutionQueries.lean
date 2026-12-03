@@ -1,5 +1,4 @@
 import PPAC.Migration.Internal.PureSyntaxQueryTyping
-import PPAC.Migration.Internal.PureArgumentsModeThree
 import YesMetaZFC.Automation.ObjectProofNode
 
 /-! 原替换节点的确切语法查询及其mode3前提传输，不使用宿主类型或标准quotation。 -/
@@ -16,15 +15,6 @@ def substitutionFormula : Expr 6 := (ObjectProofNode.substitutionShape.queries[0
 def substitutionArguments : Expr 6 := (ObjectProofNode.substitutionShape.queries[1]).2
 
 def substitutionTransform : Expr 6 := (ObjectProofNode.substitutionShape.queries[4]).2
-
-theorem actual_formula : ObjectProofNode.substitutionShape.queries[0] =
-    ObjectProofNode.formula (.var 2) (.var 5) := rfl
-
-theorem actual_arguments : ObjectProofNode.substitutionShape.queries[1] =
-    (.syntax, ObjectProofNode.node 1 [.literal 0, .var 0, .var 2, .var 3]) := rfl
-
-theorem actual_transform : ObjectProofNode.substitutionShape.queries[4] =
-    ObjectProofNode.transform 3 (.var 3) (.var 5) (.var 1) := rfl
 
 theorem original_formula_query_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (free input : Expr a)
     (w z f n : Fin m) (env : Fin a → Fin m) (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat a w env))

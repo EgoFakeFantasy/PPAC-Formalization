@@ -47,10 +47,7 @@ theorem entry_on {n m} {Γ : Context m} (P : Formula (n+2)) (ρ : Fin n → Fin 
 
 theorem entries {n m} {Γ : Context m} (P : Formula (n+2)) (ρ : Fin n → Fin m) (d g : Fin m)
     (hg : Derives Γ (pairGraph P ρ d g)) : Derives Γ (entriesOn g d) := by
-  apply Derives.allI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) g.castSucc
-  let Δ := Context.add M (Context.image Formula.raise Γ)
+  assume_object [1] M : Formula.mem (Fin.last m) g.castSucc in_context Δ := (Context.image Formula.raise Γ)
   have hg1 : Derives Δ (pairGraph P (paramsUp ρ) d.castSucc g.castSucc) := by
     simpa only [Formula.raise, pairGraph_rename, paramsUp] using under hg M
   exact entry_on P _ _ _ _ hg1 (.hyp (Or.inl rfl))

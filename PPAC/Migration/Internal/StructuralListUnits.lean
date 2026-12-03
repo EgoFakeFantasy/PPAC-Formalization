@@ -25,10 +25,8 @@ theorem exists_units {m} {Γ : Context m} (w : Fin m) (hw : Derives Γ (omega w)
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Z
   have hZ : Derives Ξ Z := .hyp (Or.inl rfl)
   have he := Derives.impE (step_at w.castSucc (Fin.last m) (.conjL hw1)) (.conjL hZ)
-  let E := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last (m+1)) (Fin.last m).castSucc)
-  let Δ := Context.add E (Context.image Formula.raise Ξ)
-  change Derives Ξ (.ex E) at he
-  apply Derives.exE (p := E) he
+  obtain_object [change] E := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last (m+1)) (Fin.last m).castSucc)
+    from he in Δ : Ξ
   have hZ2 : Derives Δ ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj (empty (Fin.last m).castSucc)) := by
     simpa only [Z, Formula.raise, Formula.rename, empty_rename] using under hZ E
   have hE : Derives Δ E := .hyp (Or.inl rfl)

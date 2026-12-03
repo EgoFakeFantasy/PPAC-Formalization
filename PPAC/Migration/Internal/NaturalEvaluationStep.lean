@@ -31,10 +31,7 @@ theorem recursor_step {n m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ
   have hwH : Derives Ξ (omega w.castSucc) := by
     simpa only [Formula.raise, omega_rename] using under hw H
   have hrH : Derives Ξ (.mem r.castSucc w.castSucc) := under hr H
-  have hsH : Derives Ξ (successor s.castSucc r.castSucc) := by
-    simpa only [Formula.raise, successor_rename] using under hs H
-  have hsubH : Derives Ξ (RestrictionSyntax.subset s.castSucc d.castSucc) := by
-    simpa only [Formula.raise, RestrictionSyntax.subset_rename] using under hsub H
+  move_facts (under · H) with [hs => hsH : successor_rename, hsub => hsubH : RestrictionSyntax.subset_rename]
   have hfH : Derives Ξ (functionOn f.castSucc d.castSucc) := by
     simpa only [Formula.raise, functionOn_rename] using under (.conjL hf) H
   have huH : Derives Ξ (edge f.castSucc r.castSucc u.castSucc) := by
@@ -60,10 +57,7 @@ theorem prefix_evaluation {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n
   simp only [OrdinalRecursionRestriction.restrictedExists, extend_up] at hg
   change Derives Γ (.ex G) at hg
   apply Derives.exE (p := G) hg
-  have hsG : Derives Ξ (successor s.castSucc r.castSucc) := by
-    simpa only [Formula.raise, successor_rename] using under hs G
-  have hyG : Derives Ξ (edge f.castSucc r.castSucc y.castSucc) := by
-    simpa only [Formula.raise, edge_rename] using under hy G
+  move_facts (under · G) with [hs => hsG : successor_rename, hy => hyG : edge_rename]
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
   have he := RestrictionEdges.restricted_edge (Fin.last m) f.castSucc s.castSucc r.castSucc y.castSucc (.conjL hG) hyG
     (InsertLogic.new_member s.castSucc r.castSucc r.castSucc hsG)
@@ -83,20 +77,13 @@ theorem trace_step {n m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ)
   have hsub := successor_subset d s (.conjL hf)
   have hrd := InsertLogic.old_member d s s r (.conjL hf) (InsertLogic.new_member s r r hs)
   have ht := GraphProperties.output_exists f d r (.conjL (.conjR hf)) hrd
-  let T := edge f.castSucc r.castSucc (Fin.last m)
-  let Ξ := Context.add T (Context.image Formula.raise Γ)
-  change Derives Γ (.ex T) at ht
-  apply Derives.exE (p := T) ht
+  obtain_object [change] T := edge f.castSucc r.castSucc (Fin.last m) from ht in Ξ : Γ
   have hAT := ArithmeticContext.under hA T
   have hwT : Derives Ξ (omega w.castSucc) := by
     simpa only [Formula.raise, omega_rename] using under hw T
   have hrT : Derives Ξ (.mem r.castSucc w.castSucc) := under hr T
-  have hsT : Derives Ξ (successor s.castSucc r.castSucc) := by
-    simpa only [Formula.raise, successor_rename] using under hs T
-  have hsOrdT : Derives Ξ (ordinal s.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under hsOrd T
-  have hsubT : Derives Ξ (RestrictionSyntax.subset s.castSucc d.castSucc) := by
-    simpa only [Formula.raise, RestrictionSyntax.subset_rename] using under hsub T
+  move_facts (under · T) with [hs => hsT : successor_rename, hsOrd => hsOrdT : ordinal_rename,
+    hsub => hsubT : RestrictionSyntax.subset_rename]
   have hordT : Derives Ξ (.all ((Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).imp (ordinal (Fin.last (m+1))))) := by
     simpa only [Formula.raise, Formula.rename, ordinal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc] using under hord T
   have hallT : Derives Ξ (OrdinalRecursionExistenceSyntax.allUnique (matrix p) (extend (paramsUp ρ) w.castSucc a.castSucc)) := by

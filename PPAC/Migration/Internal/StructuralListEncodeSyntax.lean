@@ -16,8 +16,7 @@ def existsEncoding {m} (w f l : Fin m) : Formula m := .ex (encoding w.castSucc f
 theorem reading_rename {m k} (w f l n : Fin m) (s : Fin m → Fin k) : (reading w f l n).rename s = reading (s w) (s f) (s l) (s n) := by
   simp only [reading, Formula.rename, Formula.iff, field_rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem encoding_rename {m k} (w f l n : Fin m) (s : Fin m → Fin k) : (encoding w f l n).rename s = encoding (s w) (s f) (s l) (s n) := by
-  simp only [encoding, Formula.rename, hasLength_rename, fields_rename]
+derive_rename encoding {m k} (w f l n) with s using [Formula.rename, hasLength_rename, fields_rename]
 
 theorem existsEncoding_rename {m k} (w f l : Fin m) (s : Fin m → Fin k) : (existsEncoding w f l).rename s = existsEncoding (s w) (s f) (s l) := by
   simp only [existsEncoding, Formula.rename, encoding_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]

@@ -15,153 +15,46 @@ theorem or_imp {m} {Γ : Context m} {p q t : Formula m}
     (hp : Derives Γ (p.imp t)) (hq : Derives Γ (q.imp t)) : Derives Γ ((p.disj q).imp t) :=
   .impE (.impE (SourcePropositional.disjunction_elimination p q t) hp) hq
 
+def branchForTag {m} (kind : Fin 11) (w R S r s a b c d n q : Fin m) : Formula m := Fin.cases (SyntaxRenameAtomSyntax.nullary false w a b c d n q) (Fin.cases (SyntaxRenameAtomSyntax.nullary true w a b c d n q) (Fin.cases (SyntaxRenameAtomSyntax.membership w r s a b c d n q) (Fin.cases (SyntaxRenameAtomSyntax.equality w r s a b c d n q) (Fin.cases (SyntaxRenameRecursiveSyntax.single 4 false w R S a b c d n q) (Fin.cases (SyntaxRenameRecursiveSyntax.binary 0 w R S a b c d n q) (Fin.cases (SyntaxRenameRecursiveSyntax.binary 1 w R S a b c d n q) (Fin.cases (SyntaxRenameRecursiveSyntax.binary 2 w R S a b c d n q) (Fin.cases (SyntaxRenameRecursiveSyntax.binary 3 w R S a b c d n q) (Fin.cases (SyntaxRenameRecursiveSyntax.single 9 true w R S a b c d n q) (Fin.cases (SyntaxRenameRecursiveSyntax.single 10 true w R S a b c d n q) (Fin.elim0))))))))))) kind
+
+theorem filter_tag {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 11) (arity : Nat)
+    (w R S r s a b c d n q : Fin m) (xs : Fin arity → Fin m)
+    (hw : Derives Γ (omega w)) (hc : Derives Γ (constructor arity kind.val w xs n))
+    (hr : Derives Γ (SyntaxRenameRecursiveSyntax.cases w R S r s a b c d n q)) : Derives Γ (branchForTag kind w R S r s a b c d n q) := by
+  let branch := fun i => branchForTag i w R S r s a b c d n q
+  let select := SourceLogic.select_tag (Γ := Γ) branch kind
+  have h_f := select 0 fun hne hp =>
+    SyntaxConstructors.disjoint (ZFContext.add hZ _) arity 0 kind.val 0 hne w xs Fin.elim0 n (add hw _) (add hc _) (.conjR (.conjL hp))
+  have h_t := select 1 fun hne hp =>
+    SyntaxConstructors.disjoint (ZFContext.add hZ _) arity 0 kind.val 1 hne w xs Fin.elim0 n (add hw _) (add hc _) (.conjR (.conjL hp))
+  have h_m := select 2 fun hne hp =>
+    SyntaxRenameBranchReject.membership (ZFContext.add hZ _) arity kind.val hne w r s a b c d n q xs (add hw _) (add hc _) hp
+  have h_e := select 3 fun hne hp =>
+    SyntaxRenameBranchReject.equality (ZFContext.add hZ _) arity kind.val hne w r s a b c d n q xs (add hw _) (add hc _) hp
+  have h_neg := select 4 fun hne hp =>
+    SyntaxRenameBranchReject.single (ZFContext.add hZ _) arity kind.val 4 false hne w R S a b c d n q xs (add hw _) (add hc _) hp
+  have h_b0 := select 5 fun hne hp =>
+    SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity kind.val 0 hne w R S a b c d n q xs (add hw _) (add hc _) hp
+  have h_b1 := select 6 fun hne hp =>
+    SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity kind.val 1 hne w R S a b c d n q xs (add hw _) (add hc _) hp
+  have h_b2 := select 7 fun hne hp =>
+    SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity kind.val 2 hne w R S a b c d n q xs (add hw _) (add hc _) hp
+  have h_b3 := select 8 fun hne hp =>
+    SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity kind.val 3 hne w R S a b c d n q xs (add hw _) (add hc _) hp
+  have h_all := select 9 fun hne hp =>
+    SyntaxRenameBranchReject.single (ZFContext.add hZ _) arity kind.val 9 true hne w R S a b c d n q xs (add hw _) (add hc _) hp
+  have h_ex := select 10 fun hne hp =>
+    SyntaxRenameBranchReject.single (ZFContext.add hZ _) arity kind.val 10 true hne w R S a b c d n q xs (add hw _) (add hc _) hp
+  exact .impE (or_imp (or_imp h_f h_t) (or_imp h_m (or_imp h_e (or_imp h_neg (or_imp h_b0 (or_imp h_b1 (or_imp h_b2 (or_imp h_b3 (or_imp h_all h_ex))))))))) hr
+
+
 theorem filter {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4) (arity : Nat)
     (w R S r s a b c d n q : Fin m) (xs : Fin arity → Fin m)
     (hw : Derives Γ (omega w)) (hc : Derives Γ (constructor arity kind.val w xs n))
     (hr : Derives Γ (SyntaxRenameRecursiveSyntax.cases w R S r s a b c d n q)) :
     Derives Γ (atomicCase kind w r s a b c d n q) := by
-  have hk : kind = (0 : Fin 4) ∨ kind = 1 ∨ kind = 2 ∨ kind = 3 := by omega
-  rcases hk with rfl | rfl | rfl | rfl
-  · have h_f : Derives Γ ((SyntaxRenameAtomSyntax.nullary false w a b c d n q).imp (atomicCase (0 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .hyp (Or.inl rfl)
-    have h_t : Derives Γ ((SyntaxRenameAtomSyntax.nullary true w a b c d n q).imp (atomicCase (0 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      have hp : Derives (Context.add (SyntaxRenameAtomSyntax.nullary true w a b c d n q) Γ) (SyntaxRenameAtomSyntax.nullary true w a b c d n q) := .hyp (Or.inl rfl)
-      exact .botE (SyntaxConstructors.disjoint (ZFContext.add hZ _) arity 0 0 1 (by decide) w xs Fin.elim0 n (add hw _) (add hc _) (.conjR (.conjL hp)))
-    have h_m : Derives Γ ((SyntaxRenameAtomSyntax.membership w r s a b c d n q).imp (atomicCase (0 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.membership (ZFContext.add hZ _) arity 0 (by decide) w r s a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_e : Derives Γ ((SyntaxRenameAtomSyntax.equality w r s a b c d n q).imp (atomicCase (0 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.equality (ZFContext.add hZ _) arity 0 (by decide) w r s a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_neg : Derives Γ ((SyntaxRenameRecursiveSyntax.single 4 false w R S a b c d n q).imp (atomicCase (0 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.single (ZFContext.add hZ _) arity 0 4 false (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b0 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 0 w R S a b c d n q).imp (atomicCase (0 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 0 0 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b1 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 1 w R S a b c d n q).imp (atomicCase (0 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 0 1 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b2 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 2 w R S a b c d n q).imp (atomicCase (0 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 0 2 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b3 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 3 w R S a b c d n q).imp (atomicCase (0 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 0 3 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_all : Derives Γ ((SyntaxRenameRecursiveSyntax.single 9 true w R S a b c d n q).imp (atomicCase (0 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.single (ZFContext.add hZ _) arity 0 9 true (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_ex : Derives Γ ((SyntaxRenameRecursiveSyntax.single 10 true w R S a b c d n q).imp (atomicCase (0 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.single (ZFContext.add hZ _) arity 0 10 true (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    exact .impE (or_imp (or_imp h_f h_t) (or_imp h_m (or_imp h_e (or_imp h_neg (or_imp h_b0 (or_imp h_b1 (or_imp h_b2 (or_imp h_b3 (or_imp h_all h_ex))))))))) hr
-  · have h_f : Derives Γ ((SyntaxRenameAtomSyntax.nullary false w a b c d n q).imp (atomicCase (1 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      have hp : Derives (Context.add (SyntaxRenameAtomSyntax.nullary false w a b c d n q) Γ) (SyntaxRenameAtomSyntax.nullary false w a b c d n q) := .hyp (Or.inl rfl)
-      exact .botE (SyntaxConstructors.disjoint (ZFContext.add hZ _) arity 0 1 0 (by decide) w xs Fin.elim0 n (add hw _) (add hc _) (.conjR (.conjL hp)))
-    have h_t : Derives Γ ((SyntaxRenameAtomSyntax.nullary true w a b c d n q).imp (atomicCase (1 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .hyp (Or.inl rfl)
-    have h_m : Derives Γ ((SyntaxRenameAtomSyntax.membership w r s a b c d n q).imp (atomicCase (1 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.membership (ZFContext.add hZ _) arity 1 (by decide) w r s a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_e : Derives Γ ((SyntaxRenameAtomSyntax.equality w r s a b c d n q).imp (atomicCase (1 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.equality (ZFContext.add hZ _) arity 1 (by decide) w r s a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_neg : Derives Γ ((SyntaxRenameRecursiveSyntax.single 4 false w R S a b c d n q).imp (atomicCase (1 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.single (ZFContext.add hZ _) arity 1 4 false (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b0 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 0 w R S a b c d n q).imp (atomicCase (1 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 1 0 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b1 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 1 w R S a b c d n q).imp (atomicCase (1 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 1 1 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b2 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 2 w R S a b c d n q).imp (atomicCase (1 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 1 2 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b3 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 3 w R S a b c d n q).imp (atomicCase (1 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 1 3 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_all : Derives Γ ((SyntaxRenameRecursiveSyntax.single 9 true w R S a b c d n q).imp (atomicCase (1 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.single (ZFContext.add hZ _) arity 1 9 true (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_ex : Derives Γ ((SyntaxRenameRecursiveSyntax.single 10 true w R S a b c d n q).imp (atomicCase (1 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.single (ZFContext.add hZ _) arity 1 10 true (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    exact .impE (or_imp (or_imp h_f h_t) (or_imp h_m (or_imp h_e (or_imp h_neg (or_imp h_b0 (or_imp h_b1 (or_imp h_b2 (or_imp h_b3 (or_imp h_all h_ex))))))))) hr
-  · have h_f : Derives Γ ((SyntaxRenameAtomSyntax.nullary false w a b c d n q).imp (atomicCase (2 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      have hp : Derives (Context.add (SyntaxRenameAtomSyntax.nullary false w a b c d n q) Γ) (SyntaxRenameAtomSyntax.nullary false w a b c d n q) := .hyp (Or.inl rfl)
-      exact .botE (SyntaxConstructors.disjoint (ZFContext.add hZ _) arity 0 2 0 (by decide) w xs Fin.elim0 n (add hw _) (add hc _) (.conjR (.conjL hp)))
-    have h_t : Derives Γ ((SyntaxRenameAtomSyntax.nullary true w a b c d n q).imp (atomicCase (2 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      have hp : Derives (Context.add (SyntaxRenameAtomSyntax.nullary true w a b c d n q) Γ) (SyntaxRenameAtomSyntax.nullary true w a b c d n q) := .hyp (Or.inl rfl)
-      exact .botE (SyntaxConstructors.disjoint (ZFContext.add hZ _) arity 0 2 1 (by decide) w xs Fin.elim0 n (add hw _) (add hc _) (.conjR (.conjL hp)))
-    have h_m : Derives Γ ((SyntaxRenameAtomSyntax.membership w r s a b c d n q).imp (atomicCase (2 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .hyp (Or.inl rfl)
-    have h_e : Derives Γ ((SyntaxRenameAtomSyntax.equality w r s a b c d n q).imp (atomicCase (2 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.equality (ZFContext.add hZ _) arity 2 (by decide) w r s a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_neg : Derives Γ ((SyntaxRenameRecursiveSyntax.single 4 false w R S a b c d n q).imp (atomicCase (2 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.single (ZFContext.add hZ _) arity 2 4 false (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b0 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 0 w R S a b c d n q).imp (atomicCase (2 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 2 0 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b1 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 1 w R S a b c d n q).imp (atomicCase (2 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 2 1 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b2 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 2 w R S a b c d n q).imp (atomicCase (2 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 2 2 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b3 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 3 w R S a b c d n q).imp (atomicCase (2 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 2 3 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_all : Derives Γ ((SyntaxRenameRecursiveSyntax.single 9 true w R S a b c d n q).imp (atomicCase (2 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.single (ZFContext.add hZ _) arity 2 9 true (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_ex : Derives Γ ((SyntaxRenameRecursiveSyntax.single 10 true w R S a b c d n q).imp (atomicCase (2 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.single (ZFContext.add hZ _) arity 2 10 true (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    exact .impE (or_imp (or_imp h_f h_t) (or_imp h_m (or_imp h_e (or_imp h_neg (or_imp h_b0 (or_imp h_b1 (or_imp h_b2 (or_imp h_b3 (or_imp h_all h_ex))))))))) hr
-  · have h_f : Derives Γ ((SyntaxRenameAtomSyntax.nullary false w a b c d n q).imp (atomicCase (3 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      have hp : Derives (Context.add (SyntaxRenameAtomSyntax.nullary false w a b c d n q) Γ) (SyntaxRenameAtomSyntax.nullary false w a b c d n q) := .hyp (Or.inl rfl)
-      exact .botE (SyntaxConstructors.disjoint (ZFContext.add hZ _) arity 0 3 0 (by decide) w xs Fin.elim0 n (add hw _) (add hc _) (.conjR (.conjL hp)))
-    have h_t : Derives Γ ((SyntaxRenameAtomSyntax.nullary true w a b c d n q).imp (atomicCase (3 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      have hp : Derives (Context.add (SyntaxRenameAtomSyntax.nullary true w a b c d n q) Γ) (SyntaxRenameAtomSyntax.nullary true w a b c d n q) := .hyp (Or.inl rfl)
-      exact .botE (SyntaxConstructors.disjoint (ZFContext.add hZ _) arity 0 3 1 (by decide) w xs Fin.elim0 n (add hw _) (add hc _) (.conjR (.conjL hp)))
-    have h_m : Derives Γ ((SyntaxRenameAtomSyntax.membership w r s a b c d n q).imp (atomicCase (3 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.membership (ZFContext.add hZ _) arity 3 (by decide) w r s a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_e : Derives Γ ((SyntaxRenameAtomSyntax.equality w r s a b c d n q).imp (atomicCase (3 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .hyp (Or.inl rfl)
-    have h_neg : Derives Γ ((SyntaxRenameRecursiveSyntax.single 4 false w R S a b c d n q).imp (atomicCase (3 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.single (ZFContext.add hZ _) arity 3 4 false (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b0 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 0 w R S a b c d n q).imp (atomicCase (3 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 3 0 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b1 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 1 w R S a b c d n q).imp (atomicCase (3 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 3 1 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b2 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 2 w R S a b c d n q).imp (atomicCase (3 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 3 2 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_b3 : Derives Γ ((SyntaxRenameRecursiveSyntax.binary 3 w R S a b c d n q).imp (atomicCase (3 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.binary (ZFContext.add hZ _) arity 3 3 (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_all : Derives Γ ((SyntaxRenameRecursiveSyntax.single 9 true w R S a b c d n q).imp (atomicCase (3 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.single (ZFContext.add hZ _) arity 3 9 true (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    have h_ex : Derives Γ ((SyntaxRenameRecursiveSyntax.single 10 true w R S a b c d n q).imp (atomicCase (3 : Fin 4) w r s a b c d n q)) := by
-      apply Derives.impI
-      exact .botE (SyntaxRenameBranchReject.single (ZFContext.add hZ _) arity 3 10 true (by decide) w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-    exact .impE (or_imp (or_imp h_f h_t) (or_imp h_m (or_imp h_e (or_imp h_neg (or_imp h_b0 (or_imp h_b1 (or_imp h_b2 (or_imp h_b3 (or_imp h_all h_ex))))))))) hr
+  have h := filter_tag hZ (Fin.castLE (by decide : 4 ≤ 11) kind) arity w R S r s a b c d n q xs hw hc hr
+  have cases : kind = 0 ∨ kind = 1 ∨ kind = 2 ∨ kind = 3 := by omega
+  rcases cases with rfl | rfl | rfl | rfl <;> exact h
+
 end PPAC.Migration.Internal.SyntaxRenameAtomicCases

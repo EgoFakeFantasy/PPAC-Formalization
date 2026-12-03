@@ -5,18 +5,12 @@ exact joining, and the existing whole-carrier embedding extension. -/
 import PPAC.Migration.ConstructionDiagramAmalgamation
 
 namespace PPAC.Migration.ConstructionDiagramCoverage
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (Injection Small)
 open ForcingDiagramOrder (Product Sub LeftInjection)
 open ConstructionPlacementExtensions (Difference Extends)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 3000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Covers (D J r : M.Carrier .set) : Prop :=
   ∀ y, (Project.FirstOrderSemantics.reduct M).mem y J →
@@ -162,19 +156,5 @@ theorem extend_through (hM : FirstOrder.Theory.Models M nativeZF)
     have hyv := hExt y v ((hComp y v).mpr ⟨(hU y).mpr ⟨x,hxy'⟩,x,(hInv y x).mpr hxy',hxv⟩)
     have hzv := ForcingConditionGraphs.function_unique hr.1.1 hyz hyv
     exact hzv.symm ▸ hxv
-
-def covers {k : Nat} (D J r : Fin k) : Project.Formula 1 k :=
-  .forallE (.imp (.mem (.bound 0) (.bound J.succ))
-    (ConstructionPlacementTriple.imageAt r.succ D.succ 0))
-
-theorem covers_freeClosed {k : Nat} (D J r : Fin k) : (covers D J r).FreeClosed := by
-  simp -implicitDefEqProofs [covers,Definitional.Formula.FreeClosed,ConstructionPlacementTriple.imageAt_freeClosed]
-
-theorem covers_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) k) (D J r : Fin k) :
-    Project.Formula.satisfies env (covers D J r) ↔ Covers (env.bound D) (env.bound J) (env.bound r) := by
-  simp only [covers,Covers,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,ConstructionPlacementTriple.imageAt_semantics hM]
-  rfl
 
 end PPAC.Migration.ConstructionDiagramCoverage

@@ -28,9 +28,8 @@ def pushed {m} (w R S c d C D f a g : Fin m) : Formula m := (imageMap w f a c d)
 def existsPush {m} (w R S c d C D f a : Fin m) : Formula m := .ex
   (pushed w.castSucc R.castSucc S.castSucc c.castSucc d.castSucc C.castSucc D.castSucc f.castSucc a.castSucc (Fin.last m))
 
-theorem value_rename {m k} (w R S c d C D f i q : Fin m) (ρ : Fin m → Fin k) :
-    (value w R S c d C D f i q).rename ρ = value (ρ w) (ρ R) (ρ S) (ρ c) (ρ d) (ρ C) (ρ D) (ρ f) (ρ i) (ρ q) := by
-  simp only [value, Formula.rename, edge_rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename value {m k} (w R S c d C D f i q) with ρ using
+  [Formula.rename, edge_rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_rel {p m} (w R S c d C D f : Fin p) (ρ : Fin p → Fin m) (i q : Fin m) :
     rel (matrix w R S c d C D f) ρ i q = value (ρ w) (ρ R) (ρ S) (ρ c) (ρ d) (ρ C) (ρ D) (ρ f) i q := by
@@ -40,17 +39,13 @@ theorem law_rename {m k} (w R S c d C D f a g : Fin m) (ρ : Fin m → Fin k) :
     (law w R S c d C D f a g).rename ρ = law (ρ w) (ρ R) (ρ S) (ρ c) (ρ d) (ρ C) (ρ D) (ρ f) (ρ a) (ρ g) := by
   simp only [law, Formula.iff, Formula.rename, edge_rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem graph_rename {m k} (w R S c d C D f a g : Fin m) (ρ : Fin m → Fin k) :
-    (graph w R S c d C D f a g).rename ρ = graph (ρ w) (ρ R) (ρ S) (ρ c) (ρ d) (ρ C) (ρ D) (ρ f) (ρ a) (ρ g) := by
-  simp only [graph, Formula.rename, functionOn_rename, law_rename]
+derive_rename graph {m k} (w R S c d C D f a g) with ρ using [Formula.rename, functionOn_rename, law_rename]
 
-theorem pushed_rename {m k} (w R S c d C D f a g : Fin m) (ρ : Fin m → Fin k) :
-    (pushed w R S c d C D f a g).rename ρ = pushed (ρ w) (ρ R) (ρ S) (ρ c) (ρ d) (ρ C) (ρ D) (ρ f) (ρ a) (ρ g) := by
-  simp only [pushed, Formula.rename, imageMap_rename, SyntaxIndexMapSyntax.maps_rename, graph_rename]
+derive_rename pushed {m k} (w R S c d C D f a g) with ρ using
+  [Formula.rename, imageMap_rename, SyntaxIndexMapSyntax.maps_rename, graph_rename]
 
-theorem existsPush_rename {m k} (w R S c d C D f a : Fin m) (ρ : Fin m → Fin k) :
-    (existsPush w R S c d C D f a).rename ρ = existsPush (ρ w) (ρ R) (ρ S) (ρ c) (ρ d) (ρ C) (ρ D) (ρ f) (ρ a) := by
-  simp only [existsPush, Formula.rename, pushed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsPush {m k} (w R S c d C D f a) with ρ using
+  [Formula.rename, pushed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_graph {p m} (w R S c d C D f : Fin p) (ρ : Fin p → Fin m) (a g : Fin m) :
     RelationGraphSyntax.functionGraph (matrix w R S c d C D f) ρ a g = graph (ρ w) (ρ R) (ρ S) (ρ c) (ρ d) (ρ C) (ρ D) (ρ f) a g := by

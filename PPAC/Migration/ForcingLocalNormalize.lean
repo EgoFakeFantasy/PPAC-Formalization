@@ -4,9 +4,7 @@ name and reuse test_permute/CollectedHS.fixed and PowerName normalization. -/
 import PPAC.Migration.ForcingLocalNames
 
 namespace PPAC.Migration.ForcingLocalNormalize
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
 open ForcingProductSymmetry (orderFormula)
@@ -17,13 +15,8 @@ open ForcingHS (HS)
 open ForcingAtomicRelations (Forces)
 open ForcingPowerName (Bound Subset SubsetF)
 open ForcingLocalNames (LocalName)
-open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The source common-support argument, specialized to an arbitrary internal
 subgroup. The actual separated name is constructed; its support is proved. -/
@@ -137,86 +130,6 @@ theorem actual_normalize (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   have hpre := ForcingProductPoset.preorder env (rho 0) mul (rho 6) hm
     hp.2.2.2.2.1 hp.2.2.2.1 hp.2.2.2.2.2
   exact ⟨name,hn,hsep,fun _ hp hsub => normalize_eq hM env rho G F mul hpre hnu hn hsep hp hsub⟩
-
-
-/-- One constructed normalization, with exact separated edges and equality at
-every condition which forces the input to be a subset of the actual labelSet. -/
-def result {k : Nat} (rho : Fin 7 → Fin k) (G F mul sigma nu bound H : Fin k) : Formula k :=
-  let R := orderFormula (rho 0) mul
-  let D := domain rho G F
-  .ex ((ForcingLocalNames.localName (paramsUp rho) G.castSucc F.castSucc bound.castSucc H.castSucc (Fin.last k)).conj
-    ((ForcingSeparation.separated R D Fin.castSucc (fun _ : Fin 1 => nu.castSucc)
-      (rho 6).castSucc sigma.castSucc (Fin.last k) (.mem (1 : Fin 2) 0)).conj
-      (.all ((Formula.mem (Fin.last (k+1)) (rho 6).castSucc.castSucc).imp
-        ((ForcingPowerName.subsetF R D (fun j => j.castSucc.castSucc) (rho 6).castSucc.castSucc
-          (Fin.last (k+1)) nu.castSucc.castSucc sigma.castSucc.castSucc).imp
-          (ForcingAtomicRelations.forces true R (fun j => j.castSucc.castSucc) (rho 6).castSucc.castSucc
-            nu.castSucc.castSucc (Fin.last k).castSucc (Fin.last (k+1))))))))
-
-theorem result_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
-    (G F mul sigma nu bound H : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env
-      (result rho G F mul sigma nu bound H) ↔
-    ∃ name, LocalName (fun j => env (rho j)) (env G) (env F) (env bound) (env H) name ∧
-      Separated (orderFormula (rho 0) mul) (domain rho G F) env (fun _ : Fin 1 => env nu)
-        (env (rho 6)) (env sigma) name (.mem (1 : Fin 2) 0) ∧
-      ∀ p, (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6)) →
-        SubsetF (orderFormula (rho 0) mul) (domain rho G F) env (env (rho 6)) p (env nu) (env sigma) →
-        Forces true (orderFormula (rho 0) mul) env (env (rho 6)) (env nu) name p := by
-  simp only [result,Formula.Realize,ForcingLocalNames.localName_semantics (M := M),
-    ForcingSeparation.separated_semantics (M := M),ForcingPowerName.subsetF_semantics (M := M),
-    ForcingAtomicRelations.forces_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def constructionSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mu c t b J H bound e G F mul sigma nu : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (Project.Formula.isOmega (.bound w))
-      (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-        (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul e))
-          (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-            (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G))
-              (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F))
-                (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn c K))
-                  (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty t))
-                    (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K c t b sigma))
-                      (.imp (ProjectSyntax.encode id (ForcingLabelBound.labelBound (rho 6) I K c t b bound))
-                        (.imp (ProjectSyntax.encode id (Source.SetLanguage.subset J I))
-                          (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G J H))
-                            (.imp (ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F nu))
-                              (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho H nu))
-                                (ProjectSyntax.encode id (result rho G F mul sigma nu bound H))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,
-      Project.Formula.isInfiniteCardinal,ProjectSyntax.freeClosed]
-
-theorem construction_models {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mu c t b J H bound e G F mul sigma nu : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence rho I K B w mu c t b J H bound e G F mul sigma nu)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (constructionSentence rho I K B w mu c t b J H bound e G F mul sigma nu)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLabelPermutations.carrier_semantics (M := M),ForcingSupportFilter.filter_semantics (M := M),
-    ForcingConditionGraphs.functionOn_semantics (M := M),ForcingWithTopCarrier.empty_semantics (M := M),
-    ForcingLabelSet.labelSet_semantics (M := M),ForcingLabelBound.labelBound_semantics (M := M),
-    ForcingLabelPermutations.subset_semantics (M := M),ForcingLabelPermutations.fixing_semantics (M := M),
-    ForcingHS.hs_semantics (M := M),ForcingSupportedNames.supported_semantics (M := M),
-    result_semantics (M := M),Project.Term.eval_bound]
-  intro hw hMu hm hp hG hF hc ht hs hb hJI hFix hnu hnfixed
-  exact actual_normalize hM env rho G F mul sigma nu hw hMu hm hp hG hF hc ht hs hb hJI hFix hnu hnfixed
-
-theorem construction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B w mu c t b J H bound e G F mul sigma nu : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (constructionSentence rho I K B w mu c t b J H bound e G F mul sigma nu)) :=
-  ModelTransfer.derives (fun _ hM => construction_models rho I K B w mu c t b J H bound e G F mul sigma nu hM)
 
 
 /-- Value-slot adaptation of the proved concrete normalization. Reuse the

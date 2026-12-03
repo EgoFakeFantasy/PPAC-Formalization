@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectSyntaxRenameOutput
+import PPAC.Migration.Internal.SyntaxRenameNullary
 
 /-! 固定纯公式中实际项源码、原子字段和解码图参数的对象等词替换。 -/
 namespace PPAC.Migration.Internal.SyntaxRenameAtomicSubst

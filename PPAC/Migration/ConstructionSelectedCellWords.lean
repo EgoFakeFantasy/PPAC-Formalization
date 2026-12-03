@@ -4,9 +4,7 @@ restrict_selected, including its single retained-base intersection. -/
 import PPAC.Migration.ConstructionGlobalDependencies
 
 namespace PPAC.Migration.ConstructionSelectedCellWords
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFirstAppearance (Cover NewAt Timeline Index)
 open ConstructionCountableConservativeHull (DependenciesClosed)
 open ConstructionCellGeneration (ClosureMember)
@@ -14,12 +12,8 @@ open ConstructionRealCuts (Subset)
 open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (FunctionOn function_input function_unique)
 open ConstructionRoundSelection (Pack)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Every genuinely new element of the fixed pair of stage images is NewAt i. -/
 theorem new_at {I R S i j D T x : M.Carrier .set}
@@ -195,55 +189,5 @@ theorem merger_covered {D retained cut parameters P inc : M.Carrier .set}
     ⟨z,(hId z z).mpr ⟨(hCut z).mpr ⟨hpS z hz,hpD z hz⟩,rfl⟩⟩
   exact ⟨hRange a ((hParams a).mpr ⟨i,j,a,b,hStart,Or.inl rfl⟩),
     hRange b ((hParams b).mpr ⟨i,j,a,b,hStart,Or.inr rfl⟩)⟩
-
-def retainedFormula {m : Nat} (w zero V GV unitV D T cell retained cut : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionRoundSelection.pack 1 0 6 5 4 3 2 zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ cell.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.conj (ConstructionCellParameters.result w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 11 10 V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9 8 7 T.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 6 5 4 3 2) (.conj (Project.Formula.subset (.bound 6) (.bound retained.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 4 11 retained.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.conj (ConstructionAttachmentCoefficients.intersection cut.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ retained.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ) (.forallE (.imp (.mem (.bound 0) (.bound retained.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound 0) (.bound T.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp (.neg (.mem (.bound 0) (.bound D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))) (ConstructionCellGeneration.closureMember 12 V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 6 5 cut.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 0))))))))))))))))))))))
-
-theorem retainedFormula_freeClosed {m : Nat} (w zero V GV unitV D T cell retained cut : Fin m) :
-    (retainedFormula w zero V GV unitV D T cell retained cut).FreeClosed := by
-  simp -implicitDefEqProofs [retainedFormula,Definitional.Formula.FreeClosed,Project.Formula.subset,ProjectSyntax.freeClosed,
-    ConstructionRoundSelection.pack_freeClosed,ConstructionCellParameters.result_freeClosed,
-    ConstructionAttachmentCoefficients.intersection_freeClosed,ConstructionCellGeneration.closureMember_freeClosed]
-
-theorem retainedFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w zero V GV unitV D T cell retained cut : Fin m) :
-    Project.Formula.satisfies env (retainedFormula w zero V GV unitV D T cell retained cut) ↔ Retained (env.bound w) (env.bound zero) (env.bound V) (env.bound GV) (env.bound unitV) (env.bound D) (env.bound T) (env.bound cell) (env.bound retained) (env.bound cut) := by
-  simp only [retainedFormula,Retained,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.mapsTo_semantics (M := M),
-    ConstructionRoundSelection.pack_semantics hM,ConstructionCellParameters.result_semantics hM,
-    ConstructionAttachmentCoefficients.intersection_semantics (M := M),ConstructionCellGeneration.closureMember_semantics hM]
-  rfl
-
-def selectedSentence {m : Nat} (w zero one V GV unitV I R bottom S index cells deps retained i x : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ConstructionFirstAppearance.timeline V I R bottom S) (.imp (ConstructionFirstAppearance.indexGraph V I R bottom S index) (.imp (ConstructionStepCellSelection.graph w zero one V GV unitV I R S cells) (.imp (ConstructionStepCellSelection.atNew w zero one V GV unitV I R S cells) (.imp (ConstructionGlobalDependencies.graph zero V I R bottom S index cells deps) (.imp (ConstructionCountableConservativeHull.dependenciesClosed deps retained) (.imp (.mem (.bound x) (.bound retained)) (.imp (ConstructionFirstAppearance.newAt I R S i x) (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge cells.succ.succ.succ.succ.succ i.succ.succ.succ.succ.succ 4)) (.conj (ConstructionFirstAppearance.cover I.succ.succ.succ.succ.succ R.succ.succ.succ.succ.succ i.succ.succ.succ.succ.succ 3) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge S.succ.succ.succ.succ.succ i.succ.succ.succ.succ.succ 2)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge S.succ.succ.succ.succ.succ 3 1)) (.conj (ConstructionStepCell.data w.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ one.succ.succ.succ.succ.succ V.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ unitV.succ.succ.succ.succ.succ 2 1 4) (retainedFormula w.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ V.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ unitV.succ.succ.succ.succ.succ 2 1 4 retained.succ.succ.succ.succ.succ 0)))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionFirstAppearance.timeline_freeClosed,ConstructionFirstAppearance.indexGraph_freeClosed,
-      ConstructionFirstAppearance.newAt_freeClosed,ConstructionFirstAppearance.cover_freeClosed,
-      ConstructionStepCellSelection.graph_freeClosed,ConstructionStepCellSelection.atNew_freeClosed,
-      ConstructionGlobalDependencies.graph_freeClosed,ConstructionCountableConservativeHull.dependenciesClosed_freeClosed,
-      ConstructionStepCell.data_freeClosed,retainedFormula_freeClosed]
-
-theorem selected_models {m : Nat} (w zero one V GV unitV I R bottom S index cells deps retained i x : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (selectedSentence w zero one V GV unitV I R bottom S index cells deps retained i x)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (selectedSentence w zero one V GV unitV I R bottom S index cells deps retained i x)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionFirstAppearance.timeline_semantics hM,ConstructionFirstAppearance.indexGraph_semantics hM,
-    ConstructionFirstAppearance.newAt_semantics hM,ConstructionFirstAppearance.cover_semantics hM,
-    ConstructionStepCellSelection.graph_semantics hM,ConstructionStepCellSelection.atNew_semantics hM,
-    ConstructionGlobalDependencies.graph_semantics hM,ConstructionCountableConservativeHull.dependenciesClosed_semantics hM,
-    ConstructionStepCell.data_semantics hM,retainedFormula_semantics hM]
-  exact selected hM
-
-theorem selected_kernel_certificate {m : Nat} (w zero one V GV unitV I R bottom S index cells deps retained i x : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (selectedSentence w zero one V GV unitV I R bottom S index cells deps retained i x)) :=
-  ModelTransfer.derives (fun _ hM => selected_models w zero one V GV unitV I R bottom S index cells deps retained i x hM)
 
 end PPAC.Migration.ConstructionSelectedCellWords

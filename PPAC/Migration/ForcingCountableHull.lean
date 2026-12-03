@@ -102,15 +102,6 @@ def hull {n} (w A X op base mu Y : Term n) : Formula 1 n := .conj (Formula.subse
           (.mem .newest Y.weaken.weaken.weaken)))))))))
 derive_free_closed hull
 
-theorem hull_semantics {n} (hE : Extensional M) (ρ : Env M n) (w A X op base mu Y : Term n) :
-    Formula.satisfies ρ (hull (𝒞 := 𝒞) w A X op base mu Y) ↔
-      Hull I (w.eval ρ) (A.eval ρ) (X.eval ρ) (op.eval ρ) (base.eval ρ) (mu.eval ρ) (Y.eval ρ) := by
-  simp only [hull, Hull, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff,
-    Formula.satisfies_cardinalLessOrEqual_iff I hE, Formula.satisfies_mem_iff,
-    Formula.satisfies_forall_iff, Formula.satisfies_imp_iff, Formula.satisfies_isFunctionFromTo_iff I hE,
-    rel_semantics I, Definitional.Term.eval_weaken]
-  rfl
-
 /-- The source range construction, with its leaf and node witnesses actually supplied. -/
 theorem range_closed (hZF : M.Models ZF) {w S A z R C X op base mu E : M.Domain}
     (hw : M.IsOmega w) (hS : ExistingFiniteSequenceBounds.Fseq_space_d I w w S)
@@ -166,43 +157,6 @@ theorem exists_closed (hZF : M.Models ZF) {w A X op base mu P : M.Domain}
   obtain ⟨E, hE⟩ := roots_exists I hZF hw hS hR hC ho hb
   exact range_closed I hZF hw hS hz hzw hR hC hleaf hmu.1.1 hbound ho hE
 
-/-- Original omega<=mu, mu^omega=mu, |A|<=mu hypotheses and full internal closure. -/
-def hullSentence (𝒞 : OrderedPairConvention) : Sentence where
-  formula := Formula.forallClosure 6 (.imp (Formula.isOmega (.bound 0))
-    (.imp (Formula.isInfiniteCardinal 𝒞 (.bound 0) (.bound 5))
-    (.imp (Formula.isCardinalExponentiation 𝒞 (.bound 5) (.bound 5) (.bound 0))
-    (.imp (Formula.cardinalLessOrEqual 𝒞 (.bound 1) (.bound 5))
-    (.imp (ForcingCountableTreeAlgebra.operationFormula (𝒞 := 𝒞) (.bound 0) (.bound 1) (.bound 2) (.bound 3))
-    (.imp (.mem (.bound 4) (.bound 2))
-    (.existsE (hull (𝒞 := 𝒞) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) .newest))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-    Formula.isInfiniteCardinal, Formula.isCardinalExponentiation, Formula.isFunctionSpace]
-
-open YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
 attribute [local implicit_reducible] SetTheory.signature FirstOrderSemantics.reduct
-
-theorem hull_models {N : FirstOrder.Structure.{0,0,0,u} ℒ} (hN : FirstOrder.Theory.Models N nativeZF) :
-    (FirstOrderSemantics.reduct N).SatisfiesSentence (hullSentence PureKuratowskiProject.convention) := by
-  have hZF := ModelTransfer.project_models_iff.mp hN
-  let J := KuratowskiZF.interpretation hN
-  apply (Structure.satisfiesSentence_iff _ _).mpr
-  intro free
-  apply (Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Formula.satisfies_imp_iff, Formula.satisfies_isOmega_iff,
-    Formula.satisfies_isInfiniteCardinal_iff J hZF.1, Formula.satisfies_isCardinalExponentiation_iff J hZF.1,
-    Formula.satisfies_cardinalLessOrEqual_iff J hZF.1, ForcingCountableTreeAlgebra.operation_semantics J hZF.1,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, hull_semantics J hZF.1]
-  intro hw hmu hPow hA ho hb
-  obtain ⟨P, hP⟩ := ZF.exists_functionSpace hZF J (bound 0) (bound 5)
-  obtain ⟨Pmu, hPmu⟩ := (ConstructionConcreteCardinals.normalize_power hN hPow hP).2.symm hZF J
-  exact exists_closed J hZF hw hmu hA hP ⟨Pmu, hPmu.1⟩ ho hb
-
-theorem hull_kernel_certificate : FirstOrder.Derives nativeZF []
-    (fo_sentence (hullSentence PureKuratowskiProject.convention)) := by
-  apply ModelTransfer.derives
-  intro N hN
-  exact (FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hN) _).mpr (hull_models hN)
 
 end PPAC.Migration.ForcingCountableHull

@@ -19,13 +19,6 @@ def leaves {n} (T labels L : Term n) : Formula 1 n := .forallE (.iff (.mem .newe
   (.conj (.mem .newest T.weaken) (.neg (.existsE (Formula.orderedPairMem 𝒞 (.bound 1) .newest labels.weaken.weaken)))))
 derive_free_closed leaves
 
-theorem leaves_semantics {n} (ρ : Env M n) (T labels L : Term n) :
-    Formula.satisfies ρ (leaves (𝒞 := 𝒞) T labels L) ↔ Leaves I (T.eval ρ) (labels.eval ρ) (L.eval ρ) := by
-  simp only [leaves, Leaves, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_neg_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_orderedPairMem_iff I, Definitional.Term.eval_weaken]
-  rfl
-
 theorem leaves_exists (hZF : M.Models ZF) (T labels : M.Domain) : ∃ L, Leaves I T labels L := by
   let ρ : Env M 1 := ⟨fun _ => labels, fun _ => labels⟩
   let φ : UnarySchema 1 := {body := .neg (.existsE (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2)))}
@@ -46,13 +39,6 @@ def childGraph {n} (w T D : Term n) : Formula 1 n := .forallE (.forallE (.forall
     (.conj (.mem .newest T.weaken.weaken.weaken)
       (fseq_end_m (𝒞 := 𝒞) w.weaken.weaken.weaken .newest (.bound 2) (.bound 1))))))))
 derive_free_closed childGraph
-
-theorem childGraph_semantics {n} (hE : Extensional M) (ρ : Env M n) (w T D : Term n) :
-    Formula.satisfies ρ (childGraph (𝒞 := 𝒞) w T D) ↔ ChildGraph I (w.eval ρ) (T.eval ρ) (D.eval ρ) := by
-  simp only [childGraph, ChildGraph, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    rel_semantics I, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff,
-    fseq_end_sat_l I hE, Definitional.Term.eval_weaken]
-  rfl
 
 theorem childGraph_exists (hZF : M.Models ZF) (w T : M.Domain) : ∃ D, ChildGraph I w T D := by
   obtain ⟨WT, hWT⟩ := ZF.exists_cartesianProduct hZF I w T
@@ -244,14 +230,6 @@ def roots {n} (w X op base z C E : Term n) : Formula 1 n := .conj (Formula.isFun
         z.weaken.weaken (.bound 1) .newest)))))
 derive_free_closed roots
 
-theorem roots_semantics {n} (hE : Extensional M) (ρ : Env M n) (w X op base z C E : Term n) :
-    Formula.satisfies ρ (roots (𝒞 := 𝒞) w X op base z C E) ↔
-      Roots I (w.eval ρ) (X.eval ρ) (op.eval ρ) (base.eval ρ) (z.eval ρ) (C.eval ρ) (E.eval ρ) := by
-  simp only [roots, Roots, Formula.satisfies_conj_iff, Formula.satisfies_isFunctionFromTo_iff I hE,
-    Formula.satisfies_forall_iff, Formula.satisfies_iff_iff, Formula.satisfies_orderedPairMem_iff I,
-    Formula.satisfies_mem_iff, rootValue_semantics I hE, Definitional.Term.eval_weaken]
-  rfl
-
 /-- Source evaluate is now ONE internal function on the full actual tree carrier. -/
 theorem roots_exists (hZF : M.Models ZF) {w S A z R C X op base : M.Domain}
     (hw : M.IsOmega w) (hS : ExistingFiniteSequenceBounds.Fseq_space_d I w w S)
@@ -288,38 +266,6 @@ theorem root_leaf {w X op base z c x : M.Domain} (hz : ∀ p, ¬ M.mem p z)
   · exact h
   · exact (hz p hp).elim
 
-/-- The exact source root evaluator exists for all actual internal tree codes. -/
-def rootsSentence (𝒞 : OrderedPairConvention) : Sentence where
-  formula := Formula.forallClosure 9 (.imp (Formula.isOmega (.bound 0))
-    (.imp (ExistingFiniteSequenceBounds.fseq_space_m (𝒞 := 𝒞) (.bound 0) (.bound 0) (.bound 1))
-    (.imp (edges (𝒞 := 𝒞) (.bound 0) (.bound 1) (.bound 4))
-    (.imp (carrier (𝒞 := 𝒞) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5))
-    (.imp (ForcingCountableTreeAlgebra.operationFormula (𝒞 := 𝒞) (.bound 0) (.bound 2) (.bound 6) (.bound 7))
-    (.imp (.mem (.bound 8) (.bound 6))
-    (.existsE (roots (𝒞 := 𝒞) (.bound 1) (.bound 7) (.bound 8) (.bound 9) (.bound 4) (.bound 6) .newest))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-
-include I in
-theorem roots_models (hZF : M.Models ZF) : M.SatisfiesSentence (rootsSentence 𝒞) := by
-  apply (Structure.satisfiesSentence_iff M _).mpr
-  intro free
-  apply (Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Formula.satisfies_imp_iff, Formula.satisfies_isOmega_iff,
-    ExistingFiniteSequenceBounds.fseq_space_sat_l I hZF.1, edges_semantics I hZF.1, carrier_semantics I hZF.1,
-    ForcingCountableTreeAlgebra.operation_semantics I hZF.1, Formula.satisfies_mem_iff,
-    Formula.satisfies_exists_iff, roots_semantics I hZF.1]
-  exact fun hw hS hR hC ho hb => roots_exists I hZF hw hS hR hC ho hb
-
-open YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
 attribute [local implicit_reducible] SetTheory.signature FirstOrderSemantics.reduct
-
-theorem roots_kernel_certificate : FirstOrder.Derives nativeZF []
-    (fo_sentence (rootsSentence PureKuratowskiProject.convention)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact (FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) _).mpr
-    (roots_models (KuratowskiZF.interpretation hM) (ModelTransfer.project_models_iff.mp hM))
 
 end PPAC.Migration.ForcingCountableTreeValues

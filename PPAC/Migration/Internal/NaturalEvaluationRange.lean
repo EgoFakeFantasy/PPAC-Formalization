@@ -9,8 +9,7 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 def range {n m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (b : Fin m) : Formula m := .all (.all
   ((rel p (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1))).imp (.mem (Fin.last (m+1)) b.castSucc.castSucc)))
 
-theorem range_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (b : Fin m) (r : Fin m → Fin k) :
-    (range p ρ b).rename r = range p (fun i => r (ρ i)) (r b) := by
+derive_rename range {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (b : Fin m) (r : Fin m → Fin k) by
   simp only [range, Formula.rename, rel_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem range_at {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (b x y : Fin m)

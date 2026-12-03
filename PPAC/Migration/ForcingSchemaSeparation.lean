@@ -92,13 +92,6 @@ theorem candidates_kernel :
     simpa only [values.1, values.2.1] using rangeAt
   · simpa only [oldValue, values.2.1, values.2.2] using hp
 
-/-- The actual candidate product is obtained in the same L used by the
-forcing compiler. This uses the existing source-sentence replay. -/
-theorem candidates_in_L_kernel :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
-      (Translation.sentence (Relativization.formula ConstructibleSource.domain candidatesSentence)) :=
-  ConstructibleSource.source_sentence candidates_kernel
-
 private theorem with_node {m k : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat)
     (w : Fin m) (args : Fin k → Fin m) (hw : Derives Γ (omega w))
     (ha : ∀ i, Derives Γ (.mem (args i) w)) (out : Formula m)
@@ -160,9 +153,7 @@ theorem with_quantified_filter {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (fun i => Fin.cases gW (fun j => Fin.cases mW (fun t => Fin.elim0 t) j) i) out ?_
   intro l Δ r body hZ₁ carry bW atBody
   change Derives Δ (SyntaxLogicalSyntax.binaryCode 0 (r w) (r guard) (r matrix) body) at atBody
-  have hw₁ := of_eq (omega_rename _ r) (carry hw)
-  have gb := of_eq (formulaCode_rename _ _ _ _ r) (carry hg)
-  have mb := of_eq (formulaCode_rename _ _ _ _ r) (carry hm)
+  move_facts carry with [hw => hw₁, hg => gb, hm => mb]
   have cb := Derives.conjR (FormulaCodeProperties.guards (r w) (r guard) (r B) (r z) gb)
   have bodyTyped := Derives.impE (.conjR (FormulaCodeKnownLogical.binary0_iff hZ₁ (r w) (r B)
     (r z) (r guard) (r matrix) body hw₁ atBody)) (.conjI cb (.conjI gb mb))
@@ -233,9 +224,7 @@ def freeValue {m : Nat} (w a selected condition i y : Fin m) : Formula m :=
   ((Formula.equal i selected).imp (.equal y condition)).conj
     ((Formula.equal i selected).neg.imp (NaturalAdditionSyntax.sum w a i y))
 
-theorem freeValue_rename {m l : Nat} (w a selected condition i y : Fin m) (r : Fin m → Fin l) :
-    (freeValue w a selected condition i y).rename r =
-      freeValue (r w) (r a) (r selected) (r condition) (r i) (r y) := by
+derive_rename freeValue {m l : Nat} (w a selected condition i y : Fin m) (r : Fin m → Fin l) by
   simp only [freeValue, Formula.rename, Formula.neg, NaturalAdditionSyntax.sum_rename]
 
 def freeMatrix : Formula 6 := freeValue 0 1 2 3 4 5
@@ -409,8 +398,7 @@ private theorem with_bound_images {m : Nat} {Γ : Context m} (hZ : ZFContext.Evi
   refine eliminate_objects hZ 1 (fun s v => SyntaxMapCodeSyntax.encoded (s w) (s r) (s a) (s B) (v 0))
     (SyntaxMapCodeExistence.exists_code hZ w r a B hw hm) out ?_
   intro l Δ s I hZ₁ carry code
-  have hw₁ := of_eq (omega_rename _ s) (carry hw)
-  have hz₁ := of_eq (empty_rename _ s) (carry hz)
+  move_facts carry with [hw => hw₁, hz => hz₁ : empty_rename]
   have hzw := OmegaStructureAlgebra.zero_member (s w) (s z)
     (ZFContext.arithmetic hZ₁).base.extensionality hw₁ hz₁
   have hi : Derives Δ (IndexTermImageCodeSyntax.input true (s w) (I 0) (s a) (s B) (s z)) :=
@@ -453,8 +441,7 @@ theorem with_relocated_matrix {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidenc
   refine eliminate_objects hZ 1 (fun r v => SyntaxIdentityMapSyntax.graph (r b) (v 0))
     (SyntaxIdentityGraph.exists_graph hZ b) out ?_
   intro l Δ r v hZ₁ carry identity
-  have hw₁ := of_eq (omega_rename _ r) (carry hw)
-  have hz₁ := of_eq (empty_rename _ r) (carry hz)
+  move_facts carry with [hw => hw₁, hz => hz₁ : empty_rename]
   have map := identity_into hZ₁ (r w) (r b) (r B) (v 0) hw₁ (carry hb) (carry hBw)
     (of_eq (NaturalAdditionBounds.below_rename _ _ r) (carry hle)) identity
   refine with_bound_images hZ₁ (r w) (r b) (r B) (r z) (v 0) hw₁ hz₁ map (out.rename r) ?_
@@ -526,30 +513,6 @@ theorem sourceGuard_semantics {k m : Nat}
     ForcingAtomicRelations.forces_semantics (M := M), Fin.lastCases_castSucc, Fin.lastCases_last, Formula.Realize]
   rfl
 
-theorem source_entry_iff {k n : Nat}
-    {M : YesMetaZFC.Logic.FirstOrder.Structure YesMetaZFC.SetTheory.PureSetLanguage}
-    (R : Formula (k+2)) (H : Formula (k+1)) (env : Fin k → M.Carrier .set)
-    (v : Fin n → Fin k) (P sigma : Fin k) (phi : Formula (n+1)) {f pair : M.Carrier .set}
-    (hf : ForcingSeparation.Family (env sigma) f) :
-    ForcingCollectedName.Entry (ForcingSeparation.testFormula R H v P sigma phi) env
-      (env sigma) f (env P) pair ↔ ∃ p child,
-      (PureKuratowski.Code M pair child p ∧
-        (YesMetaZFC.SetTheory.Definitional.Project.FirstOrderSemantics.reduct M).mem p (env P) ∧
-        (∃ c, PureKuratowski.PairMember M child c (env sigma)) ∧
-        ForcingAtomicRelations.Forces false R env (env P) child (env sigma) p) ∧
-      ForcingFormula.Force R H env (Fin.lastCases child (fun j => env (v j))) (env P) p phi := by
-  constructor
-  · rintro ⟨child, p, ⟨hp, i, _, hEdge, test⟩, code⟩
-    obtain ⟨hi, c, hPair⟩ := (hf i child).mp hEdge
-    obtain ⟨other, d, hPair', hMem, hForce⟩ :=
-      (ForcingSeparation.testFormula_semantics env R H v P sigma phi i p).mp test
-    obtain ⟨rfl, rfl⟩ := PureKuratowski.code_injective hPair hPair'
-    exact ⟨p, child, ⟨code, hp, ⟨c, i, hPair, hi⟩, hMem⟩, hForce⟩
-  · rintro ⟨p, child, ⟨code, hp, ⟨c, i, hPair, hi⟩, hMem⟩, hForce⟩
-    exact ⟨child, p, ⟨hp, i, hi, (hf i child).mpr ⟨hi, c, hPair⟩,
-      (ForcingSeparation.testFormula_semantics env R H v P sigma phi i p).mpr
-        ⟨child, c, hPair, hMem, hForce⟩⟩, code⟩
-
 /-- The bound slots are child, condition and filtered pair. Free slots are
 the forcing background followed by the condition carrier and source name. -/
 def guardQuote {k : Nat} (R : Formula (k+2)) :
@@ -588,9 +551,8 @@ theorem with_guard {k m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   refine eliminate_objects hZ 1 (fun r v =>
     PureQuotationTypedSyntax.formulaValue (guardQuote R) (r w) (r b) (r f) (v 0)) he out ?_
   intro l Δ r v hZ₁ carry quote
-  have hw₁ := of_eq (omega_rename _ r) (carry hw)
-  have hb₁ := of_eq (SyntaxNumeralSyntax.numeral_rename 3 _ r) (carry hb)
-  have hf₁ := of_eq (SyntaxNumeralSyntax.numeral_rename (k+2) _ r) (carry hf)
+  move_facts carry with [hw => hw₁, hb => hb₁ : SyntaxNumeralSyntax.numeral_rename,
+    hf => hf₁ : SyntaxNumeralSyntax.numeral_rename]
   refine with_relocated_matrix hZ₁ (r w) (r z) (r b) (r a) (r f) (r B) (r f) (r condition) (v 0)
     hw₁ (of_eq (empty_rename _ r) (carry hz)) (SyntaxNumerals.range hZ₁ 3 _ _ hw₁ hb₁)
     (of_eq (NaturalAdditionBounds.below_rename _ _ r) (carry ble)) (carry ha)
@@ -625,10 +587,7 @@ theorem with_guard_indices {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence �
   let small : Fin 4 → Fin l := fun i => v i.castSucc
   let large : Fin 4 → Fin l := fun i => r (scopes i)
   have smallChain : Derives Δ (SchemaIndexSyntax.chain (r z) small) := .conjL state
-  have largeChain : Derives Δ (SchemaIndexSyntax.chain (r count) large) :=
-    of_eq (SchemaIndexSyntax.chain_rename _ _ r) (carry chain)
-  have hw₁ := of_eq (omega_rename _ r) (carry hw)
-  have hz₁ := of_eq (empty_rename _ r) (carry hz)
+  move_facts carry with [chain => largeChain : SchemaIndexSyntax.chain_rename, hw => hw₁, hz => hz₁ : empty_rename]
   have ext := (ZFContext.arithmetic hZ₁).base.extensionality
   have next (a s : Fin l) (ha : Derives Δ (.mem a (r w))) (hs : Derives Δ (successor s a)) :
       Derives Δ (.mem s (r w)) := OmegaStructureAlgebra.successor_member (r w) s a ext hw₁ ha hs
@@ -782,10 +741,8 @@ def projectedColumn {m} (w a B z b index T direct top assigned graph : Fin m) : 
     ((SyntaxComposeSyntax.composed top index assigned a B w graph).conj
       (SyntaxMixedImageCodeSyntax.encoded w graph a z b direct))
 
-theorem projectedColumn_rename {m l} (w a B z b index T direct top assigned graph : Fin m) (r : Fin m → Fin l) :
-    (projectedColumn w a B z b index T direct top assigned graph).rename r =
-      projectedColumn (r w) (r a) (r B) (r z) (r b) (r index) (r T) (r direct) (r top) (r assigned) (r graph) := by
-  simp only [projectedColumn, Formula.rename, SyntaxMixedImageCodeSyntax.encoded_rename, SyntaxComposeSyntax.composed_rename]
+derive_rename projectedColumn {m l} (w a B z b index T direct top assigned graph) with r using
+  [Formula.rename, SyntaxMixedImageCodeSyntax.encoded_rename, SyntaxComposeSyntax.composed_rename]
 
 private theorem composed_terms {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w a B z b top index assigned graph : Fin m) (ha : Derives Γ (.mem a w))
@@ -977,29 +934,6 @@ theorem with_relocated_columns {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   exact of_eq (rename_comp out r s).symm (use (s ∘ r) zf₁ (fun h => of_eq (rename_comp _ r s) (up (move h)))
     (bound.map s up) ⟨F, top', g', graph', right⟩)
 
-/-- Recover the compact bound list and the forcing free list from an
-actual query of the placed matrix. All three lists are constructed here. -/
-theorem with_compact_filter_tables {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    {w z A sourceNames f B selected condition source : Fin m}
-    (row : Relocated Γ w z A sourceNames f B selected condition source) (a graph b T S Q : Fin m)
-    (hw : Derives Γ (omega w)) (indices : Derives Γ (SyntaxIndexMapSyntax.indexMap w graph a A))
-    (query : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w T S B z z b row.code Q)) (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
-      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
-      (outer : Column Δ (r w) (r A) (r B) (r z) (r b) (r row.identity) (r T)) →
-      Column Δ (r w) (r f) (r B) (r z) (r b) (r row.free) (r T) →
-      Column Δ (r w) (r a) (r A) (r z) (r b) (r graph) outer.direct → Derives Δ (out.rename r)) : Derives Γ out := by
-  have tables := Derives.conjL (SyntaxMixedFormulaJudgment.legal _ _ _ _ _ _ _ _ _ query)
-  refine with_relocated_columns hZ row b T hw (.conjL tables) out ?_
-  intro l Δ r zf move outer free
-  have outerTyped := SyntaxMixedImageCodeFields.term_list _ _ _ _ _ _ (.conjR (.conjR outer.data))
-  refine with_projected_column zf (r w) (r a) (r A) (r z) (r b) (r graph) outer.direct
-    (of_eq (omega_rename _ r) (move hw)) (of_eq (SyntaxIndexMapSyntax.indexMap_rename _ _ _ _ r) (move indices))
-    outerTyped (out.rename r) ?_
-  intro k Ξ s direct top assigned newGraph zf₁ up proof
-  exact of_eq (rename_comp out r s).symm (use (s ∘ r) zf₁ (fun p => of_eq (rename_comp _ r s) (up (move p)))
-    (outer.map s up) (free.map s up) ⟨direct, top, assigned, newGraph, proof⟩)
-
 /-- The source code of a parameter uses the successor of its compact
 index. The same parameter is three places from its index in the opened
 filter. This holds for every internal index below count. -/
@@ -1021,92 +955,6 @@ theorem separation_parameter_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence 
     (r (scopes 2)) (r graph) (r one) (r three) (r i) (r two) (of_eq (omega_rename _ r) (move hw))
     (.conjR (.conjR maps)) (move hi) first (of_eq (successor_rename _ _ r) (move h3))
   exact of_eq (GraphSyntax.edge_rename _ _ _ r).symm (.impE (.conjR lifted) shifted)
-
-private theorem compact_field_from_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    {w z count A f B selected condition forced graph T b : Fin m} (scopes : Fin 4 → Fin m)
-    (row : Relocated Γ w z (scopes 2) A f B selected condition forced)
-    (outer : Column Γ w (scopes 2) B z b row.identity T)
-    (compact : Column Γ w (scopes 0) (scopes 2) z b graph outer.direct)
-    (schema : Derives Γ (SchemaIndexSyntax.graph 0 w count scopes graph))
-    (i j value : Fin m) (edge : Derives Γ (GraphSyntax.edge graph i j)) (field : Derives Γ (StructuralListFieldSyntax.field w T j value)) :
-    Derives Γ (StructuralListFieldSyntax.field w compact.direct i value) := by
-  have member := SyntaxIndexMapSyntax.edge_target w graph (scopes 0) (scopes 2) i j
-    (SchemaIndexFacts.graph_map 0 w count scopes graph schema) edge
-  have same := Derives.impE (.conjR (SyntaxIdentityGraph.edge_iff (scopes 2) row.identity j j row.identityGraph)) (.conjI member (.eqRefl j))
-  have wide := projected_field hZ _ _ _ _ _ _ _ _ _ _ _ _ _ _ outer.data same field
-  exact projected_field hZ _ _ _ _ _ _ _ _ _ _ _ _ _ _ compact.data edge wide
-
-/-- Read the child at zero and any of the original parameters without
-ever imposing a name requirement on the two intervening filter slots. -/
-theorem compact_filter_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    {w z count A f B selected condition forced graph T b : Fin m} (scopes : Fin 4 → Fin m)
-    (row : Relocated Γ w z (scopes 2) A f B selected condition forced)
-    (outer : Column Γ w (scopes 2) B z b row.identity T)
-    (compact : Column Γ w (scopes 0) (scopes 2) z b graph outer.direct)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (schema : Derives Γ (SchemaIndexSyntax.graph 0 w count scopes graph)) :
-    (∀ value, Derives Γ (StructuralListFieldSyntax.field w T z value) → Derives Γ (StructuralListFieldSyntax.field w compact.direct z value)) ∧
-    (∀ i one two three value, Derives Γ (.mem i count) → Derives Γ (successor one i) →
-      Derives Γ (successor two one) → Derives Γ (successor three two) → Derives Γ (StructuralListFieldSyntax.field w T three value) →
-      Derives Γ (StructuralListFieldSyntax.field w compact.direct one value)) := by
-  constructor
-  · intro value h
-    exact compact_field_from_edge hZ scopes row outer compact schema z z value
-      (.impE (.conjR (SchemaIndexFacts.graph_zero_iff hZ 0 w count scopes graph z z hw schema hz)) hz) h
-  · intro i one two three value hi h1 h2 h3 h
-    exact compact_field_from_edge hZ scopes row outer compact schema one three value
-      (separation_parameter_edge hZ w count graph i one two three scopes hw schema hi h1 h2 h3) h
-
-/-- Recover a nonzero parameter of the compact matrix at the same entry of
-the twice-opened predicate. The predecessor is an index of the source tuple. -/
-theorem with_parameter_origin {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    {w z count A f B selected condition forced graph T b : Fin m} (scopes : Fin 4 → Fin m)
-    (row : Relocated Γ w z (scopes 2) A f B selected condition forced)
-    (outer : Column Γ w (scopes 2) B z b row.identity T)
-    (compact : Column Γ w (scopes 0) (scopes 2) z b graph outer.direct)
-    (slotIndex value : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hc : Derives Γ (.mem count w))
-    (step : Derives Γ (successor (scopes 0) count))
-    (schema : Derives Γ (SchemaIndexSyntax.graph 0 w count scopes graph))
-    (inside : Derives Γ (.mem slotIndex (scopes 0))) (nonzero : Derives Γ (Formula.equal slotIndex z).neg)
-    (lookup : Derives Γ (StructuralListFieldSyntax.field w compact.direct slotIndex value)) (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (i two three : Fin l), ZFContext.Evidence Δ →
-      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) → Derives Δ (.mem i (r count)) →
-      Derives Δ (successor (r slotIndex) i) → Derives Δ (successor two (r slotIndex)) →
-      Derives Δ (successor three two) → Derives Δ (StructuralListFieldSyntax.field (r w) (r T) three (r value)) →
-      Derives Δ (out.rename r)) : Derives Γ out := by
-  have scopeNat := OmegaStructureAlgebra.successor_member _ _ _ (ZFContext.arithmetic hZ).base.extensionality hw hc step
-  have slotNat := StructuralListTraceOrder.member_member hZ _ _ _ hw scopeNat inside
-  have casesAt := OmegaStructureAlgebra.decomposition_at w slotIndex
-    (OmegaStructureInduction.decomposition w (ZFContext.separation hZ OmegaStructureSyntax.splitMatrix) hw) slotNat
-  have pred : Derives Γ (OmegaStructureSyntax.predecessor w slotIndex) := by
-    apply Derives.disjE casesAt
-    · exact .botE (.impE (add nonzero _) (OmegaUniversal.empty_unique _ _ (ZFContext.arithmetic (ZFContext.add hZ _)).base.extensionality
-        (.hyp (Or.inl rfl)) (add hz _)))
-    · exact .hyp (Or.inl rfl)
-  refine eliminate_objects hZ 1 (fun r v => (Formula.mem (v 0) (r w)).conj (successor (r slotIndex) (v 0))) pred out ?_
-  intro l Δ r v zf move predecessor
-  have hω := of_eq (omega_rename _ r) (move hw)
-  have inCount := SyntaxIndexLiftOrder.predecessor_member zf _ _ _ _ _ hω (move hc)
-    (of_eq (successor_rename _ _ r) (move step)) (move inside) (.conjR predecessor)
-  refine with_successors zf (r w) (r slotIndex) hω (move slotNat) (out.rename r) ?_
-  intro k Ξ s next zf₁ up seq
-  let e := s ∘ r
-  have pass {F : Formula m} (h : Derives Γ F) := of_eq (rename_comp F r s) (up (move h))
-  have omega' := of_eq (omega_rename _ e) (pass hw)
-  have first := of_eq (successor_rename _ _ s) (up (.conjR predecessor))
-  have second := Derives.conjL seq
-  have third := Derives.conjL (.conjR seq)
-  have order := of_eq (SchemaIndexSyntax.graph_rename _ _ _ _ _ e) (pass schema)
-  have edge := separation_parameter_edge zf₁ _ _ _ _ _ _ _ (e ∘ scopes) omega' order (up inCount) first second third
-  have ext := (ZFContext.arithmetic zf₁).base.extensionality
-  have midNat := OmegaStructureAlgebra.successor_member _ _ _ ext omega' (pass slotNat) second
-  have endNat := OmegaStructureAlgebra.successor_member _ _ _ ext omega' midNat third
-  have dest := SyntaxIndexMapSyntax.edge_target _ _ _ _ _ _ (SchemaIndexFacts.graph_map 0 _ _ _ _ order) edge
-  have same := Derives.impE (.conjR (SyntaxIdentityGraph.edge_iff _ _ (next 1) (next 1)
-    (of_eq (SyntaxIdentityMapSyntax.graph_rename _ _ e) (pass row.identityGraph)))) (.conjI dest (.eqRefl _))
-  have mid := Derives.impE (.conjL ((compact.map e pass).field_iff zf₁ _ _ _ omega' (pass slotNat) endNat edge))
-    (of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ e) (pass lookup))
-  have actual := Derives.impE (.conjL ((outer.map e pass).field_iff zf₁ _ _ _ omega' endNat endNat same)) mid
-  exact of_eq (rename_comp out r s).symm (use e (s (v 0)) (next 0) (next 1) zf₁ pass (up inCount) first second third actual)
 
 
 private theorem term_outputs_at_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
@@ -1231,89 +1079,6 @@ theorem free_graph_edge {m} {Γ : Context m} {w names j c f graph i y : Fin m}
   apply Derives.impE (.conjR (RelationGraphSyntax.law_at freeMatrix (freeInputs w names j c) f graph i y law))
   exact .conjI hi (of_eq (freeMatrix_rel _ _ _).symm value)
 
-private theorem free_edge {m} {Γ : Context m} {w z a names f B j c input : Fin m}
-    (row : Relocated Γ w z a names f B j c input) (i y : Fin m) (hi : Derives Γ (.mem i f))
-    (value : Derives Γ (freeValue w names j c i y)) : Derives Γ (GraphSyntax.edge row.free i y) :=
-  free_graph_edge row.freeLaw hi value
-
-private theorem offset_value {m} {Γ : Context m} {w a j c i y : Fin m}
-    (ne : Derives Γ (Formula.equal i j).neg) (sum : Derives Γ (NaturalAdditionSyntax.sum w a i y)) :
-    Derives Γ (freeValue w a j c i y) :=
-  .conjI (.impI (.botE (.impE (add ne _) (.hyp (Or.inl rfl))))) (.impI (add sum _))
-
-/-- Every free slot of the filter guard reads the unmodified interval
-in the opened bound table, including the parent name at its final slot. -/
-theorem relocated_interval_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    {w z a f A B c raw b T : Fin m} (row : Relocated Γ w z A a f B f c raw)
-    (guard : Column Γ w f B z b row.free T) (i pos value : Fin m)
-    (hi : Derives Γ (.mem i f)) (sum : Derives Γ (NaturalAdditionSyntax.sum w a i pos))
-    (field : Derives Γ (StructuralListFieldSyntax.field w T pos value)) :
-    Derives Γ (StructuralListFieldSyntax.field w guard.direct i value) := by
-  have different : Derives Γ (Formula.equal i f).neg := .impI (.impE (add (NaturalOrderBasic.nonself hZ f) _)
-    (mem_subst (.hyp (Or.inl rfl)) (add hi _)))
-  exact projected_field hZ _ _ _ _ _ _ _ _ _ _ _ _ _ _ guard.data (free_edge row i pos hi (offset_value different sum)) field
-
-theorem filter_interval_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    {R : Formula 42} {w z a f j forced b T : Fin m} (filter : Filter Γ R w z a f j forced)
-    (guard : Column Γ w f filter.matrixScope z b filter.guard.free T) (i pos value : Fin m)
-    (hi : Derives Γ (.mem i f)) (sum : Derives Γ (NaturalAdditionSyntax.sum w a i pos))
-    (field : Derives Γ (StructuralListFieldSyntax.field w T pos value)) :
-    Derives Γ (StructuralListFieldSyntax.field w guard.direct i value) :=
-  relocated_interval_field hZ filter.guard guard i pos value hi sum field
-
-/-- The actual guard and matrix term columns agree on all background
-slots. The source condition slot is the only redirected free variable. -/
-theorem relocated_background_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    {w z a f j b T B c c₀ g raw i₀ i₁ : Fin m}
-    (guardCode : Relocated Γ w z i₀ a f B f c₀ g) (bodyCode : Relocated Γ w z i₁ a f B j c raw)
-    (guard : Column Γ w f B z b guardCode.free T)
-    (matrix : Column Γ w f B z b bodyCode.free T) (i q : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hf : Derives Γ (.mem f w))
-    (hi : Derives Γ (.mem i f)) (ne : Derives Γ (Formula.equal i j).neg) :
-    Derives Γ ((StructuralListFieldSyntax.field w matrix.direct i q).iff (StructuralListFieldSyntax.field w guard.direct i q)) := by
-  let out := (StructuralListFieldSyntax.field w matrix.direct i q).iff (StructuralListFieldSyntax.field w guard.direct i q)
-  have iw := StructuralListTraceOrder.member_member hZ _ _ _ hw hf hi
-  have nf : Derives Γ (Formula.equal i f).neg := .impI (.impE (add (NaturalOrderBasic.nonself hZ f) _)
-    (mem_subst (.hyp (Or.inl rfl)) (add hi _)))
-  refine eliminate_objects hZ 1 (fun r y => (Formula.mem (y 0) (r w)).conj (NaturalAdditionSyntax.sum (r w) (r a) (r i) (y 0)))
-    (ZFArithmetic.add_exists hZ w a i hw ha iw) out ?_
-  intro l Δ r y zf move sum
-  have hω := of_eq (omega_rename _ r) (move hw)
-  have hy := Derives.conjL sum
-  have src := free_edge (guardCode.map r move) (r i) (y 0) (move hi) (offset_value (move nf) (.conjR sum))
-  have dst := free_edge (bodyCode.map r move) (r i) (y 0) (move hi) (offset_value (move ne) (.conjR sum))
-  have first := (matrix.map r move).field_iff zf (r i) (y 0) (r q) hω (move iw) hy dst
-  have second := (guard.map r move).field_iff zf (r i) (y 0) (r q) hω (move iw) hy src
-  simp only [out, Formula.rename, StructuralListFieldSyntax.field_rename]
-  exact SyntaxTypeLocalTransfer.iff_trans first (.conjI (.conjR second) (.conjL second))
-
-theorem filter_background_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    {R : Formula 42} {w z a f j forced b T : Fin m} (filter : Filter Γ R w z a f j forced)
-    (guard : Column Γ w f filter.matrixScope z b filter.guard.free T)
-    (matrix : Column Γ w f filter.matrixScope z b filter.matrix.free T) (i q : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hf : Derives Γ (.mem f w))
-    (hi : Derives Γ (.mem i f)) (ne : Derives Γ (Formula.equal i j).neg) :
-    Derives Γ ((StructuralListFieldSyntax.field w matrix.direct i q).iff (StructuralListFieldSyntax.field w guard.direct i q)) :=
-  relocated_background_field hZ filter.guard filter.matrix guard matrix i q hw ha hf hi ne
-
-theorem relocated_condition_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    {w z a f j b T B c raw i₁ : Fin m} (bodyCode : Relocated Γ w z i₁ a f B j c raw)
-    (matrix : Column Γ w f B z b bodyCode.free T) (q : Fin m)
-    (hw : Derives Γ (omega w)) (hf : Derives Γ (.mem f w)) (hj : Derives Γ (.mem j f)) :
-    Derives Γ (.mem c w) → Derives Γ ((StructuralListFieldSyntax.field w matrix.direct j q).iff (StructuralListFieldSyntax.field w T c q)) := by
-  intro hc
-  have value : Derives Γ (freeValue w a j c j c) :=
-    .conjI (.impI (.eqRefl _)) (.impI (.botE (.impE (.hyp (Or.inl rfl)) (.eqRefl _))))
-  exact matrix.field_iff hZ j c q hw (StructuralListTraceOrder.member_member hZ _ _ _ hw hf hj)
-    hc (free_edge bodyCode j c hj value)
-
-theorem filter_condition_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    {R : Formula 42} {w z a f j forced b T : Fin m} (filter : Filter Γ R w z a f j forced)
-    (matrix : Column Γ w f filter.matrixScope z b filter.matrix.free T) (q : Fin m)
-    (hw : Derives Γ (omega w)) (hf : Derives Γ (.mem f w)) (hj : Derives Γ (.mem j f)) :
-    Derives Γ ((StructuralListFieldSyntax.field w matrix.direct j q).iff (StructuralListFieldSyntax.field w T filter.condition q)) :=
-  relocated_condition_field hZ filter.matrix matrix q hw hf hj (SyntaxNumerals.range hZ 1 w filter.condition hw filter.atCondition)
-
 def Filter.map {m l} {Γ : Context m} {Δ : Context l} {R : Formula 42} {w z a f j forced : Fin m}
     (row : Filter Γ R w z a f j forced) (r : Fin m → Fin l) (move : ∀ {F}, Derives Γ F → Derives Δ (F.rename r)) :
     Filter Δ R (r w) (r z) (r a) (r f) (r j) (r forced) where
@@ -1363,8 +1128,7 @@ theorem with_filter_from_matrix {m : Nat} {Γ : Context m} (hZ : ZFContext.Evide
   have fW := Derives.conjR (.conjR size)
   refine with_guard_indices hZ w z count scopes hw hz hn chain out ?_
   intro l Δ r one three hZ₁ carry numOne numThree oneBound small
-  have hw₁ := of_eq (omega_rename _ r) (carry hw)
-  have hf₁ := of_eq (SyntaxNumeralSyntax.numeral_rename 42 _ r) (carry hf)
+  move_facts carry with [hw => hw₁, hf => hf₁ : SyntaxNumeralSyntax.numeral_rename]
   refine with_filter_scopes hZ₁ (r w) (r a) (r f) hw₁ (carry aW) hf₁ (out.rename r) ?_
   intro l₁ Γ₁ s length outer inner B hZ₂ move lenW outerSucc innerSucc matrixSucc width
   let ρ := s ∘ r
@@ -1390,8 +1154,7 @@ theorem with_filter_from_matrix {m : Nat} {Γ : Context m} (hZ : ZFContext.Evide
     ⟨idg, fg, lg, rg, guard, gid, of_eq
       (congrArg (fun ι => RelationGraphSyntax.edgeLaw freeMatrix ι (e f) fg)
         (freeInputs_map t (ρ w) (ρ a) (ρ f) (s one)).symm) gfree, gleft, gright, gsub, gtyped⟩
-  have hw₃ := of_eq (omega_rename _ e) (lift hw)
-  have hz₃ := of_eq (empty_rename _ e) (lift hz)
+  move_facts lift with [hw => hw₃, hz => hz₃ : empty_rename]
   have width₃ := of_eq (NaturalAdditionSyntax.sum_rename _ _ _ _ t) (step width)
   refine of_eq (rename_comp out ρ t).symm ?_
   refine with_relocated_matrix hZ₃ (e w) (e z) (e a) (e a) (e f) (t B) (e j) (t (s one)) (e forced)
@@ -1450,19 +1213,6 @@ theorem with_filter_from_matrix {m : Nat} {Γ : Context m} (hZ : ZFContext.Evide
       predicateType := predicateType
       axiomProof := cert }
 
-/-- The filter and both exact reads in the original forcing compiler's
-single history. The parent code is the raw output before substitution. -/
-structure RowFilter {m : Nat} (Γ : Context m) (R : Formula 42) (H : Formula 41)
-    (w z f j n parent a matrix forced : Fin m) where
-  limit : Fin m
-  history : Fin m
-  natural : Derives Γ (.mem limit w)
-  parentBound : Derives Γ (.mem n limit)
-  graph : Derives Γ (ForcingCodeRecursion.graph R H w z f j history limit)
-  parentRead : Derives Γ (ForcingCodeStep.read w history n z f parent)
-  matrixRead : Derives Γ (ForcingCodeStep.read w history matrix a f forced)
-  filter : Filter Γ R w z a f j forced
-
 /-- Recover the matrix before the source schema introduced its extra
 binders. The retained graph is the one used in this particular row. -/
 theorem with_source_matrix_at_site {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (site : Fin 3)
@@ -1500,48 +1250,11 @@ theorem with_source_matrix_at_site {m} {Γ : Context m} (hZ : ZFContext.Evidence
   exact of_eq (rename_comp out r s).symm (use e (s (v 0)) (g 0) (g 1) (g 2) zf₁ pass
     (of_eq (ProjectCompilerCodeSyntax.compiled_rename _ _ _ _ s) (up (.conjL base))) (.conjL atSite) renamed typed)
 
-/-- Consume the Separation row's first matrix and the actual parent
-compiler output through the original shared-history read. -/
-theorem with_filter_at_reads {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (R : Formula 42) (H : Formula 41) (w z f j n N parent count matrix forced : Fin m)
-    (scopes : Fin 4 → Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f)) (hn : Derives Γ (.mem count w))
-    (chain : Derives Γ (SchemaIndexSyntax.chain count scopes))
-    (bound : Derives Γ (NaturalAdditionBounds.below matrix n))
-    (reified : Derives Γ (ForcingOpenCode.reified w z z n N))
-    (atParent : Derives Γ (ForcingCodeRecursion.compiled R H w z f j z N parent))
-    (atMatrix : Derives Γ (ForcingCodeRecursion.compiled R H w z f j (scopes 2) matrix forced))
-    (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
-      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
-      RowFilter Δ R H (r w) (r z) (r f) (r j) (r n) (r parent) (r (scopes 2)) (r matrix) (r forced) →
-      Derives Δ (out.rename r)) : Derives Γ out := by
-  refine SchemaBodyReification.with_schema_matrix_reads hZ R H w z f j (scopes 2)
-    matrix n N forced parent hw hz bound reified atParent atMatrix out ?_
-  intro l Δ r limit g hZ₁ carry natural parentBound history parentRead matrixRead
-  have typed := ForcingCodeStep.read_type _ _ _ _ _ _ matrixRead
-  refine with_filter_from_matrix hZ₁ R (r w) (r z) (r f) (r j) (r count)
-    (r forced) (r ∘ scopes) (of_eq (omega_rename _ r) (carry hw))
-    (of_eq (empty_rename _ r) (carry hz)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (carry hf))
-    (carry hn) (of_eq (SchemaIndexSyntax.chain_rename _ _ r) (carry chain)) typed (out.rename r) ?_
-  intro l₁ Γ₁ s hZ₂ step filter
-  let ρ := s ∘ r
-  have pass {F : Formula m} (hF : Derives Γ F) : Derives Γ₁ (F.rename ρ) :=
-    of_eq (rename_comp F r s) (step (carry hF))
-  exact of_eq (rename_comp out r s).symm (use ρ hZ₂ pass
-    ⟨s limit, s g, step natural, step parentBound,
-      of_eq (ForcingCodeRecursion.graph_rename _ _ _ _ _ _ _ _ s) (step history),
-      of_eq (ForcingCodeStep.read_rename _ _ _ _ _ _ s) (step parentRead),
-      of_eq (ForcingCodeStep.read_rename _ _ _ _ _ _ s) (step matrixRead), filter⟩)
-
 /-- Body of the first universal in the original, unclosed Separation template. -/
 def separationParentBody : YesMetaZFC.Automation.ObjectHorn.Expr 3 :=
   match SchemaAxiomAssembly.coreProgram false with
   | .node _ [body] => body
   | e => e
-
-private theorem separation_head :
-    SchemaAxiomAssembly.coreProgram false = .node (.literal 9) [separationParentBody] := rfl
 
 def ParentInputs {m : Nat} (x y : Fin m) (i : Fin 3) : Fin m := if i.val = 0 then x else y
 
@@ -1549,264 +1262,6 @@ theorem parentInputs_map {m l} (x y : Fin m) (r : Fin m → Fin l) :
     r ∘ ParentInputs x y = ParentInputs (r x) (r y) := by
   funext i
   by_cases h : i.val = 0 <;> simp only [Function.comp_apply, ParentInputs, h, ↓reduceIte]
-
-/-- The head of a closed separation row is the parent-name binder when
-the parameter block is empty. Otherwise its body is the preceding closure. -/
-def binderOrigin {m : Nat} (w count shell body child : Fin m) : Formula m :=
-  ((empty count).conj (.equal child body)).disj
-    (.ex ((Formula.mem (Fin.last m) w.castSucc).conj
-      ((successor count.castSucc (Fin.last m)).conj
-        (SyntaxUnaryIterationSyntax.forallClosure w.castSucc shell.castSucc (Fin.last m) child.castSucc))))
-
-theorem binderOrigin_rename {m l : Nat} (w count shell body child : Fin m) (r : Fin m → Fin l) :
-    (binderOrigin w count shell body child).rename r = binderOrigin (r w) (r count) (r shell) (r body) (r child) := by
-  simp only [binderOrigin, Formula.rename, empty_rename, successor_rename,
-    SyntaxUnaryIterationSyntax.forallClosure_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem peel_parameters {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w count shell body closed : Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (.mem count w)) (hs : Derives Γ (.mem shell w))
-    (binder : Derives Γ (SyntaxLogicalSyntax.singleCode 9 w body shell))
-    (closure : Derives Γ (SyntaxUnaryIterationSyntax.forallClosure w shell count closed)) :
-    Derives Γ (.ex ((SyntaxLogicalSyntax.singleCode 9 w.castSucc (Fin.last m) closed.castSucc).conj
-      (binderOrigin w.castSucc count.castSucc shell.castSucc body.castSucc (Fin.last m)))) := by
-  let result {l : Nat} (r : Fin m → Fin l) (x : Fin l) :=
-    (SyntaxLogicalSyntax.singleCode 9 (r w) x (r closed)).conj (binderOrigin (r w) (r count) (r shell) (r body) x)
-  let out : Formula m := .ex (result Fin.castSucc (Fin.last m))
-  have put {l : Nat} {Δ : Context l} (r : Fin m → Fin l) (x : Fin l) (p : Derives Δ (result r x)) :
-      Derives Δ (out.rename r) := by
-    apply Derives.exI x
-    simpa only [out, result, Formula.instantiate, Formula.rename, SyntaxLogicalSyntax.singleCode_rename,
-      binderOrigin_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using p
-  have casesAt : Derives Γ ((Formula.mem count w).imp (OmegaStructureSyntax.split w count)) :=
-    of_eq (by simp only [Formula.instantiate, Formula.rename, OmegaStructureSyntax.split_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (Derives.allE count
-        (OmegaStructureInduction.decomposition w (ZFContext.separation hZ OmegaStructureSyntax.splitMatrix) hw))
-  change Derives Γ out
-  apply Derives.disjE (.impE casesAt hc)
-  · let E := empty count
-    have hz : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    have eq := NaturalRecursionLaws.evaluation_zero (SyntaxUnaryIterationStep.matrix 9)
-      (SyntaxUnaryIterationSyntax.params w) w shell count closed hz (add closure E)
-    let P := SyntaxLogicalSyntax.singleCode 9 w.castSucc body.castSucc (Fin.last m)
-    have atRoot (x : Fin m) : P.instantiate x = SyntaxLogicalSyntax.singleCode 9 w body x := by
-      simp only [P, Formula.instantiate, SyntaxLogicalSyntax.singleCode_rename, Fin.lastCases_castSucc, Fin.lastCases_last, id_eq]
-    have head := of_eq (atRoot closed) (.eqSubst P (eq_symm eq) (of_eq (atRoot shell).symm (add binder E)))
-    exact of_eq (Reverse.source_rename_id out) (put id body (.conjI head (.disjL (.conjI hz (.eqRefl _)))))
-  · let E := OmegaStructureSyntax.predecessor w count
-    have hp : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    refine eliminate_objects (ZFContext.add hZ E) 1 (fun r v => (Formula.mem (v 0) (r w)).conj
-      (successor (r count) (v 0))) hp out ?_
-    intro l Δ r v zf move pred
-    have hω := of_eq (omega_rename _ r) (move (add hw E))
-    refine eliminate_objects zf 1 (fun s u => (Formula.mem (u 0) (s (r w))).conj
-      (SyntaxUnaryIterationSyntax.forallClosure (s (r w)) (s (r shell)) (s (v 0)) (u 0)))
-      (SyntaxUnaryIterationCore.exists_iteration zf 9 (r w) (r shell) (v 0) hω (move (add hs E)) (.conjL pred))
-      (out.rename r) ?_
-    intro j Ξ s u zf₁ up prev
-    let e := s ∘ r
-    have pass {F : Formula m} (p : Derives Γ F) := of_eq (rename_comp F r s) (up (move (add p E)))
-    have hk := up (Derives.conjL pred)
-    have step := of_eq (successor_rename _ _ s) (up (.conjR pred))
-    have head := SyntaxUnaryIterationLaws.successor_forward zf₁ 9 (e w) (e shell) (s (v 0)) (e count)
-      (u 0) (e closed) (of_eq (omega_rename _ e) (pass hw)) (pass hs) hk step (.conjR prev)
-      (of_eq (SyntaxUnaryIterationSyntax.forallClosure_rename _ _ _ _ e) (pass closure))
-    apply of_eq (rename_comp out r s).symm
-    apply put e (u 0)
-    refine .conjI head (.disjR (.exI (s (v 0)) ?_))
-    simpa only [Formula.instantiate, Formula.rename, successor_rename, SyntaxUnaryIterationSyntax.forallClosure_rename,
-      Fin.lastCases_castSucc, Fin.lastCases_last, id_eq, e, Function.comp_apply] using (Derives.conjI hk (.conjI step (.conjR prev)))
-
-/-- The shell and its immediate source body are read in the history of this
-particular row, at the parameter count and its successor respectively. -/
-structure ParentRow {m : Nat} (Γ : Context m) (R : Formula 42) (H : Formula 41)
-    (w z f j n parent count matrix second shell forced : Fin m) (scopes : Fin 4 → Fin m)
-    extends RowFilter Γ R H w z f j n parent (scopes 2) matrix forced where
-  body : Fin m
-  shellOutput : Fin m
-  bodyOutput : Fin m
-  bodyGraph : Derives Γ (HornExprSyntax.graph separationParentBody w (ParentInputs matrix second) body)
-  binder : Derives Γ (SyntaxLogicalSyntax.singleCode 9 w body shell)
-  shellRead : Derives Γ (ForcingCodeStep.read w history shell count f shellOutput)
-  bodyRead : Derives Γ (ForcingCodeStep.read w history body (scopes 0) f bodyOutput)
-  universal : Derives Γ (ForcingLogicalCode.universal R H w count (scopes 0) (scopes 1) (scopes 2)
-    f j bodyOutput shellOutput)
-
-/-- A child of the closed query, with its source origin and compiler
-output at the first name scope of this runtime. -/
-def outerBinder {m : Nat} (R : Formula 42) (H : Formula 41)
-    (w z f j A B C count shell body closed parent history : Fin m) : Formula m :=
-  existsMany 2 ((SyntaxLogicalSyntax.singleCode 9 (old 2 w) (slot 2 0) (old 2 closed)).conj
-    ((binderOrigin (old 2 w) (old 2 count) (old 2 shell) (old 2 body) (slot 2 0)).conj
-      ((ForcingCodeStep.read (old 2 w) (old 2 history) (slot 2 0) (old 2 A) (old 2 f) (slot 2 1)).conj
-        (ForcingLogicalCode.universal R H (old 2 w) (old 2 z) (old 2 A) (old 2 B) (old 2 C)
-          (old 2 f) (old 2 j) (slot 2 1) (old 2 parent)))))
-
-structure ClosedRow {m : Nat} (Γ : Context m) (R : Formula 42) (H : Formula 41)
-    (w z f j A B C closed parent count matrix second shell forced : Fin m) (scopes : Fin 4 → Fin m)
-    extends ParentRow Γ R H w z f j closed parent count matrix second shell forced scopes where
-  outer : Derives Γ (outerBinder R H w z f j A B C count shell body closed parent history)
-
-def ParentRow.at_closed_query {m : Nat} {Γ : Context m} {R : Formula 42} {H : Formula 41}
-    {w z f j closed parent count matrix second shell forced : Fin m} {scopes : Fin 4 → Fin m}
-    (row : ParentRow Γ R H w z f j closed parent count matrix second shell forced scopes)
-    (hZ : ZFContext.Evidence Γ) (A B C : Fin m) (hw : Derives Γ (omega w)) (hc : Derives Γ (.mem count w))
-    (hn : Derives Γ (.mem closed w)) (hA : Derives Γ (successor A z)) (hB : Derives Γ (successor B A))
-    (hC : Derives Γ (successor C B)) (cl : Derives Γ (SyntaxUnaryIterationSyntax.forallClosure w shell count closed)) :
-    ClosedRow Γ R H w z f j A B C closed parent count matrix second shell forced scopes := by
-  refine ⟨row, ?_⟩
-  have hs := SyntaxNodeInjective.constructor_range hZ 1 9 w (fun _ => row.body) shell hw row.binder
-  have hd := NaturalOrderBasic.ordinal hZ w row.limit hw row.natural
-  have compiled := ForcingCodeRecursion.read_to_compiled hZ R H w z f j row.history row.limit z closed parent
-    hd row.parentBound row.graph row.parentRead
-  let out := outerBinder R H w z f j A B C count shell row.body closed parent row.history
-  refine eliminate_objects hZ 1 (fun r u => (SyntaxLogicalSyntax.singleCode 9 (r w) (u 0) (r closed)).conj
-    (binderOrigin (r w) (r count) (r shell) (r row.body) (u 0)))
-    (peel_parameters hZ w count shell row.body closed hw hc hs row.binder cl) out ?_
-  intro l Δ r u zf move src
-  refine ForcingCodeUnary.with_compiled_childFor (ForcingAtomCode.originalTemplates R) zf 1 R H
-    (r w) (r z) (r f) (r j) (r z) (r A) (r B) (r C) (r closed) (r parent) (u 0)
-    (of_eq (omega_rename _ r) (move hw)) (of_eq (OrdinalSyntax.ordinal_rename _ r) (move (NaturalOrderBasic.ordinal hZ w closed hw hn)))
-    (of_eq (successor_rename _ _ r) (move hA)) (of_eq (successor_rename _ _ r) (move hB))
-    (of_eq (successor_rename _ _ r) (move hC)) (.conjL src)
-    (of_eq (ForcingCodeRecursion.compiled_rename _ _ _ _ _ _ _ _ _ r) (move compiled)) (out.rename r) ?_
-  intro k Ξ s X zf₁ up lt comp univ
-  let e := s ∘ r
-  have pass {F : Formula m} (p : Derives Γ F) := of_eq (rename_comp F r s) (up (move p))
-  have bound := NaturalArithmeticBounds.below_mem_trans zf₁ (e w) (s (u 0)) (e closed) (e row.limit)
-    (of_eq (omega_rename _ e) (pass hw)) (pass row.natural) (.disjR lt) (pass row.parentBound)
-  have hread := ForcingCodeRecursion.compiled_to_read zf₁ R H (e w) (e z) (e f) (e j)
-    (e row.history) (e row.limit) (e A) (s (u 0)) X (of_eq (OrdinalSyntax.ordinal_rename _ e) (pass hd)) bound
-    (of_eq (ForcingCodeRecursion.graph_rename _ _ _ _ _ _ _ _ e) (pass row.graph)) comp
-  let t := SyntaxAtomSyntax.two (s (u 0)) X
-  apply of_eq (rename_comp out r s).symm
-  simp only [out, outerBinder, existsMany_rename]
-  apply HornBinderRules.intro_many 2 _ t
-  simp only [Formula.rename, SyntaxLogicalSyntax.singleCode_rename, binderOrigin_rename, ForcingCodeStep.read_rename,
-    ForcingLogicalCode.universal_rename, lift_old, lift_slot, assign_old, assign_slot]
-  exact .conjI (of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ s) (up (.conjL src)))
-    (.conjI (of_eq (binderOrigin_rename _ _ _ _ _ s) (up (.conjR src))) (.conjI hread univ))
-
-
-/-- Open the parent quantifier of the actual Separation row for an arbitrary
-internal parameter count. Its forcing output is computed in the same history
-as the closed axiom and the relocated predicate. -/
-theorem RowFilter.with_parent_binder {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    {R : Formula 42} {H : Formula 41} {w z f j n parent count x y shell forced : Fin m}
-    {scopes : Fin 4 → Fin m} (row : RowFilter Γ R H w z f j n parent (scopes 2) x forced)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 j))
-    (hn : Derives Γ (.mem count w)) (chain : Derives Γ (SchemaIndexSyntax.chain count scopes))
-    (hx : Derives Γ (formulaCode w x (scopes 2) z)) (same : Derives Γ (.equal y x))
-    (graph : Derives Γ (HornExprSyntax.graph (SchemaAxiomAssembly.coreProgram false) w (ParentInputs x y) shell))
-    (closure : Derives Γ (SyntaxUnaryIterationSyntax.forallClosure w shell count n)) (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
-      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
-      ParentRow Δ R H (r w) (r z) (r f) (r j) (r n) (r parent) (r count) (r x) (r y)
-        (r shell) (r forced) (r ∘ scopes) → Derives Δ (out.rename r)) : Derives Γ out := by
-  have hy := FormulaCodeTransport.code_root w x (scopes 2) z y (eq_symm same) hx
-  have ht (i : Fin 3) : Derives Γ (formulaCode w (ParentInputs x y i) (SchemaShellTyping.matrixScope false scopes i) z) := by
-    change Derives Γ (formulaCode w (ParentInputs x y i) (scopes 2) z)
-    by_cases hi : i.val = 0
-    · simpa only [ParentInputs, hi, ↓reduceIte] using hx
-    · simpa only [ParentInputs, hi, ↓reduceIte] using hy
-  have typed := SchemaShellTyping.core_type hZ false w count z shell scopes (ParentInputs x y) hw hn hz chain ht graph
-  have shellW := Derives.conjL (FormulaCodeProperties.guards _ _ _ _ typed)
-  have bound := SchemaBodyReification.closure_bound hZ w count shell n hw hn shellW closure
-  have shellIn := NaturalArithmeticBounds.below_mem_trans hZ w shell n row.limit hw row.natural bound row.parentBound
-  have naturalInputs : Derives Γ (HornExprSyntax.environmentNat 3 w (ParentInputs x y)) :=
-    .conjI (.conjL (FormulaCodeProperties.guards _ _ _ _ hx))
-      (.conjI (.conjL (FormulaCodeProperties.guards _ _ _ _ hy))
-        (.conjI (.conjL (FormulaCodeProperties.guards _ _ _ _ hy)) (.impI (.hyp (Or.inl rfl)))))
-  refine eliminate_objects hZ 1 (fun r v => (Formula.mem (v 0) (r w)).conj
-    (HornExprSyntax.graph separationParentBody (r w) (r ∘ ParentInputs x y) (v 0)))
-    (HornExprExistence.exists_value hZ separationParentBody w (ParentInputs x y) hw naturalInputs) out ?_
-  intro l Δ r v hZ₁ carry child
-  have hw₁ := of_eq (omega_rename _ r) (carry hw)
-  have shellGraph := of_eq (HornExprSyntax.graph_rename _ _ _ _ r) (carry graph)
-  rw [separation_head] at shellGraph
-  have parsed : Derives Δ (SyntaxLogicalSyntax.singleCode 9 (r w) (v 0) (r shell)) :=
-    .impE (.conjL (HornExprConstructor.constructor_iff hZ₁ 1 9 (fun _ => separationParentBody)
-      (r w) (r shell) (r ∘ ParentInputs x y) (fun _ => v 0) hw₁
-      (of_eq (HornExprSyntax.environmentNat_rename _ _ _ r) (carry naturalInputs)) (fun _ => .conjR child)))
-      shellGraph
-  refine eliminate_objects hZ₁ 1 (fun s v => ForcingCodeRecursion.compiled R H (s (r w)) (s (r z)) (s (r f))
-      (s (r j)) (s (r count)) (s (r shell)) (v 0))
-    (ForcingCodeTotal.total hZ₁ R H (r w) (r z) (r f) (r j) (r count) (r shell) hw₁
-      (of_eq (empty_rename _ r) (carry hz)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (carry hf))
-      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (carry hj))
-      (of_eq (formulaCode_rename _ _ _ _ r) (carry typed))) (out.rename r) ?_
-  intro k Ξ s u hZ₂ move core
-  let e := s ∘ r
-  have pass {F : Formula m} (hF : Derives Γ F) := of_eq (rename_comp F r s) (move (carry hF))
-  have hchain := of_eq (SchemaIndexSyntax.chain_rename _ _ e) (pass chain)
-  apply of_eq (rename_comp out r s).symm
-  refine ForcingCodeUnary.with_compiled_childFor (ForcingAtomCode.originalTemplates R) hZ₂ 1 R H
-    (e w) (e z) (e f) (e j) (e count) (e (scopes 0)) (e (scopes 1)) (e (scopes 2))
-    (e shell) (u 0) (s (v 0)) (of_eq (omega_rename _ e) (pass hw))
-    (of_eq (OrdinalSyntax.ordinal_rename _ e) (pass (NaturalOrderBasic.ordinal hZ w shell hw shellW)))
-    (.conjL hchain) (.conjL (.conjR hchain)) (.conjL (.conjR (.conjR hchain)))
-    (of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ s) (move parsed)) core (out.rename e) ?_
-  intro l₃ Ω t bodyOutput hZ₃ lift strict bodyCompiled universal
-  let p := t ∘ e
-  have take {F : Formula m} (hF : Derives Γ F) := of_eq (rename_comp F e t) (lift (pass hF))
-  have hw₃ := of_eq (omega_rename _ p) (take hw)
-  have hist := of_eq (ForcingCodeRecursion.graph_rename _ _ _ _ _ _ _ _ p) (take row.graph)
-  have limitOrd := NaturalOrderBasic.ordinal hZ₃ (p w) (p row.limit) hw₃ (take row.natural)
-  have childIn := NaturalArithmeticBounds.below_mem_trans hZ₃ (p w) (t (s (v 0))) (p shell) (p row.limit)
-    hw₃ (take row.natural) (.disjR strict) (take shellIn)
-  apply of_eq (rename_comp out e t).symm
-  apply use p hZ₃ take
-  exact {
-    limit := p row.limit, history := p row.history, natural := take row.natural, parentBound := take row.parentBound
-    graph := hist
-    parentRead := of_eq (ForcingCodeStep.read_rename _ _ _ _ _ _ p) (take row.parentRead)
-    matrixRead := of_eq (ForcingCodeStep.read_rename _ _ _ _ _ _ p) (take row.matrixRead)
-    filter := row.filter.map p take
-    body := t (s (v 0)), shellOutput := t (u 0), bodyOutput := bodyOutput
-    bodyGraph := of_eq (by simp only [HornExprSyntax.graph_rename, Function.comp_def, ParentInputs, apply_ite]; rfl)
-      (lift (move (Derives.conjR child)))
-    binder := of_eq (by simp only [SyntaxLogicalSyntax.singleCode_rename]; rfl) (lift (move parsed))
-    shellRead := ForcingCodeRecursion.compiled_to_read hZ₃ R H _ _ _ _ _ _ _ _ _ limitOrd (take shellIn) hist
-      (of_eq (ForcingCodeRecursion.compiled_rename _ _ _ _ _ _ _ _ _ t) (lift core))
-    bodyRead := ForcingCodeRecursion.compiled_to_read hZ₃ R H _ _ _ _ _ _ _ _ _ limitOrd childIn hist bodyCompiled
-    universal := universal }
-
-
-/-- Open the ground instance at the predicate produced by the Separation
-filter. Recover its four scope successors from the compiled first matrix. -/
-theorem with_ground_separation {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z count pred : Fin m) (scopes : Fin 4 → Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hc : Derives Γ (.mem count w))
-    (checked : Derives Γ (SchemaBodyReification.schemaProof false w z count pred scopes)) (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (raw full : Fin l),
-      ZFContext.Evidence Δ → (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
-      Derives Δ (ProjectCompilerCodeSyntax.compiled (r w) raw (r (scopes 0)) (r pred)) →
-      Derives Δ (SchemaAxiomCompilation.schemaResult false (r w) (r count) (r z) raw full (r ∘ scopes)) →
-      Derives Δ (formulaCode (r w) full (r z) (r z)) →
-      Derives Δ (InternalAxiomProof.provable false (r w) full) → Derives Δ (out.rename r)) :
-    Derives Γ out := by
-  refine eliminate_objects hZ 2 (fun r v => SchemaBodyReification.schemaProofData false (r w) (r z)
-    (r count) (r pred) (v 0) (v 1) (r ∘ scopes)) checked out ?_
-  intro l Δ r v zf move instanceData
-  have result := Derives.conjL (.conjR instanceData)
-  have hw₁ := of_eq (omega_rename _ r) (move hw)
-  let sc := r ∘ scopes
-  have chain : Derives Δ (SchemaIndexSyntax.chain (r count) sc) := by
-    let B := SchemaAxiomCompilation.schemaBody false (r w) (r count) (r z) (v 0) (v 1) sc
-    let s := old (m := l) 2
-    let Ξ := Context.add B (raisedContext 2 Δ)
-    apply HornBinderRules.eliminate_many 2 B _ result
-    have hB : Derives Ξ B := .hyp (Or.inl rfl)
-    apply of_eq (SchemaIndexSyntax.chain_rename _ _ s).symm
-    refine with_source_matrix_at_site (HornBinderRules.zf_body 2 zf B) 0 (s (r w)) (s (r count)) (s (r z))
-      (s (v 0)) (slot 2 0) (s ∘ sc) (of_eq (omega_rename _ s) (HornBinderRules.under_body 2 hw₁ B))
-      (.conjL hB) _ ?_
-    intro k Ω t source graph bound free _ _ _ system _ _
-    exact of_eq (SchemaIndexSyntax.chain_rename _ _ t).symm (.conjL (.conjL (.conjL system)))
-  have typed := SchemaShellTyping.result_type zf false (r w) (r count) (r z) (v 0) (v 1) sc
-    hw₁ (move hc) (of_eq (empty_rename _ r) (move hz)) chain result
-  exact use r (v 0) (v 1) zf move (.conjL instanceData) result typed (.conjR (.conjR instanceData))
 
 
 end PPAC.Migration.ForcingSchemaSeparation

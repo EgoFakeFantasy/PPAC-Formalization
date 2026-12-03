@@ -4,9 +4,7 @@ arbitrary-target descent constructor; no choice of representatives. -/
 import PPAC.Migration.ConstructionDirectedObject
 
 namespace PPAC.Migration.ConstructionDirectedLift
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ConstructionDirectedMonoidData (Family)
 open ConstructionDirectedConservativeData (ConservativeTransitions)
@@ -19,11 +17,7 @@ open ForcingSupportSize (MapsTo Injection)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingConditionGraphs (function_input function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Evaluation form of cocone factorization, for every internal stage/input/output. -/
 def Fac (J Domains K projection lift : M.Carrier .set) : Prop :=

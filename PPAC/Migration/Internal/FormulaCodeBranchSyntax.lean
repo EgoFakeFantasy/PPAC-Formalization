@@ -9,12 +9,9 @@ def singleTypes {m} (advance : Bool) (w b f x : Fin m) : Formula m :=
 def binaryTypes {m} (w b f x y : Fin m) : Formula m :=
   (contexts w b f).conj ((formulaCode w x b f).conj (formulaCode w y b f))
 
-theorem singleTypes_rename {m k} (advance : Bool) (w b f x : Fin m) (r : Fin m → Fin k) :
-    (singleTypes advance w b f x).rename r = singleTypes advance (r w) (r b) (r f) (r x) := by
+derive_rename singleTypes {m k} (advance : Bool) (w b f x : Fin m) (r : Fin m → Fin k) by
   simp only [singleTypes, Formula.rename, contexts_rename, stepCheck_rename]
-theorem binaryTypes_rename {m k} (w b f x y : Fin m) (r : Fin m → Fin k) :
-    (binaryTypes w b f x y).rename r = binaryTypes (r w) (r b) (r f) (r x) (r y) := by
-  simp only [binaryTypes, Formula.rename, contexts_rename, formulaCode_rename]
+derive_rename binaryTypes {m k} (w b f x y) with r using [Formula.rename, contexts_rename, formulaCode_rename]
 
 theorem check_subst_child {m} {Γ : Context m} (advance : Bool) (w x y b f : Fin m)
     (he : Derives Γ (.equal x y)) (hr : Derives Γ (stepCheck advance w x b f)) :

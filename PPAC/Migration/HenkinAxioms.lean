@@ -37,8 +37,7 @@ private theorem quoted_at_source {m} {Γ : Context m} (zf : ZFContext.Evidence �
     Source.Derives Γ (quoted φ w z D) := by
   refine ProjectCompilerQuotation.eliminate_quotations zf 1 (fun _ => PureSyntaxQuotation.formulaTree φ) w ow _ ?_
   intro l Δ r v zf₁ move qs
-  have ow' := of_eq (omega_rename _ r) (move ow)
-  have ez' := of_eq (empty_rename _ r) (move ez)
+  move_facts move with [ow => ow', ez => ez' : empty_rename]
   have q : Source.Derives Δ (PureQuotationSyntax.formula φ (r w) (v 0)) := qs 0
   have ty := PureQuotationFormulaTyping.formula_type zf₁ φ _ _ _ _ ow' ez' ez' q
   have hp := NativeProofQuotation.from_open_derives zf₁ pr _ _ _ _ ow' ez' ez' q
@@ -100,37 +99,5 @@ theorem contains {φ : PureSyntaxQuotation.Fm [] []} (pr : FirstOrder.Derives na
   obtain ⟨p,q,ty,dp⟩ := out
   obtain ⟨zw,pw⟩ := HenkinRebase.natural_fields hM ty
   exact ⟨p,q,(diagram z p).mpr ⟨zw,pw,i,s,is,tick,z,D,p,ls,HenkinRebase.rebase_start hM ow ty,dp⟩⟩
-
-/-- Includes every internally successful ZF axiom query, including
-schema codes outside the range of external formula quotation. -/
-theorem contains_axiom {n} (v : Fin n → (V).Domain) (w z D c f : Fin n) {H T i s tick}
-    (ow : ConstructibleParameters.omegaValue (V).mem (v w)) (ez : ∀ u, ¬ (V).mem u (v z))
-    (td : HenkinRebase.Typed (M := M) (v w) (v z) (v z) (v D))
-    (diagram : Diagram hM (v w) (v z) H T) (is : (V).PairMember I i s H) (ls : Label (M := M) s tick (v z) (v D))
-    (query : Source.Formula.Realize (V).mem v (InternalAxiomProof.axiomQuery false w c f)) :
-    (V).PairMember I (v z) (v f) T := by
-  let Γ := SourceInterpretation.valuation (V).mem v
-  have zf := SourceInterpretation.zf hM v
-  have omega : Source.Derives Γ (OmegaSyntax.omega w) := .hyp ((ConstructibleParameters.omega_at _ v w).mpr ow)
-  have zero : Source.Derives Γ (OmegaSyntax.empty z) := .hyp (by
-    change Source.Formula.Realize (V).mem v (OmegaSyntax.empty z)
-    simpa only [OmegaSyntax.empty,Source.Formula.Realize,Fin.lastCases_castSucc,Fin.lastCases_last] using ez)
-  have q : Source.Derives Γ (InternalAxiomProof.axiomQuery false w c f) := .hyp query
-  have root := InternalAxiomProof.from_query zf false w c f omega q
-  have proof := NativeProofQuotation.proved_of_root zf w z f omega zero root
-  have typed := SourceInterpretation.read v (OriginalAxiomTyping.query_typed zf false w c f omega q)
-  obtain ⟨e,empty,ft⟩ := typed
-  have emptyE : ∀ u, ¬ (V).mem u e := by
-    simpa only [OmegaSyntax.empty,Source.Formula.Realize,Fin.lastCases_last,Fin.lastCases_castSucc] using empty
-  let e' := Fin.lastCases (motive := fun _ => (V).Domain) e v
-  have t := (HenkinRebase.typed_at e' w.castSucc (Fin.last n) (Fin.last n) f.castSucc).mp ft
-  simp only [e',Fin.lastCases_last,Fin.lastCases_castSucc] at t
-  have same := (ModelTransfer.extensionality hM).eq_of_same_members e (v z)
-    (fun x => ⟨fun h => False.elim (emptyE x h),fun h => False.elim (ez x h)⟩)
-  rw [same] at t
-  have dp := (consequence_at v w z z D f).mp (SourceInterpretation.read v (in_diagram zf w z z D f omega zero
-    (.hyp ((HenkinRebase.typed_at v w z z D).mpr td)) (.hyp ((HenkinRebase.typed_at v w z z f).mpr t)) proof))
-  obtain ⟨zw,fw⟩ := HenkinRebase.natural_fields hM t
-  exact (diagram (v z) (v f)).mpr ⟨zw,fw,i,s,is,tick,v z,v D,v f,ls,HenkinRebase.rebase_start hM ow t,dp⟩
 
 end PPAC.Migration.HenkinAxioms

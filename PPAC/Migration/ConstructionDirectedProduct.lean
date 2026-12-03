@@ -2,22 +2,17 @@
 multiplication used by DirectLimits:32-60. SAME common-future carrier and
 projection. Well-definedness follows from original stage map_mul plus
 common-future equality; NO transition injectivity or chosen representatives. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionDirectedMonoidData
 
 namespace PPAC.Migration.ConstructionDirectedProduct
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ConstructionDirectedMonoidData (Family ProductAt HomLaws)
 open ConstructionDirectedLimitCarrier (Representatives Carrier Projection EqualityLaw)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Value (J Domains Muls projection a b c : M.Carrier .set) : Prop :=
   ∃ i x y z, ProductAt J Domains Muls i x y z ∧ Product projection i x a ∧
@@ -105,19 +100,10 @@ def value {m : Nat} (J Domains Muls projection a b c : Fin m) : Project.Formula 
   (m+1))).succ).succ).succ ((0 : Fin (m+3))).succ ((((b).succ).succ).succ).succ)) (ProjectSyntax.encode
   id (ForcingDiagramOrder.product ((((projection).succ).succ).succ).succ ((((0 : Fin
   (m+1))).succ).succ).succ (0 : Fin (m+4)) ((((c).succ).succ).succ).succ)))))))))
-theorem value_freeClosed {m : Nat} (J Domains Muls projection a b c : Fin m) :
-    (value J Domains Muls projection a b c).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionDirectedMonoidData.productAt_freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains Muls projection a b c : Fin m) :
-    Project.Formula.satisfies env (value J Domains Muls projection a b c) ↔
-      Value (env.bound J) (env.bound Domains) (env.bound Muls) (env.bound projection) (env.bound a) (env.bound b) (env.bound c) := by
-  simp only [value,Value,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramOrder.product_semantics (M := M),
-    ConstructionDirectedMonoidData.productAt_semantics hM]
-  rfl
+interpret_project_formula value {m} (J Domains Muls projection a b c) ↔ Value
+  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedMonoidData.productAt_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M), ConstructionDirectedMonoidData.productAt_semantics hM]
 
 def pairValue {m : Nat} (J Domains Muls projection p c : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0))
@@ -183,16 +169,10 @@ def graph {m : Nat} (J Domains Muls projection G : Fin m) : Project.Formula 1 m 
     (ProjectSyntax.encode id (ForcingDiagramOrder.product G.succ.succ.succ 2 1 0))
     (value J.succ.succ.succ Domains.succ.succ.succ Muls.succ.succ.succ projection.succ.succ.succ 2 1 0))))
 
-theorem graph_freeClosed {m : Nat} (J Domains Muls projection G : Fin m) :
-    (graph J Domains Muls projection G).FreeClosed := by
-  simp -implicitDefEqProofs [graph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,value_freeClosed]
-
-theorem graph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains Muls projection G : Fin m) :
-    Project.Formula.satisfies env (graph J Domains Muls projection G) ↔
-      Graph (env.bound J) (env.bound Domains) (env.bound Muls) (env.bound projection) (env.bound G) := by
-  simp only [graph,Graph,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramOrder.product_semantics (M := M),value_semantics hM]
-  rfl
+interpret_project_formula graph {m} (J Domains Muls projection G) ↔ Graph
+  closed_with [ProjectSyntax.freeClosed, value_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M), value_semantics hM]
 
 end PPAC.Migration.ConstructionDirectedProduct

@@ -47,10 +47,6 @@ theorem instantiate_input {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a
     (hw : Derives Γ (omega w)) (hq : Derives Γ (instantiated w a b A t n q)) : Derives Γ (instantiateInput w a b A t n) :=
   .conjI (instantiate_environment w a b A t n q hq) (instantiate_source_type hZ w a b A t n q hw hq)
 
-theorem instantiate_target_natural {m} {Γ : Context m} (w a b A t n q : Fin m)
-    (hq : Derives Γ (instantiated w a b A t n q)) : Derives Γ (.mem q w) :=
-  .conjL (FormulaCodeProperties.guards w q a b (instantiate_target_type w a b A t n q hq))
-
 theorem abstract_environment {m} {Γ : Context m} (w a b A B n q : Fin m)
     (hq : Derives Γ (abstracted w a b A B n q)) : Derives Γ (SyntaxTopEnvironmentSyntax.abstractInput w a b A B) := by
   let E := abstractBody w a b A B n q
@@ -88,10 +84,6 @@ theorem abstract_source_natural {m} {Γ : Context m} (w a b A B n q : Fin m)
   have hE : Derives Δ E := .hyp (Or.inl rfl)
   have ho : Derives Δ (Formula.mem n.castSucc.castSucc w.castSucc.castSucc) := .conjL (.conjR hE)
   exact of_eq (by simp only [Formula.raise, Formula.rename]) ho
-
-theorem abstract_input {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A B n q : Fin m)
-    (hw : Derives Γ (omega w)) (hq : Derives Γ (abstracted w a b A B n q)) : Derives Γ (abstractInput w a b A B n) :=
-  .conjI (abstract_environment w a b A B n q hq) (abstract_source_type hZ w a b A B n q hw hq)
 
 theorem abstract_target_natural {m} {Γ : Context m} (w a b A B n q : Fin m)
     (hq : Derives Γ (abstracted w a b A B n q)) : Derives Γ (.mem q w) :=

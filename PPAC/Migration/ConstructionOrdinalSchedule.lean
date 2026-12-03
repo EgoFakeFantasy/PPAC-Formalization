@@ -6,17 +6,11 @@ function/category/recursor backend. No request or position is discarded. -/
 import PPAC.Migration.ConstructionScheduleOrderSyntax
 
 namespace PPAC.Migration.ConstructionOrdinalSchedule
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo Injection)
 open ConstructionProbeMappedPath (NodeMap)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Data (hM : FirstOrder.Theory.Models M nativeZF)
     (Requests K A I top base Schedule Place r R ordinal collapse inverse ordSchedule ordPlace last : M.Carrier .set) : Prop :=
@@ -140,38 +134,5 @@ theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨A,I,top,Schedule,Place,r,R,ordinal,hd⟩ := ConstructionScheduleOrder.exists_system hM hc hbase hK
   obtain ⟨collapse,inverse,ordSchedule,ordPlace,last,hData⟩ := transport hM hd
   exact ⟨A,I,top,Schedule,Place,r,R,ordinal,collapse,inverse,ordSchedule,ordPlace,last,hData⟩
-
-/-- Original monoid parent inputs produce ALL requests and the ACTUAL ordinal
-schedule. No Request set, default, index, collapse, or schedule supplied. -/
-theorem exists_all (hM : FirstOrder.Theory.Models M nativeZF)
-    (hc : ConstructionDirectedCardinality.Choice (M := M))
-    {w D mul e mark zero one K : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hz : ∀ x, ¬ (Project.FirstOrderSemantics.reduct M).mem x zero)
-    (hzw : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (hone : (Project.FirstOrderSemantics.reduct M).IsOrdinalOne one)
-    (hm : ForcingDiagramPoset.LeftCancelMonoid D mul e)
-    (hmark : (Project.FirstOrderSemantics.reduct M).mem mark D) (hne : mark ≠ e)
-    (hK : ∃ k, (Project.FirstOrderSemantics.reduct M).mem k K) :
-    ∃ Requests node base A I top Schedule Place r R ordinal collapse inverse ordSchedule ordPlace last,
-      ConstructionRequestCarrier.Carrier w D mul e zero one Requests ∧ MapsTo w D node ∧
-      ConstructionRequestCarrier.ConstantNode w e node ∧ ConstructionProbePath.Path w D mul e zero e node ∧
-      ConstructionRequestSchedule.ProbeCode zero e mark node base ∧
-      (Project.FirstOrderSemantics.reduct M).mem base Requests ∧ zero ≠ one ∧
-      Data hM Requests K A I top base Schedule Place r R ordinal collapse inverse ordSchedule ordPlace last ∧
-      ConstructionRequestSchedule.Requests ordSchedule w D mul e zero one ∧
-      (∀ N mulN eN f q qN, (Project.FirstOrderSemantics.reduct M).mem q Requests →
-        ConstructionRequestSchedule.Transport w D mul e zero one N mulN eN f q qN →
-        ConstructionRequestCarrier.Element w N mulN eN zero one qN) ∧
-      ∀ other, ConstructionRequestCarrier.Carrier w D mul e zero one other → other = Requests := by
-  obtain ⟨Requests,node,base,hR,hNode,hConst,hPath,hCode,hbase,h01,hLegacy,hTransport,hUnique⟩ :=
-    ConstructionRequestCarrier.exists_system hM hw hz hzw hone hm hmark hne
-  obtain ⟨A,I,top,Schedule,Place,r,R,ordinal,collapse,inverse,ordSchedule,ordPlace,last,hData⟩ :=
-    exists_system hM hc hbase hK
-  have hData' := hData
-  rcases hData' with ⟨_,_,_,_,_,_,hMaps,_⟩
-  exact ⟨Requests,node,base,A,I,top,Schedule,Place,r,R,ordinal,collapse,inverse,ordSchedule,ordPlace,last,
-    hR,hNode,hConst,hPath,hCode,hbase,h01,hData,
-    fun i q hq => hLegacy q (hMaps.2 i q hq),hTransport,hUnique⟩
 
 end PPAC.Migration.ConstructionOrdinalSchedule

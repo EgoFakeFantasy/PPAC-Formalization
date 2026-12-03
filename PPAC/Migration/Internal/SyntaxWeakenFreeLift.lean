@@ -24,17 +24,10 @@ theorem identity_lift {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a R u
     Derives Γ (codedLift w a a R u u L) := by
   have he := SyntaxMapLift.exists_code hZ w a a R u u hw
     (SyntaxIdentityCode.map_code w a R hR) hu hu
-  let K := codedLift w.castSucc a.castSucc a.castSucc R.castSucc u.castSucc u.castSucc (Fin.last m)
-  let Δ := Context.add K (Context.image Formula.raise Γ)
-  change Derives Γ (.ex K) at he
-  apply Derives.exE (p := K) he
+  obtain_object [change] K := codedLift w.castSucc a.castSucc a.castSucc R.castSucc u.castSucc u.castSucc (Fin.last m)
+    from he in Δ : Γ
   have hZ1 := ZFContext.under hZ K
-  have hw1 : Derives Δ (omega w.castSucc) :=
-    of_eq (omega_rename w Fin.castSucc) (under hw K)
-  have hR1 : Derives Δ (identityCode w.castSucc a.castSucc R.castSucc) :=
-    of_eq (identityCode_rename w a R Fin.castSucc) (under hR K)
-  have hL1 : Derives Δ (identityCode w.castSucc u.castSucc L.castSucc) :=
-    of_eq (identityCode_rename w u L Fin.castSucc) (under hL K)
+  move_facts (under · K) with [hw => hw1, hR => hR1 : identityCode_rename, hL => hL1 : identityCode_rename]
   have hK : Derives Δ K := .hyp (Or.inl rfl)
   have hi := SyntaxIdentityLift.code_same_successor hZ1 w.castSucc a.castSucc R.castSucc
     u.castSucc (Fin.last m) hw1 hR1 hK

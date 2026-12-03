@@ -46,17 +46,6 @@ theorem rw_lex_formula_l (hE : Extensional M) {n} (ρ : Env M n) (U R p q : Term
     Formula.satisfies ρ (rw_lex_m U R p q) ↔ Rw_lex_d (U.eval ρ) (R.eval ρ) (p.eval ρ) (q.eval ρ) := by
   rw [rw_lex_m, binary_pred_sat_l, rw_lex_sat_l hE]; rfl
 
-theorem rw_lex_eq_l {U R p q a b c x y z : M.Domain} (hp : Rd_triple_d p a b c) (hq : Rd_triple_d q x y z) :
-    Rw_lex_d U R p q ↔ M.mem a U ∧ M.mem b U ∧ M.mem c U ∧ M.mem x U ∧ M.mem y U ∧ M.mem z U ∧
-      Po_lex_d (fun a b => Rd_entry_d a b R) a b c x y z := by
-  constructor
-  · rintro ⟨a', ha, b', hb, c', hc, x', hx, y', hy, z', hz, hp', hq', h⟩
-    obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hp' hp
-    obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l hq' hq
-    exact ⟨ha, hb, hc, hx, hy, hz, h⟩
-  · rintro ⟨ha, hb, hc, hx, hy, hz, h⟩
-    exact ⟨a, ha, b, hb, c, hc, x, hx, y, hy, z, hz, hp, hq, h⟩
-
 theorem rw_lex_irrefl_l (hKP : M.Models KP) {U R p : M.Domain}
     (hr : M.IsSetCodedWellOrder (kp_pair_l hKP) R U) : ¬ Rw_lex_d U R p p := by
   rintro ⟨a, ha, b, hb, c, hc, x, _, y, _, z, _, hp, hq, h⟩

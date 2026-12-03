@@ -4,18 +4,12 @@ an actual full-root move of d, using the existing Cohen action multiplication. -
 import PPAC.Migration.ForcingOrbitDensity
 
 namespace PPAC.Migration.ForcingOrbitCounts
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingConditionGraphs (Permutation CompositionGraph)
 open ForcingGermDensity (OrdinalCount)
 open ForcingGermCorrectedDensity (InverseCounts inverseCounts)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def RootCounts (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
@@ -93,44 +87,5 @@ theorem inverseCounts_of_rootCounts (hM : FirstOrder.Theory.Models M nativeZF) {
   have hTarget : PureKuratowski.PairMember M (env d) target productCohen :=
     (hComposition (env d) target).mpr ⟨ForcingConditionGraphs.function_input (ForcingLocalTransport.part_permutation hsCohen).1.1 hdd,env movedD,hdd,hMoved⟩
   exact hCount product productCohen target hProduct hProductFix hProductCohen hTarget
-
-def countSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B mul q w top selection r labelSet root germGroup s ac d movedD : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-    (.imp (ConstructionGermCosets.carrier (rho 0) I mul q root germGroup)
-    (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I s))
-    (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph (rho 0) s q q))
-    (.imp (ProjectSyntax.encode id (ForcingLocalTransport.cohenPart (rho 1) (rho 2) (rho 3) s ac))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge ac d movedD))
-    (.imp (rootCounts rho I mul q w top selection r labelSet d)
-      (inverseCounts rho I mul w top selection r labelSet germGroup movedD)))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionGermCosets.carrier_freeClosed,rootCounts_freeClosed,ForcingGermCorrectedDensity.inverseCounts_freeClosed]
-
-theorem count_models {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B mul q w top selection r labelSet root germGroup s ac d movedD : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (countSentence rho I K B mul q w top selection r labelSet root germGroup s ac d movedD)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingProductFamily.presentation_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ConstructionGermCosets.carrier_semantics hM,ForcingConditionGraphs.permutation_semantics (M := M),
-    ForcingConditionGraphs.compositionGraph_semantics (M := M),ForcingLocalTransport.cohenPart_semantics (M := M),
-    KuratowskiZF.source_edge,rootCounts_semantics hM,ForcingGermCorrectedDensity.inverseCounts_semantics hM]
-  exact inverseCounts_of_rootCounts hM env rho I K B mul q w top selection r labelSet root germGroup s ac d movedD
-
-theorem count_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I K B mul q w top selection r labelSet root germGroup s ac d movedD : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (countSentence rho I K B mul q w top selection r labelSet root germGroup s ac d movedD)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact count_models rho I K B mul q w top selection r labelSet root germGroup s ac d movedD hM
 
 end PPAC.Migration.ForcingOrbitCounts

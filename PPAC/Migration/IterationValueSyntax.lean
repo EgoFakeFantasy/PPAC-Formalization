@@ -12,13 +12,11 @@ def valueExists {m} (n z a : Fin m) : Formula m := .ex (value n.castSucc z.castS
 
 def matrix : Formula 4 := value 2 0 1 3
 
-theorem value_rename {m k} (n z a r : Fin m) (ρ : Fin m → Fin k) :
-    (value n z a r).rename ρ = value (ρ n) (ρ z) (ρ a) (ρ r) := by
-  simp only [value, Formula.rename, witness_rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename value {m k} (n z a r) with ρ using
+  [Formula.rename, witness_rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem valueExists_rename {m k} (n z a : Fin m) (ρ : Fin m → Fin k) :
-    (valueExists n z a).rename ρ = valueExists (ρ n) (ρ z) (ρ a) := by
-  simp only [valueExists, Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename valueExists {m k} (n z a) with ρ using
+  [Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_value {m} {Γ : Context m} (f d n z a r : Fin m)
     (hf : Derives Γ (witness f d n z a)) (hr : Derives Γ (edge f n r)) : Derives Γ (value n z a r) := by
@@ -71,21 +69,17 @@ def imageValue {m} (w z a r : Fin m) : Formula m := .ex
 def range {m} (c w z a : Fin m) : Formula m := .all
   ((Formula.mem (Fin.last m) c.castSucc).iff (imageValue w.castSucc z.castSucc a.castSucc (Fin.last m)))
 
-theorem uniqueValue_rename {m k} (n z a r : Fin m) (ρ : Fin m → Fin k) :
-    (uniqueValue n z a r).rename ρ = uniqueValue (ρ n) (ρ z) (ρ a) (ρ r) := by
-  simp only [uniqueValue, Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename uniqueValue {m k} (n z a r) with ρ using
+  [Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem valueFiber_rename {m k} (n z a : Fin m) (ρ : Fin m → Fin k) :
-    (valueFiber n z a).rename ρ = valueFiber (ρ n) (ρ z) (ρ a) := by
-  simp only [valueFiber, Formula.rename, value_rename, uniqueValue_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename valueFiber {m k} (n z a) with ρ using
+  [Formula.rename, value_rename, uniqueValue_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem imageValue_rename {m k} (w z a r : Fin m) (ρ : Fin m → Fin k) :
-    (imageValue w z a r).rename ρ = imageValue (ρ w) (ρ z) (ρ a) (ρ r) := by
-  simp only [imageValue, Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename imageValue {m k} (w z a r) with ρ using
+  [Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem range_rename {m k} (c w z a : Fin m) (ρ : Fin m → Fin k) :
-    (range c w z a).rename ρ = range (ρ c) (ρ w) (ρ z) (ρ a) := by
-  simp only [range, Formula.iff, Formula.rename, imageValue_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename range {m k} (c w z a) with ρ using
+  [Formula.iff, Formula.rename, imageValue_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_fiber {m} (ρ : Fin 2 → Fin m) (n : Fin m) :
     ReplacementPredicates.fiber matrix ρ n = valueFiber n (ρ 0) (ρ 1) := by

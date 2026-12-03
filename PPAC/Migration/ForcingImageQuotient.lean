@@ -17,7 +17,6 @@ open ForcingProductFamily (Presentation actionFormula)
 open ForcingProductSymmetry (orderFormula)
 open ForcingHS (HS)
 open ForcingPairUnion (domain domain_semantics)
-open ForcingRelationGraphForcing (Holds)
 open ForcingKernelImage (imageRelation ImageHolds)
 attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
 set_option autoImplicit false
@@ -185,31 +184,6 @@ theorem image_onto {p : M.Carrier .set}
   exact ⟨b,hb,hpre.1 b hb,a,ca,(domain_semantics env rho G F a).mpr ha,
     (domain_semantics env rho G F ca).mpr hca,hclass,ForcingAtomicBasic.mem_mono hM hpre hb hbs haA,
     ForcingFormula.mono hM hpre _ _ htc hb hbt hay,ForcingAtomicBasic.eq_mono hM hpre hb hbs hCca⟩
-
-
-/-- Literal source app_imageQuotientGraph:197-201 on the collected graph. -/
-theorem app_imageQuotientGraph {J y C p : M.Carrier .set}
-    (hBHS : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) (env B))
-    (hGraph : ForcingRelationGraph.Graph (orderFormula (rho 0) mul)
-      (imageRelation rho G F mul h A E) env (rho 6) top B Q J)
-    (hyHS : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) y)
-    (hCHS : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F) C)
-    (hpW : (Project.FirstOrderSemantics.reduct M).mem p (env (rho 6))) :
-    Force (orderFormula (rho 0) mul) (domain rho G F) env (args3 J y C)
-      (env (rho 6)) p (Source.SetLanguage.edge 0 1 2) ↔
-      Forces false (orderFormula (rho 0) mul) env (env (rho 6)) y (env B) p ∧
-      Forces false (orderFormula (rho 0) mul) env (env (rho 6)) C (env Q) p ∧
-      ImageHolds (orderFormula (rho 0) mul) (domain rho G F) env
-        (env (rho 6)) (env h) (env A) (env E) p y C := by
-  have hNormal := ForcingNormalFilter.is_normal hM hw hMu hG hF
-  have hQHS := (ForcingQuotientName.hs_and_fixed hM env rho G F mul I K c top bit A E
-    hp hG hF hw hMu hc ht hLabels hEHS hQ).1
-  rw [← ForcingKernelImage.imageRelation_semantics env rho G F mul h A E p y C]
-  exact ForcingRelationGraphApplication.app_graph hM env rho G F mul top B Q
-    (imageRelation rho G F mul h A E) (args3 J y C) (0 : Fin 3) 1 2 hp hG hNormal ht hpre hBHS hQHS
-    (ForcingKernelImage.image_monotone env rho G F mul h A E hpre)
-    (ForcingKernelImage.image_congruent hM env rho G F mul h A E hpre)
-    (ForcingKernelImage.image_regular env rho G F mul h A E hpre) hGraph hyHS hCHS hpW
 
 /-- All three full source function conclusions on the SAME raw image graph.
 The Total/One/Onto/Injective obligations are discharged here, not supplied. -/
@@ -495,12 +469,6 @@ theorem models {k : Nat} (rho : Fin 7 → Fin k)
   intro C hCHS p hpW
   exact ForcingQuotientName.mem_quotient_iff_isClass hM other ra (up G) (up F) (up mul) (up I)
     (up K) (up c) (up top) (up bit) (up A) 1 hp' hG' hF' hw hMu hc ht hLabels hE' hQuotient hCHS hpre' hpW
-
-/-- Original YesMetaZFC proof kernel, with every raw source witness constructed. -/
-theorem kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I K two w mu G F mul c top bit A h B : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (sentence rho I K two w mu G F mul c top bit A h B)) :=
-  ModelTransfer.derives (fun _ hM => models rho I K two w mu G F mul c top bit A h B hM)
 
 
 /-- Reuse the complete source function-formula eliminator without changing its existing proof. -/

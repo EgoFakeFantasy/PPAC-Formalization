@@ -18,20 +18,6 @@ theorem range {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w : F
     have hC : Derives Δ C := .hyp (Or.inl rfl)
     exact StructuralConsCore.range (ZFContext.under hZ C) _ _ _ _ hw1 (.conjR (.conjR hC))
 
-theorem input_at {m} {Γ : Context m} (k : Nat) (w : Fin m) (xs : Fin k → Fin m) (n : Fin m) (i : Fin k)
-    (hn : Derives Γ (forest k w xs n)) : Derives Γ (.mem (xs i) w) := by
-  induction k generalizing m with
-  | zero => exact Fin.elim0 i
-  | succ k ih =>
-    let C := (Formula.mem (xs 0).castSucc w.castSucc).conj
-      ((forest k w.castSucc (fun i => (xs i.succ).castSucc) (Fin.last m)).conj (consCode w.castSucc (xs 0).castSucc (Fin.last m) n.castSucc))
-    let Δ := Context.add C (Context.image Formula.raise Γ)
-    apply eliminate_cons k w xs n _ hn
-    have hC : Derives Δ C := .hyp (Or.inl rfl)
-    refine Fin.cases ?_ (fun j => ?_) i
-    · exact .conjL hC
-    · exact ih _ _ _ j (.conjL (.conjR hC))
-
 theorem exists_forest {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w : Fin m) (xs : Fin k → Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (inputs k w xs)) : Derives Γ (existsForest k w xs) := by
   induction k generalizing m with
@@ -48,19 +34,15 @@ theorem exists_forest {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat
     simpa only [Formula.raise, existsForest_rename] using hout
   | succ k ih =>
     have ht := ih hZ w (fun i => xs i.succ) hw (.conjR hi)
-    let T := (Formula.mem (Fin.last m) w.castSucc).conj (forest k w.castSucc (fun i => (xs i.succ).castSucc) (Fin.last m))
-    let Ξ := Context.add T (Context.image Formula.raise Γ)
-    change Derives Γ (.ex T) at ht
-    apply Derives.exE (p := T) ht
+    obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (forest k w.castSucc (fun i => (xs i.succ).castSucc) (Fin.last m))
+      from ht in Ξ : Γ
     have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ T
     have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw T
     have hh1 : Derives Ξ (.mem (xs 0).castSucc w.castSucc) := under (.conjL hi) T
     have hT : Derives Ξ T := .hyp (Or.inl rfl)
     have hn := StructuralConsCore.exists_cons hZ1 _ _ _ hw1 hh1 (.conjL hT)
-    let N := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (consCode w.castSucc.castSucc (xs 0).castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
-    let Δ := Context.add N (Context.image Formula.raise Ξ)
-    change Derives Ξ (.ex N) at hn
-    apply Derives.exE (p := N) hn
+    obtain_object [change] N := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (consCode w.castSucc.castSucc (xs 0).castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
+      from hn in Δ : Ξ
     have hh2 : Derives Δ (.mem (xs 0).castSucc.castSucc w.castSucc.castSucc) := under hh1 N
     have hT2 : Derives Δ ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj
         (forest k w.castSucc.castSucc (fun i => (xs i.succ).castSucc.castSucc) (Fin.last m).castSucc)) := by

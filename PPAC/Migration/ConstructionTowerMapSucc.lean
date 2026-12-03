@@ -3,22 +3,17 @@ Read the SAME actual recursive tower, SAME scheduled request and selected
 Extended successor. Its global transition graph is literally the SAME
 inclusion O, with full Step and BOTH original request witness alternatives.
 No supplied adjacent-step law, alternative object, or new algebra backend. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionTowerIterationValidity
 
 namespace PPAC.Migration.ConstructionTowerMapSucc
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerHistory (Row)
 open ConstructionTowerValidity (Valid row_field)
 open ConstructionTowerIterationCases (Context)
 open ConstructionTowerIteration (Recursive Good)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 variable {w Q R top D mul e mark H C zero one u lengthBound Schedule history P F i j : M.Carrier .set}
 
 def SuccessorAt (hM : FirstOrder.Theory.Models M nativeZF)
@@ -165,48 +160,6 @@ theorem successorAt_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one Sc
     (successorAt w Q R top D mul e mark H C zero one Schedule history F i j).FreeClosed := by
   simp -implicitDefEqProofs [successorAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionRoundStepSyntax.step_freeClosed,ConstructionRoundSelection.done_freeClosed,ConstructionRoundSource.provenance_freeClosed]
 
-theorem successorAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one Schedule history F i j : Fin m) :
-    Project.Formula.satisfies env (successorAt w Q R top D mul e mark H C zero one Schedule history F i j) ↔ SuccessorAt hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound Schedule) (env.bound history) (env.bound F) (env.bound i) (env.bound j) := by
-  simp only [successorAt,SuccessorAt,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionTowerHistory.row_semantics hM,ConstructionRoundStepSyntax.step_semantics hM,ConstructionRoundSelection.done_semantics hM,ForcingDiagramOrder.product_semantics (M := M),ConstructionRoundSource.provenance_semantics hM]
-  rfl
-
-def mapSuccSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 20 (.imp (ConstructionTowerIterationCases.context (0 : Fin 20) (1 : Fin 20)
-    (2 : Fin 20) (3 : Fin 20) (4 : Fin 20) (5 : Fin 20) (6 : Fin 20) (7 : Fin 20) (8 : Fin 20) (9 : Fin 20)
-    (10 : Fin 20) (11 : Fin 20) (12 : Fin 20) (13 : Fin 20) (14 : Fin 20)) (.imp
-    (ConstructionTowerIteration.recursive (0 : Fin 20) (1 : Fin 20) (2 : Fin 20) (3 : Fin 20) (4 : Fin 20)
-    (5 : Fin 20) (6 : Fin 20) (7 : Fin 20) (8 : Fin 20) (9 : Fin 20) (10 : Fin 20) (11 : Fin 20) (13 : Fin
-    20) (14 : Fin 20) (13 : Fin 20) (15 : Fin 20)) (.imp (ConstructionTowerTransitions.matrix (13 : Fin 20)
-    (15 : Fin 20) (10 : Fin 20) (16 : Fin 20) (17 : Fin 20)) (.imp (.mem (.bound (18 : Fin 20)) (.bound (13
-    : Fin 20))) (.imp (.mem (.bound (19 : Fin 20)) (.bound (13 : Fin 20))) (.imp
-    (Project.Formula.isSuccessor (.bound (19 : Fin 20)) (.bound (18 : Fin 20))) (successorAt (0 : Fin 20) (1
-    : Fin 20) (2 : Fin 20) (3 : Fin 20) (4 : Fin 20) (5 : Fin 20) (6 : Fin 20) (7 : Fin 20) (8 : Fin 20) (9
-    : Fin 20) (10 : Fin 20) (11 : Fin 20) (14 : Fin 20) (15 : Fin 20) (17 : Fin 20) (18 : Fin 20) (19 : Fin
-    20)))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-      ConstructionTowerIterationCases.context_freeClosed,ConstructionTowerIteration.recursive_freeClosed,
-      ConstructionTowerTransitions.matrix_freeClosed,Project.Formula.isSuccessor,successorAt_freeClosed]
-
-theorem mapSucc_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence mapSuccSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) mapSuccSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_isSuccessor_iff,Project.Term.eval_bound,
-    ConstructionTowerIterationCases.context_semantics hM,ConstructionTowerIteration.recursive_semantics hM,
-    ConstructionTowerTransitions.matrix_semantics hM,successorAt_semantics hM]
-  exact fun hCtx hRec hF hi hj hs => map_succ hM hCtx hRec hF hi hj hs
-
-theorem mapSucc_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence mapSuccSentence) := ModelTransfer.derives (fun _ hM => mapSucc_models hM)
-
 theorem exists_tower (hM : FirstOrder.Theory.Models M nativeZF)
     (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
     (hCtx : Context hM w Q R top D mul e mark H C zero one u lengthBound Schedule) :
@@ -310,33 +263,6 @@ def constructionSentence : Project.Sentence where
       ConstructionTowerTransitions.order_freeClosed,ConstructionTowerTransitions.matrix_freeClosed,
       ConstructionTowerDiagram.data_freeClosed,Project.Formula.isSuccessor,successorAt_freeClosed]
 
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M))) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_isSuccessor_iff,Project.Term.eval_bound,
-    ConstructionTowerIterationCases.context_semantics hM,ConstructionTowerIteration.recursive_semantics hM,
-    ConstructionTowerValidity.valid_semantics hM,ConstructionTowerHistory.charts_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.identityGraph_semantics (M := M),
-    ConstructionTowerTransitions.order_semantics hM,ConstructionTowerTransitions.matrix_semantics hM,
-    ConstructionTowerDiagram.data_semantics hM,successorAt_semantics hM]
-  exact fun hCtx => exists_tower hM hOrder hCtx
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative constructionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  apply ConstructibleGround.relative_models hM constructionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality (ConstructibleSource.model_zf hM)) constructionSentence).mp
-    (construction_models (ConstructibleSource.model_zf hM) (ConstructionRoundSelection.l_order hM))
-
 
 def selectedAt {m : Nat} (w Q R top D mul e mark H C zero one Schedule history F i j raw : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
@@ -408,18 +334,16 @@ def selectedAt {m : Nat} (w Q R top D mul e mark H C zero one Schedule history F
   Fin (m+19)) (8 : Fin (m+19)) (7 : Fin (m+19)) (1 : Fin (m+19)) (0 : Fin
   (m+19))))))))))))))))))))))))))))))
 
-theorem selectedAt_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one Schedule history F i j raw : Fin m) :
-    (selectedAt w Q R top D mul e mark H C zero one Schedule history F i j raw).FreeClosed := by
-  simp -implicitDefEqProofs [selectedAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionRoundSelection.picked_freeClosed,ConstructionRoundSelection.pack_freeClosed,ConstructionRoundStepSyntax.step_freeClosed,ConstructionRoundSelection.done_freeClosed,ConstructionRoundSource.provenance_freeClosed]
-
-theorem selectedAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one Schedule history F i j raw : Fin m) :
-    Project.Formula.satisfies env (selectedAt w Q R top D mul e mark H C zero one Schedule history F i j raw) ↔ SelectedAt hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound Schedule) (env.bound history) (env.bound F) (env.bound i) (env.bound j) (env.bound raw) := by
-  simp only [selectedAt,SelectedAt,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionTowerHistory.row_semantics hM,ConstructionRoundSelection.picked_semantics hM,ConstructionRoundSelection.pack_semantics hM,ConstructionRoundStepSyntax.step_semantics hM,ConstructionRoundSelection.done_semantics hM,ConstructionRoundSource.provenance_semantics hM,ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
+interpret_project_formula selectedAt {m} (w Q R top D mul e mark H C zero one Schedule history F i j raw) ↔ SelectedAt hM
+  closed_with [ProjectSyntax.freeClosed, ConstructionTowerHistory.row_freeClosed,
+    ConstructionRoundSelection.picked_freeClosed, ConstructionRoundSelection.pack_freeClosed,
+    ConstructionRoundStepSyntax.step_freeClosed, ConstructionRoundSelection.done_freeClosed,
+    ConstructionRoundSource.provenance_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionTowerHistory.row_semantics hM, ConstructionRoundSelection.picked_semantics hM,
+    ConstructionRoundSelection.pack_semantics hM, ConstructionRoundStepSyntax.step_semantics hM,
+    ConstructionRoundSelection.done_semantics hM, ConstructionRoundSource.provenance_semantics hM,
+    ForcingDiagramOrder.product_semantics (M := M)]
 
 
 end PPAC.Migration.ConstructionTowerMapSucc

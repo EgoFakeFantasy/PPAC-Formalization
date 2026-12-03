@@ -23,29 +23,23 @@ def property {m} (w n : Fin m) : Formula m := .all (.all (.all (.all (.all (.all
 def earlier {m} (w n : Fin m) : Formula m := .all
   (((Formula.mem (Fin.last m) w.castSucc).conj (.mem (Fin.last m) n.castSucc)).imp (property w.castSucc (Fin.last m)))
 
-theorem input_rename {m k} (w r s a b c d n : Fin m) (ρ : Fin m → Fin k) :
-    (input w r s a b c d n).rename ρ = input (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
-  simp only [input, Formula.rename, FormulaCodeSyntax.formulaCode_rename, mapCode_rename]
+derive_rename input {m k} (w r s a b c d n) with ρ using [Formula.rename, FormulaCodeSyntax.formulaCode_rename, mapCode_rename]
 
-theorem existsOutput_rename {m k} (w r s a b c d n : Fin m) (ρ : Fin m → Fin k) :
-    (existsOutput w r s a b c d n).rename ρ = existsOutput (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
-  simp only [existsOutput, Formula.rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsOutput {m k} (w r s a b c d n) with ρ using
+  [Formula.rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem uniqueOutput_rename {m k} (w r s a b c d n q : Fin m) (ρ : Fin m → Fin k) :
-    (uniqueOutput w r s a b c d n q).rename ρ = uniqueOutput (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
-  simp only [uniqueOutput, Formula.rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename uniqueOutput {m k} (w r s a b c d n q) with ρ using
+  [Formula.rename, renamed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem fiber_rename {m k} (w r s a b c d n : Fin m) (ρ : Fin m → Fin k) :
     (fiber w r s a b c d n).rename ρ = fiber (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
   simp only [fiber, Formula.rename, renamed_rename, uniqueOutput_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem property_rename {m k} (w n : Fin m) (ρ : Fin m → Fin k) :
-    (property w n).rename ρ = property (ρ w) (ρ n) := by
-  simp only [property, Formula.rename, input_rename, fiber_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename property {m k} (w n) with ρ using
+  [Formula.rename, input_rename, fiber_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem earlier_rename {m k} (w n : Fin m) (ρ : Fin m → Fin k) :
-    (earlier w n).rename ρ = earlier (ρ w) (ρ n) := by
-  simp only [earlier, Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename earlier {m k} (w n) with ρ using
+  [Formula.rename, property_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_exists {m} {Γ : Context m} (w r s a b c d n q : Fin m)
     (hr : Derives Γ (renamed w r s a b c d n q)) : Derives Γ (existsOutput w r s a b c d n) := by

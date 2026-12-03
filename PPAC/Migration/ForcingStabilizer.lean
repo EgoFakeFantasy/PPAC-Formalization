@@ -109,17 +109,6 @@ theorem symmetric_semantics {k m : Nat} (env : Fin m → M.Carrier .set)
     Fin.lastCases_last,Fin.lastCases_castSucc]
   rfl
 
-/-- Exact membership in the unique constructed stabilizer, not a new symmetry axiom. -/
-theorem symmetric_iff (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    {A : Formula (k+2)} {params : Fin k → M.Carrier .set} {G P F sigma S : M.Carrier .set}
-    (hS : Stabilizer A params G P sigma S) :
-    Symmetric A params G P F sigma ↔ (Definitional.Project.FirstOrderSemantics.reduct M).mem S F := by
-  constructor
-  · rintro ⟨T,hT,hTF⟩
-    exact unique hM hT hS ▸ hTF
-  · intro h
-    exact ⟨S,hS,h⟩
-
 theorem empty_symmetric (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (A : Formula (k+2)) (params : Fin k → M.Carrier .set) (G P F empty : M.Carrier .set)
     (hAction : ∀ g, (Definitional.Project.FirstOrderSemantics.reduct M).mem g G →
@@ -135,23 +124,5 @@ theorem empty_symmetric (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     exact ⟨hg,r,hgr,ForcingMapConditions.empty_mapping hM
       (ForcingConditionAction.act_function (args2 P r) (0 : Fin 2) 1 hr) empty hEmpty⟩
   · exact fun h => h.1
-
-def existenceSentence {k : Nat} (A : Formula (k+2)) (G P sigma : Fin k) : Source.Sentence :=
-  (Formula.ex (stabilizer A Fin.castSucc G.castSucc P.castSucc sigma.castSucc (Fin.last k))).close
-
-theorem existence_models {k : Nat} (A : Formula (k+2)) (G P sigma : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (existenceSentence A G P sigma)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env
-  obtain ⟨S,hS⟩ := exists_stabilizer hM A env (env G) (env P) (env sigma)
-  refine ⟨S,?_⟩
-  exact (stabilizer_semantics (M := M) (Fin.lastCases S env) A Fin.castSucc G.castSucc P.castSucc
-    sigma.castSucc (Fin.last k)).mpr (by simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hS)
-
-theorem existence_kernel_certificate {k : Nat} (A : Formula (k+2)) (G P sigma : Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (existenceSentence A G P sigma)) :=
-  ModelTransfer.derives (fun _ hM => existence_models A G P sigma hM)
 
 end PPAC.Migration.ForcingStabilizer

@@ -128,78 +128,9 @@ theorem image_subset_iff {S g p q P Q : M.Carrier .set} (hg : Permutation S g)
     obtain ⟨x, hx, hxy⟩ := (hP y).mp hy
     exact (hQ y).mpr ⟨x, h x hx, hxy⟩
 
-def carrierSentence : Source.Sentence :=
-  (Formula.ex (carrier (0 : Fin 2).castSucc (1 : Fin 2).castSucc (Fin.last 2))).close
-
-def preservationSentence : Source.Sentence :=
-  ((permutation (0 : Fin 7) 3).imp ((permutation 1 4).imp ((graph 1 3 4).imp
-    ((condition 1 2 5).imp ((image 4 5 6).imp (condition 1 2 6)))))).close
-
 def constructionSentence : Source.Sentence :=
   ((permutation (0 : Fin 6) 3).imp ((permutation 1 4).imp ((graph 1 3 4).imp
     ((condition 1 2 5).imp (.ex ((image (4 : Fin 6).castSucc (5 : Fin 6).castSucc (Fin.last 6)).conj
       (condition (1 : Fin 6).castSucc (2 : Fin 6).castSucc (Fin.last 6)))))))).close
-
-def orderSentence : Source.Sentence :=
-  ((permutation (0 : Fin 6) 1).imp ((Source.SetLanguage.subset 2 0).imp ((image 1 2 4).imp
-    ((image 1 3 5).imp ((Source.SetLanguage.subset 4 5).iff (Source.SetLanguage.subset 2 3)))))).close
-
-theorem carrier_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence carrierSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env
-  obtain ⟨X, hX⟩ := exists_carrier hM (env 0) (env 1)
-  refine ⟨X, ?_⟩
-  apply (carrier_semantics (M := M) (Fin.lastCases X env) (0 : Fin 2).castSucc (1 : Fin 2).castSucc (Fin.last 2)).mpr
-  simpa only [Fin.lastCases_last, Fin.lastCases_castSucc] using hX
-
-theorem preservation_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence preservationSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hf hg hgraph hp him
-  apply (condition_semantics (M := M) env 1 2 6).mpr
-  exact condition_image hM ((permutation_semantics (M := M) env 0 3).mp hf)
-    ((permutation_semantics (M := M) env 1 4).mp hg) ((ForcingCohenCoordinates.graph_semantics (M := M) env 1 3 4).mp hgraph)
-    ((condition_semantics (M := M) env 1 2 5).mp hp) ((ForcingStabilizerTransport.image_semantics (M := M) env 4 5 6).mp him)
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence constructionSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hf hg hgraph hp
-  obtain ⟨q, him, hq⟩ := exists_permute hM ((permutation_semantics (M := M) env 0 3).mp hf)
-    ((permutation_semantics (M := M) env 1 4).mp hg) ((ForcingCohenCoordinates.graph_semantics (M := M) env 1 3 4).mp hgraph)
-    ((condition_semantics (M := M) env 1 2 5).mp hp)
-  refine ⟨q, ?_, ?_⟩
-  · apply (ForcingStabilizerTransport.image_semantics (M := M) (Fin.lastCases q env)
-      (4 : Fin 6).castSucc (5 : Fin 6).castSucc (Fin.last 6)).mpr
-    simpa only [Fin.lastCases_last, Fin.lastCases_castSucc] using him
-  · apply (condition_semantics (M := M) (Fin.lastCases q env) (1 : Fin 6).castSucc
-      (2 : Fin 6).castSucc (Fin.last 6)).mpr
-    simpa only [Fin.lastCases_last, Fin.lastCases_castSucc] using hq
-
-theorem order_models (_hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence orderSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hg hp hP hQ
-  have h := image_subset_iff ((permutation_semantics (M := M) env 0 1).mp hg)
-    ((ForcingLabelPermutations.subset_semantics (M := M) env 2 0).mp hp)
-    ((ForcingStabilizerTransport.image_semantics (M := M) env 1 2 4).mp hP)
-    ((ForcingStabilizerTransport.image_semantics (M := M) env 1 3 5).mp hQ)
-  have h' := (ForcingLabelPermutations.subset_semantics (M := M) env 4 5).trans
-    (h.trans (ForcingLabelPermutations.subset_semantics (M := M) env 2 3).symm)
-  exact ⟨h'.mp, h'.mpr⟩
-
-theorem carrier_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence carrierSentence) :=
-  ModelTransfer.derives (fun _ hM => carrier_models hM)
-theorem preservation_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence preservationSentence) :=
-  ModelTransfer.derives (fun _ hM => preservation_models hM)
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence constructionSentence) :=
-  ModelTransfer.derives (fun _ hM => construction_models hM)
-theorem order_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence orderSentence) :=
-  ModelTransfer.derives (fun _ hM => order_models hM)
 
 end PPAC.Migration.ForcingCohenConditions

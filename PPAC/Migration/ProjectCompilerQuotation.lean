@@ -177,10 +177,7 @@ private theorem single_scoped {m} {Γ : Context m} (depth tag : Nat) (advance : 
     (hstep : advance = true → Derives Γ (successor B b)) :
     Derives Γ (ProjectCompilerCodeSyntax.compiled w n b q) := by
   let ts : Fin 2 → Tree := Fin.cases s (fun _ => t)
-  let K := quoteBody 2 ts w
-  let Δ := Context.add K (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 K _ (quote_exists h.zf 2 ts w h.omega)
-  have hK : Derives Δ K := .hyp (Or.inl rfl)
+  obtain_objects 2, hK : K := quoteBody 2 ts w from (quote_exists h.zf 2 ts w h.omega) in Δ : Γ
   have hh := h.body 2 K
   have hB2 := of_eq (SyntaxNumeralSyntax.numeral_rename _ B (old 2)) (HornBinderRules.under_body 2 hB K)
   have hstep2 : advance = true → Derives Δ (successor (old 2 B) (old 2 b)) := fun he =>
@@ -211,10 +208,7 @@ private theorem binary_correct (depth : Nat) (kind : Fin 4) (s0 s1 t0 t1 : Tree)
     Correct depth (.node (SyntaxLogicalSyntax.binaryTag kind) [s0,s1]) (.node (SyntaxLogicalSyntax.binaryTag kind) [t0,t1]) := by
   intro m Γ w b z n q h
   let ts : Fin 4 → Tree := fun i => match i.val with | 0 => s0 | 1 => s1 | 2 => t0 | _ => t1
-  let K := quoteBody 4 ts w
-  let Δ := Context.add K (raisedContext 4 Γ)
-  apply HornBinderRules.eliminate_many 4 K _ (quote_exists h.zf 4 ts w h.omega)
-  have hK : Derives Δ K := .hyp (Or.inl rfl)
+  obtain_objects 4, hK : K := quoteBody 4 ts w from (quote_exists h.zf 4 ts w h.omega) in Δ : Γ
   have hh := h.body 4 K
   let ww := old 4 w
   let bb := old 4 b
@@ -263,14 +257,11 @@ private def atomTarget (kind : Fin 3) (i j : Nat) : Tree :=
 private theorem term_branch {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (depth i : Nat) (hi : i < depth)
     (w b x : Fin m) (hw : Derives Γ (omega w)) (hb : Derives Γ (SyntaxNumeralSyntax.numeral depth b))
     (hx : Derives Γ (OriginalTreeQuotationSyntax.tree (variableTree i) w x)) : Derives Γ (SyntaxTermSyntax.branch true w b x) := by
-  let K := (Source.Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral i (Fin.last m))
-  let Δ := Context.add K (Context.image Formula.raise Γ)
-  apply Derives.exE (p := K) (SyntaxNumerals.exists_numeral hZ i w hw)
-  have hK : Derives Δ K := .hyp (Or.inl rfl)
+  obtain_object hK : K := (Source.Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral i (Fin.last m))
+    from (SyntaxNumerals.exists_numeral hZ i w hw) in Δ : Γ
   have hZ1 := ZFContext.under hZ K
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw K)
-  have hb1 := of_eq (SyntaxNumeralSyntax.numeral_rename depth b Fin.castSucc) (under hb K)
-  have hx1 := of_eq (OriginalTreeQuotationSyntax.tree_rename _ w x Fin.castSucc) (under hx K)
+  move_facts (under · K) with [hw => hw1, hb => hb1 : SyntaxNumeralSyntax.numeral_rename,
+    hx => hx1 : OriginalTreeQuotationSyntax.tree_rename]
   have hc := OriginalQuotationVariableFields.variable_of_tree hZ1 true i w.castSucc (Fin.last m) x.castSucc hw1 (.conjR hK) hx1
   have hl := SyntaxNumerals.less hZ1 i depth hi (Fin.last m) b.castSucc (.conjR hK) hb1
   exact of_eq (SyntaxTermSyntax.branch_rename true w b x Fin.castSucc).symm
@@ -279,15 +270,11 @@ private theorem term_branch {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (d
 private theorem shift_quotation {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (i : Nat) (w x y : Fin m)
     (hw : Derives Γ (omega w)) (hx : Derives Γ (OriginalTreeQuotationSyntax.tree (variableTree i) w x))
     (hy : Derives Γ (OriginalTreeQuotationSyntax.tree (variableTree (i+1)) w y)) : Derives Γ (ProjectBoundShiftSyntax.shifted w x y) := by
-  let I := (Source.Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral i (Fin.last m))
-  let Ξ := Context.add I (Context.image Formula.raise Γ)
-  apply Derives.exE (p := I) (SyntaxNumerals.exists_numeral hZ i w hw)
-  have hI : Derives Ξ I := .hyp (Or.inl rfl)
+  obtain_object hI : I := (Source.Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral i (Fin.last m))
+    from (SyntaxNumerals.exists_numeral hZ i w hw) in Ξ : Γ
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw I)
-  let J := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last (m+1)) (Fin.last m).castSucc)
-  let Δ := Context.add J (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := J) (.impE (OmegaSyntax.step_at w.castSucc (Fin.last m) (.conjL hw1)) (.conjL hI))
-  have hJ : Derives Δ J := .hyp (Or.inl rfl)
+  obtain_object hJ : J := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last (m+1)) (Fin.last m).castSucc)
+    from (.impE (OmegaSyntax.step_at w.castSucc (Fin.last m) (.conjL hw1)) (.conjL hI)) in Δ : Ξ
   have hZ2 := ZFContext.under (ZFContext.under hZ I) J
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise,omega_rename]) (under hw1 J)
   have hi2 := of_eq (SyntaxNumeralSyntax.numeral_rename i (Fin.last m) Fin.castSucc) (under (.conjR hI) J)
@@ -327,10 +314,8 @@ private theorem member_at {m} {Γ : Context m} (depth i j : Nat) (w b z n q x y 
     (hy : Derives Γ (OriginalTreeQuotationSyntax.tree (variableTree j) w y))
     (hxt : Derives Γ (SyntaxTermSyntax.branch true w b x)) (hyt : Derives Γ (SyntaxTermSyntax.branch true w b y)) :
     Derives Γ (ProjectCompilerCodeSyntax.compiled w n b q) := by
-  let K := (Source.Formula.mem (Fin.last m) w.castSucc).conj (OriginalTreeQuotationSyntax.tree (leaf 0) w.castSucc (Fin.last m))
-  let Δ := Context.add K (Context.image Formula.raise Γ)
-  apply Derives.exE (p := K) (OriginalTreeQuotationExistence.tree_exists h.zf (leaf 0) w h.omega)
-  have hK : Derives Δ K := .hyp (Or.inl rfl)
+  obtain_object hK : K := (Source.Formula.mem (Fin.last m) w.castSucc).conj (OriginalTreeQuotationSyntax.tree (leaf 0) w.castSucc (Fin.last m))
+    from (OriginalTreeQuotationExistence.tree_exists h.zf (leaf 0) w h.omega) in Δ : Γ
   have hh := h.under K
   have hx1 := of_eq (OriginalTreeQuotationSyntax.tree_rename _ w x Fin.castSucc) (under hx K)
   have hy1 := of_eq (OriginalTreeQuotationSyntax.tree_rename _ w y Fin.castSucc) (under hy K)
@@ -353,9 +338,8 @@ private theorem subset_at {m} {Γ : Context m} (depth i j : Nat) (w b z n q x y 
     (hy : Derives Γ (OriginalTreeQuotationSyntax.tree (variableTree j) w y))
     (hxt : Derives Γ (SyntaxTermSyntax.branch true w b x)) (hyt : Derives Γ (SyntaxTermSyntax.branch true w b y)) :
     Derives Γ (ProjectCompilerCodeSyntax.compiled w n b q) := by
-  let B := (Source.Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) b.castSucc)
-  let Ξ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (.impE (OmegaSyntax.step_at w b (.conjL h.omega)) (SyntaxNumerals.range h.zf depth w b h.omega h.scope))
+  obtain_object B := (Source.Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) b.castSucc)
+    from (.impE (OmegaSyntax.step_at w b (.conjL h.omega)) (SyntaxNumerals.range h.zf depth w b h.omega h.scope)) in Ξ : Γ
   apply of_eq (ProjectCompilerCodeSyntax.compiled_rename w n b q Fin.castSucc).symm
   have hB : Derives Ξ B := .hyp (Or.inl rfl)
   have h1 := h.under B
@@ -367,10 +351,7 @@ private theorem subset_at {m} {Γ : Context m} (depth i j : Nat) (w b z n q x y 
     | 4 => memberTree (variableTree 0) (variableTree (i+1))
     | 5 => memberTree (variableTree 0) (variableTree (j+1))
     | _ => .node 7 [memberTree (variableTree 0) (variableTree (i+1)),memberTree (variableTree 0) (variableTree (j+1))]
-  let K := quoteBody 7 ts w.castSucc
-  let Δ := Context.add K (raisedContext 7 Ξ)
-  apply HornBinderRules.eliminate_many 7 K _ (quote_exists h1.zf 7 ts w.castSucc h1.omega)
-  have hK : Derives Δ K := .hyp (Or.inl rfl)
+  obtain_objects 7, hK : K := quoteBody 7 ts w.castSucc from (quote_exists h1.zf 7 ts w.castSucc h1.omega) in Δ : Ξ
   have hh := h1.body 7 K
   let r : Fin m → Fin (m+1+7) := fun a => old 7 a.castSucc
   let ww := r w
@@ -428,10 +409,7 @@ private theorem atomic_correct (depth : Nat) (kind : Fin 3) (i j : Nat) (hi : i 
     Correct depth (atomSource kind i j) (atomTarget kind i j) := by
   intro m Γ w b z n q h
   let ts : Fin 2 → Tree := Fin.cases (variableTree i) (fun _ => variableTree j)
-  let K := quoteBody 2 ts w
-  let Δ := Context.add K (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 K _ (quote_exists h.zf 2 ts w h.omega)
-  have hK : Derives Δ K := .hyp (Or.inl rfl)
+  obtain_objects 2, hK : K := quoteBody 2 ts w from (quote_exists h.zf 2 ts w h.omega) in Δ : Γ
   have hh := h.body 2 K
   let ww := old 2 w
   let bb := old 2 b
@@ -571,13 +549,9 @@ theorem formula_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {depth : N
     Derives Γ ((ProjectCompilerCodeSyntax.compiled w n b q).iff (PureQuotationSyntax.formula (fo_formula input hc) w q)) := by
   have he := OriginalTreeQuotationExistence.tree_exists hZ (PureSyntaxQuotation.formulaTree (fo_formula input hc)) w hw
   apply Derives.conjI
-  · apply Derives.impI
-    let E := ProjectCompilerCodeSyntax.compiled w n b q
-    let Ξ := Context.add E Γ
-    let P := (Source.Formula.mem (Fin.last m) w.castSucc).conj (PureQuotationSyntax.formula (fo_formula input hc) w.castSucc (Fin.last m))
-    let Δ := Context.add P (Context.image Formula.raise Ξ)
-    apply Derives.exE (p := P) (add he E)
-    have hP : Derives Δ P := .hyp (Or.inl rfl)
+  · assume_object E : ProjectCompilerCodeSyntax.compiled w n b q in_context Ξ := Γ
+    obtain_object hP : P := (Source.Formula.mem (Fin.last m) w.castSucc).conj (PureQuotationSyntax.formula (fo_formula input hc) w.castSucc (Fin.last m))
+      from (add he E) in Δ : Ξ
     have hZ1 := ZFContext.under (ZFContext.add hZ E) P
     have hw1 := of_eq (omega_rename w Fin.castSucc) (under (add hw E) P)
     have hb1 := of_eq (SyntaxNumeralSyntax.numeral_rename depth b Fin.castSucc) (under (add hb E) P)
@@ -592,29 +566,5 @@ theorem formula_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {depth : N
     exact of_eq (PureQuotationSyntax.formula_rename (fo_formula input hc) w q Fin.castSucc).symm ho
   · apply Derives.impI
     exact construct (ZFContext.add hZ _) input hc w b z n q (add hw _) (add hb _) (add hz _) (add hn _) (.hyp (Or.inl rfl))
-
-def sentence {m} {depth : Nat} (input : YesMetaZFC.SetTheory.Definitional.Project.Formula 1 depth) (hc : input.FreeClosed)
-    (w b z n q : Fin m) : Source.Sentence :=
-  ((omega w).imp ((SyntaxNumeralSyntax.numeral depth b).imp ((empty z).imp
-    ((OriginalTreeQuotationSyntax.tree (ProjectEncode.formula input) w n).imp
-      ((ProjectCompilerCodeSyntax.compiled w n b q).iff (PureQuotationSyntax.formula (fo_formula input hc) w q)))))).close
-
-theorem source_certificate {m} {depth : Nat} (input : YesMetaZFC.SetTheory.Definitional.Project.Formula 1 depth) (hc : input.FreeClosed)
-    (w b z n q : Fin m) : Derives (Source.SetLanguage.ZF.at 0) (sentence input hc w b z n q) := by
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  let Δ := Context.add (OriginalTreeQuotationSyntax.tree (ProjectEncode.formula input) w n)
-    (Context.add (empty z) (Context.add (SyntaxNumeralSyntax.numeral depth b) (Context.add (omega w) (Source.SetLanguage.ZF.at m))))
-  have hZ : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) _
-  exact formula_iff hZ input hc w b z n q (.hyp (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-theorem kernel_certificate {m} {depth : Nat} (input : YesMetaZFC.SetTheory.Definitional.Project.Formula 1 depth) (hc : input.FreeClosed)
-    (w b z n q : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence input hc w b z n q)) :=
-  ZFReplay.replay (TheoryTransport.sentence (source_certificate input hc w b z n q))
 
 end PPAC.Migration.ProjectCompilerQuotation

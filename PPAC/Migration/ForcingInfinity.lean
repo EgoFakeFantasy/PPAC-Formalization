@@ -185,35 +185,4 @@ theorem forces_infinity (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
           (hpre.2 d c b hd hc hb hdc hcb) hbs) heq
         exact ⟨d,hd,hdc,Or.inr (ForcingAtomicLaws.eq_trans hM hpre he hdn)⟩
 
-def sentence : Source.Sentence :=
-  let rho : Fin 7 → Fin 16 := fun i => ⟨i.val, Nat.lt_trans i.isLt (by decide)⟩
-  let R := orderFormula (0 : Fin 16) 13
-  let H := domain rho 11 12
-  ((ForcingDiagramPoset.leftCancelMonoid (0 : Fin 16) 13 14).imp
-    ((ForcingProductFamily.presentation (0 : Fin 16) 7 8 9 10 1 2 3 4 5 6).imp
-      ((ForcingLabelPermutations.carrier (7 : Fin 16) 11).imp
-        ((ForcingNormalFilter.normal (7 : Fin 16) 11 12).imp
-          (ForcingFormula.formula R H id Fin.elim0 6 15 Source.SetLanguage.infinity))))).close
-
-theorem models (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence sentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hm hp hG hF
-  let rho : Fin 7 → Fin 16 := fun i => ⟨i.val, Nat.lt_trans i.isLt (by decide)⟩
-  let R := orderFormula (0 : Fin 16) 13
-  let H := domain rho 11 12
-  have hm' := (ForcingDiagramPoset.leftCancelMonoid_semantics (M := M) env 0 13 14).mp hm
-  have hp' := (ForcingProductFamily.presentation_semantics (M := M) env 0 7 8 9 10 1 2 3 4 5 6).mp hp
-  have hG' := (ForcingLabelPermutations.carrier_semantics (M := M) env 7 11).mp hG
-  have hF' := (ForcingNormalFilter.normal_semantics (M := M) env 7 11 12).mp hF
-  have hpre := ForcingProductPoset.preorder env 0 13 6 hm' hp'.2.2.2.2.1 hp'.2.2.2.1 hp'.2.2.2.2.2
-  apply (ForcingFormula.formula_semantics (M := M) env R H id Fin.elim0 6 15 Source.SetLanguage.infinity).mpr
-  have hzero : (fun i : Fin 0 => env (Fin.elim0 i)) = (Fin.elim0 : Fin 0 → M.Carrier .set) :=
-    funext (fun i => Fin.elim0 i)
-  rw [hzero]
-  exact forces_infinity hM env rho 11 12 13 hp' hG' hF' hpre
-
-theorem kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence sentence) :=
-  ModelTransfer.derives (fun _ hM => models hM)
-
 end PPAC.Migration.ForcingInfinity

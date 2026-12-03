@@ -5,9 +5,7 @@ as new foundational axioms. Their selected-record assembly is the consumer. -/
 import PPAC.Migration.ConstructionRestrictedCellSimulation
 
 namespace PPAC.Migration.ConstructionRestrictedCellPushout
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbePushout (Hom IsPushout)
 open ConstructionProbeMappedPath (NodeMap)
 open ConstructionCellGeneration (Submonoid Generated ClosureMember)
@@ -17,12 +15,8 @@ open ForcingSupportSize (MapsTo Injection)
 open ForcingSupportedNames (Range)
 open ForcingConditionGraphs (IdentityGraph InverseGraph function_input function_unique)
 open ForcingDiagramPoset (LeftCancelMonoid)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Only ordinary submonoid closure is needed at an isomorphism range.
 Reuse the existing restricted unit and associativity; cancellation is inherited. -/
@@ -156,39 +150,5 @@ theorem work (hM : FirstOrder.Theory.Models M nativeZF)
   exact ⟨embedding,pairsT,GT,invF,pairsNext,GNext,invEmbedding,inclusion,
     hPairsT,hGT,hProductT,hmT,hFT,hInvF,hInverseF,hPairsNext,hGNext,hProductNext,hmNext,
     hEmbNext,hInvEmb,hInverseEmb,hEmbedding,hEmbInj,hComp,hFixed0,hExact,hInclusion,hIdentity,hFinal⟩
-
-def result {m : Nat} (D mul e T next W G unit F W0 G0 unit0 O0 H V GV old inc embedding pairsT GT invF pairsNext GNext invEmbedding inclusion : Fin m) : Project.Formula 1 m :=
-  (.conj (ConstructionProbeLetters.representatives T T pairsT) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo GT pairsT T)) (.conj (ConstructionConservativeHull.productGraph T GV GT) (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid T GT e)) (.conj (ConstructionProbePushoutSyntax.hom W T G GT unit e F) (.conj (ConstructionProbePushoutSyntax.hom T W GT G e unit invF) (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.inverseGraph F invF)) (.conj (ConstructionProbeLetters.representatives next next pairsNext) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo GNext pairsNext next)) (.conj (ConstructionConservativeHull.productGraph next GV GNext) (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid next GNext e)) (.conj (ConstructionProbePushoutSyntax.hom W0 next G0 GNext unit0 e embedding) (.conj (ConstructionProbePushoutSyntax.hom next W0 GNext G0 e unit0 invEmbedding) (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.inverseGraph embedding invEmbedding)) (.conj (ConstructionProbePushoutSyntax.hom W0 V G0 GV unit0 e embedding) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection embedding W0 V)) (.conj (ConstructionProbeMappedPathSyntax.nodeMap H F embedding) (.conj (ConstructionAttachmentCoefficients.oldFixed O0 embedding) (.conj (ProjectSyntax.encode id (ForcingSupportedNames.range W0 embedding next)) (.conj (ConstructionProbePushoutSyntax.hom next T GNext GT e e inclusion) (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph next inclusion)) (ConstructionProbePushoutSyntax.isPushout D next T mul GNext GT e e e inc inc inclusion old))))))))))))))))))))))
-
-theorem result_freeClosed {m : Nat} (D mul e T next W G unit F W0 G0 unit0 O0 H V GV old inc embedding pairsT GT invF pairsNext GNext invEmbedding inclusion : Fin m) : (result D mul e T next W G unit F W0 G0 unit0 O0 H V GV old inc embedding pairsT GT invF pairsNext GNext invEmbedding inclusion).FreeClosed := by
-  simp -implicitDefEqProofs [result,Definitional.Formula.FreeClosed,ConstructionProbeLetters.representatives_freeClosed,ProjectSyntax.freeClosed,ConstructionConservativeHull.productGraph_freeClosed,ConstructionProbePushoutSyntax.hom_freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,ConstructionAttachmentCoefficients.oldFixed_freeClosed,ConstructionProbePushoutSyntax.isPushout_freeClosed]
-
-theorem result_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul e T next W G unit F W0 G0 unit0 O0 H V GV old inc embedding pairsT GT invF pairsNext GNext invEmbedding inclusion : Fin m) :
-    Project.Formula.satisfies env (result D mul e T next W G unit F W0 G0 unit0 O0 H V GV old inc embedding pairsT GT invF pairsNext GNext invEmbedding inclusion) ↔ Result (env.bound D) (env.bound mul) (env.bound e) (env.bound T) (env.bound next) (env.bound W) (env.bound G) (env.bound unit) (env.bound F) (env.bound W0) (env.bound G0) (env.bound unit0) (env.bound O0) (env.bound H) (env.bound V) (env.bound GV) (env.bound old) (env.bound inc) (env.bound embedding) (env.bound pairsT) (env.bound GT) (env.bound invF) (env.bound pairsNext) (env.bound GNext) (env.bound invEmbedding) (env.bound inclusion) := by
-  simp only [result,Result,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionProbeLetters.representatives_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M),ConstructionConservativeHull.productGraph_semantics hM,ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbePushoutSyntax.hom_semantics hM,ForcingConditionGraphs.inverseGraph_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,ConstructionAttachmentCoefficients.oldFixed_semantics hM,ForcingSupportedNames.range_semantics (M := M),ForcingConditionGraphs.identityGraph_semantics (M := M),ConstructionProbePushoutSyntax.isPushout_semantics hM]
-  rfl
-
-def workSentence {m : Nat} (D mul e T next retained cut I W G unit O P F W0 G0 unit0 O0 P0 H V GV old inc generators : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid W G unit)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid W0 G0 unit0)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid V GV e)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo O D W)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo O0 cut W0)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo P0 I W0)) (.imp (ConstructionProbePushoutSyntax.hom W V G GV unit e F) (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection F W V)) (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range W F T)) (.imp (ConstructionProbePushoutSyntax.hom W0 W G0 G unit0 unit H) (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection H W0 W)) (.imp (ConstructionProbePushoutSyntax.isPushout D W0 W mul G0 G e unit0 unit O0 inc H O) (.imp (ConstructionAttachmentCoefficients.oldFixed O F) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph D old)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph cut inc)) (.imp (ConstructionCellGeneration.generated cut I W0 G0 unit0 O0 P0) (.imp (ConstructionProbeMappedPathSyntax.nodeMap P F generators) (.imp (ConstructionProbeMappedPathSyntax.nodeMap P0 H P) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo generators I retained)) (.imp (ConstructionCellGeneration.submonoid V GV e retained) (.imp (ConstructionAttachmentCoefficients.intersection cut retained D) (.imp (ConstructionAttachmentCoefficients.intersection next retained T) (.imp (.forallE (.imp (.mem (.bound 0) (.bound retained.succ)) (.imp (.mem (.bound 0) (.bound T.succ)) (.imp (.neg (.mem (.bound 0) (.bound D.succ))) (ConstructionCellGeneration.closureMember I.succ V.succ GV.succ e.succ old.succ generators.succ cut.succ 0))))) (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (result D.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ.succ.succ.succ T.succ.succ.succ.succ.succ.succ.succ.succ next.succ.succ.succ.succ.succ.succ.succ.succ W.succ.succ.succ.succ.succ.succ.succ.succ G.succ.succ.succ.succ.succ.succ.succ.succ unit.succ.succ.succ.succ.succ.succ.succ.succ F.succ.succ.succ.succ.succ.succ.succ.succ W0.succ.succ.succ.succ.succ.succ.succ.succ G0.succ.succ.succ.succ.succ.succ.succ.succ unit0.succ.succ.succ.succ.succ.succ.succ.succ O0.succ.succ.succ.succ.succ.succ.succ.succ H.succ.succ.succ.succ.succ.succ.succ.succ V.succ.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ.succ old.succ.succ.succ.succ.succ.succ.succ.succ inc.succ.succ.succ.succ.succ.succ.succ.succ 7 6 5 4 3 2 1 0))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbePushoutSyntax.hom_freeClosed,ConstructionProbePushoutSyntax.isPushout_freeClosed,ConstructionAttachmentCoefficients.oldFixed_freeClosed,ConstructionCellGeneration.generated_freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,ConstructionCellGeneration.submonoid_freeClosed,ConstructionAttachmentCoefficients.intersection_freeClosed,ConstructionCellGeneration.closureMember_freeClosed,result_freeClosed]
-
-theorem work_models {m : Nat} (D mul e T next retained cut I W G unit O P F W0 G0 unit0 O0 P0 H V GV old inc generators : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (workSentence D mul e T next retained cut I W G unit O P F W0 G0 unit0 O0 P0 H V GV old inc generators)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (workSentence D mul e T next retained cut I W G unit O P F W0 G0 unit0 O0 P0 H V GV old inc generators)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_neg_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),ConstructionProbePushoutSyntax.hom_semantics hM,ForcingSupportSize.injection_semantics (M := M),ForcingSupportedNames.range_semantics (M := M),ConstructionProbePushoutSyntax.isPushout_semantics hM,ConstructionAttachmentCoefficients.oldFixed_semantics hM,ForcingConditionGraphs.identityGraph_semantics (M := M),ConstructionCellGeneration.generated_semantics hM,ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,ConstructionCellGeneration.submonoid_semantics hM,ConstructionAttachmentCoefficients.intersection_semantics (M := M),ConstructionCellGeneration.closureMember_semantics hM,result_semantics hM]
-  exact work hM
-
-theorem work_kernel_certificate {m : Nat} (D mul e T next retained cut I W G unit O P F W0 G0 unit0 O0 P0 H V GV old inc generators : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (workSentence D mul e T next retained cut I W G unit O P F W0 G0 unit0 O0 P0 H V GV old inc generators)) :=
-  ModelTransfer.derives (fun _ hM => work_models D mul e T next retained cut I W G unit O P F W0 G0 unit0 O0 P0 H V GV old inc generators hM)
 
 end PPAC.Migration.ConstructionRestrictedCellPushout

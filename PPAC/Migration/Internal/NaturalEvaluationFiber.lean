@@ -12,14 +12,8 @@ theorem at_natural {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fi
     (hall : Derives Γ (OrdinalRecursionExistenceSyntax.allUnique (matrix p) (extend ρ w a))) :
     Derives Γ (uniqueValue p ρ w a r) := by
   have hy := NaturalEvaluationExistence.at_natural p ρ w a r hw hr hord hall
-  let Y := evaluation p (paramsUp ρ) w.castSucc a.castSucc r.castSucc (Fin.last m)
-  let Γy := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hy
-  apply Derives.exE (p := Y) hy
-  have heY : Derives Γy (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he Y
-  have hwY : Derives Γy (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw Y
+  obtain_object [change] Y := evaluation p (paramsUp ρ) w.castSucc a.castSucc r.castSucc (Fin.last m) from hy in Γy : Γ
+  move_facts (under · Y) with [he => heY : closed_rename, hw => hwY]
   have hrY : Derives Γy (.mem r.castSucc w.castSucc) := under hr Y
   have hordY : Derives Γy (.all ((Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).imp (ordinal (Fin.last (m+1))))) := by
     simpa only [Formula.raise, Formula.rename, ordinal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc] using under hord Y

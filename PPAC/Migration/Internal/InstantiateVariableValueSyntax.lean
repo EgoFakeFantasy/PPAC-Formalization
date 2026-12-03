@@ -20,12 +20,9 @@ theorem boundTail_rename {m l} (w depth idx y : Fin m) (ρ : Fin m → Fin l) :
     (boundTail w depth idx y).rename ρ = boundTail (ρ w) (ρ depth) (ρ idx) (ρ y) := by
   simp only [boundTail, Formula.rename, successor_rename, SyntaxVariableSyntax.code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem boundValue_rename {m l} (w depth P idx x y : Fin m) (ρ : Fin m → Fin l) :
-    (boundValue w depth P idx x y).rename ρ = boundValue (ρ w) (ρ depth) (ρ P) (ρ idx) (ρ x) (ρ y) := by
-  simp only [boundValue, Formula.rename, boundTail_rename]
+derive_rename boundValue {m l} (w depth P idx x y) with ρ using [Formula.rename, boundTail_rename]
 
-theorem valueSpec_rename {m l} (bound : Bool) (w depth P idx x y : Fin m) (ρ : Fin m → Fin l) :
-    (valueSpec bound w depth P idx x y).rename ρ = valueSpec bound (ρ w) (ρ depth) (ρ P) (ρ idx) (ρ x) (ρ y) := by
+derive_rename valueSpec {m l} (bound : Bool) (w depth P idx x y : Fin m) (ρ : Fin m → Fin l) by
   cases bound <;> simp only [valueSpec, Bool.false_eq_true, ite_false, ite_true, Formula.rename, boundValue_rename]
 
 theorem intro_boundTail {m} {Γ : Context m} (w depth idx y k : Fin m)

@@ -33,33 +33,22 @@ def arguments {m} (w b f k n : Fin m) : Formula m := .ex
 def formula {m} (w b f n : Fin m) : Formula m := .ex
   ((formulaRow w.castSucc b.castSucc f.castSucc n.castSucc (Fin.last m)).conj (condition w.castSucc (Fin.last m)))
 
-theorem termRow_rename {m l} (w b f n r : Fin m) (ρ : Fin m → Fin l) :
-    (termRow w b f n r).rename ρ = termRow (ρ w) (ρ b) (ρ f) (ρ n) (ρ r) := by
-  simp only [termRow, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.three_map]
+derive_rename termRow {m l} (w b f n r) with ρ using [SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.three_map]
 
-theorem argumentRow_rename {m l} (w b f k n r : Fin m) (ρ : Fin m → Fin l) :
-    (argumentRow w b f k n r).rename ρ = argumentRow (ρ w) (ρ b) (ρ f) (ρ k) (ρ n) (ρ r) := by
-  simp only [argumentRow, SyntaxNodeSyntax.constructor_rename, four_map]
+derive_rename argumentRow {m l} (w b f k n r) with ρ using [SyntaxNodeSyntax.constructor_rename, four_map]
 
-theorem formulaRow_rename {m l} (w b f n r : Fin m) (ρ : Fin m → Fin l) :
-    (formulaRow w b f n r).rename ρ = formulaRow (ρ w) (ρ b) (ρ f) (ρ n) (ρ r) := by
-  simp only [formulaRow, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.three_map]
+derive_rename formulaRow {m l} (w b f n r) with ρ using [SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.three_map]
 
-theorem closed_rename {m l} (w R : Fin m) (ρ : Fin m → Fin l) :
-    (closed w R).rename ρ = closed (ρ w) (ρ R) := by
-  simp only [closed, Formula.rename, HornStepSyntax.step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename closed {m l} (w R) with ρ using
+  [Formula.rename, HornStepSyntax.step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem witness_rename {m l} (w r R : Fin m) (ρ : Fin m → Fin l) :
-    (witness w r R).rename ρ = witness (ρ w) (ρ r) (ρ R) := by
-  simp only [witness, Formula.rename, RestrictionSyntax.subset_rename, closed_rename]
+derive_rename witness {m l} (w r R) with ρ using [Formula.rename, RestrictionSyntax.subset_rename, closed_rename]
 
-theorem condition_rename {m l} (w r : Fin m) (ρ : Fin m → Fin l) :
-    (condition w r).rename ρ = condition (ρ w) (ρ r) := by
-  simp only [condition, Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename condition {m l} (w r) with ρ using
+  [Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem term_rename {m l} (w b f n : Fin m) (ρ : Fin m → Fin l) :
-    (term w b f n).rename ρ = term (ρ w) (ρ b) (ρ f) (ρ n) := by
-  simp only [term, Formula.rename, termRow_rename, condition_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename term {m l} (w b f n) with ρ using
+  [Formula.rename, termRow_rename, condition_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem arguments_rename {m l} (w b f k n : Fin m) (ρ : Fin m → Fin l) :
     (arguments w b f k n).rename ρ = arguments (ρ w) (ρ b) (ρ f) (ρ k) (ρ n) := by

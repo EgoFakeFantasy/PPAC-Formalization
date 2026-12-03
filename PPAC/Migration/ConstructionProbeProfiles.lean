@@ -5,9 +5,7 @@ import PPAC.Migration.ConstructionProbeConditionalJoins
 import PPAC.Migration.ConstructionProbeIndexedGeneratorsSyntax
 
 namespace PPAC.Migration.ConstructionProbeProfiles
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw ConstructionProbeRawAction ConstructionProbeGates
 open ConstructionProbeWord (WordCarrier word_raw)
 open ConstructionProbeOldEmbedding (OldGraph old_word old_dvd_iff_headDiv)
@@ -23,11 +21,7 @@ open ConstructionProbeConditionalJoins (ExitGates)
 open ConstructionProbePath (Path TerminalTable)
 open ConstructionProbeCones (JoinProperty joinProperty joinProperty_freeClosed joinProperty_semantics)
 open ForcingDiagramPoset (Conical)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem generator_gate (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W E e I G unit s gen ex : M.Carrier .set}
@@ -296,143 +290,5 @@ theorem exists_profile_extension (hM : FirstOrder.Theory.Models M nativeZF)
     exact probe_full_profile hM hw hz hzw hm hAlpha hW hb hG hUnit hgen hgenW hGate hCone hPath hzero ha hnot hx
   · intro x hx hxa hxp
     exact probe_join_profile hM hw hz hzw hm hAlpha hW hb hG hc hbne hUnit hgen hgenW hex ha hadOld hd had hGate hnot hx hxa hxp
-
-def nodeBelow {m : Nat} (w D zero W G node x : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.conj (.mem (.bound 2) (.bound w.succ.succ.succ)) (.conj
-    (ProjectSyntax.encode id (Source.SetLanguage.edge node.succ.succ.succ 2 1)) (.conj (old
-    zero.succ.succ.succ D.succ.succ.succ 1 0) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides
-    W.succ.succ.succ G.succ.succ.succ x.succ.succ.succ 0))))))))
-
-theorem nodeBelow_freeClosed {m : Nat} (w D zero W G node x : Fin m) : (nodeBelow w D zero W G node x).FreeClosed := by
-  simp -implicitDefEqProofs [nodeBelow,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,old_freeClosed]
-
-theorem nodeBelow_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D zero W G node x : Fin m) :
-    Project.Formula.satisfies env (nodeBelow w D zero W G node x) ↔
-      NodeBelow (env.bound w) (env.bound D) (env.bound zero) (env.bound W) (env.bound G) (env.bound node) (env.bound x) := by
-  simp only [nodeBelow,NodeBelow,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    old_semantics hM,ConstructionBaseMonoid.divides_semantics (M := M)]
-  rfl
-
-def profileLaws {m : Nat} (w D zero W G node gen oa ob oad : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product G gen ob oad)) (.conj (.neg
-    (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W G gen oa))) (.conj (.forallE (.imp (.mem
-    (.bound 0) (.bound W.succ)) (.iff (.conj (ProjectSyntax.encode id (ConstructionBaseMonoid.divides
-    W.succ G.succ 0 gen.succ)) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W.succ G.succ 0
-    oa.succ))) (nodeBelow w.succ D.succ zero.succ W.succ G.succ node.succ 0)))) (.forallE (.imp (.mem
-    (.bound 0) (.bound W.succ)) (.imp (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W.succ
-    G.succ 0 oa.succ)) (.imp (.neg (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W.succ G.succ
-    0 gen.succ))) (joinProperty W.succ G.succ 0 gen.succ oad.succ))))))))
-
-theorem profileLaws_freeClosed {m : Nat} (w D zero W G node gen oa ob oad : Fin m) :
-    (profileLaws w D zero W G node gen oa ob oad).FreeClosed := by
-  simp -implicitDefEqProofs [profileLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,nodeBelow_freeClosed,joinProperty_freeClosed]
-
-theorem profileLaws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D zero W G node gen oa ob oad : Fin m) :
-    Project.Formula.satisfies env (profileLaws w D zero W G node gen oa ob oad) ↔
-      ProfileLaws (env.bound w) (env.bound D) (env.bound zero) (env.bound W) (env.bound G) (env.bound node)
-        (env.bound gen) (env.bound oa) (env.bound ob) (env.bound oad) := by
-  simp only [profileLaws,ProfileLaws,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M),ConstructionBaseMonoid.divides_semantics (M := M),
-    nodeBelow_semantics hM,joinProperty_semantics hM]
-  rfl
-
-def profileSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 18
-    (.imp (Project.Formula.isOmega (.bound (0 : Fin 18))) (.imp (Project.Formula.isEmpty (.bound (3 : Fin
-    18))) (.imp (.mem (.bound (3 : Fin 18)) (.bound (0 : Fin 18))) (.imp (ProjectSyntax.encode id
-    (ForcingDiagramPoset.leftCancelMonoid (1 : Fin 18) (4 : Fin 18) (8 : Fin 18))) (.imp
-    (ProjectSyntax.encode id (ForcingDiagramPoset.conical (1 : Fin 18) (4 : Fin 18) (8 : Fin 18))) (.imp
-    (ConstructionProbeAlphabet.alphabet (1 : Fin 18) (4 : Fin 18) (8 : Fin 18) (2 : Fin 18) (9 : Fin 18)
-    (5 : Fin 18) (7 : Fin 18)) (.imp (.mem (.bound (6 : Fin 18)) (.bound (1 : Fin 18))) (.imp (.neg
-    (Project.Formula.extensionalEq (.bound (6 : Fin 18)) (.bound (8 : Fin 18)))) (.imp
-    (ConstructionProbeCones.coneLaws (0 : Fin 18) (1 : Fin 18) (4 : Fin 18) (8 : Fin 18) (3 : Fin 18) (10
-    : Fin 18) (11 : Fin 18) (2 : Fin 18) (12 : Fin 18) (5 : Fin 18)) (.imp
-    (ConstructionProbeSharedIntersections.conditionalJoins (1 : Fin 18) (4 : Fin 18)) (.imp
-    (ConstructionProbePath.path (0 : Fin 18) (1 : Fin 18) (4 : Fin 18) (8 : Fin 18) (3 : Fin 18) (14 :
-    Fin 18) (10 : Fin 18)) (.imp (ConstructionProbeLetters.representatives (0 : Fin 18) (1 : Fin 18) (13
-    : Fin 18)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (12 : Fin 18) (13 : Fin 18) (2 :
-    Fin 18))) (.imp (ConstructionProbePath.terminalTable (0 : Fin 18) (1 : Fin 18) (4 : Fin 18) (10 : Fin
-    18) (14 : Fin 18) (16 : Fin 18)) (.imp (ConstructionProbeTarget.targetLaws (4 : Fin 18) (12 : Fin 18)
-    (16 : Fin 18) (5 : Fin 18) (17 : Fin 18)) (.imp (ConstructionProbeAlphabet.exitGraph (4 : Fin 18) (17
-    : Fin 18) (15 : Fin 18) (7 : Fin 18)) (.imp (.mem (.bound (15 : Fin 18)) (.bound (1 : Fin 18))) (.imp
-    (.neg (Project.Formula.extensionalEq (.bound (15 : Fin 18)) (.bound (8 : Fin 18)))) (.existsE
-    (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.conj (ConstructionProbeWord.wordCarrier (11 : Fin 29) (12 : Fin 29) (13 : Fin 29) (15 : Fin 29) (16
-    : Fin 29) (17 : Fin 29) (10 : Fin 29)) (.conj (old (14 : Fin 29) (12 : Fin 29) (19 : Fin 29) (9 : Fin
-    29)) (.conj (ConstructionProbeLetters.representatives (10 : Fin 29) (10 : Fin 29) (8 : Fin 29))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (7 : Fin 29) (8 : Fin 29) (10 : Fin 29)))
-    (.conj (ConstructionProbeWordMonoidSyntax.multiplicationGraph (11 : Fin 29) (12 : Fin 29) (13 : Fin
-    29) (14 : Fin 29) (15 : Fin 29) (16 : Fin 29) (17 : Fin 29) (10 : Fin 29) (18 : Fin 29) (7 : Fin 29))
-    (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (10 : Fin 29) (7 : Fin 29) (9 :
-    Fin 29))) (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.conical (10 : Fin 29) (7 : Fin 29) (9
-    : Fin 29))) (.conj (ConstructionProbeSharedIntersections.conditionalJoins (10 : Fin 29) (7 : Fin 29))
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (6 : Fin 29) (13 : Fin 29) (10 : Fin 29)))
-    (.conj (ConstructionProbeGeneratorSyntax.generatorGraph (11 : Fin 29) (12 : Fin 29) (13 : Fin 29) (9
-    : Fin 29) (6 : Fin 29)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (5 : Fin 29) (11 :
-    Fin 29) (10 : Fin 29))) (.conj (ConstructionProbeIndexedGeneratorsSyntax.probeGraph (11 : Fin 29) (23
-    : Fin 29) (19 : Fin 29) (6 : Fin 29) (5 : Fin 29)) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.edge (5 : Fin 29) (14 : Fin 29) (4 : Fin 29))) (.conj (old (14 : Fin 29) (12 :
-    Fin 29) (25 : Fin 29) (3 : Fin 29)) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product (15
-    : Fin 29) (25 : Fin 29) (26 : Fin 29) (2 : Fin 29))) (.conj (old (14 : Fin 29) (12 : Fin 29) (2 : Fin
-    29) (1 : Fin 29)) (.conj (old (14 : Fin 29) (12 : Fin 29) (17 : Fin 29) (0 : Fin 29)) (profileLaws
-    (11 : Fin 29) (12 : Fin 29) (14 : Fin 29) (10 : Fin 29) (7 : Fin 29) (21 : Fin 29) (4 : Fin 29) (3 :
-    Fin 29) (0 : Fin 29) (1 : Fin 29))))))))))))))))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isEmpty,Project.Formula.extensionalEq,
-      ConstructionProbeAlphabet.alphabet_freeClosed,
-      ConstructionProbeCones.coneLaws_freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,
-      ConstructionProbePath.path_freeClosed,
-      ConstructionProbeLetters.representatives_freeClosed,
-      ConstructionProbePath.terminalTable_freeClosed,
-      ConstructionProbeTarget.targetLaws_freeClosed,
-      ConstructionProbeAlphabet.exitGraph_freeClosed,
-      ConstructionProbeWord.wordCarrier_freeClosed,
-      old_freeClosed,
-      ConstructionProbeWordMonoidSyntax.multiplicationGraph_freeClosed,
-      ConstructionProbeGeneratorSyntax.generatorGraph_freeClosed,
-      ConstructionProbeIndexedGeneratorsSyntax.probeGraph_freeClosed,
-      profileLaws_freeClosed]
-
-theorem profile_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence profileSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) profileSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isEmpty_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M),ForcingDiagramOrder.product_semantics (M := M),KuratowskiZF.source_edge,
-    ConstructionProbeAlphabet.alphabet_semantics hM,
-    ConstructionProbeCones.coneLaws_semantics hM,
-    ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ConstructionProbePath.path_semantics hM,
-    ConstructionProbeLetters.representatives_semantics hM,
-    ConstructionProbePath.terminalTable_semantics hM,
-    ConstructionProbeTarget.targetLaws_semantics hM,
-    ConstructionProbeAlphabet.exitGraph_semantics hM,
-    ConstructionProbeWord.wordCarrier_semantics hM,
-    old_semantics hM,
-    ConstructionProbeWordMonoidSyntax.multiplicationGraph_semantics hM,
-    ConstructionProbeGeneratorSyntax.generatorGraph_semantics hM,
-    ConstructionProbeIndexedGeneratorsSyntax.probeGraph_semantics hM,
-    profileLaws_semantics hM]
-  exact fun hw hz hzw hm hc hAlpha hb hbne hCone hJ hPath hC hp hT hTarget hExit hd hdne =>
-    exists_profile_extension hM hw hz hzw hm hc hAlpha hb hbne hCone hJ hPath hC hp hT hTarget hExit hd hdne
-
-theorem profile_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence profileSentence) := ModelTransfer.derives (fun _ hM => profile_models hM)
 
 end PPAC.Migration.ConstructionProbeProfiles

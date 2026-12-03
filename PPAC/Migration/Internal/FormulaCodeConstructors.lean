@@ -158,28 +158,6 @@ theorem binary0 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y : F
   exact FormulaCodeConstruct.actual_fiber hZ 2 (5) w (two x y) b f hw hi
     (binary0_law hZ w b f x y hw ht)
 
-theorem binary1_law {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y : Fin m)
-    (hw : Derives Γ (omega w)) (ht : Derives Γ (binaryTypes w b f x y)) :
-    Derives Γ (law 2 (6) w (two x y) b f) := by
-  apply law_of_known 2 (6) w (two x y) b f (binaryTypes w b f x y) ht
-  let N := constructor 2 (6) w.castSucc (fun i => ((two x y) i).castSucc) (Fin.last m)
-  let Δ := Context.add N (Context.image Formula.raise Γ)
-  have hZ1 := ZFContext.under hZ N
-  have hw1 : Derives Δ (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw N
-  have hN0 : Derives Δ N := .hyp (Or.inl rfl)
-  have hN := hN0
-  simp only [N, two_map] at hN
-  simpa only [Formula.raise, binaryTypes_rename] using FormulaCodeKnownLogical.binary1_iff hZ1 w.castSucc b.castSucc f.castSucc x.castSucc y.castSucc (Fin.last m) hw1 hN
-
-theorem binary1 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y : Fin m)
-    (hw : Derives Γ (omega w)) (ht : Derives Γ (binaryTypes w b f x y)) :
-    Derives Γ (typedFiber 2 (6) w (two x y) b f) := by
-  have hi : Derives Γ (inputs 2 w (two x y)) := .conjI (.conjL (FormulaCodeProperties.guards w x b f (.conjL (.conjR ht))))
-    (.conjI (.conjL (FormulaCodeProperties.guards w y b f (.conjR (.conjR ht)))) (.eqRefl w))
-  exact FormulaCodeConstruct.actual_fiber hZ 2 (6) w (two x y) b f hw hi
-    (binary1_law hZ w b f x y hw ht)
-
 theorem binary2_law {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y : Fin m)
     (hw : Derives Γ (omega w)) (ht : Derives Γ (binaryTypes w b f x y)) :
     Derives Γ (law 2 (7) w (two x y) b f) := by
@@ -202,36 +180,13 @@ theorem binary2 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y : F
   exact FormulaCodeConstruct.actual_fiber hZ 2 (7) w (two x y) b f hw hi
     (binary2_law hZ w b f x y hw ht)
 
-theorem binary3_law {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y : Fin m)
-    (hw : Derives Γ (omega w)) (ht : Derives Γ (binaryTypes w b f x y)) :
-    Derives Γ (law 2 (8) w (two x y) b f) := by
-  apply law_of_known 2 (8) w (two x y) b f (binaryTypes w b f x y) ht
-  let N := constructor 2 (8) w.castSucc (fun i => ((two x y) i).castSucc) (Fin.last m)
-  let Δ := Context.add N (Context.image Formula.raise Γ)
-  have hZ1 := ZFContext.under hZ N
-  have hw1 : Derives Δ (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw N
-  have hN0 : Derives Δ N := .hyp (Or.inl rfl)
-  have hN := hN0
-  simp only [N, two_map] at hN
-  simpa only [Formula.raise, binaryTypes_rename] using FormulaCodeKnownLogical.binary3_iff hZ1 w.castSucc b.castSucc f.castSucc x.castSucc y.castSucc (Fin.last m) hw1 hN
-
-theorem binary3 {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y : Fin m)
-    (hw : Derives Γ (omega w)) (ht : Derives Γ (binaryTypes w b f x y)) :
-    Derives Γ (typedFiber 2 (8) w (two x y) b f) := by
-  have hi : Derives Γ (inputs 2 w (two x y)) := .conjI (.conjL (FormulaCodeProperties.guards w x b f (.conjL (.conjR ht))))
-    (.conjI (.conjL (FormulaCodeProperties.guards w y b f (.conjR (.conjR ht)))) (.eqRefl w))
-  exact FormulaCodeConstruct.actual_fiber hZ 2 (8) w (two x y) b f hw hi
-    (binary3_law hZ w b f x y hw ht)
-
 def membershipFiber {m} (w b f x y : Fin m) : Formula m := .ex
   ((zeroScalar w.castSucc (Fin.last m)).conj
     (typedFiber 3 2 w.castSucc (three (Fin.last m) x.castSucc y.castSucc) b.castSucc f.castSucc))
 
-theorem membershipFiber_rename {m k} (w b f x y : Fin m) (r : Fin m → Fin k) :
-    (membershipFiber w b f x y).rename r = membershipFiber (r w) (r b) (r f) (r x) (r y) := by
-  simp only [membershipFiber, Formula.rename, zeroScalar_rename, typedFiber_rename, three_map,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename membershipFiber {m k} (w b f x y) with r using
+  [Formula.rename, zeroScalar_rename, typedFiber_rename, three_map, Formula.liftRen, Fin.lastCases_last,
+   Fin.lastCases_castSucc]
 
 theorem membership {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y : Fin m)
     (hw : Derives Γ (omega w)) (hx : Derives Γ (term w b f x)) (hy : Derives Γ (term w b f y)) :
@@ -242,11 +197,7 @@ theorem membership {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b f x y 
   have heS : Derives Γ (.ex S) := by simpa only [S, zeroScalar, existsConstructor, zero_map] using he
   apply Derives.exE (p := S) heS
   have hZ1 := ZFContext.under hZ S
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw S
-  have hx1 : Derives Δ (term w.castSucc b.castSucc f.castSucc x.castSucc) := by
-    simpa only [Formula.raise, term_rename] using under hx S
-  have hy1 : Derives Δ (term w.castSucc b.castSucc f.castSucc y.castSucc) := by
-    simpa only [Formula.raise, term_rename] using under hy S
+  move_facts (under · S) with [hw => hw1, hx => hx1 : term_rename, hy => hy1 : term_rename]
   have hS : Derives Δ S := .hyp (Or.inl rfl)
   have hf := member hZ1 w.castSucc b.castSucc f.castSucc (Fin.last m) x.castSucc y.castSucc hw1
     (.conjI (.conjR hS) (.conjI hx1 hy1))

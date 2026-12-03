@@ -25,9 +25,7 @@ theorem instantiate_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bou
     let Δ := Context.add P (Context.image Formula.raise Γ)
     apply SyntaxNumeralSyntax.eliminate_succ entry.index i _ hi
     have hZ1 := ZFContext.under hZ P
-    have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under hw P)
-    have ha1 : Derives Δ (SyntaxNumeralSyntax.numeral bound.length a.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under ha P)
-    have he1 : Derives Δ (SyntaxTopCodedEnvironmentSyntax.instantiateCoded w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc R.castSucc S.castSucc) := of_eq (by simp only [Formula.raise, SyntaxTopCodedEnvironmentSyntax.instantiateCoded_rename]) (under he P)
+    move_facts (under · P) with [hw => hw1, ha => ha1 : SyntaxNumeralSyntax.numeral_rename, he => he1]
     have hP : Derives Δ P := .hyp (Or.inl rfl)
     have hm := SyntaxNumerals.less hZ1 entry.index bound.length entry.index_lt_length (Fin.last m) a.castSucc (.conjL hP) ha1
     have hold := SyntaxTopCodedEnvironmentFields.instantiate_bound hZ1 w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc R.castSucc S.castSucc i.castSucc (Fin.last m) q.castSucc hw1 he1 hm (.conjR hP)
@@ -56,13 +54,9 @@ theorem abstract_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound 
       (PureQuotationSyntax.term ((NativeTopQuotationIndices.abstractBound : Mapping bound (YesMetaZFC.SetTheory.SetSort.set :: bound) free) entry) w q)) := by
   have hm := SyntaxNumerals.less hZ entry.index bound.length entry.index_lt_length i a hi ha
   have hex := InsertExistence.exists_insert i i (ZFContext.arithmetic hZ).base.pairing (ZFContext.arithmetic hZ).base.union
-  let P := successor (Fin.last m) i.castSucc
-  let Δ := Context.add P (Context.image Formula.raise Γ)
-  apply Derives.exE (p := P) hex
+  obtain_object P := successor (Fin.last m) i.castSucc from hex in Δ : Γ
   have hZ1 := ZFContext.under hZ P
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under hw P)
-  have he1 : Derives Δ (SyntaxTopCodedEnvironmentSyntax.abstractCoded w.castSucc a.castSucc b.castSucc A.castSucc B.castSucc R.castSucc S.castSucc) := of_eq (by simp only [Formula.raise, SyntaxTopCodedEnvironmentSyntax.abstractCoded_rename]) (under he P)
-  have hi1 : Derives Δ (SyntaxNumeralSyntax.numeral entry.index i.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under hi P)
+  move_facts (under · P) with [hw => hw1, he => he1, hi => hi1 : SyntaxNumeralSyntax.numeral_rename]
   have hm1 : Derives Δ (.mem i.castSucc a.castSucc) := under hm P
   have hP : Derives Δ P := .hyp (Or.inl rfl)
   have hj := SyntaxNumeralSyntax.intro_succ entry.index (Fin.last m) i.castSucc hi1 hP
@@ -88,9 +82,7 @@ theorem abstract_free {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {bound f
     let Δ := Context.add P (Context.image Formula.raise Γ)
     apply SyntaxNumeralSyntax.eliminate_succ entry.index i _ hi
     have hZ1 := ZFContext.under hZ P
-    have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under hw P)
-    have hb1 : Derives Δ (SyntaxNumeralSyntax.numeral free.length b.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under hb P)
-    have he1 : Derives Δ (SyntaxTopCodedEnvironmentSyntax.abstractCoded w.castSucc a.castSucc b.castSucc A.castSucc B.castSucc R.castSucc S.castSucc) := of_eq (by simp only [Formula.raise, SyntaxTopCodedEnvironmentSyntax.abstractCoded_rename]) (under he P)
+    move_facts (under · P) with [hw => hw1, hb => hb1 : SyntaxNumeralSyntax.numeral_rename, he => he1]
     have hP : Derives Δ P := .hyp (Or.inl rfl)
     have hm := SyntaxNumerals.less hZ1 entry.index free.length entry.index_lt_length (Fin.last m) b.castSucc (.conjL hP) hb1
     have hold := SyntaxTopCodedEnvironmentFields.abstract_free hZ1 w.castSucc a.castSucc b.castSucc A.castSucc B.castSucc R.castSucc S.castSucc i.castSucc (Fin.last m) q.castSucc hw1 he1 hm (.conjR hP)

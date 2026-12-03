@@ -17,17 +17,15 @@ def instantiateCoded {m} (w a b A t R S : Fin m) : Formula m := .ex (.ex (instan
 def existsInstantiate {m} (w a b A t : Fin m) : Formula m := .ex (.ex
   (instantiateCoded w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
 
-theorem instantiateState_rename {m k} (w a b A t R S f g : Fin m) (ρ : Fin m → Fin k) :
-    (instantiateState w a b A t R S f g).rename ρ = instantiateState (ρ w) (ρ a) (ρ b) (ρ A) (ρ t) (ρ R) (ρ S) (ρ f) (ρ g) := by
-  simp only [instantiateState, Formula.rename, SyntaxTopEnvironmentSyntax.instantiateEnv_rename, SyntaxMixedImageCodeSyntax.encodings_rename]
+derive_rename instantiateState {m k} (w a b A t R S f g) with ρ using
+  [Formula.rename, SyntaxTopEnvironmentSyntax.instantiateEnv_rename, SyntaxMixedImageCodeSyntax.encodings_rename]
 
 theorem instantiateCoded_rename {m k} (w a b A t R S : Fin m) (ρ : Fin m → Fin k) :
     (instantiateCoded w a b A t R S).rename ρ = instantiateCoded (ρ w) (ρ a) (ρ b) (ρ A) (ρ t) (ρ R) (ρ S) := by
   simp only [instantiateCoded, instantiateBody, Formula.rename, instantiateState_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsInstantiate_rename {m k} (w a b A t : Fin m) (ρ : Fin m → Fin k) :
-    (existsInstantiate w a b A t).rename ρ = existsInstantiate (ρ w) (ρ a) (ρ b) (ρ A) (ρ t) := by
-  simp only [existsInstantiate, Formula.rename, instantiateCoded_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsInstantiate {m k} (w a b A t) with ρ using
+  [Formula.rename, instantiateCoded_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_instantiate {m} {Γ : Context m} (w a b A t R S f g : Fin m)
     (hh : Derives Γ (instantiateState w a b A t R S f g)) : Derives Γ (instantiateCoded w a b A t R S) := by
@@ -55,17 +53,15 @@ def abstractCoded {m} (w a b A B R S : Fin m) : Formula m := .ex (.ex (abstractB
 def existsAbstract {m} (w a b A B : Fin m) : Formula m := .ex (.ex
   (abstractCoded w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
 
-theorem abstractState_rename {m k} (w a b A B R S f g : Fin m) (ρ : Fin m → Fin k) :
-    (abstractState w a b A B R S f g).rename ρ = abstractState (ρ w) (ρ a) (ρ b) (ρ A) (ρ B) (ρ R) (ρ S) (ρ f) (ρ g) := by
-  simp only [abstractState, Formula.rename, SyntaxTopEnvironmentSyntax.abstractEnv_rename, SyntaxMixedImageCodeSyntax.encodings_rename]
+derive_rename abstractState {m k} (w a b A B R S f g) with ρ using
+  [Formula.rename, SyntaxTopEnvironmentSyntax.abstractEnv_rename, SyntaxMixedImageCodeSyntax.encodings_rename]
 
 theorem abstractCoded_rename {m k} (w a b A B R S : Fin m) (ρ : Fin m → Fin k) :
     (abstractCoded w a b A B R S).rename ρ = abstractCoded (ρ w) (ρ a) (ρ b) (ρ A) (ρ B) (ρ R) (ρ S) := by
   simp only [abstractCoded, abstractBody, Formula.rename, abstractState_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsAbstract_rename {m k} (w a b A B : Fin m) (ρ : Fin m → Fin k) :
-    (existsAbstract w a b A B).rename ρ = existsAbstract (ρ w) (ρ a) (ρ b) (ρ A) (ρ B) := by
-  simp only [existsAbstract, Formula.rename, abstractCoded_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsAbstract {m k} (w a b A B) with ρ using
+  [Formula.rename, abstractCoded_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_abstract {m} {Γ : Context m} (w a b A B R S f g : Fin m)
     (hh : Derives Γ (abstractState w a b A B R S f g)) : Derives Γ (abstractCoded w a b A B R S) := by

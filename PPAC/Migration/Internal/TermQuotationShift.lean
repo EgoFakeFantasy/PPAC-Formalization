@@ -21,12 +21,10 @@ theorem at_index_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound 
   apply Derives.conjI
   · apply Derives.impI
     exact renamed_forward (ZFContext.add hZ _) isBound k w U V c d C n q i (add hw _) (add hU _) (add hV _) (add hi _) (add hn _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    let P := OriginalTreeQuotationSyntax.tree (.node (SyntaxVariableSyntax.tag isBound) [leaf (shiftIndex isBound k)]) w q
-    let Ξ := Context.add P Γ
-    let Q := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxRenameTermSyntax.renamed w.castSucc U.castSucc V.castSucc c.castSucc d.castSucc C.castSucc d.castSucc n.castSucc (Fin.last m))
-    let Δ := Context.add Q (Context.image Formula.raise Ξ)
-    apply Derives.exE (p := Q) (add hex P)
+  · assume_object P : OriginalTreeQuotationSyntax.tree (.node (SyntaxVariableSyntax.tag isBound) [leaf (shiftIndex isBound k)]) w q
+      in_context Ξ := Γ
+    obtain_object Q := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxRenameTermSyntax.renamed w.castSucc U.castSucc V.castSucc c.castSucc d.castSucc C.castSucc d.castSucc n.castSucc (Fin.last m))
+      from (add hex P) in Δ : Ξ
     have hZ1 := ZFContext.under (ZFContext.add hZ P) Q
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (add hw P) Q)
     have hU1 : Derives Δ (SyntaxFreeShiftSyntax.shiftMap w.castSucc c.castSucc C.castSucc U.castSucc) := of_eq (by simp only [Formula.raise, SyntaxFreeShiftSyntax.shiftMap_rename]) (under (add hU P) Q)
@@ -49,16 +47,12 @@ theorem variable_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound 
     Derives Γ ((SyntaxRenameTermSyntax.renamed w U V c d C d n q).iff
       (OriginalTreeQuotationSyntax.tree (.node (SyntaxVariableSyntax.tag isBound) [leaf (shiftIndex isBound k)]) w q)) := by
   have hex := SyntaxNumerals.exists_numeral hZ k w hw
-  let I := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral k (Fin.last m))
-  let Δ := Context.add I (Context.image Formula.raise Γ)
-  apply Derives.exE (p := I) hex
+  obtain_object I := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral k (Fin.last m))
+    from hex in Δ : Γ
   have hZ1 := ZFContext.under hZ I
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under hw I)
-  have hc1 : Derives Δ (SyntaxNumeralSyntax.numeral bLen c.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under hc I)
-  have hd1 : Derives Δ (SyntaxNumeralSyntax.numeral fLen d.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under hd I)
-  have hU1 : Derives Δ (SyntaxFreeShiftSyntax.shiftMap w.castSucc c.castSucc C.castSucc U.castSucc) := of_eq (by simp only [Formula.raise, SyntaxFreeShiftSyntax.shiftMap_rename]) (under hU I)
-  have hV1 : Derives Δ (SyntaxIdentityMapSyntax.identityMap w.castSucc d.castSucc V.castSucc) := of_eq (by simp only [Formula.raise, SyntaxIdentityMapSyntax.identityMap_rename]) (under hV I)
-  have hn1 : Derives Δ (OriginalTreeQuotationSyntax.tree (.node (SyntaxVariableSyntax.tag isBound) [leaf k]) w.castSucc n.castSucc) := of_eq (by simp only [Formula.raise, OriginalTreeQuotationSyntax.tree_rename]) (under hn I)
+  move_facts (under · I) with [hw => hw1, hc => hc1 : SyntaxNumeralSyntax.numeral_rename,
+    hd => hd1 : SyntaxNumeralSyntax.numeral_rename, hU => hU1 : SyntaxFreeShiftSyntax.shiftMap_rename,
+    hV => hV1 : SyntaxIdentityMapSyntax.identityMap_rename, hn => hn1 : OriginalTreeQuotationSyntax.tree_rename]
   have hI : Derives Δ I := .hyp (Or.inl rfl)
   have ho := at_index_iff hZ1 isBound k bLen fLen hlt w.castSucc U.castSucc V.castSucc c.castSucc d.castSucc C.castSucc n.castSucc q.castSucc (Fin.last m) hw1 hc1 hd1 hU1 hV1 (.conjR hI) hn1
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, SyntaxRenameTermSyntax.renamed_rename, OriginalTreeQuotationSyntax.tree_rename]) ho

@@ -41,9 +41,7 @@ theorem trace_cons_predecessor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply Derives.exE (p := Q) hq
     have hZ1 : ZFContext.Evidence Δ := ZFContext.under (ZFContext.add hZ P) Q
     have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise := under (add hq P) Q
-    have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-    have hf1 : Derives Δ (trace w.castSucc z.castSucc e.castSucc l.castSucc d.castSucc f.castSucc n.castSucc) := by simpa only [Formula.raise, trace_rename] using lift hf
-    have hc1 : Derives Δ (consCode w.castSucc h.castSucc t.castSucc n.castSucc) := by simpa only [Formula.raise, consCode_rename] using lift hc
+    move_facts lift with [hw => hw1, hf => hf1 : trace_rename, hc => hc1]
     have hQ : Derives Δ Q := .hyp (Or.inl rfl)
     have hedge := StructuralListTerminal.known_tail_edge hZ1 _ _ _ _ _ _ _ _ _ _ hw1 (lift hh) (lift ht) (.conjR hQ) hf1 hc1
     have hprefix := StructuralListTracePrefix.exists_prefix_trace hZ1 _ _ _ _ _ _ _ _ _ hw1 (.conjL hQ) (.conjR hQ) hf1 hedge

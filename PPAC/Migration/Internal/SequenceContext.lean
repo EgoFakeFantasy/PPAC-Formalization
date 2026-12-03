@@ -18,8 +18,6 @@ theorem rename {m k} {Γ : Context m} (hA : Evidence Γ) (r : Fin m → Fin k) :
 
 theorem add {m} {Γ : Context m} (hA : Evidence Γ) (p : Formula m) : Evidence (Context.add p Γ) :=
   ⟨SourceLogic.add hA.extensionality p, SourceLogic.add hA.pairing p, SourceLogic.add hA.union p, SourceLogic.add hA.foundation p⟩
-theorem under {m} {Γ : Context m} (hA : Evidence Γ) (p : Formula (m+1)) :
-    Evidence (Context.add p (Context.image Formula.raise Γ)) := add (rename hA Fin.castSucc) p
 
 theorem under_three {m} {Γ : Context m} (hA : Evidence Γ) (p : Formula (m+3)) :
     Evidence (Context.add p (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))) :=

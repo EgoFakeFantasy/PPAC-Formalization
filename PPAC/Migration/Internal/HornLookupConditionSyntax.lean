@@ -10,13 +10,10 @@ def witness {m} (w r R : Fin m) : Formula m :=
 
 def condition {m} (w r : Fin m) : Formula m := .ex (witness w.castSucc r.castSucc (Fin.last m))
 
-theorem witness_rename {m k} (w r R : Fin m) (ρ : Fin m → Fin k) :
-    (witness w r R).rename ρ = witness (ρ w) (ρ r) (ρ R) := by
-  simp only [witness, Formula.rename, RestrictionSyntax.subset_rename, HornLookupSoundSyntax.closed_rename]
+derive_rename witness {m k} (w r R) with ρ using [Formula.rename, RestrictionSyntax.subset_rename, HornLookupSoundSyntax.closed_rename]
 
-theorem condition_rename {m k} (w r : Fin m) (ρ : Fin m → Fin k) :
-    (condition w r).rename ρ = condition (ρ w) (ρ r) := by
-  simp only [condition, Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename condition {m k} (w r) with ρ using
+  [Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_condition {m} {Γ : Context m} (w r R : Fin m) (hw : Derives Γ (witness w r R)) : Derives Γ (condition w r) := by
   apply Derives.exI R

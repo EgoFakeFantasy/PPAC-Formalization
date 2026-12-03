@@ -1,27 +1,21 @@
 /- Pinned TailGraphs.tail_fixed/represents_same_code:152-187.
 Reuse the actual internal Chain, its range contraction and literal local-name
 support. Eventual comparison uses internal omega ordinals, not host Nat. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingTailTransport
 
 namespace PPAC.Migration.ForcingTailCovariance
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingSupportSize (MapsTo Injection)
 open ForcingConditionGraphs (Permutation CompositionGraph)
 open ConstructionComponentCarrier (Code)
 open ConstructionComponentCofinal (EncodedCommon)
 open ForcingComponentMove (Move)
-open ForcingEligibleFamily (Data)
 open ForcingTailCodes (At Entry ChainCode Represents)
 open ConstructionFractionOrder (NatLe)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def TailFixes (w D pi chain : M.Carrier .set) : Prop :=
   ∃ N vertex r index U A, (Project.FirstOrderSemantics.reduct M).mem N w ∧
@@ -120,85 +114,10 @@ theorem represents_same_code (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat
 def tailFixes {m : Nat} (w D pi chain : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (.mem (.bound 5) (.bound w.succ.succ.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge chain.succ.succ.succ.succ.succ.succ 5 4)) (.conj (ConstructionComponentCarrier.code 4 3 2 1) (.conj (ProjectSyntax.encode id (ForcingSupportedNames.range D.succ.succ.succ.succ.succ.succ 3 0)) (ProjectSyntax.encode id (ForcingLabelPermutations.fixes 0 pi.succ.succ.succ.succ.succ.succ))))))))))))
 
-theorem tailFixes_freeClosed {m : Nat} (w D pi chain : Fin m) : (tailFixes w D pi chain).FreeClosed := by
-  simp -implicitDefEqProofs [tailFixes,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionComponentCarrier.code_freeClosed]
-
-theorem tailFixes_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D pi chain : Fin m) :
-    Project.Formula.satisfies env (tailFixes w D pi chain) ↔
-      TailFixes (env.bound w) (env.bound D) (env.bound pi) (env.bound chain) := by
-  simp only [tailFixes,TailFixes,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionComponentCarrier.code_semantics hM,ForcingSupportedNames.range_semantics (M := M),
+interpret_project_formula tailFixes {m} (w D pi chain) ↔ TailFixes
+  closed_with [ProjectSyntax.freeClosed, ConstructionComponentCarrier.code_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionComponentCarrier.code_semantics hM, ForcingSupportedNames.range_semantics (M := M),
     ForcingLabelPermutations.fixes_semantics (M := M)]
-  rfl
-
-def covarianceSentence {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
-    (base : Fin k → Fin m) (rho : Fin 7 → Fin m)
-    (I K B w G F mu pi inv c act ai mul e g gT q bound labels E objects maps targets targetMaps objImage targetImage appImage apps root rootT gluePr gluePrT Q Z phi b bT zero vertices chain names code : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul e))
-    (.imp (ConstructionProbeSharedIntersections.conditionalJoins (rho 0) mul)
-    (.imp (ProjectSyntax.encode id (ForcingProductCovariance.systemData rho I K B w G F mu pi inv c act ai))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho G bound))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph (rho 0) pi q q))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo objects (rho 4) objImage))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo targets (rho 4) targetImage))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleFamily.family R Hdom base rho G F mul g q bound labels E (rho 4) objects))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleFamily.family R Hdom base rho G F mul gT q bound labels E (rho 4) targets))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo apps (rho 4) appImage))
-    (.imp (ProjectSyntax.encode id (ForcingEligibleReindex.family R Hdom base rho G F mul g gT q bound labels E pi act apps))
-    (.imp (ForcingReindexSystem.preservesAvailability (rho 0) mul pi objects maps targets targetMaps apps)
-    (.imp (ForcingComponentGluing.allFiberMaps (rho 0) I mul q objects maps root Q gluePr)
-    (.imp (ForcingComponentGluing.allFiberMaps (rho 0) I mul q targets targetMaps root Z gluePrT)
-    (.imp (ForcingGluedTransport.naturality (rho 0) I mul q pi objects maps targets targetMaps apps root Q Z gluePr gluePrT phi)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection phi Q Z))
-    (.imp (ForcingComponentMove.move (rho 0) I mul q pi root rootT)
-    (.imp (ConstructionComponentCofinal.encodedCommon (rho 0) I mul q root rootT)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge phi b bT))
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain)
-    (.imp (ForcingTailCodes.chainCode rho G F bound w names chain code)
-    (.imp (tailFixes w (rho 0) pi chain)
-    (.iff (ForcingTailCodes.represents R Hdom base rho I G F mul gT q bound labels E targets targetMaps root gluePrT w chain code bT)
-      (ForcingTailCodes.represents R Hdom base rho I G F mul g q bound labels E objects maps root gluePr w chain code b))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ForcingReindexSystem.preservesAvailability_freeClosed,
-      ForcingComponentGluing.allFiberMaps_freeClosed,ForcingGluedTransport.naturality_freeClosed,
-      ForcingComponentMove.move_freeClosed,ConstructionComponentCofinal.encodedCommon_freeClosed,
-      ConstructionComponentCofinal.chain_freeClosed,ForcingTailCodes.chainCode_freeClosed,tailFixes_freeClosed,
-      ForcingTailCodes.represents_freeClosed]
-
-theorem covariance_models {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
-    (base : Fin k → Fin m) (rho : Fin 7 → Fin m)
-    (I K B w G F mu pi inv c act ai mul e g gT q bound labels E objects maps targets targetMaps objImage targetImage appImage apps root rootT gluePr gluePrT Q Z phi b bT zero vertices chain names code : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (covarianceSentence R Hdom base rho I K B w G F mu pi inv c act ai mul e g gT q bound labels E objects maps targets targetMaps objImage targetImage appImage apps root rootT gluePr gluePrT Q Z phi b bT zero vertices chain names code)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (covarianceSentence R Hdom base rho I K B w G F mu pi inv c act ai mul e g gT q bound labels E objects maps targets targetMaps objImage targetImage appImage apps root rootT gluePr gluePrT Q Z phi b bT zero vertices chain names code)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro boundEnv
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ForcingProductCovariance.systemData_semantics (M := M),ForcingSupportedNames.supported_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M),ForcingConditionGraphs.compositionGraph_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M),ForcingEligibleFamily.family_semantics (M := M),
-    ForcingEligibleReindex.family_semantics (M := M),ForcingReindexSystem.preservesAvailability_semantics hM,
-    ForcingComponentGluing.allFiberMaps_semantics hM,ForcingGluedTransport.naturality_semantics hM,
-    ForcingComponentMove.move_semantics hM,ConstructionComponentCofinal.encodedCommon_semantics hM,
-    KuratowskiZF.source_edge,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    ConstructionComponentCofinal.chain_semantics hM,ForcingTailCodes.chainCode_semantics hM,
-    tailFixes_semantics hM,ForcingTailCodes.represents_semantics hM]
-  exact represents_same_code hM (R := R) (Hdom := Hdom)
-    (env := fun j => boundEnv (base j)) (v := fun j => boundEnv (rho j))
-
-theorem covariance_kernel_certificate {k m : Nat} (R : Formula (k+2)) (Hdom : Formula (k+1))
-    (base : Fin k → Fin m) (rho : Fin 7 → Fin m)
-    (I K B w G F mu pi inv c act ai mul e g gT q bound labels E objects maps targets targetMaps objImage targetImage appImage apps root rootT gluePr gluePrT Q Z phi b bT zero vertices chain names code : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (covarianceSentence R Hdom base rho I K B w G F mu pi inv c act ai mul e g gT q bound labels E objects maps targets targetMaps objImage targetImage appImage apps root rootT gluePr gluePrT Q Z phi b bT zero vertices chain names code)) :=
-  ModelTransfer.derives (fun _ hM => covariance_models R Hdom base rho I K B w G F mu pi inv c act ai mul e g gT q bound labels E objects maps targets targetMaps objImage targetImage appImage apps root rootT gluePr gluePrT Q Z phi b bT zero vertices chain names code hM)
 
 end PPAC.Migration.ForcingTailCovariance

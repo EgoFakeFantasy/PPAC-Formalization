@@ -17,23 +17,16 @@ theorem code_subst_index {m} {Γ : Context m} (bound : Bool) (w j q k : Fin m)
 
 theorem target_type {m} {Γ : Context m} (bound : Bool) (w r c d i q : Fin m)
     (hv : Derives Γ (value bound w r c d i q)) : Derives Γ (SyntaxTermSyntax.term w c d q) := by
-  let B := body bound w r c d i q
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hv
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := body bound w r c d i q from hv in Δ : Γ
   exact of_eq (SyntaxTermSyntax.term_rename w c d q Fin.castSucc).symm (.conjR (.conjR hB))
 
 theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w r a c d i q v : Fin m)
     (hw : Derives Γ (omega w)) (hf : Derives Γ (functionOn r a))
     (hq : Derives Γ (value bound w r c d i q)) (hv : Derives Γ (value bound w r c d i v)) : Derives Γ (.equal q v) := by
-  let B := body bound w r c d i q
-  let Ξ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hq
+  obtain_object B := body bound w r c d i q from hq in Ξ : Γ
   have hv1 : Derives Ξ (value bound w.castSucc r.castSucc c.castSucc d.castSucc i.castSucc v.castSucc) :=
     of_eq (value_rename bound w r c d i v Fin.castSucc) (under hv B)
-  let A := body bound w.castSucc r.castSucc c.castSucc d.castSucc i.castSucc v.castSucc
-  let Δ := Context.add A (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := A) hv1
+  obtain_object A := body bound w.castSucc r.castSucc c.castSucc d.castSucc i.castSucc v.castSucc from hv1 in Δ : Ξ
   have hZ2 := ZFContext.under (ZFContext.under hZ B) A
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw B) A)
   have hf2 : Derives Δ (functionOn r.castSucc.castSucc a.castSucc.castSucc) := of_eq (by simp only [Formula.raise, functionOn_rename]) (under (under hf B) A)
@@ -50,12 +43,10 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) 
 theorem exists_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w r a c d i : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (input bound w r a c d)) (hm : Derives Γ (.mem i a)) :
     Derives Γ (.ex (value bound w.castSucc r.castSucc c.castSucc d.castSucc i.castSucc (Fin.last m))) := by
-  let T := edge r.castSucc i.castSucc (Fin.last m)
-  let Ξ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) (GraphProperties.output_exists r a i (.conjL (.conjR (.conjR hi))) hm)
+  obtain_object T := edge r.castSucc i.castSucc (Fin.last m)
+    from (GraphProperties.output_exists r a i (.conjL (.conjR (.conjR hi))) hm) in Ξ : Γ
   have hZ1 := ZFContext.under hZ T
-  have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw T)
-  have hi1 : Derives Ξ (input bound w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc) := of_eq (input_rename bound w r a c d Fin.castSucc) (under hi T)
+  move_facts (under · T) with [hw => hw1, hi => hi1 : input_rename]
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
   have hj := SyntaxIndexMapSyntax.edge_target w.castSucc r.castSucc a.castSucc (SyntaxTermSyntax.limit bound c.castSucc d.castSucc) i.castSucc (Fin.last m) (.conjR hi1) hT
   let N := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
@@ -73,9 +64,7 @@ theorem exists_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : 
 
 theorem source_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w r a c d i q : Fin m)
     (hi : Derives Γ (input bound w r a c d)) (hv : Derives Γ (value bound w r c d i q)) : Derives Γ (.mem i a) := by
-  let B := body bound w r c d i q
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hv
+  obtain_object B := body bound w r c d i q from hv in Δ : Γ
   have hi1 : Derives Δ (input bound w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc) := of_eq (input_rename bound w r a c d Fin.castSucc) (under hi B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact GraphProperties.domain_of_edge _ _ _ _ (ZFContext.arithmetic (ZFContext.under hZ B)).base.extensionality (.conjL (.conjR (.conjR hi1))) (.conjL hB)

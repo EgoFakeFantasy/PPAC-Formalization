@@ -1,3 +1,4 @@
+import PPAC.Migration.Internal.ObtainObjects
 import PPAC.Migration.Internal.OriginalArgumentValueSyntax
 
 /-! 对原Run₂全部内部候选的Nil／Cons输出唯一性；真实子运行提供组件自然性。 -/
@@ -9,11 +10,8 @@ theorem cons_case_against_nil {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w mode depth parameter n q : Fin m) (hw : Derives Γ (omega w))
     (hn : Derives Γ (StructuralListSyntax.nilCode w n))
     (hc : Derives Γ (OriginalArgumentCaseSyntax.consCase w mode depth parameter n q)) : Derives Γ .bot := by
-  let C := OriginalArgumentCaseSyntax.consBody w mode depth parameter n q
-  let Δ := Context.add C (raisedContext 4 Γ)
-  apply HornBinderRules.eliminate_many 4 C _ hc
-  have hw4 : Derives Δ (omega (old 4 w)) := of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 hw C)
-  have hn4 : Derives Δ (StructuralListSyntax.nilCode (old 4 w) (old 4 n)) := of_eq (StructuralListSyntax.nilCode_rename w n (old 4)) (HornBinderRules.under_body 4 hn C)
+  obtain_objects 4, C := OriginalArgumentCaseSyntax.consBody w mode depth parameter n q from hc in Δ : Γ
+  move_facts (HornBinderRules.under_body 4 · C) with [hw => hw4, hn => hn4]
   have hC : Derives Δ C := .hyp (Or.inl rfl)
   exact StructuralConsUnique.disjoint (HornBinderRules.zf_body 4 hZ C) (old 4 w) (slot 4 0) (slot 4 1) (old 4 n) hw4 hn4 (.conjL (.conjL hC))
 

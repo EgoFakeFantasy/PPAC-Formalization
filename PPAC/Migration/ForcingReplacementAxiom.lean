@@ -14,7 +14,6 @@ open ForcingFormula (Force)
 open ForcingProductFamily (Presentation actionFormula)
 open ForcingProductSymmetry (orderFormula)
 open ForcingPairUnion (domain domain_semantics)
-open ForcingHS (HS)
 open ForcingReplacementWitness (RelF)
 open ForcingReplacementImage (SingleValuedF ImageF forces_relation)
 attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
@@ -132,39 +131,5 @@ theorem forces_replacement (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat
     exact (himage t ht).mpr ((he t ht (hpre.2 t r q ht hr hq htr hrq) nu hnu).mp hmem)
   · intro t ht htr hforce
     exact (he t ht (hpre.2 t r q ht hr hq htr hrq) nu hnu).mpr ((himage t ht).mp hforce)
-
-def sentence {n : Nat} (phi : Formula (n+2)) : Source.Sentence :=
-  let rho : Fin 7 → Fin 16 := fun i => ⟨i.val,Nat.lt_trans i.isLt (by decide)⟩
-  let R := orderFormula (0 : Fin 16) 13
-  let H := domain rho 11 12
-  ((ForcingDiagramPoset.leftCancelMonoid (0 : Fin 16) 13 14).imp
-    ((ForcingProductFamily.presentation (0 : Fin 16) 7 8 9 10 1 2 3 4 5 6).imp
-      ((ForcingLabelPermutations.carrier (7 : Fin 16) 11).imp
-        ((ForcingNormalFilter.normal (7 : Fin 16) 11 12).imp
-          ((Formula.mem (15 : Fin 16) 6).imp
-            (ForcingFormula.formula R H id Fin.elim0 6 15 (Source.SetLanguage.replacement phi))))))).close
-
-theorem models {n : Nat} (phi : Formula (n+2)) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (sentence phi)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hm hp hG hF hc
-  let rho : Fin 7 → Fin 16 := fun i => ⟨i.val,Nat.lt_trans i.isLt (by decide)⟩
-  let R := orderFormula (0 : Fin 16) 13
-  let H := domain rho 11 12
-  have hm' := (ForcingDiagramPoset.leftCancelMonoid_semantics (M := M) env 0 13 14).mp hm
-  have hp' := (ForcingProductFamily.presentation_semantics (M := M) env 0 7 8 9 10 1 2 3 4 5 6).mp hp
-  have hG' := (ForcingLabelPermutations.carrier_semantics (M := M) env 7 11).mp hG
-  have hF' := (ForcingNormalFilter.normal_semantics (M := M) env 7 11 12).mp hF
-  have hpre := ForcingProductPoset.preorder env 0 13 6 hm' hp'.2.2.2.2.1 hp'.2.2.2.1 hp'.2.2.2.2.2
-  apply (ForcingFormula.formula_semantics (M := M) env R H id Fin.elim0 6 15 (Source.SetLanguage.replacement phi)).mpr
-  have hz : (fun i : Fin 0 => env (Fin.elim0 i)) = (Fin.elim0 : Fin 0 → M.Carrier .set) :=
-    funext (fun i => Fin.elim0 i)
-  rw [hz]
-  exact forces_replacement hM env rho 11 12 13 hp' hG' hF' hpre hc phi
-
-theorem kernel_certificate {n : Nat} (phi : Formula (n+2)) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (sentence phi)) :=
-  ModelTransfer.derives (fun _ hM => models phi hM)
 
 end PPAC.Migration.ForcingReplacementAxiom

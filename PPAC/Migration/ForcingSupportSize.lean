@@ -124,34 +124,4 @@ theorem small_image (hM : FirstOrder.Theory.Models M nativeZF) {I r J K mu : M.C
   exact (native_small hM K mu).mpr (SetTheory.ZF.exists_compositionInjection
     (ModelTransfer.project_models_iff.mp hM) (KuratowskiZF.interpretation hM) hf hg)
 
-def subsetSentence : Source.Sentence := ((Source.SetLanguage.subset (0 : Fin 3) 1).imp
-  ((small 1 2).imp (small 0 2))).close
-
-def imageSentence : Source.Sentence := ((permutation (0 : Fin 5) 1).imp
-  ((ForcingStabilizerTransport.image 1 2 3).imp ((small 2 4).imp (small 3 4)))).close
-
-theorem subset_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence subsetSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hAB hB
-  exact (small_semantics (M := M) env 0 2).mpr (small_subset hM
-    ((ForcingLabelPermutations.subset_semantics (M := M) env 0 1).mp hAB) ((small_semantics (M := M) env 1 2).mp hB))
-
-theorem image_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence imageSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hr him hJ
-  exact (small_semantics (M := M) env 3 4).mpr (small_image hM
-    ((permutation_semantics (M := M) env 0 1).mp hr)
-    ((ForcingStabilizerTransport.image_semantics (M := M) env 1 2 3).mp him)
-    ((small_semantics (M := M) env 2 4).mp hJ))
-
-theorem subset_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence subsetSentence) :=
-  ModelTransfer.derives (fun _ hM => subset_models hM)
-
-theorem image_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence imageSentence) :=
-  ModelTransfer.derives (fun _ hM => image_models hM)
-
 end PPAC.Migration.ForcingSupportSize

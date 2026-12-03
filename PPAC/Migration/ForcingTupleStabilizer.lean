@@ -34,12 +34,6 @@ theorem finite_conjunction {n m : Nat} (env : Fin m → M.Carrier .set) (fs : Fi
 def tupleHS {n m : Nat} (rho : Fin 7 → Fin m) (G P F : Fin m) (v : Fin n → Fin m) : Formula m :=
   ForcingSound.conjunction ((List.finRange n).map (fun j => ForcingHS.hs actionFormula rho G P F (v j)))
 
-theorem tupleHS_semantics {n m : Nat} (env : Fin m → M.Carrier .set) (rho : Fin 7 → Fin m)
-    (G P F : Fin m) (v : Fin n → Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (tupleHS rho G P F v) ↔
-      ∀ j, ForcingHS.HS actionFormula (fun i => env (rho i)) (env G) (env P) (env F) (env (v j)) := by
-  simp only [tupleHS,finite_conjunction,ForcingHS.hs_semantics (M := M)]
-
 def tupleFixed {n m : Nat} (rho : Fin 7 → Fin m) (G P : Fin m) (v : Fin n → Fin m) (S : Fin m) : Formula m :=
   .all ((Formula.mem (Fin.last m) S.castSucc).iff ((Formula.mem (Fin.last m) G.castSucc).conj
     (ForcingSound.conjunction ((List.finRange n).map (fun j =>
@@ -131,37 +125,5 @@ theorem separation_support (hM : FirstOrder.Theory.Models M nativeZF) (aenv : Fi
   · simpa only [Fin.lastCases_last] using h (Fin.last n)
   · intro j
     simpa only [Fin.lastCases_castSucc] using h j.castSucc
-
-def sentence {n m : Nat} (rho : Fin 7 → Fin m) (I K B w G F : Fin m) (v : Fin n → Fin m) : Source.Sentence :=
-  ((ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).imp
-    ((ForcingLabelPermutations.carrier I G).imp ((ForcingNormalFilter.normal I G F).imp
-      ((tupleHS rho G (rho 6) F v).imp (.ex
-        ((ForcingConjugationGraph.subgroup I.castSucc G.castSucc (Fin.last m)).conj
-          ((Formula.mem (Fin.last m) F.castSucc).conj
-            (tupleFixed (paramsUp rho) G.castSucc (rho 6).castSucc (fun j => (v j).castSucc) (Fin.last m))))))))).close
-
-theorem models {n m : Nat} (rho : Fin 7 → Fin m) (I K B w G F : Fin m) (v : Fin n → Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence (sentence rho I K B w G F v)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hG hF hv
-  obtain ⟨S,hS,hSF,hST⟩ := exists_tuple hM (fun j => env (rho j))
-    ((ForcingProductFamily.presentation_semantics (M := M) env (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).mp hp)
-    ((ForcingLabelPermutations.carrier_semantics (M := M) env I G).mp hG)
-    ((ForcingNormalFilter.normal_semantics (M := M) env I G F).mp hF)
-    (fun j => env (v j)) ((tupleHS_semantics (M := M) env rho G (rho 6) F v).mp hv)
-  refine ⟨S,?_,?_,?_⟩
-  · apply (ForcingConjugationGraph.subgroup_semantics (M := M) (Fin.lastCases S env)
-      I.castSucc G.castSucc (Fin.last m)).mpr
-    simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hS
-  · simpa only [Formula.Realize,Fin.lastCases_last,Fin.lastCases_castSucc,
-      Definitional.Project.FirstOrderSemantics.reduct] using hSF
-  · apply (tupleFixed_semantics (M := M) (Fin.lastCases S env) (paramsUp rho) G.castSucc (rho 6).castSucc
-      (fun j => (v j).castSucc) (Fin.last m)).mpr
-    simpa only [paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc] using hST
-
-theorem kernel_certificate {n m : Nat} (rho : Fin 7 → Fin m) (I K B w G F : Fin m) (v : Fin n → Fin m) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (sentence rho I K B w G F v)) :=
-  ModelTransfer.derives (fun _ hM => models rho I K B w G F v hM)
 
 end PPAC.Migration.ForcingTupleStabilizer

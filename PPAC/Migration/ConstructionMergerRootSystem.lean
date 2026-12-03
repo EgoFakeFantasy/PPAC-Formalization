@@ -1,13 +1,12 @@
 /- Pinned CompleteRounds.snoc_cones_disjoint / root_system / cone_realization.
 Reuse existing internal normal forms, word induction and snoc_cone_intersection.
 RootSystem quantifies every actual extension element, not only old factors. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionRoundSource
 import PPAC.Migration.ConstructionMergerWordCones
 
 namespace PPAC.Migration.ConstructionMergerRootSystem
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw (Raw Carrier Old Cons)
 open ConstructionProbeLetters (Representatives)
 open ConstructionMergerCopyCones (Reaches)
@@ -20,11 +19,7 @@ open ConstructionBaseMonoid (AdditionGraph Divides)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def disjointAt {m : Nat} (W G x y z : Fin m) : Project.Formula 1 m :=
   .neg (.conj (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W G x z))
@@ -181,45 +176,13 @@ def rootSystem {m : Nat} (n P W G O roots : Fin m) : Project.Formula 1 m :=
   G.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin (m+4)).succ.succ.succ.succ.succ (0 : Fin
   (m+4)).succ.succ.succ.succ.succ (0 : Fin (m+9)))))))))))))))))))))))
 
-theorem rootSystem_freeClosed {m : Nat} (n P W G O roots : Fin m) :
-    (rootSystem n P W G O roots).FreeClosed := by
-  simp -implicitDefEqProofs [rootSystem,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq,ConstructionMergerRelations.start_freeClosed,ConstructionProbeCones.joinProperty_freeClosed]
-
-theorem rootSystem_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (n P W G O roots : Fin m) :
-    Project.Formula.satisfies env (rootSystem n P W G O roots) ↔ RootSystem (env.bound n) (env.bound P) (env.bound W) (env.bound G) (env.bound O) (env.bound roots) := by
-  simp only [rootSystem,RootSystem,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),ConstructionMergerRelations.start_semantics hM,ForcingDiagramOrder.product_semantics (M := M),ConstructionBaseMonoid.divides_semantics (M := M),ConstructionProbeCones.joinProperty_semantics hM]
-  rfl
-
-
-def rootSystemSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 12 (.imp (Project.Formula.isOmega (.bound (0 : Fin 12))) (.imp
-    (Project.Formula.isEmpty (.bound (5 : Fin 12))) (.imp (.mem (.bound (5 : Fin 12)) (.bound (0 : Fin 12)))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (2 : Fin 12) (3 : Fin 12) (4 : Fin
-    12))) (.imp (ConstructionOperationSource.merger (0 : Fin 12) (1 : Fin 12) (2 : Fin 12) (3 : Fin 12) (4 :
-    Fin 12) (5 : Fin 12) (6 : Fin 12) (7 : Fin 12) (8 : Fin 12) (9 : Fin 12) (10 : Fin 12) (11 : Fin 12))
-    (rootSystem (1 : Fin 12) (6 : Fin 12) (7 : Fin 12) (8 : Fin 12) (10 : Fin 12) (11 : Fin 12))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,Project.Formula.isEmpty,ConstructionOperationSource.merger_freeClosed,rootSystem_freeClosed]
-
-theorem rootSystem_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence rootSystemSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) rootSystemSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionOperationSource.merger_semantics hM,rootSystem_semantics hM]
-  exact fun hw hz hzw hm hSource => root_system hM hw hz hzw hm hSource
-
-theorem rootSystem_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence rootSystemSentence) := ModelTransfer.derives (fun _ hM => rootSystem_models hM)
+interpret_project_formula rootSystem {m} (n P W G O roots) ↔ RootSystem
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.extensionalEq, ConstructionMergerRelations.start_freeClosed,
+    ConstructionProbeCones.joinProperty_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    ConstructionMergerRelations.start_semantics hM, ForcingDiagramOrder.product_semantics (M := M),
+    ConstructionBaseMonoid.divides_semantics (M := M), ConstructionProbeCones.joinProperty_semantics hM]
 
 /-- The actual mapped P and roots used by the selected successor. -/
 def Realized (n P f W G O roots : M.Carrier .set) : Prop :=
@@ -239,52 +202,5 @@ theorem of_provenance (hM : FirstOrder.Theory.Models M nativeZF)
   · obtain ⟨en,ep⟩ := ConstructionRequestSchedule.merger_code_injective hCode hCode'
     subst n'; subst P'
     exact ⟨PN,hGraph,root_system hM hw hz hzw hm hMerger⟩
-
-def realized {m : Nat} (n P f W G O roots : Fin m) : Project.Formula 1 m :=
-  (.existsE (.conj (ConstructionMergerPrescriptionMapSyntax.graph P.succ f.succ (0 : Fin (m+1))) (rootSystem
-  n.succ (0 : Fin (m+1)) W.succ G.succ O.succ roots.succ)))
-
-theorem realized_freeClosed {m : Nat} (n P f W G O roots : Fin m) :
-    (realized n P f W G O roots).FreeClosed := by
-  simp -implicitDefEqProofs [realized,Definitional.Formula.FreeClosed,ConstructionMergerPrescriptionMapSyntax.graph_freeClosed,rootSystem_freeClosed]
-
-theorem realized_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (n P f W G O roots : Fin m) :
-    Project.Formula.satisfies env (realized n P f W G O roots) ↔ Realized (env.bound n) (env.bound P) (env.bound f) (env.bound W) (env.bound G) (env.bound O) (env.bound roots) := by
-  simp only [realized,Realized,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    
-    ConstructionMergerPrescriptionMapSyntax.graph_semantics hM,rootSystem_semantics hM]
-  rfl
-
-
-def realizedSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 16 (.imp (Project.Formula.isOmega (.bound (0 : Fin 16))) (.imp
-    (Project.Formula.isEmpty (.bound (1 : Fin 16))) (.imp (.mem (.bound (1 : Fin 16)) (.bound (0 : Fin 16)))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (4 : Fin 16) (5 : Fin 16) (6 : Fin
-    16))) (.imp (.neg (Project.Formula.extensionalEq (.bound (1 : Fin 16)) (.bound (2 : Fin 16)))) (.imp
-    (ConstructionRequestSchedule.mergerCode (2 : Fin 16) (14 : Fin 16) (15 : Fin 16) (3 : Fin 16)) (.imp
-    (ConstructionRoundSource.provenance (0 : Fin 16) (1 : Fin 16) (2 : Fin 16) (3 : Fin 16) (4 : Fin 16) (5
-    : Fin 16) (6 : Fin 16) (7 : Fin 16) (8 : Fin 16) (9 : Fin 16) (10 : Fin 16) (11 : Fin 16) (12 : Fin 16)
-    (13 : Fin 16)) (realized (14 : Fin 16) (15 : Fin 16) (8 : Fin 16) (9 : Fin 16) (10 : Fin 16) (12 : Fin
-    16) (13 : Fin 16))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,Project.Formula.isEmpty,Project.Formula.extensionalEq,ConstructionRequestSchedule.mergerCode_freeClosed,ConstructionRoundSource.provenance_freeClosed,realized_freeClosed]
-
-theorem realized_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence realizedSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) realizedSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),ConstructionRequestSchedule.mergerCode_semantics hM,ConstructionRoundSource.provenance_semantics hM,realized_semantics hM]
-  exact fun hw hz hzw hm hne hCode hSource => of_provenance hM hw hz hzw hm hne hCode hSource
-
-theorem realized_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence realizedSentence) := ModelTransfer.derives (fun _ hM => realized_models hM)
 
 end PPAC.Migration.ConstructionMergerRootSystem

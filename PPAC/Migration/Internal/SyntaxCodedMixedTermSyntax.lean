@@ -15,31 +15,15 @@ def input {m} (w R S a b c d n : Fin m) : Formula m :=
 
 def existsOutput {m} (w R S a b c d n : Fin m) : Formula m := .ex (substituted w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m))
 
-def uniqueOutput {m} (w R S a b c d n q : Fin m) : Formula m := .all
-  ((substituted w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)).imp (.equal (Fin.last m) q.castSucc))
-
-def fiber {m} (w R S a b c d n : Fin m) : Formula m := .ex
-  ((substituted w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)).conj (uniqueOutput w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc (Fin.last m)))
-
 theorem substituted_rename {m k} (w R S a b c d n q : Fin m) (ρ : Fin m → Fin k) :
     (substituted w R S a b c d n q).rename ρ = substituted (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
   simp only [substituted, body, Formula.rename, SyntaxMixedImageCodeSyntax.encodings_rename, SyntaxMixedTermSyntax.substituted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem input_rename {m k} (w R S a b c d n : Fin m) (ρ : Fin m → Fin k) :
-    (input w R S a b c d n).rename ρ = input (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
-  simp only [input, Formula.rename, SyntaxMixedImageCodeSyntax.termLists_rename, SyntaxTermSyntax.term_rename]
+derive_rename input {m k} (w R S a b c d n) with ρ using
+  [Formula.rename, SyntaxMixedImageCodeSyntax.termLists_rename, SyntaxTermSyntax.term_rename]
 
-theorem existsOutput_rename {m k} (w R S a b c d n : Fin m) (ρ : Fin m → Fin k) :
-    (existsOutput w R S a b c d n).rename ρ = existsOutput (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
-  simp only [existsOutput, Formula.rename, substituted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem uniqueOutput_rename {m k} (w R S a b c d n q : Fin m) (ρ : Fin m → Fin k) :
-    (uniqueOutput w R S a b c d n q).rename ρ = uniqueOutput (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) (ρ q) := by
-  simp only [uniqueOutput, Formula.rename, substituted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem fiber_rename {m k} (w R S a b c d n : Fin m) (ρ : Fin m → Fin k) :
-    (fiber w R S a b c d n).rename ρ = fiber (ρ w) (ρ R) (ρ S) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
-  simp only [fiber, Formula.rename, substituted_rename, uniqueOutput_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsOutput {m k} (w R S a b c d n) with ρ using
+  [Formula.rename, substituted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_substituted {m} {Γ : Context m} (w R S a b c d n q r s : Fin m)
     (he : Derives Γ (SyntaxMixedImageCodeSyntax.encodings w r s a b c d R S))

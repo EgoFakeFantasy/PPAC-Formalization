@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectSyntaxRenameIdentity
+import PPAC.Migration.Internal.SyntaxIdentityInduction
 
 /-! 两幅完整实际索引图的纯对象复合关系；三个作用域均显式保留。 -/
 namespace PPAC.Migration.Internal.SyntaxComposeSyntax
@@ -16,14 +16,8 @@ def composed {m} (w r t a c e g : Fin m) : Formula m :=
 def existsGraph {m} (w r t a c e : Fin m) : Formula m := .ex
   (composed w.castSucc r.castSucc t.castSucc a.castSucc c.castSucc e.castSucc (Fin.last m))
 
-def graphFiber {m} (w r t a c e : Fin m) : Formula m := .ex
-  ((composed w.castSucc r.castSucc t.castSucc a.castSucc c.castSucc e.castSucc (Fin.last m)).conj
-    (.all ((composed w.castSucc.castSucc r.castSucc.castSucc t.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc e.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
-
-theorem value_rename {m k} (r t i j : Fin m) (ρ : Fin m → Fin k) :
-    (value r t i j).rename ρ = value (ρ r) (ρ t) (ρ i) (ρ j) := by
-  simp only [value, Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename value {m k} (r t i j) with ρ using
+  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_rel {m} (ρ : Fin 2 → Fin m) (i j : Fin m) :
     rel matrix ρ i j = value (ρ 0) (ρ 1) i j := by
@@ -41,18 +35,12 @@ theorem matrix_rel {m} (ρ : Fin 2 → Fin m) (i j : Fin m) :
     exact Fin.lastCases_last
   simp only [rel, Source.SetLanguage.relation, matrix, value_rename, h0, h1, h2, h3]
 
-theorem composed_rename {m k} (w r t a c e g : Fin m) (ρ : Fin m → Fin k) :
-    (composed w r t a c e g).rename ρ = composed (ρ w) (ρ r) (ρ t) (ρ a) (ρ c) (ρ e) (ρ g) := by
+derive_rename composed {m k} (w r t a c e g : Fin m) (ρ : Fin m → Fin k) by
   simp only [composed, Formula.rename, indexMap_rename, RelationGraphSyntax.edgeLaw_rename]
   rfl
 
-theorem existsGraph_rename {m k} (w r t a c e : Fin m) (ρ : Fin m → Fin k) :
-    (existsGraph w r t a c e).rename ρ = existsGraph (ρ w) (ρ r) (ρ t) (ρ a) (ρ c) (ρ e) := by
-  simp only [existsGraph, Formula.rename, composed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem graphFiber_rename {m k} (w r t a c e : Fin m) (ρ : Fin m → Fin k) :
-    (graphFiber w r t a c e).rename ρ = graphFiber (ρ w) (ρ r) (ρ t) (ρ a) (ρ c) (ρ e) := by
-  simp only [graphFiber, Formula.rename, composed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsGraph {m k} (w r t a c e) with ρ using
+  [Formula.rename, composed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_value {m} {Γ : Context m} (r t i j k : Fin m)
     (hr : Derives Γ (edge r i k)) (ht : Derives Γ (edge t k j)) : Derives Γ (value r t i j) := by

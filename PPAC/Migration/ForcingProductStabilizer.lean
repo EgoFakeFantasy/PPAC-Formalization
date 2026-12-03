@@ -5,7 +5,6 @@ import PPAC.Migration.ForcingProductCovariance
 
 namespace PPAC.Migration.ForcingProductStabilizer
 open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
 open Source.SetLanguage (args2)
 open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
@@ -47,28 +46,5 @@ theorem subgroup (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Car
     exact ⟨t, (hS t).mpr ⟨ht, c, (mapRel_action v t c).mpr hc,
       ForcingNameConjugacy.composition hM (ForcingProductFamily.action_permutation ha).1
         (ForcingProductFamily.action_permutation hb).1 habc hhbFix hgaFix⟩, hght⟩
-
-def sentence : Source.Sentence :=
-  let rho : Fin 7 → Fin 14 := fun i => ⟨i.val, Nat.lt_trans i.isLt (by decide)⟩
-  ((ForcingProductFamily.presentation (0 : Fin 14) 7 8 9 10 1 2 3 4 5 6).imp
-    ((ForcingLabelPermutations.carrier (7 : Fin 14) 11).imp
-      ((ForcingNames.isName (6 : Fin 14) 12).imp
-        ((ForcingStabilizer.stabilizer actionFormula rho 11 6 12 13).imp
-          (ForcingConjugationGraph.subgroup (7 : Fin 14) 11 13))))).close
-
-theorem models (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence sentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hG hn hS
-  let rho : Fin 7 → Fin 14 := fun i => ⟨i.val, Nat.lt_trans i.isLt (by decide)⟩
-  apply (ForcingConjugationGraph.subgroup_semantics (M := M) env 7 11 13).mpr
-  exact subgroup hM (fun i => env (rho i))
-    ((ForcingProductFamily.presentation_semantics (M := M) env 0 7 8 9 10 1 2 3 4 5 6).mp hp)
-    ((ForcingLabelPermutations.carrier_semantics (M := M) env 7 11).mp hG)
-    ((ForcingNames.isName_semantics (M := M) env 6 12).mp hn)
-    ((ForcingStabilizer.stabilizer_semantics (M := M) env actionFormula rho 11 6 12 13).mp hS)
-
-theorem kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence sentence) :=
-  ModelTransfer.derives (fun _ hM => models hM)
 
 end PPAC.Migration.ForcingProductStabilizer

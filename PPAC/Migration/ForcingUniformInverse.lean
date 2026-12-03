@@ -7,9 +7,7 @@ import PPAC.Migration.ForcingCheckOrdinal
 import PPAC.Migration.ForcingLocalList
 
 namespace PPAC.Migration.ForcingUniformInverse
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ReplacementPredicates (paramsUp rel)
 open ForcingAtomicRelations (Forces forces)
@@ -17,11 +15,7 @@ open ForcingAtomicBasic (PreorderOn)
 open ForcingMapConditions (MapRel)
 open ForcingCheckName (Checked checkName)
 open ForcingRawRank (Ordinal ordinal_semantics)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def LeastValue {k : Nat} (R : Formula (k+2)) (lp : Fin k → M.Carrier .set)
     (P X f p x i : M.Carrier .set) : Prop :=
@@ -303,73 +297,5 @@ theorem relation_total (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   intro s hs hsr
   exact ⟨s,hs,hpre.1 s hs,j,nj,hnj,ForcingAtomicBasic.eq_refl hM hpre nj s hs,
     least_mono hM hpre hs hsr hj⟩
-
-def denseLeastResult {k n : Nat} (R : Formula (k+2)) (lp : Fin k → Fin n)
-    (P X f q x : Fin n) : Formula n :=
-  let up2 : Fin n → Fin (n+2) := fun a => a.castSucc.castSucc
-  .ex ((Formula.mem (Fin.last n) P.castSucc).conj
-    ((rel R (paramsUp lp) (Fin.last n) q.castSucc).conj
-      (.ex (leastValue R (fun a => up2 (lp a)) (up2 P) (up2 X) (up2 f)
-        (Fin.last n).castSucc (up2 x) (Fin.last (n+1))))))
-
-def sentence {k n : Nat} (R : Formula (k+2)) (lp : Fin k → Fin n)
-    (P X f q x : Fin n) : Source.Sentence :=
-  ((ForcingAtomicBasic.preorder R lp P).imp ((Formula.mem q P).imp
-    ((OrdinalSyntax.ordinal X).imp
-      ((Formula.ex (possible R (paramsUp lp) P.castSucc X.castSucc f.castSucc
-        q.castSucc x.castSucc (Fin.last n))).imp (denseLeastResult R lp P X f q x))))).close
-
-theorem models {k n : Nat} (R : Formula (k+2)) (lp : Fin k → Fin n)
-    (P X f q x : Fin n) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (sentence R lp P X f q x)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env
-  change Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env _
-  simp only [Formula.Realize,ForcingAtomicBasic.preorder_semantics (M := M),
-    ordinal_semantics (M := M),possible_semantics (M := M),paramsUp,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  intro hpre hq hX hne
-  obtain ⟨r,hr,hrq,i,hi⟩ := dense_least hM R (fun a => env (lp a)) (env P) (env X)
-    (env f) (env q) (env x) hpre hq hX hne
-  simp only [denseLeastResult,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
-    leastValue_semantics (M := M),paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨r,hr,hrq,i,hi⟩
-
-theorem kernel_certificate {k n : Nat} (R : Formula (k+2)) (lp : Fin k → Fin n)
-    (P X f q x : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (sentence R lp P X f q x)) :=
-  ModelTransfer.derives (fun _ hM => models R lp P X f q x hM)
-
-def lawsSentence {k n : Nat} (R : Formula (k+2)) (lp : Fin k → Fin n)
-    (P X f top p x y z : Fin n) : Source.Sentence :=
-  ((ForcingAtomicBasic.preorder R lp P).imp ((Formula.mem top P).imp
-    ((Formula.all ((Formula.mem (Fin.last n) P.castSucc).imp
-      (rel R (paramsUp lp) (Fin.last n) top.castSucc))).imp
-    ((Source.SetLanguage.functionOn f X).imp ((Formula.mem p P).imp
-      (((holds R lp P X f top p x y).imp ((holds R lp P X f top p x z).imp
-        (forces true R lp P y z p))).conj
-      ((holds R lp P X f top p x z).imp ((holds R lp P X f top p y z).imp
-        (forces true R lp P x y p))))))))).close
-
-theorem laws_models {k n : Nat} (R : Formula (k+2)) (lp : Fin k → Fin n)
-    (P X f top p x y z : Fin n) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (lawsSentence R lp P X f top p x y z)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env
-  change Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env _
-  simp only [Formula.Realize,ForcingAtomicBasic.preorder_semantics (M := M),
-    ForcingMapConditions.rel_semantics (M := M),ForcingConditionGraphs.functionOn_semantics (M := M),
-    holds_semantics (M := M),ForcingAtomicRelations.forces_semantics (M := M),
-    paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
-  intro hpre ht htop hf hp
-  exact ⟨fun hy hz => relation_one hM hpre hp hy hz,
-    fun hx hy => relation_inj hM hpre ht htop hf hp hx hy⟩
-
-theorem laws_kernel_certificate {k n : Nat} (R : Formula (k+2)) (lp : Fin k → Fin n)
-    (P X f top p x y z : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (lawsSentence R lp P X f top p x y z)) :=
-  ModelTransfer.derives (fun _ hM => laws_models R lp P X f top p x y z hM)
 
 end PPAC.Migration.ForcingUniformInverse

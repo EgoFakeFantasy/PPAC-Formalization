@@ -29,8 +29,7 @@ theorem formula_query_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w :
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (SyntaxNumerals.exists_numeral (ZFContext.add hZ E) 1 w (add hw E))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 6 w env Fin.castSucc) (lift hn)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hq : Derives Δ (ProjectionExprQuery.query formulaProjection w.castSucc (fun j => (env j).castSucc)) :=
       of_eq (ProjectionExprQuery.query_rename formulaProjection w env Fin.castSucc) (under (Derives.hyp (Γ := Context.add E Γ) (Or.inl rfl)) B)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -43,8 +42,7 @@ theorem formula_query_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w :
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename 6 w env Fin.castSucc) (lift hn)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hq := Derives.impE (.conjR (formula_query_at_one (ZFContext.under (ZFContext.add hZ E) B) _ _ _ hw1 hn1 (.conjL hB))) (.conjR hB)
     exact of_eq (ProjectionExprQuery.query_rename formulaProjection w env Fin.castSucc).symm hq

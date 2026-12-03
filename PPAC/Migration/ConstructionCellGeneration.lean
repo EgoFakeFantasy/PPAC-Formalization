@@ -2,13 +2,12 @@
 Restrict the actual multiplication with native ZF.exists_restriction, then
 reuse the actual presentedLift and presentedHom_ext, exactly as in the source.
 This is an ordinary submonoid: no factor/join closure is silently required. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerWordTransport
 import PPAC.Migration.ConstructionConservativeHull
 
 namespace PPAC.Migration.ConstructionCellGeneration
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionConservativeHull (MulClosed ProductGraph)
 open ConstructionRealCuts (Subset)
 open ConstructionProbeLetters (Representatives)
@@ -18,12 +17,8 @@ open ConstructionProbePushout (Hom)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (Unit Associative)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Submonoid (W G unit S : M.Carrier .set) : Prop :=
   Subset S W ∧ (Project.FirstOrderSemantics.reduct M).mem unit S ∧ MulClosed S G
@@ -200,40 +195,15 @@ def submonoid {m : Nat} (W G unit S : Fin m) : Project.Formula 1 m :=
     (.mem (.bound 0) (.bound W.succ))))
     (.conj (.mem (.bound unit) (.bound S)) (ConstructionConservativeHull.mulClosed S G))
 
-theorem submonoid_freeClosed {m : Nat} (W G unit S : Fin m) :
-    (submonoid W G unit S).FreeClosed := by
-  simp [submonoid,Definitional.Formula.FreeClosed,ConstructionConservativeHull.mulClosed_freeClosed]
-
-theorem submonoid_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (W G unit S : Fin m) :
-    Project.Formula.satisfies env (submonoid W G unit S) ↔
-      Submonoid (env.bound W) (env.bound G) (env.bound unit) (env.bound S) := by
-  simp only [submonoid,Submonoid,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ConstructionConservativeHull.mulClosed_semantics hM]
-  rfl
-
-def generated {m : Nat} (D I W G unit O P : Fin m) : Project.Formula 1 m :=
-  .forallE (.imp (submonoid W.succ G.succ unit.succ 0)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo O.succ D.succ 0))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo P.succ I.succ 0))
-        (Project.Formula.extensionalEq (.bound 0) (.bound W.succ)))))
-
-theorem generated_freeClosed {m : Nat} (D I W G unit O P : Fin m) :
-    (generated D I W G unit O P).FreeClosed := by
-  simp [generated,Definitional.Formula.FreeClosed,submonoid_freeClosed,
-    ProjectSyntax.freeClosed,Project.Formula.extensionalEq]
-
-theorem generated_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I W G unit O P : Fin m) :
-    Project.Formula.satisfies env (generated D I W G unit O P) ↔
-      Generated (env.bound D) (env.bound I) (env.bound W) (env.bound G) (env.bound unit) (env.bound O) (env.bound P) := by
-  simp only [generated,Generated,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    submonoid_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.mapsTo_semantics (M := M),
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-  rfl
+model_formula_contract submonoid {m} (W G unit S) ↔ Submonoid
+  closed_by by
+    simp [submonoid,Definitional.Formula.FreeClosed,ConstructionConservativeHull.mulClosed_freeClosed]
+  semantics_by by
+    simp only [submonoid,Submonoid,Project.Formula.satisfies_conj_iff,
+      Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
+      Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
+      ConstructionConservativeHull.mulClosed_semantics hM]
+    rfl
 
 /-- Containment of the image of the selected old coefficients. -/
 def ImageIn (coefficients O S : M.Carrier .set) : Prop := ∀ a x,
@@ -252,18 +222,14 @@ def imageIn {m : Nat} (coefficients O S : Fin m) : Project.Formula 1 m :=
     (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ 1 0))
       (.mem (.bound 0) (.bound S.succ.succ)))))
 
-theorem imageIn_freeClosed {m : Nat} (coefficients O S : Fin m) :
-    (imageIn coefficients O S).FreeClosed := by
-  simp [imageIn,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem imageIn_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (coefficients O S : Fin m) :
-    Project.Formula.satisfies env (imageIn coefficients O S) ↔
-      ImageIn (env.bound coefficients) (env.bound O) (env.bound S) := by
-  simp only [imageIn,ImageIn,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+model_formula_contract imageIn {m} (coefficients O S) ↔ ImageIn
+  closed_by by
+    simp [imageIn,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  semantics_by by
+    simp only [imageIn,ImageIn,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
+      Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
+      GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
+    rfl
 
 def closureMember {m : Nat} (I W G unit O P coefficients x : Fin m) : Project.Formula 1 m :=
   .conj (.mem (.bound x) (.bound W))
@@ -272,21 +238,16 @@ def closureMember {m : Nat} (I W G unit O P coefficients x : Fin m) : Project.Fo
         (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo P.succ I.succ 0))
           (.mem (.bound x.succ) (.bound 0))))))
 
-theorem closureMember_freeClosed {m : Nat} (I W G unit O P coefficients x : Fin m) :
-    (closureMember I W G unit O P coefficients x).FreeClosed := by
-  simp [closureMember,Definitional.Formula.FreeClosed,submonoid_freeClosed,imageIn_freeClosed,ProjectSyntax.freeClosed]
-
-theorem closureMember_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (I W G unit O P coefficients x : Fin m) :
-    Project.Formula.satisfies env (closureMember I W G unit O P coefficients x) ↔
-      ClosureMember (env.bound I) (env.bound W) (env.bound G) (env.bound unit)
-        (env.bound O) (env.bound P) (env.bound coefficients) (env.bound x) := by
-  simp only [closureMember,ClosureMember,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    submonoid_semantics hM,imageIn_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.mapsTo_semantics (M := M)]
-  rfl
+model_formula_contract closureMember {m} (I W G unit O P coefficients x) ↔ ClosureMember
+  closed_by by
+    simp [closureMember,Definitional.Formula.FreeClosed,submonoid_freeClosed,imageIn_freeClosed,ProjectSyntax.freeClosed]
+  semantics_by by
+    simp only [closureMember,ClosureMember,Project.Formula.satisfies_conj_iff,
+      Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
+      Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
+      submonoid_semantics hM,imageIn_semantics hM,
+      GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.mapsTo_semantics (M := M)]
+    rfl
 
 /-- Native Separation constructs the actual least submonoid. Thus
 ClosureMember is not an assumed or external closure operation. -/
@@ -335,97 +296,5 @@ theorem closure_mono {I W G unit O P coefficients larger x : M.Carrier .set}
     (hSubset : Subset coefficients larger) (hx : ClosureMember I W G unit O P coefficients x) :
     ClosureMember I W G unit O P larger x :=
   ⟨hx.1,fun S hs ho hn => hx.2 S hs (fun a y ha hay => ho a y (hSubset a ha) hay) hn⟩
-
-/-- All presentations and all internal submonoids are quantified in native ZF. -/
-def mergerSentence {m : Nat} (w n zero D mul e P C L projection A W T B G unit O roots : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero))
-      (.imp (.mem (.bound zero) (.bound w)) (.imp (ConstructionMergerPushout.presentation w n zero D mul e P C L projection A W T B G unit O roots)
-        (.conj (generated D n W G unit O roots)
-          (.forallE (.imp (.mem (.bound 0) (.bound W.succ))
-            (closureMember n.succ W.succ G.succ unit.succ O.succ roots.succ D.succ 0))))))))
-  freeClosed := by
-    simp [Definitional.Formula.FreeClosed,Project.Formula.isOmega,Project.Formula.isInductive,Project.Formula.isSuccessor,Project.Formula.isEmpty,
-      ConstructionMergerPushout.presentation_freeClosed,generated_freeClosed,closureMember_freeClosed]
-
-theorem merger_models {m : Nat} (w n zero D mul e P C L projection A W T B G unit O roots : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (mergerSentence w n zero D mul e P C L projection A W T B G unit O roots)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (mergerSentence w n zero D mul e P C L projection A W T B G unit O roots)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ConstructionMergerPushout.presentation_semantics hM,generated_semantics hM,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_forall_iff,closureMember_semantics hM]
-  intro hw hz hzw hA
-  have hg := merger_generated hM hA hw hz hzw
-  exact ⟨hg,fun _ hx => mem_closure hg hA.old_hom.1 hx⟩
-
-theorem merger_kernel_certificate {m : Nat} (w n zero D mul e P C L projection A W T B G unit O roots : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (mergerSentence w n zero D mul e P C L projection A W T B G unit O roots)) :=
-  ModelTransfer.derives (fun _ hM => merger_models w n zero D mul e P C L projection A W T B G unit O roots hM)
-
-/-- All presentations and all internal submonoids are quantified in native ZF. -/
-def probeSentence {m : Nat} (w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero))
-      (.imp (.mem (.bound zero) (.bound w)) (.imp (ConstructionProbePushoutSyntax.presentation w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)
-        (.conj (generated D w W G unit O P)
-          (.forallE (.imp (.mem (.bound 0) (.bound W.succ))
-            (closureMember w.succ W.succ G.succ unit.succ O.succ P.succ D.succ 0))))))))
-  freeClosed := by
-    simp [Definitional.Formula.FreeClosed,Project.Formula.isOmega,Project.Formula.isInductive,Project.Formula.isSuccessor,Project.Formula.isEmpty,
-      ConstructionProbePushoutSyntax.presentation_freeClosed,generated_freeClosed,closureMember_freeClosed]
-
-theorem probe_models {m : Nat} (w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (probeSentence w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (probeSentence w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ConstructionProbePushoutSyntax.presentation_semantics hM,generated_semantics hM,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_forall_iff,closureMember_semantics hM]
-  intro hw hz hzw hA
-  have hg := probe_generated hM hA hw hz hzw
-  exact ⟨hg,fun _ hx => mem_closure hg hA.old_map hx⟩
-
-theorem probe_kernel_certificate {m : Nat} (w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (probeSentence w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)) :=
-  ModelTransfer.derives (fun _ hM => probe_models w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O hM)
-
-/-- Existence of the actual internal closure, from ordinary ZF only. -/
-def closureSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 8
-    (.imp (submonoid 2 3 4 2)
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 5 0 2))
-        (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 6 1 2))
-          (.existsE (.conj (submonoid 3 4 5 0) (.conj (imageIn 8 6 0)
-            (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo 7 2 0))
-              (.forallE (.iff (.mem (.bound 0) (.bound 1))
-                (closureMember 3 4 5 6 7 8 9 0))))))))))
-  freeClosed := by
-    simp [Definitional.Formula.FreeClosed,submonoid_freeClosed,imageIn_freeClosed,
-      closureMember_freeClosed,ProjectSyntax.freeClosed]
-
-theorem closure_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence closureSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) closureSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    submonoid_semantics hM,imageIn_semantics hM,closureMember_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.mapsTo_semantics (M := M)]
-  intro hWhole hO hP
-  obtain ⟨C,hC,ho,hp,hc,_⟩ := exists_closure hM (bound 7) hWhole hO hP
-  exact ⟨C,hC,ho,hp,hc⟩
-
-theorem closure_kernel_certificate : FirstOrder.Derives nativeZF [] (Project.fo_sentence closureSentence) :=
-  ModelTransfer.derives (fun _ hM => closure_models hM)
 
 end PPAC.Migration.ConstructionCellGeneration

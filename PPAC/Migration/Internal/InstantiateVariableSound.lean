@@ -18,14 +18,6 @@ def boundPredecessorFields : Fin 5 → Expr 3 := HornRowFields.five (.literal 2)
 
 def freeIdentityFields : Fin 5 → Expr 3 := HornRowFields.five (.literal 2) (.var 0) (.var 1) (varCode true (.var 2)) (varCode true (.var 2))
 
-theorem boundIdentityFields_head : (boundIdentity 2 true).head = Expr.node (.literal 1) (List.ofFn boundIdentityFields) := rfl
-
-theorem boundPointFields_head : boundPoint.head = Expr.node (.literal 1) (List.ofFn boundPointFields) := rfl
-
-theorem boundPredecessorFields_head : boundPredecessor.head = Expr.node (.literal 1) (List.ofFn boundPredecessorFields) := rfl
-
-theorem freeIdentityFields_head : freeIdentity.head = Expr.node (.literal 1) (List.ofFn freeIdentityFields) := rfl
-
 theorem bound_preserved {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r R idx : Fin m)
     (env : Fin 3 → Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
     (hn : Derives Γ (environmentNat 3 w env)) (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r))
@@ -57,10 +49,8 @@ theorem bound_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r R idx
 
 theorem successor_from_variable_graph {m a} {Γ : Context m} (j : Fin a) (w idx : Fin m) (env : Fin a → Fin m)
     (hg : Derives Γ (graph (.succ (.var j)) w env idx)) : Derives Γ (successor idx (env j)) := by
-  let B := (graph (.var j) w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (successor idx.castSucc (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hg
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := (graph (.var j) w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (successor idx.castSucc (Fin.last m))
+    from hg in Δ : Γ
   have hs := FreeWeakenValueSyntax.successor_input_subst idx.castSucc (Fin.last m) (env j).castSucc (.conjR (.conjL hB)) (.conjR hB)
   exact of_eq (successor_rename idx (env j) Fin.castSucc).symm hs
 
@@ -100,9 +90,8 @@ theorem application_bound_preserved {m} {Γ : Context m} (hZ : ZFContext.Evidenc
   let Δ := Context.add B (raisedContext 3 Γ)
   apply HornApplicationRules.eliminate_application rule w r R _ ha
   have hZ1 := HornBinderRules.zf_body 3 hZ B
-  have hw1 := of_eq (omega_rename w (old 3)) (HornBinderRules.under_body 3 hw B)
-  have hc1 := of_eq (SyntaxNodeSyntax.constructor_rename 5 1 w xs r (old 3)) (HornBinderRules.under_body 3 hc B)
-  have hv1 := of_eq (SyntaxVariableSyntax.code_rename true w idx (xs 3) (old 3)) (HornBinderRules.under_body 3 hv B)
+  move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
+    hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := bound_preserved hZ1 _ _ _ _ _ _ hw1 (.conjL hB) hc1 hv1 (.conjR (.conjR hB))
   exact of_eq (boundValue_rename w (xs 1) (xs 2) idx (xs 3) (xs 4) (old 3)).symm ho
@@ -116,9 +105,8 @@ theorem application_bound_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
   let Δ := Context.add B (raisedContext 2 Γ)
   apply HornApplicationRules.eliminate_application rule w r R _ ha
   have hZ1 := HornBinderRules.zf_body 2 hZ B
-  have hw1 := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw B)
-  have hc1 := of_eq (SyntaxNodeSyntax.constructor_rename 5 1 w xs r (old 2)) (HornBinderRules.under_body 2 hc B)
-  have hv1 := of_eq (SyntaxVariableSyntax.code_rename true w idx (xs 3) (old 2)) (HornBinderRules.under_body 2 hv B)
+  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
+    hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := bound_point hZ1 _ _ _ _ _ _ hw1 (.conjL hB) hc1 hv1 (.conjR (.conjR hB))
   exact of_eq (boundValue_rename w (xs 1) (xs 2) idx (xs 3) (xs 4) (old 2)).symm ho
@@ -132,9 +120,8 @@ theorem application_bound_predecessor {m} {Γ : Context m} (hZ : ZFContext.Evide
   let Δ := Context.add B (raisedContext 3 Γ)
   apply HornApplicationRules.eliminate_application rule w r R _ ha
   have hZ1 := HornBinderRules.zf_body 3 hZ B
-  have hw1 := of_eq (omega_rename w (old 3)) (HornBinderRules.under_body 3 hw B)
-  have hc1 := of_eq (SyntaxNodeSyntax.constructor_rename 5 1 w xs r (old 3)) (HornBinderRules.under_body 3 hc B)
-  have hv1 := of_eq (SyntaxVariableSyntax.code_rename true w idx (xs 3) (old 3)) (HornBinderRules.under_body 3 hv B)
+  move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
+    hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := bound_predecessor hZ1 _ _ _ _ _ _ hw1 (.conjL hB) hc1 hv1 (.conjR (.conjR hB))
   exact of_eq (boundValue_rename w (xs 1) (xs 2) idx (xs 3) (xs 4) (old 3)).symm ho
@@ -148,9 +135,8 @@ theorem application_free_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence 
   let Δ := Context.add B (raisedContext 3 Γ)
   apply HornApplicationRules.eliminate_application rule w r R _ ha
   have hZ1 := HornBinderRules.zf_body 3 hZ B
-  have hw1 := of_eq (omega_rename w (old 3)) (HornBinderRules.under_body 3 hw B)
-  have hc1 := of_eq (SyntaxNodeSyntax.constructor_rename 5 1 w xs r (old 3)) (HornBinderRules.under_body 3 hc B)
-  have hv1 := of_eq (SyntaxVariableSyntax.code_rename false w idx (xs 3) (old 3)) (HornBinderRules.under_body 3 hv B)
+  move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
+    hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := free_identity hZ1 _ _ _ _ _ _ hw1 (.conjL hB) hc1 hv1 (.conjR (.conjR hB))
   exact ho

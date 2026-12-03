@@ -19,9 +19,7 @@ theorem diagonal_edge {m} {Γ : Context m} (w r a i : Fin m)
     (hm : Derives Γ (SyntaxIndexMapSyntax.indexMap w r a a)) (hd : Derives Γ (SyntaxRenameTermIdentity.diagonal r))
     (hi : Derives Γ (.mem i a)) : Derives Γ (edge r i i) := by
   have he := GraphProperties.output_exists r a i (.conjL (.conjR hm)) hi
-  let B := edge r.castSucc i.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) he
+  obtain_object B := edge r.castSucc i.castSucc (Fin.last m) from he in Δ : Γ
   have hd1 : Derives Δ (SyntaxRenameTermIdentity.diagonal r.castSucc) := of_eq (SyntaxRenameTermIdentity.diagonal_rename r Fin.castSucc) (under hd B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have eq := SyntaxRenameTermIdentity.diagonal_at _ _ _ hd1 hB
@@ -29,12 +27,8 @@ theorem diagonal_edge {m} {Γ : Context m} (w r a i : Fin m)
 
 theorem code_iff_equal {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w i n q : Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (SyntaxVariableSyntax.code bound w i n)) :
-    Derives Γ ((SyntaxVariableSyntax.code bound w i q).iff (.equal q n)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact SyntaxVariables.unique (ZFContext.add hZ _) bound w i q n (add hw _) (.hyp (Or.inl rfl)) (add hn _)
-  · apply Derives.impI
-    exact HornVariableValue.code_output_subst bound w i n q (eq_symm (.hyp (Or.inl rfl))) (add hn _)
+    Derives Γ ((SyntaxVariableSyntax.code bound w i q).iff (.equal q n)) :=
+  SyntaxTopEnvironmentFields.code_iff_equal hZ bound w i n q hw hn
 
 theorem identity_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c I R i q : Fin m)
     (hI : Derives Γ (SyntaxIdentityMapSyntax.identityCode w a I))
@@ -73,9 +67,7 @@ theorem shift_field {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b B J
   have hm := SyntaxFreeShiftCode.at_graph hZ2 _ _ _ _ (Fin.last m).castSucc hJ2 (.conjL hC)
   have hg := SyntaxFreeShiftGraph.to_graph _ _ _ _ hm
   have he := InsertExistence.exists_insert i.castSucc.castSucc i.castSucc.castSucc (ZFContext.arithmetic hZ2).base.pairing (ZFContext.arithmetic hZ2).base.union
-  let T := successor (Fin.last (m+2)) i.castSucc.castSucc.castSucc
-  let Ξ := Context.add T (Context.image Formula.raise Δ)
-  apply Derives.exE (p := T) he
+  obtain_object T := successor (Fin.last (m+2)) i.castSucc.castSucc.castSucc from he in Ξ : Δ
   have hZ3 := ZFContext.under hZ2 T
   have hi3 : Derives Ξ (.mem i.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc) := under hi2 T
   have hS3 : Derives Ξ (IndexTermImageCodeSyntax.converted false w.castSucc.castSucc.castSucc J.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc B.castSucc.castSucc.castSucc) := of_eq

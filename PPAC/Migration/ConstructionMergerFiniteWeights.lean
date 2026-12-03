@@ -3,6 +3,7 @@ coordinate row on the SAME copies; use existing Raw evaluation on all
 internal lengths, then literal /n and min(cap,product)/n. Consumer:
 copiesHeightCost and Merger Word weights. Complete margin laws are separate.
 No host List, choice of representatives or new recursion backend. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerCoordinateLaws
 import PPAC.Migration.ConstructionProbeHomEvaluationSyntax
 import PPAC.Migration.ConstructionCutDivision
@@ -10,20 +11,14 @@ import PPAC.Migration.ConstructionCutProductUnit
 import PPAC.Migration.ConstructionCutMinimum
 
 namespace PPAC.Migration.ConstructionMergerFiniteWeights
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeLetters (Representatives)
 open ConstructionProbeHomEvaluation (Eval eval_total eval_unique eval_range)
 open ConstructionProbeAction (projected projected_range)
 open ConstructionRealCuts (CutCarrier)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Row (n Coord z f : M.Carrier .set) : Prop := ∀ i c,
   PureKuratowski.PairMember M i c f ↔ (Project.FirstOrderSemantics.reduct M).mem i n ∧ Product Coord i z c
@@ -33,17 +28,11 @@ def row {m : Nat} (n Coord z f : Fin m) : Project.Formula 1 m :=
     (.conj (.mem (.bound 1) (.bound n.succ.succ))
       (ProjectSyntax.encode id (ForcingDiagramOrder.product Coord.succ.succ 1 z.succ.succ 0)))))
 
-theorem row_freeClosed {m : Nat} (n Coord z f : Fin m) : (row n Coord z f).FreeClosed := by
-  simp -implicitDefEqProofs [row,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem row_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (n Coord z f : Fin m) :
-    Project.Formula.satisfies env (row n Coord z f) ↔ Row (env.bound n) (env.bound Coord) (env.bound z) (env.bound f) := by
-  simp only [row,Row,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
+interpret_project_formula row {m} (n Coord z f) ↔ Row
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
     ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
 
 theorem exists_row (hM : FirstOrder.Theory.Models M nativeZF)
     {n L J R Coord z : M.Carrier .set} (hJ : Representatives n L J) (hCoord : MapsTo J R Coord)
@@ -90,20 +79,12 @@ def coordinateEval {m : Nat} (w n R op Id seed Coord z y : Fin m) : Project.Form
         (ConstructionProbeHomEvaluationSyntax.eval w.succ.succ R.succ.succ R.succ.succ R.succ.succ
           op.succ.succ Id.succ.succ Id.succ.succ 0 y.succ.succ)))))
 
-theorem coordinateEval_freeClosed {m : Nat} (w n R op Id seed Coord z y : Fin m) :
-    (coordinateEval w n R op Id seed Coord z y).FreeClosed := by
-  simp -implicitDefEqProofs [coordinateEval,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    row_freeClosed,PureKuratowskiProject.code,ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
-
-theorem coordinateEval_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w n R op Id seed Coord z y : Fin m) :
-    Project.Formula.satisfies env (coordinateEval w n R op Id seed Coord z y) ↔
-      CoordinateEval hM (env.bound w) (env.bound n) (env.bound R) (env.bound op) (env.bound Id)
-        (env.bound seed) (env.bound Coord) (env.bound z) (env.bound y) := by
-  simp only [coordinateEval,CoordinateEval,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.mapsTo_semantics (M := M),
-    Project.Term.eval_bound,row_semantics hM,KuratowskiZF.code_correct hM,ConstructionProbeHomEvaluationSyntax.eval_semantics hM]
-  rfl
+interpret_project_formula coordinateEval {m} (w n R op Id seed Coord z y) ↔ CoordinateEval hM
+  closed_with [ProjectSyntax.freeClosed, row_freeClosed, PureKuratowskiProject.code,
+    ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingSupportSize.mapsTo_semantics (M := M), row_semantics hM, KuratowskiZF.code_correct hM,
+    ConstructionProbeHomEvaluationSyntax.eval_semantics hM]
 
 theorem coordinateEval_total (hM : FirstOrder.Theory.Models M nativeZF)
     {w n L R J K op Id seed Coord z : M.Carrier .set}

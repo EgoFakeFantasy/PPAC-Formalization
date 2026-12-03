@@ -4,19 +4,13 @@ consumed; no arbitrary rank-injectivity assumption or replacement relation. -/
 import PPAC.Migration.ForcingGermPreliminary
 
 namespace PPAC.Migration.ForcingGermEquality
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingProductSymmetry (orderFormula orderFormula_semantics)
 open ForcingPrincipalFilter (EqF)
 open ForcingGermPreliminary (Preliminary preliminary)
 open ForcingCheckName (Checked)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 private theorem checked_value_unique (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (mul : Fin k)
@@ -122,83 +116,5 @@ theorem preliminary_eq_iff (hM : FirstOrder.Theory.Models M nativeZF)
       (ForcingAtomicBasic.condition hM hRankEq) (hLift a hSel) (hLift b hSel')).mp hRankEq
     subst b
     exact hLinks.mpr (ForcingPersistentCodes.same_refl hM env rho mul hm hp hw hChain haCode.1 hd)
-
-
-def equalitySentence {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B one mu history kappa mark H C incoming base zero vertices names rootIndex rootU group d vertex localRoot index U label other tau sigma : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-    (.imp (ConstructionSaturationIndex.hartogs mu I)
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu))
-    (.imp (ConstructionSaturationMergers.allMergers w history kappa)
-    (.imp (ConstructionTowerHistory.row history kappa (rho 0) mul one mark H C incoming base kappa)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G))
-    (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F))
-    (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty top))
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain)
-    (.imp (ConstructionComponentCarrier.code root r rootIndex rootU)
-    (.imp (ForcingTailCodes.carrier rho G F bound w names chain codes)
-    (.imp (Project.Formula.isSetCodedWellOrder PureKuratowskiProject.convention (.bound order) (.bound codes))
-    (.imp (ProjectSyntax.encode id (ForcingOrdinalRanks.ranks (ForcingCohenSelection.liftRelation (ForcingCodeSelection.relation rho I G F mul q bound labels E root w chain codes order) id (rho 0) I (rho 2) w) id codes order (rho 6) ranks))
-    (.imp (ProjectSyntax.encode id (ForcingOrdinalFixed.fixedFamily rho G F group codes ranks))
-    (.imp (ForcingOrdinalTable.table labelSet rankBound tab)
-    (.imp (.mem (.bound d) (.bound (rho 3)))
-    (.imp (ConstructionComponentCarrier.code vertex localRoot index U)
-    (.imp (preliminary rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r id d vertex label tau)
-    (.imp (preliminary rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r id d vertex other sigma)
-    (.iff (ForcingPrincipalFilter.eqF (orderFormula (rho 0) mul) id (rho 6) d localRoot tau sigma)
-      (Project.Formula.extensionalEq (.bound label) (.bound other)))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionSaturationIndex.hartogs_freeClosed,ConstructionSaturationMergers.allMergers_freeClosed,
-      ConstructionTowerHistory.row_freeClosed,ConstructionComponentCofinal.chain_freeClosed,
-      ConstructionComponentCarrier.code_freeClosed,ForcingTailCodes.carrier_freeClosed,
-      ForcingOrdinalTable.table_freeClosed,ForcingGermPreliminary.preliminary_freeClosed,
-      ForcingPrincipalFilter.eqF_freeClosed]
-
-theorem equality_models {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B one mu history kappa mark H C incoming base zero vertices names rootIndex rootU group d vertex localRoot index U label other tau sigma : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (equalitySentence rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B one mu history kappa mark H C incoming base zero vertices names rootIndex rootU group d vertex localRoot index U label other tau sigma)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isSetCodedWellOrder_iff (KuratowskiZF.interpretation hM),
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM,ConstructionSaturationMergers.allMergers_semantics hM,
-    ConstructionTowerHistory.row_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingProductFamily.presentation_semantics (M := M),ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingSupportFilter.filter_semantics (M := M),ForcingWithTopCarrier.empty_semantics (M := M),
-    ConstructionComponentCofinal.chain_semantics hM,ConstructionComponentCarrier.code_semantics hM,
-    ForcingTailCodes.carrier_semantics hM,ForcingOrdinalRanks.ranks_semantics (M := M),
-    ForcingOrdinalFixed.fixedFamily_semantics (M := M),ForcingOrdinalTable.table_semantics hM,
-    ForcingGermPreliminary.preliminary_semantics hM,ForcingPrincipalFilter.eqF_semantics hM]
-  exact preliminary_eq_iff hM hChoice env rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B one mu history kappa mark H C incoming base zero vertices names rootIndex rootU group
-
-theorem equality_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B one mu history kappa mark H C incoming base zero vertices names rootIndex rootU group d vertex localRoot index U label other tau sigma : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (equalitySentence rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B one mu history kappa mark H C incoming base zero vertices names rootIndex rootU group d vertex localRoot index U label other tau sigma))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let witness := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    {bound := Fin.elim0,free := fun _ => witness}
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (equalitySentence rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B one mu history kappa mark H C incoming base zero vertices names rootIndex rootU group d vertex localRoot index U label other tau sigma)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (equalitySentence rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B one mu history kappa mark H C incoming base zero vertices names rootIndex rootU group d vertex localRoot index U label other tau sigma)).mp
-      (equality_models rho I G F mul q bound labels E root w chain codes order ranks selection top rankBound labelSet tab r K B one mu history kappa mark H C incoming base zero vertices names rootIndex rootU group d vertex localRoot index U label other tau sigma hL hChoice)
 
 end PPAC.Migration.ForcingGermEquality

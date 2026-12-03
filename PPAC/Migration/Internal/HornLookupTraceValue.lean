@@ -11,10 +11,7 @@ theorem exists_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin 
   exact of_eq (by simp only [MinimalPredicates.separationExists, existsValue, value, hm]) hh
 
 theorem subset {m} {Γ : Context m} (w R : Fin m) (hv : Derives Γ (value w R)) : Derives Γ (RestrictionSyntax.subset R w) := by
-  apply Derives.allI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) R.castSucc
-  let Δ := Context.add M (Context.image Formula.raise Γ)
+  assume_object [1] M : Formula.mem (Fin.last m) R.castSucc in_context Δ := (Context.image Formula.raise Γ)
   have hv1 : Derives Δ (value w.castSucc R.castSucc) := of_eq (value_rename w R Fin.castSucc) (under hv M)
   exact .conjL (.impE (.conjL (value_at _ _ _ hv1)) (.hyp (Or.inl rfl)))
 

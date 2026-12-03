@@ -1,14 +1,13 @@
 /- Pinned DiagramPlacements.descent_comparison_placement:491.
 Consume existing three-copy placement, fixed-three diagram amalgamation and
 actual Cohen compatibility/union. No given output lower bound or placement. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionDiagramThree
 import PPAC.Migration.ConstructionCohenCompatibility
 import PPAC.Migration.ForcingProductAction
 
 namespace PPAC.Migration.ConstructionDescentPlacement
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (Injection Small)
 open ForcingConditionGraphs (Permutation CompositionGraph)
 open ForcingCohenCoordinates (Cartesian)
@@ -17,11 +16,7 @@ open ForcingStabilizerTransport (Image)
 open ConstructionPlacementTriple (ImageAt)
 open ConstructionPlacementPasting (AgreesOn)
 open ConstructionCohenCompatibility (Within Restricted Moved Entry Support)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def ActualMoved (CC S w pi d q : M.Carrier .set) : Prop :=
   ∃ f g, Permutation CC f ∧ ForcingCohenCoordinates.Graph CC pi f ∧
@@ -291,200 +286,8 @@ def actualMoved {m : Nat} (CC S w pi d q : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (ConstructionCohenCompatibility.movementResult CC.succ.succ S.succ.succ w.succ.succ
     pi.succ.succ d.succ.succ 1 0 q.succ.succ))
 
-theorem actualMoved_freeClosed {m : Nat} (CC S w pi d q : Fin m) :
-    (actualMoved CC S w pi d q).FreeClosed := by
-  simp -implicitDefEqProofs [actualMoved,Definitional.Formula.FreeClosed,
-    ConstructionCohenCompatibility.movementResult_freeClosed]
-
-theorem actualMoved_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (CC S w pi d q : Fin m) :
-    Project.Formula.satisfies env (actualMoved CC S w pi d q) ↔
-      ActualMoved (env.bound CC) (env.bound S) (env.bound w) (env.bound pi) (env.bound d) (env.bound q) := by
-  simp only [actualMoved,ActualMoved,Project.Formula.satisfies_exists_iff,
-    ConstructionCohenCompatibility.movementResult_semantics hM]
-  rfl
-
-def boundary {m : Nat} (D CC S w s0 alpha beta d c : Fin m) : Project.Formula 1 m :=
-  let up : Fin m → Fin (m+4) := fun i => i.succ.succ.succ.succ
-  (.existsE (.existsE (.existsE (.existsE ((.conj (ProjectSyntax.encode id (ForcingStabilizerTransport.image
-    (up s0) (up D) 3)) (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition (up S) (up w) 2))
-    (.conj (ConstructionCohenCompatibility.restricted 3 (up d) 2) (.conj (actualMoved (up CC) (up S) (up w)
-    (up alpha) 2 1) (.conj (actualMoved (up CC) (up S) (up w) (up beta) 2 0) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.subset 1 (up c))) (ProjectSyntax.encode id (Source.SetLanguage.subset 0 (up
-    c))))))))))))))
-
-theorem boundary_freeClosed {m : Nat} (D CC S w s0 alpha beta d c : Fin m) :
-    (boundary D CC S w s0 alpha beta d c).FreeClosed := by
-  simp -implicitDefEqProofs [boundary,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionCohenCompatibility.restricted_freeClosed,actualMoved_freeClosed]
-
-theorem boundary_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D CC S w s0 alpha beta d c : Fin m) :
-    Project.Formula.satisfies env (boundary D CC S w s0 alpha beta d c) ↔
-      Boundary (env.bound D) (env.bound CC) (env.bound S) (env.bound w) (env.bound s0)
-        (env.bound alpha) (env.bound beta) (env.bound d) (env.bound c) := by
-  simp only [boundary,Boundary,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingStabilizerTransport.image_semantics (M := M),ForcingCohenConditions.condition_semantics (M := M),
-    ConstructionCohenCompatibility.restricted_semantics hM,actualMoved_semantics hM,
-    ForcingLabelPermutations.subset_semantics (M := M)]
-  rfl
-
-def withinRange {m : Nat} (D v d : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.forallE (.imp (ConstructionCohenCompatibility.entry d.succ.succ.succ 2 1 0)
-    (ConstructionPlacementTriple.imageAt v.succ.succ.succ D.succ.succ.succ 2))))
-
-theorem withinRange_freeClosed {m : Nat} (D v d : Fin m) : (withinRange D v d).FreeClosed := by
-  simp -implicitDefEqProofs [withinRange,Definitional.Formula.FreeClosed,
-    ConstructionCohenCompatibility.entry_freeClosed,ConstructionPlacementTriple.imageAt_freeClosed]
-
-theorem withinRange_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D v d : Fin m) :
-    Project.Formula.satisfies env (withinRange D v d) ↔ WithinRange (env.bound D) (env.bound v) (env.bound d) := by
-  simp only [withinRange,WithinRange,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    ConstructionCohenCompatibility.entry_semantics hM,ConstructionPlacementTriple.imageAt_semantics hM]
-  rfl
-
-def inputs {m : Nat} (I J CC B S w D mul p s0 s1 v alpha beta sa sb d c t : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian I J CC)) (.conj (ProjectSyntax.encode id
-    (ForcingCohenCoordinates.cartesian CC B S)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection
-    p D I)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection s0 D I)) (.conj
-    (ProjectSyntax.encode id (Source.SetLanguage.injection s1 D I)) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.injection v D I)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection sa D
-    I)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection sb D I)) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.injection t D I)) (.conj (ConstructionDiagramPlacements.rangeIntersection D s0 s1 p)
-    (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.le D mul v s0)) (.conj (ProjectSyntax.encode id
-    (ForcingDiagramOrder.le D mul v s1)) (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I
-    alpha)) (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I beta)) (.conj
-    (ConstructionDiagramPlacements.fixesRange D p alpha) (.conj (ConstructionDiagramPlacements.fixesRange D p
-    beta) (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph D alpha s0 sa)) (.conj
-    (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph D beta s0 sb)) (.conj
-    (ConstructionDiagramPlacements.rangeIntersection D sa sb p) (.conj (ProjectSyntax.encode id
-    (ForcingCohenConditions.condition S w d)) (.conj (ProjectSyntax.encode id
-    (ForcingCohenConditions.condition S w c)) (.conj (withinRange D v d) (.conj (ProjectSyntax.encode id
-    (ForcingDiagramOrder.le D mul t sa)) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.le D mul t sb))
-    (boundary D CC S w s0 alpha beta d c)))))))))))))))))))))))))
-
-theorem inputs_freeClosed {m : Nat} (I J CC B S w D mul p s0 s1 v alpha beta sa sb d c t : Fin m) :
-    (inputs I J CC B S w D mul p s0 s1 v alpha beta sa sb d c t).FreeClosed := by
-  simp -implicitDefEqProofs [inputs,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionDiagramPlacements.rangeIntersection_freeClosed,ConstructionDiagramPlacements.fixesRange_freeClosed,
-    withinRange_freeClosed,boundary_freeClosed]
-
-theorem inputs_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
-    (I J CC B S w D mul p s0 s1 v alpha beta sa sb d c t : Fin m) :
-    Project.Formula.satisfies env (inputs I J CC B S w D mul p s0 s1 v alpha beta sa sb d c t) ↔
-      Inputs (env.bound I) (env.bound J) (env.bound CC) (env.bound B) (env.bound S) (env.bound w)
-        (env.bound D) (env.bound mul) (env.bound p) (env.bound s0) (env.bound s1) (env.bound v)
-        (env.bound alpha) (env.bound beta) (env.bound sa) (env.bound sb) (env.bound d) (env.bound c) (env.bound t) := by
-  simp only [inputs,Inputs,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ConstructionDiagramPlacements.rangeIntersection_semantics hM,ForcingDiagramOrder.le_semantics (M := M),
-    ForcingConditionGraphs.permutation_semantics (M := M),ConstructionDiagramPlacements.fixesRange_semantics hM,
-    ForcingConditionGraphs.compositionGraph_semantics (M := M),ForcingCohenConditions.condition_semantics (M := M),
-    withinRange_semantics hM,boundary_semantics hM]
-  rfl
-
-def result {m : Nat} (D I mul CC S w s0 s1 v sa sb d c t pi rho q : Fin m) : Project.Formula 1 m :=
-  let up : Fin m → Fin (m+10) := fun i => i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I pi)) (.conj (ProjectSyntax.encode id
-    (ForcingConditionGraphs.permutation I rho)) (.conj (ProjectSyntax.encode id
-    (ForcingConditionGraphs.compositionGraph D pi s0 sa)) (.conj (ProjectSyntax.encode id
-    (ForcingConditionGraphs.compositionGraph D rho s0 sb)) ((.existsE (.existsE (.existsE (.existsE (.existsE
-    (.existsE (.existsE (.existsE (.existsE (.existsE ((.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.injection 9 (up D) (up I))) (.conj (ProjectSyntax.encode id
-    (ForcingConditionGraphs.compositionGraph (up D) (up pi) (up s1) 9)) (.conj (ProjectSyntax.encode id
-    (ForcingConditionGraphs.compositionGraph (up D) (up rho) (up s1) 9)) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.injection 8 (up D) (up I))) (.conj (ProjectSyntax.encode id
-    (ForcingConditionGraphs.compositionGraph (up D) (up pi) (up v) 8)) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.injection 7 (up D) (up I))) (.conj (ProjectSyntax.encode id
-    (ForcingConditionGraphs.compositionGraph (up D) (up rho) (up v) 7)) (.conj (actualMoved (up CC) (up S) (up
-    w) (up pi) (up d) 6) (.conj (actualMoved (up CC) (up S) (up w) (up rho) (up d) 5) (.conj
-    (ProjectSyntax.encode id (ForcingCohenConditions.condition (up S) (up w) 4)) (.conj (ProjectSyntax.encode
-    id (Source.SetLanguage.injection 3 (up D) (up I))) (.conj (PureKuratowskiProject.code (.bound (up q))
-    (.bound 4) (.bound 3)) (.conj (PureKuratowskiProject.code (.bound 2) (.bound (up c)) (.bound (up t)))
-    (.conj (PureKuratowskiProject.code (.bound 1) (.bound 6) (.bound 8)) (.conj (PureKuratowskiProject.code
-    (.bound 0) (.bound 5) (.bound 7)) (.conj (ProjectSyntax.encode id (ForcingProductAction.le (up D) (up mul)
-    (up q) 2)) (.conj (ProjectSyntax.encode id (ForcingProductAction.le (up D) (up mul) (up q) 1))
-    (ProjectSyntax.encode id (ForcingProductAction.le (up D) (up mul) (up q)
-    0)))))))))))))))))))))))))))))))))))
-
-theorem result_freeClosed {m : Nat} (D I mul CC S w s0 s1 v sa sb d c t pi rho q : Fin m) :
-    (result D I mul CC S w s0 s1 v sa sb d c t pi rho q).FreeClosed := by
-  simp -implicitDefEqProofs [result,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    actualMoved_freeClosed,PureKuratowskiProject.code]
-
-theorem result_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
-    (D I mul CC S w s0 s1 v sa sb d c t pi rho q : Fin m) :
-    Project.Formula.satisfies env (result D I mul CC S w s0 s1 v sa sb d c t pi rho q) ↔
-      Result (env.bound D) (env.bound I) (env.bound mul) (env.bound CC) (env.bound S) (env.bound w)
-        (env.bound s0) (env.bound s1) (env.bound v) (env.bound sa) (env.bound sb) (env.bound d) (env.bound c)
-        (env.bound t) (env.bound pi) (env.bound rho) (env.bound q) := by
-  simp only [result,Result,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_exists_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.permutation_semantics (M := M),ForcingConditionGraphs.compositionGraph_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M),actualMoved_semantics hM,
-    ForcingCohenConditions.condition_semantics (M := M),KuratowskiZF.code_correct hM,
-    ForcingProductAction.le_semantics (M := M),Project.Term.eval_bound]
-  rfl
-
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 28
-    (.imp (Project.Formula.isOmega (.bound (0 : Fin 28))) (.imp (Project.Formula.isInfiniteCardinal
-    PureKuratowskiProject.convention (.bound (0 : Fin 28)) (.bound 1)) (.imp
-    (ConstructionSaturationIndex.hartogs (1 : Fin 28) 12) (.imp (ProjectSyntax.encode id
-    (ForcingSupportSize.small (4 : Fin 28) 1)) (.imp (ConstructionSaturationMergers.allMergers (0 : Fin 28) 2
-    3) (.imp (ConstructionTowerHistory.row (2 : Fin 28) 3 4 5 6 7 8 9 10 11 3) (.imp (ProjectSyntax.encode id
-    (ForcingDiagramPoset.leftCancelMonoid (4 : Fin 28) 5 6)) (.imp (inputs (12 : Fin 28) 13 15 14 16 0 4 5 17
-    18 19 20 21 22 23 24 25 26 27) ((.existsE (.existsE (.existsE (result (4 : Fin 28).succ.succ.succ (12 :
-    Fin 28).succ.succ.succ (5 : Fin 28).succ.succ.succ (15 : Fin 28).succ.succ.succ (16 : Fin
-    28).succ.succ.succ (0 : Fin 28).succ.succ.succ (18 : Fin 28).succ.succ.succ (19 : Fin 28).succ.succ.succ
-    (20 : Fin 28).succ.succ.succ (23 : Fin 28).succ.succ.succ (24 : Fin 28).succ.succ.succ (25 : Fin
-    28).succ.succ.succ (26 : Fin 28).succ.succ.succ (27 : Fin 28).succ.succ.succ 2 1 0)))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,
-      Project.Formula.isInfiniteCardinal,ConstructionSaturationIndex.hartogs_freeClosed,ProjectSyntax.freeClosed,
-      ConstructionSaturationMergers.allMergers_freeClosed,ConstructionTowerHistory.row_freeClosed,
-      inputs_freeClosed,result_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),ConstructionSaturationMergers.allMergers_semantics hM,
-    ConstructionTowerHistory.row_semantics hM,ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    inputs_semantics hM,result_semantics hM,Project.Term.eval_bound]
-  exact fun hw hMu hI hD hMergers hRow hm h =>
-    descent_comparison_placement hM hChoice hw hMu hI hD hMergers hRow hm h
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative constructionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM constructionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) constructionSentence).mp (construction_models hL hChoice)
+interpret_project_formula actualMoved {m} (CC S w pi d q) ↔ ActualMoved
+  closed_with [ConstructionCohenCompatibility.movementResult_freeClosed]
+  interpreted_with [ConstructionCohenCompatibility.movementResult_semantics hM]
 
 end PPAC.Migration.ConstructionDescentPlacement

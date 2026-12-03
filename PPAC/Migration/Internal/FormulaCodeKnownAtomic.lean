@@ -13,9 +13,7 @@ theorem atomic_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (arity labe
   have hr := FormulaCodeRecursive.recursive_iff hZ w n b f hw
   have hn := SyntaxNodeInjective.constructor_range hZ arity label w xs n hw hc
   apply Derives.conjI
-  · apply Derives.impI
-    let F := formulaCode w n b f
-    let Ξ := Context.add F Γ
+  · assume_object F : formulaCode w n b f in_context Ξ := Γ
     have hall : Derives Ξ (allCases w n b f) := .conjR (.impE (add (.conjL hr) F) (.hyp (Or.inl rfl)))
     have himp : Derives Ξ ((allCases w n b f).imp (atomic w b f n)) := by
       apply all_imp w n b f (atomic w b f n)

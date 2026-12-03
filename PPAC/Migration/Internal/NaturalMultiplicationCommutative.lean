@@ -10,9 +10,8 @@ def property {m} (w a n : Fin m) : Formula m := .all
   ((product w.castSucc a.castSucc n.castSucc (Fin.last m)).imp (product w.castSucc n.castSucc a.castSucc (Fin.last m)))
 def matrix : Formula 3 := property 0 1 2
 
-theorem property_rename {m k} (w a n : Fin m) (r : Fin m → Fin k) :
-    (property w a n).rename r = property (r w) (r a) (r n) := by
-  simp only [property, Formula.rename, product_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename property {m k} (w a n) with r using
+  [Formula.rename, product_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {m} (ρ : Fin 2 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) x := by
   have h0 : Fin.lastCases x ρ (0 : Fin 3) = ρ 0 := by
@@ -48,15 +47,11 @@ theorem step_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n s p 
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
     (hi : Derives Γ (property w a n)) (hs : Derives Γ (successor s n)) (hp : Derives Γ (product w a s p)) : Derives Γ (product w s a p) := by
   have ht := mul_exists hZ w a n hw ha hn
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc n.castSucc (Fin.last m))
-  let Ξ := Context.add T (Context.image Formula.raise Γ)
-  change Derives Γ (.ex T) at ht
-  apply Derives.exE (p := T) ht
+  obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc n.castSucc (Fin.last m))
+    from ht in Ξ : Γ
   have hZT : ZFContext.Evidence Ξ := ZFContext.under hZ T
-  have hwT : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw T
-  have hiT : Derives Ξ (property w.castSucc a.castSucc n.castSucc) := by simpa only [Formula.raise, property_rename] using under hi T
-  have hsT : Derives Ξ (successor s.castSucc n.castSucc) := by simpa only [Formula.raise, successor_rename] using under hs T
-  have hpT : Derives Ξ (product w.castSucc a.castSucc s.castSucc p.castSucc) := by simpa only [Formula.raise, product_rename] using under hp T
+  move_facts (under · T) with [hw => hwT, hi => hiT : property_rename, hs => hsT : successor_rename,
+    hp => hpT : product_rename]
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
   have hsum := mul_succ_forward hZT _ _ _ _ _ _ hwT (under ha T) (under hn T) hsT (.conjR hT) hpT
   have hswap := property_at _ _ _ _ hiT (.conjR hT)
@@ -112,13 +107,4 @@ theorem commute {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n p : Fin
   have hi' : Derives Γ ((Formula.mem n w).imp (property w a n)) := by
     simpa only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.allE n hi
   exact property_at w a n p (.impE hi' hn) hp
-
-theorem commutative_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a n p : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w)) :
-    Derives Γ ((product w a n p).iff (product w n a p)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact commute (ZFContext.add hZ _) _ _ _ _ (add hw _) (add ha _) (add hn _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact commute (ZFContext.add hZ _) _ _ _ _ (add hw _) (add hn _) (add ha _) (.hyp (Or.inl rfl))
 end PPAC.Migration.Internal.NaturalMultiplicationCommutative

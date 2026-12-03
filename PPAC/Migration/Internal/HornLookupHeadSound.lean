@@ -12,9 +12,8 @@ theorem matrix_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n 
     Derives Γ (LookupTableExecutionSyntax.executed w n i y) := by
   have he := StructuralConsCore.exists_cons hZ w (env 0) (env 1) hw
     (HornExprSyntax.environmentNat_at w env hn 0) (HornExprSyntax.environmentNat_at w env hn 1)
-  let N := (Formula.mem (Fin.last m) w.castSucc).conj (StructuralListSyntax.consCode w.castSucc (env 0).castSucc (env 1).castSucc (Fin.last m))
-  let Δ := Context.add N (Context.image Formula.raise Γ)
-  apply Derives.exE (p := N) he
+  obtain_object N := (Formula.mem (Fin.last m) w.castSucc).conj (StructuralListSyntax.consCode w.castSucc (env 0).castSucc (env 1).castSucc (Fin.last m))
+    from he in Δ : Γ
   have hZ1 := ZFContext.under hZ N
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw N)
   let Z := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (empty (Fin.last (m+1)))
@@ -49,9 +48,7 @@ theorem application_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
   let Δ := Context.add B (HornBinderSyntax.raisedContext 2 Γ)
   apply HornApplicationRules.eliminate_application lookupHead w r R _ ha
   have hZ2 := HornBinderRules.zf_body 2 hZ B
-  have hw2 : Derives Δ (omega (HornBinderSyntax.old 2 w)) := of_eq (omega_rename w (HornBinderSyntax.old 2)) (HornBinderRules.under_body 2 hw B)
-  have hr2 : Derives Δ (row (HornBinderSyntax.old 2 w) (HornBinderSyntax.old 2 n) (HornBinderSyntax.old 2 i) (HornBinderSyntax.old 2 y) (HornBinderSyntax.old 2 r)) := of_eq
-    (row_rename _ _ _ _ _ (HornBinderSyntax.old 2)) (HornBinderRules.under_body 2 hr B)
+  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw2, hr => hr2 : row_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := matrix_execution hZ2 _ _ _ _ _ _ (HornBinderSyntax.slot 2) hw2 hr2 (.conjL hB) (.conjR (.conjR hB))
   exact of_eq (LookupTableExecutionSyntax.executed_rename w n i y (HornBinderSyntax.old 2)).symm ho

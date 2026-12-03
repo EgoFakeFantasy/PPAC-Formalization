@@ -1,6 +1,6 @@
 import PPAC.Migration.Internal.ProjectCompilerHistory
 
-/-! Actual compiler set recursion or guarded output relation; output correctness and functionality remain unproved. -/
+/-! The compiler judgment at a given carrier and its behavior under renaming. -/
 namespace PPAC.Migration.Internal.ProjectCompilerJudgmentSyntax
 open Source SourceAlgebra SourceLogic GraphSyntax SyntaxTermSyntax ProjectCompilerEvaluationSyntax
 
@@ -25,14 +25,4 @@ theorem eliminate_atCarrier {m} {Γ : Context m} (w c n b f : Fin m) (q : Formul
     (hc : Derives (Context.add
       ((evaluation w.castSucc c.castSucc n.castSucc (Fin.last m)).conj (edge (Fin.last m) b.castSucc f.castSucc))
       (Context.image Formula.raise Γ)) q.raise) : Derives Γ q := .exE (.conjR (.conjR ht)) hc
-
-theorem reject_code {m} {Γ : Context m} (w c n b f : Fin m) (hn : Derives Γ (Formula.mem n w).neg) :
-    Derives Γ (atCarrier w c n b f).neg := by
-  apply Derives.impI
-  exact .impE (add hn _) (.conjL (.hyp (Or.inl rfl)))
-
-theorem reject_context {m} {Γ : Context m} (w c n b f : Fin m) (hn : Derives Γ (contexts w b f).neg) :
-    Derives Γ (atCarrier w c n b f).neg := by
-  apply Derives.impI
-  exact .impE (add hn _) (.conjL (.conjR (.hyp (Or.inl rfl))))
 end PPAC.Migration.Internal.ProjectCompilerJudgmentSyntax

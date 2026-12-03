@@ -2,12 +2,11 @@
 Construct the actual product by the EXISTING internal evalHom; old coefficients
 use the actual Word right-action row and each new letter uses actual Raw.Cons.
 No new recursion/sequence/parser backend or supplied multiplication graph. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerWordOperation
 
 namespace PPAC.Migration.ConstructionMergerWordProduct
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw (Raw Carrier Old Cons)
 open ConstructionProbeLetters (Representatives exists_representatives)
 open ConstructionProbeHomEvaluation (Eval)
@@ -15,11 +14,7 @@ open ConstructionMergerWordOperation (Initial Graph initial initial_freeClosed i
 open ConstructionRealCuts (Subset)
 open ForcingDiagramOrder (Product product product_semantics)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Value (hM : FirstOrder.Theory.Models M nativeZF) (w D L W N G Id T left right out : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem left W ∧ (Project.FirstOrderSemantics.reduct M).mem right W ∧
@@ -110,15 +105,11 @@ def value {m0 : Nat} (w D L W N G Id T left right out : Fin m0) : Project.Formul
   left.succ 0) (ConstructionProbeHomEvaluationSyntax.eval w.succ D.succ L.succ N.succ G.succ 0 Id.succ
   right.succ out.succ))))))
 
-theorem value_freeClosed {m0 : Nat} (w D L W N G Id T left right out : Fin m0) : (value w D L W N G Id T left right out).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,initial_freeClosed,ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (w D L W N G Id T left right out : Fin m0) :
-    Project.Formula.satisfies env (value w D L W N G Id T left right out) ↔ Value hM (env.bound w) (env.bound D) (env.bound L) (env.bound W) (env.bound N) (env.bound G) (env.bound Id) (env.bound T) (env.bound left) (env.bound right) (env.bound out) := by
-  simp only [value,Value,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Term.eval_bound,Project.Formula.satisfies_mem_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.mapsTo_semantics (M := M),initial_semantics hM,ConstructionProbeHomEvaluationSyntax.eval_semantics hM]
-  rfl
+interpret_project_formula value {m0} (w D L W N G Id T left right out) ↔ Value hM
+  closed_with [ProjectSyntax.freeClosed, initial_freeClosed, ConstructionProbeHomEvaluationSyntax.eval_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingSupportSize.mapsTo_semantics (M := M), initial_semantics hM,
+    ConstructionProbeHomEvaluationSyntax.eval_semantics hM]
 
 def pairValue {m0 : Nat} (w D L W N G Id T p out : Fin m0) : Project.Formula 1 m0 :=
   (.existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0)) (value
@@ -248,16 +239,10 @@ def laws {m0 : Nat} (w D L zero T H : Fin m0) : Project.Formula 1 m0 :=
   (ConstructionProbeRaw.cons w.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ
   L.succ.succ.succ.succ.succ.succ 5 0 1)))))))))))
 
-theorem laws_freeClosed {m0 : Nat} (w D L zero T H : Fin m0) : (laws w D L zero T H).FreeClosed := by
-  simp -implicitDefEqProofs [laws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeRaw.old_freeClosed,ConstructionProbeRaw.cons_freeClosed]
-
-theorem laws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (w D L zero T H : Fin m0) :
-    Project.Formula.satisfies env (laws w D L zero T H) ↔ Laws (env.bound w) (env.bound D) (env.bound L) (env.bound zero) (env.bound T) (env.bound H) := by
-  simp only [laws,Laws,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    ConstructionProbeRaw.old_semantics hM,ConstructionProbeRaw.cons_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M)]
-  rfl
+interpret_project_formula laws {m0} (w D L zero T H) ↔ Laws
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbeRaw.old_freeClosed, ConstructionProbeRaw.cons_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, ConstructionProbeRaw.old_semantics hM,
+    ConstructionProbeRaw.cons_semantics hM, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    product_semantics (M := M)]
 
 end PPAC.Migration.ConstructionMergerWordProduct

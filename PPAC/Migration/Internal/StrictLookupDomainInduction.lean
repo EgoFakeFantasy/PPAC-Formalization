@@ -9,18 +9,12 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem empty_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty r)) : Derives Γ (property w r) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  apply Derives.impI
-  let L := StructuralListLengthSyntax.hasLength w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc r.castSucc.castSucc.castSucc
-  let M := Formula.mem (Fin.last (m+1)).castSucc w.castSucc.castSucc.castSucc
-  let Δ := Context.add M (Context.add L (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
+  assume_object [3] L : StructuralListLengthSyntax.hasLength w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc r.castSucc.castSucc.castSucc
+  assume_object M : Formula.mem (Fin.last (m+1)).castSucc w.castSucc.castSucc.castSucc
+    in_context Δ := (Context.add L (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
   have hZ3 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc) L) M
   have lift {p : Formula m} (hh : Derives Γ p) : Derives Δ p.raise.raise.raise := add (add (OrdinalRestriction.raise_three hh) L) M
-  have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (lift hw)
-  have hz3 : Derives Δ (empty r.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, empty_rename]) (lift hz)
+  move_facts lift with [hw => hw3, hz => hz3 : empty_rename]
   have hNil := StructuralListLengthConstruct.nil_of_empty_length hZ3 w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc r.castSucc.castSucc.castSucc (.hyp (Or.inr (Or.inl rfl))) hz3
   have hReject := StrictLookupFailure.nil_rejected hZ3 w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc hw3 (.hyp (Or.inl rfl)) hNil
   apply Derives.conjI
@@ -32,19 +26,12 @@ theorem empty_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r : 
 theorem successor_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hp : Derives Γ (property w r)) : Derives Γ (property w s) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  apply Derives.impI
-  let L := StructuralListLengthSyntax.hasLength w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc s.castSucc.castSucc.castSucc
-  let M := Formula.mem (Fin.last (m+1)).castSucc w.castSucc.castSucc.castSucc
-  let Δ := Context.add M (Context.add L (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
+  assume_object [3] L : StructuralListLengthSyntax.hasLength w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc s.castSucc.castSucc.castSucc
+  assume_object M : Formula.mem (Fin.last (m+1)).castSucc w.castSucc.castSucc.castSucc
+    in_context Δ := (Context.add L (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
   have hZ3 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc) L) M
   have lift {p : Formula m} (hh : Derives Γ p) : Derives Δ p.raise.raise.raise := add (add (OrdinalRestriction.raise_three hh) L) M
-  have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (lift hw)
-  have hs3 : Derives Δ (successor s.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, successor_rename]) (lift hs)
-  have hp3 : Derives Δ (property w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, property_rename]) (lift hp)
+  move_facts lift with [hw => hw3, hs => hs3 : successor_rename, hp => hp3 : property_rename]
   exact StrictLookupDomainStep.point hZ3 w.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc (Fin.last (m+2)) hw3 (lift hr) hs3 hp3 (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 
 theorem base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
@@ -59,15 +46,10 @@ theorem base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw :
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
     Derives Γ (OmegaInductionSyntax.step StrictLookupDomainSyntax.matrix (fun _ : Fin 1 => w) w) := by
   simp only [OmegaInductionSyntax.step, StrictLookupDomainSyntax.matrix_pred, paramsUp]
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m).castSucc w.castSucc.castSucc
-  let I := property w.castSucc.castSucc (Fin.last m).castSucc
-  let S := successor (Fin.last (m+1)) (Fin.last m).castSucc
-  let Δ := Context.add S (Context.add I (Context.add M (Context.image Formula.raise (Context.image Formula.raise Γ))))
+  assume_object [2] M : Formula.mem (Fin.last m).castSucc w.castSucc.castSucc
+  assume_object I : property w.castSucc.castSucc (Fin.last m).castSucc
+  assume_object S : successor (Fin.last (m+1)) (Fin.last m).castSucc
+    in_context Δ := (Context.add I (Context.add M (Context.image Formula.raise (Context.image Formula.raise Γ))))
   have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) M) I) S
   have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [omega_rename])
     (add (add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)) M) I) S)

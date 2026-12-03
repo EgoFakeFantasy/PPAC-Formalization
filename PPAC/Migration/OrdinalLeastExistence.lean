@@ -15,16 +15,8 @@ theorem exists_least {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → 
   have hg : Derives Γ (GlobalMinimalSyntax.has (matrix p) ρ) := by
     simpa only [GlobalMinimalSyntax.has, matrix_pred, has] using hh
   have hx := GlobalMinimal.minimal_exists (matrix p) ρ hmsep hf htc hg
-  let A := GlobalMinimalSyntax.minimal (matrix p) (paramsUp ρ) (Fin.last m)
-  let Ξ := Context.add A (Context.image Formula.raise Γ)
-  change Derives Γ (.ex A) at hx
-  apply Derives.exE (p := A) hx
-  have heA : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he A
-  have hfA : Derives Ξ (Source.SetLanguage.foundation.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hf A
-  have hsA : Derives Ξ ((Source.SetLanguage.separation OrdinalDifference.outsideMatrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hs A
+  obtain_object [change] A := GlobalMinimalSyntax.minimal (matrix p) (paramsUp ρ) (Fin.last m) from hx in Ξ : Γ
+  move_facts (under · A) with [he => heA : closed_rename, hf => hfA : closed_rename, hs => hsA : closed_rename]
   have hA : Derives Ξ A := .hyp (Or.inl rfl)
   have hl := OrdinalLeastLogic.least_of_minimal p (paramsUp ρ) (Fin.last m) heA hfA hsA hA
   have hout : Derives Ξ (leastExists p (paramsUp ρ)) := by

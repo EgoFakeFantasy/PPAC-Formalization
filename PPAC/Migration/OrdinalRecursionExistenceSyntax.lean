@@ -22,28 +22,23 @@ def fiber {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) : Formula
 def allUnique {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) : Formula m := .all
   ((ordinal (Fin.last m)).imp (fiber p (paramsUp ρ) (Fin.last m)))
 
-theorem existsAt_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) :
-    (existsAt p ρ a).rename r = existsAt p (fun i => r (ρ i)) (r a) := by
+derive_rename existsAt {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
   simp only [existsAt, Formula.rename, ordinal_rename, recursorExists_rename]
 
 
-theorem holds_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) :
-    (holds p ρ).rename r = holds p (fun i => r (ρ i)) := by
+derive_rename holds {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
   simp only [holds, Formula.rename, existsAt_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-theorem uniqueAt_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a f : Fin m) (r : Fin m → Fin k) :
-    (uniqueAt p ρ a f).rename r = uniqueAt p (fun i => r (ρ i)) (r a) (r f) := by
+derive_rename uniqueAt {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a f : Fin m) (r : Fin m → Fin k) by
   simp only [uniqueAt, Formula.rename, recursor_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-theorem fiber_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) :
-    (fiber p ρ a).rename r = fiber p (fun i => r (ρ i)) (r a) := by
+derive_rename fiber {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
   simp only [fiber, Formula.rename, recursor_rename, uniqueAt_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-theorem allUnique_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) :
-    (allUnique p ρ).rename r = allUnique p (fun i => r (ρ i)) := by
+derive_rename allUnique {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
   simp only [allUnique, Formula.rename, ordinal_rename, fiber_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem existence_pred {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) :

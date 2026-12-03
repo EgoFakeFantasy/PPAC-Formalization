@@ -1,22 +1,17 @@
 /- Pinned ProbeWords.Path factor/terminal: internal graphs, not host choices.
 The original left-cancellative monoid and bounded increasing path remain inputs. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionBaseCostBound
 
 namespace PPAC.Migration.ConstructionProbePath
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingDiagramOrder (Product product product_semantics)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingConditionGraphs (function_unique function_input)
 open ForcingSupportSize (MapsTo)
 open ConstructionFractionOrder (NatLe nat_compare)
 open ConstructionBaseCostBound (natLeF natLeF_freeClosed natLeF_semantics)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Factor (D mul node i j f : M.Carrier .set) : Prop :=
   ∃ ni nj, PureKuratowski.PairMember M i ni node ∧ PureKuratowski.PairMember M j nj node ∧
@@ -82,16 +77,6 @@ theorem factor_terminal {w D mul e node a i j f t v : M.Carrier .set}
   subst v'
   exact ⟨ni,hi,hvD,(hm.2.2 ni f t nj v a (hn.2 i ni hi) hfD htD hf hv).mp ht⟩
 
-theorem factor_zero {w D mul e zero node i f : M.Carrier .set}
-    (hm : LeftCancelMonoid D mul e) (hn : MapsTo w D node)
-    (hz : PureKuratowski.PairMember M zero e node) (hf : Factor D mul node zero i f) :
-    PureKuratowski.PairMember M i f node := by
-  obtain ⟨ni,nj,hi,hj,hfD,hf⟩ := hf
-  have he := function_unique hn.1 hi hz
-  subst ni
-  have hjf := ((hm.1.2 f hfD nj).1).mp hf
-  exact hjf ▸ hj
-
 theorem terminal_zero {w D mul e zero a node t : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hn : MapsTo w D node)
     (hz : PureKuratowski.PairMember M zero e node) (ht : Terminal D mul node a zero t) : t = a := by
@@ -106,34 +91,20 @@ def factor {m : Nat} (D mul node i j f : Fin m) : Project.Formula 1 m :=
       (.conj (.mem (.bound f.succ.succ) (.bound D.succ.succ))
         (ProjectSyntax.encode id (product mul.succ.succ 1 f.succ.succ 0))))))
 
-theorem factor_freeClosed {m : Nat} (D mul node i j f : Fin m) : (factor D mul node i j f).FreeClosed := by
-  simp -implicitDefEqProofs [factor,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem factor_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul node i j f : Fin m) :
-    Project.Formula.satisfies env (factor D mul node i j f) ↔
-      Factor (env.bound D) (env.bound mul) (env.bound node) (env.bound i) (env.bound j) (env.bound f) := by
-  simp only [factor,Factor,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,product_semantics (M := M)]
-  rfl
+interpret_project_formula factor {m} (D mul node i j f) ↔ Factor
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    product_semantics (M := M)]
 
 def terminal {m : Nat} (D mul node a i t : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge node.succ i.succ 0))
     (.conj (.mem (.bound t.succ) (.bound D.succ))
       (ProjectSyntax.encode id (product mul.succ 0 t.succ a.succ))))
 
-theorem terminal_freeClosed {m : Nat} (D mul node a i t : Fin m) : (terminal D mul node a i t).FreeClosed := by
-  simp -implicitDefEqProofs [terminal,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem terminal_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul node a i t : Fin m) :
-    Project.Formula.satisfies env (terminal D mul node a i t) ↔
-      Terminal (env.bound D) (env.bound mul) (env.bound node) (env.bound a) (env.bound i) (env.bound t) := by
-  simp only [terminal,Terminal,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,product_semantics (M := M)]
-  rfl
+interpret_project_formula terminal {m} (D mul node a i t) ↔ Terminal
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    product_semantics (M := M)]
 
 def path {m : Nat} (w D mul e zero a node : Fin m) : Project.Formula 1 m :=
   .conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo node w D))
@@ -145,20 +116,10 @@ def path {m : Nat} (w D mul e zero a node : Fin m) : Project.Formula 1 m :=
           (.forallE (.imp (.mem (.bound 0) (.bound w.succ))
             (.existsE (terminal D.succ.succ mul.succ.succ node.succ.succ a.succ.succ 1 0)))))))
 
-theorem path_freeClosed {m : Nat} (w D mul e zero a node : Fin m) : (path w D mul e zero a node).FreeClosed := by
-  simp -implicitDefEqProofs [path,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    natLeF_freeClosed,factor_freeClosed,terminal_freeClosed]
-
-theorem path_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul e zero a node : Fin m) :
-    Project.Formula.satisfies env (path w D mul e zero a node) ↔
-      Path (env.bound w) (env.bound D) (env.bound mul) (env.bound e) (env.bound zero) (env.bound a) (env.bound node) := by
-  simp only [path,Path,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M),natLeF_semantics hM,factor_semantics hM,terminal_semantics hM]
-  rfl
+interpret_project_formula path {m} (w D mul e zero a node) ↔ Path
+  closed_with [ProjectSyntax.freeClosed, natLeF_freeClosed, factor_freeClosed, terminal_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingSupportSize.mapsTo_semantics (M := M), natLeF_semantics hM, factor_semantics hM, terminal_semantics hM]
 
 def OrderedPair (w p : M.Carrier .set) : Prop := ∃ i j,
   (Project.FirstOrderSemantics.reduct M).mem i w ∧ (Project.FirstOrderSemantics.reduct M).mem j w ∧
@@ -168,15 +129,9 @@ def orderedPair {m : Nat} (w p : Fin m) : Project.Formula 1 m := .existsE (.exis
   (.conj (.mem (.bound 1) (.bound w.succ.succ)) (.conj (.mem (.bound 0) (.bound w.succ.succ))
     (.conj (natLeF (1 : Fin (m+2)) 0) (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0))))))
 
-theorem orderedPair_freeClosed {m : Nat} (w p : Fin m) : (orderedPair w p).FreeClosed := by
-  simp -implicitDefEqProofs [orderedPair,Definitional.Formula.FreeClosed,natLeF_freeClosed,PureKuratowskiProject.code]
-
-theorem orderedPair_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w p : Fin m) :
-    Project.Formula.satisfies env (orderedPair w p) ↔ OrderedPair (env.bound w) (env.bound p) := by
-  simp only [orderedPair,OrderedPair,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,natLeF_semantics hM,KuratowskiZF.code_correct hM]
-  rfl
+interpret_project_formula orderedPair {m} (w p) ↔ OrderedPair
+  closed_with [natLeF_freeClosed, PureKuratowskiProject.code]
+  interpreted_with [natLeF_semantics hM, KuratowskiZF.code_correct hM]
 
 def OrderedPairs (w pairs : M.Carrier .set) : Prop :=
   ∀ p, (Project.FirstOrderSemantics.reduct M).mem p pairs ↔ OrderedPair w p
@@ -312,116 +267,25 @@ theorem table_laws (hM : FirstOrder.Theory.Models M nativeZF)
     obtain ⟨_,ht⟩ := (hT j t).mp ht
     exact (hT i v).mpr ⟨hi,factor_terminal hm hp.1 hf ht hft⟩
 
-def orderedPairs {m : Nat} (w pairs : Fin m) : Project.Formula 1 m :=
-  .forallE (.iff (.mem (.bound 0) (.bound pairs.succ)) (orderedPair w.succ 0))
-
-theorem orderedPairs_freeClosed {m : Nat} (w pairs : Fin m) : (orderedPairs w pairs).FreeClosed := by
-  simp -implicitDefEqProofs [orderedPairs,Definitional.Formula.FreeClosed,orderedPair_freeClosed]
-
-theorem orderedPairs_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w pairs : Fin m) :
-    Project.Formula.satisfies env (orderedPairs w pairs) ↔ OrderedPairs (env.bound w) (env.bound pairs) := by
-  simp only [orderedPairs,OrderedPairs,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,orderedPair_semantics hM]
-  rfl
-
 def factorTable {m : Nat} (w D mul node F : Fin m) : Project.Formula 1 m := .forallE (.forallE (.forallE
   (.iff (ProjectSyntax.encode id (product F.succ.succ.succ 2 1 0))
     (.conj (.mem (.bound 2) (.bound w.succ.succ.succ)) (.conj (.mem (.bound 1) (.bound w.succ.succ.succ))
       (.conj (natLeF (2 : Fin (m+3)) 1) (factor D.succ.succ.succ mul.succ.succ.succ node.succ.succ.succ 2 1 0)))))))
 
-theorem factorTable_freeClosed {m : Nat} (w D mul node F : Fin m) : (factorTable w D mul node F).FreeClosed := by
-  simp -implicitDefEqProofs [factorTable,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,natLeF_freeClosed,factor_freeClosed]
-
-theorem factorTable_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul node F : Fin m) :
-    Project.Formula.satisfies env (factorTable w D mul node F) ↔
-      FactorTable (env.bound w) (env.bound D) (env.bound mul) (env.bound node) (env.bound F) := by
-  simp only [factorTable,FactorTable,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M),natLeF_semantics hM,factor_semantics hM]
-  rfl
+interpret_project_formula factorTable {m} (w D mul node F) ↔ FactorTable
+  closed_with [ProjectSyntax.freeClosed, natLeF_freeClosed, factor_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M),
+    natLeF_semantics hM, factor_semantics hM]
 
 def terminalTable {m : Nat} (w D mul node a T : Fin m) : Project.Formula 1 m := .forallE (.forallE
   (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge T.succ.succ 1 0))
     (.conj (.mem (.bound 1) (.bound w.succ.succ)) (terminal D.succ.succ mul.succ.succ node.succ.succ a.succ.succ 1 0))))
 
-theorem terminalTable_freeClosed {m : Nat} (w D mul node a T : Fin m) : (terminalTable w D mul node a T).FreeClosed := by
-  simp -implicitDefEqProofs [terminalTable,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,terminal_freeClosed]
-
-theorem terminalTable_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul node a T : Fin m) :
-    Project.Formula.satisfies env (terminalTable w D mul node a T) ↔
-      TerminalTable (env.bound w) (env.bound D) (env.bound mul) (env.bound node) (env.bound a) (env.bound T) := by
-  simp only [terminalTable,TerminalTable,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,terminal_semantics hM]
-  rfl
-
-def tableLaws {m : Nat} (w mul e zero a node F T : Fin m) : Project.Formula 1 m :=
-  let up5 : Fin m → Fin (m+5) := fun i => i.succ.succ.succ.succ.succ
-  let up6 : Fin m → Fin (m+6) := fun i => i.succ.succ.succ.succ.succ.succ
-  .conj (.forallE (.imp (.mem (.bound 0) (.bound w.succ)) (ProjectSyntax.encode id (product F.succ 0 0 e.succ))))
-    (.conj (.forallE (.forallE (.imp (.mem (.bound 1) (.bound w.succ.succ))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge node.succ.succ 1 0))
-        (ProjectSyntax.encode id (product F.succ.succ zero.succ.succ 1 0))))))
-      (.conj (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE
-        (.imp (ProjectSyntax.encode id (product (up6 F) 5 4 2))
-          (.imp (ProjectSyntax.encode id (product (up6 F) 4 3 1))
-            (.imp (ProjectSyntax.encode id (product (up6 mul) 2 1 0))
-              (ProjectSyntax.encode id (product (up6 F) 5 3 0)))))))))))
-        (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge T zero a))
-          (.forallE (.forallE (.forallE (.forallE (.forallE
-            (.imp (ProjectSyntax.encode id (product (up5 F) 4 3 2))
-              (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up5 T) 3 1))
-                (.imp (ProjectSyntax.encode id (product (up5 mul) 2 1 0))
-                  (ProjectSyntax.encode id (Source.SetLanguage.edge (up5 T) 4 0)))))))))))))
-
-theorem tableLaws_freeClosed {m : Nat} (w mul e zero a node F T : Fin m) : (tableLaws w mul e zero a node F T).FreeClosed := by
-  simp -implicitDefEqProofs [tableLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem tableLaws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w mul e zero a node F T : Fin m) :
-    Project.Formula.satisfies env (tableLaws w mul e zero a node F T) ↔
-      TableLaws (env.bound w) (env.bound mul) (env.bound e) (env.bound zero) (env.bound a) (env.bound node) (env.bound F) (env.bound T) := by
-  simp only [tableLaws,TableLaws,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,product_semantics (M := M)]
-  rfl
-
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 7 (.imp (Project.Formula.isOmega (.bound 0))
-    (.imp (.forallE (.neg (.mem (.bound 0) (.bound 5))))
-      (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (1 : Fin 7) 2 3))
-        (.imp (path (0 : Fin 7) 1 2 3 4 5 6)
-          (.existsE (.existsE (.existsE (.conj (orderedPairs (3 : Fin 10) 2)
-            (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (1 : Fin 10) 2 4))
-              (.conj (factorTable (3 : Fin 10) 4 5 9 1)
-                (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (0 : Fin 10) 3 4))
-                  (.conj (terminalTable (3 : Fin 10) 4 5 9 8 0)
-                    (tableLaws (3 : Fin 10) 5 6 7 8 9 1 0)))))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    path_freeClosed,orderedPairs_freeClosed,factorTable_freeClosed,terminalTable_freeClosed,tableLaws_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),path_semantics hM,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,orderedPairs_semantics hM,
-    ForcingSupportSize.mapsTo_semantics (M := M),factorTable_semantics hM,terminalTable_semantics hM,tableLaws_semantics hM]
-  intro hw hz hm hp
-  obtain ⟨pairs,hpairs⟩ := exists_ordered_pairs hM (bound 0)
-  obtain ⟨F,hFm,hF⟩ := exists_factor_table hM hm hp hpairs
-  obtain ⟨T,hTm,hT⟩ := exists_terminal_table hM hm hp
-  exact ⟨pairs,F,T,hpairs,hFm,hF,hTm,hT,table_laws hM hw hz hm hp hF hT⟩
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
+interpret_project_formula terminalTable {m} (w D mul node a T) ↔ TerminalTable
+  closed_with [ProjectSyntax.freeClosed, terminal_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    terminal_semantics hM]
 
 end PPAC.Migration.ConstructionProbePath

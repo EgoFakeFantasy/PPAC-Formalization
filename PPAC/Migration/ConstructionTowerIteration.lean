@@ -3,21 +3,16 @@ binary history operator, total/unique on ALL internal histories. Valid
 in-range histories execute the real source case; all other histories take
 one explicit zero default. Instantiate the existing native ordinal
 recursor with THIS operator, not a supplied arbitrary function/sequence. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionTowerIterationCases
 
 namespace PPAC.Migration.ConstructionTowerIteration
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerValidity (Valid)
 open ConstructionTowerIterationCases (Context Case)
 open ConstructionTowerHistoryClosure (Continues)
 open ForcingConditionGraphs (FunctionOn)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 variable {w Q R top D mul e mark H C zero one u lengthBound Schedule S J output : M.Carrier .set}
 
 def Good (hM : FirstOrder.Theory.Models M nativeZF)
@@ -85,17 +80,9 @@ def good {m : Nat} (w Q R top D mul e mark H C lengthBound S J : Fin m) : Projec
   (.conj (Project.Formula.isOrdinal (.bound J)) (.conj (.mem (.bound J) (.bound lengthBound))
   (ConstructionTowerValidity.valid w Q R top D mul e mark H C J S)))
 
-theorem good_freeClosed {m : Nat} (w Q R top D mul e mark H C lengthBound S J : Fin m) :
-    (good w Q R top D mul e mark H C lengthBound S J).FreeClosed := by
-  simp -implicitDefEqProofs [good,Definitional.Formula.FreeClosed,Project.Formula.isOrdinal,ConstructionTowerValidity.valid_freeClosed]
-
-theorem good_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C lengthBound S J : Fin m) :
-    Project.Formula.satisfies env (good w Q R top D mul e mark H C lengthBound S J) ↔ Good hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound lengthBound) (env.bound S) (env.bound J) := by
-  simp only [good,Good,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_isOrdinal_iff,ConstructionTowerValidity.valid_semantics hM]
+interpret_project_formula good {m} (w Q R top D mul e mark H C lengthBound S J) ↔ Good hM
+  closed_with [Project.Formula.isOrdinal, ConstructionTowerValidity.valid_freeClosed]
+  interpreted_with [Project.Formula.satisfies_isOrdinal_iff, ConstructionTowerValidity.valid_semantics hM]
 
 
 def operation {m : Nat} (w Q R top D mul e mark H C zero one lengthBound Schedule S output : Fin m) : Project.Formula 1 m :=
@@ -106,18 +93,10 @@ def operation {m : Nat} (w Q R top D mul e mark H C zero one lengthBound Schedul
   mark.succ H.succ C.succ lengthBound.succ S.succ (0 : Fin (m+1))))) (Project.Formula.extensionalEq (.bound
   output) (.bound zero))))
 
-theorem operation_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one lengthBound Schedule S output : Fin m) :
-    (operation w Q R top D mul e mark H C zero one lengthBound Schedule S output).FreeClosed := by
-  simp -implicitDefEqProofs [operation,Definitional.Formula.FreeClosed,good_freeClosed,ConstructionTowerIterationCases.caseValue_freeClosed,Project.Formula.extensionalEq]
-
-theorem operation_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one lengthBound Schedule S output : Fin m) :
-    Project.Formula.satisfies env (operation w Q R top D mul e mark H C zero one lengthBound Schedule S output) ↔ Operation hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound lengthBound) (env.bound Schedule) (env.bound S) (env.bound output) := by
-  simp only [operation,Operation,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_disj_iff,good_semantics hM,ConstructionTowerIterationCases.caseValue_semantics hM,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-  rfl
+interpret_project_formula operation {m} (w Q R top D mul e mark H C zero one lengthBound Schedule S output) ↔ Operation hM
+  closed_with [good_freeClosed, ConstructionTowerIterationCases.caseValue_freeClosed, Project.Formula.extensionalEq]
+  interpreted_with [good_semantics hM, ConstructionTowerIterationCases.caseValue_semantics hM,
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
 
 
 def operatorSchema : Project.BinarySchema 14 where
@@ -176,117 +155,12 @@ def recursive {m : Nat} (w Q R top D mul e mark H C zero one lengthBound Schedul
   mark.succ.succ.succ H.succ.succ.succ C.succ.succ.succ zero.succ.succ.succ one.succ.succ.succ
   lengthBound.succ.succ.succ Schedule.succ.succ.succ (0 : Fin (m+3)) (1 : Fin (m+3))))))))))
 
-theorem recursive_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one lengthBound Schedule length history : Fin m) :
-    (recursive w Q R top D mul e mark H C zero one lengthBound Schedule length history).FreeClosed := by
-  simp -implicitDefEqProofs [recursive,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isSequenceOfLength_freeClosed,Project.Formula.isRestriction_freeClosed,operation_freeClosed]
-
-theorem recursive_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one lengthBound Schedule length history : Fin m) :
-    Project.Formula.satisfies env (recursive w Q R top D mul e mark H C zero one lengthBound Schedule length history) ↔ Recursive hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound lengthBound) (env.bound Schedule) (env.bound length) (env.bound history) := by
-  simp only [recursive,Recursive,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,Project.Formula.satisfies_isSequenceOfLength_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),Project.Formula.satisfies_isRestriction_iff (KuratowskiZF.interpretation hM),operation_semantics hM,Structure.IsRecursiveSequence,Structure.ObeysRecursion]
-  rfl
-
-
-def totalSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 16 (.imp (ConstructionTowerIterationCases.context (0 : Fin 16) (1 : Fin 16)
-    (2 : Fin 16) (3 : Fin 16) (4 : Fin 16) (5 : Fin 16) (6 : Fin 16) (7 : Fin 16) (8 : Fin 16) (9 : Fin 16)
-    (10 : Fin 16) (11 : Fin 16) (12 : Fin 16) (13 : Fin 16) (14 : Fin 16)) (.existsE (.conj (operation (0 :
-    Fin 16).succ (1 : Fin 16).succ (2 : Fin 16).succ (3 : Fin 16).succ (4 : Fin 16).succ (5 : Fin 16).succ
-    (6 : Fin 16).succ (7 : Fin 16).succ (8 : Fin 16).succ (9 : Fin 16).succ (10 : Fin 16).succ (11 : Fin
-    16).succ (13 : Fin 16).succ (14 : Fin 16).succ (15 : Fin 16).succ (0 : Fin 17)) (.forallE (.imp
-    (operation (0 : Fin 16).succ.succ (1 : Fin 16).succ.succ (2 : Fin 16).succ.succ (3 : Fin 16).succ.succ
-    (4 : Fin 16).succ.succ (5 : Fin 16).succ.succ (6 : Fin 16).succ.succ (7 : Fin 16).succ.succ (8 : Fin
-    16).succ.succ (9 : Fin 16).succ.succ (10 : Fin 16).succ.succ (11 : Fin 16).succ.succ (13 : Fin
-    16).succ.succ (14 : Fin 16).succ.succ (15 : Fin 16).succ.succ (0 : Fin 18))
-    (Project.Formula.extensionalEq (.bound (0 : Fin 18)) (.bound (1 : Fin 18)))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ConstructionTowerIterationCases.context_freeClosed,operation_freeClosed,Project.Formula.extensionalEq]
-
-theorem total_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M))) :
-    (Project.fo_sentence totalSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) totalSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound,
-    ConstructionTowerIterationCases.context_semantics hM,operation_semantics hM]
-  exact fun hCtx => total_unique hM hOrder hCtx (bound 15)
-
-theorem total_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative totalSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  apply ConstructibleGround.relative_models hM totalSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality (ConstructibleSource.model_zf hM)) totalSentence).mp
-    (total_models (ConstructibleSource.model_zf hM) (ConstructionRoundSelection.l_order hM))
-
-def stepSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 18 (.imp (ConstructionTowerIterationCases.context (0 : Fin 18) (1 : Fin 18)
-    (2 : Fin 18) (3 : Fin 18) (4 : Fin 18) (5 : Fin 18) (6 : Fin 18) (7 : Fin 18) (8 : Fin 18) (9 : Fin 18)
-    (10 : Fin 18) (11 : Fin 18) (12 : Fin 18) (13 : Fin 18) (14 : Fin 18)) (.imp (good (0 : Fin 18) (1 : Fin
-    18) (2 : Fin 18) (3 : Fin 18) (4 : Fin 18) (5 : Fin 18) (6 : Fin 18) (7 : Fin 18) (8 : Fin 18) (9 : Fin
-    18) (13 : Fin 18) (15 : Fin 18) (16 : Fin 18)) (.imp (operation (0 : Fin 18) (1 : Fin 18) (2 : Fin 18)
-    (3 : Fin 18) (4 : Fin 18) (5 : Fin 18) (6 : Fin 18) (7 : Fin 18) (8 : Fin 18) (9 : Fin 18) (10 : Fin 18)
-    (11 : Fin 18) (13 : Fin 18) (14 : Fin 18) (15 : Fin 18) (17 : Fin 18)) (.conj
-    (ConstructionTowerIterationCases.caseValue (0 : Fin 18) (1 : Fin 18) (2 : Fin 18) (3 : Fin 18) (4 : Fin
-    18) (5 : Fin 18) (6 : Fin 18) (7 : Fin 18) (8 : Fin 18) (9 : Fin 18) (10 : Fin 18) (11 : Fin 18) (14 :
-    Fin 18) (16 : Fin 18) (15 : Fin 18) (17 : Fin 18)) (ConstructionTowerHistoryClosure.continues (0 : Fin
-    18) (1 : Fin 18) (2 : Fin 18) (3 : Fin 18) (4 : Fin 18) (5 : Fin 18) (6 : Fin 18) (7 : Fin 18) (8 : Fin
-    18) (9 : Fin 18) (16 : Fin 18) (15 : Fin 18) (17 : Fin 18)))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ConstructionTowerIterationCases.context_freeClosed,good_freeClosed,operation_freeClosed,ConstructionTowerIterationCases.caseValue_freeClosed,ConstructionTowerHistoryClosure.continues_freeClosed]
-
-theorem step_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence stepSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) stepSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    ConstructionTowerIterationCases.context_semantics hM,good_semantics hM,operation_semantics hM,
-    ConstructionTowerIterationCases.caseValue_semantics hM,ConstructionTowerHistoryClosure.continues_semantics hM]
-  exact fun hCtx hGood hOp => valid_step hM hCtx hGood hOp
-
-theorem step_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence stepSentence) := ModelTransfer.derives (fun _ hM => step_models hM)
-
-def recursionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 16 (.imp (ConstructionTowerIterationCases.context (0 : Fin 16) (1 : Fin 16)
-    (2 : Fin 16) (3 : Fin 16) (4 : Fin 16) (5 : Fin 16) (6 : Fin 16) (7 : Fin 16) (8 : Fin 16) (9 : Fin 16)
-    (10 : Fin 16) (11 : Fin 16) (12 : Fin 16) (13 : Fin 16) (14 : Fin 16)) (.imp (Project.Formula.isOrdinal
-    (.bound (15 : Fin 16))) (.existsE (recursive (0 : Fin 16).succ (1 : Fin 16).succ (2 : Fin 16).succ (3 :
-    Fin 16).succ (4 : Fin 16).succ (5 : Fin 16).succ (6 : Fin 16).succ (7 : Fin 16).succ (8 : Fin 16).succ
-    (9 : Fin 16).succ (10 : Fin 16).succ (11 : Fin 16).succ (13 : Fin 16).succ (14 : Fin 16).succ (15 : Fin
-    16).succ (0 : Fin 17))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ConstructionTowerIterationCases.context_freeClosed,Project.Formula.isOrdinal,recursive_freeClosed]
-
-theorem recursion_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M))) :
-    (Project.fo_sentence recursionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) recursionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_isOrdinal_iff,Project.Term.eval_bound,
-    ConstructionTowerIterationCases.context_semantics hM,recursive_semantics hM]
-  exact fun hCtx hLength => recursive_exists hM hOrder hCtx hLength
-
-theorem recursion_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative recursionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  apply ConstructibleGround.relative_models hM recursionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality (ConstructibleSource.model_zf hM)) recursionSentence).mp
-    (recursion_models (ConstructibleSource.model_zf hM) (ConstructionRoundSelection.l_order hM))
+interpret_project_formula recursive {m} (w Q R top D mul e mark H C zero one lengthBound Schedule length history) ↔ Recursive hM
+  closed_with [ProjectSyntax.freeClosed, Project.Formula.isSequenceOfLength_freeClosed,
+    Project.Formula.isRestriction_freeClosed, operation_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    Project.Formula.satisfies_isSequenceOfLength_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
+    Project.Formula.satisfies_isRestriction_iff (KuratowskiZF.interpretation hM), operation_semantics hM,
+    Structure.IsRecursiveSequence, Structure.ObeysRecursion]
 
 end PPAC.Migration.ConstructionTowerIteration

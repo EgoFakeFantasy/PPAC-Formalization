@@ -15,9 +15,7 @@ theorem binary_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag ki
     (w mode depth parameter n q : Fin m) (hw : Derives Γ (omega w))
     (he : Derives Γ (binaryCase tag kind w mode depth parameter n q)) :
     Derives Γ ((Formula.mem n w).conj (.mem q w)) := by
-  let B := binaryBody tag kind w mode depth parameter n q
-  let Δ := Context.add B (raisedContext 4 Γ)
-  apply HornBinderRules.eliminate_many 4 B _ he
+  obtain_objects 4, B := binaryBody tag kind w mode depth parameter n q from he in Δ : Γ
   have hZ1 := HornBinderRules.zf_body 4 hZ B
   have hw1 : Derives Δ (omega (old 4 w)) := of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -28,9 +26,7 @@ theorem unary_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : N
     (w mode depth parameter n q : Fin m) (hw : Derives Γ (omega w))
     (he : Derives Γ (unaryCase tag w mode depth parameter n q)) :
     Derives Γ ((Formula.mem n w).conj (.mem q w)) := by
-  let B := unaryBody tag w mode depth parameter n q
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 B _ he
+  obtain_objects 2, B := unaryBody tag w mode depth parameter n q from he in Δ : Γ
   have hZ1 := HornBinderRules.zf_body 2 hZ B
   have hw1 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -41,9 +37,7 @@ theorem application_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w mode depth parameter n q : Fin m) (hw : Derives Γ (omega w))
     (he : Derives Γ (applicationCase w mode depth parameter n q)) :
     Derives Γ ((Formula.mem n w).conj (.mem q w)) := by
-  let B := applicationBody w mode depth parameter n q
-  let Δ := Context.add B (raisedContext 3 Γ)
-  apply HornBinderRules.eliminate_many 3 B _ he
+  obtain_objects 3, B := applicationBody w mode depth parameter n q from he in Δ : Γ
   have hZ1 := HornBinderRules.zf_body 3 hZ B
   have hw1 : Derives Δ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (HornBinderRules.under_body 3 hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -54,9 +48,7 @@ theorem binder_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : 
     (w mode depth parameter n q : Fin m) (hw : Derives Γ (omega w))
     (he : Derives Γ (binderCase tag w mode depth parameter n q)) :
     Derives Γ ((Formula.mem n w).conj (.mem q w)) := by
-  let B := binderBody tag w mode depth parameter n q
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) he
+  obtain_object B := binderBody tag w mode depth parameter n q from he in Δ : Γ
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
   exact unary_natural (ZFContext.under hZ B) tag w.castSucc mode.castSucc (Fin.last m) parameter.castSucc n.castSucc q.castSucc hw1 (.conjR (.hyp (Or.inl rfl)))
 

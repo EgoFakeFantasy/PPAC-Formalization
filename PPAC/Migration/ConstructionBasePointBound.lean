@@ -5,20 +5,14 @@ import PPAC.Migration.ConstructionProbeCostBoundsSyntax
 import PPAC.Migration.ConstructionBaseHeightGap
 
 namespace PPAC.Migration.ConstructionBasePointBound
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity ConstructionRealCuts
 open ConstructionFractionAddition (Sum)
 open ConstructionCutAddition (SumMember AddBound)
 open ConstructionBaseWeights (Digits)
 open ConstructionBaseMonoid (AdditionGraph Divides)
 open ConstructionProbeCostBounds (PointBound)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Nonnegativity of the second fraction, using native natural arithmetic. -/
 theorem sum_left_le (hM : FirstOrder.Theory.Models M nativeZF) {w q r s : M.Carrier .set}
@@ -103,27 +97,5 @@ theorem base_point_bound (hM : FirstOrder.Theory.Models M nativeZF)
     ((hh x hx).mp hxh).2 ((hh y hy).mp hyh).2 ((hc x cx).mp hxc).2
   have hdcx := ConstructionBaseCostBound.missing_cost_bound hM hw hd hQ hc hxc hdc hdxNat
   exact bound_inputs_mono (principal_add_bound hM hw hQ hadd) (fun _ h => h) (fun p hp => hcg p (hdcx p hp))
-
-/-- Reuse the existing numeric constructor, retaining the full previously proved
-strict Base margin on the very same graphs alongside the new PointBound. -/
-theorem exists_base (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
-    ∃ mul one two three Q R H C unitCode unit,
-      AdditionGraph hM w mul ∧ Digits w one two three ∧ Carrier w Q ∧ CutCarrier hM w Q R ∧
-      ConstructionCutWeights.Graph hM true w one two one Q H ∧
-      ConstructionCutWeights.Graph hM false w one two three Q C ∧
-      ConstructionCutWeights.RangeCuts R H ∧ ConstructionCutWeights.RangeCuts R C ∧
-      Coordinates w unitCode one one ∧ Principal hM w Q unitCode unit ∧
-      (Project.FirstOrderSemantics.reduct M).mem unit R ∧
-      ConstructionCutWeights.RangeBound unit H ∧ ConstructionCutWeights.RangeBound unit C ∧
-      (∀ x y qx qy cx, PureKuratowski.PairMember M x qx H → PureKuratowski.PairMember M y qy H →
-        PureKuratowski.PairMember M x cx C → (Project.FirstOrderSemantics.reduct M).mem x y →
-        ConstructionBaseHeightGap.MarginAt hM w Q C x y qx qy) ∧ PointBound hM w w mul H C := by
-  obtain ⟨mul,hg⟩ := ConstructionBaseMonoid.exists_additionGraph hM hw
-  obtain ⟨one,two,three,Q,R,H,C,unitCode,unit,hd,hQ,hR,hh,hc,hhr,hcr,hu,hunit,hur,hhb,hcb⟩ :=
-    ConstructionCutWeights.exists_bounded_weights hM hw
-  exact ⟨mul,one,two,three,Q,R,H,C,unitCode,unit,hg,hd,hQ,hR,hh,hc,hhr,hcr,hu,hunit,hur,hhb,hcb,
-    fun _ _ _ _ _ hxh hyh hxc hxy => ConstructionBaseHeightGap.source_margin hM hw hd hQ hh hc hxh hyh hxc hxy,
-    base_point_bound hM hw hd hQ hg hh hc⟩
 
 end PPAC.Migration.ConstructionBasePointBound

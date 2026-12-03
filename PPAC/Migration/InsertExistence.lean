@@ -8,21 +8,12 @@ theorem exists_insert {m} {Γ : Context m} (a x : Fin m)
     (hpair : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0))
     (hunion : Derives Γ (Source.SetLanguage.union.rename Fin.elim0)) : Derives Γ (insertExists a x) := by
   have hs := pairing_instance x x hpair
-  let S := pair (Fin.last m) x.castSucc x.castSucc
-  let Γs := Context.add S (Context.image Formula.raise Γ)
-  change Derives Γ (.ex S) at hs
-  apply Derives.exE (p := S) hs
+  obtain_object [change] S := pair (Fin.last m) x.castSucc x.castSucc from hs in Γs : Γ
   have resultS : Derives Γs (insertExists a.castSucc x.castSucc) := by
     have hsS : Derives Γs S := .hyp (Or.inl rfl)
-    have hpairS : Derives Γs (Source.SetLanguage.pairing.rename Fin.elim0) := by
-      simpa only [Formula.raise, closed_rename] using under hpair S
-    have huS : Derives Γs (Source.SetLanguage.union.rename Fin.elim0) := by
-      simpa only [Formula.raise, closed_rename] using under hunion S
+    move_facts (under · S) with [hpair => hpairS : closed_rename, hunion => huS : closed_rename]
     have hp := pairing_instance a.castSucc (Fin.last m) hpairS
-    let P := pair (Fin.last (m+1)) a.castSucc.castSucc (Fin.last m).castSucc
-    let Γp := Context.add P (Context.image Formula.raise Γs)
-    change Derives Γs (.ex P) at hp
-    apply Derives.exE (p := P) hp
+    obtain_object [change] P := pair (Fin.last (m+1)) a.castSucc.castSucc (Fin.last m).castSucc from hp in Γp : Γs
     have resultP : Derives Γp (insertExists a.castSucc.castSucc x.castSucc.castSucc) := by
       have hsP : Derives Γp (pair (Fin.last m).castSucc x.castSucc.castSucc x.castSucc.castSucc) := by
         simpa only [Formula.raise, S, pair_rename] using under hsS P
@@ -30,10 +21,7 @@ theorem exists_insert {m} {Γ : Context m} (a x : Fin m)
       have huP : Derives Γp (Source.SetLanguage.union.rename Fin.elim0) := by
         simpa only [Formula.raise, closed_rename] using under huS P
       have hb := union_instance (Fin.last (m+1)) huP
-      let B := unionOf (Fin.last (m+2)) (Fin.last (m+1)).castSucc
-      let Γb := Context.add B (Context.image Formula.raise Γp)
-      change Derives Γp (.ex B) at hb
-      apply Derives.exE (p := B) hb
+      obtain_object [change] B := unionOf (Fin.last (m+2)) (Fin.last (m+1)).castSucc from hb in Γb : Γp
       have resultB : Derives Γb (insertExists a.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc) := by
         have hsB : Derives Γb (pair (Fin.last m).castSucc.castSucc
             x.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc) := by

@@ -2,6 +2,7 @@
 Keep the SAME alphabet/path/quotient/action/product/root graphs needed by
 probe_gate and cone_realization; these are actual formulas, not proof tags.
 Consumers: stronger original parent bridge and SAME selected Candidate/tower. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeSuccessor
 import PPAC.Migration.ConstructionProbeWordMonoidSyntax
 import PPAC.Migration.ConstructionProbeGeneratorSyntax
@@ -9,15 +10,9 @@ import PPAC.Migration.ConstructionProbeIndexedGeneratorsSyntax
 import PPAC.Migration.ConstructionMergerRoots
 
 namespace PPAC.Migration.ConstructionOperationSource
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Alpha (w D mul e zero mark a node S A E projection : M.Carrier .set) : Prop :=
   ∃ I K factor T CRep,
@@ -89,18 +84,20 @@ def alpha {m : Nat} (w D mul e zero mark a node S A E projection : Fin m) : Proj
   mul.succ.succ.succ.succ.succ projection.succ.succ.succ.succ.succ
   A.succ.succ.succ.succ.succ))))))))))))))))))
 
-theorem alpha_freeClosed {m : Nat} (w D mul e zero mark a node S A E projection : Fin m) :
-    (alpha w D mul e zero mark a node S A E projection).FreeClosed := by
-  simp -implicitDefEqProofs [alpha,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeAlphabet.alphabet_freeClosed,ConstructionProbeCones.coneLaws_freeClosed,ConstructionProbePath.factorTable_freeClosed,ConstructionProbePath.terminalTable_freeClosed,ConstructionProbeTarget.targetLaws_freeClosed,ConstructionProbeAlphabet.exitGraph_freeClosed,ConstructionProbeLetters.representatives_freeClosed,ConstructionProbeLetters.letters_freeClosed,ConstructionProbeLetters.projectionGraph_freeClosed,ConstructionProbeAction.actionTable_freeClosed]
-
-theorem alpha_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul e zero mark a node S A E projection : Fin m) :
-    Project.Formula.satisfies env (alpha w D mul e zero mark a node S A E projection) ↔ Alpha (env.bound w) (env.bound D) (env.bound mul) (env.bound e) (env.bound zero) (env.bound mark) (env.bound a) (env.bound node) (env.bound S) (env.bound A) (env.bound E) (env.bound projection) := by
-  simp only [alpha,Alpha,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionProbeAlphabet.alphabet_semantics hM,ConstructionProbeCones.coneLaws_semantics hM,ConstructionProbePath.factorTable_semantics hM,ConstructionProbePath.terminalTable_semantics hM,ConstructionProbeTarget.targetLaws_semantics hM,ConstructionProbeAlphabet.exitGraph_semantics hM,ConstructionProbeLetters.representatives_semantics hM,ConstructionProbeLetters.letters_semantics hM,ConstructionProbeLetters.projectionGraph_semantics hM,ConstructionProbeAction.actionTable_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M)]
-  rfl
+interpret_project_formula alpha {m} (w D mul e zero mark a node S A E projection) ↔ Alpha
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbeAlphabet.alphabet_freeClosed,
+    ConstructionProbeCones.coneLaws_freeClosed, ConstructionProbePath.factorTable_freeClosed,
+    ConstructionProbePath.terminalTable_freeClosed, ConstructionProbeTarget.targetLaws_freeClosed,
+    ConstructionProbeAlphabet.exitGraph_freeClosed, ConstructionProbeLetters.representatives_freeClosed,
+    ConstructionProbeLetters.letters_freeClosed, ConstructionProbeLetters.projectionGraph_freeClosed,
+    ConstructionProbeAction.actionTable_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ConstructionProbeAlphabet.alphabet_semantics hM, ConstructionProbeCones.coneLaws_semantics hM,
+    ConstructionProbePath.factorTable_semantics hM, ConstructionProbePath.terminalTable_semantics hM,
+    ConstructionProbeTarget.targetLaws_semantics hM, ConstructionProbeAlphabet.exitGraph_semantics hM,
+    ConstructionProbeLetters.representatives_semantics hM, ConstructionProbeLetters.letters_semantics hM,
+    ConstructionProbeLetters.projectionGraph_semantics hM, ConstructionProbeAction.actionTable_semantics hM,
+    ForcingSupportSize.mapsTo_semantics (M := M)]
 
 def probe {m : Nat} (w D mul e zero mark a b node W G unit O gen : Fin m) : Project.Formula 1 m :=
   (.conj (ConstructionProbePath.path w D mul e zero a node) (.conj (.mem (.bound b) (.bound D)) (.conj (.neg
@@ -128,18 +125,20 @@ def probe {m : Nat} (w D mul e zero mark a b node W G unit O gen : Fin m) : Proj
   (m+6))) (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+6))
   zero.succ.succ.succ.succ.succ.succ gen.succ.succ.succ.succ.succ.succ))))))))))))))))))))
 
-theorem probe_freeClosed {m : Nat} (w D mul e zero mark a b node W G unit O gen : Fin m) :
-    (probe w D mul e zero mark a b node W G unit O gen).FreeClosed := by
-  simp -implicitDefEqProofs [probe,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbePath.path_freeClosed,Project.Formula.extensionalEq,alpha_freeClosed,ConstructionProbeWord.wordCarrier_freeClosed,ConstructionProbeRaw.old_freeClosed,ConstructionProbeWordMonoidSyntax.multiplicationGraph_freeClosed,ConstructionProbeOldEmbeddingSyntax.oldGraph_freeClosed,ConstructionProbeGeneratorSyntax.generatorGraph_freeClosed,ConstructionProbeIndexedGeneratorsSyntax.probeGraph_freeClosed]
-
-theorem probe_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul e zero mark a b node W G unit O gen : Fin m) :
-    Project.Formula.satisfies env (probe w D mul e zero mark a b node W G unit O gen) ↔ Probe hM (env.bound w) (env.bound D) (env.bound mul) (env.bound e) (env.bound zero) (env.bound mark) (env.bound a) (env.bound b) (env.bound node) (env.bound W) (env.bound G) (env.bound unit) (env.bound O) (env.bound gen) := by
-  simp only [probe,Probe,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionProbePath.path_semantics hM,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),alpha_semantics hM,ConstructionProbeWord.wordCarrier_semantics hM,ConstructionProbeRaw.old_semantics hM,ConstructionProbeWordMonoidSyntax.multiplicationGraph_semantics hM,ConstructionProbeOldEmbeddingSyntax.oldGraph_semantics hM,ConstructionProbeGeneratorSyntax.generatorGraph_semantics hM,ConstructionProbeIndexedGeneratorsSyntax.probeGraph_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M)]
-  rfl
+interpret_project_formula probe {m} (w D mul e zero mark a b node W G unit O gen) ↔ Probe hM
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbePath.path_freeClosed, Project.Formula.extensionalEq,
+    alpha_freeClosed, ConstructionProbeWord.wordCarrier_freeClosed, ConstructionProbeRaw.old_freeClosed,
+    ConstructionProbeWordMonoidSyntax.multiplicationGraph_freeClosed,
+    ConstructionProbeOldEmbeddingSyntax.oldGraph_freeClosed, ConstructionProbeGeneratorSyntax.generatorGraph_freeClosed,
+    ConstructionProbeIndexedGeneratorsSyntax.probeGraph_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionProbePath.path_semantics hM,
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM), alpha_semantics hM,
+    ConstructionProbeWord.wordCarrier_semantics hM, ConstructionProbeRaw.old_semantics hM,
+    ConstructionProbeWordMonoidSyntax.multiplicationGraph_semantics hM,
+    ConstructionProbeOldEmbeddingSyntax.oldGraph_semantics hM,
+    ConstructionProbeGeneratorSyntax.generatorGraph_semantics hM,
+    ConstructionProbeIndexedGeneratorsSyntax.probeGraph_semantics hM, ForcingSupportSize.mapsTo_semantics (M := M)]
 
 
 def merger {m : Nat} (w n D mul e zero P W G unit O roots : Fin m) : Project.Formula 1 m :=
@@ -195,17 +194,25 @@ def merger {m : Nat} (w n D mul e zero P W G unit O roots : Fin m) : Project.For
   G.succ.succ.succ.succ.succ.succ.succ.succ O.succ.succ.succ.succ.succ.succ.succ.succ
   roots.succ.succ.succ.succ.succ.succ.succ.succ))))))))))))))))))))))))))))))))
 
-theorem merger_freeClosed {m : Nat} (w n D mul e zero P W G unit O roots : Fin m) :
-    (merger w n D mul e zero P W G unit O roots).FreeClosed := by
-  simp -implicitDefEqProofs [merger,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionMergerRelations.prescription_freeClosed,ConstructionMergerRelations.valid_freeClosed,ConstructionProbeLetters.representatives_freeClosed,ConstructionMergerCopies.copies_freeClosed,ConstructionMergerCopies.projectionGraph_freeClosed,ConstructionMergerCopies.equalityLaw_freeClosed,ConstructionMergerAction.actionTable_freeClosed,ConstructionMergerAction.rightFreeAction_freeClosed,ConstructionMergerAction.copyLaw_freeClosed,ConstructionProbeRaw.carrier_freeClosed,ConstructionMergerWordAction.actionTable_freeClosed,ConstructionMergerWordProduct.laws_freeClosed,ConstructionProbeRaw.old_freeClosed,ConstructionProbeOldEmbeddingSyntax.oldGraph_freeClosed,ConstructionMergerRoots.rootGraph_freeClosed,ConstructionMergerRoots.rootLaws_freeClosed]
-
-theorem merger_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w n D mul e zero P W G unit O roots : Fin m) :
-    Project.Formula.satisfies env (merger w n D mul e zero P W G unit O roots) ↔ Merger (env.bound w) (env.bound n) (env.bound D) (env.bound mul) (env.bound e) (env.bound zero) (env.bound P) (env.bound W) (env.bound G) (env.bound unit) (env.bound O) (env.bound roots) := by
-  simp only [merger,Merger,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionMergerRelations.prescription_semantics hM,ConstructionMergerRelations.valid_semantics hM,ConstructionProbeLetters.representatives_semantics hM,ConstructionMergerCopies.copies_semantics hM,ConstructionMergerCopies.projectionGraph_semantics hM,ConstructionMergerCopies.equalityLaw_semantics hM,ConstructionMergerAction.actionTable_semantics hM,ConstructionMergerAction.rightFreeAction_semantics hM,ConstructionMergerAction.copyLaw_semantics hM,ConstructionProbeRaw.carrier_semantics hM,ConstructionMergerWordAction.actionTable_semantics hM,ConstructionMergerWordProduct.laws_semantics hM,ConstructionProbeRaw.old_semantics hM,ConstructionProbeOldEmbeddingSyntax.oldGraph_semantics hM,ConstructionMergerRoots.rootGraph_semantics hM,ConstructionMergerRoots.rootLaws_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M)]
-  rfl
+interpret_project_formula merger {m} (w n D mul e zero P W G unit O roots) ↔ Merger
+  closed_with [ProjectSyntax.freeClosed, ConstructionMergerRelations.prescription_freeClosed,
+    ConstructionMergerRelations.valid_freeClosed, ConstructionProbeLetters.representatives_freeClosed,
+    ConstructionMergerCopies.copies_freeClosed, ConstructionMergerCopies.projectionGraph_freeClosed,
+    ConstructionMergerCopies.equalityLaw_freeClosed, ConstructionMergerAction.actionTable_freeClosed,
+    ConstructionMergerAction.rightFreeAction_freeClosed, ConstructionMergerAction.copyLaw_freeClosed,
+    ConstructionProbeRaw.carrier_freeClosed, ConstructionMergerWordAction.actionTable_freeClosed,
+    ConstructionMergerWordProduct.laws_freeClosed, ConstructionProbeRaw.old_freeClosed,
+    ConstructionProbeOldEmbeddingSyntax.oldGraph_freeClosed, ConstructionMergerRoots.rootGraph_freeClosed,
+    ConstructionMergerRoots.rootLaws_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ConstructionMergerRelations.prescription_semantics hM, ConstructionMergerRelations.valid_semantics hM,
+    ConstructionProbeLetters.representatives_semantics hM, ConstructionMergerCopies.copies_semantics hM,
+    ConstructionMergerCopies.projectionGraph_semantics hM, ConstructionMergerCopies.equalityLaw_semantics hM,
+    ConstructionMergerAction.actionTable_semantics hM, ConstructionMergerAction.rightFreeAction_semantics hM,
+    ConstructionMergerAction.copyLaw_semantics hM, ConstructionProbeRaw.carrier_semantics hM,
+    ConstructionMergerWordAction.actionTable_semantics hM, ConstructionMergerWordProduct.laws_semantics hM,
+    ConstructionProbeRaw.old_semantics hM, ConstructionProbeOldEmbeddingSyntax.oldGraph_semantics hM,
+    ConstructionMergerRoots.rootGraph_semantics hM, ConstructionMergerRoots.rootLaws_semantics hM,
+    ForcingSupportSize.mapsTo_semantics (M := M)]
 
 end PPAC.Migration.ConstructionOperationSource

@@ -19,10 +19,7 @@ theorem monotone {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b n x y 
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hn : Derives Γ (.mem n w))
     (hx : Derives Γ (product w a n x)) (hy : Derives Γ (product w b n y)) (hl : Derives Γ (below a b)) : Derives Γ (below x y) := by
   have hd := NaturalDifference.exists_of_below hZ w a b hw ha hb hl
-  let D := witness w.castSucc a.castSucc b.castSucc (Fin.last m)
-  let Ξ := Context.add D (Context.image Formula.raise Γ)
-  change Derives Γ (.ex D) at hd
-  apply Derives.exE (p := D) hd
+  obtain_object [change] D := witness w.castSucc a.castSucc b.castSucc (Fin.last m) from hd in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ D
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw D
   have hD1 : Derives Ξ D := .hyp (Or.inl rfl)
@@ -51,10 +48,7 @@ theorem strict_monotone {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b
     (hn0 : Derives Γ (empty n).neg) (hx : Derives Γ (product w a n x)) (hy : Derives Γ (product w b n y))
     (hl : Derives Γ (.mem a b)) : Derives Γ (.mem x y) := by
   have hd := NaturalDifferencePositive.positive_of_member hZ w a b hw ha hb hl
-  let D := positiveWitness w.castSucc a.castSucc b.castSucc (Fin.last m)
-  let Ξ := Context.add D (Context.image Formula.raise Γ)
-  change Derives Γ (.ex D) at hd
-  apply Derives.exE (p := D) hd
+  obtain_object [change] D := positiveWitness w.castSucc a.castSucc b.castSucc (Fin.last m) from hd in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ D
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw D
   have hD1 : Derives Ξ D := .hyp (Or.inl rfl)

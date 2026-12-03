@@ -2,22 +2,17 @@
 Actual input tables, with the SAME arbitrary directed-system Domains/F.
 Reuse original native LeftCancelMonoid/Conical and native function uniqueness.
 These are SOURCE stage assumptions, never assumed laws of the limit. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionDirectedLimitCarrier
 import PPAC.Migration.ConstructionProbeTransitions
 
 namespace PPAC.Migration.ConstructionDirectedMonoidData
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ForcingConditionGraphs (FunctionOn function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Family (J Domains Muls Units : M.Carrier .set) : Prop :=
   FunctionOn J Domains ∧ FunctionOn J Muls ∧ FunctionOn J Units ∧
@@ -161,39 +156,25 @@ def family {m : Nat} (J Domains Muls Units : Fin m) : Project.Formula 1 m :=
 theorem family_freeClosed {m : Nat} (J Domains Muls Units : Fin m) : (family J Domains Muls Units).FreeClosed := by
   simp -implicitDefEqProofs [family,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
 
-theorem family_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains Muls Units : Fin m) :
-    Project.Formula.satisfies env (family J Domains Muls Units) ↔ Family (env.bound J) (env.bound Domains) (env.bound Muls) (env.bound Units) := by
-  simp only [family,Family,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingConditionGraphs.functionOn_semantics (M := M),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M)]
-  rfl
-
 def productAt {m : Nat} (J Domains Muls i x y z : Fin m) : Project.Formula 1 m :=
   (.conj (ConstructionDirectedSystem.atStage J Domains i x) (.conj (ConstructionDirectedSystem.atStage J
   Domains i y) (.conj (ConstructionDirectedSystem.atStage J Domains i z) (.existsE (.conj
   (ProjectSyntax.encode id (Source.SetLanguage.edge (Muls).succ (i).succ (0 : Fin (m+1))))
   (ProjectSyntax.encode id (ForcingDiagramOrder.product (0 : Fin (m+1)) (x).succ (y).succ (z).succ)))))))
 
-theorem productAt_freeClosed {m : Nat} (J Domains Muls i x y z : Fin m) : (productAt J Domains Muls i x y z).FreeClosed := by
-  simp -implicitDefEqProofs [productAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedSystem.atStage_freeClosed]
-
-theorem productAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains Muls i x y z : Fin m) :
-    Project.Formula.satisfies env (productAt J Domains Muls i x y z) ↔ ProductAt (env.bound J) (env.bound Domains) (env.bound Muls) (env.bound i) (env.bound x) (env.bound y) (env.bound z) := by
-  simp only [productAt,ProductAt,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingDiagramOrder.product_semantics (M := M),ConstructionDirectedSystem.atStage_semantics hM]
-  rfl
+interpret_project_formula productAt {m} (J Domains Muls i x y z) ↔ ProductAt
+  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedSystem.atStage_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingDiagramOrder.product_semantics (M := M), ConstructionDirectedSystem.atStage_semantics hM]
 
 def unitAt {m : Nat} (J Domains Units i e : Fin m) : Project.Formula 1 m :=
   (.conj (ConstructionDirectedSystem.atStage J Domains i e) (ProjectSyntax.encode id
   (Source.SetLanguage.edge Units i e)))
 
-theorem unitAt_freeClosed {m : Nat} (J Domains Units i e : Fin m) : (unitAt J Domains Units i e).FreeClosed := by
-  simp -implicitDefEqProofs [unitAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedSystem.atStage_freeClosed]
-
-theorem unitAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains Units i e : Fin m) :
-    Project.Formula.satisfies env (unitAt J Domains Units i e) ↔ UnitAt (env.bound J) (env.bound Domains) (env.bound Units) (env.bound i) (env.bound e) := by
-  simp only [unitAt,UnitAt,Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionDirectedSystem.atStage_semantics hM]
-  rfl
+interpret_project_formula unitAt {m} (J Domains Units i e) ↔ UnitAt
+  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedSystem.atStage_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionDirectedSystem.atStage_semantics hM]
 
 def homLaws {m : Nat} (J E Domains F Muls Units : Fin m) : Project.Formula 1 m :=
   (.conj (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp
@@ -240,12 +221,6 @@ def homLaws {m : Nat} (J E Domains F Muls Units : Fin m) : Project.Formula 1 m :
 theorem homLaws_freeClosed {m : Nat} (J E Domains F Muls Units : Fin m) : (homLaws J E Domains F Muls Units).FreeClosed := by
   simp -implicitDefEqProofs [homLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,productAt_freeClosed,unitAt_freeClosed,ConstructionDirectedSystem.transition_freeClosed]
 
-theorem homLaws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F Muls Units : Fin m) :
-    Project.Formula.satisfies env (homLaws J E Domains F Muls Units) ↔ HomLaws (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound Muls) (env.bound Units) := by
-  simp only [homLaws,HomLaws,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,productAt_semantics hM,unitAt_semantics hM,ConstructionDirectedSystem.transition_semantics hM]
-  rfl
-
 def conicalFamily {m : Nat} (J Domains Muls Units : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound ((((0 : Fin (m+1))).succ).succ).succ) (.bound
   ((((J).succ).succ).succ).succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
@@ -258,11 +233,5 @@ def conicalFamily {m : Nat} (J Domains Muls Units : Fin m) : Project.Formula 1 m
 
 theorem conicalFamily_freeClosed {m : Nat} (J Domains Muls Units : Fin m) : (conicalFamily J Domains Muls Units).FreeClosed := by
   simp -implicitDefEqProofs [conicalFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem conicalFamily_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains Muls Units : Fin m) :
-    Project.Formula.satisfies env (conicalFamily J Domains Muls Units) ↔ ConicalFamily (env.bound J) (env.bound Domains) (env.bound Muls) (env.bound Units) := by
-  simp only [conicalFamily,ConicalFamily,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingDiagramPoset.conical_semantics (M := M)]
-  rfl
 
 end PPAC.Migration.ConstructionDirectedMonoidData

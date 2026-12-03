@@ -17,26 +17,16 @@ def witness {m} (test : Formula 1) (w r R : Fin m) : Formula m :=
 
 def condition {m} (test : Formula 1) (w r : Fin m) : Formula m := .ex (witness test w.castSucc r.castSucc (Fin.last m))
 
-theorem original_rules_count : ObjectProofTree.rules.length = 12 := rfl
-
-theorem payload_arities : ObjectProofTree.shapes.map (fun shape => shape.extra+2) = [3,3,4,3,3,5] := rfl
-
-theorem child_positions : ObjectProofTree.shapes.map (fun shape => shape.children.map Fin.val) = (List.cons List.nil (List.cons List.nil (List.cons (List.cons 2 (List.cons 3 List.nil)) (List.cons (List.cons 2 List.nil) (List.cons (List.cons 2 List.nil) (List.cons (List.cons 4 List.nil) List.nil)))))) := rfl
-
-theorem step_rename {m l} (test : Formula 1) (w r R : Fin m) (ρ : Fin m → Fin l) :
-    (step test w r R).rename ρ = step test (ρ w) (ρ r) (ρ R) := by
+derive_rename step {m l} (test : Formula 1) (w r R : Fin m) (ρ : Fin m → Fin l) by
   simp only [step, Formula.rename, HornStepSyntax.step_rename, ProofTreeRowLocalSyntax.localCondition_rename]
 
-theorem closed_rename {m l} (test : Formula 1) (w R : Fin m) (ρ : Fin m → Fin l) :
-    (closed test w R).rename ρ = closed test (ρ w) (ρ R) := by
+derive_rename closed {m l} (test : Formula 1) (w R : Fin m) (ρ : Fin m → Fin l) by
   simp only [closed, Formula.rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem witness_rename {m l} (test : Formula 1) (w r R : Fin m) (ρ : Fin m → Fin l) :
-    (witness test w r R).rename ρ = witness test (ρ w) (ρ r) (ρ R) := by
+derive_rename witness {m l} (test : Formula 1) (w r R : Fin m) (ρ : Fin m → Fin l) by
   simp only [witness, Formula.rename, RestrictionSyntax.subset_rename, closed_rename]
 
-theorem condition_rename {m l} (test : Formula 1) (w r : Fin m) (ρ : Fin m → Fin l) :
-    (condition test w r).rename ρ = condition test (ρ w) (ρ r) := by
+derive_rename condition {m l} (test : Formula 1) (w r : Fin m) (ρ : Fin m → Fin l) by
   simp only [condition, Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem closed_at {m} {Γ : Context m} (test : Formula 1) (w R r : Fin m) (hc : Derives Γ (closed test w R)) (hm : Derives Γ (.mem r R)) :

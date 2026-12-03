@@ -6,12 +6,9 @@ import PPAC.Migration.ConstructionMergerWordParameters
 import PPAC.Migration.ConstructionProbeWeightBounds
 
 namespace PPAC.Migration.ConstructionMergerWordHeights
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts (Subset Cut CutCarrier)
 open ConstructionCutAddition (SumCut)
-open ConstructionProbeIntervals (Strict)
 open ConstructionProbeRaw (Raw Old Cons)
 open ConstructionProbeLetters (Representatives)
 open ConstructionProbeHomEvaluation (Eval)
@@ -20,11 +17,7 @@ open ConstructionProbeHeightOperation (Affine)
 open ConstructionProbeHeightFold (Laws)
 open ConstructionMergerWordParameters (Recipe)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Apply the existing native function constructor to the unchanged evaluator.
 Only the source carrier premise is adapted from Probe Word to literal Raw. -/
@@ -184,31 +177,6 @@ def LiteralStep (hM : FirstOrder.Theory.Models M nativeZF) (w Q unit O letter v 
     ConstructionCutDifference.Value hM w Q v unit room ∧ SumCut hM w Q v room unit ∧
     ConstructionCutProduct.Value hM w Q room theta prod ∧ SumCut hM w Q v prod y
 
-def literalStep {m : Nat} (w Q unit O letter v y : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge
-  O.succ.succ.succ letter.succ.succ.succ 2)) (.conj (ConstructionRealCuts.cut w.succ.succ.succ
-  Q.succ.succ.succ 1) (.conj (ConstructionCutDifference.value w.succ.succ.succ Q.succ.succ.succ
-  v.succ.succ.succ unit.succ.succ.succ 1) (.conj (ConstructionCutAddition.sumCut w.succ.succ.succ
-  Q.succ.succ.succ v.succ.succ.succ 1 unit.succ.succ.succ) (.conj (ConstructionCutProduct.value
-  w.succ.succ.succ Q.succ.succ.succ 1 2 0) (ConstructionCutAddition.sumCut w.succ.succ.succ
-  Q.succ.succ.succ v.succ.succ.succ 0 y.succ.succ.succ)))))))))
-
-theorem literalStep_freeClosed {m : Nat} (w Q unit O letter v y : Fin m) :
-    (literalStep w Q unit O letter v y).FreeClosed := by
-  simp -implicitDefEqProofs [literalStep,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionRealCuts.cut_freeClosed,ConstructionCutDifference.value_freeClosed,
-    ConstructionCutProduct.value_freeClosed,ConstructionCutAddition.sumCut_freeClosed]
-
-theorem literalStep_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q unit O letter v y : Fin m) :
-    Project.Formula.satisfies env (literalStep w Q unit O letter v y) ↔
-      LiteralStep hM (env.bound w) (env.bound Q) (env.bound unit) (env.bound O) (env.bound letter) (env.bound v) (env.bound y) := by
-  simp only [literalStep,LiteralStep,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionRealCuts.cut_semantics hM,ConstructionCutDifference.value_semantics hM,
-    ConstructionCutProduct.value_semantics hM,ConstructionCutAddition.sumCut_semantics hM]
-  rfl
-
 theorem affine_literal_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R S one u unit O V letter v y : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : ConstructionFractionOrder.Carrier w Q)
@@ -244,33 +212,6 @@ def LiteralLaws (hM : FirstOrder.Theory.Models M nativeZF) (w Q D S zero unit H 
   (∀ x q y, Old zero D x q → (PureKuratowski.PairMember M q y HL ↔ PureKuratowski.PairMember M x y H)) ∧
   ∀ letter pref q y, Cons w D S letter pref q →
     (PureKuratowski.PairMember M q y HL ↔ ∃ v, PureKuratowski.PairMember M pref v HL ∧ LiteralStep hM w Q unit O letter v y)
-
-def literalLaws {m : Nat} (w Q D S zero unit H O HL : Fin m) : Project.Formula 1 m :=
-  (.conj (.forallE (.forallE (.forallE (.imp (ConstructionProbeRaw.old zero.succ.succ.succ
-  D.succ.succ.succ 2 1) (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge HL.succ.succ.succ 1
-  0)) (ProjectSyntax.encode id (Source.SetLanguage.edge H.succ.succ.succ 2 0))))))) (.forallE
-  (.forallE (.forallE (.forallE (.imp (ConstructionProbeRaw.cons w.succ.succ.succ.succ
-  D.succ.succ.succ.succ S.succ.succ.succ.succ 3 2 1) (.iff (ProjectSyntax.encode id
-  (Source.SetLanguage.edge HL.succ.succ.succ.succ 1 0)) (.existsE (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge HL.succ.succ.succ.succ.succ 3 0)) (literalStep w.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ unit.succ.succ.succ.succ.succ O.succ.succ.succ.succ.succ 4 0
-  1))))))))))
-
-theorem literalLaws_freeClosed {m : Nat} (w Q D S zero unit H O HL : Fin m) :
-    (literalLaws w Q D S zero unit H O HL).FreeClosed := by
-  simp -implicitDefEqProofs [literalLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionProbeRaw.old_freeClosed,ConstructionProbeRaw.cons_freeClosed,literalStep_freeClosed]
-
-theorem literalLaws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q D S zero unit H O HL : Fin m) :
-    Project.Formula.satisfies env (literalLaws w Q D S zero unit H O HL) ↔
-      LiteralLaws hM (env.bound w) (env.bound Q) (env.bound D) (env.bound S) (env.bound zero)
-        (env.bound unit) (env.bound H) (env.bound O) (env.bound HL) := by
-  simp only [literalLaws,LiteralLaws,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionProbeRaw.old_semantics hM,ConstructionProbeRaw.cons_semantics hM,literalStep_semantics hM]
-  rfl
 
 theorem literal_laws (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R D S zero W one u unit H O V HL : M.Carrier .set}

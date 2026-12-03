@@ -26,9 +26,7 @@ theorem fieldCheck_iff {m} {Γ : Context m} (test : Formula 1) (hZ : ZFContext.E
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hr1 := of_eq (SyntaxNodeSyntax.constructor_rename 1 0 w (fun _ => code) row Fin.castSucc) (lift hr)
-    have hz1 := of_eq (empty_rename z Fin.castSucc) (lift hz)
+    move_facts lift with [hw => hw1, hr => hr1 : SyntaxNodeSyntax.constructor_rename, hz => hz1 : empty_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have he := Derives.impE (.conjL (RawCodeFieldAtConstructor.constructor_at (ZFContext.under (ZFContext.add hZ E) B) 1 0 w.castSucc (fun _ => code.castSucc) row.castSucc 0 z.castSucc (Fin.last m) hw1 hr1 hz1)) (.conjL hB)
     exact of_eq (ProofAllTableRenaming.table_rename test w code Fin.castSucc).symm (table_subst test w.castSucc (Fin.last m) code.castSucc he (.conjR hB))

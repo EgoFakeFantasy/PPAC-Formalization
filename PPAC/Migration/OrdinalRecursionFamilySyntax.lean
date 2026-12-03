@@ -32,65 +32,42 @@ def familyExists {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) : 
 def memberData {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a g b s : Fin m) : Formula m :=
   (Formula.mem b a).conj ((OmegaSyntax.successor s b).conj (recursor p ρ g s))
 
-def memberDataExists {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a g : Fin m) : Formula m := .ex (.ex
-  (memberData p (paramsUp (paramsUp ρ)) a.castSucc.castSucc g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
-
-theorem predecessors_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) :
-    (predecessors p ρ a).rename r = predecessors p (fun i => r (ρ i)) (r a) := by
+derive_rename predecessors {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
   simp only [predecessors, recursorExists_rename, Formula.rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-theorem image_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a g : Fin m) (r : Fin m → Fin k) :
-    (image p ρ a g).rename r = image p (fun i => r (ρ i)) (r a) (r g) := by
+derive_rename image {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a g : Fin m) (r : Fin m → Fin k) by
   simp only [image, successorGraph_rename, Formula.rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-theorem range_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (c a : Fin m) (r : Fin m → Fin k) :
-    (range p ρ c a).rename r = range p (fun i => r (ρ i)) (r c) (r a) := by
+derive_rename range {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (c a : Fin m) (r : Fin m → Fin k) by
   simp only [range, Formula.iff, image_rename, Formula.rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-theorem rangeExists_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) :
-    (rangeExists p ρ a).rename r = rangeExists p (fun i => r (ρ i)) (r a) := by
-  simp only [rangeExists, range_rename, Formula.rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-
-theorem memberAt_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (c b : Fin m) (r : Fin m → Fin k) :
-    (memberAt p ρ c b).rename r = memberAt p (fun i => r (ρ i)) (r c) (r b) := by
+derive_rename memberAt {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (c b : Fin m) (r : Fin m → Fin k) by
   simp only [memberAt, successorGraph_rename, Formula.rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-theorem coverage_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (c a : Fin m) (r : Fin m → Fin k) :
-    (coverage p ρ c a).rename r = coverage p (fun i => r (ρ i)) (r c) (r a) := by
+derive_rename coverage {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (c a : Fin m) (r : Fin m → Fin k) by
   simp only [coverage, memberAt_rename, Formula.rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-theorem family_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (c a : Fin m) (r : Fin m → Fin k) :
-    (family p ρ c a).rename r = family p (fun i => r (ρ i)) (r c) (r a) := by
+derive_rename family {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (c a : Fin m) (r : Fin m → Fin k) by
   simp only [family, range_rename, coverage_rename, Formula.rename]
 
 
-theorem familyExists_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) :
-    (familyExists p ρ a).rename r = familyExists p (fun i => r (ρ i)) (r a) := by
+derive_rename familyExists {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
   simp only [familyExists, family_rename, Formula.rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 
-theorem memberData_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a g b s : Fin m) (r : Fin m → Fin k) :
-    (memberData p ρ a g b s).rename r = memberData p (fun i => r (ρ i)) (r a) (r g) (r b) (r s) := by
+derive_rename memberData {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a g b s : Fin m) (r : Fin m → Fin k) by
   simp only [memberData, OmegaSyntax.successor_rename, recursor_rename, Formula.rename]
-
-
-theorem memberDataExists_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a g : Fin m) (r : Fin m → Fin k) :
-    (memberDataExists p ρ a g).rename r = memberDataExists p (fun i => r (ρ i)) (r a) (r g) := by
-  simp only [memberDataExists, memberData_rename, Formula.rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem predecessors_at {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (a b : Fin m)
     (hh : Derives Γ (predecessors p ρ a)) : Derives Γ ((Formula.mem b a).imp (recursorExists p ρ b)) := by

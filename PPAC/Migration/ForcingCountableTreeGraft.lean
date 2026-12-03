@@ -94,16 +94,6 @@ def graft {n} (z H a T F : Term n) : Formula 1 n := .conj
         (Formula.orderedPairMem 𝒞 (.bound 1) (.bound 2) .newest)))))))))
 derive_free_closed graft
 
-theorem graft_semantics {n} (hE : Extensional M) (ρ : Env M n) (z H a T F : Term n) :
-    Formula.satisfies ρ (graft (𝒞 := 𝒞) z H a T F) ↔
-      Graft I (z.eval ρ) (H.eval ρ) (a.eval ρ) (T.eval ρ) (F.eval ρ) := by
-  simp only [graft, Graft, Formula.satisfies_conj_iff, Formula.satisfies_forall_iff,
-    Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, Formula.satisfies_disj_iff,
-    Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_exists_iff,
-    shift_semantics I hE, Formula.satisfies_isRelation_iff I, Formula.satisfies_orderedPairMem_iff I,
-    Definitional.Term.eval_weaken]
-  rfl
-
 theorem graft_exists (hZF : M.Models ZF) {w S A z R C H a : M.Domain}
     (hw : M.IsOmega w) (hS : ExistingFiniteSequenceBounds.Fseq_space_d I w w S)
     (hz : ∀ p, ¬ M.mem p z) (hzw : M.mem z w) (hC : Carrier I w S A z R C)
@@ -325,48 +315,6 @@ def closure {n} (z H a C : Term n) : Formula 1 n := .existsE (.existsE (.existsE
   (.conj (𝒞.code .newest (.bound 2) (.bound 1)) (.mem .newest C.weaken.weaken.weaken)))))
 derive_free_closed closure
 
-theorem closure_semantics {n} (hE : Extensional M) (ρ : Env M n) (z H a C : Term n) :
-    Formula.satisfies ρ (closure (𝒞 := 𝒞) z H a C) ↔ ∃ T F c,
-      Graft I (z.eval ρ) (H.eval ρ) (a.eval ρ) T F ∧ I.Codes c T F ∧ M.mem c (C.eval ρ) := by
-  simp only [closure, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    graft_semantics I hE, I.satisfies_code_iff, Formula.satisfies_mem_iff, Definitional.Term.eval_weaken]
-  rfl
-
-/-- Every internal omega-family of valid source trees has its labelled node in C. -/
-def closureSentence (𝒞 : OrderedPairConvention) : Sentence where
-  formula := Formula.forallClosure 8 (.imp (Formula.isOmega (.bound 0))
-    (.imp (ExistingFiniteSequenceBounds.fseq_space_m (𝒞 := 𝒞) (.bound 0) (.bound 0) (.bound 1))
-    (.imp (.forallE (.neg (.mem .newest (.bound 4))))
-    (.imp (.mem (.bound 3) (.bound 0))
-    (.imp (edges (𝒞 := 𝒞) (.bound 0) (.bound 1) (.bound 4))
-    (.imp (carrier (𝒞 := 𝒞) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5))
-    (.imp (Formula.isFunctionFromTo 𝒞 (.bound 6) (.bound 0) (.bound 5))
-    (.imp (.mem (.bound 7) (.bound 2))
-    (closure (𝒞 := 𝒞) (.bound 3) (.bound 6) (.bound 7) (.bound 5))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-
-include I in
-theorem closure_models (hZF : M.Models ZF) : M.SatisfiesSentence (closureSentence 𝒞) := by
-  apply (Structure.satisfiesSentence_iff M _).mpr
-  intro free
-  apply (Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Formula.satisfies_imp_iff, Formula.satisfies_isOmega_iff,
-    ExistingFiniteSequenceBounds.fseq_space_sat_l I hZF.1,
-    Formula.satisfies_forall_iff, Formula.satisfies_neg_iff, Formula.satisfies_mem_iff,
-    edges_semantics I hZF.1, carrier_semantics I hZF.1, Formula.satisfies_isFunctionFromTo_iff I hZF.1,
-    closure_semantics I hZF.1]
-  exact fun hw hS hz hzw hR hC hH ha => closed I hZF hw hS hz hzw hR hC hH ha
-
-open YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
 attribute [local implicit_reducible] SetTheory.signature FirstOrderSemantics.reduct
-
-theorem closure_kernel_certificate : FirstOrder.Derives nativeZF []
-    (fo_sentence (closureSentence PureKuratowskiProject.convention)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact (FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) _).mpr
-    (closure_models (KuratowskiZF.interpretation hM) (ModelTransfer.project_models_iff.mp hM))
 
 end PPAC.Migration.ForcingCountableTreeGraft

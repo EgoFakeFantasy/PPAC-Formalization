@@ -1,12 +1,11 @@
 /- Pinned CellCuts.restrict_selected: the retained old-stage subobject and
 its simulation range. Reuse existing conservative-hull and generated/comap
 proofs. Full cell simulation and pushout assembly remain separate consumers. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionSelectedCellWords
 
 namespace PPAC.Migration.ConstructionSelectedCellRestriction
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionConservativeHull (Closure ProductGraph)
 open ConstructionCellGeneration (Submonoid Generated ClosureMember)
 open ConstructionProbePushout (Hom)
@@ -18,12 +17,8 @@ open ForcingSupportSize (MapsTo)
 open ForcingSupportedNames (Range)
 open ForcingConditionGraphs (IdentityGraph function_input function_unique)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Restrict the SAME ambient conservative subobject to the SAME stage.
 Join preservation is consumed from the existing conservative-hull theorem. -/
@@ -139,63 +134,17 @@ theorem exact_range (hM : FirstOrder.Theory.Models M nativeZF)
 def baseFormula {m : Nat} (D mul e cut pairs cutMul inc : Fin m) : Project.Formula 1 m :=
   (.conj (ConstructionConservativeHull.closure D mul e cut) (.conj (ConstructionProbeLetters.representatives cut cut pairs) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo cutMul pairs cut)) (.conj (ConstructionConservativeHull.productGraph cut mul cutMul) (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid cut cutMul e)) (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.conical cut cutMul e)) (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph cut inc)) (.conj (ConstructionProbePushoutSyntax.hom cut D cutMul mul e e inc) (.conj (ConstructionProbeConservativeSyntax.conservative cut D cutMul mul inc) (ConstructionProbeSharedIntersections.conditionalJoins cut cutMul))))))))))
 
-theorem baseFormula_freeClosed {m : Nat} (D mul e cut pairs cutMul inc : Fin m) :
-    (baseFormula D mul e cut pairs cutMul inc).FreeClosed := by
-  simp -implicitDefEqProofs [baseFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionConservativeHull.closure_freeClosed,ConstructionProbeLetters.representatives_freeClosed,ConstructionConservativeHull.productGraph_freeClosed,ConstructionProbePushoutSyntax.hom_freeClosed,ConstructionProbeConservativeSyntax.conservative_freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed]
-
-theorem baseFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul e cut pairs cutMul inc : Fin m) :
-    Project.Formula.satisfies env (baseFormula D mul e cut pairs cutMul inc) ↔ Base (env.bound D) (env.bound mul) (env.bound e) (env.bound cut) (env.bound pairs) (env.bound cutMul) (env.bound inc) := by
-  simp only [baseFormula,Base,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionConservativeHull.closure_semantics hM,ConstructionProbeLetters.representatives_semantics hM,ConstructionConservativeHull.productGraph_semantics hM,ConstructionProbePushoutSyntax.hom_semantics hM,ConstructionProbeConservativeSyntax.conservative_semantics hM,ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),ForcingConditionGraphs.identityGraph_semantics (M := M)]
-
-  rfl
-
-def baseSentence {m : Nat} (V GV e D mul retained cut : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid V GV e)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.conical V GV e)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins V GV) (.imp (ConstructionConservativeHull.closure V GV e D) (.imp (ConstructionConservativeHull.productGraph D GV mul) (.imp (ConstructionConservativeHull.closure V GV e retained) (.imp (ConstructionAttachmentCoefficients.intersection cut retained D) (.existsE (.existsE (.existsE (baseFormula D.succ.succ.succ mul.succ.succ.succ e.succ.succ.succ cut.succ.succ.succ 2 1 0)))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionConservativeHull.closure_freeClosed,ConstructionConservativeHull.productGraph_freeClosed,ConstructionAttachmentCoefficients.intersection_freeClosed,baseFormula_freeClosed]
-
-theorem base_models {m : Nat} (V GV e D mul retained cut : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (baseSentence V GV e D mul retained cut)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (baseSentence V GV e D mul retained cut)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-
-
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ConstructionConservativeHull.closure_semantics hM,ConstructionConservativeHull.productGraph_semantics hM,ConstructionAttachmentCoefficients.intersection_semantics (M := M),baseFormula_semantics hM]
-  exact base hM
-
-theorem base_kernel_certificate {m : Nat} (V GV e D mul retained cut : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (baseSentence V GV e D mul retained cut)) :=
-  ModelTransfer.derives (fun _ hM => base_models V GV e D mul retained cut hM)
-
-def rangeSentence {m : Nat} (D T retained cut next I W G unit V GV e O P F old generators : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid W G unit)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid V GV e)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo O cut W)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo P I W)) (.imp (ConstructionProbePushoutSyntax.hom W V G GV unit e F) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo F W T)) (.imp (ConstructionCellGeneration.generated cut I W G unit O P) (.imp (ConstructionAttachmentCoefficients.oldFixed O F) (.imp (ConstructionProbeMappedPathSyntax.nodeMap P F generators) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo generators I retained)) (.imp (ConstructionCellGeneration.submonoid V GV e retained) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph D old)) (.imp (ConstructionAttachmentCoefficients.intersection cut retained D) (.imp (ConstructionAttachmentCoefficients.intersection next retained T) (.imp (.forallE (.imp (.mem (.bound 0) (.bound retained.succ)) (.imp (.mem (.bound 0) (.bound T.succ)) (.imp (.neg (.mem (.bound 0) (.bound D.succ))) (ConstructionCellGeneration.closureMember I.succ V.succ GV.succ e.succ old.succ generators.succ cut.succ 0))))) (ProjectSyntax.encode id (ForcingSupportedNames.range W F next)))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionProbePushoutSyntax.hom_freeClosed,ConstructionCellGeneration.generated_freeClosed,ConstructionAttachmentCoefficients.oldFixed_freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,ConstructionCellGeneration.submonoid_freeClosed,ConstructionAttachmentCoefficients.intersection_freeClosed,ConstructionCellGeneration.closureMember_freeClosed]
-
-theorem range_models {m : Nat} (D T retained cut next I W G unit V GV e O P F old generators : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (rangeSentence D T retained cut next I W G unit V GV e O P F old generators)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (rangeSentence D T retained cut next I W G unit V GV e O P F old generators)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_neg_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),ConstructionProbePushoutSyntax.hom_semantics hM,ConstructionCellGeneration.generated_semantics hM,ConstructionAttachmentCoefficients.oldFixed_semantics hM,ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,ConstructionCellGeneration.submonoid_semantics hM,ForcingConditionGraphs.identityGraph_semantics (M := M),ConstructionAttachmentCoefficients.intersection_semantics (M := M),ConstructionCellGeneration.closureMember_semantics hM,ForcingSupportedNames.range_semantics (M := M)]
-  exact exact_range hM
-
-theorem range_kernel_certificate {m : Nat} (D T retained cut next I W G unit V GV e O P F old generators : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (rangeSentence D T retained cut next I W G unit V GV e O P F old generators)) :=
-  ModelTransfer.derives (fun _ hM => range_models D T retained cut next I W G unit V GV e O P F old generators hM)
+interpret_project_formula baseFormula {m} (D mul e cut pairs cutMul inc) ↔ Base
+  closed_with [ProjectSyntax.freeClosed, ConstructionConservativeHull.closure_freeClosed,
+    ConstructionProbeLetters.representatives_freeClosed, ConstructionConservativeHull.productGraph_freeClosed,
+    ConstructionProbePushoutSyntax.hom_freeClosed, ConstructionProbeConservativeSyntax.conservative_freeClosed,
+    ConstructionProbeSharedIntersections.conditionalJoins_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ConstructionConservativeHull.closure_semantics hM, ConstructionProbeLetters.representatives_semantics hM,
+    ConstructionConservativeHull.productGraph_semantics hM, ConstructionProbePushoutSyntax.hom_semantics hM,
+    ConstructionProbeConservativeSyntax.conservative_semantics hM,
+    ConstructionProbeSharedIntersections.conditionalJoins_semantics hM, ForcingSupportSize.mapsTo_semantics (M := M),
+    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M), ForcingDiagramPoset.conical_semantics (M := M),
+    ForcingConditionGraphs.identityGraph_semantics (M := M)]
 
 end PPAC.Migration.ConstructionSelectedCellRestriction

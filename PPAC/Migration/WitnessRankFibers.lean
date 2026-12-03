@@ -13,10 +13,7 @@ theorem global_rank_at {m} {Γ : Context m} (y : Fin m)
 theorem has_of_value {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (x : Fin m)
     (hRank : Derives Γ (ObjectRankCover.rankSentence.rename Fin.elim0))
     (hv : Derives Γ (ReplacementPredicates.hasValue p ρ x)) : Derives Γ (hasOrdinal p ρ x) := by
-  let Y := rel p (paramsUp ρ) x.castSucc (Fin.last m)
-  let Γy := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hv
-  apply Derives.exE (p := Y) hv
+  obtain_object [change] Y := rel p (paramsUp ρ) x.castSucc (Fin.last m) from hv in Γy : Γ
   have hRankY : Derives Γy (ObjectRankCover.rankSentence.rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using under hRank Y
   have hY : Derives Γy Y := .hyp (Or.inl rfl)
@@ -64,9 +61,7 @@ theorem total_least {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → F
     simpa only [Formula.raise, closed_rename] using Derives.rename Fin.castSucc hMin
   have ht' : Derives Δ (ReplacementPredicates.totalRelation p (paramsUp ρ) a.castSucc) := by
     simpa only [Formula.raise, ReplacementPredicates.totalRelation_rename] using Derives.rename Fin.castSucc ht
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) a.castSucc
-  have hm : Derives (Context.add M Δ) M := .hyp (Or.inl rfl)
+  assume_object M : Formula.mem (Fin.last m) a.castSucc with_fact hm
   have hv := Derives.impE (add (total_relation_at p (paramsUp ρ) a.castSucc (Fin.last m) ht') M) hm
   exact fiber_of_has p (paramsUp ρ) (Fin.last m) (add hMin' M)
     (has_of_value p (paramsUp ρ) (Fin.last m) (add hRank' M) hv)

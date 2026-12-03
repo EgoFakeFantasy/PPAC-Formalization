@@ -20,10 +20,8 @@ theorem application_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three
     apply HornApplicationRules.eliminate_application nilArguments w r V _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 3 (ZFContext.add hZ E) B
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ (p.rename (old 3)) := HornBinderRules.under_body 3 (add hp E) B
-    have hw1 : Derives Δ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (lift hw)
-    have hm1 : Derives Δ (SyntaxNumeralSyntax.numeral (OriginalScalarClasses.mode three) (old 3 mode)) := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ (old 3)) (lift hm)
-    have hc1 : Derives Δ (OriginalTransformRowSyntax.row 2 (old 3 w) (old 3 mode) (old 3 depth) (old 3 parameter) (old 3 input) (old 3 output) (old 3 r)) := of_eq (OriginalTransformRowSyntax.row_rename 2 _ _ _ _ _ _ _ (old 3)) (lift hc)
-    have hv1 : Derives Δ (HornUniversalTraceSyntax.value (old 3 w) (old 3 V)) := of_eq (HornUniversalTraceSyntax.value_rename w V (old 3)) (lift hv)
+    move_facts lift with [hw => hw1, hm => hm1 : SyntaxNumeralSyntax.numeral_rename,
+      hc => hc1 : OriginalTransformRowSyntax.row_rename, hv => hv1 : HornUniversalTraceSyntax.value_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hmatrix := Derives.impE (.conjL (HornUniversalTraceRules.matrix_iff nilArguments (old 3 w) (old 3 V) (old 3 r) (slot 3) hv1)) (.conjR (.conjR hB))
     have he := OriginalArgumentsMetadata.nil_metadata hZ1 _ _ _ _ _ _ _ (slot 3) hw1 (.conjL hB) (.conjL hmatrix) hc1

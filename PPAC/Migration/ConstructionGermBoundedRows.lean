@@ -2,13 +2,12 @@
 place them below one strict countable bound, and fill the bounded detector
 rows. Reuse existing internal uniformization, Hartogs/regular range bounds,
 and the actual Complete extension. Pattern injectivity is the next consumer. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCohenPairSeparation
 import PPAC.Migration.ConstructionSaturationBoundedness
 
 namespace PPAC.Migration.ConstructionGermBoundedRows
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingCohenCoordinates (Cartesian)
 open ForcingCohenConditions (Condition)
 open ConstructionCohenCompatibility (Entry)
@@ -18,12 +17,8 @@ open ConstructionGermDetectors (Detectors)
 open ConstructionGermDetectorSites (Covers)
 open ConstructionGermComplete (Complete)
 open ForcingSupportSize (Small)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Bit (lo hi z p b : M.Carrier .set) : Prop := ∃ j k,
   PureKuratowski.Code M z j k ∧ Entry p j b lo ∧ Entry p k b hi
@@ -33,16 +28,9 @@ def bit {m : Nat} (lo hi z p b : Fin m) : Project.Formula 1 m :=
     (.conj (ConstructionCohenCompatibility.entry p.succ.succ 1 b.succ.succ lo.succ.succ)
       (ConstructionCohenCompatibility.entry p.succ.succ 0 b.succ.succ hi.succ.succ))))
 
-theorem bit_freeClosed {m : Nat} (lo hi z p b : Fin m) : (bit lo hi z p b).FreeClosed := by
-  simp -implicitDefEqProofs [bit,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,ConstructionCohenCompatibility.entry_freeClosed]
-
-theorem bit_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (lo hi z p b : Fin m) :
-    Project.Formula.satisfies env (bit lo hi z p b) ↔
-      Bit (env.bound lo) (env.bound hi) (env.bound z) (env.bound p) (env.bound b) := by
-  simp only [bit,Bit,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    KuratowskiZF.code_correct hM,Project.Term.eval_bound,ConstructionCohenCompatibility.entry_semantics hM]
-  rfl
+interpret_project_formula bit {m} (lo hi z p b) ↔ Bit
+  closed_with [PureKuratowskiProject.code, ConstructionCohenCompatibility.entry_freeClosed]
+  interpreted_with [KuratowskiZF.code_correct hM, ConstructionCohenCompatibility.entry_semantics hM]
 
 theorem bounded_bits (hM : FirstOrder.Theory.Models M nativeZF)
     (hChoice : ConstructionDirectedCardinality.Choice (M := M))
@@ -102,53 +90,6 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
     hJ hJI hAlphaSmall (hHartogs.1.transitive alpha hAlpha) hC hS hlo hr
   exact ⟨A,alpha,s,hPairs,hASmall,hAlpha,hAlphaSmall,hs,fun z hz => hrs z (hpr z hz),hComplete,
     fun z hz => ConstructionCohenPairSeparation.requirement_mono hrs (hBounded z hz)⟩
-
-def constructionSentence {m : Nat} (w D I mul q root chain H N X reps det J K C B S lo hi p : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (ConstructionSaturationIndex.hartogs w K) (.imp (ConstructionSaturationIndex.regular K) (.imp (ConstructionGermCosets.carrier D I mul q root H) (.imp (ConstructionGermDetectors.detectors D I chain X reps det) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian N w X)) (.imp (ConstructionGermDetectorSites.coversFormula w H det J) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small J w)) (.imp (Project.Formula.subset (.bound J) (.bound I)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian I K C)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian C B S)) (.imp (.mem (.bound lo) (.bound B)) (.imp (.mem (.bound hi) (.bound B)) (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition S w p)) (.existsE (.existsE (.existsE (.conj (ConstructionCohenPairSeparation.pairs J.succ.succ.succ 2) (.conj (ProjectSyntax.encode id (ForcingSupportSize.small 2 w.succ.succ.succ)) (.conj (.mem (.bound 1) (.bound K.succ.succ.succ)) (.conj (ProjectSyntax.encode id (ForcingSupportSize.small 1 w.succ.succ.succ)) (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition S.succ.succ.succ w.succ.succ.succ 0)) (.conj (Project.Formula.subset (.bound p.succ.succ.succ) (.bound 0)) (.conj (ConstructionGermComplete.complete w.succ.succ.succ H.succ.succ.succ N.succ.succ.succ det.succ.succ.succ 1 0) (.forallE (.imp (.mem (.bound 0) (.bound 3)) (ConstructionCohenPairSeparation.requirement 2 lo.succ.succ.succ.succ hi.succ.succ.succ.succ 0 1)))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega,Project.Formula.subset,
-      ConstructionSaturationIndex.hartogs_freeClosed,ConstructionSaturationIndex.regular_freeClosed,
-      ConstructionGermCosets.carrier_freeClosed,ConstructionGermDetectors.detectors_freeClosed,
-      ConstructionGermDetectorSites.coversFormula_freeClosed,ConstructionCohenPairSeparation.pairs_freeClosed,
-      ConstructionCohenPairSeparation.requirement_freeClosed,ConstructionGermComplete.complete_freeClosed]
-
-theorem construction_models {m : Nat} (w D I mul q root chain H N X reps det J K C B S lo hi p : Fin m) (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (constructionSentence w D I mul q root chain H N X reps det J K C B S lo hi p)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence w D I mul q root chain H N X reps det J K C B S lo hi p)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingCohenConditions.condition_semantics (M := M),
-    ForcingSupportSize.small_semantics (M := M),ConstructionSaturationIndex.hartogs_semantics hM,
-    ConstructionSaturationIndex.regular_semantics hM,ConstructionGermCosets.carrier_semantics hM,
-    ConstructionGermDetectors.detectors_semantics hM,ConstructionGermDetectorSites.coversFormula_semantics hM,
-    ConstructionCohenPairSeparation.pairs_semantics hM,ConstructionCohenPairSeparation.requirement_semantics hM,
-    ConstructionGermComplete.complete_semantics hM]
-  exact construction hM hChoice
-
-theorem construction_kernel_certificate {m : Nat} (w D I mul q root chain H N X reps det J K C B S lo hi p : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative (constructionSentence w D I mul q root chain H N X reps det J K C B S lo hi p))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (constructionSentence w D I mul q root chain H N X reps det J K C B S lo hi p)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (constructionSentence w D I mul q root chain H N X reps det J K C B S lo hi p)).mp (construction_models w D I mul q root chain H N X reps det J K C B S lo hi p hL hChoice)
 
 
 

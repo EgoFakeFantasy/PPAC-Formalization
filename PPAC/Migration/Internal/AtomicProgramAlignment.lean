@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectOriginalMemberProgram
+import PPAC.Migration.Internal.OriginalMemberProgram
 
 /-! 实际原子程序源字段的对象等词对齐；不调用宿主字段数组。 -/
 namespace PPAC.Migration.Internal.AtomicProgramAlignment

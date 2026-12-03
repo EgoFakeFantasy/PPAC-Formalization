@@ -1,14 +1,12 @@
 /- Pinned Construction/MergerPushouts.Path.simulation_pushout: actual indexed
 presentation lift into any internal monoid. Reuse existing graph composition,
 presented lift, extensionality, and the actual conservative simulation. -/
-import PPAC.Migration.ConstructionProbePresentedLiftSyntax
+import PPAC.Migration.ConstructionProbePresentedLift
 import PPAC.Migration.ConstructionProbeSimulation
 import PPAC.Migration.ConstructionProbeMappedPathSyntax
 
 namespace PPAC.Migration.ConstructionProbePushout
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw
 open ConstructionProbeWord (WordCarrier)
 open ConstructionProbeOldEmbedding (OldGraph old_word)
@@ -30,11 +28,7 @@ open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Unit Associative)
 open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (function_input function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Only previously proved concrete graph contracts, no universal-property field. -/
 structure Presentation (hM : FirstOrder.Theory.Models M nativeZF)

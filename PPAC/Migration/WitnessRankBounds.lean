@@ -9,10 +9,8 @@ theorem least_to_bounded {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n 
     (hl : Derives Γ (least p ρ x a)) (ha : Derives Γ (.mem a b))
     (heq : Derives Γ (HierarchyMemberSyntax.membership b v)) : Derives Γ (ReplacementPredicates.boundFiber p ρ v x) := by
   have hw := Derives.conjR (least_property p ρ x a hl)
-  let Y := (rel p (paramsUp ρ) x.castSucc (Fin.last m)).conj (LayerRankSyntax.rank (Fin.last m) a.castSucc)
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hw
-  apply Derives.exE (p := Y) hw
+  obtain_object [change] Y := (rel p (paramsUp ρ) x.castSucc (Fin.last m)).conj (LayerRankSyntax.rank (Fin.last m) a.castSucc)
+    from hw in Ξ : Γ
   have haY : Derives Ξ (.mem a.castSucc b.castSucc) := under ha Y
   have heqY : Derives Ξ (HierarchyMemberSyntax.membership b.castSucc v.castSucc) := by
     simpa only [Formula.raise, HierarchyMemberSyntax.membership_rename] using under heq Y
@@ -31,16 +29,10 @@ theorem input_bounded {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n →
     (heq : Derives Γ (HierarchyMemberSyntax.membership b v)) (hx : Derives Γ (.mem x a)) :
     Derives Γ (ReplacementPredicates.boundFiber p ρ v x) := by
   have hf := WitnessRankCollection.fiber_at p ρ a x ht hx
-  let A := (least p (paramsUp ρ) x.castSucc (Fin.last m)).conj (uniqueLeast p (paramsUp ρ) x.castSucc (Fin.last m))
-  let Ξ := Context.add A (Context.image Formula.raise Γ)
-  change Derives Γ (.ex A) at hf
-  apply Derives.exE (p := A) hf
-  have hrA : Derives Ξ (range p (paramsUp ρ) c.castSucc a.castSucc) := by
-    simpa only [Formula.raise, range_rename] using under hr A
-  have hbA : Derives Ξ (OrdinalStrictBound.strictUpper c.castSucc b.castSucc) := by
-    simpa only [Formula.raise, OrdinalStrictBound.strictUpper_rename] using under hb A
-  have heqA : Derives Ξ (HierarchyMemberSyntax.membership b.castSucc v.castSucc) := by
-    simpa only [Formula.raise, HierarchyMemberSyntax.membership_rename] using under heq A
+  obtain_object [change] A := (least p (paramsUp ρ) x.castSucc (Fin.last m)).conj (uniqueLeast p (paramsUp ρ) x.castSucc (Fin.last m))
+    from hf in Ξ : Γ
+  move_facts (under · A) with [hr => hrA : range_rename, hb => hbA : OrdinalStrictBound.strictUpper_rename,
+    heq => heqA : HierarchyMemberSyntax.membership_rename]
   have hxA : Derives Ξ (.mem x.castSucc a.castSucc) := under hx A
   have hA : Derives Ξ A := .hyp (Or.inl rfl)
   have hi := intro_image p (paramsUp ρ) a.castSucc (Fin.last m) x.castSucc hxA (.conjL hA)
@@ -74,30 +66,15 @@ theorem collects_from_range {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin
     (ht : Derives Γ (ReplacementPredicates.total (matrix p) ρ a)) (hr : Derives Γ (range p ρ c a)) :
     Derives Γ (ReplacementPredicates.collects p ρ a) := by
   have hx := LayerCoverClosedInstances.strict_bound c hBound (WitnessRankCollection.ordinals p ρ c a hr)
-  let B := (ordinal (Fin.last m)).conj (OrdinalStrictBound.strictUpper c.castSucc (Fin.last m))
-  let Γb := Context.add B (Context.image Formula.raise Γ)
-  change Derives Γ (.ex B) at hx
-  apply Derives.exE (p := B) hx
-  have hExB : Derives Γb (ObjectCumulativeHierarchy.existenceSentence.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hEx B
-  have hMemB : Derives Γb (ObjectHierarchyAlgebra.membershipSentence.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hMem B
-  have htB : Derives Γb (ReplacementPredicates.total (matrix p) (paramsUp ρ) a.castSucc) := by
-    simpa only [Formula.raise, ReplacementPredicates.total_rename] using under ht B
-  have hrB : Derives Γb (range p (paramsUp ρ) c.castSucc a.castSucc) := by
-    simpa only [Formula.raise, range_rename] using under hr B
+  obtain_object [change] B := (ordinal (Fin.last m)).conj (OrdinalStrictBound.strictUpper c.castSucc (Fin.last m))
+    from hx in Γb : Γ
+  move_facts (under · B) with [hEx => hExB : closed_rename, hMem => hMemB : closed_rename,
+    ht => htB : ReplacementPredicates.total_rename, hr => hrB : range_rename]
   have hB : Derives Γb B := .hyp (Or.inl rfl)
   have hv := HierarchyClosedInstances.existence (Fin.last m) hExB (.conjL hB)
-  let V := HierarchyLayerSyntax.layer (Fin.last m).castSucc (Fin.last (m+1))
-  let Ξ := Context.add V (Context.image Formula.raise Γb)
-  change Derives Γb (.ex V) at hv
-  apply Derives.exE (p := V) hv
-  have hMemV : Derives Ξ (ObjectHierarchyAlgebra.membershipSentence.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hMemB V
-  have htV : Derives Ξ (ReplacementPredicates.total (matrix p) (paramsUp (paramsUp ρ)) a.castSucc.castSucc) := by
-    simpa only [Formula.raise, ReplacementPredicates.total_rename] using under htB V
-  have hrV : Derives Ξ (range p (paramsUp (paramsUp ρ)) c.castSucc.castSucc a.castSucc.castSucc) := by
-    simpa only [Formula.raise, range_rename] using under hrB V
+  obtain_object [change] V := HierarchyLayerSyntax.layer (Fin.last m).castSucc (Fin.last (m+1)) from hv in Ξ : Γb
+  move_facts (under · V) with [hMemB => hMemV : closed_rename, htB => htV : ReplacementPredicates.total_rename,
+    hrB => hrV : range_rename]
   have hoV : Derives Ξ (ordinal (Fin.last m).castSucc) := by
     simpa only [Formula.raise, ordinal_rename] using under (.conjL hB) V
   have hbV : Derives Ξ (OrdinalStrictBound.strictUpper c.castSucc.castSucc (Fin.last m).castSucc) := by

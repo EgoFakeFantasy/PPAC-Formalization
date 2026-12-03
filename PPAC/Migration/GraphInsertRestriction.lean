@@ -31,10 +31,8 @@ theorem old_restriction {m} {Γ : Context m} (g f d p x y : Fin m)
   · apply Derives.impI
     exact .conjI (InsertLogic.old_member g.castSucc f.castSucc p.castSucc (Fin.last m) (add hi' _) (.hyp (Or.inl rfl)))
       (.impE (add (entries_at f.castSucc d.castSucc (Fin.last m) (.conjL hf')) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    let B := (Formula.mem (Fin.last m) g.castSucc).conj (entryOn d.castSucc (Fin.last m))
-    let Ξ := Context.add B Δ
-    have hB : Derives Ξ B := .hyp (Or.inl rfl)
+  · assume_object B : (Formula.mem (Fin.last m) g.castSucc).conj (entryOn d.castSucc (Fin.last m))
+      in_context Ξ := Δ with_fact hB
     have hc := InsertLogic.member_cases g.castSucc f.castSucc p.castSucc (Fin.last m) (add hi' B) (.conjL hB)
     apply Derives.disjE hc
     · exact .hyp (Or.inl rfl)

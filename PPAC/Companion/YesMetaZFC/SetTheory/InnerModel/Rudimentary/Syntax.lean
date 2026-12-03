@@ -109,11 +109,6 @@ def rd_fun_m {n} (k : Rd_sym) (x y z w : Term n) : Formula 1 n :=
   .forallE (.iff (.mem .newest w.weaken) (rd_mem_m k x.weaken y.weaken z.weaken .newest))
 derive_free_closed rd_fun_m
 
-theorem rd_fun_sat_l (hE : Extensional M) {n} (ρ : Env M n) (k : Rd_sym) (x y z w : Term n) :
-    Formula.satisfies ρ (rd_fun_m k x y z w) ↔ Rd_fun_d k (x.eval ρ) (y.eval ρ) (z.eval ρ) (w.eval ρ) := by
-  simp only [rd_fun_m, Rd_fun_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, rd_mem_sat_l hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-
 theorem rd_fun_unique_l (hE : Extensional M) {k : Rd_sym} {x y z v w : M.Domain}
     (hv : Rd_fun_d k x y z v) (hw : Rd_fun_d k x y z w) : v = w :=
   hE.eq_of_same_members v w (fun t => (hv t).trans (hw t).symm)

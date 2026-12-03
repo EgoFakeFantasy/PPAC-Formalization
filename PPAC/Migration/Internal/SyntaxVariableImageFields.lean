@@ -33,9 +33,7 @@ theorem value_at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound 
     have eq := GraphProperties.single_valued _ _ _ _ _ (ZFContext.arithmetic hZ1).base.extensionality (.conjL (.conjR (.conjR hi1))) (.conjL hB) he1
     have hc := SyntaxVariableImagePoint.code_subst_index bound w.castSucc (Fin.last m) q.castSucc j.castSucc eq (.conjL (.conjR hB))
     exact of_eq (SyntaxVariableSyntax.code_rename bound w j q Fin.castSucc).symm hc
-  · apply Derives.impI
-    let C := SyntaxVariableSyntax.code bound w j q
-    have hC : Derives (Context.add C Γ) C := .hyp (Or.inl rfl)
+  · assume_object C : SyntaxVariableSyntax.code bound w j q with_fact hC
     have hj := SyntaxIndexMapSyntax.edge_target w r a (SyntaxTermSyntax.limit bound c d) i j (add (.conjR hi) C) (add he C)
     have ht := SyntaxTermSyntax.intro_term bound w c d q j (.conjI (add (.conjL hi) C) hj) hC
     exact intro_value bound w r c d i q j (add he C) hC ht

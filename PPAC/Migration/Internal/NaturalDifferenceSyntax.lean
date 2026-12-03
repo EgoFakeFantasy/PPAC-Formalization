@@ -7,34 +7,19 @@ open NaturalAdditionBounds (below below_rename)
 
 def witness {m} (w a b d : Fin m) : Formula m := (Formula.mem d w).conj (sum w a d b)
 def existsDifference {m} (w a b : Fin m) : Formula m := .ex (witness w.castSucc a.castSucc b.castSucc (Fin.last m))
-def fiber {m} (w a b : Fin m) : Formula m := .ex
-  ((witness w.castSucc a.castSucc b.castSucc (Fin.last m)).conj (.all
-    ((witness w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
 def positiveWitness {m} (w a b d : Fin m) : Formula m :=
   ((Formula.mem d w).conj (empty d).neg).conj (sum w a d b)
 def positiveExists {m} (w a b : Fin m) : Formula m := .ex (positiveWitness w.castSucc a.castSucc b.castSucc (Fin.last m))
 def property {m} (w a b : Fin m) : Formula m := (below a b).imp (existsDifference w a b)
 def matrix : Formula 3 := property 0 1 2
 
-theorem witness_rename {m k} (w a b d : Fin m) (r : Fin m → Fin k) :
-    (witness w a b d).rename r = witness (r w) (r a) (r b) (r d) := by
-  simp only [witness, Formula.rename, sum_rename]
-theorem existsDifference_rename {m k} (w a b : Fin m) (r : Fin m → Fin k) :
-    (existsDifference w a b).rename r = existsDifference (r w) (r a) (r b) := by
-  simp only [existsDifference, Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem fiber_rename {m k} (w a b : Fin m) (r : Fin m → Fin k) :
-    (fiber w a b).rename r = fiber (r w) (r a) (r b) := by
-  simp only [fiber, Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem positiveWitness_rename {m k} (w a b d : Fin m) (r : Fin m → Fin k) :
-    (positiveWitness w a b d).rename r = positiveWitness (r w) (r a) (r b) (r d) := by
-  simp only [positiveWitness, Formula.rename, Formula.neg, empty_rename, sum_rename]
-theorem positiveExists_rename {m k} (w a b : Fin m) (r : Fin m → Fin k) :
-    (positiveExists w a b).rename r = positiveExists (r w) (r a) (r b) := by
-  simp only [positiveExists, Formula.rename, positiveWitness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem property_rename {m k} (w a b : Fin m) (r : Fin m → Fin k) :
-    (property w a b).rename r = property (r w) (r a) (r b) := by
-  simp only [property, Formula.rename, below_rename, existsDifference_rename]
+derive_rename witness {m k} (w a b d) with r using [Formula.rename, sum_rename]
+derive_rename existsDifference {m k} (w a b) with r using
+  [Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename positiveWitness {m k} (w a b d) with r using [Formula.rename, Formula.neg, empty_rename, sum_rename]
+derive_rename positiveExists {m k} (w a b) with r using
+  [Formula.rename, positiveWitness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename property {m k} (w a b) with r using [Formula.rename, below_rename, existsDifference_rename]
 
 theorem matrix_pred {m} (ρ : Fin 2 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) x := by
   have h0 : Fin.lastCases x ρ (0 : Fin 3) = ρ 0 := by

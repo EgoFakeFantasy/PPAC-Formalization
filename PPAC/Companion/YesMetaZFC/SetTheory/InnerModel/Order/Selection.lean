@@ -32,16 +32,6 @@ theorem po_lex_trans_l {D : Type u} {R : D → D → Prop} {a b c x y z p q r : 
 def Po_min_d (R : M.Domain → M.Domain → Prop) (X : M.Domain) : Prop :=
   ∃ c, M.mem c X ∧ ∀ d, M.mem d X → c = d ∨ R c d
 
-theorem po_ordinal_min_l (hKP : M.Models KP) {X : M.Domain}
-    (ho : ∀ a, M.mem a X → M.IsOrdinal a) (hn : ∃ a, M.mem a X) : Po_min_d M.mem X := by
-  obtain ⟨a, ha, hm⟩ := KP.mem_minimal_exists_d hKP hn
-  refine ⟨a, ha, fun b hb => ?_⟩
-  rcases Structure.IsOrdinal.trichotomy hKP.1 (ho a ha) (ho b hb) (KP.difference_exists_d hKP)
-    (KP.intersection_exists_d hKP a b) with h | h | h
-  · exact Or.inl (hKP.1.eq_of_same_members a b h)
-  · exact Or.inr h
-  · exact (hm b hb h).elim
-
 theorem po_minfiber_l (hKP : M.Models KP) {n} (φ : Delta0BinarySchema n) (ρ : Env M n) (X : M.Domain)
     (ht : ∀ c, M.mem c X → ∃ a, φ.toBinarySchema.denote ρ c a)
     (hu : ∀ c, M.mem c X → ∀ a b, φ.toBinarySchema.denote ρ c a → φ.toBinarySchema.denote ρ c b → a = b)

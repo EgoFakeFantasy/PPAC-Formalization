@@ -10,9 +10,8 @@ theorem branch_source {m} {Γ : Context m} (bound : Bool) (w r s a b c d n q : F
     (hm : Derives Γ (maps w r s a b c d))
     (hb : Derives Γ (branch bound w (SyntaxIndexMapSyntax.selectMap bound r s) (SyntaxTermSyntax.limit bound a b) n q)) :
     Derives Γ (SyntaxTermSyntax.term w a b n) := by
-  let B := branchBody bound w (SyntaxIndexMapSyntax.selectMap bound r s) (SyntaxTermSyntax.limit bound a b) n q
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hb
+  obtain_object B := branchBody bound w (SyntaxIndexMapSyntax.selectMap bound r s) (SyntaxTermSyntax.limit bound a b) n q
+    from hb in Δ : Γ
   have hm1 : Derives Δ (maps w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc) :=
     of_eq (maps_rename w r s a b c d Fin.castSucc) (under hm B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -25,9 +24,7 @@ theorem branch_source {m} {Γ : Context m} (bound : Bool) (w r s a b c d n q : F
 theorem branch_target {m} {Γ : Context m} (bound : Bool) (w f a c d n q : Fin m)
     (hm : Derives Γ (imageMap w f a c d)) (hb : Derives Γ (branch bound w f a n q)) :
     Derives Γ (SyntaxTermSyntax.term w c d q) := by
-  let B := branchBody bound w f a n q
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hb
+  obtain_object B := branchBody bound w f a n q from hb in Δ : Γ
   have hm1 : Derives Δ (imageMap w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc) :=
     of_eq (imageMap_rename w f a c d Fin.castSucc) (under hm B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -36,9 +33,7 @@ theorem branch_target {m} {Γ : Context m} (bound : Bool) (w f a c d n q : Fin m
 
 theorem branch_natural {m} {Γ : Context m} (bound : Bool) (w f a c d n q : Fin m)
     (hm : Derives Γ (imageMap w f a c d)) (hb : Derives Γ (branch bound w f a n q)) : Derives Γ (.mem q w) := by
-  let B := branchBody bound w f a n q
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hb
+  obtain_object B := branchBody bound w f a n q from hb in Δ : Γ
   have hm1 : Derives Δ (imageMap w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc) :=
     of_eq (imageMap_rename w f a c d Fin.castSucc) (under hm B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -61,9 +56,5 @@ theorem output_natural {m} {Γ : Context m} (w r s a b c d n q : Fin m)
   apply Derives.disjE (.conjR hq)
   · exact branch_natural true w r a c d n q (add (.conjL (.conjL hq)) _) (.hyp (Or.inl rfl))
   · exact branch_natural false w s b c d n q (add (.conjR (.conjL hq)) _) (.hyp (Or.inl rfl))
-
-theorem input_of_substituted {m} {Γ : Context m} (w r s a b c d n q : Fin m)
-    (hq : Derives Γ (substituted w r s a b c d n q)) : Derives Γ (input w r s a b c d n) :=
-  .conjI (.conjL hq) (source_type w r s a b c d n q hq)
 
 end PPAC.Migration.Internal.SyntaxMixedTermTyping

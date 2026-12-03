@@ -21,22 +21,6 @@ variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 def Antichain (A : M.Carrier .set) : Prop := ∀ p, (Project.FirstOrderSemantics.reduct M).mem p A →
   ∀ q, (Project.FirstOrderSemantics.reduct M).mem q A → ConstructionCohenCompatibility.Compatible p q → p = q
 
-def antichain {m} (A : Fin m) : Project.Formula 1 m := .forallE (.forallE (.imp
-  (.mem (.bound 1) (.bound A.succ.succ)) (.imp (.mem .newest (.bound A.succ.succ))
-    (.imp (ConstructionCompatiblePlacement.compatible (1 : Fin (m+2)) 0)
-      (Project.Formula.extensionalEq (.bound 1) .newest)))))
-
-theorem antichain_freeClosed {m} (A : Fin m) : (antichain A).FreeClosed := by
-  simp -implicitDefEqProofs [antichain,Definitional.Formula.FreeClosed,ConstructionCompatiblePlacement.compatible_freeClosed]
-
-theorem antichain_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m}
-    (ρ : Env (Project.FirstOrderSemantics.reduct M) m) (A : Fin m) :
-    Project.Formula.satisfies ρ (antichain A) ↔ Antichain (ρ.bound A) := by
-  simp only [antichain,Antichain,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,ConstructionCompatiblePlacement.compatible_semantics hM,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-  exact ⟨fun h p hp q hq hc => h p q hp hq hc, fun h p q hp hq hc => h p hp q hq hc⟩
-
 /-- Source hflip, using an ACTUAL constant internal function and label (false,zero). -/
 theorem hull_flip_closed (hM : FirstOrder.Theory.Models M nativeZF)
     {z w W P Space C D Q F B L O mu Y : M.Carrier .set}
@@ -179,48 +163,5 @@ theorem cardinal_le (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨AP,hAP⟩ := ZF.exists_compositionInjection hZF I hK hJ
   obtain ⟨Pmu,hPmu⟩ := hPow
   exact ZF.exists_compositionInjection hZF I hAP hPmu
-
-/-- Literal source infinite fixed-point hypotheses; no code/hull/operation premises remain. -/
-def boundSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 7 (.imp (Project.Formula.isOmega (.bound 0))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound 0) (.bound 1))
-    (.imp (Project.Formula.isCardinalExponentiation PureKuratowskiProject.convention (.bound 1) (.bound 1) (.bound 0))
-    (.imp (ForcingProductParameters.two (3 : Fin 7))
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (2 : Fin 7) 3 4))
-    (.imp (ProjectSyntax.encode id (ForcingCohenConditions.carrier (4 : Fin 7) 0 5))
-    (.imp (Project.Formula.subset (.bound 6) (.bound 5)) (.imp (antichain (6 : Fin 7))
-      (Project.Formula.cardinalLessOrEqual PureKuratowskiProject.convention (.bound 6) (.bound 1))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isInfiniteCardinal,
-    Project.Formula.isCardinalExponentiation,Project.Formula.isFunctionSpace,ProjectSyntax.freeClosed,
-    ForcingProductParameters.two_freeClosed,antichain_freeClosed]
-
-theorem bound_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hZFC : (Project.FirstOrderSemantics.reduct M).Models SetTheory.ZFC) :
-    (Project.FirstOrderSemantics.reduct M).SatisfiesSentence boundSentence := by
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  let I := KuratowskiZF.interpretation hM
-  apply (Structure.satisfiesSentence_iff _ _).mpr
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff I hZF.1,Project.Formula.satisfies_isCardinalExponentiation_iff I hZF.1,
-    Project.Formula.satisfies_cardinalLessOrEqual_iff I hZF.1,ForcingProductParameters.two_semantics,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingCohenConditions.carrier_semantics (M := M),
-    Project.Formula.satisfies_subset_iff,antichain_semantics hM]
-  intro hw hmu hpow hTwo hS hP hA hanti
-  obtain ⟨Power,hPower⟩ := ZF.exists_functionSpace hZF I (bound 0) (bound 1)
-  obtain ⟨Pmu,hPmu⟩ := (ConstructionConcreteCardinals.normalize_power hM hpow hPower).2.symm hZF I
-  exact cardinal_le hM hZFC hw hmu hPower ⟨Pmu,hPmu.1⟩ hTwo hS hP hA hanti
-
-/-- SAME completed internal L discharges object Choice; ordinary nativeZF remains the background. -/
-theorem bound_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative boundSentence)) := by
-  apply ModelTransfer.derives
-  intro N hN
-  apply ConstructibleGround.relative_models hN
-  exact bound_models (ConstructibleSource.model_zf hN)
-    (InnerModel.l_model_zfc_l (ModelTransfer.project_models_iff.mp hN))
 
 end PPAC.Migration.ForcingCohenAntichain

@@ -19,15 +19,10 @@ theorem variable_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound :
     Derives Γ (SyntaxTermSyntax.term w b f n) := by
   have hctx := contexts_of_lengths hZ bLen fLen w b f hw hb hf
   have he := SyntaxNumerals.exists_numeral hZ k w hw
-  let I := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral k (Fin.last m))
-  let Δ := Context.add I (Context.image Formula.raise Γ)
-  apply Derives.exE (p := I) he
+  obtain_object I := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral k (Fin.last m)) from he in Δ : Γ
   have hZ1 := ZFContext.under hZ I
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw I)
-  have hn1 : Derives Δ (tree (.node (SyntaxVariableSyntax.tag bound) [leaf k]) w.castSucc n.castSucc) := of_eq (tree_rename _ w n Fin.castSucc) (under hn I)
-  have hb1 : Derives Δ (SyntaxNumeralSyntax.numeral bLen b.castSucc) := of_eq (SyntaxNumeralSyntax.numeral_rename bLen b Fin.castSucc) (under hb I)
-  have hf1 : Derives Δ (SyntaxNumeralSyntax.numeral fLen f.castSucc) := of_eq (SyntaxNumeralSyntax.numeral_rename fLen f Fin.castSucc) (under hf I)
-  have hctx1 : Derives Δ (SyntaxTermSyntax.contexts w.castSucc b.castSucc f.castSucc) := of_eq (SyntaxTermSyntax.contexts_rename w b f Fin.castSucc) (under hctx I)
+  move_facts (under · I) with [hw => hw1, hn => hn1 : tree_rename, hb => hb1 : SyntaxNumeralSyntax.numeral_rename,
+    hf => hf1 : SyntaxNumeralSyntax.numeral_rename, hctx => hctx1 : SyntaxTermSyntax.contexts_rename]
   have hI : Derives Δ I := .hyp (Or.inl rfl)
   have hc := OriginalQuotationVariableFields.variable_of_tree hZ1 bound k w.castSucc (Fin.last m) n.castSucc hw1 (.conjR hI) hn1
   have hl : Derives Δ (SyntaxNumeralSyntax.numeral (if bound then bLen else fLen) (SyntaxTermSyntax.limit bound b.castSucc f.castSucc)) := by

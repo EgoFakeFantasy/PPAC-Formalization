@@ -17,9 +17,7 @@ theorem shift_quantifier (universal : Bool) {m} {Γ : Context m} (zf : ZFContext
   refine NativeProofQuotation.eliminate_objects zf 1 (fun r v =>
     (Formula.mem (v 0) (r w)).conj (singleCode (SyntaxLogicalSyntax.quantifierTag universal) (r w) (r X) (v 0))) e _ ?_
   intro l Δ r v zf₁ move row
-  have ow' := of_eq (omega_rename _ r) (move ow)
-  have wx' := of_eq (weakened_rename _ _ _ _ _ _ r) (move wx)
-  have wn' := of_eq (weakened_rename _ _ _ _ _ _ r) (move wn)
+  move_facts move with [ow => ow', wx => wx', wn => wn']
   have inp := SyntaxWeakenFreeOutput.input_of_weakened zf₁ _ _ _ _ _ _ ow' wn'
   have ctx := Derives.conjR (FormulaCodeProperties.guards _ _ _ _ (.conjL inp))
   have law := SyntaxWeakenFreeLogicalInternal.quantified_iff zf₁ universal _ _ _ _ _ _ _ _ _ ow' (.conjL ctx) (.conjR ctx)
@@ -30,12 +28,6 @@ theorem shift_quantifier (universal : Bool) {m} {Γ : Context m} (zf : ZFContext
     simp only [φ,Formula.instantiate,singleCode_rename,Fin.lastCases_castSucc,Fin.lastCases_last,id_eq]
   rw [singleCode_rename]
   exact of_eq (atArg _) (.eqSubst φ same (of_eq (atArg _).symm (.conjR row)))
-
-theorem shift_head {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w a u b B n q x X : Fin m)
-    (ow : Derives Γ (omega w)) (su : Derives Γ (successor u a)) (head : Derives Γ (singleCode 10 w x n))
-    (wx : Derives Γ (weakened w u b B x X)) (wn : Derives Γ (weakened w a b B n q)) :
-    Derives Γ (singleCode 10 w X q) :=
-  shift_quantifier false zf w a u b B n q x X ow su head wx wn
 
 private def law (universal : Bool) : Source.Formula 9 := (omega 0).imp ((successor 2 1).imp ((singleCode (SyntaxLogicalSyntax.quantifierTag universal) 0 7 5).imp
   ((weakened 0 2 3 4 7 8).imp ((weakened 0 1 3 4 5 6).imp (singleCode (SyntaxLogicalSyntax.quantifierTag universal) 0 8 6)))))

@@ -1,21 +1,16 @@
 /- Pinned GermSelectors.bestCoset/minimal/covariance. Minimize actual
 pattern values in the SAME fixed internal wellorder; use the existing native
 unique-minimum interface. Injectivity makes the selected germ class unique. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionGermLeastBound
 import PPAC.Migration.InternalWellOrderChoice
 
 namespace PPAC.Migration.ConstructionGermBestCoset
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo Injection)
 open ForcingConditionGraphs (Permutation CompositionGraph function_input function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Best (G order F c : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem c G ∧ ∃ P, PureKuratowski.PairMember M c P F ∧
@@ -27,16 +22,9 @@ def best {m : Nat} (G order F c : Fin m) : Project.Formula 1 m :=
       (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ.succ 1 0))
         (.neg (ProjectSyntax.encode id (Source.SetLanguage.edge order.succ.succ.succ 0 2))))))))
 
-theorem best_freeClosed {m : Nat} (G order F c : Fin m) : (best G order F c).FreeClosed := by
-  simp -implicitDefEqProofs [best,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem best_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (G order F c : Fin m) :
-    Project.Formula.satisfies env (best G order F c) ↔ Best (env.bound G) (env.bound order) (env.bound F) (env.bound c) := by
-  simp only [best,Best,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula best {m} (G order F c) ↔ Best
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge]
 
 theorem exists_best (hM : FirstOrder.Theory.Models M nativeZF) {G T O order F : M.Carrier .set}
     (hF : MapsTo G T F) (hTO : (Project.FirstOrderSemantics.reduct M).MemberSubset T O)
@@ -107,60 +95,5 @@ theorem pattern_covariance (hM : FirstOrder.Theory.Models M nativeZF)
     (hc : Best G order F c) (he : Best G order Q e) : PureKuratowski.PairMember M c e act :=
   graph_covariance hM hInj hQ.1 hTO hOrder hAct.1
     (ConstructionGermPatternCovariance.pattern_covariance hM hm hJ hq hH hG hDet hpi hMove hAct hF hQ) hc he
-
-
-def existenceSentence {m : Nat} (G T O order F : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo F G T)) (.imp (Project.Formula.subset (.bound T) (.bound O)) (.imp (Project.Formula.isSetCodedWellOrder PureKuratowskiProject.convention (.bound order) (.bound O)) (.imp (.existsE (.mem (.bound 0) (.bound G.succ))) (.existsE (best G.succ order.succ F.succ 0))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.subset,best_freeClosed]
-
-theorem existence_models {m : Nat} (G T O order F : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (existenceSentence G T O order F)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (existenceSentence G T O order F)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_subset_iff,Project.Formula.satisfies_isSetCodedWellOrder_iff (KuratowskiZF.interpretation hM),Project.Term.eval_bound,best_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_mem_iff,ForcingSupportSize.mapsTo_semantics (M := M)]
-  exact exists_best hM
-
-theorem existence_kernel_certificate {m : Nat} (G T O order F : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (existenceSentence G T O order F)) :=
-  ModelTransfer.derives (fun _ hM => existence_models G T O order F hM)
-
-def uniquenessSentence {m : Nat} (G T O order F c d : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection F G T)) (.imp (Project.Formula.subset (.bound T) (.bound O)) (.imp (Project.Formula.isSetCodedWellOrder PureKuratowskiProject.convention (.bound order) (.bound O)) (.imp (best G order F c) (.imp (best G order F d) (Project.Formula.extensionalEq (.bound c) (.bound d)))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.subset,best_freeClosed,Project.Formula.extensionalEq]
-
-theorem uniqueness_models {m : Nat} (G T O order F c d : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (uniquenessSentence G T O order F c d)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (uniquenessSentence G T O order F c d)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_subset_iff,Project.Formula.satisfies_isSetCodedWellOrder_iff (KuratowskiZF.interpretation hM),Project.Term.eval_bound,best_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),ForcingSupportSize.injection_semantics (M := M)]
-  exact best_unique hM
-
-theorem uniqueness_kernel_certificate {m : Nat} (G T O order F c d : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (uniquenessSentence G T O order F c d)) :=
-  ModelTransfer.derives (fun _ hM => uniqueness_models G T O order F c d hM)
-
-def covarianceSentence {m : Nat} (w D I mul unit q root chain H G N X alpha B A E T det pi R U pr F Q act O order c e : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul unit)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins D mul) (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q D I)) (.imp (ConstructionGermCosets.carrier D I mul q root H) (.imp (ConstructionGermCosets.classes w D chain H G) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo det X I)) (.imp (.mem (.bound pi) (.bound H)) (.imp (ConstructionCohenCompatibility.moved pi R U) (.imp (ConstructionGermLeftAction.action w D I chain H G pi act) (.imp (ConstructionGermPattern.pattern w D chain H G N alpha B A E T det R pr F) (.imp (ConstructionGermPattern.pattern w D chain H G N alpha B A E T det U pr Q) (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection F G T)) (.imp (Project.Formula.subset (.bound T) (.bound O)) (.imp (Project.Formula.isSetCodedWellOrder PureKuratowskiProject.convention (.bound order) (.bound O)) (.imp (best G order F c) (.imp (best G order Q e) (ProjectSyntax.encode id (Source.SetLanguage.edge act c e))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.subset,best_freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionGermCosets.carrier_freeClosed,ConstructionGermCosets.classes_freeClosed,ConstructionCohenCompatibility.moved_freeClosed,ConstructionGermLeftAction.action_freeClosed,ConstructionGermPattern.pattern_freeClosed]
-
-theorem covariance_models {m : Nat} (w D I mul unit q root chain H G N X alpha B A E T det pi R U pr F Q act O order c e : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (covarianceSentence w D I mul unit q root chain H G N X alpha B A E T det pi R U pr F Q act O order c e)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (covarianceSentence w D I mul unit q root chain H G N X alpha B A E T det pi R U pr F Q act O order c e)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_subset_iff,Project.Formula.satisfies_isSetCodedWellOrder_iff (KuratowskiZF.interpretation hM),Project.Term.eval_bound,best_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ForcingSupportSize.injection_semantics (M := M),ConstructionGermCosets.carrier_semantics hM,ConstructionGermCosets.classes_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M),Project.Formula.satisfies_mem_iff,ConstructionCohenCompatibility.moved_semantics hM,ConstructionGermLeftAction.action_semantics hM,ConstructionGermPattern.pattern_semantics hM,KuratowskiZF.source_edge]
-  exact pattern_covariance hM
-
-theorem covariance_kernel_certificate {m : Nat} (w D I mul unit q root chain H G N X alpha B A E T det pi R U pr F Q act O order c e : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (covarianceSentence w D I mul unit q root chain H G N X alpha B A E T det pi R U pr F Q act O order c e)) :=
-  ModelTransfer.derives (fun _ hM => covariance_models w D I mul unit q root chain H G N X alpha B A E T det pi R U pr F Q act O order c e hM)
 
 end PPAC.Migration.ConstructionGermBestCoset

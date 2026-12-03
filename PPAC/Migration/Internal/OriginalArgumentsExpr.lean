@@ -3,7 +3,6 @@ import PPAC.Migration.Internal.OriginalTransformRowSyntax
 /-! 原nil/cons实际head和两个实际前提的五字段数值对应，不替换原List编码。 -/
 namespace PPAC.Migration.Internal.OriginalArgumentsExpr
 open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Automation.ObjectHorn (Expr)
 open YesMetaZFC.Automation.ObjectSyntaxTransform (nilArguments consArguments cons)
 

@@ -35,18 +35,6 @@ theorem state_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n h p R S
   · apply Derives.impI
     exact intro_row w n h p R S a b c d q (add hp _) (.hyp (Or.inl rfl))
 
-theorem recognized {m} {Γ : Context m} (w n h p : Fin m) (hr : Derives Γ (row w n h p)) :
-    Derives Γ (SyntaxRenameStateSyntax.recognized w p) := by
-  let B := rowBody w n h p
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise
-    (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))))))
-  apply eliminate_row w n h p _ hr
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ho := SyntaxRenameStateSyntax.intro_recognized w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc p.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc.castSucc (Fin.last (m+4)).castSucc.castSucc (Fin.last (m+5)).castSucc (Fin.last (m+6)) (.conjL hB)
-  have e : (SyntaxRenameStateSyntax.recognized w p).raise.raise.raise.raise.raise.raise.raise = SyntaxRenameStateSyntax.recognized w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc p.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc := by
-    simp only [Formula.raise, SyntaxRenameStateSyntax.recognized_rename]
-  exact of_eq e.symm ho
-
 theorem source_natural {m} {Γ : Context m} (w n h p : Fin m) (hr : Derives Γ (row w n h p)) : Derives Γ (.mem n w) := by
   let B := rowBody w n h p
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise
@@ -54,8 +42,4 @@ theorem source_natural {m} {Γ : Context m} (w n h p : Fin m) (hr : Derives Γ (
   apply eliminate_row w n h p _ hr
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact .conjL (FormulaCodeProperties.guards w.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)).castSucc.castSucc.castSucc (.conjL (.conjR hB)))
-
-theorem natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n h p : Fin m)
-    (hw : Derives Γ (omega w)) (hr : Derives Γ (row w n h p)) : Derives Γ (.mem p w) :=
-  SyntaxRenameStateDecode.recognized_natural hZ w p hw (recognized w n h p hr)
 end PPAC.Migration.Internal.SyntaxRenameOperatorRows

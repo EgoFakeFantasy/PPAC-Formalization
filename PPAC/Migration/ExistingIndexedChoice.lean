@@ -1,10 +1,8 @@
-/- Exact necessary donor proofs from YesMetaZFC 7979336, for pinned
-DiagramOrder.HeightCost.directed_cofinal_sequence / ConeIdeal.countable_cofinal_sequence.
-Only enclosing namespace/imports and two qualified intra-slice references differ.
-Existing uniformize_formula_l and models_zf_l are reused without duplication. -/
 import PPAC.Migration.ExistingSmallUnion
 import YesMetaZFC.SetTheory.Ord.Recursion
 import PPAC.Companion.YesMetaZFC.SetTheory.Definitional.Project.Predicate
+
+import PPAC.Companion.YesMetaZFC.SetTheory.DependentChoice
 
 namespace PPAC.Migration.ExistingIndexedChoice
 open YesMetaZFC SetTheory
@@ -14,106 +12,26 @@ open PPAC.Migration.ExistingSmallUnion (models_zf_l uniformize_formula_l)
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-def Next_d (F a x y : M.Domain) : Prop := M.PairMember I x y F ∨
-  ((¬ ∃ z, M.PairMember I x z F) ∧ y = a)
+/- Migration interfaces for the companion proofs from YesMetaZFC 7979336. -/
+abbrev Next_d := @YesMetaZFC.SetTheory.ZFC.Next_d
 
-def next_m (𝒞 : OrderedPairConvention) {n} (F a x y : Term n) : Formula 1 n :=
-  .disj (Formula.orderedPairMem 𝒞 x y F) (.conj
-    (.neg (.existsE (Formula.orderedPairMem 𝒞 x.weaken .newest F.weaken))) (Formula.extensionalEq y a))
-derive_free_closed next_m
+abbrev next_m := @YesMetaZFC.SetTheory.ZFC.next_m
 
-def iter_m (𝒞 : OrderedPairConvention) : BinarySchema 2 where
-  body := .disj (.conj (Formula.isZeroLengthSequence 𝒞 (.bound 1))
-    (Formula.extensionalEq .newest (.bound 2))) (.disj (.existsE
-      (.conj (Formula.isSuccessorLengthSequenceWithLast 𝒞 (.bound 2) .newest)
-        (next_m 𝒞 (.bound 4) (.bound 3) .newest (.bound 1))))
-      (Formula.isLimitLengthSequenceWithUnion 𝒞 (.bound 1) .newest))
+abbrev iter_m := @YesMetaZFC.SetTheory.ZFC.iter_m
 
 theorem iter_sat_l (hE : Extensional M) (ρ : Env M 2) (s x : M.Domain) :
     (iter_m 𝒞).denote ρ s x ↔ M.IsZeroSuccessorLimitStep I
-      (fun x => x = ρ.bound 0) (Next_d I (ρ.bound 1) (ρ.bound 0)) s x := by
-  simp only [iter_m, BinarySchema.denote, Structure.IsZeroSuccessorLimitStep, next_m, Next_d,
-    Formula.satisfies_disj_iff, Formula.satisfies_conj_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_neg_iff, Formula.satisfies_isZeroLengthSequence_iff I hE,
-    Formula.satisfies_isSuccessorLengthSequenceWithLast_iff I hE,
-    Formula.satisfies_isLimitLengthSequenceWithUnion_iff I hE,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_extensionalEq_iff_eq hE]
-  rfl
+      (fun x => x = ρ.bound 0) (Next_d I (ρ.bound 1) (ρ.bound 0)) s x :=
+  YesMetaZFC.SetTheory.ZFC.iter_sat_l I hE ρ s x
 
-/-- 内部自映射从任意初值出发，产生沿模型自身 ω 迭代的函数图。 -/
 theorem iterate_l (hZF : M.Models ZF) {ω X F a : M.Domain} (hω : M.IsOmega ω)
     (hF : M.IsSetFunctionFromTo I F X X) (ha : M.mem a X) :
     ∃ g, M.IsSetFunctionFromTo I g ω X ∧
       (∀ e, (∀ x, ¬ M.mem x e) → M.PairMember I e a g) ∧
       ∀ i j x y, M.SuccessorOf j i → M.PairMember I i x g → M.PairMember I j y g →
-        M.PairMember I x y F := by
-  classical
-  let ρ : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push a
-  have hop : M.IsClassFunctionOnTransfiniteSequences I ((iter_m 𝒞).denote ρ) := by
-    have ht := ZF.zeroSuccessorLimitStep_isClassFunctionOnTransfiniteSequences hZF I
-      (fun x => x = a) (Next_d I F a) ⟨a, rfl, fun _ h => h⟩ (by
-        intro x
-        by_cases hn : ∃ y, M.PairMember I x y F
-        · obtain ⟨y, hy⟩ := hn
-          exact ⟨y, Or.inl hy, fun z hz => hz.elim
-            (fun hz => hF.1.2 x z y hz hy) (fun hz => False.elim (hz.1 ⟨y, hy⟩))⟩
-        · exact ⟨a, Or.inr ⟨hn, rfl⟩, fun y hy => hy.elim
-            (fun hy => False.elim (hn ⟨y, hy⟩)) And.right⟩)
-    intro s hs
-    obtain ⟨x, hx, hu⟩ := ht s hs
-    exact ⟨x, (iter_sat_l I hZF.1 ρ s x).mpr hx,
-      fun y hy => hu y ((iter_sat_l I hZF.1 ρ s y).mp hy)⟩
-  obtain ⟨g, hg⟩ := ZF.recursiveSequence_exists hZF I ρ (iter_m 𝒞) hop (hω.isOrdinal hZF)
-  have hz e (he : ∀ x, ¬ M.mem x e) x (hx : M.PairMember I e x g) : x = a := by
-    have heω := (hg.1.2.2 e).mpr ⟨x, hx⟩
-    obtain ⟨s, hs, hop⟩ := hg.2 e heω x hx
-    have hs0 : M.IsZeroLengthSequence I s := ⟨e, hg.1.restriction heω hs, he⟩
-    rcases (iter_sat_l I hZF.1 ρ s x).mp hop with hx | ⟨y, hy, _⟩ | hx
-    · exact hx.2
-    · exact False.elim (hs0.not_successorLength hZF.1 hy)
-    · exact False.elim (hs0.not_limitLength hZF.1 hx)
-  have hs i j x y (hij : M.SuccessorOf j i) (hx : M.PairMember I i x g)
-      (hy : M.PairMember I j y g) (hxX : M.mem x X) : M.PairMember I x y F := by
-    have hi := (hg.1.2.2 i).mpr ⟨x, hx⟩
-    have hj := (hg.1.2.2 j).mpr ⟨y, hy⟩
-    obtain ⟨s, hs, hop⟩ := hg.2 j hj y hy
-    have hsl : M.IsSuccessorLengthSequenceWithLast I s x :=
-      ⟨i, hg.1.1.mem hi, j, hij, hg.1.restriction hj hs,
-        (hs.2 i x).mpr ⟨hij.predecessor_mem, hx⟩⟩
-    rcases (iter_sat_l I hZF.1 ρ s y).mp hop with hy | ⟨z, hz, hy⟩ | hy
-    · exact False.elim (hy.1.not_successorLength hZF.1 hsl)
-    · have he := hz.last_eq hZF.1 hsl
-      subst z
-      exact hy.elim id (fun hy => False.elim (hy.1 ((hF.2.2 x hxX).elim fun z hz => ⟨z, hz.2⟩)))
-    · exact False.elim (hsl.not_limitLength hZF.1 hy)
-  have htarget : ∀ i, M.mem i ω → ∀ x, M.PairMember I i x g → M.mem x X := by
-    apply hω.induction (fun i => ∀ x, M.PairMember I i x g → M.mem x X)
-    · let φ : UnarySchema 2 := {
-        body := .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
-          (.mem .newest (.bound 3))) }
-      obtain ⟨T, hT⟩ := ZF.separation_exists_d hZF φ
-        ((⟨fun _ => X, fun _ => X⟩ : Env M 1).push g) ω
-      refine ⟨T, fun i => ?_⟩
-      rw [hT i]
-      simp only [φ, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-        Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_mem_iff]
-      rfl
-    · intro e he x hx
-      exact hz e he x hx ▸ ha
-    · intro i hi ih j hij y hy
-      obtain ⟨x, hx⟩ := (hg.1.2.2 i).mp hi
-      exact hF.output_mem_of_pairMember (hs i j x y hij hx hy (ih x hx))
-  refine ⟨g, ⟨hg.1.2.1, hg.1.2.2, fun i hi => ?_⟩, ?_, ?_⟩
-  · obtain ⟨x, hx⟩ := (hg.1.2.2 i).mp hi
-    exact ⟨x, htarget i hi x hx, hx⟩
-  · intro e he
-    obtain ⟨e', he', heω⟩ := hω.1.1
-    have heq : e' = e := hZF.1.eq_of_same_members e' e (fun x => iff_of_false (he' x) (he x))
-    subst e'
-    obtain ⟨x, hx⟩ := (hg.1.2.2 e).mp heω
-    exact hz e he x hx ▸ hx
-  · intro i j x y hij hx hy
-    exact hs i j x y hij hx hy (htarget i ((hg.1.2.2 i).mpr ⟨x, hx⟩) x hx)
+        M.PairMember I x y F :=
+  YesMetaZFC.SetTheory.ZFC.iterate_l I hZF hω hF ha
+
 
 theorem indexed_iteration_l (hZF : M.Models ZF) {ω X D F a} (hω : M.IsOmega ω)
     (hD : M.IsCartesianProduct I D ω X) (hF : M.IsSetFunctionFromTo I F D X) (ha : M.mem a X) :

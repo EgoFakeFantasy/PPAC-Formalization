@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectFormulaCodeTypedDecode
+import PPAC.Migration.Internal.SyntaxForestFromFields
 
 /-! 内部bound/free索引的完整非单射映射图；不以宿主函数替代实际集合图。 -/
 namespace PPAC.Migration.Internal.SyntaxIndexMapSyntax
@@ -11,13 +11,9 @@ def maps {m} (w r s a b c d : Fin m) : Formula m :=
 
 def selectMap {m} (bound : Bool) (r s : Fin m) : Fin m := if bound then r else s
 
-theorem indexMap_rename {m n} (w r a b : Fin m) (ρ : Fin m → Fin n) :
-    (indexMap w r a b).rename ρ = indexMap (ρ w) (ρ r) (ρ a) (ρ b) := by
-  simp only [indexMap, Formula.rename, contexts_rename, sequence_rename]
+derive_rename indexMap {m n} (w r a b) with ρ using [Formula.rename, contexts_rename, sequence_rename]
 
-theorem maps_rename {m n} (w r s a b c d : Fin m) (ρ : Fin m → Fin n) :
-    (maps w r s a b c d).rename ρ = maps (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) := by
-  simp only [maps, Formula.rename, indexMap_rename]
+derive_rename maps {m n} (w r s a b c d) with ρ using [Formula.rename, indexMap_rename]
 
 theorem selectMap_map {m n} (bound : Bool) (r s : Fin m) (ρ : Fin m → Fin n) :
     ρ (selectMap bound r s) = selectMap bound (ρ r) (ρ s) := by cases bound <;> rfl

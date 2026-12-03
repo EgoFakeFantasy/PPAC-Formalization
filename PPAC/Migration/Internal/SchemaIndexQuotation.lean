@@ -16,8 +16,7 @@ def value {m} (i j : Nat) (g : Fin m) : Source.Formula m := .all (.all
     (SyntaxNumeralSyntax.numeral j (Fin.last (m+1)))).imp
       (edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))))
 
-theorem value_rename {m l} (i j : Nat) (g : Fin m) (r : Fin m → Fin l) :
-    (value i j g).rename r = value i j (r g) := by
+derive_rename value {m l} (i j : Nat) (g : Fin m) (r : Fin m → Fin l) by
   simp only [value,Formula.rename,SyntaxNumeralSyntax.numeral_rename,edge_rename,
     Formula.liftRen,Fin.lastCases_last,Fin.lastCases_castSucc]
 
@@ -48,12 +47,9 @@ private theorem successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k :
 theorem shift_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c r : Fin m)
     (ha : Derives Γ (SyntaxNumeralSyntax.numeral n a)) (hr : Derives Γ (SyntaxFreeShiftSyntax.shiftMap w a c r))
     (j : Fin n) : Derives Γ (value j.val (j.val+1) r) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let B := (SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc).conj
+  assume_object [2] B : (SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc).conj
     (SyntaxNumeralSyntax.numeral (j.val+1) (Fin.last (m+1)))
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
   have ha2 : Derives Δ (SyntaxNumeralSyntax.numeral n a.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise,SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 ha B)
@@ -66,12 +62,9 @@ theorem shift_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a c r
 private theorem double_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b c r : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (SyntaxNumeralSyntax.numeral n a)) (hr : Derives Γ (SchemaDoubleShiftSyntax.map w a b c r))
     (j : Fin n) : Derives Γ (value j.val (j.val+2) r) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let B := (SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc).conj
+  assume_object [2] B : (SyntaxNumeralSyntax.numeral j.val (Fin.last m).castSucc).conj
     (SyntaxNumeralSyntax.numeral (j.val+2) (Fin.last (m+1)))
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
   have ha2 : Derives Δ (SyntaxNumeralSyntax.numeral n a.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise,SyntaxNumeralSyntax.numeral_rename]) (SyntaxRenameBinders.under_2 ha B)
@@ -105,12 +98,9 @@ private theorem lift_value {m n p} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ (value j.val (YesMetaZFC.SetTheory.BoundEmbedding.lift f j).val g) := by
   refine Fin.cases ?_ (fun j => ?_) j
   · change Derives Γ (value 0 0 g)
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    let B := (SyntaxNumeralSyntax.numeral 0 (Fin.last m).castSucc).conj
+    assume_object [2] B : (SyntaxNumeralSyntax.numeral 0 (Fin.last m).castSucc).conj
       (SyntaxNumeralSyntax.numeral 0 (Fin.last (m+1)))
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
+      in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
     have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
     have hw2 : Derives Δ (omega w.castSucc.castSucc) :=
       of_eq (by simp only [Formula.raise,omega_rename]) (SyntaxRenameBinders.under_2 hw B)
@@ -119,13 +109,9 @@ private theorem lift_value {m n p} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     exact .impE (.conjR (SyntaxIndexLiftEdges.zero_iff hZ2 _ _ _ _ _ _ _ _ _ hw2 hh2 (.conjL hB))) (.conjR hB)
   · change Derives Γ (value (j.val+1) ((f j).val+1) g)
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    let B := (SyntaxNumeralSyntax.numeral (j.val+1) (Fin.last m).castSucc).conj
+    assume_object [2] B : (SyntaxNumeralSyntax.numeral (j.val+1) (Fin.last m).castSucc).conj
       (SyntaxNumeralSyntax.numeral ((f j).val+1) (Fin.last (m+1)))
-    let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-    have hB : Derives Δ B := .hyp (Or.inl rfl)
+      in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ)) with_fact hB
     have hZ2 := SyntaxRenameBinders.zf_under_2 hZ B
     have hw2 : Derives Δ (omega w.castSucc.castSucc) :=
       of_eq (by simp only [Formula.raise,omega_rename]) (SyntaxRenameBinders.under_2 hw B)
@@ -199,15 +185,9 @@ theorem separation_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hn : Derives Γ (SyntaxNumeralSyntax.numeral n count))
     (hg : Derives Γ (SchemaIndexSyntax.graph 0 w count scopes g)) (j : Fin (n+1)) :
     Derives Γ (value j.val (YesMetaZFC.SetTheory.BoundEmbedding.unaryUnderTwo j).val g) := by
-  let B := SchemaIndexSyntax.body 0 w count scopes g
-  let Δ := Context.add B (HornBinderSyntax.raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 B _ hg
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 2, hB : B := SchemaIndexSyntax.body 0 w count scopes g from hg in Δ : Γ
   have hZ2 := HornBinderRules.zf_body 2 hZ B
-  have hw2 : Derives Δ (omega (HornBinderSyntax.old 2 w)) :=
-    of_eq (omega_rename w (HornBinderSyntax.old 2)) (HornBinderRules.under_body 2 hw B)
-  have hn2 : Derives Δ (SyntaxNumeralSyntax.numeral n (HornBinderSyntax.old 2 count)) :=
-    of_eq (SyntaxNumeralSyntax.numeral_rename n count (HornBinderSyntax.old 2)) (HornBinderRules.under_body 2 hn B)
+  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw2, hn => hn2 : SyntaxNumeralSyntax.numeral_rename]
   have hd (i : Fin n) : Derives Δ (value i.val (double n i).val (HornBinderSyntax.slot 2 0)) :=
     double_value hZ2 _ _ _ _ _ hw2 hn2 (.conjL hB) i
   have ho := lift_value hZ2 (double n) _ _ _ _ _ _ _ hw2 hn2 (.conjR (.conjR hB)) hd j
@@ -222,17 +202,10 @@ theorem collection_one_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hc : Derives Γ (SchemaIndexSyntax.chain count scopes))
     (hg : Derives Γ (SchemaIndexSyntax.graph 1 w count scopes g)) (j : Fin (n+2)) :
     Derives Γ (value j.val (YesMetaZFC.SetTheory.BoundEmbedding.binaryUnderOne j).val g) := by
-  let B := SchemaIndexSyntax.body 1 w count scopes g
-  let Δ := Context.add B (HornBinderSyntax.raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 B _ hg
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 2, hB : B := SchemaIndexSyntax.body 1 w count scopes g from hg in Δ : Γ
   have hZ2 := HornBinderRules.zf_body 2 hZ B
-  have hw2 : Derives Δ (omega (HornBinderSyntax.old 2 w)) :=
-    of_eq (omega_rename w (HornBinderSyntax.old 2)) (HornBinderRules.under_body 2 hw B)
-  have hn2 : Derives Δ (SyntaxNumeralSyntax.numeral n (HornBinderSyntax.old 2 count)) :=
-    of_eq (SyntaxNumeralSyntax.numeral_rename n count (HornBinderSyntax.old 2)) (HornBinderRules.under_body 2 hn B)
-  have hc2 : Derives Δ (SchemaIndexSyntax.chain (HornBinderSyntax.old 2 count) (fun i => HornBinderSyntax.old 2 (scopes i))) :=
-    of_eq (SchemaIndexSyntax.chain_rename count scopes (HornBinderSyntax.old 2)) (HornBinderRules.under_body 2 hc B)
+  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw2, hn => hn2 : SyntaxNumeralSyntax.numeral_rename,
+    hc => hc2 : SchemaIndexSyntax.chain_rename]
   have ha0 : Derives Δ (SyntaxNumeralSyntax.numeral (n+1) (HornBinderSyntax.old 2 (scopes 0))) :=
     SyntaxNumeralSyntax.intro_succ n _ _ hn2 (.conjL hc2)
   have hs (i : Fin n) : Derives Δ (value i.val (single n i).val (HornBinderSyntax.slot 2 0)) :=
@@ -252,17 +225,10 @@ theorem collection_two_value {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hc : Derives Γ (SchemaIndexSyntax.chain count scopes))
     (hg : Derives Γ (SchemaIndexSyntax.graph 2 w count scopes g)) (j : Fin (n+2)) :
     Derives Γ (value j.val (YesMetaZFC.SetTheory.BoundEmbedding.binaryUnderTwo j).val g) := by
-  let B := SchemaIndexSyntax.body 2 w count scopes g
-  let Δ := Context.add B (HornBinderSyntax.raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 B _ hg
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 2, hB : B := SchemaIndexSyntax.body 2 w count scopes g from hg in Δ : Γ
   have hZ2 := HornBinderRules.zf_body 2 hZ B
-  have hw2 : Derives Δ (omega (HornBinderSyntax.old 2 w)) :=
-    of_eq (omega_rename w (HornBinderSyntax.old 2)) (HornBinderRules.under_body 2 hw B)
-  have hn2 : Derives Δ (SyntaxNumeralSyntax.numeral n (HornBinderSyntax.old 2 count)) :=
-    of_eq (SyntaxNumeralSyntax.numeral_rename n count (HornBinderSyntax.old 2)) (HornBinderRules.under_body 2 hn B)
-  have hc2 : Derives Δ (SchemaIndexSyntax.chain (HornBinderSyntax.old 2 count) (fun i => HornBinderSyntax.old 2 (scopes i))) :=
-    of_eq (SchemaIndexSyntax.chain_rename count scopes (HornBinderSyntax.old 2)) (HornBinderRules.under_body 2 hc B)
+  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw2, hn => hn2 : SyntaxNumeralSyntax.numeral_rename,
+    hc => hc2 : SchemaIndexSyntax.chain_rename]
   have ha0 : Derives Δ (SyntaxNumeralSyntax.numeral (n+1) (HornBinderSyntax.old 2 (scopes 0))) :=
     SyntaxNumeralSyntax.intro_succ n _ _ hn2 (.conjL hc2)
   have hd (i : Fin n) : Derives Δ (value i.val (double n i).val (HornBinderSyntax.slot 2 0)) :=

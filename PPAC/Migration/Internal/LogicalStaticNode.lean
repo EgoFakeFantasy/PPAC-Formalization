@@ -20,17 +20,13 @@ theorem matrix_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (n : Nat) (
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) :
     Derives Γ ((boundedMatrix n isTerm head w row env).iff (normalizedMatrix n isTerm numeric w z row env)) := by
   apply Derives.conjI
-  · apply Derives.impI
-    let E := boundedMatrix n isTerm head w row env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : boundedMatrix n isTerm head w row env with_fact hE
     have hn := Derives.conjL hE
     have hh := Derives.conjL (.conjR (.conjR hE))
     have ht := Derives.impE (.conjL (LogicalStaticQueries.bundle_iff (ZFContext.add hZ E) n isTerm w z env (add hw E) hn (add hz E))) (.conjR (.conjR (.conjR hE)))
     have hc := Derives.impE (.conjL (hHead (ZFContext.add hZ E) w row env (add hw E) hn)) hh
     exact .conjI hn (.conjI hc ht)
-  · apply Derives.impI
-    let E := normalizedMatrix n isTerm numeric w z row env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : normalizedMatrix n isTerm numeric w z row env with_fact hE
     have hn := Derives.conjL hE
     have hh := Derives.impE (.conjR (hHead (ZFContext.add hZ E) w row env (add hw E) hn)) (.conjL (.conjR hE))
     have hb := head_bounds (ZFContext.add hZ E) head hVars w row env (add hw E) hn hh

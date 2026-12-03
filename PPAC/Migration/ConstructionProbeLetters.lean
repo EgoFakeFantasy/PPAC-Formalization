@@ -1,18 +1,13 @@
 /- Actual internal direct-limit letters for pinned ProbeWords.Path.Letters.
 Representatives are omega x D; classes use the original common-stage relation. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeTransitions
 
 namespace PPAC.Migration.ConstructionProbeLetters
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo)
 open ConstructionProbeTransitions (Meets MeetsLaws meets meets_freeClosed meets_semantics)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Representatives (w D C : M.Carrier .set) : Prop := ∀ p,
   (Project.FirstOrderSemantics.reduct M).mem p C ↔
@@ -51,16 +46,9 @@ def related {m : Nat} (w D mul F p q : Fin m) : Project.Formula 1 m :=
     (.conj (PureKuratowskiProject.code (.bound q.succ.succ.succ.succ) (.bound 1) (.bound 0))
       (meets w.succ.succ.succ.succ D.succ.succ.succ.succ mul.succ.succ.succ.succ F.succ.succ.succ.succ 3 2 1 0))))))
 
-theorem related_freeClosed {m : Nat} (w D mul F p q : Fin m) : (related w D mul F p q).FreeClosed := by
-  simp -implicitDefEqProofs [related,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,meets_freeClosed]
-
-theorem related_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul F p q : Fin m) :
-    Project.Formula.satisfies env (related w D mul F p q) ↔
-      Related (env.bound w) (env.bound D) (env.bound mul) (env.bound F) (env.bound p) (env.bound q) := by
-  simp only [related,Related,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    KuratowskiZF.code_correct hM,Project.Term.eval_bound,meets_semantics hM]
-  rfl
+interpret_project_formula related {m} (w D mul F p q) ↔ Related
+  closed_with [PureKuratowskiProject.code, meets_freeClosed]
+  interpreted_with [KuratowskiZF.code_correct hM, meets_semantics hM]
 
 def Class (w D mul F C p c : M.Carrier .set) : Prop := ∀ q,
   (Project.FirstOrderSemantics.reduct M).mem q c ↔
@@ -70,16 +58,9 @@ def eqClass {m : Nat} (w D mul F C p c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound C.succ)) (related w.succ D.succ mul.succ F.succ p.succ 0)))
 
-theorem eqClass_freeClosed {m : Nat} (w D mul F C p c : Fin m) : (eqClass w D mul F C p c).FreeClosed := by
-  simp -implicitDefEqProofs [eqClass,Definitional.Formula.FreeClosed,related_freeClosed]
-
-theorem eqClass_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul F C p c : Fin m) :
-    Project.Formula.satisfies env (eqClass w D mul F C p c) ↔
-      Class (env.bound w) (env.bound D) (env.bound mul) (env.bound F) (env.bound C) (env.bound p) (env.bound c) := by
-  simp only [eqClass,Class,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,related_semantics hM]
-  rfl
+interpret_project_formula eqClass {m} (w D mul F C p c) ↔ Class
+  closed_with [related_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, related_semantics hM]
 
 theorem exists_class (hM : FirstOrder.Theory.Models M nativeZF) (w D mul F C p : M.Carrier .set) :
     ∃ c, Class w D mul F C p c := by
@@ -200,51 +181,28 @@ def representatives {m : Nat} (w D C : Fin m) : Project.Formula 1 m :=
     w.succ.succ.succ)) (.conj (.mem (.bound 0) (.bound D.succ.succ.succ)) (PureKuratowskiProject.code (.bound 2)
     (.bound 1) (.bound 0))))))))
 
-theorem representatives_freeClosed {m : Nat} (w D C : Fin m) : (representatives w D C).FreeClosed := by
-  simp -implicitDefEqProofs [representatives,Definitional.Formula.FreeClosed,PureKuratowskiProject.code]
-
-theorem representatives_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D C : Fin m) :
-    Project.Formula.satisfies env (representatives w D C) ↔
-      Representatives (env.bound w) (env.bound D) (env.bound C) := by
-  simp only [representatives, Representatives, Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff, Project.Term.eval_bound, Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff, Project.Formula.satisfies_mem_iff, KuratowskiZF.code_correct hM]
-  rfl
+interpret_project_formula representatives {m} (w D C) ↔ Representatives
+  closed_with [PureKuratowskiProject.code]
+  interpreted_with [Project.Formula.satisfies_iff_iff, KuratowskiZF.code_correct hM]
 
 def letters {m : Nat} (w D mul F C L : Fin m) : Project.Formula 1 m :=
   (.forallE (.iff (.mem (.bound 0) (.bound L.succ)) (.existsE (.conj (.mem (.bound 0) (.bound C.succ.succ))
     (eqClass w.succ.succ D.succ.succ mul.succ.succ F.succ.succ C.succ.succ 0 1)))))
 
-theorem letters_freeClosed {m : Nat} (w D mul F C L : Fin m) : (letters w D mul F C L).FreeClosed := by
-  simp -implicitDefEqProofs [letters,Definitional.Formula.FreeClosed,eqClass_freeClosed]
-
-theorem letters_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul F C L : Fin m) :
-    Project.Formula.satisfies env (letters w D mul F C L) ↔
-      Letters (env.bound w) (env.bound D) (env.bound mul) (env.bound F) (env.bound C) (env.bound L) := by
-  simp only [letters, Letters, Project.Formula.satisfies_forall_iff, Project.Formula.satisfies_iff_iff,
-    Project.Term.eval_bound, Project.Formula.satisfies_exists_iff, Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff, eqClass_semantics hM]
-  rfl
+interpret_project_formula letters {m} (w D mul F C L) ↔ Letters
+  closed_with [eqClass_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, eqClass_semantics hM]
 
 def projectionGraph {m : Nat} (w D mul F C projection : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge projection.succ.succ 1 0)) (.conj
     (.mem (.bound 1) (.bound C.succ.succ)) (eqClass w.succ.succ D.succ.succ mul.succ.succ F.succ.succ
     C.succ.succ 1 0)))))
 
-theorem projectionGraph_freeClosed {m : Nat} (w D mul F C projection : Fin m) : (projectionGraph w D mul F C projection).FreeClosed := by
-  simp -implicitDefEqProofs [projectionGraph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,eqClass_freeClosed]
-
-theorem projectionGraph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul F C projection : Fin m) :
-    Project.Formula.satisfies env (projectionGraph w D mul F C projection) ↔
-      Projection (env.bound w) (env.bound D) (env.bound mul) (env.bound F) (env.bound C) (env.bound projection) := by
-  simp only [projectionGraph, Projection, Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff, Project.Term.eval_bound, Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff, GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge, eqClass_semantics hM]
-  rfl
+interpret_project_formula projectionGraph {m} (w D mul F C projection) ↔ Projection
+  closed_with [ProjectSyntax.freeClosed, eqClass_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    eqClass_semantics hM]
 
 def equalityLaw {m : Nat} (w D mul F projection : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
@@ -252,63 +210,11 @@ def equalityLaw {m : Nat} (w D mul F projection : Fin m) : Project.Formula 1 m :
     projection.succ.succ.succ.succ 2 0)) (.iff (Project.Formula.extensionalEq (.bound 1) (.bound 0)) (related w.succ.succ.succ.succ
     D.succ.succ.succ.succ mul.succ.succ.succ.succ F.succ.succ.succ.succ 3 2))))))))
 
-theorem equalityLaw_freeClosed {m : Nat} (w D mul F projection : Fin m) : (equalityLaw w D mul F projection).FreeClosed := by
-  simp -implicitDefEqProofs [equalityLaw,Project.Formula.extensionalEq,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,related_freeClosed]
-
-theorem equalityLaw_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul F projection : Fin m) :
-    Project.Formula.satisfies env (equalityLaw w D mul F projection) ↔
-      EqualityLaw (env.bound w) (env.bound D) (env.bound mul) (env.bound F) (env.bound projection) := by
-  simp only [equalityLaw, EqualityLaw, Project.Formula.satisfies_forall_iff, Project.Formula.satisfies_iff_iff,
-    Project.Term.eval_bound, Project.Formula.satisfies_imp_iff, Project.Formula.satisfies_extensionalEq_iff_eq
-    (ModelTransfer.extensionality hM), GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge, related_semantics hM]
-  rfl
-
-/-- Construct the actual quotient from the original source Path, discharging
-all equivalence-law premises with the preceding source transition proof. -/
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 7 (.imp (Project.Formula.isOmega (.bound 0))
-    (.imp (.forallE (.neg (.mem (.bound 0) (.bound 5))))
-      (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (1 : Fin 7) 2 3))
-        (.imp (ConstructionProbePath.path (0 : Fin 7) 1 2 3 4 5 6)
-          (.existsE (.existsE (.existsE (.existsE
-            (.conj (ConstructionProbePath.factorTable (4 : Fin 11) 5 6 10 3)
-              (.conj (representatives (4 : Fin 11) 5 2)
-                (.conj (letters (4 : Fin 11) 5 6 3 2 1)
-                  (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (0 : Fin 11) 2 1))
-                    (.conj (projectionGraph (4 : Fin 11) 5 6 3 2 0)
-                      (equalityLaw (4 : Fin 11) 5 6 3 0))))))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionProbePath.path_freeClosed,ConstructionProbePath.factorTable_freeClosed,
-    representatives_freeClosed,letters_freeClosed,projectionGraph_freeClosed,equalityLaw_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbePath.path_semantics hM,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ConstructionProbePath.factorTable_semantics hM,representatives_semantics hM,
-    letters_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M),
-    projectionGraph_semantics hM,equalityLaw_semantics hM]
-  intro hw hz hm hp
-  obtain ⟨pairs,hpairs⟩ := ConstructionProbePath.exists_ordered_pairs hM (bound 0)
-  obtain ⟨F,_,hF⟩ := ConstructionProbePath.exists_factor_table hM hm hp hpairs
-  obtain ⟨T,_,hT⟩ := ConstructionProbePath.exists_terminal_table hM hm hp
-  have hTable := ConstructionProbePath.table_laws hM hw hz hm hp hF hT
-  have hLaws := ConstructionProbeTransitions.meets_laws hM hw hm hp hF hTable
-  obtain ⟨C,hC⟩ := exists_representatives hM (bound 0) (bound 1)
-  obtain ⟨L,hL⟩ := exists_letters hM (bound 0) (bound 1) (bound 2) F C
-  obtain ⟨p,hp,hProjection⟩ := exists_projection hM hL
-  exact ⟨F,C,L,p,hF,hC,hL,hp,hProjection,equality_law hM hC hLaws hProjection⟩
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
+interpret_project_formula equalityLaw {m} (w D mul F projection) ↔ EqualityLaw
+  closed_with [Project.Formula.extensionalEq, ProjectSyntax.freeClosed, related_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    related_semantics hM]
 
 end PPAC.Migration.ConstructionProbeLetters

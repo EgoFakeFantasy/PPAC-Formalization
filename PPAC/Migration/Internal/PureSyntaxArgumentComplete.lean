@@ -18,8 +18,7 @@ theorem cons_parts_checked {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) hp
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hi1 : Derives Δ (allIH w.castSucc n.castSucc) := of_eq (allIH_rename w n Fin.castSucc) (under hi B)
+  move_facts (under · B) with [hw => hw1, hi => hi1 : allIH_rename]
   have hl1 : Derives Δ (.mem t.castSucc n.castSucc) := under hless B
   have hc1 : Derives Δ (StructuralListSyntax.consCode w.castSucc h.castSucc t.castSucc n.castSucc) := of_eq (StructuralListSyntax.consCode_rename w h t n Fin.castSucc) (under hc B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)

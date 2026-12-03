@@ -35,10 +35,8 @@ private theorem from_result {m} {Γ : Context m} (kind : Fin 6) (w z : Fin m)
     (env : Fin ((ProofTreeBranchConstruction.shape kind).extra+2) → Fin m)
     (hr : Derives Γ (InternalProofOperations.existsResult test kind w z env)) :
     Derives Γ (proved test w z (env 0) (env 1)) := by
-  let E := InternalProofOperations.result test kind w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc)
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) hr
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := InternalProofOperations.result test kind w.castSucc z.castSucc (Fin.last m) (fun i => (env i).castSucc)
+    from hr in Δ : Γ
   have out : Derives Δ (proved test w.castSucc z.castSucc (env 0).castSucc (env 1).castSucc) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, InternalMPProof.annotated_rename,
@@ -92,11 +90,8 @@ private theorem original_free_list {m} {Γ : Context m} (hZ : ZFContext.Evidence
   let g := xs 0
   have hMap : Derives Δ (SyntaxTermImageSyntax.imageMap (r w) g (r a) (r z) (r b)) := .conjL h
   have hValue : Derives Δ (SyntaxFreeSubstSyntax.values (r w) g (r b)) := by
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    let E := GraphSyntax.edge g.castSucc.castSucc (Fin.last l).castSucc (Fin.last (l+1))
-    let Ξ := Context.add E (raisedContext 2 Δ)
+    assume_object [2] E : GraphSyntax.edge g.castSucc.castSucc (Fin.last l).castSucc (Fin.last (l+1))
+      in_context Ξ := (raisedContext 2 Δ)
     have hM := of_eq (SyntaxTermImageSyntax.imageMap_rename (r w) g (r a) (r z) (r b) (old 2))
       (HornBinderRules.under_body 2 hMap E)
     have hTerm := SyntaxTermImageSyntax.image_type (old 2 (r w)) (old 2 g) (old 2 (r a)) (old 2 (r z))
@@ -144,8 +139,7 @@ private theorem execution_from_mixed {m} {Γ : Context m} (hZ : ZFContext.Eviden
   let ρ := fun i => s (r i)
   have carry {p : Formula m} (hp : Derives Γ p) : Derives Δ' (p.rename ρ) :=
     of_eq (rename_comp p r s) (move (lift hp))
-  have hw2 := of_eq (omega_rename w ρ) (carry hw)
-  have hz2 := of_eq (empty_rename z ρ) (carry hz)
+  move_facts carry with [hw => hw2, hz => hz2 : empty_rename]
   have hTyped := IndexTermImageCodeTyping.term_list true (ρ w) (s (xs 0)) (ys 0) (ρ z) (ρ z) (ρ b) hR
   have he := StructuralNil.unique hZ2 (ρ w) (ρ R) (ys 0) hw2
     (of_eq (StructuralListSyntax.nilCode_rename w R ρ) (carry hNil))
@@ -176,12 +170,9 @@ private theorem substitute_from_quotations {m} {Γ : Context m} {free target : P
     (NativeSubstitutionEnvironment.exists_environment hZ σ τ w z a z b hw hz ha hz hb)
     (substitutionExecuted w z a b N F)
   intro l Δ r xs hZ1 lift hEnv
-  have hw1 := of_eq (omega_rename w r) (lift hw)
-  have hz1 := of_eq (empty_rename z r) (lift hz)
-  have ha1 := of_eq (SyntaxNumeralSyntax.numeral_rename free.length a r) (lift ha)
-  have hb1 := of_eq (SyntaxNumeralSyntax.numeral_rename target.length b r) (lift hb)
-  have hn1 := of_eq (PureQuotationSyntax.formula_rename φ w N r) (lift hN)
-  have hq1 := of_eq (PureQuotationSyntax.formula_rename (φ.substituteFree τ) w F r) (lift hF)
+  move_facts lift with [hw => hw1, hz => hz1 : empty_rename, ha => ha1 : SyntaxNumeralSyntax.numeral_rename,
+    hb => hb1 : SyntaxNumeralSyntax.numeral_rename, hN => hn1 : PureQuotationSyntax.formula_rename,
+    hF => hq1 : PureQuotationSyntax.formula_rename]
   have hValue := NativeFormulaQuotationValue.at_candidate hZ1 φ σ τ (r w) (xs 0) (xs 1)
     (r z) (r a) (r z) (r b) (r N) (r F) hw1 hz1 ha1 hz1 hb1 hEnv hn1 hq1
   have he := execution_from_mixed hZ1 (r w) (r z) (r a) (r b) (xs 0) (xs 1) (r N) (r F) hw1 hz1 (.conjL hValue)
@@ -203,10 +194,8 @@ private theorem replay_mp {free : PureSyntaxQuotation.Ctx} (left right : PureSyn
     PureSyntaxQuotation.formulaTree (.imp left right)][i]
   apply ProjectCompilerQuotation.eliminate_quotations hZ 2 trees w hw (proved test w z b F)
   intro l Δ r xs hZ1 lift hqs
-  have hw1 := of_eq (omega_rename w r) (lift hw)
-  have hz1 := of_eq (empty_rename z r) (lift hz)
-  have hb1 := of_eq (SyntaxNumeralSyntax.numeral_rename free.length b r) (lift hb)
-  have hF1 := of_eq (PureQuotationSyntax.formula_rename right w F r) (lift hF)
+  move_facts lift with [hw => hw1, hz => hz1 : empty_rename, hb => hb1 : SyntaxNumeralSyntax.numeral_rename,
+    hF => hF1 : PureQuotationSyntax.formula_rename]
   have hc : Derives Δ (SyntaxNodeSyntax.constructor 2 7 (r w) (SyntaxAtomSyntax.two (xs 0) (r F)) (xs 1)) :=
     OriginalQuotationNodeFields.tree_to_constructor hZ1 7
       [PureSyntaxQuotation.formulaTree left, PureSyntaxQuotation.formulaTree right] (r w) (xs 1)
@@ -253,8 +242,7 @@ private theorem replay_substitution {free target : PureSyntaxQuotation.Ctx} (φ 
   let ρ := fun i => s (r i)
   have carry {p : Formula m} (hp : Derives Γ p) : Derives Δ' (p.rename ρ) :=
     of_eq (rename_comp p r s) (move (lift hp))
-  have hw2 := of_eq (omega_rename w ρ) (carry hw)
-  have hz2 := of_eq (empty_rename z ρ) (carry hz)
+  move_facts carry with [hw => hw2, hz => hz2 : empty_rename]
   have ha2 := of_eq (SyntaxNumeralSyntax.numeral_rename free.length (xs 0) s) (move (.conjR ha))
   have hb2 := of_eq (SyntaxNumeralSyntax.numeral_rename target.length b ρ) (carry hb)
   have hF2 := of_eq (PureQuotationSyntax.formula_rename (φ.substituteFree τ) w F ρ) (carry hF)
@@ -293,11 +281,8 @@ private theorem generalize_quotation {m} {Γ : Context m} {free : PureSyntaxQuot
   let ρ := fun i => s (r i)
   have carry {p : Formula m} (hp : Derives Γ p) : Derives Δ' (p.rename ρ) :=
     of_eq (rename_comp p r s) (move (lift hp))
-  have hw2 := of_eq (omega_rename w ρ) (carry hw)
-  have hz2 := of_eq (empty_rename z ρ) (carry hz)
-  have hb2 := of_eq (SyntaxNumeralSyntax.numeral_rename free.length b ρ) (carry hb)
-  have hA2 := of_eq (successor_rename A (r z) s) (move hA)
-  have hB2 := of_eq (successor_rename B (r b) s) (move hB)
+  move_facts carry with [hw => hw2, hz => hz2 : empty_rename, hb => hb2 : SyntaxNumeralSyntax.numeral_rename]
+  move_facts move with [hA => hA2 : successor_rename, hB => hB2 : successor_rename]
   have hBn := SyntaxNumeralSyntax.intro_succ free.length (s B) (ρ b) hb2 hB2
   have ha := Derives.conjL (NativeTopQuotationValue.abstract_at_candidate hZ2 φ (ρ w) (ρ z) (ρ b)
     (s A) (s B) (xs 0) (xs 1) hw2 hz2 hb2 (hqs 0) hA2 hB2 (hqs 1))
@@ -325,65 +310,6 @@ private theorem replay_forall {free : PureSyntaxQuotation.Ctx} (φ : PureSyntaxQ
   exact generalize_quotation φ hZ w z b F hw hz hb hF (fun r B N hZ1 _ hω h0 hB hN =>
     hφ hZ1 (r w) (r z) B N hω h0 hB hN)
 
-/-- Bind all free set variables at the top, in the original Hilbert order. -/
-abbrev universalClosure {free : PureSyntaxQuotation.Ctx}
-    (φ : PureSyntaxQuotation.Fm [] free) : PureSyntaxQuotation.Fm [] [] :=
-  YesMetaZFC.Automation.DAGCertificate.Compile.forallFree φ
-
-/-- Generalize an actual open coded proof and close the same checked tree.
-The source code, closure code and proof stay in the given internal omega. -/
-theorem close_quoted_proof {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
-    (φ : PureSyntaxQuotation.Fm [] free) (hZ : ZFContext.Evidence Γ) (w z a F C : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral free.length a))
-    (hF : Derives Γ (PureQuotationSyntax.formula φ w F))
-    (hC : Derives Γ (PureQuotationSyntax.formula (universalClosure φ) w C))
-    (hp : Derives Γ (proved test w z a F)) :
-    Derives Γ (InternalAxiomProof.provable false w C) := by
-  induction free generalizing m with
-  | nil =>
-    have same := PureQuotationSyntax.formula_unique hZ φ w F C hw hF hC
-    exact InternalFalseRoot.close_empty test w z a C ha (proved_at_equal w z a F C same hp)
-  | cons sort tail ih =>
-    cases sort
-    let ψ : PureSyntaxQuotation.Fm [] tail := φ.forallFreeTop .set
-    let out := InternalAxiomProof.provable false w C
-    apply eliminate_objects hZ 1
-      (fun r v => (Formula.mem (v 0) (r w)).conj (SyntaxNumeralSyntax.numeral tail.length (v 0)))
-      (SyntaxNumerals.exists_numeral hZ tail.length w hw) out
-    intro l Δ r v hZ1 lift hB
-    have hw1 := of_eq (omega_rename w r) (lift hw)
-    have hz1 := of_eq (empty_rename z r) (lift hz)
-    apply of_eq (InternalFalseRoot.closed_rename test w C r).symm
-    apply ProjectCompilerQuotation.eliminate_quotations hZ1 1 (fun _ => PureSyntaxQuotation.formulaTree ψ)
-      (r w) hw1 (InternalFalseRoot.closed test (r w) (r C))
-    intro l1 Δ1 s u hZ2 move qs
-    let e := s ∘ r
-    have pass {X : Formula m} (hX : Derives Γ X) : Derives Δ1 (X.rename e) :=
-      of_eq (rename_comp X r s) (move (lift hX))
-    have hw2 := of_eq (omega_rename w e) (pass hw)
-    have hz2 := of_eq (empty_rename z e) (pass hz)
-    have hb2 := of_eq (SyntaxNumeralSyntax.numeral_rename tail.length (v 0) s) (move (.conjR hB))
-    have quote : Derives Δ1 (PureQuotationSyntax.formula ψ (e w) (u 0)) := qs 0
-    have nextProof := generalize_quotation φ hZ2 (e w) (e z) (s (v 0)) (u 0) hw2 hz2 hb2 quote (by
-      intro l2 Δ2 t B N hZ3 advance hω _ hscope hquote
-      let f := t ∘ e
-      have carry {X : Formula m} (hX : Derives Γ X) : Derives Δ2 (X.rename f) :=
-        of_eq (rename_comp X e t) (advance (pass hX))
-      have sameScope := SyntaxNumerals.unique hZ3 (tail.length+1) (f a) B
-        (of_eq (SyntaxNumeralSyntax.numeral_rename (tail.length+1) a f) (carry ha)) hscope
-      have sameFormula := PureQuotationSyntax.formula_unique hZ3 φ (f w) (f F) N hω
-        (of_eq (PureQuotationSyntax.formula_rename φ w F f) (carry hF)) hquote
-      let P := proved test (f w).castSucc (f z).castSucc (Fin.last l2) (f F).castSucc
-      have atSlot (x : Fin l2) : P.instantiate x = proved test (f w) (f z) x (f F) := by
-        simp only [P, Formula.instantiate, proved_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-      have initial := of_eq (proved_rename test w z a F f) (carry hp)
-      have atB := of_eq (atSlot B) (.eqSubst P sameScope (of_eq (atSlot (f a)).symm initial))
-      exact proved_at_equal (f w) (f z) B (f F) N sameFormula atB)
-    apply of_eq (InternalFalseRoot.closed_rename test (r w) (r C) s).symm
-    exact ih ψ hZ2 (e w) (e z) (s (v 0)) (u 0) (e C) hw2 hz2 hb2 quote
-      (of_eq (PureQuotationSyntax.formula_rename (universalClosure φ) w C e) (pass hC)) nextProof
-
 private theorem weaken_at_codes {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
     (hZ : ZFContext.Evidence Γ) (φ : PureSyntaxQuotation.Fm [] free)
     (w z b B F N I J : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
@@ -408,15 +334,12 @@ private theorem weaken_at_codes {m} {Γ : Context m} {free : PureSyntaxQuotation
   let ρ := fun i => s (r i)
   have carry {p : Formula m} (hp : Derives Γ p) : Derives Δ' (p.rename ρ) :=
     of_eq (rename_comp p r s) (move (lift hp))
-  have hw2 := of_eq (omega_rename w ρ) (carry hw)
-  have hz2 := of_eq (empty_rename z ρ) (carry hz)
-  have hb2 := of_eq (SyntaxNumeralSyntax.numeral_rename free.length b ρ) (carry hb)
-  have hB2 := of_eq (successor_rename B b ρ) (carry hB)
+  move_facts carry with [hw => hw2, hz => hz2 : empty_rename, hb => hb2 : SyntaxNumeralSyntax.numeral_rename,
+    hB => hB2 : successor_rename]
   have hBn := SyntaxNumeralSyntax.intro_succ free.length (ρ B) (ρ b) hb2 hB2
-  have hF2 := of_eq (PureQuotationSyntax.formula_rename φ w F ρ) (carry hF)
-  have hN2 := of_eq (PureQuotationSyntax.formula_rename (φ.weakenFree SetSort.set) w N ρ) (carry hN)
-  have hI2 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w z I ρ) (carry hI)
-  have hJ2 := of_eq (SyntaxFreeShiftSyntax.shiftCode_rename w b B J ρ) (carry hJ)
+  move_facts carry with [hF => hF2 : PureQuotationSyntax.formula_rename,
+    hN => hN2 : PureQuotationSyntax.formula_rename, hI => hI2 : SyntaxIdentityMapSyntax.identityCode_rename,
+    hJ => hJ2 : SyntaxFreeShiftSyntax.shiftCode_rename]
   have hG := of_eq (SyntaxMapCodeSyntax.encoded_rename (r w) (gs 0) (r z) (r z) (r I) s)
     (move (.conjL hg))
   let shift : VariableRenaming free (.set :: free) := VariableRenaming.weaken SetSort.set
@@ -447,9 +370,7 @@ private theorem weaken_from_quotations {m} {Γ : Context m} {free : PureSyntaxQu
     (SyntaxIdentityCode.exists_code hZ w z hw (SyntaxNumerals.range hZ 0 w z hw hz))
     (WeakenFreeProgramSyntax.executed w z b B F N)
   intro l Δ r xs hZ1 lift hI
-  have hw1 := of_eq (omega_rename w r) (lift hw)
-  have hb1 := of_eq (SyntaxNumeralSyntax.numeral_rename free.length b r) (lift hb)
-  have hB1 := of_eq (successor_rename B b r) (lift hB)
+  move_facts lift with [hw => hw1, hb => hb1 : SyntaxNumeralSyntax.numeral_rename, hB => hB1 : successor_rename]
   apply of_eq (WeakenFreeProgramSyntax.executed_rename w z b B F N r).symm
   apply eliminate_objects hZ1 1 (fun s ys => SyntaxFreeShiftSyntax.shiftCode (s (r w)) (s (r b)) (s (r B)) (ys 0))
     (SyntaxFreeShiftCode.exists_code hZ1 (r w) (r b) (r B) hw1 (SyntaxNumerals.range hZ1 free.length (r w) (r b) hw1 hb1) hB1)
@@ -481,9 +402,7 @@ private theorem replay_strengthening {free : PureSyntaxQuotation.Ctx} (φ : Pure
   let ρ := fun i => s (r i)
   have carry {p : Formula m} (hp : Derives Γ p) : Derives Δ' (p.rename ρ) :=
     of_eq (rename_comp p r s) (move (lift hp))
-  have hw2 := of_eq (omega_rename w ρ) (carry hw)
-  have hz2 := of_eq (empty_rename z ρ) (carry hz)
-  have hb2 := of_eq (SyntaxNumeralSyntax.numeral_rename free.length b ρ) (carry hb)
+  move_facts carry with [hw => hw2, hz => hz2 : empty_rename, hb => hb2 : SyntaxNumeralSyntax.numeral_rename]
   have hB2 := of_eq (successor_rename B (r b) s) (move hB)
   have hBn := SyntaxNumeralSyntax.intro_succ free.length (s B) (ρ b) hb2 hB2
   have hF2 := of_eq (PureQuotationSyntax.formula_rename φ w F ρ) (carry hF)
@@ -524,8 +443,7 @@ private theorem annotate_root {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (Formula.mem (ns 0) (s (r w))).conj (SyntaxNumeralSyntax.numeral 1 (ns 0)))
     (SyntaxNumerals.exists_numeral hZ1 1 (r w) hw1) (InternalMPProof.annotated test (r w) (r z) (r z) (r F) (r p))
   intro l' Δ' s ns hZ2 move hOne
-  have hw2 := of_eq (omega_rename (r w) s) (move hw1)
-  have hCtor2 := of_eq (SyntaxNodeSyntax.constructor_rename k tag (r w) xs (r p) s) (move hCtor)
+  move_facts move with [hw1 => hw2, hCtor => hCtor2 : SyntaxNodeSyntax.constructor_rename]
   have h1 := Derives.impE (.conjR (RawCodeFieldAtConstructor.constructor_at hZ2 k tag (s (r w))
     (fun i => s (xs i)) (s (r p)) 1 (ns 0) (s (r F)) hw2 hCtor2 (.conjR hOne)))
     (eq_symm (move sameF))
@@ -603,16 +521,6 @@ private theorem from_hilbert {free : PureSyntaxQuotation.Ctx} {φ : PureSyntaxQu
     exact replay_strengthening φ hφ
   | free_substitution τ _ hφ => exact replay_substitution _ τ hφ
 
-/-- A closed proof of the canonical universal closure opens at the
-original free slots, in the order used by the Hilbert quantifier rule. -/
-theorem open_of_closure {free : PureSyntaxQuotation.Ctx} (φ : PureSyntaxQuotation.Fm [] free)
-    (hφ : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (universalClosure φ)) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] φ := by
-  induction free with
-  | nil => exact hφ
-  | cons sort tail ih =>
-    exact YesMetaZFC.Logic.FirstOrder.Derives.forall_elim_newest (ih (φ.forallFreeTop sort) hφ)
-
 /-- Replay a fixed open native proof at its actual quotation and scope. -/
 theorem from_open_derives {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx} {φ : PureSyntaxQuotation.Fm [] free}
     (hZ : ZFContext.Evidence Γ) (hφ : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] φ)
@@ -622,93 +530,6 @@ theorem from_open_derives {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx} 
     Derives Γ (proved test w z b F) := by
   obtain ⟨proof⟩ := hφ
   exact from_hilbert proof hZ w z b F hw hz hb hF
-
-/-- A fixed pure nativeZF proof yields an actual original closed proof at any
-object value quoting the exact conclusion. All six rule nodes are checked. -/
-theorem from_derives {m} {Γ : Context m} {φ : PureSyntaxQuotation.Fm [] []}
-    (hZ : ZFContext.Evidence Γ) (hφ : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] φ)
-    (w z F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hF : Derives Γ (PureQuotationSyntax.formula φ w F)) :
-    Derives Γ (InternalAxiomProof.provable false w F) := by
-  exact InternalFalseRoot.close_empty test w z z F hz (from_open_derives hZ hφ w z z F hw hz hz hF)
-
-/-- Apply a fixed native refutation to an arbitrary internally checked closed
-proof, retaining the original falsum quotation in the same omega. -/
-theorem refute_closed_proof {m} {Γ : Context m} {φ : PureSyntaxQuotation.Fm [] []}
-    (hZ : ZFContext.Evidence Γ) (href : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (.imp φ .falsum))
-    (w z A F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (ha : Derives Γ (PureQuotationSyntax.formula φ w A))
-    (hf : Derives Γ (PureQuotationSyntax.formula (.falsum : PureSyntaxQuotation.Fm [] []) w F))
-    (hp : Derives Γ (InternalAxiomProof.provable false w A)) :
-    Derives Γ (InternalConsistency.inconsistentAt false w) := by
-  obtain ⟨refutation⟩ := href
-  apply InternalFalseRoot.inconsistent_of_closed false w F hf
-  have annotated := proved_of_root hZ w z A hw hz hp
-  let impCode : PureSyntaxQuotation.Fm [] [] := .imp φ .falsum
-  apply ProjectCompilerQuotation.eliminate_quotations hZ 1 (fun _ => PureSyntaxQuotation.formulaTree impCode)
-    w hw (InternalFalseRoot.closed test w F)
-  intro l Δ r xs hZ1 lift qs
-  have hw1 := of_eq (omega_rename w r) (lift hw)
-  have hz1 := of_eq (empty_rename z r) (lift hz)
-  have ha1 := of_eq (PureQuotationSyntax.formula_rename φ w A r) (lift ha)
-  have hf1 := of_eq (PureQuotationSyntax.formula_rename _ w F r) (lift hf)
-  have hi : Derives Δ (PureQuotationSyntax.formula impCode (r w) (xs 0)) := qs 0
-  have ctor := OriginalQuotationNodeFields.tree_to_constructor hZ1 7
-    [PureSyntaxQuotation.formulaTree φ, PureSyntaxQuotation.formulaTree (.falsum : PureSyntaxQuotation.Fm [] [])]
-    (r w) (xs 0) (SyntaxAtomSyntax.two (r A) (r F)) hw1
-    (.conjI ha1 (.conjI hf1 (.eqRefl (r w)))) hi
-  have proof := InternalProofConjunction.modus_ponens hZ1 test (r w) (r z) (r z) (r A) (r F) (xs 0)
-    hw1 hz1 (PureQuotationFormulaTyping.formula_type hZ1 φ _ _ _ _ hw1 hz1 hz1 ha1)
-    (PureQuotationFormulaTyping.formula_type hZ1 (.falsum : PureSyntaxQuotation.Fm [] []) _ _ _ _ hw1 hz1 hz1 hf1)
-    ctor (of_eq (proved_rename test w z z A r) (lift annotated))
-    (from_hilbert refutation hZ1 _ _ _ _ hw1 hz1 hz1 hi)
-  exact of_eq (InternalFalseRoot.closed_rename test w F r).symm
-    (InternalFalseRoot.close_empty test (r w) (r z) (r z) (r F) hz1 proof)
-
-/-- Close an open coded refutation and apply the fixed proof excluding its
-universal closure. The newly quoted closure code is produced internally. -/
-theorem refute_open_proof {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx}
-    (φ : PureSyntaxQuotation.Fm [] free) (hZ : ZFContext.Evidence Γ)
-    (refute : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (.imp (universalClosure φ) .falsum))
-    (w z b A F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hb : Derives Γ (SyntaxNumeralSyntax.numeral free.length b))
-    (ha : Derives Γ (PureQuotationSyntax.formula φ w A))
-    (hf : Derives Γ (PureQuotationSyntax.formula (.falsum : PureSyntaxQuotation.Fm [] []) w F))
-    (hp : Derives Γ (proved test w z b A)) : Derives Γ (InternalConsistency.inconsistentAt false w) := by
-  let closure := universalClosure φ
-  let out := InternalConsistency.inconsistentAt false w
-  apply ProjectCompilerQuotation.eliminate_quotations hZ 1
-    (fun _ => PureSyntaxQuotation.formulaTree closure) w hw out
-  intro l Δ r v evidence lift quotes
-  have hw1 := of_eq (omega_rename w r) (lift hw)
-  have hz1 := of_eq (empty_rename z r) (lift hz)
-  have hb1 := of_eq (SyntaxNumeralSyntax.numeral_rename free.length b r) (lift hb)
-  have ha1 := of_eq (PureQuotationSyntax.formula_rename φ w A r) (lift ha)
-  have hf1 := of_eq (PureQuotationSyntax.formula_rename .falsum w F r) (lift hf)
-  have hp1 := of_eq (proved_rename test w z b A r) (lift hp)
-  have proof := close_quoted_proof φ evidence (r w) (r z) (r b) (r A) (v 0)
-    hw1 hz1 hb1 ha1 (quotes 0) hp1
-  apply of_eq ?_ (refute_closed_proof evidence refute (r w) (r z) (v 0) (r F)
-    hw1 hz1 (quotes 0) hf1 proof)
-  simp only [out, InternalConsistency.inconsistentAt, InternalConsistency.contradiction,
-    Formula.rename, PureQuotationSyntax.formula_rename, ProofTreeEntryFacts.root_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-/-- Original Root production for the fixed member/equality monotonicity proof
-from the pinned atomic forcing argument. The quote is an object value. -/
-theorem atomic_monotone {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (equality : Bool) (R : Formula (n+2)) (P x y p q : Fin n)
-    (w z F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hF : Derives Γ (PureQuotationSyntax.formula
-      (Translation.sentence (ForcingAtomicBasic.monotoneSentence equality R P x y p q)) w F)) :
-    Derives Γ (InternalAxiomProof.provable false w F) :=
-  from_derives hZ (ForcingAtomicBasic.monotone_kernel_certificate equality R P x y p q) w z F hw hz hF
-
-/-- The literal body of the pinned atomic monotonicity sentence, with its
-parameters exposed as free variables in the original pure signature. -/
-def atomicMonoTemplate {n} (equality : Bool) (R : Formula (n+2)) (P x y p q : Fin n) :
-    PureSyntaxQuotation.Fm [] (List.replicate n SetSort.set) :=
-  Syntax.formula Syntax.variables (ForcingAtomicBasic.monotoneBody equality R id P x y p q)
 
 theorem from_source_closure {n} (M : Formula n) (P : Fin n)
     (hM : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence M.close))
@@ -734,40 +555,5 @@ theorem instantiate_derives {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx
     Derives Γ (proved (OriginalAxiomCodeTest.test false) w z b F) := by
   exact substitute_at_list hZ w z a b L N F hw hz (execution_from_mixed hZ w z a b B L N F hw hz hF)
     (from_open_derives hZ hφ w z a N hw hz ha hN)
-
-/-- Consume a real mixed substitution into the fixed atomic proof. The output,
-term list, and ambient free scope are arbitrary internal codes. The unchanged
-mode-3 proof rule consumes the same list and produces the same output formula. -/
-theorem atomic_monotone_instance {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (equality : Bool) (R : Formula (n+2)) (P x y p q : Fin n)
-    (w z a b B L N F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (ha : Derives Γ (SyntaxNumeralSyntax.numeral n a))
-    (hN : Derives Γ (PureQuotationSyntax.formula (atomicMonoTemplate equality R P x y p q) w N))
-    (hF : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w B L z a z b N F)) :
-    Derives Γ (proved (OriginalAxiomCodeTest.test false) w z b F) := by
-  have h := from_source_closure (ForcingAtomicBasic.monotoneBody equality R id P x y p q) P
-    (ForcingAtomicBasic.monotone_kernel_certificate equality R P x y p q) Syntax.variables
-  exact instantiate_derives hZ h w z a b B L N F hw hz (of_eq (by rw [List.length_replicate]) ha) hN hF
-
-/-- Closure in the original nativeZF kernel quantifies the actual substituted
-formula, image lists and ambient scope as object variables. -/
-theorem atomic_monotone_kernel_certificate {n m}
-    (equality : Bool) (R : Formula (n+2)) (P x y p q : Fin n) (w z a b B L N F : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence
-      (((omega w).conj ((empty z).conj ((SyntaxNumeralSyntax.numeral n a).conj
-        ((PureQuotationSyntax.formula (atomicMonoTemplate equality R P x y p q) w N).conj
-          (SyntaxMixedFormulaJudgmentSyntax.substituted w B L z a z b N F))))).imp
-        (proved (OriginalAxiomCodeTest.test false) w z b F)).close) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let H := (omega w).conj ((empty z).conj ((SyntaxNumeralSyntax.numeral n a).conj
-    ((PureQuotationSyntax.formula (atomicMonoTemplate equality R P x y p q) w N).conj
-      (SyntaxMixedFormulaJudgmentSyntax.substituted w B L z a z b N F))))
-  have h : Derives (Context.add H (SetLanguage.ZF.at m)) H := .hyp (Or.inl rfl)
-  exact atomic_monotone_instance (ZFContext.add (ZFContext.source_ZF m) _) equality R P x y p q
-    w z a b B L N F (.conjL h) (.conjL (.conjR h)) (.conjL (.conjR (.conjR h)))
-    (.conjL (.conjR (.conjR (.conjR h)))) (.conjR (.conjR (.conjR (.conjR h))))
 
 end PPAC.Migration.NativeProofQuotation

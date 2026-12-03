@@ -1,6 +1,6 @@
 import PPAC.Migration.Internal.ProjectCompilerCodeTransport
 
-/-! Actual compiler set recursion or guarded output relation; output correctness and functionality remain unproved. -/
+/-! The compiler code relation at a fixed carrier and its equivalence with the existential carrier presentation. -/
 namespace PPAC.Migration.Internal.ProjectCompilerCodeCarrier
 open Source SourceAlgebra SourceLogic PowerSetSyntax ProjectCompilerJudgmentSyntax ProjectCompilerCodeSyntax
 attribute [local irreducible] NaturalRecursionSyntax.matrix
@@ -17,15 +17,11 @@ theorem exists_carrier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fi
   have hp : Derives Γ (Source.SetLanguage.powerSet.rename Fin.elim0) :=
     .hyp (hZ _ ⟨_, Source.SetLanguage.IsZFAxiom.powerSet, rfl⟩)
   have heA := power_instance w hp
-  let A := powerOf (Fin.last m) w.castSucc
-  let Ξ := Context.add A (Context.image Formula.raise Γ)
-  apply Derives.exE (p := A) heA
+  obtain_object A := powerOf (Fin.last m) w.castSucc from heA in Ξ : Γ
   have hp1 : Derives Ξ (Source.SetLanguage.powerSet.rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using under hp A
   have heC := power_instance (Fin.last m) hp1
-  let C := powerOf (Fin.last (m+1)) (Fin.last m).castSucc
-  let Δ := Context.add C (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := C) heC
+  obtain_object C := powerOf (Fin.last (m+1)) (Fin.last m).castSucc from heC in Δ : Ξ
   have hA : Derives Ξ A := .hyp (Or.inl rfl)
   have hA2 : Derives Δ (powerOf (Fin.last m).castSucc w.castSucc.castSucc) := by
     simpa only [A, Formula.raise, powerOf_rename] using under hA C

@@ -33,9 +33,4 @@ theorem input_of_lifted {m} {Γ : Context m} (w R S a b c d A C K H : Fin m)
   have ho : Derives Δ (input w.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc S.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc) := .conjI hL (.conjR hi)
   exact of_eq (by simp only [Formula.raise, input_rename]) ho
 
-theorem output_natural {m} {Γ : Context m} (w R S a b c d A C K H : Fin m)
-    (hl : Derives Γ (lifted w R S a b c d A C K H)) : Derives Γ ((Formula.mem K w).conj (Formula.mem H w)) := by
-  have hs := output_lists w R S a b c d A C K H hl
-  exact .conjI (.conjL (.conjL (.conjR (.conjR (.conjL hs)))) ) (.conjL (.conjL (.conjR (.conjR (.conjR hs)))))
-
 end PPAC.Migration.Internal.SyntaxCodedMixedBinderTyping

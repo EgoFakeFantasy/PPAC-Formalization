@@ -17,10 +17,8 @@ theorem earlier_at {m} {Γ : Context m} (w n t : Fin m) (hi : Derives Γ (earlie
 
 theorem unique_from_predecessors {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w t l k : Fin m)
     (hprop : Derives Γ (property w t)) (hl : Derives Γ (predecessorLength w t l)) (hk : Derives Γ (predecessorLength w t k)) : Derives Γ (.equal l k) := by
-  let P := ((Formula.mem (Fin.last m) w.castSucc).conj (successor l.castSucc (Fin.last m))).conj (hasLength w.castSucc t.castSucc (Fin.last m))
-  let Ξ := Context.add P (Context.image Formula.raise Γ)
-  change Derives Γ (.ex P) at hl
-  apply Derives.exE (p := P) hl
+  obtain_object [change] P := ((Formula.mem (Fin.last m) w.castSucc).conj (successor l.castSucc (Fin.last m))).conj (hasLength w.castSucc t.castSucc (Fin.last m))
+    from hl in Ξ : Γ
   have hk1 : Derives Ξ (predecessorLength w.castSucc t.castSucc k.castSucc) := by simpa only [Formula.raise, predecessorLength_rename] using under hk P
   let Q := ((Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor k.castSucc.castSucc (Fin.last (m+1)))).conj
     (hasLength w.castSucc.castSucc t.castSucc.castSucc (Fin.last (m+1)))
@@ -67,10 +65,7 @@ theorem unique_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n l k :
     apply Derives.exE (p := H) hhEx
     have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 H
     have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise := under (lift1 hq) H
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-    have hi2 : Derives Δ (earlier w.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, earlier_rename] using lift hi
-    have hl2 : Derives Δ (hasLength w.castSucc.castSucc n.castSucc.castSucc l.castSucc.castSucc) := by simpa only [Formula.raise, hasLength_rename] using lift hl
-    have hk2 : Derives Δ (hasLength w.castSucc.castSucc n.castSucc.castSucc k.castSucc.castSucc) := by simpa only [Formula.raise, hasLength_rename] using lift hk
+    move_facts lift with [hw => hw2, hi => hi2 : earlier_rename, hl => hl2, hk => hk2]
     have hH : Derives Δ H := .hyp (Or.inl rfl)
     have htW2 : Derives Δ (.mem (Fin.last m).castSucc w.castSucc.castSucc) := under htW H
     have hb := StructuralConsCore.components hZ2 _ _ _ _ hw2 (.conjL hH) htW2 (.conjR hH)

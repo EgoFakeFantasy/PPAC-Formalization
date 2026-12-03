@@ -21,17 +21,14 @@ def fiber {m} (tag : Nat) (w a n : Fin m) : Formula m := .ex
 
 def forallClosure {m} (w a n y : Fin m) : Formula m := iterate 9 w a n y
 
-theorem iterate_rename {m l} (tag : Nat) (w a n y : Fin m) (ρ : Fin m → Fin l) :
-    (iterate tag w a n y).rename ρ = iterate tag (ρ w) (ρ a) (ρ n) (ρ y) := by
+derive_rename iterate {m l} (tag : Nat) (w a n y : Fin m) (ρ : Fin m → Fin l) by
   simp only [iterate, NaturalEvaluationSyntax.evaluation_rename]
   rfl
 
-theorem existsIteration_rename {m l} (tag : Nat) (w a n : Fin m) (ρ : Fin m → Fin l) :
-    (existsIteration tag w a n).rename ρ = existsIteration tag (ρ w) (ρ a) (ρ n) := by
+derive_rename existsIteration {m l} (tag : Nat) (w a n : Fin m) (ρ : Fin m → Fin l) by
   simp only [existsIteration, Formula.rename, iterate_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem fiber_rename {m l} (tag : Nat) (w a n : Fin m) (ρ : Fin m → Fin l) :
-    (fiber tag w a n).rename ρ = fiber tag (ρ w) (ρ a) (ρ n) := by
+derive_rename fiber {m l} (tag : Nat) (w a n : Fin m) (ρ : Fin m → Fin l) by
   simp only [fiber, Formula.rename, iterate_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem forallClosure_rename {m l} (w a n y : Fin m) (ρ : Fin m → Fin l) :

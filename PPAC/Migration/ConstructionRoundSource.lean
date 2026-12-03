@@ -2,23 +2,18 @@
 Retain ACTUAL parent source data together with full weighted Step and
 current freshness; selector must choose an original operation witness.
 Consumer: Candidate/Picked/Extended/global map_succ; exact cones next. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionRoundFresh
 import PPAC.Migration.ConstructionOperationSource
 
 namespace PPAC.Migration.ConstructionRoundSource
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRoundFields
 open ConstructionRoundFresh (ProbeWitness)
 open ConstructionRoundSuccessors (MergerDone)
 open ConstructionRequestSchedule (ProbeCode MergerCode)
 open ConstructionProbeMappedPath (NodeMap)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Provenance (hM : FirstOrder.Theory.Models M nativeZF)
     (w zero one request N mulN eN markN f W G unit O roots : M.Carrier .set) : Prop :=
@@ -48,18 +43,15 @@ def provenance {m : Nat} (w zero one request N mulN eN markN f W G unit O roots 
   N.succ.succ.succ mulN.succ.succ.succ eN.succ.succ.succ zero.succ.succ.succ (0 : Fin (m+3))
   W.succ.succ.succ G.succ.succ.succ unit.succ.succ.succ O.succ.succ.succ roots.succ.succ.succ)))))))
 
-theorem provenance_freeClosed {m : Nat} (w zero one request N mulN eN markN f W G unit O roots : Fin m) :
-    (provenance w zero one request N mulN eN markN f W G unit O roots).FreeClosed := by
-  simp -implicitDefEqProofs [provenance,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRequestSchedule.probeCode_freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,ConstructionOperationSource.probe_freeClosed,ConstructionRequestSchedule.mergerCode_freeClosed,ConstructionMergerPrescriptionMapSyntax.graph_freeClosed,ConstructionOperationSource.merger_freeClosed]
-
-theorem provenance_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w zero one request N mulN eN markN f W G unit O roots : Fin m) :
-    Project.Formula.satisfies env (provenance w zero one request N mulN eN markN f W G unit O roots) ↔ Provenance hM (env.bound w) (env.bound zero) (env.bound one) (env.bound request) (env.bound N) (env.bound mulN) (env.bound eN) (env.bound markN) (env.bound f) (env.bound W) (env.bound G) (env.bound unit) (env.bound O) (env.bound roots) := by
-  simp only [provenance,Provenance,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,Project.Formula.satisfies_disj_iff,ConstructionRequestSchedule.probeCode_semantics hM,ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,ConstructionOperationSource.probe_semantics hM,ConstructionRequestSchedule.mergerCode_semantics hM,ConstructionMergerPrescriptionMapSyntax.graph_semantics hM,ConstructionOperationSource.merger_semantics hM]
-  rfl
+interpret_project_formula provenance {m} (w zero one request N mulN eN markN f W G unit O roots) ↔ Provenance hM
+  closed_with [ProjectSyntax.freeClosed, ConstructionRequestSchedule.probeCode_freeClosed,
+    ConstructionProbeMappedPathSyntax.nodeMap_freeClosed, ConstructionOperationSource.probe_freeClosed,
+    ConstructionRequestSchedule.mergerCode_freeClosed, ConstructionMergerPrescriptionMapSyntax.graph_freeClosed,
+    ConstructionOperationSource.merger_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionRequestSchedule.probeCode_semantics hM, ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,
+    ConstructionOperationSource.probe_semantics hM, ConstructionRequestSchedule.mergerCode_semantics hM,
+    ConstructionMergerPrescriptionMapSyntax.graph_semantics hM, ConstructionOperationSource.merger_semantics hM]
 
 theorem probe (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q R top zero one u D mul e mark H C N mulN eN markN HN CN f a b node request : M.Carrier .set}

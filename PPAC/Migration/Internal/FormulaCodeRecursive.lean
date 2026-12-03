@@ -31,27 +31,4 @@ theorem recursive_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n b f
   rintro q (hq | ⟨s, hs, he⟩)
   · exact Or.inl hq
   · exact Or.inr ⟨s, Or.inr hs, he⟩
-
-def universalLaw {m} (w : Fin m) : Formula m := .all (.all (.all
-  ((formulaCode w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc
-      (Fin.last (m+1)).castSucc (Fin.last (m+2))).iff
-    (criterion w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc
-      (Fin.last (m+1)).castSucc (Fin.last (m+2))))))
-
-theorem universalLaw_rename {m k} (w : Fin m) (r : Fin m → Fin k) :
-    (universalLaw w).rename r = universalLaw (r w) := by
-  simp only [universalLaw, Formula.iff, Formula.rename, formulaCode_rename, criterion_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem all_law {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m) (hw : Derives Γ (omega w)) :
-    Derives Γ (universalLaw w) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  have hw3 : Derives (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ)))
-      (omega w.castSucc.castSucc.castSucc) := by
-    simpa only [omega_rename] using Derives.rename Fin.castSucc (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw))
-  exact recursive_iff (ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc)
-    w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc
-    (Fin.last (m+1)).castSucc (Fin.last (m+2)) hw3
 end PPAC.Migration.Internal.FormulaCodeRecursive

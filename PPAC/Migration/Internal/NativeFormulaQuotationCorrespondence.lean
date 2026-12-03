@@ -19,12 +19,9 @@ theorem formula_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) {sb sf : P
       (PureQuotationSyntax.formula (input.substituteMapped σ τ) w q)) := by
   have hex := OriginalTreeQuotationExistence.tree_exists hZ (PureSyntaxQuotation.formulaTree (input.substituteMapped σ τ)) w hw
   apply Derives.conjI
-  · apply Derives.impI
-    let P := SyntaxMixedFormulaJudgmentSyntax.substituted w R S a b c d n q
-    let Ξ := Context.add P Γ
-    let Q := (Formula.mem (Fin.last m) w.castSucc).conj (PureQuotationSyntax.formula (input.substituteMapped σ τ) w.castSucc (Fin.last m))
-    let Δ := Context.add Q (Context.image Formula.raise Ξ)
-    apply Derives.exE (p := Q) (add hex P)
+  · assume_object P : SyntaxMixedFormulaJudgmentSyntax.substituted w R S a b c d n q in_context Ξ := Γ
+    obtain_object Q := (Formula.mem (Fin.last m) w.castSucc).conj (PureQuotationSyntax.formula (input.substituteMapped σ τ) w.castSucc (Fin.last m))
+      from (add hex P) in Δ : Ξ
     have hZ1 := ZFContext.under (ZFContext.add hZ P) Q
     have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (add hw P) Q)
     have ha1 : Derives Δ (SyntaxNumeralSyntax.numeral sb.length a.castSucc) := of_eq (by simp only [Formula.raise, SyntaxNumeralSyntax.numeral_rename]) (under (add ha P) Q)

@@ -5,12 +5,8 @@ import PPAC.Migration.Internal.SyntaxConstructors
 namespace PPAC.Migration.Internal.RawCodeFieldAtConstructor
 open Source SourceAlgebra SourceLogic OmegaSyntax
 
-theorem iff_trans {m} {Γ : Context m} {p q r : Formula m} (hp : Derives Γ (p.iff q)) (hq : Derives Γ (q.iff r)) : Derives Γ (p.iff r) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact .impE (add (.conjL hq) _) (.impE (add (.conjL hp) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    exact .impE (add (.conjR hp) _) (.impE (add (.conjR hq) _) (.hyp (Or.inl rfl)))
+theorem iff_trans {m} {Γ : Context m} {p q r : Formula m} (hp : Derives Γ (p.iff q)) (hq : Derives Γ (q.iff r)) : Derives Γ (p.iff r) :=
+  StructuralListSuffixArithmetic.iff_trans hp hq
 
 theorem forest_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w : Fin m) (xs : Fin k → Fin m)
     (n : Fin m) (j : Fin k) (i y : Fin m) (hw : Derives Γ (omega w))
@@ -72,8 +68,7 @@ theorem node_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w t
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply SyntaxNodeSyntax.eliminate_node k w tag xs n _ hn
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw B
-  have hi1 : Derives Δ (SyntaxNumeralSyntax.numeral j.val i.castSucc) := by simpa only [Formula.raise, SyntaxNumeralSyntax.numeral_rename] using under hi B
+  move_facts (under · B) with [hw => hw1, hi => hi1 : SyntaxNumeralSyntax.numeral_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hp := SyntaxForests.range hZ1 k _ _ _ hw1 (.conjL (.conjR hB))
   have hf := RawCodeField.on_raw_iff hZ1 w.castSucc tag.castSucc (Fin.last m) n.castSucc i.castSucc y.castSucc hw1 (.conjL hB) hp (.conjR (.conjR hB))
@@ -89,8 +84,7 @@ theorem constructor_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k tag 
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply SyntaxNodeSyntax.eliminate_constructor k tag w xs n _ hn
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw B
-  have hi1 : Derives Δ (SyntaxNumeralSyntax.numeral j.val i.castSucc) := by simpa only [Formula.raise, SyntaxNumeralSyntax.numeral_rename] using under hi B
+  move_facts (under · B) with [hw => hw1, hi => hi1 : SyntaxNumeralSyntax.numeral_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hout := node_at hZ1 k w.castSucc (Fin.last m) (fun a => (xs a).castSucc) n.castSucc j i.castSucc y.castSucc hw1 (.conjR hB) hi1
   simpa only [Formula.raise, Formula.iff, Formula.rename, RawCodeFieldSyntax.field_rename] using hout

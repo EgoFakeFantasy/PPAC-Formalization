@@ -2,22 +2,17 @@
 recursive history fully valid, using INTERNAL ordinal induction with the
 explicit pure counterexample formula. No Type-level well-foundedness,
 external standard length, or supplied valid recursive history. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionTowerIteration
 
 namespace PPAC.Migration.ConstructionTowerIterationValidity
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerHistory (Row Records Field)
 open ConstructionTowerValidity (Valid)
 open ConstructionTowerIterationCases (Context)
 open ConstructionTowerIteration (Good Operation Recursive)
 open ForcingConditionGraphs (FunctionOn)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 variable {w Q R top D mul e mark H C zero one u lengthBound Schedule length history : M.Carrier .set}
 
 theorem function_of_sequence (hM : FirstOrder.Theory.Models M nativeZF)
@@ -123,18 +118,9 @@ def correct {m : Nat} (w Q R top D mul e mark H C zero one lengthBound Schedule 
   (m+2))) (.bound lengthBound.succ.succ)))) (ConstructionTowerValidity.valid w.succ Q.succ R.succ top.succ
   D.succ mul.succ e.succ mark.succ H.succ C.succ length.succ (0 : Fin (m+1))))))
 
-theorem correct_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one lengthBound Schedule length : Fin m) :
-    (correct w Q R top D mul e mark H C zero one lengthBound Schedule length).FreeClosed := by
-  simp -implicitDefEqProofs [correct,Definitional.Formula.FreeClosed,ConstructionTowerIteration.recursive_freeClosed,ConstructionTowerValidity.valid_freeClosed]
-
-theorem correct_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one lengthBound Schedule length : Fin m) :
-    Project.Formula.satisfies env (correct w Q R top D mul e mark H C zero one lengthBound Schedule length) ↔ Correct hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound lengthBound) (env.bound Schedule) (env.bound length) := by
-  simp only [correct,Correct,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ConstructionTowerIteration.recursive_semantics hM,ConstructionTowerValidity.valid_semantics hM]
-  rfl
+interpret_project_formula correct {m} (w Q R top D mul e mark H C zero one lengthBound Schedule length) ↔ Correct hM
+  closed_with [ConstructionTowerIteration.recursive_freeClosed, ConstructionTowerValidity.valid_freeClosed]
+  interpreted_with [ConstructionTowerIteration.recursive_semantics hM, ConstructionTowerValidity.valid_semantics hM]
 
 
 theorem recursive_valid (hM : FirstOrder.Theory.Models M nativeZF)
@@ -225,94 +211,5 @@ theorem exists_tower (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨_,_,_,_,_,_,_,_,cT⟩ := hCharts
   exact ⟨history,Domains,Muls,Units,Marks,Heights,Costs,Incoming,Origins,Times,E,P,F,
     hRec,hValid,hCopy,ConstructionTowerHistory.time_identity hValid.1 cT,hE,hF,hData⟩
-
-def constructionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 15 (.imp (ConstructionTowerIterationCases.context (0 : Fin 15) (1 : Fin 15)
-    (2 : Fin 15) (3 : Fin 15) (4 : Fin 15) (5 : Fin 15) (6 : Fin 15) (7 : Fin 15) (8 : Fin 15) (9 : Fin 15)
-    (10 : Fin 15) (11 : Fin 15) (12 : Fin 15) (13 : Fin 15) (14 : Fin 15)) (.existsE (.existsE (.existsE
-    (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.conj (ConstructionTowerIteration.recursive (0 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (10 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (11 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (13 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (14 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (13 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (12 : Fin 28)) (.conj
-    (ConstructionTowerValidity.valid (0 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (13 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (12 : Fin 28)) (.conj
-    (ConstructionTowerHistory.charts (13 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (12 : Fin 28) (11 : Fin 28) (10 :
-    Fin 28) (9 : Fin 28) (8 : Fin 28) (7 : Fin 28) (6 : Fin 28) (5 : Fin 28) (4 : Fin 28) (3 : Fin 28))
-    (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph (13 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin 28))) (.conj
-    (ConstructionTowerTransitions.order (13 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin 28)) (.conj
-    (ConstructionTowerTransitions.matrix (13 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (12 : Fin 28) (10 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin 28) (0 : Fin 28))
-    (ConstructionTowerDiagram.data (0 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (13 : Fin
-    15).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin 28) (11 : Fin 28) (0 : Fin
-    28) (10 : Fin 28) (9 : Fin 28) (8 : Fin 28) (7 : Fin 28) (6 : Fin 28) (4 : Fin 28)))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionTowerIterationCases.context_freeClosed,ConstructionTowerIteration.recursive_freeClosed,
-      ConstructionTowerValidity.valid_freeClosed,ConstructionTowerHistory.charts_freeClosed,
-      ConstructionTowerTransitions.order_freeClosed,ConstructionTowerTransitions.matrix_freeClosed,
-      ConstructionTowerDiagram.data_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M))) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,ConstructionTowerIterationCases.context_semantics hM,
-    ConstructionTowerIteration.recursive_semantics hM,ConstructionTowerValidity.valid_semantics hM,
-    ConstructionTowerHistory.charts_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.identityGraph_semantics (M := M),
-    ConstructionTowerTransitions.order_semantics hM,ConstructionTowerTransitions.matrix_semantics hM,
-    ConstructionTowerDiagram.data_semantics hM]
-  exact fun hCtx => exists_tower hM hOrder hCtx
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative constructionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  apply ConstructibleGround.relative_models hM constructionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality (ConstructibleSource.model_zf hM)) constructionSentence).mp
-    (construction_models (ConstructibleSource.model_zf hM) (ConstructionRoundSelection.l_order hM))
 
 end PPAC.Migration.ConstructionTowerIterationValidity

@@ -6,9 +6,7 @@ import PPAC.Migration.ConstructionProbeNewOldMargin
 import PPAC.Migration.ConstructionProbeIntervalsSyntax
 
 namespace PPAC.Migration.ConstructionProbeUniformMargins
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionRealCuts
 open ConstructionBaseMonoid (Divides)
 open ConstructionProbeRaw (Old Cons)
@@ -16,11 +14,7 @@ open ConstructionProbeGates (HeadSome)
 open ConstructionProbeWord (WordCarrier)
 open ConstructionProbeLetterIntervals (UniformAt UniformMargins)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Actual object formula, varying every compared word and both height values. -/
 def atTarget {m : Nat} (w Q W G HL LC z : Fin m) : Project.Formula 1 m :=

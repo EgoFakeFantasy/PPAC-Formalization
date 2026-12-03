@@ -1,4 +1,5 @@
-import PPAC.Migration.Internal.AbstractTopArgumentOperation
+import PPAC.Migration.Internal.AbstractTopVariable
+import PPAC.Migration.Internal.SmallModeArgumentFieldCompletion
 import PPAC.Migration.Internal.InstantiateVariableValueSyntax
 import PPAC.Migration.Internal.EmptyBoundFreeInputs
 
@@ -31,19 +32,15 @@ theorem intro_closedParameter {m} {Γ : Context m} (w e P z : Fin m)
 
 theorem closedParameter_free {m} {Γ : Context m} (w e P : Fin m)
     (hp : Derives Γ (closedParameter w e P)) : Derives Γ (SyntaxTermSyntax.branch false w e P) := by
-  let B := (OmegaSyntax.empty (Fin.last m)).conj (SyntaxTermSyntax.term w.castSucc (Fin.last m) e.castSucc P.castSucc)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hp
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := (OmegaSyntax.empty (Fin.last m)).conj (SyntaxTermSyntax.term w.castSucc (Fin.last m) e.castSucc P.castSucc)
+    from hp in Δ : Γ
   have hf := EmptyBoundFreeInputs.term_free w.castSucc (Fin.last m) e.castSucc P.castSucc (.conjL hB) (.conjR hB)
   exact of_eq (SyntaxTermSyntax.branch_rename false w e P Fin.castSucc).symm hf
 
 def contextsAtDepth {m} (depth a b c e : Fin m) : Formula m :=
   (OmegaSyntax.successor a depth).conj ((Formula.equal c depth).conj (.equal e b))
 
-theorem contextsAtDepth_rename {m l} (depth a b c e : Fin m) (ρ : Fin m → Fin l) :
-    (contextsAtDepth depth a b c e).rename ρ = contextsAtDepth (ρ depth) (ρ a) (ρ b) (ρ c) (ρ e) := by
-  simp only [contextsAtDepth, Formula.rename, OmegaSyntax.successor_rename]
+derive_rename contextsAtDepth {m l} (depth a b c e) with ρ using [Formula.rename, OmegaSyntax.successor_rename]
 
 def frame {m} (w mode depth P a b c e R S : Fin m) : Formula m :=
   (SyntaxNumeralSyntax.numeral 2 mode).conj ((OriginalTermTraceSyntax.metadata w depth P).conj
@@ -51,13 +48,11 @@ def frame {m} (w mode depth P a b c e R S : Fin m) : Formula m :=
       ((compatible true w depth P a b R S).conj
         ((compatible false w depth P a b R S).conj (contextsAtDepth depth a b c e))))))
 
-theorem point_rename {m l} (bound : Bool) (w depth P a b R S i n q : Fin m) (ρ : Fin m → Fin l) :
-    (point bound w depth P a b R S i n q).rename ρ = point bound (ρ w) (ρ depth) (ρ P) (ρ a) (ρ b) (ρ R) (ρ S) (ρ i) (ρ n) (ρ q) := by
+derive_rename point {m l} (bound : Bool) (w depth P a b R S i n q : Fin m) (ρ : Fin m → Fin l) by
   simp only [point, Formula.rename, SyntaxVariableSyntax.code_rename, InstantiateVariableValueSyntax.valueSpec_rename, StructuralListFieldSyntax.field_rename]
   cases bound <;> rfl
 
-theorem compatible_rename {m l} (bound : Bool) (w depth P a b R S : Fin m) (ρ : Fin m → Fin l) :
-    (compatible bound w depth P a b R S).rename ρ = compatible bound (ρ w) (ρ depth) (ρ P) (ρ a) (ρ b) (ρ R) (ρ S) := by
+derive_rename compatible {m l} (bound : Bool) (w depth P a b R S : Fin m) (ρ : Fin m → Fin l) by
   simp only [compatible, Formula.rename, point_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem frame_rename {m l} (w mode depth P a b c e R S : Fin m) (ρ : Fin m → Fin l) :
@@ -96,11 +91,5 @@ theorem contexts {m} {Γ : Context m} (w mode depth P a b c e R S : Fin m) (hf :
 
 theorem source_successor {m} {Γ : Context m} (w mode depth P a b c e R S : Fin m) (hf : Derives Γ (frame w mode depth P a b c e R S)) :
     Derives Γ (OmegaSyntax.successor a depth) := .conjL (contexts w mode depth P a b c e R S hf)
-
-theorem target_depth {m} {Γ : Context m} (w mode depth P a b c e R S : Fin m) (hf : Derives Γ (frame w mode depth P a b c e R S)) :
-    Derives Γ (.equal c depth) := .conjL (.conjR (contexts w mode depth P a b c e R S hf))
-
-theorem free_contexts_equal {m} {Γ : Context m} (w mode depth P a b c e R S : Fin m) (hf : Derives Γ (frame w mode depth P a b c e R S)) :
-    Derives Γ (.equal e b) := .conjR (.conjR (contexts w mode depth P a b c e R S hf))
 
 end PPAC.Migration.Internal.InstantiateOperationFrameSyntax

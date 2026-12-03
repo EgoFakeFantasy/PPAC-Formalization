@@ -47,17 +47,6 @@ theorem graph_semantics {m : Nat} (env : Fin m → M.Carrier .set) (W r a : Fin 
     KuratowskiZF.source_edge, Fin.lastCases_last, Fin.lastCases_castSucc]
   exact ⟨fun h z t => ⟨(h z t).1, (h z t).2⟩, fun h z t => ⟨(h z t).mp, (h z t).mpr⟩⟩
 
-theorem lifted_coe {r z t p q : M.Carrier .set} (hz : Single z p) (ht : Single t q) :
-    Lifted r z t ↔ PureKuratowski.PairMember M p q r := by
-  constructor
-  · rintro (⟨he, _⟩ | ⟨p', q', hz', ht', hpq⟩)
-    · exact False.elim (single_nonempty hz he)
-    · have hp := single_injective hz hz'
-      have hq := single_injective ht ht'
-      exact hp.symm ▸ hq.symm ▸ hpq
-  · intro hpq
-    exact Or.inr ⟨p, q, hz, ht, hpq⟩
-
 theorem lifted_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {P r z t s : M.Carrier .set} (hr : Endomap P r) (ht : Lifted r z t) (hs : Lifted r z s) : t = s := by
   rcases ht with ⟨hz, ht⟩ | ⟨p, q, hz, ht, hpq⟩
@@ -120,13 +109,6 @@ theorem exists_action (hM : FirstOrder.Theory.Models M nativeZF)
 theorem top_fixed {P W r a e : M.Carrier .set} (hW : Carrier P W)
     (hg : Graph W r a) (he : Empty e) : PureKuratowski.PairMember M e e a :=
   (hg e e).mpr ⟨(hW e).mpr (Or.inl he), Or.inl ⟨he, he⟩⟩
-
-theorem graph_coe {P W r a z t p q : M.Carrier .set} (hW : Carrier P W)
-    (hg : Graph W r a) (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
-    (hz : Single z p) (ht : Single t q) :
-    PureKuratowski.PairMember M z t a ↔ PureKuratowski.PairMember M p q r := by
-  rw [hg z t, lifted_coe hz ht]
-  exact ⟨fun h => h.2, fun h => ⟨(hW z).mpr (Or.inr ⟨p, hp, hz⟩), h⟩⟩
 
 theorem graph_identity (hM : FirstOrder.Theory.Models M nativeZF)
     {P W r a : M.Carrier .set} (ha : Endomap W a) (hr : IdentityGraph P r)
@@ -217,23 +199,6 @@ def OrderPreserving (D mul a : M.Carrier .set) : Prop :=
   ∀ z t Z T, PureKuratowski.PairMember M z Z a → PureKuratowski.PairMember M t T a →
     (Le D mul z t ↔ Le D mul Z T)
 
-def orderPreserving {m : Nat} (D mul a : Fin m) : Formula m :=
-  let up : Fin m → Fin (m+4) := fun i => i.castSucc.castSucc.castSucc.castSucc
-  let z := (Fin.last m).castSucc.castSucc.castSucc
-  let t := (Fin.last (m+1)).castSucc.castSucc
-  let Z := (Fin.last (m+2)).castSucc
-  let T := Fin.last (m+3)
-  .all (.all (.all (.all ((Source.SetLanguage.edge (up a) z Z).imp
-    ((Source.SetLanguage.edge (up a) t T).imp ((le (up D) (up mul) z t).iff (le (up D) (up mul) Z T)))))))
-
-theorem orderPreserving_semantics {m : Nat} (env : Fin m → M.Carrier .set) (D mul a : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (orderPreserving D mul a) ↔
-      OrderPreserving (env D) (env mul) (env a) := by
-  simp only [orderPreserving, OrderPreserving, Source.Formula.iff, Formula.Realize,
-    KuratowskiZF.source_edge, le_semantics (M := M), Fin.lastCases_last, Fin.lastCases_castSucc]
-  exact ⟨fun h z t Z T hz ht => ⟨(h z t Z T hz ht).1, (h z t Z T hz ht).2⟩,
-    fun h z t Z T hz ht => ⟨(h z t Z T hz ht).mp, (h z t Z T hz ht).mpr⟩⟩
-
 theorem graph_order {D mul W r a : M.Carrier .set}
     (hr : ForcingProductAction.OrderPreserving D mul r) (hg : Graph W r a) : OrderPreserving D mul a := by
   intro z t Z T hz ht
@@ -245,88 +210,5 @@ theorem graph_order {D mul W r a : M.Carrier .set}
     · exact ⟨fun _ => Or.inl hT, fun _ => Or.inl ht⟩
     · rw [le_coe hz ht, le_coe hZ hT]
       exact hr p q P Q hpP hqQ
-
-theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF) (D mul P : M.Carrier .set)
-    {r : M.Carrier .set} (hr : Permutation P r) (ho : ForcingProductAction.OrderPreserving D mul r) :
-    ∃ W e a, Carrier P W ∧ Empty e ∧ (Definitional.Project.FirstOrderSemantics.reduct M).mem e W ∧
-      Permutation W a ∧ Graph W r a ∧ PureKuratowski.PairMember M e e a ∧ OrderPreserving D mul a := by
-  obtain ⟨W, hW⟩ := exists_carrier hM P
-  obtain ⟨e, he⟩ := exists_empty hM
-  obtain ⟨a, ha, hg⟩ := exists_action hM hW hr
-  exact ⟨W, e, a, hW, he, (hW e).mpr (Or.inl he), ha, hg, top_fixed hW hg he, graph_order ho hg⟩
-
-def identitySentence : Source.Sentence :=
-  ((endomap (1 : Fin 4) 3).imp ((identityGraph (0 : Fin 4) 2).imp ((graph (1 : Fin 4) 2 3).imp ((identityGraph (1 : Fin 4) 3))))).close
-
-theorem identity_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence identitySentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env h0 h1 h2
-  apply (identityGraph_semantics (M := M) env 1 3).mpr
-  exact graph_identity hM
-    ((endomap_semantics (M := M) env 1 3).mp h0)
-    ((identityGraph_semantics (M := M) env 0 2).mp h1)
-    ((graph_semantics (M := M) env 1 2 3).mp h2)
-
-theorem identity_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence identitySentence) :=
-  ModelTransfer.derives (fun _ hM => identity_models hM)
-
-def multiplicationSentence : Source.Sentence :=
-  ((endomap (0 : Fin 8) 3).imp ((endomap (1 : Fin 8) 6).imp ((compositionGraph (0 : Fin 8) 2 3 4).imp ((graph (1 : Fin 8) 2 5).imp ((graph (1 : Fin 8) 3 6).imp ((graph (1 : Fin 8) 4 7).imp ((compositionGraph (1 : Fin 8) 5 6 7)))))))).close
-
-theorem multiplication_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence multiplicationSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env h0 h1 h2 h3 h4 h5
-  apply (compositionGraph_semantics (M := M) env 1 5 6 7).mpr
-  exact graph_multiplication hM
-    ((endomap_semantics (M := M) env 0 3).mp h0)
-    ((endomap_semantics (M := M) env 1 6).mp h1)
-    ((compositionGraph_semantics (M := M) env 0 2 3 4).mp h2)
-    ((graph_semantics (M := M) env 1 2 5).mp h3)
-    ((graph_semantics (M := M) env 1 3 6).mp h4)
-    ((graph_semantics (M := M) env 1 4 7).mp h5)
-
-theorem multiplication_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence multiplicationSentence) :=
-  ModelTransfer.derives (fun _ hM => multiplication_models hM)
-
-def constructionSentence : Source.Sentence :=
-  ((permutation (2 : Fin 4) 3).imp ((ForcingProductAction.orderPreserving 0 1 3).imp
-    (.ex (.ex (.ex ((carrier (2 : Fin 4).castSucc.castSucc.castSucc (Fin.last 4).castSucc.castSucc).conj
-      ((empty (Fin.last 5).castSucc).conj
-        ((Formula.mem (Fin.last 5).castSucc (Fin.last 4).castSucc.castSucc).conj
-          ((permutation (Fin.last 4).castSucc.castSucc (Fin.last 6)).conj
-            ((graph (Fin.last 4).castSucc.castSucc (3 : Fin 4).castSucc.castSucc.castSucc (Fin.last 6)).conj
-              ((Source.SetLanguage.edge (Fin.last 6) (Fin.last 5).castSucc (Fin.last 5).castSucc).conj
-                (orderPreserving (0 : Fin 4).castSucc.castSucc.castSucc (1 : Fin 4).castSucc.castSucc.castSucc (Fin.last 6))))))))))))).close
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence constructionSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hr ho
-  obtain ⟨W, e, a, hW, he, heW, ha, hg, hfix, hoa⟩ := exists_system hM (env 0) (env 1) (env 2)
-    ((permutation_semantics (M := M) env 2 3).mp hr)
-    ((ForcingProductAction.orderPreserving_semantics (M := M) env 0 1 3).mp ho)
-  let v : Fin 7 → M.Carrier .set := Fin.lastCases a (Fin.lastCases e (Fin.lastCases W env))
-  refine ⟨W, e, a, ?_, ?_, heW, ?_, ?_, ?_, ?_⟩
-  · apply (carrier_semantics (M := M) v (2 : Fin 4).castSucc.castSucc.castSucc (Fin.last 4).castSucc.castSucc).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hW
-  · apply (empty_semantics (M := M) v (Fin.last 5).castSucc).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using he
-  · apply (permutation_semantics (M := M) v (Fin.last 4).castSucc.castSucc (Fin.last 6)).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using ha
-  · apply (graph_semantics (M := M) v (Fin.last 4).castSucc.castSucc (3 : Fin 4).castSucc.castSucc.castSucc (Fin.last 6)).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hg
-  · apply (KuratowskiZF.source_edge (M := M) v (Fin.last 6) (Fin.last 5).castSucc (Fin.last 5).castSucc).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hfix
-  · apply (orderPreserving_semantics (M := M) v (0 : Fin 4).castSucc.castSucc.castSucc
-      (1 : Fin 4).castSucc.castSucc.castSucc (Fin.last 6)).mpr
-    simpa only [v, Fin.lastCases_last, Fin.lastCases_castSucc] using hoa
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence constructionSentence) :=
-  ModelTransfer.derives (fun _ hM => construction_models hM)
 
 end PPAC.Migration.ForcingWithTopAction

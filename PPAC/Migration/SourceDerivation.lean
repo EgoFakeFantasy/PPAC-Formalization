@@ -53,5 +53,4 @@ inductive Derives : {n : Nat} → Context n → Formula n → Prop where
 abbrev Theory := Sentence → Prop
 def Theory.at (T : Theory) (n : Nat) : Context n :=
   Context.image (Formula.rename Fin.elim0) T
-def Consistent (T : Theory) : Prop := ∀ n, ¬ Derives (T.at n) .bot
 end PPAC.Migration.Source

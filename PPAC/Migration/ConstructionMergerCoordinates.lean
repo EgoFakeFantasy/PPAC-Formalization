@@ -3,13 +3,12 @@ coordHeight_copy/coordCost_copy:106/112 and hasRep_of_reaches:152.
 Actual coordinate graphs on n x SAME prescribed copies. Retain exact default
 zero/one branches. Native definable functions and copy injectivity suffice;
 no internal choice family or new recursion backend. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerRoots
 import PPAC.Migration.ConstructionProbeParent
 
 namespace PPAC.Migration.ConstructionMergerCoordinates
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeLetters (Representatives)
 open ConstructionProbeAction (projected_indices projected_range)
 open ConstructionMergerCopies (EqualityLaw copy_injective)
@@ -18,11 +17,7 @@ open ConstructionMergerCopyCones (Reaches reaches_copy_iff)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product product product_semantics)
 open ForcingDiagramPoset (LeftCancelMonoid)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def HasRep (projection i z : M.Carrier .set) : Prop := ∃ x, Product projection i x z
 
@@ -86,48 +81,20 @@ theorem value_copy_iff {n D mul P C L projection G default i x z c : M.Carrier .
 def hasRep {m0 : Nat} (projection i z : Fin m0) : Project.Formula 1 m0 :=
   .existsE (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ i.succ 0 z.succ))
 
-theorem hasRep_freeClosed {m0 : Nat} (projection i z : Fin m0) : (hasRep projection i z).FreeClosed := by
-  simp -implicitDefEqProofs [hasRep,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem hasRep_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (projection i z : Fin m0) :
-    Project.Formula.satisfies env (hasRep projection i z) ↔ HasRep (env.bound projection) (env.bound i) (env.bound z) := by
-  simp only [hasRep,HasRep,Project.Formula.satisfies_exists_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M)]
-  rfl
+interpret_project_formula hasRep {m0} (projection i z) ↔ HasRep
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M)]
 
 def value {m0 : Nat} (projection G default i z c : Fin m0) : Project.Formula 1 m0 :=
   .disj (.existsE (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ i.succ 0 z.succ))
     (ProjectSyntax.encode id (Source.SetLanguage.edge G.succ 0 c.succ))))
     (.conj (.neg (hasRep projection i z)) (Project.Formula.extensionalEq (.bound c) (.bound default)))
 
-theorem value_freeClosed {m0 : Nat} (projection G default i z c : Fin m0) : (value projection G default i z c).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,hasRep_freeClosed,Project.Formula.extensionalEq]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (projection G default i z c : Fin m0) :
-    Project.Formula.satisfies env (value projection G default i z c) ↔ Value (env.bound projection) (env.bound G) (env.bound default) (env.bound i) (env.bound z) (env.bound c) := by
-  simp only [value,Value,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M),KuratowskiZF.source_edge,hasRep_semantics hM]
-  rfl
-
-def graph {m0 : Nat} (n L projection G default T : Fin m0) : Project.Formula 1 m0 :=
-  .forallE (.forallE (.forallE (.iff (ProjectSyntax.encode id (ForcingDiagramOrder.product T.succ.succ.succ 2 1 0))
-    (.conj (.mem (.bound 2) (.bound n.succ.succ.succ)) (.conj (.mem (.bound 1) (.bound L.succ.succ.succ))
-      (value projection.succ.succ.succ G.succ.succ.succ default.succ.succ.succ 2 1 0))))))
-
-theorem graph_freeClosed {m0 : Nat} (n L projection G default T : Fin m0) : (graph n L projection G default T).FreeClosed := by
-  simp -implicitDefEqProofs [graph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,value_freeClosed]
-
-theorem graph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (n L projection G default T : Fin m0) :
-    Project.Formula.satisfies env (graph n L projection G default T) ↔ Graph (env.bound n) (env.bound L) (env.bound projection) (env.bound G) (env.bound default) (env.bound T) := by
-  simp only [graph,Graph,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_conj_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M),value_semantics hM]
-  rfl
+interpret_project_formula value {m0} (projection G default i z c) ↔ Value
+  closed_with [ProjectSyntax.freeClosed, hasRep_freeClosed, Project.Formula.extensionalEq]
+  interpreted_with [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M),
+    KuratowskiZF.source_edge, hasRep_semantics hM]
 
 theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF)
     {n D mul P C L R projection G default J : M.Carrier .set}

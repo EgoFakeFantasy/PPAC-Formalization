@@ -50,34 +50,6 @@ theorem execution_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a
   have hw1 : Derives (Context.image Formula.raise Γ) (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (Derives.rename Fin.castSucc hw)
   exact conj_congr (evaluation_iff (ZFContext.rename hZ Fin.castSucc) w.castSucc n.castSucc (Fin.last m) hw1) (iff_refl _)
 
-theorem graph_unique_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d f : Fin m)
-    (hw : Derives Γ (omega w)) :
-    Derives Γ ((OrdinalRecursionExistenceSyntax.uniqueAt FormulaTransformRecursionSyntax.matrix (FormulaTransformRecursionSyntax.one w) d f).iff
-      (OrdinalRecursionExistenceSyntax.uniqueAt SyntaxMixedFormulaRecursionSyntax.matrix (SyntaxMixedFormulaRecursionSyntax.one w) d f)) := by
-  apply all_congr
-  have hw1 : Derives (Context.image Formula.raise Γ) (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (Derives.rename Fin.castSucc hw)
-  exact imp_congr (graph_iff (ZFContext.rename hZ Fin.castSucc) w.castSucc (Fin.last m) d.castSucc hw1) (iff_refl _)
-
-theorem graph_fiber_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d : Fin m)
-    (hw : Derives Γ (omega w)) :
-    Derives Γ ((OrdinalRecursionExistenceSyntax.fiber FormulaTransformRecursionSyntax.matrix (FormulaTransformRecursionSyntax.one w) d).iff
-      (OrdinalRecursionExistenceSyntax.fiber SyntaxMixedFormulaRecursionSyntax.matrix (SyntaxMixedFormulaRecursionSyntax.one w) d)) := by
-  apply ex_congr
-  have hw1 : Derives (Context.image Formula.raise Γ) (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (Derives.rename Fin.castSucc hw)
-  exact conj_congr (graph_iff (ZFContext.rename hZ Fin.castSucc) w.castSucc (Fin.last m) d.castSucc hw1)
-    (graph_unique_iff (ZFContext.rename hZ Fin.castSucc) w.castSucc d.castSucc (Fin.last m) hw1)
-
-theorem recursors_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m)
-    (hw : Derives Γ (omega w)) :
-    Derives Γ ((FormulaTransformRecursionSyntax.recursors w).iff (SyntaxMixedFormulaRecursionSyntax.recursors w)) := by
-  apply all_congr
-  have hw1 : Derives (Context.image Formula.raise Γ) (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (Derives.rename Fin.castSucc hw)
-  exact imp_congr (iff_refl _) (graph_fiber_iff (ZFContext.rename hZ Fin.castSucc) w.castSucc (Fin.last m) hw1)
-
-theorem actual_recursors {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w : Fin m)
-    (hw : Derives Γ (omega w)) : Derives Γ (FormulaTransformRecursionSyntax.recursors w) :=
-  .impE (.conjR (recursors_iff hZ w hw)) (SyntaxMixedFormulaRecursors.all_unique hZ w)
-
 theorem graph_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d : Fin m)
     (hw : Derives Γ (omega w)) (hd : Derives Γ (OrdinalSyntax.ordinal d)) :
     Derives Γ (FormulaTransformRecursionSyntax.graphExists w d) := by
@@ -86,14 +58,5 @@ theorem graph_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w d : Fi
     have hw1 : Derives (Context.image Formula.raise Γ) (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (Derives.rename Fin.castSucc hw)
     exact graph_iff (ZFContext.rename hZ Fin.castSucc) w.castSucc (Fin.last m) d.castSucc hw1
   exact .impE (.conjR he) (SyntaxMixedFormulaRecursors.exists_graph hZ w d hd)
-
-theorem evaluation_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (.mem n w)) :
-    Derives Γ (FormulaTransformEvaluationSyntax.existsValue w n) := by
-  have he : Derives Γ ((FormulaTransformEvaluationSyntax.existsValue w n).iff (SyntaxMixedFormulaEvaluationSyntax.existsValue w n)) := by
-    apply ex_congr
-    have hw1 : Derives (Context.image Formula.raise Γ) (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (Derives.rename Fin.castSucc hw)
-    exact evaluation_iff (ZFContext.rename hZ Fin.castSucc) w.castSucc n.castSucc (Fin.last m) hw1
-  exact .impE (.conjR he) (SyntaxMixedFormulaEvaluationExistence.at_natural hZ w n hw hn)
 
 end PPAC.Migration.Internal.FormulaTransformRecursionCorrectness

@@ -36,60 +36,42 @@ def setMinimal {m} (c x : Fin m) : Formula m :=
 
 def regular {m} (c : Fin m) : Formula m := .ex (setMinimal c.castSucc (Fin.last m))
 
-theorem pred_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (x : Fin m) (r : Fin m → Fin k) :
-    (pred p ρ x).rename r = pred p (fun i => r (ρ i)) (r x) := by
+derive_rename pred {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (x : Fin m) (r : Fin m → Fin k) by
   rw [pred, rename_comp, pred]
   congr 1
   funext i
   refine Fin.lastCases ?_ (fun j => ?_) i <;>
     simp only [Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem satisfying_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a x : Fin m)
-    (r : Fin m → Fin k) :
-    (satisfying p ρ a x).rename r = satisfying p (fun i => r (ρ i)) (r a) (r x) := by
+derive_rename satisfying {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a x : Fin m) (r : Fin m → Fin k) by
   simp only [satisfying, Formula.rename, pred_rename]
 
-theorem has_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m)
-    (r : Fin m → Fin k) :
-    (has p ρ a).rename r = has p (fun i => r (ρ i)) (r a) := by
+derive_rename has {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
   simp only [has, Formula.rename, satisfying_rename, paramsUp, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem minimal_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a x : Fin m)
-    (r : Fin m → Fin k) :
-    (minimal p ρ a x).rename r = minimal p (fun i => r (ρ i)) (r a) (r x) := by
+derive_rename minimal {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a x : Fin m) (r : Fin m → Fin k) by
   simp only [minimal, Formula.rename, satisfying_rename, paramsUp, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem minimalExists_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m)
-    (r : Fin m → Fin k) :
-    (minimalExists p ρ a).rename r = minimalExists p (fun i => r (ρ i)) (r a) := by
+derive_rename minimalExists {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
   simp only [minimalExists, Formula.rename, minimal_rename, paramsUp, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem separated_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a c : Fin m)
-    (r : Fin m → Fin k) :
-    (separated p ρ a c).rename r = separated p (fun i => r (ρ i)) (r a) (r c) := by
+derive_rename separated {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a c : Fin m) (r : Fin m → Fin k) by
   simp only [separated, Formula.rename, satisfying_rename, paramsUp, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem separationExists_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m)
-    (r : Fin m → Fin k) :
-    (separationExists p ρ a).rename r = separationExists p (fun i => r (ρ i)) (r a) := by
+derive_rename separationExists {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (a : Fin m) (r : Fin m → Fin k) by
   simp only [separationExists, Formula.rename, separated_rename, paramsUp, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem inhabited_rename {m k} (c : Fin m) (r : Fin m → Fin k) :
-    (inhabited c).rename r = inhabited (r c) := by
-  simp only [inhabited, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename inhabited {m k} (c) with r using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem setMinimal_rename {m k} (c x : Fin m) (r : Fin m → Fin k) :
-    (setMinimal c x).rename r = setMinimal (r c) (r x) := by
-  simp only [setMinimal, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename setMinimal {m k} (c x) with r using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem regular_rename {m k} (c : Fin m) (r : Fin m → Fin k) :
-    (regular c).rename r = regular (r c) := by
-  simp only [regular, Formula.rename, setMinimal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename regular {m k} (c) with r using
+  [Formula.rename, setMinimal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem specialize_separated {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m)
     (a c x : Fin m) (h : Derives Γ (separated p ρ a c)) :

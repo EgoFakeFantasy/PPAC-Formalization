@@ -1,12 +1,11 @@
 /- Pinned MonoidTowers.DirectedColimit.old_e/object.e/e_ne_one/inclusion.map_e.
 Object.e is the distinguished NONUNIT, distinct from the monoid unit.
 Use SAME actual limit/projection and source actual transition mark equations. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionDirectedHeightCost
 
 namespace PPAC.Migration.ConstructionDirectedMarks
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ConstructionDirectedMonoidData (Family)
 open ConstructionDirectedConservativeData
@@ -15,11 +14,7 @@ open ConstructionDirectedMonoid (UnitImage)
 open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (FunctionOn)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def MarkFamily (J Domains Units Marks : M.Carrier .set) : Prop :=
   FunctionOn J Marks ∧ ∀ i D e a, (Project.FirstOrderSemantics.reduct M).mem i J →
@@ -78,15 +73,6 @@ theorem markFamily_freeClosed {m : Nat} (J Domains Units Marks : Fin m) :
     (markFamily J Domains Units Marks).FreeClosed := by
   simp -implicitDefEqProofs [markFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.extensionalEq]
 
-theorem markFamily_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains Units Marks : Fin m) :
-    Project.Formula.satisfies env (markFamily J Domains Units Marks) ↔ MarkFamily (env.bound J) (env.bound Domains) (env.bound Units) (env.bound Marks) := by
-  simp only [markFamily,MarkFamily,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingConditionGraphs.functionOn_semantics,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-  rfl
-
 
 def stable {m : Nat} (J E Domains F Marks : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge
@@ -101,32 +87,15 @@ theorem stable_freeClosed {m : Nat} (J E Domains F Marks : Fin m) :
     (stable J E Domains F Marks).FreeClosed := by
   simp -implicitDefEqProofs [stable,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedSystem.transition_freeClosed]
 
-theorem stable_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F Marks : Fin m) :
-    Project.Formula.satisfies env (stable J E Domains F Marks) ↔ Stable (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound Marks) := by
-  simp only [stable,Stable,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionDirectedSystem.transition_semantics hM]
-  rfl
-
 
 def markImage {m : Nat} (J Marks projection mark : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (.mem (.bound (1 : Fin (m+2))) (.bound J.succ.succ)) (.imp (ProjectSyntax.encode
   id (Source.SetLanguage.edge Marks.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)))) (ProjectSyntax.encode id
   (ForcingDiagramOrder.product projection.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)) mark.succ.succ))))))
 
-theorem markImage_freeClosed {m : Nat} (J Marks projection mark : Fin m) :
-    (markImage J Marks projection mark).FreeClosed := by
-  simp -implicitDefEqProofs [markImage,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem markImage_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Marks projection mark : Fin m) :
-    Project.Formula.satisfies env (markImage J Marks projection mark) ↔ MarkImage (env.bound J) (env.bound Marks) (env.bound projection) (env.bound mark) := by
-  simp only [markImage,MarkImage,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
+interpret_project_formula markImage {m} (J Marks projection mark) ↔ MarkImage
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingDiagramOrder.product_semantics (M := M)]
 
 end PPAC.Migration.ConstructionDirectedMarks

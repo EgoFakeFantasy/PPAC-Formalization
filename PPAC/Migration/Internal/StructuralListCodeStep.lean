@@ -24,10 +24,8 @@ theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b : Fin
   have hZ4 : ZFContext.Evidence Δ := ZFContext.under_two (ZFContext.under_two hZ A) B
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ p.raise.raise.raise.raise :=
     OrderedPairElimination.under_two (OrderedPairElimination.under_two hp A) B
-  have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hs4 : Derives Δ (successor s.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
-  have hi4 : Derives Δ (property w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, property_rename] using lift hi
-  have he4 : Derives Δ (agree w.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, agree_rename] using lift he
+  move_facts lift with [hw => hw4, hs => hs4 : successor_rename, hi => hi4 : property_rename,
+    he => he4 : agree_rename]
   have hA4 : Derives Δ (((Formula.mem (Fin.last m).castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc.castSucc).conj
       (hasLength w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc)).conj
       (consCode w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc)) := by
@@ -47,19 +45,12 @@ theorem point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b : Fin
 theorem property_successor {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hi : Derives Γ (property w r)) : Derives Γ (property w s) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  let A := hasLength w.castSucc.castSucc (Fin.last m).castSucc s.castSucc.castSucc
-  let B := hasLength w.castSucc.castSucc (Fin.last (m+1)) s.castSucc.castSucc
-  let E := agree w.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add E (Context.add B (Context.add A (Context.image Formula.raise (Context.image Formula.raise Γ))))
+  assume_object [2] A : hasLength w.castSucc.castSucc (Fin.last m).castSucc s.castSucc.castSucc
+  assume_object B : hasLength w.castSucc.castSucc (Fin.last (m+1)) s.castSucc.castSucc
+  assume_object E : agree w.castSucc.castSucc s.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
+    in_context Δ := (Context.add B (Context.add A (Context.image Formula.raise (Context.image Formula.raise Γ))))
   have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) A) B) E
   have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ p.raise.raise := add (add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hp)) A) B) E
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hs2 : Derives Δ (successor s.castSucc.castSucc r.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
-  have hi2 : Derives Δ (property w.castSucc.castSucc r.castSucc.castSucc) := by simpa only [Formula.raise, property_rename] using lift hi
+  move_facts lift with [hw => hw2, hs => hs2 : successor_rename, hi => hi2 : property_rename]
   exact point hZ2 _ _ _ _ _ hw2 (lift hr) hs2 hi2 (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 end PPAC.Migration.Internal.StructuralListCodeStep

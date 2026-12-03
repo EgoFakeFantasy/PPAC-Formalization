@@ -5,44 +5,18 @@ import PPAC.Migration.ForcingLabelSystem
 import PPAC.Migration.ForcingComponentFibers
 
 namespace PPAC.Migration.ForcingLabelVertices
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Sub Le Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ConstructionComponentVertices (Vertex Arrow)
 open ConstructionComponentCarrier (Code)
 open ForcingSystemAvailability (Carrier)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 500000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def LabelVertex (D I mul q objects maps r a j v : M.Carrier .set) : Prop :=
   ∃ U, Code v r a U ∧ Vertex D I mul q r a U ∧ Carrier D mul objects maps r j a U
-
-def labelVertex {m : Nat} (D I mul q objects maps r a j v : Fin m) : Project.Formula 1 m :=
-  .existsE (.conj (ConstructionComponentCarrier.code v.succ r.succ a.succ 0)
-    (.conj (ConstructionComponentVertices.vertex D.succ I.succ mul.succ q.succ r.succ a.succ 0)
-      (ProjectSyntax.encode id (ForcingSystemAvailability.carrier D.succ mul.succ objects.succ maps.succ r.succ j.succ a.succ 0))))
-
-theorem labelVertex_freeClosed {m : Nat} (D I mul q objects maps r a j v : Fin m) :
-    (labelVertex D I mul q objects maps r a j v).FreeClosed := by
-  simp -implicitDefEqProofs [labelVertex,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionComponentCarrier.code_freeClosed,ConstructionComponentVertices.vertex_freeClosed]
-
-theorem labelVertex_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q objects maps r a j v : Fin m) :
-    Project.Formula.satisfies env (labelVertex D I mul q objects maps r a j v) ↔
-      LabelVertex (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound objects) (env.bound maps)
-        (env.bound r) (env.bound a) (env.bound j) (env.bound v) := by
-  simp only [labelVertex,LabelVertex,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ConstructionComponentCarrier.code_semantics hM,ConstructionComponentVertices.vertex_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSystemAvailability.carrier_semantics (M := M)]
-  rfl
 
 theorem labelVertex_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {D I mul q objects maps r a j v w : M.Carrier .set}
@@ -123,84 +97,5 @@ theorem labelVertex_arrow (hM : FirstOrder.Theory.Models M nativeZF)
   have hV : Carrier D mul objects maps s label b V := by simpa only [es,eb,eV] using ((hX label).mp hj).2
   obtain ⟨n,hArrow⟩ := arrow_at hM hm hDiagrams hObj hObjects hArrows hMaps hMapFamily hr hs hVertex hOldVertex hU hV hjOs hrs
   exact ⟨n,r,a,U,s,b,V,hCode,hOldCode,hVertex,hOldVertex,hArrow⟩
-
-def constructionSentence {k : Nat} (D I mul one q diagrams objImage objects S mapImage maps r Or a label : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul one))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramCarrier.carrier D I diagrams))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo objects diagrams objImage))
-    (.imp (ForcingLabelSystem.objectFamily D diagrams objects)
-    (.imp (ProjectSyntax.encode id (ForcingEligibleMapFamily.arrows D mul diagrams S))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo maps S mapImage))
-    (.imp (ForcingLabelSystem.mapFamily objects S maps)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge objects r Or))
-    (.imp (.mem (.bound a) (.bound D))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.sub D mul r a q))
-    (.imp (.mem (.bound label) (.bound Or))
-    (.existsE (.existsE (.conj (labelVertex D.succ.succ I.succ.succ mul.succ.succ q.succ.succ objects.succ.succ maps.succ.succ r.succ.succ a.succ.succ label.succ.succ 1) (.conj (ForcingComponentFibers.vertexFiber D.succ.succ mul.succ.succ objects.succ.succ maps.succ.succ 1 0) (.mem (.bound label.succ.succ) (.bound 0)))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ForcingLabelSystem.objectFamily_freeClosed,ForcingLabelSystem.mapFamily_freeClosed,labelVertex_freeClosed,ForcingComponentFibers.vertexFiber_freeClosed]
-
-theorem construction_models {k : Nat} (D I mul one q diagrams objImage objects S mapImage maps r Or a label : Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence D I mul one q diagrams objImage objects S mapImage maps r Or a label)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramCarrier.carrier_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M),ForcingLabelSystem.objectFamily_semantics hM,
-    ForcingEligibleMapFamily.arrows_semantics (M := M),ForcingLabelSystem.mapFamily_semantics hM,
-    KuratowskiZF.source_edge,labelVertex_semantics hM,ForcingComponentFibers.vertexFiber_semantics hM,ForcingDiagramOrder.sub_semantics (M := M)]
-  exact construct hM
-
-theorem construction_kernel_certificate {k : Nat} (D I mul one q diagrams objImage objects S mapImage maps r Or a label : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence D I mul one q diagrams objImage objects S mapImage maps r Or a label)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact construction_models D I mul one q diagrams objImage objects S mapImage maps r Or a label hM
-
-def arrowSentence {k : Nat} (D I mul one q diagrams objImage objects S mapImage maps r Or a label v old s b V X : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul one))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramCarrier.carrier D I diagrams))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo objects diagrams objImage))
-    (.imp (ForcingLabelSystem.objectFamily D diagrams objects)
-    (.imp (ProjectSyntax.encode id (ForcingEligibleMapFamily.arrows D mul diagrams S))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo maps S mapImage))
-    (.imp (ForcingLabelSystem.mapFamily objects S maps)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge objects r Or))
-    (.imp (labelVertex D I mul q objects maps r a label v)
-    (.imp (ConstructionComponentCarrier.code old s b V)
-    (.imp (ConstructionComponentVertices.vertex D I mul q s b V)
-    (.imp (ForcingComponentFibers.vertexFiber D mul objects maps old X)
-    (.imp (.mem (.bound label) (.bound X))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.le D mul r s))
-    (.existsE (ConstructionComponentCofinal.encodedArrow D.succ I.succ mul.succ q.succ v.succ old.succ 0))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ForcingLabelSystem.objectFamily_freeClosed,ForcingLabelSystem.mapFamily_freeClosed,labelVertex_freeClosed,ConstructionComponentCarrier.code_freeClosed,ConstructionComponentVertices.vertex_freeClosed,ForcingComponentFibers.vertexFiber_freeClosed,ConstructionComponentCofinal.encodedArrow_freeClosed]
-
-theorem arrow_models {k : Nat} (D I mul one q diagrams objImage objects S mapImage maps r Or a label v old s b V X : Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (arrowSentence D I mul one q diagrams objImage objects S mapImage maps r Or a label v old s b V X)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramCarrier.carrier_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M),ForcingLabelSystem.objectFamily_semantics hM,
-    ForcingEligibleMapFamily.arrows_semantics (M := M),ForcingLabelSystem.mapFamily_semantics hM,
-    KuratowskiZF.source_edge,labelVertex_semantics hM,ConstructionComponentCarrier.code_semantics hM,ConstructionComponentVertices.vertex_semantics hM,ForcingComponentFibers.vertexFiber_semantics hM,ConstructionComponentCofinal.encodedArrow_semantics hM,ForcingDiagramOrder.le_semantics (M := M)]
-  exact labelVertex_arrow hM
-
-theorem arrow_kernel_certificate {k : Nat} (D I mul one q diagrams objImage objects S mapImage maps r Or a label v old s b V X : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (arrowSentence D I mul one q diagrams objImage objects S mapImage maps r Or a label v old s b V X)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact arrow_models D I mul one q diagrams objImage objects S mapImage maps r Or a label v old s b V X hM
 
 end PPAC.Migration.ForcingLabelVertices

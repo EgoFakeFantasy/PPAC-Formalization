@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectOriginalLookupRules
+import PPAC.Migration.Internal.HornExprBounds
 
 /-! 任意固定有限赋值块的原源存在量词；末槽绑定，无新推导规则。 -/
 namespace PPAC.Migration.Internal.HornBinderSyntax

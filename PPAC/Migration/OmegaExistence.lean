@@ -10,21 +10,12 @@ theorem exists_omega {m} {Γ : Context m}
     (hs : Derives Γ ((Source.SetLanguage.separation matrix).rename Fin.elim0)) :
     Derives Γ (omegaExists.rename Fin.elim0) := by
   have hI := infinity_at hi
-  let I := isInductive (Fin.last m)
-  let Γi := Context.add I (Context.image Formula.raise Γ)
-  change Derives Γ (.ex I) at hI
-  apply Derives.exE (p := I) hI
+  obtain_object [change] I := isInductive (Fin.last m) from hI in Γi : Γ
   have resultI : Derives Γi (omegaExists.rename Fin.elim0) := by
     have hiI : Derives Γi I := .hyp (Or.inl rfl)
-    have heI : Derives Γi (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-      simpa only [Formula.raise, closed_rename] using under he I
-    have hsI : Derives Γi ((Source.SetLanguage.separation matrix).rename Fin.elim0) := by
-      simpa only [Formula.raise, closed_rename] using under hs I
+    move_facts (under · I) with [he => heI : closed_rename, hs => hsI : closed_rename]
     have hW := separate_cut (Fin.last m) hsI
-    let W := cut (Fin.last (m+1)) (Fin.last m).castSucc
-    let Γw := Context.add W (Context.image Formula.raise Γi)
-    change Derives Γi (.ex W) at hW
-    apply Derives.exE (p := W) hW
+    obtain_object [change] W := cut (Fin.last (m+1)) (Fin.last m).castSucc from hW in Γw : Γi
     have heW : Derives Γw (Source.SetLanguage.extensionality.rename Fin.elim0) := by
       simpa only [Formula.raise, closed_rename] using under heI W
     have hiW : Derives Γw (isInductive (Fin.last m).castSucc) := by

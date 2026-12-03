@@ -14,10 +14,8 @@ theorem single_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat
   let B := singleCaseBody tag advance w a b n
   let Δ := Context.add B (Context.image Formula.raise (Γ))
   apply eliminate_single tag advance w a b n _ hc
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under hw B)
-  have he1 : Derives Δ (earlier w.castSucc n.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (under he B)
-  have hr1 : Derives Δ (identityCode w.castSucc a.castSucc R.castSucc) := of_eq (by simp only [Formula.raise, identityCode_rename]) (under hr B)
-  have hs1 : Derives Δ (identityCode w.castSucc b.castSucc S.castSucc) := of_eq (by simp only [Formula.raise, identityCode_rename]) (under hs B)
+  move_facts (under · B) with [hw => hw1, he => he1 : earlier_rename, hr => hr1 : identityCode_rename,
+    hs => hs1 : identityCode_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := SyntaxIdentityLogical.single_step (ZFContext.under hZ B) tag advance valid w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc n.castSucc (Fin.last m) hw1 he1 hr1 hs1 (.conjL hB) (.conjL (.conjR hB)) (.conjR (.conjR hB))
   exact of_eq (by simp only [Formula.raise, self_rename]) ho
@@ -64,13 +62,8 @@ theorem from_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b n
 
 theorem property_from_earlier {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n : Fin m)
     (hw : Derives Γ (omega w)) (he : Derives Γ (earlier w n)) : Derives Γ (property w n) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let I := input w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) n.castSucc.castSucc.castSucc.castSucc
-  let Δ := Context.add I (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
+  assume_object [4] I : input w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last (m+3)) n.castSucc.castSucc.castSucc.castSucc
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise (Context.image Formula.raise Γ))))
   have hw4 : Derives Δ (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under_4 hw I)
   have he4 : Derives Δ (earlier w.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc) := of_eq (by simp only [Formula.raise, earlier_rename]) (under_4 he I)
   have hI : Derives Δ I := .hyp (Or.inl rfl)

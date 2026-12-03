@@ -2,13 +2,12 @@
 1/(n+1) approximation and directed-upper recursion. The initial entry is
 parameterized so ConeIdeal can prepend the unit without external Nat recursion.
 All induction uses an actual Separation instance in the original ZF model. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionIdealApproximation
 import PPAC.Migration.ExistingIndexedChoice
 
 namespace PPAC.Migration.ConstructionIdealCofinal
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts
 open ConstructionBaseMonoid (Divides)
 open ConstructionProbeGates (divides_trans)
@@ -16,11 +15,7 @@ open ConstructionFractionOrder (NatLe)
 open ConstructionIdealApproximation
 open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (function_input function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Directed (D mul U : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).MemberSubset U D ∧
@@ -41,18 +36,10 @@ def monotoneAt {m : Nat} (D mul node j : Fin m) : Project.Formula 1 m :=
   Fin (m+3)))) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ.succ.succ mul.succ.succ.succ
   (1 : Fin (m+3)) (0 : Fin (m+3))))))))))
 
-theorem monotoneAt_freeClosed {m : Nat} (D mul node j : Fin m) :
-    (monotoneAt D mul node j).FreeClosed := by
-  simp -implicitDefEqProofs [monotoneAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionBaseCostBound.natLeF_freeClosed]
-
-theorem monotoneAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul node j : Fin m) :
-    Project.Formula.satisfies env (monotoneAt D mul node j) ↔ MonotoneAt (env.bound D) (env.bound mul) (env.bound node) (env.bound j) := by
-  simp only [monotoneAt,MonotoneAt,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionBaseCostBound.natLeF_semantics hM,ConstructionBaseMonoid.divides_semantics (M := M)]
-  rfl
+interpret_project_formula monotoneAt {m} (D mul node j) ↔ MonotoneAt
+  closed_with [ProjectSyntax.freeClosed, ConstructionBaseCostBound.natLeF_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionBaseCostBound.natLeF_semantics hM, ConstructionBaseMonoid.divides_semantics (M := M)]
 
 
 def Cofinal (w D mul U node : M.Carrier .set) : Prop := ∀ d,

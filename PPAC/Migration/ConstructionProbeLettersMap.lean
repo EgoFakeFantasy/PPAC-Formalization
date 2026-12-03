@@ -1,12 +1,11 @@
 /- Pinned ProbePresentations.Path.lettersMap and injectivity.
 Use the existing common-stage equality of actual set-coded quotients; transitions
 are not assumed injective. The base-map factor equations are supplied by MappedPath. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeMappedPathSyntax
 
 namespace PPAC.Migration.ConstructionProbeLettersMap
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeMappedPath ConstructionProbePath ConstructionProbeTransitions ConstructionProbeLetters
 open ConstructionProbeAction (projected representative projected_indices projected_range)
 open ConstructionProbeLiftHom (PreservesProducts)
@@ -14,11 +13,7 @@ open ForcingSupportSize (MapsTo Injection)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingConditionGraphs (function_input function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem map_transition {w D N mul mulN node F G f i j x y fx fy : M.Carrier .set}
     (hf : MapsTo D N f) (hF : FactorTable w D mul node F)
@@ -76,18 +71,10 @@ def value {m : Nat} (projection projectionN f s t : Fin m) : Project.Formula 1 m
     (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ.succ 1 0))
       (ProjectSyntax.encode id (ForcingDiagramOrder.product projectionN.succ.succ.succ 2 0 t.succ.succ.succ))))))
 
-theorem value_freeClosed {m : Nat} (projection projectionN f s t : Fin m) :
-    (value projection projectionN f s t).FreeClosed := by
-  simp -implicitDefEqProofs [value, Definitional.Formula.FreeClosed, ProjectSyntax.freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (projection projectionN f s t : Fin m) :
-    Project.Formula.satisfies env (value projection projectionN f s t) ↔
-      Value (env.bound projection) (env.bound projectionN) (env.bound f) (env.bound s) (env.bound t) := by
-  simp only [value, Value, Project.Formula.satisfies_exists_iff, Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+interpret_project_formula value {m} (projection projectionN f s t) ↔ Value
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
     ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
 
 theorem value_unique {w D N mul mulN e node F G projection projectionN f s t u : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hf : MapsTo D N f) (hF : FactorTable w D mul node F)

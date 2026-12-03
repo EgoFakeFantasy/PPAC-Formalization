@@ -29,39 +29,4 @@ theorem source_derives_at {n} {p : Source.Formula n}
     (h : Source.Derives (Source.SetLanguage.ZF.at n) p)
     {free : Syntax.Ctx} (ρ : Fin n → Syntax.Tm [] free) :
     FirstOrder.Derives nativeZF [] (Syntax.formula ρ p) := replay (TheoryTransport.derives_at h ρ)
-
-theorem source_closed_at {n} {p : Source.Sentence}
-    (h : Source.Derives (Source.SetLanguage.ZF.at n) (p.rename Fin.elim0)) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence p) := replay (TheoryTransport.closed_at h)
-
-/-- 外部一致性方向，仅是已证编译器的推论；不是内部Con对象定理。 -/
-theorem consistent_source_of_native (h : Consistent nativeZF) : Source.Consistent Source.SetLanguage.ZF := by
-  apply TheoryTransport.consistent_source_of_native
-  intro d
-  exact h (replay d)
-
-theorem target_axiom {s : Source.Sentence} (h : Source.SetLanguage.targetTheory s) :
-    FirstOrder.Derives targetTheory [] (Translation.sentence s) := by
-  rcases h with h | rfl | rfl | rfl
-  · exact (replay_axiom h).theory_weaken (fun hq => Or.inl hq)
-  · exact target_derives_PP
-  · exact target_derives_ACwo
-  · exact target_derives_source_notAC
-
-theorem target_replay {free : Syntax.Ctx} {Γ : FirstOrder.Context ℒ free} {p : Syntax.Fm [] free}
-    (h : FirstOrder.Derives (TheoryTransport.theory Source.SetLanguage.targetTheory) Γ p) :
-    FirstOrder.Derives targetTheory Γ p := by
-  apply FirstOrder.Derives.theory_cut (hFormula := h)
-  rintro q ⟨s, hs, rfl⟩
-  exact target_axiom hs
-
-theorem source_target_derives_at {n} {p : Source.Formula n}
-    (h : Source.Derives (Source.SetLanguage.targetTheory.at n) p)
-    {free : Syntax.Ctx} (ρ : Fin n → Syntax.Tm [] free) :
-    FirstOrder.Derives targetTheory [] (Syntax.formula ρ p) :=
-  target_replay (TheoryTransport.derives_at h ρ)
-
-theorem source_target_closed_at {n} {p : Source.Sentence}
-    (h : Source.Derives (Source.SetLanguage.targetTheory.at n) (p.rename Fin.elim0)) :
-    FirstOrder.Derives targetTheory [] (Translation.sentence p) := target_replay (TheoryTransport.closed_at h)
 end PPAC.Migration.ZFReplay

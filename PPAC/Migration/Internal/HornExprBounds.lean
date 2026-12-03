@@ -11,8 +11,7 @@ def environmentBound {m} : (n : Nat) → Fin m → (Fin n → Fin m) → Formula
   | 0, _, _ => .imp .bot .bot
   | n+1, row, env => (below (env 0) row).conj (environmentBound n row (fun i => env i.succ))
 
-theorem environmentBound_rename {m k} (n : Nat) (row : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) :
-    (environmentBound n row env).rename ρ = environmentBound n (ρ row) (fun i => ρ (env i)) := by
+derive_rename environmentBound {m k} (n : Nat) (row : Fin m) (env : Fin n → Fin m) (ρ : Fin m → Fin k) by
   induction n with
   | zero => rfl
   | succ n ih => simp only [environmentBound, Formula.rename, below_rename, ih]
@@ -34,12 +33,10 @@ theorem variable_bound {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e : 
     subst i
     exact .disjL (eq_symm (.conjR hy))
   | succ e ih =>
-    let B := (graph e w.castSucc (fun j => (env j).castSucc) (Fin.last m)).conj (successor y.castSucc (Fin.last m))
-    let Δ := Context.add B (Context.image Formula.raise Γ)
-    apply Derives.exE (p := B) hy
+    obtain_object B := (graph e w.castSucc (fun j => (env j).castSucc) (Fin.last m)).conj (successor y.castSucc (Fin.last m))
+      from hy in Δ : Γ
     have hZ1 := ZFContext.under hZ B
-    have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-    have hn1 : Derives Δ (environmentNat n w.castSucc (fun j => (env j).castSucc)) := of_eq (environmentNat_rename n w env Fin.castSucc) (under hn B)
+    move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hx := HornExprRange.range hZ1 e _ _ _ hw1 hn1 (.conjL hB)
     have hY := OmegaStructureAlgebra.successor_member _ _ _ (ZFContext.arithmetic hZ1).base.extensionality hw1 hx (.conjR hB)

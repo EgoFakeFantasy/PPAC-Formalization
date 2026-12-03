@@ -28,14 +28,8 @@ theorem empty_member {m} {Γ : Context m} (z i : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
     (hz : Derives Γ (empty z)) (hi : Derives Γ (isInductive i)) : Derives Γ (.mem z i) := by
   have hzero := Derives.conjL hi
-  let Z := (Formula.mem (Fin.last m) i.castSucc).conj (empty (Fin.last m))
-  let Γz := Context.add Z (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Z) at hzero
-  apply Derives.exE (p := Z) hzero
-  have heZ : Derives Γz (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he Z
-  have hzZ : Derives Γz (empty z.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using under hz Z
+  obtain_object [change] Z := (Formula.mem (Fin.last m) i.castSucc).conj (empty (Fin.last m)) from hzero in Γz : Γ
+  move_facts (under · Z) with [he => heZ : closed_rename, hz => hzZ : empty_rename]
   have hZ : Derives Γz Z := .hyp (Or.inl rfl)
   exact mem_subst (eq_symm (empty_unique z.castSucc (Fin.last m) heZ hzZ (.conjR hZ))) (.conjL hZ)
 
@@ -55,14 +49,9 @@ theorem successor_member {m} {Γ : Context m} (s x i : Fin m)
     (hs : Derives Γ (successor s x)) (hi : Derives Γ (isInductive i)) (hx : Derives Γ (.mem x i)) :
     Derives Γ (.mem s i) := by
   have hstep := Derives.impE (step_at i x hi) hx
-  let T := (Formula.mem (Fin.last m) i.castSucc).conj (successor (Fin.last m) x.castSucc)
-  let Γt := Context.add T (Context.image Formula.raise Γ)
-  change Derives Γ (.ex T) at hstep
-  apply Derives.exE (p := T) hstep
-  have heT : Derives Γt (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he T
-  have hsT : Derives Γt (successor s.castSucc x.castSucc) := by
-    simpa only [Formula.raise, successor_rename] using under hs T
+  obtain_object [change] T := (Formula.mem (Fin.last m) i.castSucc).conj (successor (Fin.last m) x.castSucc)
+    from hstep in Γt : Γ
+  move_facts (under · T) with [he => heT : closed_rename, hs => hsT : successor_rename]
   have hT : Derives Γt T := .hyp (Or.inl rfl)
   exact mem_subst (eq_symm (successor_unique s.castSucc (Fin.last m) x.castSucc heT hsT (.conjR hT))) (.conjL hT)
 

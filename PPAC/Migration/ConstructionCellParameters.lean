@@ -2,24 +2,19 @@
 Merger.parameters/countable:321-334. Consumer: actual Attachment dependency
 graph construction/countability, then selected successor and global tower.
 Use native graphs and existing donor countable-image/product/union bounds. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionAttachmentDependencies
 import PPAC.Migration.ConstructionCellPreimage
 
 namespace PPAC.Migration.ConstructionCellParameters
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo Small)
 open ForcingConditionGraphs (function_input function_unique)
 open ForcingSupportedNames (Range)
 open ConstructionRealCuts (Subset)
 open ConstructionMergerRelations (Start Prescription)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem omega_small (hM : FirstOrder.Theory.Models M nativeZF) (w : M.Carrier .set) : Small w w := by
   obtain ⟨f,hf⟩ := ZF.exists_identityBijection (ModelTransfer.project_models_iff.mp hM) (KuratowskiZF.interpretation hM) w
@@ -64,20 +59,16 @@ def probeParameters {m : Nat} (a b d node parameters : Fin m) : Project.Formula 
         (.disj (Project.Formula.extensionalEq (.bound 0) (.bound d.succ))
           (.existsE (ProjectSyntax.encode id (Source.SetLanguage.edge node.succ.succ 0 1)))))))
 
-theorem probeParameters_freeClosed {m : Nat} (a b d node parameters : Fin m) :
-    (probeParameters a b d node parameters).FreeClosed := by
-  simp [probeParameters,Definitional.Formula.FreeClosed,Project.Formula.extensionalEq,ProjectSyntax.freeClosed]
-
-theorem probeParameters_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (a b d node parameters : Fin m) :
-    Project.Formula.satisfies env (probeParameters a b d node parameters) ↔
-      ProbeParameters (env.bound a) (env.bound b) (env.bound d) (env.bound node) (env.bound parameters) := by
-  simp only [probeParameters,ProbeParameters,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_disj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_exists_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+model_formula_contract probeParameters {m} (a b d node parameters) ↔ ProbeParameters
+  closed_by by
+    simp [probeParameters,Definitional.Formula.FreeClosed,Project.Formula.extensionalEq,ProjectSyntax.freeClosed]
+  semantics_by by
+    simp only [probeParameters,ProbeParameters,Project.Formula.satisfies_forall_iff,
+      Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_disj_iff,
+      Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_exists_iff,Project.Term.eval_bound,
+      Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+      GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
+    rfl
 
 theorem exists_probe_parameters (hM : FirstOrder.Theory.Models M nativeZF)
     {w D a b d node : M.Carrier .set}
@@ -221,16 +212,14 @@ def mergerMember {m : Nat} (P z : Fin m) : Project.Formula 1 m :=
       (.disj (Project.Formula.extensionalEq (.bound z.succ.succ.succ.succ) (.bound 1))
         (Project.Formula.extensionalEq (.bound z.succ.succ.succ.succ) (.bound 0)))))))
 
-theorem mergerMember_freeClosed {m : Nat} (P z : Fin m) : (mergerMember P z).FreeClosed := by
-  simp [mergerMember,Definitional.Formula.FreeClosed,ConstructionMergerRelations.start_freeClosed,Project.Formula.extensionalEq]
-
-theorem mergerMember_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (P z : Fin m) :
-    Project.Formula.satisfies env (mergerMember P z) ↔ MergerMember (env.bound P) (env.bound z) := by
-  simp only [mergerMember,MergerMember,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_disj_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),ConstructionMergerRelations.start_semantics hM]
-  rfl
+model_formula_contract mergerMember {m} (P z) ↔ MergerMember
+  closed_by by
+    simp [mergerMember,Definitional.Formula.FreeClosed,ConstructionMergerRelations.start_freeClosed,Project.Formula.extensionalEq]
+  semantics_by by
+    simp only [mergerMember,MergerMember,Project.Formula.satisfies_exists_iff,
+      Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_disj_iff,Project.Term.eval_bound,
+      Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),ConstructionMergerRelations.start_semantics hM]
+    rfl
 
 def MergerParameters (P parameters : M.Carrier .set) : Prop := ∀ z,
   (Project.FirstOrderSemantics.reduct M).mem z parameters ↔ MergerMember P z
@@ -238,15 +227,13 @@ def MergerParameters (P parameters : M.Carrier .set) : Prop := ∀ z,
 def mergerParameters {m : Nat} (P parameters : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound parameters.succ)) (mergerMember P.succ 0))
 
-theorem mergerParameters_freeClosed {m : Nat} (P parameters : Fin m) : (mergerParameters P parameters).FreeClosed := by
-  simp [mergerParameters,Definitional.Formula.FreeClosed,mergerMember_freeClosed]
-
-theorem mergerParameters_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (P parameters : Fin m) :
-    Project.Formula.satisfies env (mergerParameters P parameters) ↔ MergerParameters (env.bound P) (env.bound parameters) := by
-  simp only [mergerParameters,MergerParameters,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,mergerMember_semantics hM]
-  rfl
+model_formula_contract mergerParameters {m} (P parameters) ↔ MergerParameters
+  closed_by by
+    simp [mergerParameters,Definitional.Formula.FreeClosed,mergerMember_freeClosed]
+  semantics_by by
+    simp only [mergerParameters,MergerParameters,Project.Formula.satisfies_forall_iff,
+      Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,mergerMember_semantics hM]
+    rfl
 
 theorem exists_merger_parameters (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D P e : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
@@ -375,112 +362,17 @@ def result {m : Nat} (w D I W V H e O P F R parameters old generators C deps : F
       (.conj (ConstructionAttachmentDependencies.graph D I generators parameters R C deps)
       (ConstructionCountableConservativeHull.dependencies w R deps)))))))
 
-theorem result_freeClosed {m : Nat} (w D I W V H e O P F R parameters old generators C deps : Fin m) :
-    (result w D I W V H e O P F R parameters old generators C deps).FreeClosed := by
-  simp [result,Definitional.Formula.FreeClosed,Project.Formula.subset,ProjectSyntax.freeClosed,
-    ConstructionAttachmentCoefficients.imageResult_freeClosed,ConstructionAttachmentDependencies.supports_freeClosed,
-    ConstructionAttachmentDependencies.graph_freeClosed,ConstructionCountableConservativeHull.dependencies_freeClosed]
-
-theorem result_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D I W V H e O P F R parameters old generators C deps : Fin m) :
-    Project.Formula.satisfies env (result w D I W V H e O P F R parameters old generators C deps) ↔
-      Result (env.bound w) (env.bound D) (env.bound I) (env.bound W) (env.bound V) (env.bound H) (env.bound e) (env.bound O) (env.bound P) (env.bound F) (env.bound R) (env.bound parameters) (env.bound old) (env.bound generators) (env.bound C) (env.bound deps) := by
-  simp only [result,Result,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_subset_iff,
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),ConstructionAttachmentCoefficients.imageResult_semantics hM,
-    ConstructionAttachmentDependencies.supports_semantics hM,ConstructionAttachmentDependencies.graph_semantics hM,
-    ConstructionCountableConservativeHull.dependencies_semantics hM]
-  rfl
-
-/-- The actual probe supplies all parameter/index countability witnesses. -/
-def probeSentence {m : Nat} (w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w))
-      (.imp (Project.Formula.isEmpty (.bound zero))
-      (.imp (.mem (.bound zero) (.bound w))
-      (.imp (ConstructionProbePushoutSyntax.presentation w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)
-      (.imp (ConstructionProbePushoutSyntax.hom W V G H unit eV F)
-      (.imp (ConstructionAttachmentCoefficients.oldFixed O F)
-      (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range W F R))
-      (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (probeParameters a.succ.succ.succ.succ.succ b.succ.succ.succ.succ.succ d.succ.succ.succ.succ.succ node.succ.succ.succ.succ.succ 4)
-      (result w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ w.succ.succ.succ.succ.succ W.succ.succ.succ.succ.succ V.succ.succ.succ.succ.succ H.succ.succ.succ.succ.succ eV.succ.succ.succ.succ.succ O.succ.succ.succ.succ.succ P.succ.succ.succ.succ.succ F.succ.succ.succ.succ.succ R.succ.succ.succ.succ.succ 4 3 2 1 0))))))))))))))
-  freeClosed := by
-    simp [Definitional.Formula.FreeClosed,Project.Formula.isOmega,Project.Formula.isInductive,
-      Project.Formula.isEmpty,Project.Formula.isSuccessor,ProjectSyntax.freeClosed,
-      ConstructionProbePushoutSyntax.presentation_freeClosed,ConstructionProbePushoutSyntax.hom_freeClosed,
-      ConstructionAttachmentCoefficients.oldFixed_freeClosed,probeParameters_freeClosed,result_freeClosed]
-
-theorem probe_models {m : Nat} (w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M))) :
-    (Project.fo_sentence (probeSentence w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (probeSentence w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ConstructionProbePushoutSyntax.presentation_semantics hM,ConstructionProbePushoutSyntax.hom_semantics hM,
-    ConstructionAttachmentCoefficients.oldFixed_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportedNames.range_semantics (M := M),probeParameters_semantics hM,result_semantics hM]
-  exact actual_probe hM hOrder
-
-theorem probe_kernel_certificate {m : Nat} (w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R : Fin m) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (probeSentence w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  apply ConstructibleGround.relative_models hM (probeSentence w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality (ConstructibleSource.model_zf hM)) (probeSentence w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R)).mp
-    (probe_models w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R (ConstructibleSource.model_zf hM) (ConstructionRoundSelection.l_order hM))
-
-/-- The actual merger supplies all parameter/index countability witnesses. -/
-def mergerSentence {m : Nat} (w n zero D mul e P C L projection A W T B G unit O roots V H eV F R : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w))
-      (.imp (.mem (.bound n) (.bound w))
-      (.imp (Project.Formula.isEmpty (.bound zero))
-      (.imp (.mem (.bound zero) (.bound w))
-      (.imp (ConstructionMergerPushout.presentation w n zero D mul e P C L projection A W T B G unit O roots)
-      (.imp (ConstructionProbePushoutSyntax.hom W V G H unit eV F)
-      (.imp (ConstructionAttachmentCoefficients.oldFixed O F)
-      (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range W F R))
-      (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (mergerParameters P.succ.succ.succ.succ.succ 4)
-      (result w.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ n.succ.succ.succ.succ.succ W.succ.succ.succ.succ.succ V.succ.succ.succ.succ.succ H.succ.succ.succ.succ.succ eV.succ.succ.succ.succ.succ O.succ.succ.succ.succ.succ roots.succ.succ.succ.succ.succ F.succ.succ.succ.succ.succ R.succ.succ.succ.succ.succ 4 3 2 1 0)))))))))))))))
-  freeClosed := by
-    simp [Definitional.Formula.FreeClosed,Project.Formula.isOmega,Project.Formula.isInductive,
-      Project.Formula.isEmpty,Project.Formula.isSuccessor,ProjectSyntax.freeClosed,
-      ConstructionMergerPushout.presentation_freeClosed,ConstructionProbePushoutSyntax.hom_freeClosed,
-      ConstructionAttachmentCoefficients.oldFixed_freeClosed,mergerParameters_freeClosed,result_freeClosed]
-
-theorem merger_models {m : Nat} (w n zero D mul e P C L projection A W T B G unit O roots V H eV F R : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M))) :
-    (Project.fo_sentence (mergerSentence w n zero D mul e P C L projection A W T B G unit O roots V H eV F R)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (mergerSentence w n zero D mul e P C L projection A W T B G unit O roots V H eV F R)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ConstructionMergerPushout.presentation_semantics hM,ConstructionProbePushoutSyntax.hom_semantics hM,
-    ConstructionAttachmentCoefficients.oldFixed_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportedNames.range_semantics (M := M),mergerParameters_semantics hM,result_semantics hM]
-  exact actual_merger hM hOrder
-
-theorem merger_kernel_certificate {m : Nat} (w n zero D mul e P C L projection A W T B G unit O roots V H eV F R : Fin m) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (mergerSentence w n zero D mul e P C L projection A W T B G unit O roots V H eV F R))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  apply ConstructibleGround.relative_models hM (mergerSentence w n zero D mul e P C L projection A W T B G unit O roots V H eV F R)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality (ConstructibleSource.model_zf hM)) (mergerSentence w n zero D mul e P C L projection A W T B G unit O roots V H eV F R)).mp
-    (merger_models w n zero D mul e P C L projection A W T B G unit O roots V H eV F R (ConstructibleSource.model_zf hM) (ConstructionRoundSelection.l_order hM))
+model_formula_contract result {m} (w D I W V H e O P F R parameters old generators C deps) ↔ Result
+  closed_by by
+    simp [result,Definitional.Formula.FreeClosed,Project.Formula.subset,ProjectSyntax.freeClosed,
+      ConstructionAttachmentCoefficients.imageResult_freeClosed,ConstructionAttachmentDependencies.supports_freeClosed,
+      ConstructionAttachmentDependencies.graph_freeClosed,ConstructionCountableConservativeHull.dependencies_freeClosed]
+  semantics_by by
+    simp only [result,Result,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_subset_iff,
+      Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+      ForcingSupportSize.small_semantics (M := M),ConstructionAttachmentCoefficients.imageResult_semantics hM,
+      ConstructionAttachmentDependencies.supports_semantics hM,ConstructionAttachmentDependencies.graph_semantics hM,
+      ConstructionCountableConservativeHull.dependencies_semantics hM]
+    rfl
 
 end PPAC.Migration.ConstructionCellParameters

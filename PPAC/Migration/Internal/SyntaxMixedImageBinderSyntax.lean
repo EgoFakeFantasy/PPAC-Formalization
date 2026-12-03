@@ -23,17 +23,14 @@ theorem ready_rename {m j} (w r s a b c d A C k h R S z n : Fin m) (ρ : Fin m �
     (ready w r s a b c d A C k h R S z n).rename ρ = ready (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ k) (ρ h) (ρ R) (ρ S) (ρ z) (ρ n) := by
   simp only [ready, Formula.rename, SyntaxFreeShiftSyntax.shiftMap_rename, SyntaxIdentityMapSyntax.identityMap_rename, SyntaxMixedImageHead.head_rename, SyntaxMixedImageLiftSyntax.lifted_rename]
 
-theorem lifted_rename {m j} (w r s a b c d A C k h : Fin m) (ρ : Fin m → Fin j) :
-    (lifted w r s a b c d A C k h).rename ρ = lifted (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ k) (ρ h) := by
-  simp only [lifted, body, Formula.rename, ready_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename lifted {m j} (w r s a b c d A C k h) with ρ using
+  [body, Formula.rename, ready_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem tail_rename {m j} (w r s a b c d A C k : Fin m) (ρ : Fin m → Fin j) :
-    (tail w r s a b c d A C k).rename ρ = tail (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) (ρ k) := by
-  simp only [tail, Formula.rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename tail {m j} (w r s a b c d A C k) with ρ using
+  [Formula.rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsPair_rename {m j} (w r s a b c d A C : Fin m) (ρ : Fin m → Fin j) :
-    (existsPair w r s a b c d A C).rename ρ = existsPair (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ A) (ρ C) := by
-  simp only [existsPair, Formula.rename, tail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsPair {m j} (w r s a b c d A C) with ρ using
+  [Formula.rename, tail_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_lifted {m} {Γ : Context m} (w r s a b c d A C k h R S z n : Fin m)
     (hr : Derives Γ (ready w r s a b c d A C k h R S z n)) : Derives Γ (lifted w r s a b c d A C k h) := by

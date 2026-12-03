@@ -15,9 +15,7 @@ theorem source_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fi
   apply Derives.conjI
   · apply Derives.impI
     exact SyntaxRenameTagCases.of_renamed (ZFContext.add hZ _) kind arity w R S r s a b c d n q xs (add hw _) (add hr _) (add hs _) (add hc _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    let B := SyntaxRenameTagCases.tagBranch kind w R S r s a b c d n q
-    have hB : Derives (Context.add B Γ) B := .hyp (Or.inl rfl)
+  · assume_object B : SyntaxRenameTagCases.tagBranch kind w R S r s a b c d n q with_fact hB
     have ht := SyntaxRenameCaseTyping.selected (ZFContext.add hZ B) kind w R S r s a b c d n q (add hw B) (add hi B) hB
     exact SyntaxRenameActualGraphs.intro_from_cases (ZFContext.add hZ B) w R S r s a b c d n q (add hw B) (add hi B) (add hr B) (add hs B) ht (SyntaxRenameBranchIntro.intro_cases kind w R S r s a b c d n q hB)
 end PPAC.Migration.Internal.SyntaxRenameSelectedIff

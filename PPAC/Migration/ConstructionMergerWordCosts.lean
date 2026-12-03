@@ -3,21 +3,16 @@ The source snoc cost depends ONLY on prefix height, not prefix cost. Apply
 native function construction to existing Raw one-step decomposition directly;
 NO cost recursion/state fold is introduced. Heights and literal letter factor
 are the actual previously constructed functions on the SAME internal Word. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerWordHeights
 
 namespace PPAC.Migration.ConstructionMergerWordCosts
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts (Subset Cut CutCarrier)
 open ConstructionCutAddition (SumCut)
 open ConstructionProbeRaw (Raw Old Cons)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Value (hM : FirstOrder.Theory.Models M nativeZF)
     (w Q D S zero unit HL C B q y : M.Carrier .set) : Prop :=
@@ -38,22 +33,14 @@ def value {m : Nat} (w Q D S zero unit HL C B q y : Fin m) : Project.Formula 1 m
   B.succ.succ.succ.succ.succ 4 0)) (ConstructionCutProduct.value w.succ.succ.succ.succ.succ
   Q.succ.succ.succ.succ.succ 1 0 y.succ.succ.succ.succ.succ))))))))))))
 
-theorem value_freeClosed {m : Nat} (w Q D S zero unit HL C B q y : Fin m) :
-    (value w Q D S zero unit HL C B q y).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionProbeRaw.old_freeClosed,ConstructionProbeRaw.cons_freeClosed,
-    ConstructionCutDifference.value_freeClosed,ConstructionCutAddition.sumCut_freeClosed,ConstructionCutProduct.value_freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q D S zero unit HL C B q y : Fin m) :
-    Project.Formula.satisfies env (value w Q D S zero unit HL C B q y) ↔
-      Value hM (env.bound w) (env.bound Q) (env.bound D) (env.bound S) (env.bound zero) (env.bound unit)
-        (env.bound HL) (env.bound C) (env.bound B) (env.bound q) (env.bound y) := by
-  simp only [value,Value,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_disj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionProbeRaw.old_semantics hM,ConstructionProbeRaw.cons_semantics hM,
-    ConstructionCutDifference.value_semantics hM,ConstructionCutAddition.sumCut_semantics hM,ConstructionCutProduct.value_semantics hM]
-  rfl
+interpret_project_formula value {m} (w Q D S zero unit HL C B q y) ↔ Value hM
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbeRaw.old_freeClosed, ConstructionProbeRaw.cons_freeClosed,
+    ConstructionCutDifference.value_freeClosed, ConstructionCutAddition.sumCut_freeClosed,
+    ConstructionCutProduct.value_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionProbeRaw.old_semantics hM, ConstructionProbeRaw.cons_semantics hM,
+    ConstructionCutDifference.value_semantics hM, ConstructionCutAddition.sumCut_semantics hM,
+    ConstructionCutProduct.value_semantics hM]
 
 theorem value_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q D S zero W R unit HL C B q y y' : M.Carrier .set}

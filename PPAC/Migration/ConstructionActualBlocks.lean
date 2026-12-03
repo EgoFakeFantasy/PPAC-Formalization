@@ -2,13 +2,12 @@
 saved inner trace and outer terminal row. The last incoming family already
 contains every inner-to-last map. Reuse validity, composite graphs and ranges;
 no new recursion or terminal carrier is chosen. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionBlockTraces
 import PPAC.Migration.ConstructionBlockStages
 
 namespace PPAC.Migration.ConstructionActualBlocks
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerHistory (Row Chart Charts)
 open ConstructionTowerValidity (Valid row_field)
 open ConstructionTowerTransitions (Before Order Matrix)
@@ -16,13 +15,8 @@ open ConstructionDirectedWeightData (WeightFamily Stable)
 open ConstructionRoundSelection (Pack)
 open ForcingConditionGraphs (FunctionOn function_unique function_input)
 open ForcingSupportSize (MapsTo)
-open ForcingDiagramOrder (Product)
 open ForcingSupportedNames (Range)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- All internal indices, including the last one; no externally finite list. -/
 theorem before_last (hM : FirstOrder.Theory.Models M nativeZF)
@@ -124,56 +118,6 @@ theorem trace_block (hM : FirstOrder.Theory.Models M nativeZF)
   exact ConstructionBlockStages.range_at hcharts.1.1 hresult.2.1.1 hresult.2.2.2.2.1
     (ConstructionTowerHistory.chart_of_row 0 hcharts.1 hl hrow) hout hA
 
-/-- The afterRound leg is read from the SAME actual outer terminal row.
-No extra map into the final carrier is supplied by the caller. -/
-theorem at_block (hM : FirstOrder.Theory.Models M nativeZF)
-    {w Q R top D mul e mark H C zero one K mu B history P outerF kappa
-      V mulV unitV markV HV CV terminalLegs baseV i code : M.Carrier .set}
-    (hv : Valid hM w Q R top D mul e mark H C B history)
-    (hs : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
-    (hf : Matrix B history zero P outerF)
-    (hr : Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa)
-    (ht : ConstructionBlockTraces.At hM w Q R top zero one K mu history outerF i code) :
-    ∃ j W after J Domains E F L Out Images,
-      (Project.FirstOrderSemantics.reduct M).SuccessorOf j i ∧ Product outerF j kappa after ∧
-      Data code W after V J Domains E F L Out Images := by
-  obtain ⟨j,raw,Requests,N,mulN,eN,markN,HN,CN,L0,f,W,G,unitW,markW,HW,CW,NewOut,baseW,O,
-    hsucc,_,hrj,_,_,_,_,_,htrace⟩ := ht
-  have hj : (Project.FirstOrderSemantics.reduct M).mem j B := by
-    obtain ⟨raw,hraw,_⟩ := hrj
-    exact function_input hv.1.1 hraw
-  have hk := hs.predecessor_mem
-  have hjk := before_last hM hs hj
-  obtain ⟨next,hn,hfn⟩ := ConstructionTowerValidity.incoming_rows hM hv kappa terminalLegs hk (row_field 6 hr)
-  have hjn : (Project.FirstOrderSemantics.reduct M).mem j next := by
-    apply (hn j).mpr
-    rcases hjk with h | h
-    · exact Or.inl h
-    · subst j
-      exact Or.inr (fun _ => Iff.rfl)
-  obtain ⟨after,hafter,_⟩ := hfn.2 j hjn
-  have hm := hv.2.2.1 j kappa W G unitW markW HW CW NewOut baseW
-    V mulV unitV markV HV CV terminalLegs baseV after hj hk hjk hrj hr hafter
-  obtain ⟨J,Domains,E,F,L,Out,Images,hd⟩ := trace_block hM htrace hm.1.1.1.1
-  exact ⟨j,W,after,J,Domains,E,F,L,Out,Images,hsucc,
-    (ConstructionTowerTransitions.matrix_at hv.1 hf hj hk hjk (row_field 6 hr)).mpr hafter,hd⟩
-
-/-- Every selected outer trace is interpreted in the identical final V. -/
-theorem family_blocks (hM : FirstOrder.Theory.Models M nativeZF)
-    {w Q R top D mul e mark H C zero one K mu B history P outerF kappa
-      V mulV unitV markV HV CV terminalLegs baseV traces : M.Carrier .set}
-    (hv : Valid hM w Q R top D mul e mark H C B history)
-    (hs : (Project.FirstOrderSemantics.reduct M).SuccessorOf B kappa)
-    (hf : Matrix B history zero P outerF)
-    (hr : Row history kappa V mulV unitV markV HV CV terminalLegs baseV kappa)
-    (ht : ConstructionBlockTraces.Family hM w Q R top zero one K mu history outerF kappa traces) :
-    ∀ i code, PureKuratowski.PairMember M i code traces →
-      ∃ j W after J Domains E F L Out Images,
-        (Project.FirstOrderSemantics.reduct M).SuccessorOf j i ∧ Product outerF j kappa after ∧
-        Data code W after V J Domains E F L Out Images := by
-  intro i code hcode
-  exact at_block hM hv hs hf hr ((ht.2 i code).mp hcode).2.1
-
 def data {m : Nat} (code W after V J Domains E F L Out Images : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionRoundSelection.pack
   J.succ.succ.succ.succ.succ.succ 5 4 3 F.succ.succ.succ.succ.succ.succ 2 1 0 L.succ.succ.succ.succ.succ.succ
@@ -193,74 +137,15 @@ def data {m : Nat} (code W after V J Domains E F L Out Images : Fin m) : Project
   (ProjectSyntax.encode id (ForcingSupportedNames.range W.succ.succ.succ.succ.succ.succ.succ
   after.succ.succ.succ.succ.succ.succ.succ 0)))))))))))))))))
 
-theorem data_freeClosed {m : Nat} (code W after V J Domains E F L Out Images : Fin m) :
-    (data code W after V J Domains E F L Out Images).FreeClosed := by
-  simp -implicitDefEqProofs [data,Definitional.Formula.FreeClosed,ConstructionRoundSelection.pack_freeClosed,ConstructionTowerHistory.chart_freeClosed,ConstructionTowerTransitions.order_freeClosed,ConstructionDirectedWeightData.weightFamily_freeClosed,ConstructionDirectedWeightData.stable_freeClosed,ConstructionBlockStages.result_freeClosed,ProjectSyntax.freeClosed]
-
-theorem data_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (code W after V J Domains E F L Out Images : Fin m) :
-    Project.Formula.satisfies env (data code W after V J Domains E F L Out Images) ↔ Data (env.bound code) (env.bound W) (env.bound after) (env.bound V) (env.bound J) (env.bound Domains) (env.bound E) (env.bound F) (env.bound L) (env.bound Out) (env.bound Images) := by
-  simp only [data,Data,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,ConstructionRoundSelection.pack_semantics hM,ConstructionTowerHistory.chart_semantics hM,ConstructionTowerTransitions.order_semantics hM,ConstructionDirectedWeightData.weightFamily_semantics hM,ConstructionDirectedWeightData.stable_semantics hM,ConstructionBlockStages.result_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingSupportedNames.range_semantics (M := M)]
-  rfl
-
-def traceConstructionSentence {m : Nat} (w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code after V : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ConstructionBlockTraces.trace w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW
-    CW O code) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo after W V)) (.existsE (.existsE
-    (.existsE (.existsE (.existsE (.existsE (.existsE (data code.succ.succ.succ.succ.succ.succ.succ
-    W.succ.succ.succ.succ.succ.succ.succ after.succ.succ.succ.succ.succ.succ.succ
-    V.succ.succ.succ.succ.succ.succ.succ 6 5 4 3 2 1 0))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ConstructionBlockTraces.trace_freeClosed,ProjectSyntax.freeClosed,data_freeClosed]
-
-theorem traceConstruction_models (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code after V : Fin m) : (Project.fo_sentence (traceConstructionSentence w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code after V)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (traceConstructionSentence w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code after V)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,ConstructionBlockTraces.trace_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.mapsTo_semantics (M := M),data_semantics hM]
-  exact trace_block hM
-
-theorem traceConstruction_kernel_certificate {m : Nat} (w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code after V : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (traceConstructionSentence w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code after V)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact traceConstruction_models hM w Q R top D mul e mark H C zero one K mu Requests W G unitW markW HW CW O code after V
-
-def familyConstructionSentence {m : Nat} (w Q R top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ConstructionTowerValidity.valid w Q R top D mul e mark H C B history) (.imp
-    (Project.Formula.isSuccessor (.bound B) (.bound kappa)) (.imp (ConstructionTowerTransitions.matrix B
-    history zero P outerF) (.imp (ConstructionTowerHistory.row history kappa V mulV unitV markV HV CV
-    terminalLegs baseV kappa) (.imp (ConstructionBlockTraces.family w Q R top zero one K mu history outerF
-    kappa traces) (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge traces.succ.succ
-    1 0)) (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.conj (Project.Formula.isSuccessor (.bound 9) (.bound 11)) (.conj (ProjectSyntax.encode id
-    (ForcingDiagramOrder.product outerF.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9
-    kappa.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 7)) (data 10 8 7
-    V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 6 5 4 3 2 1 0)))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ConstructionTowerValidity.valid_freeClosed,Project.Formula.isSuccessor,ConstructionTowerTransitions.matrix_freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionBlockTraces.family_freeClosed,ProjectSyntax.freeClosed,data_freeClosed]
-
-theorem familyConstruction_models (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (w Q R top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces : Fin m) : (Project.fo_sentence (familyConstructionSentence w Q R top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (familyConstructionSentence w Q R top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_isSuccessor_iff,Project.Term.eval_bound,ConstructionTowerValidity.valid_semantics hM,ConstructionTowerTransitions.matrix_semantics hM,ConstructionTowerHistory.row_semantics hM,ConstructionBlockTraces.family_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingDiagramOrder.product_semantics (M := M),data_semantics hM]
-  exact family_blocks hM
-
-theorem familyConstruction_kernel_certificate {m : Nat} (w Q R top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (familyConstructionSentence w Q R top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  exact familyConstruction_models hM w Q R top D mul e mark H C zero one K mu B history P outerF kappa V mulV unitV markV HV CV terminalLegs baseV traces
+interpret_project_formula data {m} (code W after V J Domains E F L Out Images) ↔ Data
+  closed_with [ConstructionRoundSelection.pack_freeClosed, ConstructionTowerHistory.chart_freeClosed,
+    ConstructionTowerTransitions.order_freeClosed, ConstructionDirectedWeightData.weightFamily_freeClosed,
+    ConstructionDirectedWeightData.stable_freeClosed, ConstructionBlockStages.result_freeClosed,
+    ProjectSyntax.freeClosed]
+  interpreted_with [ConstructionRoundSelection.pack_semantics hM, ConstructionTowerHistory.chart_semantics hM,
+    ConstructionTowerTransitions.order_semantics hM, ConstructionDirectedWeightData.weightFamily_semantics hM,
+    ConstructionDirectedWeightData.stable_semantics hM, ConstructionBlockStages.result_semantics hM,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingSupportedNames.range_semantics (M := M)]
 
 end PPAC.Migration.ConstructionActualBlocks

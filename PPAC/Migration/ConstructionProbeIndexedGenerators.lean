@@ -1,11 +1,10 @@
 /- Pinned Path.probe and the generator factorization in Path.presentedHom_ext.
 All indices belong to the internal omega; reuse the actual letter projection. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeHomExtSyntax
 
 namespace PPAC.Migration.ConstructionProbeIndexedGenerators
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw ConstructionProbeLiftHom ConstructionProbeHomExt
 open ConstructionProbeLetters (Representatives Letters Projection)
 open ConstructionProbeAction (ActionTable projected representative)
@@ -16,11 +15,7 @@ open ConstructionProbeGenerator (GeneratorGraph)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Probe (projection e K i q : M.Carrier .set) : Prop :=
   ∃ s, Product projection i e s ∧ PureKuratowski.PairMember M s q K
@@ -29,17 +24,10 @@ def probe {m : Nat} (projection e K i q : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product projection.succ i.succ e.succ 0))
     (ProjectSyntax.encode id (Source.SetLanguage.edge K.succ 0 q.succ)))
 
-theorem probe_freeClosed {m : Nat} (projection e K i q : Fin m) : (probe projection e K i q).FreeClosed := by
-  simp -implicitDefEqProofs [probe,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem probe_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (projection e K i q : Fin m) :
-    Project.Formula.satisfies env (probe projection e K i q) ↔
-      Probe (env.bound projection) (env.bound e) (env.bound K) (env.bound i) (env.bound q) := by
-  simp only [probe,Probe,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula probe {m} (projection e K i q) ↔ Probe
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M), KuratowskiZF.source_edge]
 
 def ProbeGraph (w projection e K P : M.Carrier .set) : Prop := ∀ i q,
   PureKuratowski.PairMember M i q P ↔

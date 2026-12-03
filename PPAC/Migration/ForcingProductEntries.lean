@@ -111,57 +111,6 @@ theorem family_hs (hM : FirstOrder.Theory.Models M nativeZF) (v : Fin 7 → M.Ca
   exact ForcingOrderedPairName.orderedPair_hs hM v hp hG hF ht
     (ForcingHS.child hX ⟨a,hx,ha⟩) (ForcingHS.child hY ⟨b,hy,hb⟩) hn
 
-def constructionSentence : Source.Sentence :=
-  ((ForcingNames.isName (0 : Fin 4) 2).imp ((ForcingNames.isName (0 : Fin 4) 3).imp
-    (.ex (.ex ((ForcingCohenCoordinates.cartesian (2 : Fin 6) 3 4).conj (graph 1 4 5)))))).close
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence constructionSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v hX hY
-  obtain ⟨J,f,hJ,hf⟩ := construct (t := v 1) hM
-    ((ForcingNames.isName_semantics (M := M) v 0 2).mp hX)
-    ((ForcingNames.isName_semantics (M := M) v 0 3).mp hY)
-  let env : Fin 6 → M.Carrier .set := Fin.lastCases f (Fin.lastCases J v)
-  refine ⟨J,f,?_,?_⟩
-  · exact (ForcingCohenCoordinates.cartesian_semantics (M := M) env 2 3 4).mpr hJ
-  · exact (graph_semantics (M := M) env 1 4 5).mpr hf
-
-theorem construction_kernel_certificate :
-    FirstOrder.Derives nativeZF [] (Translation.sentence constructionSentence) :=
-  ModelTransfer.derives (fun _ hM => construction_models hM)
-
-def hsSentence : Source.Sentence :=
-  let rho : Fin 7 → Fin 18 := fun i => ⟨i.val, Nat.lt_trans i.isLt (by decide)⟩
-  ((ForcingProductFamily.presentation (0 : Fin 18) 7 8 9 10 1 2 3 4 5 6).imp
-    ((ForcingLabelPermutations.carrier (7 : Fin 18) 11).imp
-      ((ForcingNormalFilter.normal (7 : Fin 18) 11 12).imp
-        ((ForcingWithTopCarrier.empty (13 : Fin 18)).imp
-          ((ForcingHS.hs ForcingProductFamily.actionFormula rho 11 6 12 14).imp
-            ((ForcingHS.hs ForcingProductFamily.actionFormula rho 11 6 12 15).imp
-              ((ForcingCohenCoordinates.cartesian (14 : Fin 18) 15 16).imp
-                ((graph (13 : Fin 18) 16 17).imp (ForcingCollectedHS.familyHS rho 11 6 12 16 17))))))))).close
-
-theorem hs_models (hM : FirstOrder.Theory.Models M nativeZF) : (Translation.sentence hsSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hp hG hF ht hs hu hJ hf
-  let rho : Fin 7 → Fin 18 := fun i => ⟨i.val, Nat.lt_trans i.isLt (by decide)⟩
-  apply (ForcingCollectedHS.familyHS_semantics (M := M) env rho 11 6 12 16 17).mpr
-  exact family_hs hM (fun i => env (rho i))
-    ((ForcingProductFamily.presentation_semantics (M := M) env 0 7 8 9 10 1 2 3 4 5 6).mp hp)
-    ((ForcingLabelPermutations.carrier_semantics (M := M) env 7 11).mp hG)
-    ((ForcingNormalFilter.normal_semantics (M := M) env 7 11 12).mp hF)
-    ((ForcingWithTopCarrier.empty_semantics (M := M) env 13).mp ht)
-    ((ForcingHS.hs_semantics (M := M) env ForcingProductFamily.actionFormula rho 11 6 12 14).mp hs)
-    ((ForcingHS.hs_semantics (M := M) env ForcingProductFamily.actionFormula rho 11 6 12 15).mp hu)
-    ((ForcingCohenCoordinates.cartesian_semantics (M := M) env 14 15 16).mp hJ)
-    ((graph_semantics (M := M) env 13 16 17).mp hf)
-
-theorem hs_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence hsSentence) :=
-  ModelTransfer.derives (fun _ hM => hs_models hM)
-
 
 
 end PPAC.Migration.ForcingProductEntries

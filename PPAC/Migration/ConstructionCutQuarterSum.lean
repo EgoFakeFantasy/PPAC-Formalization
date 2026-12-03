@@ -2,25 +2,17 @@
 Pinned consumer: ProbeMargins.exists_letter_interval's delta = gap / 4.
 Use native successor arithmetic, existing same_den_sum and division order
 reflection; no full real-field or general cancellation premise is assumed. -/
-import PPAC.Migration.ConstructionCutDivisionSyntax
+import PPAC.Migration.ConstructionCutDivision
 
 namespace PPAC.Migration.ConstructionCutQuarterSum
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity ConstructionRealCuts
 open ConstructionFractionAddition (Sum)
 open ConstructionFractionScaling (Times)
 open ConstructionCutAddition (SumCut)
 open ConstructionCutDivision (Value)
 open ConstructionBaseWeights (Digits)
-open ForcingDiagramOrder (Product)
-open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem two_mul_two (hM : FirstOrder.Theory.Models M nativeZF) {w one two three four : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hd : Digits w one two three)
@@ -134,35 +126,5 @@ theorem quarter_fourfold (hM : FirstOrder.Theory.Models M nativeZF) {w Q one two
   have hae := (ConstructionCutDivision.order_iff hw hQ hfw ⟨three,hf.predecessor_mem⟩ ha he hquarter hec).mp (fun _ h => h)
   have hea := (ConstructionCutDivision.order_iff hw hQ hfw ⟨three,hf.predecessor_mem⟩ he ha hec hquarter).mp (fun _ h => h)
   exact (ModelTransfer.extensionality hM).eq_of_same_members e a (fun p => ⟨hea p,hae p⟩)
-
-def LinkLaws (R G F : M.Carrier .set) : Prop := ∀ a c, PureKuratowski.PairMember M a c F →
-  ∃ d, (Project.FirstOrderSemantics.reduct M).mem d R ∧ Product G c c d ∧ Product G d d a ∧
-    ∀ d' e', Product G c c d' → Product G d' d' e' → e' = a
-
-theorem exists_link (hM : FirstOrder.Theory.Models M nativeZF) {w Q R : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q) (hR : CutCarrier hM w Q R) :
-    ∃ I G one two three four F, ConstructionProbeLetters.Representatives R R I ∧ MapsTo I R G ∧
-      ConstructionCutArithmetic.Graph hM w Q R G ∧ ConstructionCutArithmetic.Laws R G ∧ Digits w one two three ∧
-      (Project.FirstOrderSemantics.reduct M).SuccessorOf four three ∧ (Project.FirstOrderSemantics.reduct M).mem four w ∧
-      MapsTo R R F ∧ ConstructionCutDivision.Graph hM w Q four R F ∧ ConstructionCutDivision.Laws F ∧ LinkLaws R G F := by
-  obtain ⟨I,G,hI,hG,hAdd,hAddLaws⟩ := ConstructionCutArithmetic.exists_graph hM hw hQ hR
-  obtain ⟨one,two,three,four,F,hd,hf,hfw,hF,hDiv,hDivLaws⟩ := ConstructionCutDivision.exists_quarter hM hw hQ hR
-  refine ⟨I,G,one,two,three,four,F,hI,hG,hAdd,hAddLaws,hd,hf,hfw,hF,hDiv,hDivLaws,?_⟩
-  intro a c hfc
-  have ha := ((hDiv a c).mp hfc).1
-  have hc := hF.2 a c hfc
-  obtain ⟨d,hdCut,hDouble⟩ := ConstructionCutArithmetic.exists_sum hM hw hQ ((hR c).mp hc) ((hR c).mp hc)
-  obtain ⟨e,heCut,hFour⟩ := ConstructionCutArithmetic.exists_sum hM hw hQ hdCut hdCut
-  have hdR := (hR d).mpr hdCut
-  have hcd := (hAdd c c d).mpr ⟨hc,hc,hDouble⟩
-  have hda := (hAdd d d e).mpr ⟨hdR,hdR,hFour⟩
-  have he := quarter_fourfold hM hw hQ hd hf hfw ((hR a).mp ha) ((hR c).mp hc) hdCut heCut
-    ((hDiv a c).mp hfc).2 hDouble hFour
-  have hda' : Product G d d a := he ▸ hda
-  refine ⟨d,hdR,hcd,hda',?_⟩
-  intro d' e' hd' he'
-  have heD := ConstructionProbeHomEvaluation.product_unique hM hG hd' hcd
-  subst d'
-  exact ConstructionProbeHomEvaluation.product_unique hM hG he' hda'
 
 end PPAC.Migration.ConstructionCutQuarterSum

@@ -31,9 +31,7 @@ theorem node_graph {m n} {Γ : Context m} (k : Nat) (tag : Expr n) (exprs : Fin 
     (ht : Derives Γ (graph tag w env t)) (hs : ∀ i, Derives Γ (graph (exprs i) w env (xs i)))
     (hy : Derives Γ (SyntaxNodeSyntax.node k w t xs y)) :
     Derives Γ (graph (Expr.node tag (List.ofFn exprs)) w env y) := by
-  let P := SyntaxNodeSyntax.nodeBody k w t xs y
-  let Δ := Context.add P (Context.image Formula.raise Γ)
-  apply Derives.exE (p := P) hy
+  obtain_object P := SyntaxNodeSyntax.nodeBody k w t xs y from hy in Δ : Γ
   have ht1 := of_eq (graph_rename tag w t env Fin.castSucc) (under ht P)
   have hs1 (i : Fin k) : Derives Δ (graph (exprs i) w.castSucc (fun j => (env j).castSucc) (xs i).castSucc) :=
     of_eq (graph_rename (exprs i) w (xs i) env Fin.castSucc) (under (hs i) P)
@@ -47,9 +45,7 @@ theorem constructor_graph {m n} {Γ : Context m} (k tag : Nat) (exprs : Fin k �
     (hs : ∀ i, Derives Γ (graph (exprs i) w env (xs i)))
     (hy : Derives Γ (SyntaxNodeSyntax.constructor k tag w xs y)) :
     Derives Γ (graph (Expr.node (.literal tag) (List.ofFn exprs)) w env y) := by
-  let T := SyntaxNodeSyntax.constructorBody k tag w xs y
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) hy
+  obtain_object T := SyntaxNodeSyntax.constructorBody k tag w xs y from hy in Δ : Γ
   have hs1 (i : Fin k) : Derives Δ (graph (exprs i) w.castSucc (fun j => (env j).castSucc) (xs i).castSucc) :=
     of_eq (graph_rename (exprs i) w (xs i) env Fin.castSucc) (under (hs i) T)
   have hT : Derives Δ T := .hyp (Or.inl rfl)

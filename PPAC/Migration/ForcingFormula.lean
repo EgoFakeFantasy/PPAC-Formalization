@@ -185,9 +185,6 @@ theorem of_dense (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
       ∃ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P ∧ MapRel R params r q ∧ Force R H params v P r phi) :
     Force R H params v P p phi := basic_of_dense hM hpre (toBasic phi) v p hp h
 
-theorem force_bot {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (params : Fin k → M.Carrier .set)
-    (v : Fin n → M.Carrier .set) (P p : M.Carrier .set) : Force R H params v P p .bot ↔ False := Iff.rfl
-
 theorem force_mem {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (params : Fin k → M.Carrier .set)
     (v : Fin n → M.Carrier .set) (P p : M.Carrier .set) (x y : Fin n) :
     Force R H params v P p (.mem x y) ↔ Forces false R params P (v x) (v y) p := Iff.rfl
@@ -318,64 +315,5 @@ theorem tuple_congr (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (hp : (Definitional.Project.FirstOrderSemantics.reduct M).mem p P)
     (he : ∀ i, Forces true R params P (v i) (w i) p) : Force R H params v P p phi ↔ Force R H params w P p phi :=
   basic_tuple_congr hM hpre (toBasic phi) v w p hp he
-
-def dense {k n m : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (rho : Fin k → Fin m)
-    (v : Fin n → Fin m) (P p : Fin m) (phi : Formula n) : Formula m :=
-  .all ((Formula.mem (Fin.last m) P.castSucc).imp
-    ((ReplacementPredicates.rel R (paramsUp rho) (Fin.last m) p.castSucc).imp
-      (.ex ((Formula.mem (Fin.last (m+1)) P.castSucc.castSucc).conj
-        ((ReplacementPredicates.rel R (paramsUp (paramsUp rho)) (Fin.last (m+1)) (Fin.last m).castSucc).conj
-          (formula R H (paramsUp (paramsUp rho)) (fun i => (v i).castSucc.castSucc)
-            P.castSucc.castSucc (Fin.last (m+1)) phi))))))
-
-theorem dense_semantics {k n m : Nat} (env : Fin m → M.Carrier .set) (R : Formula (k+2)) (H : Formula (k+1))
-    (rho : Fin k → Fin m) (v : Fin n → Fin m) (P p : Fin m) (phi : Formula n) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem env (dense R H rho v P p phi) ↔
-      ∀ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q (env P) → MapRel R (fun i => env (rho i)) q (env p) →
-        ∃ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r (env P) ∧ MapRel R (fun i => env (rho i)) r q ∧
-          Force R H (fun i => env (rho i)) (fun i => env (v i)) (env P) r phi := by
-  simp only [dense,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),formula_semantics (M := M),
-    paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
-
-def monotoneSentence {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (v : Fin n → Fin k)
-    (P p q : Fin k) (phi : Formula n) : Source.Sentence :=
-  ((ForcingAtomicBasic.preorder R id P).imp ((Formula.mem p P).imp ((Formula.mem q P).imp
-    ((ReplacementPredicates.rel R id q p).imp ((formula R H id v P p phi).imp (formula R H id v P q phi)))))).close
-
-def denseSentence {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (v : Fin n → Fin k)
-    (P p : Fin k) (phi : Formula n) : Source.Sentence :=
-  ((ForcingAtomicBasic.preorder R id P).imp ((Formula.mem p P).imp
-    ((dense R H id v P p phi).imp (formula R H id v P p phi)))).close
-
-theorem monotone_models {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (v : Fin n → Fin k)
-    (P p q : Fin k) (phi : Formula n) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (monotoneSentence R H v P p q phi)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hpre hp hq hqp h
-  exact (formula_semantics (M := M) env R H id v P q phi).mpr
-    (mono hM ((ForcingAtomicBasic.preorder_semantics (M := M) env R id P).mp hpre) phi (fun i => env (v i)) hp hq
-      ((ForcingMapConditions.rel_semantics (M := M) env R id q p).mp hqp)
-      ((formula_semantics (M := M) env R H id v P p phi).mp h))
-
-theorem dense_models {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (v : Fin n → Fin k)
-    (P p : Fin k) (phi : Formula n) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (denseSentence R H v P p phi)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hpre hp h
-  exact (formula_semantics (M := M) env R H id v P p phi).mpr
-    (of_dense hM ((ForcingAtomicBasic.preorder_semantics (M := M) env R id P).mp hpre) phi (fun i => env (v i)) hp
-      ((dense_semantics (M := M) env R H id v P p phi).mp h))
-
-theorem monotone_kernel_certificate {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (v : Fin n → Fin k)
-    (P p q : Fin k) (phi : Formula n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (monotoneSentence R H v P p q phi)) :=
-  ModelTransfer.derives (fun _ hM => monotone_models R H v P p q phi hM)
-
-theorem dense_kernel_certificate {k n : Nat} (R : Formula (k+2)) (H : Formula (k+1)) (v : Fin n → Fin k)
-    (P p : Fin k) (phi : Formula n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (denseSentence R H v P p phi)) :=
-  ModelTransfer.derives (fun _ hM => dense_models R H v P p phi hM)
 
 end PPAC.Migration.ForcingFormula

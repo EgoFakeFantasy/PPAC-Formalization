@@ -30,8 +30,7 @@ theorem with_reification_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence 
   refine eliminate_objects hZ 1 (fun r i => SyntaxIdentityMapSyntax.identityCode (r w) (r A) (i 0))
     (SyntaxIdentityCode.exists_code hZ w A hw hA) out ?_
   intro l Δ r i hZ1 lift hI
-  have hw1 := of_eq (omega_rename w r) (lift hw)
-  have hJ1 := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w z J r) (lift hJ)
+  move_facts lift with [hw => hw1, hJ => hJ1 : SyntaxIdentityMapSyntax.identityCode_rename]
   have he := IndexTermImageEnvironment.exists_environment hZ1 (r w) (i 0) (r J) (r A) (r z) (r A) (r z)
     hw1 (SyntaxIdentityCode.map_code _ _ _ hI) (SyntaxIdentityCode.map_code _ _ _ hJ1)
   refine eliminate_objects hZ1 2 (fun s uv => IndexTermImageCodeSyntax.environment
@@ -129,9 +128,7 @@ theorem direct_query_of_term_outputs {m} {Γ : Context m} (hZ : ZFContext.Eviden
     (r z) (r b) (r raw) (v 0)) (SyntaxMixedFormulaOutputInduction.actual_exists hZ _ _ _ _ _ _ _ _ hw
       (.conjI typed tables)) out ?_
   intro l Δ r v zf move direct
-  have h₀ := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move first)
-  have h₁ := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move second)
-  have omega' := of_eq (omega_rename _ r) (move hw)
+  move_facts move with [first => h₀ : substituted_rename, second => h₁ : substituted_rename, hw => omega']
   have same : Derives Δ (.equal (r output) (v 0)) := by
     refine cancel_two_instantiation_steps zf (r w) (r b) (r a) (r f) (r B) (r F) (r z)
       (r L) (r R) (r T) (r S) (r D) (r E)

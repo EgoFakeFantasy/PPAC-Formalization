@@ -2,12 +2,11 @@
 intersections / copies_hasConeJoins. Reuse the EXISTING generic left_mul_dvd_iff
 and old ConditionalJoins. The overlap relation itself is used, no closure.
 Consumer: original Merger Word conditional-join construction. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerWordCancellation
 
 namespace PPAC.Migration.ConstructionMergerCopyCones
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionMergerRelations (Prescription Start product_range)
 open ConstructionMergerCopies (Copies Projection EqualityLaw copy_eq_iff copy_injective representative)
 open ConstructionMergerAction (CopyLaw RightFreeAction)
@@ -22,11 +21,7 @@ open ConstructionMergerWordProduct (Laws)
 open ForcingDiagramOrder (Product product product_semantics)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Reaches (D A z v : M.Carrier .set) : Prop :=
   ∃ m, (Project.FirstOrderSemantics.reduct M).mem m D ∧ Product A z m v
@@ -55,11 +50,6 @@ theorem exists_cone_residual {D mul e x a c ac : M.Carrier .set}
     exact hCanc.mp ((hJoin atv (product_range hm ha ht hat)).mp ⟨hxt,⟨t,ht,hat⟩⟩)
   · intro hrt
     exact ((hJoin atv (product_range hm ha ht hat)).mpr (hCanc.mpr hrt)).1
-
-theorem reaches_refl {D L mul e A z : M.Carrier .set}
-    (hm : LeftCancelMonoid D mul e) (hFree : RightFreeAction mul e L A)
-    (hz : (Project.FirstOrderSemantics.reduct M).mem z L) : Reaches D A z z :=
-  ⟨e,hm.1.1,hFree.1 z hz⟩
 
 theorem reaches_trans {D L mul e A z v c : M.Carrier .set}
     (hm : LeftCancelMonoid D mul e) (hFree : RightFreeAction mul e L A)
@@ -198,35 +188,9 @@ def reaches {m0 : Nat} (D A z v : Fin m0) : Project.Formula 1 m0 :=
   (.existsE (.conj (.mem (.bound 0) (.bound D.succ)) (ProjectSyntax.encode id (ForcingDiagramOrder.product
   A.succ z.succ 0 v.succ))))
 
-theorem reaches_freeClosed {m0 : Nat} (D A z v : Fin m0) : (reaches D A z v).FreeClosed := by
-  simp -implicitDefEqProofs [reaches,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem reaches_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (D A z v : Fin m0) :
-    Project.Formula.satisfies env (reaches D A z v) ↔ Reaches (env.bound D) (env.bound A) (env.bound z) (env.bound v) := by
-  simp only [reaches,Reaches,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M)]
-  rfl
-
-def hasConeJoins {m0 : Nat} (D L A : Fin m0) : Project.Formula 1 m0 :=
-  (.forallE (.forallE (.forallE (.imp (.mem (.bound 2) (.bound L.succ.succ.succ)) (.imp (.mem (.bound 1)
-  (.bound L.succ.succ.succ)) (.imp (.mem (.bound 0) (.bound L.succ.succ.succ)) (.imp (reaches
-  D.succ.succ.succ A.succ.succ.succ 2 0) (.imp (reaches D.succ.succ.succ A.succ.succ.succ 1 0) (.existsE
-  (.conj (.mem (.bound 0) (.bound L.succ.succ.succ.succ)) (.forallE (.imp (.mem (.bound 0) (.bound
-  L.succ.succ.succ.succ.succ)) (.iff (.conj (reaches D.succ.succ.succ.succ.succ A.succ.succ.succ.succ.succ 4
-  0) (reaches D.succ.succ.succ.succ.succ A.succ.succ.succ.succ.succ 3 0)) (reaches
-  D.succ.succ.succ.succ.succ A.succ.succ.succ.succ.succ 1 0))))))))))))))
-
-theorem hasConeJoins_freeClosed {m0 : Nat} (D L A : Fin m0) : (hasConeJoins D L A).FreeClosed := by
-  simp -implicitDefEqProofs [hasConeJoins,Definitional.Formula.FreeClosed,reaches_freeClosed]
-
-theorem hasConeJoins_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (D L A : Fin m0) :
-    Project.Formula.satisfies env (hasConeJoins D L A) ↔ HasConeJoins (env.bound D) (env.bound L) (env.bound A) := by
-  simp only [hasConeJoins,HasConeJoins,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,reaches_semantics hM]
-  rfl
+interpret_project_formula reaches {m0} (D A z v) ↔ Reaches
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M)]
 
 theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e P zero : M.Carrier .set}

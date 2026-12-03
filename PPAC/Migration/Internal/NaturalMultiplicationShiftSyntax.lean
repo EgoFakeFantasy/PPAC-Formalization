@@ -11,9 +11,8 @@ def property {m} (w a b n : Fin m) : Formula m := .all (.all
       (product w.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))))))
 def matrix : Formula 4 := property 0 1 2 3
 
-theorem property_rename {m k} (w a b n : Fin m) (r : Fin m → Fin k) :
-    (property w a b n).rename r = property (r w) (r a) (r b) (r n) := by
-  simp only [property, Formula.rename, product_rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename property {m k} (w a b n) with r using
+  [Formula.rename, product_rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {m} (ρ : Fin 3 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) (ρ 2) x := by
   have h0 : Fin.lastCases x ρ (0 : Fin 4) = ρ 0 := by

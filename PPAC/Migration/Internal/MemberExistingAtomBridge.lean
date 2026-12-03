@@ -13,9 +13,7 @@ theorem to_existing {m} {Γ : Context m} (_hZ : ZFContext.Evidence Γ)
     (hMaps : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w a b c d R S))
     (hp : Derives Γ (MemberProgramSyntax.returned w R S c d s x y q)) :
     Derives Γ (FormulaTransformAtomSyntax.membership w R S a b c d n q) := by
-  let B := MemberProgramSyntax.body w R S c d s x y q
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 B _ hp
+  obtain_objects 2, B := MemberProgramSyntax.body w R S c d s x y q from hp in Δ : Γ
   have lift {p : Formula m} (h : Derives Γ p) : Derives Δ (p.rename (old 2)) := HornBinderRules.under_body 2 h B
   have hs1 : Derives Δ (SyntaxAtomSyntax.zeroScalar (old 2 w) (old 2 s)) := of_eq (SyntaxAtomSyntax.zeroScalar_rename w s (old 2)) (lift hs)
   have hn1 : Derives Δ (SyntaxAtomSyntax.memberCode (old 2 w) (old 2 s) (old 2 x) (old 2 y) (old 2 n)) := of_eq (SyntaxAtomSyntax.memberCode_rename w s x y n (old 2)) (lift hn)
@@ -37,12 +35,9 @@ theorem from_existing {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hn : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n))
     (hp : Derives Γ (FormulaTransformAtomSyntax.membership w R S a b c d n q)) :
     Derives Γ (MemberProgramSyntax.returned w R S c d s x y q) := by
-  let B := FormulaTransformAtomSyntax.membershipBody w R S a b c d n q
-  let Δ := Context.add B (raisedContext 5 Γ)
-  apply HornBinderRules.eliminate_many 5 B _ hp
+  obtain_objects 5, B := FormulaTransformAtomSyntax.membershipBody w R S a b c d n q from hp in Δ : Γ
   have hZ1 := HornBinderRules.zf_body 5 hZ B
-  have hw1 : Derives Δ (omega (old 5 w)) := of_eq (omega_rename w (old 5)) (HornBinderRules.under_body 5 hw B)
-  have hn1 : Derives Δ (SyntaxAtomSyntax.memberCode (old 5 w) (old 5 s) (old 5 x) (old 5 y) (old 5 n)) := of_eq (SyntaxAtomSyntax.memberCode_rename w s x y n (old 5)) (HornBinderRules.under_body 5 hn B)
+  move_facts (HornBinderRules.under_body 5 · B) with [hw => hw1, hn => hn1 : SyntaxAtomSyntax.memberCode_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hSource := Derives.conjL (Derives.conjR hB)
   have hSymbol := SyntaxNodeInjective.constructor_input_eq hZ1 3 2 2 (old 5 w) (SyntaxAtomSyntax.three (slot 5 0) (slot 5 1) (slot 5 2)) (SyntaxAtomSyntax.three (old 5 s) (old 5 x) (old 5 y)) (old 5 n) 0 hw1 hSource hn1

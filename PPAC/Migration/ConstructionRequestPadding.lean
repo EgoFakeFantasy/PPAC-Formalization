@@ -2,22 +2,17 @@
 The SAME complete partial start graph is padded on ALL internal omega pairs.
 Option tags distinguish missing rows from actual starts, INCLUDING diagonals.
 Consumer: ConstructionRequestCardinality, not a byte/reader backend. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionRequestCarrier
 import PPAC.Migration.ExistingCardinalBounds
 import YesMetaZFC.SetTheory.Card.Arithmetic.Basic
 
 namespace PPAC.Migration.ConstructionRequestPadding
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo Small)
 open ConstructionRequestCarrier (WellFormed)
 open ConstructionMergerRelations (Prescription)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Value (zero one P key value : M.Carrier .set) : Prop :=
   (∃ ab, PureKuratowski.PairMember M key ab P ∧ PureKuratowski.Code M value one ab) ∨
@@ -64,18 +59,10 @@ def padValue {m : Nat} (zero one P key value : Fin m) : Project.Formula 1 m :=
   (.existsE (ProjectSyntax.encode id (Source.SetLanguage.edge P.succ key.succ (0 : Fin (m+1))))))
   (PureKuratowskiProject.code (.bound value) (.bound zero) (.bound zero))))
 
-theorem padValue_freeClosed {m : Nat} (zero one P key value : Fin m) :
-    (padValue zero one P key value).FreeClosed := by
-  simp -implicitDefEqProofs [padValue,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,PureKuratowskiProject.code]
-
-theorem padValue_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (zero one P key value : Fin m) :
-    Project.Formula.satisfies env (padValue zero one P key value) ↔ Value (env.bound zero) (env.bound one) (env.bound P) (env.bound key) (env.bound value) := by
-  simp only [padValue,Value,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,Project.Formula.satisfies_disj_iff,KuratowskiZF.code_correct hM]
-  rfl
+interpret_project_formula padValue {m} (zero one P key value) ↔ Value
+  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    KuratowskiZF.code_correct hM]
 
 
 def padding {m : Nat} (WW zero one P f : Fin m) : Project.Formula 1 m :=
@@ -83,18 +70,11 @@ def padding {m : Nat} (WW zero one P f : Fin m) : Project.Formula 1 m :=
   Fin (m+2)))) (.conj (.mem (.bound (1 : Fin (m+2))) (.bound WW.succ.succ)) (padValue zero.succ.succ
   one.succ.succ P.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)))))))
 
-theorem padding_freeClosed {m : Nat} (WW zero one P f : Fin m) :
-    (padding WW zero one P f).FreeClosed := by
-  simp -implicitDefEqProofs [padding,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,padValue_freeClosed]
-
-theorem padding_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (WW zero one P f : Fin m) :
-    Project.Formula.satisfies env (padding WW zero one P f) ↔ Padding (env.bound WW) (env.bound zero) (env.bound one) (env.bound P) (env.bound f) := by
-  simp only [padding,Padding,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,padValue_semantics hM]
-  rfl
+interpret_project_formula padding {m} (WW zero one P f) ↔ Padding
+  closed_with [ProjectSyntax.freeClosed, padValue_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    padValue_semantics hM]
 
 
 theorem exists_padding (hM : FirstOrder.Theory.Models M nativeZF)

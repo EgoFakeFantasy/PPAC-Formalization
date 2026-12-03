@@ -29,10 +29,7 @@ theorem full_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w 
   have hm := SyntaxNumeralMembers.member_iff hZ k l i hn
   have he := StructuralListFieldGraphSyntax.law_at w n l g i y (.conjR (.conjR hg))
   apply Derives.conjI
-  · apply Derives.impI
-    let E := edge g i y
-    let Δ := Context.add E Γ
-    have hE : Derives Δ E := .hyp (Or.inl rfl)
+  · assume_object E : edge g i y in_context Δ := Γ with_fact hE
     have hb := Derives.impE (add (.conjL hm) E) (.conjL (.impE (add (.conjL he) E) hE))
     have hh : Derives Δ ((below k i).imp (positions k xs i y)) := by
       apply below_imp k i (positions k xs i y)
@@ -45,9 +42,7 @@ theorem full_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (w 
     exact .impE hh hb
   · apply positions_imp k xs i y (edge g i y)
     intro j
-    apply Derives.impI
-    let P := (numeral j.val i).conj (.equal y (xs j))
-    have hP : Derives (Context.add P Γ) P := .hyp (Or.inl rfl)
+    assume_object P : (numeral j.val i).conj (.equal y (xs j)) with_fact hP
     have hv := edge_at (ZFContext.add hZ P) k w xs n l g j i y
       (add hw P) (add hf P) (add hl P) (add hg P) (.conjL hP)
     exact .impE (.conjR hv) (.conjR hP)
@@ -56,8 +51,7 @@ def graphLaw {m} (k : Nat) (xs : Fin k → Fin m) (g : Fin m) : Formula m := .al
   ((edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
     (positions k (fun j => (xs j).castSucc.castSucc) (Fin.last m).castSucc (Fin.last (m+1)))))
 
-theorem graphLaw_rename {m n} (k : Nat) (xs : Fin k → Fin m) (g : Fin m) (r : Fin m → Fin n) :
-    (graphLaw k xs g).rename r = graphLaw k (fun j => r (xs j)) (r g) := by
+derive_rename graphLaw {m n} (k : Nat) (xs : Fin k → Fin m) (g : Fin m) (r : Fin m → Fin n) by
   simp only [graphLaw, Formula.iff, Formula.rename, edge_rename, positions_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 

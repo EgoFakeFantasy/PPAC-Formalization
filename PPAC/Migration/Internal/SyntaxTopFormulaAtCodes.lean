@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.SyntaxTopCodedEnvironmentFiber
+import PPAC.Migration.Internal.SyntaxTopCodedEnvironmentFields
 import PPAC.Migration.Internal.SyntaxMixedFormulaEndpoints
 
 /-! 真实首槽数值环境接入全内部混合公式替换的实际输出纤维；原操作数值quotation另行证明。 -/

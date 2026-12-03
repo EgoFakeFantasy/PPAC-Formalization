@@ -5,21 +5,15 @@ inverse/composition proofs. No new action or quotient kernel. -/
 import PPAC.Migration.ConstructionGermPatternStability
 
 namespace PPAC.Migration.ConstructionGermRowCovariance
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo Injection)
 open ForcingConditionGraphs (Permutation CompositionGraph)
 open ForcingCohenCoordinates (Cartesian)
 open ConstructionCohenCompatibility (Entry Moved)
 open ConstructionGermRawPattern (Value Slice Sequence At RawPattern)
 open ConstructionGermComplete (Complete)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem entry_at_code (hM : FirstOrder.Theory.Models M nativeZF) {p i k b a : M.Carrier .set}
     (ha : PureKuratowski.Code M a i k) : Entry p i k b ↔ PureKuratowski.PairMember M a b p := by
@@ -112,20 +106,6 @@ theorem sequence_moved
   · rintro ⟨hs,hEdge⟩
     exact ⟨hs,fun n F => (hEdge n F).trans (and_congr Iff.rfl (slice_moved hDet hpi hg hComp hMove).symm)⟩
 
-theorem rawPattern_moveRows (hM : FirstOrder.Theory.Models M nativeZF)
-    {w N X I alpha B A E det pi g product R U pr P Q : M.Carrier .set}
-    (hDet : MapsTo X I det) (hpi : Permutation I pi) (hg : MapsTo I I g)
-    (hComp : CompositionGraph I pi g product) (hMove : Moved pi R U)
-    (hP : RawPattern w N alpha B A E det g R pr P) (hQ : RawPattern w N alpha B A E det product U pr Q) : P = Q := by
-  apply Structure.IsSetRelation.eq_of_pairMember_iff (ModelTransfer.project_models_iff.mp hM).1
-    ((ForcingSupportSize.native_mapsTo hM N E P).mp hP.1).1.1
-    ((ForcingSupportSize.native_mapsTo hM N E Q).mp hQ.1).1.1
-  intro delta e
-  apply (hP.2 delta e).trans
-  apply Iff.trans _ (hQ.2 delta e).symm
-  apply and_congr Iff.rfl
-  exact exists_congr (fun s => and_congr (sequence_moved hDet hpi hg hComp hMove) Iff.rfl)
-
 theorem complete_permute (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I mul unit q root H N det alpha pi p r : M.Carrier .set}
     (hm : ForcingDiagramPoset.LeftCancelMonoid D mul unit)
@@ -146,59 +126,5 @@ theorem complete_permute (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨d,x,y,v,hdn,hdx,hxy,hyb⟩ := hAssigned n hn hbn b hb
   obtain ⟨_,z,hxz,hzy⟩ := (hComp x y).mp hxy
   exact ⟨d,x,z,v,hdn,hdx,hxz,(hMove z b v).mpr ⟨y,(hInv y z).mpr hzy,hyb⟩⟩
-
-def rowsSentence {m : Nat} (I K C B lo hi pi p q R U : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian I K C)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I pi)) (.imp (ConstructionCohenCompatibility.moved pi p q) (.imp (ConstructionCohenRows.rows C B lo hi p R) (.imp (ConstructionCohenRows.rows C B lo hi q U) (ConstructionCohenCompatibility.moved pi R U))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionCohenCompatibility.moved_freeClosed,ConstructionCohenRows.rows_freeClosed]
-
-theorem rows_models {m : Nat} (I K C B lo hi pi p q R U : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (rowsSentence I K C B lo hi pi p q R U)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (rowsSentence I K C B lo hi pi p q R U)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionCohenCompatibility.moved_semantics hM,ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingConditionGraphs.permutation_semantics (M := M),ConstructionCohenRows.rows_semantics hM]
-  exact rows_permute hM
-
-theorem rows_kernel_certificate {m : Nat} (I K C B lo hi pi p q R U : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (rowsSentence I K C B lo hi pi p q R U)) :=
-  ModelTransfer.derives (fun _ hM => rows_models I K C B lo hi pi p q R U hM)
-
-def rawSentence {m : Nat} (w N X I alpha B A E det pi g product R U pr P Q : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo det X I)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I pi)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo g I I)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph I pi g product)) (.imp (ConstructionCohenCompatibility.moved pi R U) (.imp (ConstructionGermRawPattern.rawPattern w N alpha B A E det g R pr P) (.imp (ConstructionGermRawPattern.rawPattern w N alpha B A E det product U pr Q) (Project.Formula.extensionalEq (.bound P) (.bound Q)))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionCohenCompatibility.moved_freeClosed,Project.Formula.extensionalEq,ConstructionGermRawPattern.rawPattern_freeClosed]
-
-theorem raw_models {m : Nat} (w N X I alpha B A E det pi g product R U pr P Q : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (rawSentence w N X I alpha B A E det pi g product R U pr P Q)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (rawSentence w N X I alpha B A E det pi g product R U pr P Q)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionCohenCompatibility.moved_semantics hM,ForcingSupportSize.mapsTo_semantics (M := M),ForcingConditionGraphs.permutation_semantics (M := M),ForcingConditionGraphs.compositionGraph_semantics (M := M),ConstructionGermRawPattern.rawPattern_semantics hM,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound]
-  exact rawPattern_moveRows hM
-
-theorem raw_kernel_certificate {m : Nat} (w N X I alpha B A E det pi g product R U pr P Q : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (rawSentence w N X I alpha B A E det pi g product R U pr P Q)) :=
-  ModelTransfer.derives (fun _ hM => raw_models w N X I alpha B A E det pi g product R U pr P Q hM)
-
-def completeSentence {m : Nat} (w D I mul unit q root H N det alpha pi p r : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid D mul unit)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins D mul) (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q D I)) (.imp (ConstructionGermCosets.carrier D I mul q root H) (.imp (.mem (.bound pi) (.bound H)) (.imp (ConstructionCohenCompatibility.moved pi p r) (.imp (ConstructionGermComplete.complete w H N det alpha p) (ConstructionGermComplete.complete w H N det alpha r))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionCohenCompatibility.moved_freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionGermCosets.carrier_freeClosed,ConstructionGermComplete.complete_freeClosed]
-
-theorem complete_models {m : Nat} (w D I mul unit q root H N det alpha pi p r : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (completeSentence w D I mul unit q root H N det alpha pi p r)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (completeSentence w D I mul unit q root H N det alpha pi p r)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionCohenCompatibility.moved_semantics hM,ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ForcingSupportSize.injection_semantics (M := M),ConstructionGermCosets.carrier_semantics hM,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,ConstructionGermComplete.complete_semantics hM]
-  exact complete_permute hM
-
-theorem complete_kernel_certificate {m : Nat} (w D I mul unit q root H N det alpha pi p r : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (completeSentence w D I mul unit q root H N det alpha pi p r)) :=
-  ModelTransfer.derives (fun _ hM => complete_models w D I mul unit q root H N det alpha pi p r hM)
 
 end PPAC.Migration.ConstructionGermRowCovariance

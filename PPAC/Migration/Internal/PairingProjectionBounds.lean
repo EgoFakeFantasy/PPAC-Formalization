@@ -10,9 +10,7 @@ theorem of_eq {m} {Γ : Context m} {p q : Formula m} (he : p = q) (hp : Derives 
 
 theorem selected_bound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (raw head : Bool) (w x y : Fin m)
     (hw : Derives Γ (omega w)) (hy : Derives Γ (selected raw head w x y)) : Derives Γ (below y x) := by
-  let B := body raw head w.castSucc x.castSucc y.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hy
+  obtain_object B := body raw head w.castSucc x.castSucc y.castSucc (Fin.last m) from hy in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)

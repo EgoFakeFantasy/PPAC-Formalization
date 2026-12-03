@@ -10,20 +10,11 @@ def get {m} (w n i y : Fin m) : Formula m := .ex
 def existsGet {m} (w n i : Fin m) : Formula m := .ex
   ((Formula.mem (Fin.last m) w.castSucc).conj (get w.castSucc n.castSucc i.castSucc (Fin.last m)))
 
-def fiber {m} (w n i : Fin m) : Formula m := .ex
-  (((Formula.mem (Fin.last m) w.castSucc).conj (get w.castSucc n.castSucc i.castSucc (Fin.last m))).conj (.all
-    ((get w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))).imp (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
+derive_rename get {m k} (w n i y) with s using
+  [Formula.rename, iteration_rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem get_rename {m k} (w n i y : Fin m) (s : Fin m → Fin k) :
-    (get w n i y).rename s = get (s w) (s n) (s i) (s y) := by
-  simp only [get, Formula.rename, iteration_rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem existsGet_rename {m k} (w n i : Fin m) (s : Fin m → Fin k) :
-    (existsGet w n i).rename s = existsGet (s w) (s n) (s i) := by
-  simp only [existsGet, Formula.rename, get_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem fiber_rename {m k} (w n i : Fin m) (s : Fin m → Fin k) : (fiber w n i).rename s = fiber (s w) (s n) (s i) := by
-  simp only [fiber, Formula.rename, get_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsGet {m k} (w n i) with s using
+  [Formula.rename, get_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_get {m} {Γ : Context m} (w n i y t : Fin m)
     (ht : Derives Γ (iteration false w n i t)) (hy : Derives Γ (step true w t y)) : Derives Γ (get w n i y) := by

@@ -15,12 +15,9 @@ theorem binary_rejected {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag k
     (w mode depth parameter s x y n q : Fin m) (hw : Derives Γ (omega w))
     (hn : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n))
     (he : Derives Γ (binaryCase tag kind w mode depth parameter n q)) : Derives Γ .bot := by
-  let B := binaryBody tag kind w mode depth parameter n q
-  let Δ := Context.add B (raisedContext 4 Γ)
-  apply HornBinderRules.eliminate_many 4 B _ he
+  obtain_objects 4, B := binaryBody tag kind w mode depth parameter n q from he in Δ : Γ
   have hZ1 := HornBinderRules.zf_body 4 hZ B
-  have hw1 : Derives Δ (omega (old 4 w)) := of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 hw B)
-  have hn1 : Derives Δ (SyntaxAtomSyntax.memberCode (old 4 w) (old 4 s) (old 4 x) (old 4 y) (old 4 n)) := of_eq (SyntaxAtomSyntax.memberCode_rename w s x y n (old 4)) (HornBinderRules.under_body 4 hn B)
+  move_facts (HornBinderRules.under_body 4 · B) with [hw => hw1, hn => hn1 : SyntaxAtomSyntax.memberCode_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact SyntaxConstructors.disjoint hZ1 2 3 tag 2 hne (old 4 w) (SyntaxAtomSyntax.two (slot 4 0) (slot 4 1)) (SyntaxAtomSyntax.three (old 4 s) (old 4 x) (old 4 y)) (old 4 n) hw1 (.conjL (.conjL hB)) hn1
 
@@ -28,12 +25,9 @@ theorem unary_rejected {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : 
     (w mode depth parameter s x y n q : Fin m) (hw : Derives Γ (omega w))
     (hn : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n))
     (he : Derives Γ (unaryCase tag w mode depth parameter n q)) : Derives Γ .bot := by
-  let B := unaryBody tag w mode depth parameter n q
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 B _ he
+  obtain_objects 2, B := unaryBody tag w mode depth parameter n q from he in Δ : Γ
   have hZ1 := HornBinderRules.zf_body 2 hZ B
-  have hw1 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw B)
-  have hn1 : Derives Δ (SyntaxAtomSyntax.memberCode (old 2 w) (old 2 s) (old 2 x) (old 2 y) (old 2 n)) := of_eq (SyntaxAtomSyntax.memberCode_rename w s x y n (old 2)) (HornBinderRules.under_body 2 hn B)
+  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw1, hn => hn1 : SyntaxAtomSyntax.memberCode_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact SyntaxConstructors.disjoint hZ1 1 3 tag 2 hne (old 2 w) (fun _ => slot 2 0) (SyntaxAtomSyntax.three (old 2 s) (old 2 x) (old 2 y)) (old 2 n) hw1 (.conjL (.conjL hB)) hn1
 
@@ -41,11 +35,8 @@ theorem binder_rejected {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag :
     (w mode depth parameter s x y n q : Fin m) (hw : Derives Γ (omega w))
     (hn : Derives Γ (SyntaxAtomSyntax.memberCode w s x y n))
     (he : Derives Γ (binderCase tag w mode depth parameter n q)) : Derives Γ .bot := by
-  let B := binderBody tag w mode depth parameter n q
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) he
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hn1 : Derives Δ (SyntaxAtomSyntax.memberCode w.castSucc s.castSucc x.castSucc y.castSucc n.castSucc) := of_eq (SyntaxAtomSyntax.memberCode_rename w s x y n Fin.castSucc) (under hn B)
+  obtain_object B := binderBody tag w mode depth parameter n q from he in Δ : Γ
+  move_facts (under · B) with [hw => hw1, hn => hn1 : SyntaxAtomSyntax.memberCode_rename]
   exact unary_rejected (ZFContext.under hZ B) tag hne w.castSucc mode.castSucc (Fin.last m) parameter.castSucc s.castSucc x.castSucc y.castSucc n.castSucc q.castSucc hw1 hn1 (.conjR (.hyp (Or.inl rfl)))
 
 theorem outcomes_iff_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)

@@ -6,17 +6,11 @@ import PPAC.Migration.ConstructionTowerIteration
 import YesMetaZFC.SetTheory.Ord.OrderType
 
 namespace PPAC.Migration.ForcingOrdinalRanks
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingConditionGraphs (FunctionOn)
 open ForcingMapConditions (MapRel)
 open ForcingCollectedName (Collected)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The source collect step, using the exact domain of its internal history. -/
 def Step {n : Nat} (R : Source.Formula (n+2)) (env : Fin n → M.Carrier .set)
@@ -221,12 +215,6 @@ def Names (P X history : M.Carrier .set) : Prop :=
 def names {m : Nat} (P X history : Fin m) : Source.Formula m :=
   .all ((Source.Formula.mem (Fin.last m) X.castSucc).imp (nameAt P.castSucc history.castSucc (Fin.last m)))
 
-theorem names_semantics {m : Nat} (env : Fin m → M.Carrier .set) (P X history : Fin m) :
-    Source.Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (names P X history) ↔
-      Names (env P) (env X) (env history) := by
-  simp only [names,Names,Source.Formula.Realize,nameAt_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-
 /-- Internal wellorder induction, justified by a separated counterexample SET. -/
 theorem ranks_names (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     {R : Source.Formula (n+2)} {env : Fin n → M.Carrier .set}
@@ -312,41 +300,5 @@ theorem ranks_semantics {n m : Nat} (R : Source.Formula (n+2)) (rho : Fin n → 
     Fin.lastCases_last,Fin.lastCases_castSucc]
   exact ⟨fun h => ⟨h.1,fun a value ha hv z => ⟨(h.2 a ha value hv z).1,(h.2 a ha value hv z).2⟩⟩,
     fun h => ⟨h.1,fun a ha value hv z => ⟨(h.2 a value ha hv z).mp,(h.2 a value ha hv z).mpr⟩⟩⟩
-
-/-- Pure-membership existence of the actual rank graph and its selection type.
-Names are proved by internal induction. HS/fixation and forcing are subsequent consumers. -/
-def constructionSentence {n m : Nat} (R : Source.Formula (n+2)) (rho : Fin n → Fin m)
-    (X order P : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp
-    (Project.Formula.isSetCodedWellOrder PureKuratowskiProject.convention (.bound order) (.bound X))
-    (.existsE (.existsE (.conj
-      (ProjectSyntax.encode id (ranks R (fun i => (rho i).succ.succ)
-        X.succ.succ order.succ.succ P.succ.succ 1))
-      (.conj (ProjectSyntax.encode id (ForcingCollectedName.collected R (fun i => (rho i).succ.succ)
-        X.succ.succ 1 P.succ.succ 0)) (.conj
-        (ProjectSyntax.encode id (names P.succ.succ X.succ.succ 1))
-        (ProjectSyntax.encode id (ForcingNames.isName P.succ.succ 0))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem construction_models {n m : Nat} (R : Source.Formula (n+2)) (rho : Fin n → Fin m)
-    (X order P : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence R rho X order P)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_isSetCodedWellOrder_iff (KuratowskiZF.interpretation hM),Project.Term.eval_bound,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ranks_semantics (M := M),ForcingCollectedName.collected_semantics (M := M),
-    names_semantics (M := M),ForcingNames.isName_semantics (M := M)]
-  exact fun hOrder => ranks_and_type_exists hM R (fun i => bound (rho i)) (bound P) hOrder
-
-theorem construction_kernel_certificate {n m : Nat} (R : Source.Formula (n+2)) (rho : Fin n → Fin m)
-    (X order P : Fin m) : FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (constructionSentence R rho X order P)) :=
-  ModelTransfer.derives (fun _ hM => construction_models R rho X order P hM)
 
 end PPAC.Migration.ForcingOrdinalRanks

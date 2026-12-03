@@ -47,18 +47,6 @@ def selection {m} (A P F : Fin m) : Project.Formula 1 m :=
       (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 1) .newest (.bound F.succ.succ))
       (candidate A.succ.succ 1 0))))
 
-theorem selection_freeClosed {m} (A P F : Fin m) : (selection A P F).FreeClosed := by
-  simp -implicitDefEqProofs [selection,Definitional.Formula.FreeClosed,candidate_freeClosed]
-
-theorem selection_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m}
-    (ρ : Env (Project.FirstOrderSemantics.reduct M) m) (A P F : Fin m) :
-    Project.Formula.satisfies ρ (selection A P F) ↔ Selection (ρ.bound A) (ρ.bound P) (ρ.bound F) := by
-  simp only [selection,Selection,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_isFunctionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),candidate_semantics hM]
-  exact and_congr (ForcingSupportSize.native_mapsTo hM _ _ _).symm Iff.rfl
-
 theorem exists_selection (hM : FirstOrder.Theory.Models M nativeZF)
     (hZFC : (Project.FirstOrderSemantics.reduct M).Models SetTheory.ZFC) {S w P A : M.Carrier .set}
     (hP : ForcingCohenConditions.Carrier S w P)
@@ -83,31 +71,5 @@ theorem selection_spec {A P F p q : M.Carrier .set} (hF : Selection A P F)
     (h : ∃ r, (Project.FirstOrderSemantics.reduct M).mem r A ∧ Compatible p r) :
     (Project.FirstOrderSemantics.reduct M).mem q A ∧ Compatible p q :=
   (hF.2 p q hf).elim id (fun hq => (hq.1 h).elim)
-
-def selectionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 4
-    (.imp (ProjectSyntax.encode id (ForcingCohenConditions.carrier (0 : Fin 4) 1 2))
-      (.imp (Project.Formula.subset (.bound 3) (.bound 2)) (.existsE (selection (4 : Fin 5) 3 0))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,selection_freeClosed]
-
-theorem selection_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hZFC : (Project.FirstOrderSemantics.reduct M).Models SetTheory.ZFC) :
-    (Project.FirstOrderSemantics.reduct M).SatisfiesSentence selectionSentence := by
-  apply (Structure.satisfiesSentence_iff _ _).mpr
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenConditions.carrier_semantics (M := M),Project.Formula.satisfies_subset_iff,
-    Project.Formula.satisfies_exists_iff,selection_semantics hM]
-  exact fun hP hA => exists_selection hM hZFC hP hA
-
-theorem selection_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative selectionSentence)) := by
-  apply ModelTransfer.derives
-  intro N hN
-  apply ConstructibleGround.relative_models hN
-  exact selection_models (ConstructibleSource.model_zf hN)
-    (InnerModel.l_model_zfc_l (ModelTransfer.project_models_iff.mp hN))
 
 end PPAC.Migration.ForcingCohenCompatibleChoice

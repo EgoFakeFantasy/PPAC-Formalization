@@ -17,17 +17,14 @@ def existsExtension {m} (f d x y : Fin m) : Formula m :=
   .ex (.ex (.ex (witness (Fin.last (m+2)) (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc
     f.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc)))
 
-theorem edgeLaw_rename {m k} (g f x y : Fin m) (r : Fin m → Fin k) :
-    (edgeLaw g f x y).rename r = edgeLaw (r g) (r f) (r x) (r y) := by
-  simp only [edgeLaw, Formula.iff, Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename edgeLaw {m k} (g f x y) with r using
+  [Formula.iff, Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem witness_rename {m k} (g e p f d x y : Fin m) (r : Fin m → Fin k) :
-    (witness g e p f d x y).rename r = witness (r g) (r e) (r p) (r f) (r d) (r x) (r y) := by
-  simp only [witness, Formula.rename, ordered_rename, insert_rename, functionOn_rename, edgeLaw_rename]
+derive_rename witness {m k} (g e p f d x y) with r using
+  [Formula.rename, ordered_rename, insert_rename, functionOn_rename, edgeLaw_rename]
 
-theorem existsExtension_rename {m k} (f d x y : Fin m) (r : Fin m → Fin k) :
-    (existsExtension f d x y).rename r = existsExtension (r f) (r d) (r x) (r y) := by
-  simp only [existsExtension, Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsExtension {m k} (f d x y) with r using
+  [Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem all_edges {m} {Γ : Context m} (g f p x y : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
@@ -52,15 +49,4 @@ theorem intro_extension {m} {Γ : Context m} (p e g f d x y : Fin m)
   apply Derives.exI g
   simpa only [Formula.instantiate, Formula.rename, witness_rename, Formula.liftRen,
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hw
-
-/-- 同一旧图和输入/输出的扩展见证唯一，供后续对象递归的功能性证明使用。 -/
-theorem witness_unique {m} {Γ : Context m} (g e p h c q f d x y : Fin m)
-    (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
-    (hg : Derives Γ (witness g e p f d x y)) (hh : Derives Γ (witness h c q f d x y)) :
-    Derives Γ ((Formula.equal p q).conj ((Formula.equal e c).conj (.equal g h))) := by
-  have hpq := OrderedPairLogic.unique p q x y he (.conjL hg) (.conjL hh)
-  have hec := InsertLogic.unique e c d x he (.conjL (.conjR hg)) (.conjL (.conjR hh))
-  have hhfp := InsertLogic.subst_point h f q p (SourceLogic.eq_symm hpq) (.conjL (.conjR (.conjR hh)))
-  have hgh := InsertLogic.unique g h f p he (.conjL (.conjR (.conjR hg))) hhfp
-  exact .conjI hpq (.conjI hec hgh)
 end PPAC.Migration.GraphInsertSyntax

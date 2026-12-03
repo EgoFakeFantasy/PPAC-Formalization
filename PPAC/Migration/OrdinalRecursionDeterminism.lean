@@ -14,13 +14,11 @@ def deterministic {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) : Formula m :
   (((ordinal (Fin.last m).castSucc).conj (functionOn (Fin.last (m+1)) (Fin.last m).castSucc)).imp
     (functional p (paramsUp (paramsUp ρ)) (Fin.last m).castSucc (Fin.last (m+1)))))
 
-theorem functional_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h : Fin m) (r : Fin m → Fin k) :
-    (functional p ρ x h).rename r = functional p (fun i => r (ρ i)) (r x) (r h) := by
+derive_rename functional {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h : Fin m) (r : Fin m → Fin k) by
   simp only [functional, Formula.rename, operator_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem deterministic_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) :
-    (deterministic p ρ).rename r = deterministic p (fun i => r (ρ i)) := by
+derive_rename deterministic {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
   simp only [deterministic, Formula.rename, ordinal_rename, functionOn_rename, functional_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 

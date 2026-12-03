@@ -7,9 +7,7 @@ import PPAC.Migration.ConstructionMergerWordCancellation
 import PPAC.Migration.ConstructionMergerWordTransport
 
 namespace PPAC.Migration.ConstructionMappedMerger
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionMergerPushout (Presentation)
 open ConstructionProbePushout (Hom SquareComm)
 open ConstructionProbeConservative (Conservative)
@@ -19,12 +17,8 @@ open ForcingSupportSize (Injection)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ForcingSupportedNames (Range)
 open ForcingConditionGraphs (InverseGraph)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Retain the monoid and conicality already proved by the existing word
 producer while packaging its SAME word, product, old map and roots. -/
@@ -128,114 +122,5 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨PN,CN,LN,projectionN,AN,WN,TN,BN,GN,unitN,ON,rootsN,H,inv,embedding,hData⟩ :=
     range_attachment hM hw hz hzw hA hValid hmW hJ hmN hcN hfN hConsN hRange hg hInj hOld hTerminalRange
   exact ⟨basePairs,mulN,inc,baseInv,PN,CN,LN,projectionN,AN,WN,TN,BN,GN,unitN,ON,rootsN,H,inv,embedding,hKeep,hData⟩
-
-/-- Object formula retaining the same mapped prescription, simulation,
-inverse and terminal-range embedding, including every old/root equation. -/
-def data {m : Nat} (w n zero P W G unit O roots N mulN eN f V GV unitV g R PN CN LN projectionN AN WN TN BN GN unitN ON rootsN H inv embedding : Fin m) : Project.Formula 1 m :=
-  .conj (ConstructionMergerPrescriptionMapSyntax.graph P f PN)
-    (.conj (ConstructionMergerRelations.valid n N mulN PN)
-    (.conj (ConstructionMergerPushout.presentation w n zero N mulN eN PN CN LN projectionN AN WN TN BN GN unitN ON rootsN)
-    (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid WN GN unitN))
-    (.conj (ProjectSyntax.encode id (ForcingDiagramPoset.conical WN GN unitN))
-    (.conj (ConstructionProbePushoutSyntax.hom W WN G GN unit unitN H)
-    (.conj (ConstructionProbeConservativeSyntax.conservative W WN G GN H)
-    (.conj (ConstructionProbePushoutSyntax.squareComm O f H ON)
-    (.conj (ConstructionProbeMappedPathSyntax.nodeMap roots H rootsN)
-    (.conj (ProjectSyntax.encode id (ForcingSupportedNames.range W H WN))
-    (.conj (ConstructionProbePushoutSyntax.hom WN W GN G unitN unit inv)
-    (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.inverseGraph H inv))
-    (.conj (ConstructionProbePushoutSyntax.hom WN V GN GV unitN unitV embedding)
-    (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection embedding WN V))
-    (.conj (ConstructionProbeMappedPathSyntax.nodeMap inv g embedding)
-    (.conj (ConstructionAttachmentCoefficients.oldFixed ON embedding)
-    (ProjectSyntax.encode id (ForcingSupportedNames.range WN embedding R)))))))))))))))))
-
-theorem data_freeClosed {m : Nat} (w n zero P W G unit O roots N mulN eN f V GV unitV g R PN CN LN projectionN AN WN TN BN GN unitN ON rootsN H inv embedding : Fin m) :
-    (data w n zero P W G unit O roots N mulN eN f V GV unitV g R PN CN LN projectionN AN WN TN BN GN unitN ON rootsN H inv embedding).FreeClosed := by
-  simp -implicitDefEqProofs [data,Definitional.Formula.FreeClosed,
-    ProjectSyntax.freeClosed,
-    ConstructionMergerPrescriptionMapSyntax.graph_freeClosed,
-    ConstructionMergerRelations.valid_freeClosed,
-    ConstructionMergerPushout.presentation_freeClosed,
-    ConstructionProbePushoutSyntax.hom_freeClosed,
-    ConstructionProbeConservativeSyntax.conservative_freeClosed,
-    ConstructionProbePushoutSyntax.squareComm_freeClosed,
-    ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,
-    ConstructionAttachmentCoefficients.oldFixed_freeClosed]
-
-theorem data_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w n zero P W G unit O roots N mulN eN f V GV unitV g R PN CN LN projectionN AN WN TN BN GN unitN ON rootsN H inv embedding : Fin m) :
-    Project.Formula.satisfies env (data w n zero P W G unit O roots N mulN eN f V GV unitV g R PN CN LN projectionN AN WN TN BN GN unitN ON rootsN H inv embedding) ↔
-      Data (env.bound w) (env.bound n) (env.bound zero) (env.bound P) (env.bound W) (env.bound G) (env.bound unit) (env.bound O) (env.bound roots) (env.bound N) (env.bound mulN) (env.bound eN) (env.bound f) (env.bound V) (env.bound GV) (env.bound unitV) (env.bound g) (env.bound R) (env.bound PN) (env.bound CN) (env.bound LN) (env.bound projectionN) (env.bound AN) (env.bound WN) (env.bound TN) (env.bound BN) (env.bound GN) (env.bound unitN) (env.bound ON) (env.bound rootsN) (env.bound H) (env.bound inv) (env.bound embedding) := by
-  simp only [data,Data,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionMergerPrescriptionMapSyntax.graph_semantics hM,
-    ConstructionMergerRelations.valid_semantics hM,
-    ConstructionMergerPushout.presentation_semantics hM,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingDiagramPoset.conical_semantics (M := M),
-    ConstructionProbePushoutSyntax.hom_semantics hM,
-    ConstructionProbeConservativeSyntax.conservative_semantics hM,
-    ConstructionProbePushoutSyntax.squareComm_semantics hM,
-    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,
-    ForcingSupportedNames.range_semantics (M := M),
-    ForcingConditionGraphs.inverseGraph_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M),
-    ConstructionAttachmentCoefficients.oldFixed_semantics hM]
-  rfl
-
-/-- The Merger branch of rangeAttachment with the complete range-object
-construction discharged. All nineteen output sets/graphs are internal. -/
-def constructionSentence {m : Nat} (w n zero D mul e P C L projection A W T B G unit O roots V GV unitV f g N R : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isEmpty (.bound zero))
-    (.imp (.mem (.bound zero) (.bound w))
-    (.imp (ConstructionMergerPushout.presentation w n zero D mul e P C L projection A W T B G unit O roots)
-    (.imp (ConstructionMergerRelations.valid n D mul P)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid W G unit))
-    (.imp (ConstructionProbeSharedIntersections.conditionalJoins D mul)
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid V GV unitV))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.conical V GV unitV))
-    (.imp (ConstructionProbeSharedIntersections.conditionalJoins V GV)
-    (.imp (ConstructionProbePushoutSyntax.hom D V mul GV e unitV f)
-    (.imp (ConstructionProbeConservativeSyntax.conservative D V mul GV f)
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range D f N))
-    (.imp (ConstructionProbePushoutSyntax.hom W V G GV unit unitV g)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection g W V))
-    (.imp (ConstructionProbeMappedPathSyntax.nodeMap O g f)
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range W g R))
-    (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionRangeObject.data w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ f.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ N.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 18 17 16 15)
-      (data w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ n.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ P.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ W.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ G.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ unit.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ O.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ roots.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ N.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 17 unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ f.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ unitV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ g.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0))))))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,Project.Formula.isInductive,Project.Formula.isSuccessor,Project.Formula.isEmpty,
-      data_freeClosed,ConstructionRangeObject.data_freeClosed,
-      ConstructionMergerPushout.presentation_freeClosed,ConstructionMergerRelations.valid_freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,
-      ConstructionProbePushoutSyntax.hom_freeClosed,ConstructionProbeConservativeSyntax.conservative_freeClosed,
-      ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-
-theorem construction_models {m : Nat} (w n zero D mul e P C L projection A W T B G unit O roots V GV unitV f g N R : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence w n zero D mul e P C L projection A W T B G unit O roots V GV unitV f g N R)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence w n zero D mul e P C L projection A W T B G unit O roots V GV unitV f g N R)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ConstructionMergerPushout.presentation_semantics hM,ConstructionMergerRelations.valid_semantics hM,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),
-    ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ConstructionProbePushoutSyntax.hom_semantics hM,ConstructionProbeConservativeSyntax.conservative_semantics hM,
-    ForcingSupportedNames.range_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,ConstructionRangeObject.data_semantics hM,data_semantics hM]
-  exact construction hM
-
-theorem construction_kernel_certificate {m : Nat} (w n zero D mul e P C L projection A W T B G unit O roots V GV unitV f g N R : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence w n zero D mul e P C L projection A W T B G unit O roots V GV unitV f g N R)) :=
-  ModelTransfer.derives (fun _ hM => construction_models w n zero D mul e P C L projection A W T B G unit O roots V GV unitV f g N R hM)
 
 end PPAC.Migration.ConstructionMappedMerger

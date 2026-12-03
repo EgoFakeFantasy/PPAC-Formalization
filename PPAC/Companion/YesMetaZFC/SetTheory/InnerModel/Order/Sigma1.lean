@@ -81,14 +81,6 @@ theorem rw_successor_sat_l (hKP : M.Models KP) (ρ : Env M 2) (U V : M.Domain) :
   simp only [rw_successor_matrix_l hKP]
   exact ⟨fun ⟨_, h⟩ => rw_successor_cert_sound_l h, rw_successor_cert_exists_l hKP⟩
 
-/-- 同一个 Σ₁ 公式在任意 KP 背景上定义唯一的有序微后继。 -/
-theorem rw_successor_defined_l (hKP : M.Models KP) (U R : M.Domain) : ∃ V S,
-    rw_successor_s.schema.denote (⟨Fin.cases R (fun _ => S), fun _ => U⟩ : Env M 2) U V ∧
-      ∀ V' S', rw_successor_s.schema.denote (⟨Fin.cases R (fun _ => S'), fun _ => U⟩ : Env M 2) U V' → V' = V ∧ S' = S := by
-  obtain ⟨V, S, h⟩ := rw_successor_exists_l hKP U R
-  exact ⟨V, S, (rw_successor_sat_l hKP _ U V).mpr h, fun V' S' h' =>
-    rw_successor_unique_l hKP.1 ((rw_successor_sat_l hKP _ U V').mp h') h⟩
-
 /-- 载体的局部性：微后继集合本身仍属于原有限基闭包。 -/
 theorem rw_successor_carrier_closed_l (hKP : M.Models KP) {C U R V S : M.Domain}
     (hC : Rd_closed_d C) (hU : M.mem U C) (hu : M.TransitiveSet U) (h : Rw_successor_d U R V S) : M.mem V C := by

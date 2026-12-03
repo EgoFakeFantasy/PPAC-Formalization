@@ -4,13 +4,10 @@ actual section graph. No given ordinal, support, choice family or final graph. -
 import PPAC.Migration.ForcingSectionInjection
 
 namespace PPAC.Migration.ForcingWellorderedTarget
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open Source.SetLanguage (args1 args2 args3)
 open ForcingFormula (Force)
-open ForcingAtomicRelations (Forces)
 open ForcingMapConditions (MapRel)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
 open ForcingProductSymmetry (orderFormula orderFormula_semantics)
@@ -18,15 +15,10 @@ open ForcingPairUnion (domain domain_semantics)
 open ForcingSupportSize (Injection Small)
 open ForcingSupportedNames (Supported Range)
 open ForcingCheckName (Checked)
-open ForcingSupportingRoot (Code)
 open ForcingHS (HS)
 open ForcingClassEvaluation (Predicate)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 1800000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 private theorem injection_mapsTo (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     {R : Formula (k+2)} {H : Formula (k+1)} {env : Fin k → M.Carrier .set}
@@ -316,114 +308,5 @@ theorem wellorderable_target_injection (hM : FirstOrder.Theory.Models M nativeZF
   · simpa only [rr6,e6] using hGraphHS
   · apply (ForcingSeparation.force_congr hR6 hH6 (Source.SetLanguage.injection 0 1 2) (args3 graph (env Y) (env X)) W out).mpr
     simpa only [rr6,e6,e2] using hGraphForce
-
-
-/-- A stronger internal condition and an actual HS reverse injection graph. -/
-def resultFormula {k : Nat} (rho : Fin 7 → Fin k) (G F mul X Y p : Fin k) : Formula k :=
-  let b : Fin k → Fin (k+2) := fun j => j.castSucc.castSucc
-  let out := (Fin.last k).castSucc
-  let graph := Fin.last (k+1)
-  .ex (.ex ((Formula.mem out (b (rho 6))).conj
-    ((ReplacementPredicates.rel (orderFormula (rho 0) mul) b out (b p)).conj
-      ((ForcingHS.hs actionFormula (fun j => b (rho j)) (b G) (b (rho 6)) (b F) graph).conj
-        (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) b
-          (args3 graph (b Y) (b X)) (b (rho 6)) out (Source.SetLanguage.injection 0 1 2))))))
-
-theorem resultFormula_semantics {k : Nat} (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k)
-    (G F mul X Y p : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (resultFormula rho G F mul X Y p) ↔
-      Result env rho G F mul (env X) (env Y) (env p) := by
-  have hTuple (out graph : M.Carrier .set) :
-      (fun i => Fin.lastCases graph (Fin.lastCases out env)
-        (args3 (Fin.last (k+1)) Y.castSucc.castSucc X.castSucc.castSucc i)) =
-      args3 graph (env Y) (env X) := by
-    funext i
-    refine Fin.cases ?_ (Fin.cases ?_ (Fin.cases ?_ (fun a => Fin.elim0 a))) i
-    all_goals simp only [args3,args2,args1,Fin.cases_zero,Fin.cases_succ,Fin.lastCases_last,Fin.lastCases_castSucc]
-  simp only [resultFormula,Result,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
-    ForcingHS.hs_semantics,ForcingFormula.formula_semantics,Fin.lastCases_last,Fin.lastCases_castSucc,hTuple]
-  constructor
-  · rintro ⟨out,graph,hOut,hRel,hHS,hForce⟩
-    exact ⟨out,hOut,hRel,graph,hHS,hForce⟩
-  · rintro ⟨out,hOut,hRel,graph,hHS,hForce⟩
-    exact ⟨out,graph,hOut,hRel,hHS,hForce⟩
-
-
-def sentence {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa unit mark H C incoming base I K B G F mul index top f X Y p : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    ([Project.Formula.isOmega (.bound w),
-      Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu),
-      ConstructionSaturationIndex.hartogs mu I,
-      ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu),
-      ConstructionSaturationCardinals.cardinalsF (rho 0) mul mark mu,
-      ConstructionSaturationMergers.allMergers w history kappa,
-      ConstructionTowerHistory.row history kappa (rho 0) mul unit mark H C incoming base kappa,
-      ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul unit),
-      ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)),
-      ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G),
-      ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F),
-      .mem (.bound mark) (.bound (rho 0)),
-      ForcingRootProbes.rootProbes index (rho 0) mul unit mark,
-      .neg (ProjectSyntax.encode id (ForcingSupportSize.small index w)),
-      ProjectSyntax.encode id (ForcingWithTopCarrier.empty top),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F f),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F X),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F Y),
-      .mem (.bound p) (.bound (rho 6)),
-      ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) id
-        (args3 f X Y) (rho 6) p (Source.SetLanguage.surjection 0 1 2)),
-      ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) id
-        (args1 Y) (rho 6) p (ForcingCheckOrdinal.wellorderable 0))].foldr Definitional.Formula.imp
-        (ProjectSyntax.encode id (resultFormula rho G F mul X Y p)))
-  freeClosed := by
-    simp -implicitDefEqProofs [List.foldr,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,Project.Formula.isInfiniteCardinal,ConstructionSaturationIndex.hartogs_freeClosed,
-      ConstructionSaturationCardinals.cardinalsF_freeClosed,ConstructionSaturationMergers.allMergers_freeClosed,
-      ConstructionTowerHistory.row_freeClosed,ForcingRootProbes.rootProbes_freeClosed]
-
-theorem models {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa unit mark H C incoming base I K B G F mul index top f X Y p : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (sentence rho w mu history kappa unit mark H C incoming base I K B G F mul index top f X Y p)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [List.foldr,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ConstructionSaturationIndex.hartogs_semantics hM,ConstructionSaturationCardinals.cardinalsF_semantics hM,
-    ConstructionSaturationMergers.allMergers_semantics hM,ConstructionTowerHistory.row_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.small_semantics (M := M),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLabelPermutations.carrier_semantics (M := M),ForcingSupportFilter.filter_semantics (M := M),
-    ForcingRootProbes.rootProbes_semantics hM,ForcingWithTopCarrier.empty_semantics,ForcingHS.hs_semantics,
-    ForcingFormula.formula_semantics,resultFormula_semantics,id_eq]
-  intro hw hMu hI hD hCard hMergers hRow hm hPres hG hFilter hMark hProbes hIndex ht hfHS hXHS hYHS hp hf hWo
-  exact wellorderable_target_injection hM hChoice env rho w mu history kappa unit mark H C incoming base I K B G F mul index
-    top f X Y p hw hMu hI hD hCard hMergers hRow hm hPres hG hFilter hMark hProbes hIndex ht hfHS hXHS hYHS hp hf hWo
-
-/-- Existing internal L discharges the source ground Choice. The ordinary
-nativeZF original kernel proves the SAME L-relative wellorderable-target theorem. -/
-theorem kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa unit mark H C incoming base I K B G F mul index top f X Y p : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (ConstructibleGround.relative
-      (sentence rho w mu history kappa unit mark H C incoming base I K B G F mul index top f X Y p))) := by
-  apply ModelTransfer.derives
-  intro N hN
-  have hL := ConstructibleSource.model_zf hN
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hN)
-  obtain ⟨witness,_⟩ := ZF.exists_omega (ModelTransfer.project_models_iff.mp hL)
-  let env : Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hN)) 0 := ⟨Fin.elim0,fun _ => witness⟩
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hN
-  exact (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hL) _).mp
-    (models rho w mu history kappa unit mark H C incoming base I K B G F mul index top f X Y p hL hChoice)
 
 end PPAC.Migration.ForcingWellorderedTarget

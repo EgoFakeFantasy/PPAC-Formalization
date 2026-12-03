@@ -22,9 +22,7 @@ theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat) (hk 
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have he := SmallModeArgumentsTrace.at_row (ZFContext.under (ZFContext.add hZ E) B) k hk _ _ _ _ _ _ _ hw1 hm1 (.conjL hB)
     exact of_eq (outcomes_rename w mode depth parameter input output Fin.castSucc).symm (.impE (.conjL he) (.conjR hB))
-  · apply Derives.impI
-    let E := outcomes w mode depth parameter input output
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : outcomes w mode depth parameter input output with_fact hE
     have hZ0 := ZFContext.add hZ E
     have hnq := OriginalArgumentRoots.outcomes_natural hZ0 w mode depth parameter input output (add hw E) hE
     have hmNat := SyntaxNumerals.range hZ0 k w mode (add hw E) (add hm E)

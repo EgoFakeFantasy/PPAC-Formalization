@@ -9,14 +9,9 @@ theorem single_valued {m} {Γ : Context m} (g f x y z : Fin m)
     (hy : Derives Γ (edge g x y)) (hz : Derives Γ (edge g x z)) : Derives Γ (.equal y z) := by
   have heY := edge_from_union g f x y hu hy
   have heZ := edge_from_union g f x z hu hz
-  let H := (Formula.mem (Fin.last m) f.castSucc).conj (edge (Fin.last m) x.castSucc y.castSucc)
-  let Γh := Context.add H (Context.image Formula.raise Γ)
-  change Derives Γ (.ex H) at heY
-  apply Derives.exE (p := H) heY
-  have hcH : Derives Γh (compatible f.castSucc) := by
-    simpa only [Formula.raise, compatible_rename] using under hc H
-  have heZH : Derives Γh (memberEdge f.castSucc x.castSucc z.castSucc) := by
-    simpa only [Formula.raise, memberEdge_rename] using under heZ H
+  obtain_object [change] H := (Formula.mem (Fin.last m) f.castSucc).conj (edge (Fin.last m) x.castSucc y.castSucc)
+    from heY in Γh : Γ
+  move_facts (under · H) with [hc => hcH : compatible_rename, heZ => heZH : memberEdge_rename]
   let K := (Formula.mem (Fin.last (m+1)) f.castSucc.castSucc).conj
     (edge (Fin.last (m+1)) x.castSucc.castSucc z.castSucc.castSucc)
   let Γk := Context.add K (Context.image Formula.raise Γh)

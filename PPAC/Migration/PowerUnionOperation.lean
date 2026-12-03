@@ -11,18 +11,12 @@ theorem exists_operation {m} {Γ : Context m} (a h : Fin m)
     (hu : Derives Γ (Source.SetLanguage.union.rename Fin.elim0))
     (hf : Derives Γ (functionOn h a)) : Derives Γ (existsOperation a h) := by
   have hex := PowerValueCollection.exists_range h a he hp hr hf
-  let C := PowerValueSyntax.range (Fin.last m) a.castSucc h.castSucc
-  let Γc := Context.add C (Context.image Formula.raise Γ)
-  change Derives Γ (.ex C) at hex
-  apply Derives.exE (p := C) hex
+  obtain_object [change] C := PowerValueSyntax.range (Fin.last m) a.castSucc h.castSucc from hex in Γc : Γ
   have huC : Derives Γc (Source.SetLanguage.union.rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using under hu C
   have hC : Derives Γc C := .hyp (Or.inl rfl)
   have hy := union_instance (Fin.last m) huC
-  let Y := unionOf (Fin.last (m+1)) (Fin.last m).castSucc
-  let Ξ := Context.add Y (Context.image Formula.raise Γc)
-  change Derives Γc (.ex Y) at hy
-  apply Derives.exE (p := Y) hy
+  obtain_object [change] Y := unionOf (Fin.last (m+1)) (Fin.last m).castSucc from hy in Ξ : Γc
   have hCY : Derives Ξ (PowerValueSyntax.range (Fin.last m).castSucc a.castSucc.castSucc h.castSucc.castSucc) := by
     simpa only [Formula.raise, C, PowerValueSyntax.range_rename] using under hC Y
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
@@ -35,14 +29,9 @@ theorem exists_operation {m} {Γ : Context m} (a h : Fin m)
 theorem unique {m} {Γ : Context m} (a h y z : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
     (hy : Derives Γ (operation a h y)) (hz : Derives Γ (operation a h z)) : Derives Γ (.equal y z) := by
-  let C := (PowerValueSyntax.range (Fin.last m) a.castSucc h.castSucc).conj (unionOf y.castSucc (Fin.last m))
-  let Γc := Context.add C (Context.image Formula.raise Γ)
-  change Derives Γ (.ex C) at hy
-  apply Derives.exE (p := C) hy
-  have heC : Derives Γc (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he C
-  have hzC : Derives Γc (operation a.castSucc h.castSucc z.castSucc) := by
-    simpa only [Formula.raise, operation_rename] using under hz C
+  obtain_object [change] C := (PowerValueSyntax.range (Fin.last m) a.castSucc h.castSucc).conj (unionOf y.castSucc (Fin.last m))
+    from hy in Γc : Γ
+  move_facts (under · C) with [he => heC : closed_rename, hz => hzC : operation_rename]
   have hC : Derives Γc C := .hyp (Or.inl rfl)
   let D := (PowerValueSyntax.range (Fin.last (m+1)) a.castSucc.castSucc h.castSucc.castSucc).conj
     (unionOf z.castSucc.castSucc (Fin.last (m+1)))

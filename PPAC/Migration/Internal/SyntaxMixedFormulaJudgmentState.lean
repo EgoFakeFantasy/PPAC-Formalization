@@ -23,8 +23,7 @@ theorem contains_content {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n 
     (SyntaxMixedFormulaStateSyntax.state w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc q.castSucc (Fin.last m))
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) hc
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hv1 := of_eq (value_rename w n h v Fin.castSucc) (under hv B)
+  move_facts (under · B) with [hw => hw1, hv => hv1 : value_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hi := SyntaxMixedFormulaOperatorMembership.at_state (ZFContext.under hZ B) w.castSucc n.castSucc h.castSucc v.castSucc
     (Fin.last m) r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc q.castSucc hw1 hv1 (.conjR hB)
@@ -39,9 +38,7 @@ theorem content_contains {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n 
     (SyntaxMixedFormulaStateSyntax.state w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc q.castSucc (Fin.last m))
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) he
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hv1 := of_eq (value_rename w n h v Fin.castSucc) (under hv B)
-  have hc1 := of_eq (content_rename w r s a b c d h n q Fin.castSucc) (under hc B)
+  move_facts (under · B) with [hw => hw1, hv => hv1 : value_rename, hc => hc1 : content_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hi := SyntaxMixedFormulaOperatorMembership.at_state (ZFContext.under hZ B) w.castSucc n.castSucc h.castSucc v.castSucc
     (Fin.last m) r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc q.castSucc hw1 hv1 (.conjR hB)

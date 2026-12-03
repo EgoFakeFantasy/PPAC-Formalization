@@ -13,8 +13,7 @@ def body {m} (rule : Rule) (w row trace : Fin m) : Formula (m+rule.arity) :=
 
 def application {m} (rule : Rule) (w row trace : Fin m) : Formula m := existsMany rule.arity (body rule w row trace)
 
-theorem boundedMatrix_rename {m k} (rule : Rule) (w row trace : Fin m) (env : Fin rule.arity → Fin m) (ρ : Fin m → Fin k) :
-    (boundedMatrix rule w row trace env).rename ρ = boundedMatrix rule (ρ w) (ρ row) (ρ trace) (fun i => ρ (env i)) := by
+derive_rename boundedMatrix {m k} (rule : Rule) (w row trace : Fin m) (env : Fin rule.arity → Fin m) (ρ : Fin m → Fin k) by
   simp only [boundedMatrix, Formula.rename, environmentNat_rename, environmentBound_rename, matrix_rename]
 
 theorem body_lift {m k} (rule : Rule) (w row trace : Fin m) (ρ : Fin m → Fin k) :
@@ -25,8 +24,7 @@ theorem body_assign {m} (rule : Rule) (w row trace : Fin m) (env : Fin rule.arit
     (body rule w row trace).rename (assign rule.arity env) = boundedMatrix rule w row trace env := by
   simp only [body, boundedMatrix_rename, assign_old, assign_slot]
 
-theorem application_rename {m k} (rule : Rule) (w row trace : Fin m) (ρ : Fin m → Fin k) :
-    (application rule w row trace).rename ρ = application rule (ρ w) (ρ row) (ρ trace) := by
+derive_rename application {m k} (rule : Rule) (w row trace : Fin m) (ρ : Fin m → Fin k) by
   simp only [application, existsMany_rename, body_lift]
 
 end PPAC.Migration.Internal.HornApplicationSyntax

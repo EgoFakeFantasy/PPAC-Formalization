@@ -1,22 +1,17 @@
 /- Pinned DiagramPlacements.three_copy_placement:329, consumed by
 descent_comparison_placement:511. Follow the SAME fresh shared-copy proof,
 using actual internal images and the already migrated two-placement extension. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionPlacementPasting
 
 namespace PPAC.Migration.ConstructionPlacementTriple
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (Small)
 open ForcingConditionGraphs (Permutation)
 open ForcingLabelPermutations (Fixes)
 open ConstructionPlacementPasting (Union Intersection ImageIntersection AgreesOn)
 open ConstructionPlacementExtensions (Avoids)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def ImageAt (p S z : M.Carrier .set) : Prop :=
   ∃ x, (Project.FirstOrderSemantics.reduct M).mem x S ∧ PureKuratowski.PairMember M x z p
@@ -224,29 +219,15 @@ def imageAt {m : Nat} (p S z : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (.mem (.bound 0) (.bound S.succ))
     (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 0) (.bound z.succ) (.bound p.succ)))
 
-theorem imageAt_freeClosed {m : Nat} (p S z : Fin m) : (imageAt p S z).FreeClosed := by
-  simp -implicitDefEqProofs [imageAt,Definitional.Formula.FreeClosed,Project.Formula.orderedPairMem_freeClosed]
-
-theorem imageAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (p S z : Fin m) :
-    Project.Formula.satisfies env (imageAt p S z) ↔ ImageAt (env.bound p) (env.bound S) (env.bound z) := by
-  simp only [imageAt,ImageAt,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_orderedPairMem_iff
-      (KuratowskiZF.interpretation hM),Project.Term.eval_bound]
-  rfl
+interpret_project_formula imageAt {m} (p S z) ↔ ImageAt
+  closed_with [Project.Formula.orderedPairMem_freeClosed]
+  interpreted_with [Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM)]
 
 def imageInside {m : Nat} (p S K : Fin m) : Project.Formula 1 m :=
   .forallE (.imp (imageAt p.succ S.succ 0) (.mem (.bound 0) (.bound K.succ)))
 
 theorem imageInside_freeClosed {m : Nat} (p S K : Fin m) : (imageInside p S K).FreeClosed := by
   simp -implicitDefEqProofs [imageInside,Definitional.Formula.FreeClosed,imageAt_freeClosed]
-
-theorem imageInside_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (p S K : Fin m) :
-    Project.Formula.satisfies env (imageInside p S K) ↔ ImageInside (env.bound p) (env.bound S) (env.bound K) := by
-  simp only [imageInside,ImageInside,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,imageAt_semantics hM,Project.Term.eval_bound]
-  rfl
 
 def overlap {m : Nat} (p v K a A : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.conj (imageAt p.succ v.succ 0) (.mem (.bound 0) (.bound K.succ)))
@@ -255,27 +236,11 @@ def overlap {m : Nat} (p v K a A : Fin m) : Project.Formula 1 m :=
 theorem overlap_freeClosed {m : Nat} (p v K a A : Fin m) : (overlap p v K a A).FreeClosed := by
   simp -implicitDefEqProofs [overlap,Definitional.Formula.FreeClosed,imageAt_freeClosed]
 
-theorem overlap_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (p v K a A : Fin m) :
-    Project.Formula.satisfies env (overlap p v K a A) ↔
-      Overlap (env.bound p) (env.bound v) (env.bound K) (env.bound a) (env.bound A) := by
-  simp only [overlap,Overlap,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,imageAt_semantics hM,Project.Term.eval_bound]
-  rfl
-
 def exactImages {m : Nat} (p q v B : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.conj (imageAt p.succ v.succ 0) (imageAt q.succ v.succ 0)) (imageAt p.succ B.succ 0))
 
 theorem exactImages_freeClosed {m : Nat} (p q v B : Fin m) : (exactImages p q v B).FreeClosed := by
   simp -implicitDefEqProofs [exactImages,Definitional.Formula.FreeClosed,imageAt_freeClosed]
-
-theorem exactImages_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (p q v B : Fin m) :
-    Project.Formula.satisfies env (exactImages p q v B) ↔
-      ExactImages (env.bound p) (env.bound q) (env.bound v) (env.bound B) := by
-  simp only [exactImages,ExactImages,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,imageAt_semantics hM]
-  rfl
 
 def inputs {m : Nat} (I A B root v K a b : Fin m) : Project.Formula 1 m :=
   (.conj (Project.Formula.subset (.bound A) (.bound v)) (.conj (Project.Formula.subset (.bound B)
@@ -292,18 +257,6 @@ theorem inputs_freeClosed {m : Nat} (I A B root v K a b : Fin m) :
     ConstructionPlacementPasting.intersection_freeClosed,ProjectSyntax.freeClosed,
     ConstructionPlacementPasting.imageIntersection_freeClosed,imageInside_freeClosed]
 
-theorem inputs_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (I A B root v K a b : Fin m) :
-    Project.Formula.satisfies env (inputs I A B root v K a b) ↔
-      Inputs (env.bound I) (env.bound A) (env.bound B) (env.bound root)
-        (env.bound v) (env.bound K) (env.bound a) (env.bound b) := by
-  simp only [inputs,Inputs,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_subset_iff,
-    ConstructionPlacementPasting.intersection_semantics,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.permutation_semantics (M := M),ForcingLabelPermutations.fixes_semantics (M := M),
-    ConstructionPlacementPasting.imageIntersection_semantics hM,imageInside_semantics hM,Project.Term.eval_bound]
-  rfl
-
 def result {m : Nat} (I A B v K a b p q : Fin m) : Project.Formula 1 m :=
   (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I p)) (.conj (ProjectSyntax.encode
   id (ForcingConditionGraphs.permutation I q)) (.conj (ConstructionPlacementPasting.agreesOn A p a)
@@ -313,17 +266,6 @@ theorem result_freeClosed {m : Nat} (I A B v K a b p q : Fin m) :
     (result I A B v K a b p q).FreeClosed := by
   simp -implicitDefEqProofs [result,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
     ConstructionPlacementPasting.agreesOn_freeClosed,overlap_freeClosed,exactImages_freeClosed]
-
-theorem result_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (I A B v K a b p q : Fin m) :
-    Project.Formula.satisfies env (result I A B v K a b p q) ↔
-      Result (env.bound I) (env.bound A) (env.bound B) (env.bound v) (env.bound K)
-        (env.bound a) (env.bound b) (env.bound p) (env.bound q) := by
-  simp only [result,Result,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.permutation_semantics (M := M),ConstructionPlacementPasting.agreesOn_semantics hM,
-    overlap_semantics hM,exactImages_semantics hM]
-  rfl
 
 def constructionSentence : Project.Sentence where
   formula := Project.Formula.forallClosure 10
@@ -337,38 +279,5 @@ def constructionSentence : Project.Sentence where
   freeClosed := by
     simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,
       Project.Formula.isInfiniteCardinal,ProjectSyntax.freeClosed,inputs_freeClosed,result_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_neg_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),inputs_semantics hM,result_semantics hM,Project.Term.eval_bound]
-  exact fun hw hMu hLarge h hv hK => three_copy_placement hM hChoice hw hMu hLarge h hv hK
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative constructionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM constructionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) constructionSentence).mp (construction_models hL hChoice)
 
 end PPAC.Migration.ConstructionPlacementTriple

@@ -77,9 +77,8 @@ theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b
   let B := HornApplicationSyntax.body ObjectFormulaSyntax.equalityRule w r R
   let Δ := Context.add B (raisedContext 4 Γ)
   apply HornApplicationRules.eliminate_application ObjectFormulaSyntax.equalityRule w r R _ ha
-  have hw1 : Derives Δ (omega (old 4 w)) := of_eq (omega_rename w (old 4)) (HornBinderRules.under_body 4 hw B)
-  have hc1 : Derives Δ (PureSyntaxTrace.closed (old 4 w) (old 4 R)) := of_eq (PureSyntaxTrace.closed_rename w R (old 4)) (HornBinderRules.under_body 4 hc B)
-  have hr1 : Derives Δ (PureSyntaxTrace.formulaRow (old 4 w) (old 4 b) (old 4 f) (old 4 n) (old 4 r)) := of_eq (PureSyntaxTrace.formulaRow_rename w b f n r (old 4)) (HornBinderRules.under_body 4 hr B)
+  move_facts (HornBinderRules.under_body 4 · B) with [hw => hw1, hc => hc1 : PureSyntaxTrace.closed_rename,
+    hr => hr1 : PureSyntaxTrace.formulaRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ht := matrix_sound (HornBinderRules.zf_body 4 hZ B) _ _ _ _ _ _ (slot 4) hw1 (.conjL hB) hc1 hr1 (.conjR (.conjR hB))
   exact of_eq (FormulaCodeSyntax.formulaCode_rename w n b f (old 4)).symm ht

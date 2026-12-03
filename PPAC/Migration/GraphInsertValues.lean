@@ -63,17 +63,11 @@ theorem old_total {m} {Γ : Context m} (g f d p x y a : Fin m)
     (hg : Derives Γ (insert g f p)) (hp : Derives Γ (ordered p x y)) (ha : Derives Γ (.mem a d)) :
     Derives Γ (valueExists g a) := by
   have hv := Derives.impE (total_at f d a (.conjR hf)) ha
-  let V := valueAt f.castSucc a.castSucc (Fin.last m)
-  let Γv := Context.add V (Context.image Formula.raise Γ)
-  change Derives Γ (.ex V) at hv
-  apply Derives.exE (p := V) hv
+  obtain_object [change] V := valueAt f.castSucc a.castSucc (Fin.last m) from hv in Γv : Γ
   have heV : Derives Γv (Source.SetLanguage.extensionality.rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using under he V
   have hnV : Derives Γv (Formula.mem x.castSucc d.castSucc).neg := under hn V
-  have hgV : Derives Γv (insert g.castSucc f.castSucc p.castSucc) := by
-    simpa only [Formula.raise, insert_rename] using under hg V
-  have hpV : Derives Γv (ordered p.castSucc x.castSucc y.castSucc) := by
-    simpa only [Formula.raise, ordered_rename] using under hp V
+  move_facts (under · V) with [hg => hgV : insert_rename, hp => hpV : ordered_rename]
   have haV : Derives Γv (.mem a.castSucc d.castSucc) := under ha V
   have hV : Derives Γv V := .hyp (Or.inl rfl)
   have hr := value_exists g.castSucc a.castSucc (Fin.last m)

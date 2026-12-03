@@ -8,10 +8,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 theorem exists_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w i : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) : Derives Γ (existsCode bound w i) := by
   have hs := SyntaxNodes.exists_node hZ 0 w i Fin.elim0 hw hi (.eqRefl w)
-  let S := (Formula.mem (Fin.last m) w.castSucc).conj (scalar w.castSucc i.castSucc (Fin.last m))
-  let Ξ := Context.add S (Context.image Formula.raise Γ)
-  change Derives Γ (.ex S) at hs
-  apply Derives.exE (p := S) hs
+  obtain_object [change] S := (Formula.mem (Fin.last m) w.castSucc).conj (scalar w.castSucc i.castSucc (Fin.last m))
+    from hs in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ S
   have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw S
   have hS : Derives Ξ S := .hyp (Or.inl rfl)
@@ -68,30 +66,4 @@ theorem disjoint {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w i j n : Fi
     simpa only [N, codeBody, tag, ite_true, Formula.raise, Formula.rename, scalar_rename, constructor_rename] using under hN R
   have hR : Derives Δ R := .hyp (Or.inl rfl)
   exact SyntaxConstructors.disjoint hZ2 1 1 0 1 (by decide) _ _ _ _ hw2 (.conjR hN2) (.conjR hR)
-
-theorem exists_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool) (w i : Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) : Derives Γ (fiber bound w i) := by
-  have he := exists_code hZ bound w i hw hi
-  let E := (Formula.mem (Fin.last m) w.castSucc).conj (code bound w.castSucc i.castSucc (Fin.last m))
-  let Ξ := Context.add E (Context.image Formula.raise Γ)
-  change Derives Γ (.ex E) at he
-  apply Derives.exE (p := E) he
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ E
-  have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw E
-  have hE : Derives Ξ E := .hyp (Or.inl rfl)
-  have hu : Derives Ξ (.all ((code bound w.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) := by
-    apply Derives.allI
-    apply Derives.impI
-    let R := code bound w.castSucc.castSucc i.castSucc.castSucc (Fin.last (m+1))
-    let Δ := Context.add R (Context.image Formula.raise Ξ)
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 R
-    have hn2 : Derives Δ (code bound w.castSucc.castSucc i.castSucc.castSucc (Fin.last m).castSucc) := by
-      simpa only [E, Formula.raise, code_rename] using under (Derives.conjR hE) R
-    exact unique (ZFContext.under hZ1 R) bound _ _ _ _ hw2 (.hyp (Or.inl rfl)) hn2
-  have hout : Derives Ξ (fiber bound w.castSucc i.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simp only [Formula.instantiate, Formula.rename, code_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-    exact .conjI hE hu
-  simpa only [Formula.raise, fiber_rename] using hout
 end PPAC.Migration.Internal.SyntaxVariables

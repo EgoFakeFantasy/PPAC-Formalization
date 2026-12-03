@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectTermImageQuotation
+import PPAC.Migration.Internal.TermQuotationShift
 
 /-! 项像表的有限位置模式由对象全称索引/候选输出量词封闭；不抽取内部列表值。 -/
 namespace PPAC.Migration.Internal.TermImageReadingSyntax

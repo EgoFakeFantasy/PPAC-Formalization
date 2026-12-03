@@ -6,18 +6,12 @@ import PPAC.Migration.ConstructionCutProduct
 import PPAC.Migration.ConstructionProbeIntervals
 
 namespace PPAC.Migration.ConstructionCutProductArithmetic
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity ConstructionRealCuts
 open ConstructionCutProduct (Value)
 open ConstructionCutAddition (SumCut)
 open ConstructionProbeIntervals (Strict)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Rounded input cuts contain the exact product of any two members. -/
 theorem point_mem (hM : FirstOrder.Theory.Models M nativeZF)

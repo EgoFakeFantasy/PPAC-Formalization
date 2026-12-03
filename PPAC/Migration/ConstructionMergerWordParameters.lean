@@ -2,23 +2,18 @@
 Construct theta=1/4+letterHeight/4, sigma=1-theta and factor=min(1/8,letterCost/4).
 All graphs use native definable-function construction and existing cut arithmetic.
 No new scalar oracle, real field, recursion, finite fold or object Choice. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerHeightCost
 import PPAC.Migration.ConstructionProbeHeightIntervalGraphs
 
 namespace PPAC.Migration.ConstructionMergerWordParameters
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts (Subset Cut CutCarrier)
 open ConstructionCutAddition (SumCut)
 open ConstructionProbeIntervals (Strict)
 open ConstructionProbeHeightIntervalGraphs (project)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Source 1/4+h/4 is positive and strictly below the SAME unit cut. -/
 theorem theta_bounds (hM : FirstOrder.Theory.Models M nativeZF)
@@ -77,23 +72,13 @@ def recipe {m : Nat} (w Q four unit quarter eighth H C s theta sigma factor : Fi
   unit.succ.succ.succ.succ) (ConstructionCutMinimum.value eighth.succ.succ.succ.succ 0
   factor.succ.succ.succ.succ))))))))))))
 
-theorem recipe_freeClosed {m : Nat} (w Q four unit quarter eighth H C s theta sigma factor : Fin m) :
-    (recipe w Q four unit quarter eighth H C s theta sigma factor).FreeClosed := by
-  simp -implicitDefEqProofs [recipe,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionCutDivision.value_freeClosed,ConstructionCutDifference.value_freeClosed,
-    ConstructionCutAddition.sumCut_freeClosed,ConstructionCutMinimum.value_freeClosed]
-
-theorem recipe_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
-    (w Q four unit quarter eighth H C s theta sigma factor : Fin m) :
-    Project.Formula.satisfies env (recipe w Q four unit quarter eighth H C s theta sigma factor) ↔
-      Recipe hM (env.bound w) (env.bound Q) (env.bound four) (env.bound unit) (env.bound quarter) (env.bound eighth)
-        (env.bound H) (env.bound C) (env.bound s) (env.bound theta) (env.bound sigma) (env.bound factor) := by
-  simp only [recipe,Recipe,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionCutDivision.value_semantics hM,ConstructionCutDifference.value_semantics hM,
-    ConstructionCutAddition.sumCut_semantics hM,ConstructionCutMinimum.value_semantics]
-  rfl
+interpret_project_formula recipe {m} (w Q four unit quarter eighth H C s theta sigma factor) ↔ Recipe hM
+  closed_with [ProjectSyntax.freeClosed, ConstructionCutDivision.value_freeClosed,
+    ConstructionCutDifference.value_freeClosed, ConstructionCutAddition.sumCut_freeClosed,
+    ConstructionCutMinimum.value_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionCutDivision.value_semantics hM, ConstructionCutDifference.value_semantics hM,
+    ConstructionCutAddition.sumCut_semantics hM, ConstructionCutMinimum.value_semantics]
 
 theorem recipe_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q four unit quarter eighth S R H C s theta sigma factor theta' sigma' factor' : M.Carrier .set}
@@ -199,27 +184,6 @@ theorem selected_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
   simp only [selected,Selected,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
     recipe_semantics hM,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound]
   by_cases h0 : i = 0 <;> by_cases h1 : i = 1 <;> simp only [project,h0,h1,ite_true,ite_false] <;> rfl
-
-def graph {m : Nat} (i : Fin 3) (w Q four unit quarter eighth S H C G : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge G.succ.succ 1 0))
-    (.conj (.mem (.bound 1) (.bound S.succ.succ))
-      (selected i w.succ.succ Q.succ.succ four.succ.succ unit.succ.succ quarter.succ.succ
-        eighth.succ.succ H.succ.succ C.succ.succ 1 0))))
-
-theorem graph_freeClosed {m : Nat} (i : Fin 3) (w Q four unit quarter eighth S H C G : Fin m) :
-    (graph i w Q four unit quarter eighth S H C G).FreeClosed := by
-  simp -implicitDefEqProofs [graph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,selected_freeClosed]
-
-theorem graph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (i : Fin 3)
-    (w Q four unit quarter eighth S H C G : Fin m) :
-    Project.Formula.satisfies env (graph i w Q four unit quarter eighth S H C G) ↔
-      Graph i hM (env.bound w) (env.bound Q) (env.bound four) (env.bound unit) (env.bound quarter)
-        (env.bound eighth) (env.bound S) (env.bound H) (env.bound C) (env.bound G) := by
-  simp only [graph,Graph,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,selected_semantics hM]
-  rfl
 
 theorem selected_unique (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q four unit quarter eighth S R H C s value value' : M.Carrier .set} (i : Fin 3)

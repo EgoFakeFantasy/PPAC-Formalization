@@ -16,9 +16,8 @@ theorem exists_environment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   let Δ := Context.add R (Context.image Formula.raise Γ)
   apply Derives.exE hr
   have hZ1 := ZFContext.under hZ R
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw R)
-  have hcd1 : Derives Δ (SyntaxTermSyntax.contexts w.castSucc c.castSucc d.castSucc) := of_eq (SyntaxTermSyntax.contexts_rename w c d Fin.castSucc) (under hcd R)
-  have hj1 : Derives Δ (SyntaxMapCodeSyntax.mapCode w.castSucc b.castSucc d.castSucc J.castSucc) := of_eq (SyntaxMapCodeSyntax.mapCode_rename w b d J Fin.castSucc) (under hj R)
+  move_facts (under · R) with [hw => hw1, hcd => hcd1 : SyntaxTermSyntax.contexts_rename,
+    hj => hj1 : SyntaxMapCodeSyntax.mapCode_rename]
   have hs := IndexTermImageCodeExistence.exists_code hZ1 false w.castSucc J.castSucc b.castSucc c.castSucc d.castSucc hw1 (.conjI hcd1 hj1)
   let S := converted false w.castSucc.castSucc J.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc
   let Ξ := Context.add S (Context.image Formula.raise Δ)
@@ -35,12 +34,6 @@ theorem source_codes {m} {Γ : Context m} (w I J R S a b c d : Fin m)
   .conjI (.conjR (IndexTermImageCodeTyping.input_of_converted true w I R a c d (.conjL he)))
     (.conjR (IndexTermImageCodeTyping.input_of_converted false w J S b c d (.conjR he)))
 
-theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w I J R S U V a b c d : Fin m)
-    (hw : Derives Γ (omega w)) (he : Derives Γ (environment w I J R S a b c d))
-    (hu : Derives Γ (environment w I J U V a b c d)) : Derives Γ ((Formula.equal R U).conj (.equal S V)) :=
-  .conjI (IndexTermImageCodeUnique.unique hZ true w I R U a c d hw (.conjL he) (.conjL hu))
-    (IndexTermImageCodeUnique.unique hZ false w J S V b c d hw (.conjR he) (.conjR hu))
-
 theorem realization_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w I J R S a b c d r s : Fin m)
     (he : Derives Γ (environment w I J R S a b c d))
     (hr : Derives Γ (SyntaxMapCodeSyntax.encoded w r a c I)) (hs : Derives Γ (SyntaxMapCodeSyntax.encoded w s b d J)) :
@@ -51,8 +44,7 @@ theorem realization_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   let Δ := Context.add F (Context.image Formula.raise Γ)
   apply Derives.exE hf
   have hZ1 := ZFContext.under hZ F
-  have he1 : Derives Δ (environment w.castSucc I.castSucc J.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc) := of_eq (environment_rename w I J R S a b c d Fin.castSucc) (under he F)
-  have hs1 : Derives Δ (SyntaxMapCodeSyntax.encoded w.castSucc s.castSucc b.castSucc d.castSucc J.castSucc) := of_eq (SyntaxMapCodeSyntax.encoded_rename w s b d J Fin.castSucc) (under hs F)
+  move_facts (under · F) with [he => he1 : environment_rename, hs => hs1 : SyntaxMapCodeSyntax.encoded_rename]
   have hg := IndexTermImageCodeTyping.at_graph hZ1 false w.castSucc J.castSucc S.castSucc b.castSucc c.castSucc d.castSucc s.castSucc (.conjR he1) hs1
   let G := (SyntaxVariableImageSyntax.mapped false w.castSucc.castSucc s.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1))).conj
     (SyntaxMixedImageCodeSyntax.encoded w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc S.castSucc.castSucc)

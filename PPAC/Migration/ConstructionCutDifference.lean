@@ -1,21 +1,16 @@
 /- Nonnegative differences of arbitrary internal cuts, as required by the
 pinned ProbeMargins.exists_letter_interval. The value is an exact separated
 set of rational gaps; addition recovery is proved, not postulated. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCutLocatedness
 
 namespace PPAC.Migration.ConstructionCutDifference
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity ConstructionRealCuts
 open ConstructionFractionAddition (Sum)
 open ConstructionCutAddition (SumMember SumCut AddBound)
 open ConstructionCutAssociativity (sum_fraction)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def GapMember (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b q : M.Carrier .set) : Prop :=
   ∃ u r, (Project.FirstOrderSemantics.reduct M).mem u Q ∧
@@ -32,32 +27,17 @@ def gapMember {m : Nat} (w Q a b q : Fin m) : Project.Formula 1 m :=
       (.conj (ConstructionFractionAddition.sum w.succ.succ 1 q.succ.succ 0)
         (.mem (.bound 0) (.bound b.succ.succ))))))
 
-theorem gapMember_freeClosed {m : Nat} (w Q a b q : Fin m) : (gapMember w Q a b q).FreeClosed := by
-  simp -implicitDefEqProofs [gapMember,Definitional.Formula.FreeClosed,ConstructionFractionAddition.sum_freeClosed]
-
-theorem gapMember_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q a b q : Fin m) :
-    Project.Formula.satisfies env (gapMember w Q a b q) ↔
-      GapMember hM (env.bound w) (env.bound Q) (env.bound a) (env.bound b) (env.bound q) := by
-  simp only [gapMember,GapMember,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_neg_iff,Project.Term.eval_bound,
-    ConstructionFractionAddition.sum_semantics hM]
-  rfl
+interpret_project_formula gapMember {m} (w Q a b q) ↔ GapMember hM
+  closed_with [ConstructionFractionAddition.sum_freeClosed]
+  interpreted_with [ConstructionFractionAddition.sum_semantics hM]
 
 def value {m : Nat} (w Q a b gap : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound gap.succ))
     (.conj (.mem (.bound 0) (.bound Q.succ)) (gapMember w.succ Q.succ a.succ b.succ 0)))
 
-theorem value_freeClosed {m : Nat} (w Q a b gap : Fin m) : (value w Q a b gap).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,gapMember_freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q a b gap : Fin m) :
-    Project.Formula.satisfies env (value w Q a b gap) ↔
-      Value hM (env.bound w) (env.bound Q) (env.bound a) (env.bound b) (env.bound gap) := by
-  simp only [value,Value,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_conj_iff,Project.Term.eval_bound,gapMember_semantics hM]
-  rfl
+interpret_project_formula value {m} (w Q a b gap) ↔ Value hM
+  closed_with [gapMember_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, gapMember_semantics hM]
 
 theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b : M.Carrier .set) :
     ∃ gap, Value hM w Q a b gap := by
@@ -267,24 +247,6 @@ theorem sum_le_iff (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c ac bc :
       have heB := ConstructionCutAddition.sum_unique hM hbc (ConstructionCutArithmetic.sum_zero hz hb).2
       exact heA ▸ heB ▸ hSub
   · exact fun h => ConstructionCutArithmetic.sum_mono hac hbc h (fun _ hp => hp)
-
-theorem sum_cancel (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c ac bc : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hb : Cut hM w Q b) (hc : Cut hM w Q c)
-    (hac : SumCut hM w Q a c ac) (hbc : SumCut hM w Q b c bc) (he : ac = bc) : a = b := by
-  have hAB := (sum_le_iff hM hw hQ ha hb hc hac hbc).mp (fun _ hp => he ▸ hp)
-  have hBA := (sum_le_iff hM hw hQ hb ha hc hbc hac).mp (fun _ hp => he.symm ▸ hp)
-  exact (ModelTransfer.extensionality hM).eq_of_same_members a b (fun p => ⟨hAB p,hBA p⟩)
-
-/-- Uniqueness holds among all cut-valued solutions of the addition equation,
-not just among sets satisfying the chosen gap-membership definition. -/
-theorem difference_solution_unique (hM : FirstOrder.Theory.Models M nativeZF)
-    {w Q a b g g' : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (ha : Cut hM w Q a) (hg : Cut hM w Q g) (hg' : Cut hM w Q g')
-    (hs : SumCut hM w Q a g b) (hs' : SumCut hM w Q a g' b) : g = g' :=
-  sum_cancel hM hw hQ hg hg' ha (ConstructionCutArithmetic.sum_comm hM hw hs)
-    (ConstructionCutArithmetic.sum_comm hM hw hs') rfl
 
 theorem sum_strict_iff (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c ac bc : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)

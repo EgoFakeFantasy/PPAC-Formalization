@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.SyntaxNodeFields
+import PPAC.Migration.Internal.SyntaxForestFields
 
 /-! 指定数码位置的实际字段值，见证索引仍由对象存在量词取得。 -/
 namespace PPAC.Migration.Internal.SyntaxSlotSyntax
@@ -8,8 +8,7 @@ def body {m} (g : Fin m) (j : Nat) (y : Fin m) : Formula (m+1) :=
   (numeral j (Fin.last m)).conj (edge g.castSucc (Fin.last m) y.castSucc)
 def slot {m} (g : Fin m) (j : Nat) (y : Fin m) : Formula m := .ex (body g j y)
 
-theorem slot_rename {m n} (g : Fin m) (j : Nat) (y : Fin m) (r : Fin m → Fin n) :
-    (slot g j y).rename r = slot (r g) j (r y) := by
+derive_rename slot {m n} (g : Fin m) (j : Nat) (y : Fin m) (r : Fin m → Fin n) by
   simp only [slot, body, Formula.rename, numeral_rename, edge_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 

@@ -2,26 +2,20 @@
 Direct main consumer: ConcreteQuotients.code_ordinalType_cardinal:302.
 Actual outside-copy conditions and per-row strengthening; no generic-filter
 selection or the separate classFiber_dense_lower branch. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingProbeDensity
 import PPAC.Migration.ForcingOutsideCopies
 
 namespace PPAC.Migration.ForcingProbeRowHits
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingCohenCoordinates (Cartesian)
 open ForcingCohenConditions (Condition Carrier)
-open ForcingConditionGraphs (FunctionOn)
 open ForcingSupportSize (MapsTo Injection Small)
 open ConstructionCohenCompatibility (Compatible Restricted)
 open ForcingProbeDensity (Copies DisjointOff)
 open ForcingPowerName (Subset)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 3000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Value (F i j d : M.Carrier .set) : Prop :=
   ∃ z, PureKuratowski.Code M z i j ∧ PureKuratowski.PairMember M z d F
@@ -30,15 +24,10 @@ def value {n : Nat} (F i j d : Fin n) : Project.Formula 1 n :=
   .existsE (.conj (ProjectSyntax.encode id (PairSyntax.ordered 0 i.succ j.succ))
     (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ 0 d.succ)))
 
-theorem value_freeClosed {n : Nat} (F i j d : Fin n) : (value F i j d).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) n) (F i j d : Fin n) :
-    Project.Formula.satisfies env (value F i j d) ↔ Value (env.bound F) (env.bound i) (env.bound j) (env.bound d) := by
-  simp only [value,Value,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_code,KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula value {n} (F i j d) ↔ Value
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code,
+    KuratowskiZF.source_edge]
 
 theorem row_function (hM : FirstOrder.Theory.Models M nativeZF)
     {A P F S w J root X i : M.Carrier .set} (hP : Cartesian A A P) (hF : Copies P F S w J root)
@@ -77,15 +66,10 @@ def conditionAt {n : Nat} (copies i d : Fin n) : Project.Formula 1 n :=
   .existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge copies.succ.succ i.succ.succ 1))
     (ProjectSyntax.encode id (PairSyntax.ordered 1 d.succ.succ 0))))
 
-theorem conditionAt_freeClosed {n : Nat} (copies i d : Fin n) : (conditionAt copies i d).FreeClosed := by
-  simp -implicitDefEqProofs [conditionAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem conditionAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) n) (copies i d : Fin n) :
-    Project.Formula.satisfies env (conditionAt copies i d) ↔ ConditionAt (env.bound copies) (env.bound i) (env.bound d) := by
-  simp only [conditionAt,ConditionAt,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_code,KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula conditionAt {n} (copies i d) ↔ ConditionAt
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_code,
+    KuratowskiZF.source_edge]
 
 
 theorem condition_projection (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
@@ -153,44 +137,6 @@ theorem conditions_disjoint {k : Nat}
 def Projection (P copies conditions : M.Carrier .set) : Prop :=
   ∀ i d, PureKuratowski.PairMember M i d conditions ↔ (Project.FirstOrderSemantics.reduct M).mem i P ∧ ConditionAt copies i d
 
-def projection {n : Nat} (P copies conditions : Fin n) : Project.Formula 1 n :=
-  .forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge conditions.succ.succ 1 0))
-    (.conj (.mem (.bound 1) (.bound P.succ.succ)) (conditionAt copies.succ.succ 1 0))))
-
-theorem projection_freeClosed {n : Nat} (P copies conditions : Fin n) : (projection P copies conditions).FreeClosed := by
-  simp -implicitDefEqProofs [projection,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,conditionAt_freeClosed]
-
-theorem projection_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) n) (P copies conditions : Fin n) :
-    Project.Formula.satisfies env (projection P copies conditions) ↔ Projection (env.bound P) (env.bound copies) (env.bound conditions) := by
-  simp only [projection,Projection,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,conditionAt_semantics hM]
-  rfl
-
-
-def independent {n : Nat} (D mul t multipliers : Fin n) : Project.Formula 1 n :=
-  .forallE (.forallE (.forallE (.forallE (.imp
-    (ProjectSyntax.encode id (Source.SetLanguage.edge multipliers.succ.succ.succ.succ 3 1))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge multipliers.succ.succ.succ.succ 2 0))
-      (.imp (.neg (Project.Formula.extensionalEq (.bound 3) (.bound 2)))
-        (ConstructionDiagramPlacements.coneEquality D.succ.succ.succ.succ mul.succ.succ.succ.succ 1 0 t.succ.succ.succ.succ)))))))
-
-theorem independent_freeClosed {n : Nat} (D mul t multipliers : Fin n) : (independent D mul t multipliers).FreeClosed := by
-  simp -implicitDefEqProofs [independent,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    Project.Formula.extensionalEq,ConstructionDiagramPlacements.coneEquality_freeClosed]
-
-theorem independent_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) n) (D mul t multipliers : Fin n) :
-    Project.Formula.satisfies env (independent D mul t multipliers) ↔
-      ∀ i j m q, PureKuratowski.PairMember M i m (env.bound multipliers) → PureKuratowski.PairMember M j q (env.bound multipliers) →
-        i ≠ j → ConstructionDiagramPlacements.ConeEquality (env.bound D) (env.bound mul) m q (env.bound t) := by
-  simp only [independent,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionDiagramPlacements.coneEquality_semantics hM]
-  rfl
-
 theorem row_hits (hM : FirstOrder.Theory.Models M nativeZF)
     (hChoice : ConstructionDirectedCardinality.Choice (M := M))
     {A P F I K C B S w J root X i c : M.Carrier .set}
@@ -218,29 +164,6 @@ def Hits (A F X root : M.Carrier .set) : Prop :=
     ∃ f j d, (Project.FirstOrderSemantics.reduct M).mem f X ∧ Subset c f ∧
       (Project.FirstOrderSemantics.reduct M).mem j A ∧ Value F i j d ∧ Subset d f
 
-def hits {n : Nat} (A F X root : Fin n) : Project.Formula 1 n :=
-  .forallE (.imp (.mem (.bound 0) (.bound A.succ))
-    (.forallE (.imp (.mem (.bound 0) (.bound X.succ.succ))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.subset root.succ.succ 0))
-        (.existsE (.existsE (.existsE
-          (.conj (.mem (.bound 2) (.bound X.succ.succ.succ.succ.succ))
-            (.conj (ProjectSyntax.encode id (Source.SetLanguage.subset 3 2))
-              (.conj (.mem (.bound 1) (.bound A.succ.succ.succ.succ.succ))
-                (.conj (value F.succ.succ.succ.succ.succ 4 1 0)
-                  (ProjectSyntax.encode id (Source.SetLanguage.subset 0 2)))))))))))))
-
-theorem hits_freeClosed {n : Nat} (A F X root : Fin n) : (hits A F X root).FreeClosed := by
-  simp -implicitDefEqProofs [hits,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,value_freeClosed]
-
-theorem hits_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) n) (A F X root : Fin n) :
-    Project.Formula.satisfies env (hits A F X root) ↔ Hits (env.bound A) (env.bound F) (env.bound X) (env.bound root) := by
-  simp only [hits,Hits,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingLabelPermutations.subset_semantics (M := M),value_semantics hM]
-  rfl
-
 theorem source_construct (hM : FirstOrder.Theory.Models M nativeZF)
     (hChoice : ConstructionDirectedCardinality.Choice (M := M)) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (G SF mul : Fin k)
@@ -262,65 +185,6 @@ theorem source_construct (hM : FirstOrder.Theory.Models M nativeZF)
   have hDisj := conditions_disjoint hCopies hTargets hProjection hr hSub hRange hIndependent
   exact ⟨conditions,hConditions,hProjection,fun i hi c hc hRoot =>
     row_hits hM hChoice hw hP hp.1 hp.2.1 hp.2.2.1 hConditions hDisj hA hi hc hRoot⟩
-
-def sourceSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (A P I K B w G SF mul bound labels E J delta list targets copies r b p t multipliers : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian A A P))
-    (.imp (.neg (ProjectSyntax.encode id (ForcingSupportSize.small A w)))
-    (.imp (ForcingOutsideCopies.family (ForcingProductSymmetry.orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G SF) id rho
-      G SF w bound labels E J delta list P targets copies)
-    (.imp (ForcingOutsideCopies.targets (rho 0) I mul r b p P multipliers targets)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection r (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.sub (rho 0) mul r t p))
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) p J))
-    (.imp (independent (rho 0) mul t multipliers)
-      (.existsE (.conj (ForcingProbeDensity.copies P.succ 0 (rho 2).succ w.succ J.succ delta.succ)
-        (.conj (projection P.succ copies.succ 0)
-          (hits A.succ 0 (rho 3).succ delta.succ))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ForcingOutsideCopies.family_freeClosed,ForcingOutsideCopies.targets_freeClosed,independent_freeClosed,
-      ForcingProbeDensity.copies_freeClosed,projection_freeClosed,hits_freeClosed]
-
-theorem source_models {k : Nat} (rho : Fin 7 → Fin k)
-    (A P I K B w G SF mul bound labels E J delta list targets copies r b p t multipliers : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (sourceSentence rho A P I K B w G SF mul bound labels E J delta list targets copies r b p t multipliers)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_neg_iff,
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingProductFamily.presentation_semantics (M := M),ForcingCohenCoordinates.cartesian_semantics (M := M),
-    ForcingSupportSize.small_semantics (M := M),ForcingOutsideCopies.family_semantics hM,ForcingOutsideCopies.targets_semantics hM,
-    ForcingSupportSize.injection_semantics (M := M),ForcingDiagramOrder.sub_semantics (M := M),
-    ForcingSupportedNames.range_semantics (M := M),independent_semantics hM]
-  intro hw hp hP hA hCopies hTargets hr hSub hRange hIndependent
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ForcingProbeDensity.copies_semantics hM,projection_semantics hM,hits_semantics hM]
-  exact source_construct hM hChoice env rho G SF mul hw hp hP hA hCopies hTargets hr hSub hRange hIndependent
-
-theorem source_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (A P I K B w G SF mul bound labels E J delta list targets copies r b p t multipliers : Fin k) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative (sourceSentence rho A P I K B w G SF mul bound labels E J delta list targets copies r b p t multipliers))) := by
-  apply ModelTransfer.derives
-  intro N hN
-  have hL := ConstructibleSource.model_zf hN
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hN)
-  let inhabitant := Classical.choice ((ConstructibleSource.model hN).nonempty .set)
-  let env : Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hN)) 0 := ⟨Fin.elim0,fun _ => inhabitant⟩
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hN
-  exact (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hL) _).mp (source_models rho A P I K B w G SF mul bound labels E J delta list targets copies r b p t multipliers hL hChoice)
 
 
 end PPAC.Migration.ForcingProbeRowHits

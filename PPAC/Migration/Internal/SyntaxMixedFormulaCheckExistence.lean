@@ -8,8 +8,7 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 def existsCheck {m} (advance : Bool) (w x r s a b c d : Fin m) : Formula m := .ex
   (SyntaxMixedFormulaRecursiveSyntax.check advance w.castSucc x.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m))
 
-theorem existsCheck_rename {m k} (advance : Bool) (w x r s a b c d : Fin m) (ρ : Fin m → Fin k) :
-    (existsCheck advance w x r s a b c d).rename ρ = existsCheck advance (ρ w) (ρ x) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) := by
+derive_rename existsCheck {m k} (advance : Bool) (w x r s a b c d : Fin m) (ρ : Fin m → Fin k) by
   simp only [existsCheck, Formula.rename, SyntaxMixedFormulaRecursiveSyntax.check_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_exists {m} {Γ : Context m} (advance : Bool) (w x r s a b c d q : Fin m)
@@ -20,9 +19,8 @@ theorem intro_exists {m} {Γ : Context m} (advance : Bool) (w x r s a b c d q : 
 theorem from_child_exists {m} {Γ : Context m} (w x r s a b c d A C K H : Fin m)
     (hl : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w r s a b c d A C K H))
     (he : Derives Γ (existsOutput w K H A b C d x)) : Derives Γ (existsCheck true w x r s a b c d) := by
-  let Q := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc K.castSucc H.castSucc A.castSucc b.castSucc C.castSucc d.castSucc x.castSucc (Fin.last m)
-  let Δ := Context.add Q (Context.image Formula.raise Γ)
-  apply Derives.exE (p := Q) he
+  obtain_object Q := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc K.castSucc H.castSucc A.castSucc b.castSucc C.castSucc d.castSucc x.castSucc (Fin.last m)
+    from he in Δ : Γ
   have hl1 : Derives Δ (SyntaxCodedMixedBinderSyntax.lifted w.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc A.castSucc C.castSucc K.castSucc H.castSucc) :=
     of_eq (SyntaxCodedMixedBinderSyntax.lifted_rename w r s a b c d A C K H Fin.castSucc) (under hl Q)
   have hr := SyntaxMixedFormulaAdvancedOutput.intro_advanced w.castSucc x.castSucc r.castSucc s.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m) A.castSucc C.castSucc K.castSucc H.castSucc hl1 (.hyp (Or.inl rfl))
@@ -50,9 +48,7 @@ theorem exists_at_property {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ad
     apply Derives.exE (p := U) hc
     have hZ1 := ZFContext.under hZ U
     have heV := InsertExistence.exists_insert c.castSucc c.castSucc (ZFContext.arithmetic hZ1).base.pairing (ZFContext.arithmetic hZ1).base.union
-    let V := successor (Fin.last (m+1)) c.castSucc.castSucc
-    let Δ := Context.add V (Context.image Formula.raise Ξ)
-    apply Derives.exE (p := V) heV
+    obtain_object V := successor (Fin.last (m+1)) c.castSucc.castSucc from heV in Δ : Ξ
     have hZ2 := ZFContext.under hZ1 V
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under (under hw U) V)
     have hl2 : Derives Δ (SyntaxMixedImageCodeSyntax.termLists w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc r.castSucc.castSucc s.castSucc.castSucc) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termLists_rename]) (under (under hl U) V)

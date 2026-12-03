@@ -9,9 +9,8 @@ def diagonal {m} (r : Fin m) : Formula m := .all (.all
   ((edge r.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).imp
     (.equal (Fin.last m).castSucc (Fin.last (m+1)))))
 
-theorem diagonal_rename {m k} (r : Fin m) (ρ : Fin m → Fin k) :
-    (diagonal r).rename ρ = diagonal (ρ r) := by
-  simp only [diagonal, Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename diagonal {m k} (r) with ρ using
+  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem diagonal_at {m} {Γ : Context m} (r i j : Fin m) (hh : Derives Γ (diagonal r))
     (he : Derives Γ (edge r i j)) : Derives Γ (.equal i j) := by
@@ -28,10 +27,7 @@ theorem branch_identity {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound
   let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_branch bound w r a n q _ hh
   have hZ2 := ZFContext.under_two hZ B
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw B
-  have hd2 : Derives Δ (diagonal r.castSucc.castSucc) := by
-    simpa only [Formula.raise, diagonal_rename] using OrderedPairElimination.under_two hd B
+  move_facts (OrderedPairElimination.under_two · B) with [hw => hw2, hd => hd2 : diagonal_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hij := diagonal_at _ _ _ hd2 (.conjL (.conjR hB))
   have hn := code_index_subst bound _ _ _ _ hij (.conjL (.conjR (.conjR hB)))
@@ -63,9 +59,7 @@ theorem reflexive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c
   let Δ := Context.add Q (Context.image Formula.raise Γ)
   change Derives Γ (.ex Q) at he
   apply Derives.exE he
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Q
-  have hr1 : Derives Δ (diagonal r.castSucc) := by simpa only [Formula.raise, diagonal_rename] using under hr Q
-  have hs1 : Derives Δ (diagonal s.castSucc) := by simpa only [Formula.raise, diagonal_rename] using under hs Q
+  move_facts (under · Q) with [hw => hw1, hr => hr1 : diagonal_rename, hs => hs1 : diagonal_rename]
   have hQ : Derives Δ Q := .hyp (Or.inl rfl)
   have hEq := identity (ZFContext.under hZ Q) _ _ _ _ _ _ _ _ _ hw1 hr1 hs1 (.conjR hQ)
   have ho := output_subst _ _ _ _ _ _ _ _ _ _ (eq_symm hEq) (.conjR hQ)

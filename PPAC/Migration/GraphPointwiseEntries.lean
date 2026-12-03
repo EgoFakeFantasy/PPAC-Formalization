@@ -11,10 +11,7 @@ theorem member_from_edge {m} {Γ : Context m} (g p x y : Fin m)
   let Q := (Formula.mem (Fin.last m) g.castSucc).conj (ordered (Fin.last m) x.castSucc y.castSucc)
   let Γq := Context.add Q (Context.image Formula.raise Γ)
   apply edge_elim g x y _ hg
-  have heQ : Derives Γq (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he Q
-  have hpQ : Derives Γq (ordered p.castSucc x.castSucc y.castSucc) := by
-    simpa only [Formula.raise, ordered_rename] using under hp Q
+  move_facts (under · Q) with [he => heQ : closed_rename, hp => hpQ : ordered_rename]
   have hQ : Derives Γq Q := .hyp (Or.inl rfl)
   exact mem_subst (eq_symm (OrderedPairLogic.unique p.castSucc (Fin.last m) x.castSucc y.castSucc heQ hpQ (.conjR hQ))) (.conjL hQ)
 
@@ -26,10 +23,7 @@ theorem membership {m} {Γ : Context m} (f g d p : Fin m)
   let B := entryWitnesses d p
   let Γb := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply entry_elim d p _ hw
-  have heB : Derives Γb (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under_two he B
-  have hiB : Derives Γb (edgeIncluded f.castSucc.castSucc g.castSucc.castSucc) := by
-    simpa only [Formula.raise, edgeIncluded_rename] using under_two hi B
+  move_facts (under_two · B) with [he => heB : closed_rename, hi => hiB : edgeIncluded_rename]
   have hpB : Derives Γb (.mem p.castSucc.castSucc f.castSucc.castSucc) := under_two hp B
   have hB : Derives Γb B := .hyp (Or.inl rfl)
   have hg := Derives.impE (edgeIncluded_at f.castSucc.castSucc g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) hiB)

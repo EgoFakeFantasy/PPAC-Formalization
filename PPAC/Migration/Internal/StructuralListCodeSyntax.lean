@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectStructuralListEncode
+import PPAC.Migration.Internal.StructuralListEncodeReadback
 
 /-! 原列表码的全内部字段单射性质；比较全部实际长度、任意码及所有输出对象。 -/
 namespace PPAC.Migration.Internal.StructuralListCodeSyntax

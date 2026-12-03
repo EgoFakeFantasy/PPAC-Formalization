@@ -2,18 +2,13 @@
 Representation adapter for pinned DiagramOrder.HeightCost and MonoidBase.missedSup.
 Only the nonnegative order/completeness interface is claimed here; field arithmetic
 and the source margin are separate obligations. Reuses native Separation/PowerSet/Union. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionFractionDensity
 
 namespace PPAC.Migration.ConstructionRealCuts
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 abbrev Subset (a b : M.Carrier .set) : Prop :=
   ∀ p, (Project.FirstOrderSemantics.reduct M).mem p a → (Project.FirstOrderSemantics.reduct M).mem p b
@@ -35,17 +30,9 @@ def cut {m : Nat} (w Q c : Fin m) : Project.Formula 1 m :=
         (.conj (.mem (.bound 0) (.bound c.succ.succ)) (lt w.succ.succ 1 0)))))
         (.existsE (.conj (.mem (.bound 0) (.bound Q.succ)) (.neg (.mem (.bound 0) (.bound c.succ)))))))
 
-theorem cut_freeClosed {m : Nat} (w Q c : Fin m) : (cut w Q c).FreeClosed := by
-  simp -implicitDefEqProofs [cut,Definitional.Formula.FreeClosed,le_freeClosed,lt_freeClosed]
-
-theorem cut_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q c : Fin m) :
-    Project.Formula.satisfies env (cut w Q c) ↔ Cut hM (env.bound w) (env.bound Q) (env.bound c) := by
-  simp only [cut,Cut,Subset,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_subset_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_neg_iff,le_semantics hM,lt_semantics hM,
-    Project.Term.eval_bound]
-  rfl
+interpret_project_formula cut {m} (w Q c) ↔ Cut hM
+  closed_with [le_freeClosed, lt_freeClosed]
+  interpreted_with [Subset, Project.Formula.satisfies_subset_iff, le_semantics hM, lt_semantics hM]
 
 def Principal (hM : FirstOrder.Theory.Models M nativeZF) (w Q q c : M.Carrier .set) : Prop :=
   ∀ p, (Project.FirstOrderSemantics.reduct M).mem p c ↔
@@ -55,16 +42,9 @@ def principal {m : Nat} (w Q q c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound Q.succ)) (lt w.succ 0 q.succ)))
 
-theorem principal_freeClosed {m : Nat} (w Q q c : Fin m) : (principal w Q q c).FreeClosed := by
-  simp -implicitDefEqProofs [principal,Definitional.Formula.FreeClosed,lt_freeClosed]
-
-theorem principal_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q q c : Fin m) :
-    Project.Formula.satisfies env (principal w Q q c) ↔
-      Principal hM (env.bound w) (env.bound Q) (env.bound q) (env.bound c) := by
-  simp only [principal,Principal,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,lt_semantics hM,Project.Term.eval_bound]
-  rfl
+interpret_project_formula principal {m} (w Q q c) ↔ Principal hM
+  closed_with [lt_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, lt_semantics hM]
 
 theorem exists_principal (hM : FirstOrder.Theory.Models M nativeZF) (w Q q : M.Carrier .set) :
     ∃ c, Principal hM w Q q c := by
@@ -128,15 +108,9 @@ def CutCarrier (hM : FirstOrder.Theory.Models M nativeZF) (w Q R : M.Carrier .se
 def cutCarrier {m : Nat} (w Q R : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound R.succ)) (cut w.succ Q.succ 0))
 
-theorem cutCarrier_freeClosed {m : Nat} (w Q R : Fin m) : (cutCarrier w Q R).FreeClosed := by
-  simp -implicitDefEqProofs [cutCarrier,Definitional.Formula.FreeClosed,cut_freeClosed]
-
-theorem cutCarrier_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R : Fin m) :
-    Project.Formula.satisfies env (cutCarrier w Q R) ↔ CutCarrier hM (env.bound w) (env.bound Q) (env.bound R) := by
-  simp only [cutCarrier,CutCarrier,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,cut_semantics hM,Project.Term.eval_bound]
-  rfl
+interpret_project_formula cutCarrier {m} (w Q R) ↔ CutCarrier hM
+  closed_with [cut_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, cut_semantics hM]
 
 theorem exists_cutCarrier (hM : FirstOrder.Theory.Models M nativeZF) (w Q : M.Carrier .set) :
     ∃ R, CutCarrier hM w Q R := by
@@ -231,121 +205,8 @@ theorem supremum_semantics {m : Nat} (env : SetTheory.Env (Project.FirstOrderSem
     Project.Term.eval_bound,Subset]
   rfl
 
-def boundedComplete {m : Nat} (R : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.imp (Project.Formula.subset (.bound 1) (.bound R.succ.succ))
-    (.imp (.mem (.bound 0) (.bound R.succ.succ)) (.imp (upperBound (1 : Fin (m+2)) 0)
-      (.existsE (.conj (.mem (.bound 0) (.bound R.succ.succ.succ)) (supremum (2 : Fin (m+3)) 0)))))))
-
-theorem boundedComplete_freeClosed {m : Nat} (R : Fin m) : (boundedComplete R).FreeClosed := by
-  simp -implicitDefEqProofs [boundedComplete,Definitional.Formula.FreeClosed,upperBound_freeClosed,supremum_freeClosed]
-
-theorem boundedComplete_semantics {m : Nat} (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
-    (R : Fin m) : Project.Formula.satisfies env (boundedComplete R) ↔
-      ∀ family upper, Subset family (env.bound R) → (Project.FirstOrderSemantics.reduct M).mem upper (env.bound R) →
-        UpperBound family upper → ∃ s, (Project.FirstOrderSemantics.reduct M).mem s (env.bound R) ∧
-          UpperBound family s ∧ ∀ t, UpperBound family t → Subset s t := by
-  simp only [boundedComplete,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_subset_iff,
-    upperBound_semantics,supremum_semantics,Project.Term.eval_bound,Subset]
-  rfl
-
 def embedding {m : Nat} (w Q R : Fin m) : Project.Formula 1 m :=
   .forallE (.imp (.mem (.bound 0) (.bound Q.succ)) (.existsE
     (.conj (.mem (.bound 0) (.bound R.succ.succ)) (principal w.succ.succ Q.succ.succ 1 0))))
-
-theorem embedding_freeClosed {m : Nat} (w Q R : Fin m) : (embedding w Q R).FreeClosed := by
-  simp -implicitDefEqProofs [embedding,Definitional.Formula.FreeClosed,principal_freeClosed]
-
-theorem embedding_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R : Fin m) :
-    Project.Formula.satisfies env (embedding w Q R) ↔
-      ∀ q, (Project.FirstOrderSemantics.reduct M).mem q (env.bound Q) →
-        ∃ c, (Project.FirstOrderSemantics.reduct M).mem c (env.bound R) ∧
-          Principal hM (env.bound w) (env.bound Q) q c := by
-  simp only [embedding,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,principal_semantics hM,Project.Term.eval_bound]
-  rfl
-
-def linearOrder {m : Nat} (R : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.imp (.mem (.bound 1) (.bound R.succ.succ))
-    (.imp (.mem (.bound 0) (.bound R.succ.succ))
-      (.conj (.disj (Project.Formula.subset (.bound 1) (.bound 0)) (Project.Formula.subset (.bound 0) (.bound 1)))
-        (.imp (Project.Formula.subset (.bound 1) (.bound 0))
-          (.imp (Project.Formula.subset (.bound 0) (.bound 1)) (Project.Formula.extensionalEq (.bound 1) (.bound 0))))))))
-
-theorem linearOrder_freeClosed {m : Nat} (R : Fin m) : (linearOrder R).FreeClosed := by
-  simp -implicitDefEqProofs [linearOrder,Definitional.Formula.FreeClosed]
-
-theorem linearOrder_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (R : Fin m) :
-    Project.Formula.satisfies env (linearOrder R) ↔
-      ∀ c d, (Project.FirstOrderSemantics.reduct M).mem c (env.bound R) →
-        (Project.FirstOrderSemantics.reduct M).mem d (env.bound R) →
-        (Subset c d ∨ Subset d c) ∧ (Subset c d → Subset d c → c = d) := by
-  simp only [linearOrder,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_disj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_subset_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound,Subset]
-  rfl
-
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 1 (.imp (Project.Formula.isOmega (.bound 0))
-    (.existsE (.existsE (.conj (carrier (2 : Fin 3) 1) (.conj (cutCarrier (2 : Fin 3) 1 0)
-      (.conj (embedding (2 : Fin 3) 1 0) (.conj (linearOrder (0 : Fin 3)) (boundedComplete (0 : Fin 3)))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,carrier_freeClosed,
-    cutCarrier_freeClosed,embedding_freeClosed,linearOrder_freeClosed,boundedComplete_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound]
-  intro hw
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    carrier_semantics hM,cutCarrier_semantics hM,embedding_semantics hM,linearOrder_semantics hM,boundedComplete_semantics]
-  obtain ⟨Q,hQ⟩ := exists_carrier hM (bound 0)
-  obtain ⟨R,hR⟩ := exists_cutCarrier hM (bound 0) Q
-  refine ⟨Q,R,hQ,hR,?_,?_,?_⟩
-  · intro q hq
-    obtain ⟨c,hc⟩ := exists_principal hM (bound 0) Q q
-    exact ⟨c,(hR c).mpr (principal_cut hM hw hQ hq hc),hc⟩
-  · intro c d hc hd
-    exact ⟨cuts_total hM hw hQ ((hR c).mp hc) ((hR d).mp hd),fun hcd hdc =>
-      (ModelTransfer.extensionality hM).eq_of_same_members c d (fun p => ⟨hcd p,hdc p⟩)⟩
-  · intro family upper hf hu hb
-    obtain ⟨s,hs,hup,hleast⟩ := bounded_union hM hR hf ((hR upper).mp hu) hb
-    exact ⟨s,(hR s).mpr hs,hup,hleast⟩
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
-
-/-- Both order reflection and equality of equivalent fraction representations. -/
-def comparisonSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 6 (.imp (Project.Formula.isOmega (.bound 0))
-    (.imp (carrier (0 : Fin 6) 1) (.imp (.mem (.bound 2) (.bound 1)) (.imp (.mem (.bound 3) (.bound 1))
-      (.imp (principal (0 : Fin 6) 1 2 4) (.imp (principal (0 : Fin 6) 1 3 5)
-        (.conj (.iff (Project.Formula.subset (.bound 4) (.bound 5)) (le (0 : Fin 6) 2 3))
-          (.iff (Project.Formula.extensionalEq (.bound 4) (.bound 5))
-            (.conj (le (0 : Fin 6) 2 3) (le (0 : Fin 6) 3 2))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,carrier_freeClosed,principal_freeClosed,le_freeClosed]
-
-theorem comparison_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence comparisonSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) comparisonSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_subset_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    carrier_semantics hM,principal_semantics hM,le_semantics hM,Project.Term.eval_bound]
-  exact fun hw hQ hq hr hc hd => ⟨principal_subset_iff hM hw hQ hq hr hc hd,principal_eq_iff hM hw hQ hq hr hc hd⟩
-
-theorem comparison_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence comparisonSentence) := ModelTransfer.derives (fun _ hM => comparison_models hM)
 
 end PPAC.Migration.ConstructionRealCuts

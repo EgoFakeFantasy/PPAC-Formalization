@@ -26,18 +26,9 @@ theorem graph_values {m} {Γ : Context m} (hA : IterationContext.Evidence Γ) (f
   have hc := compatible_tracks hA f d g e n s z a w hw hz hn hsw hf hg
   have hne := InsertLogic.old_member e s s n (.conjL hg) (InsertLogic.new_member s n n hsn)
   have he := GraphProperties.output_exists g e n (.conjL (.conjR hg)) hne
-  let U := edge g.castSucc n.castSucc (Fin.last m)
-  let Γu := Context.add U (Context.image Formula.raise Γ)
-  change Derives Γ (.ex U) at he
-  apply Derives.exE (p := U) he
-  have hcU : Derives Γu (GraphFamilySyntax.agrees f.castSucc g.castSucc) := by
-    simpa only [Formula.raise, GraphFamilySyntax.agrees_rename] using under hc U
-  have hsU : Derives Γu (successor s.castSucc n.castSucc) := by
-    simpa only [Formula.raise, successor_rename] using under hsn U
-  have hrU : Derives Γu (edge f.castSucc n.castSucc r.castSucc) := by
-    simpa only [Formula.raise, edge_rename] using under hr U
-  have htU : Derives Γu (edge g.castSucc s.castSucc t.castSucc) := by
-    simpa only [Formula.raise, edge_rename] using under ht U
+  obtain_object [change] U := edge g.castSucc n.castSucc (Fin.last m) from he in Γu : Γ
+  move_facts (under · U) with [hc => hcU : GraphFamilySyntax.agrees_rename, hsn => hsU : successor_rename,
+    hr => hrU : edge_rename, ht => htU : edge_rename]
   have hnextU : Derives Γu (next g.castSucc) := by
     simpa only [Formula.raise, next_rename] using under (.conjR (.conjR (.conjR hg))) U
   have hU : Derives Γu U := .hyp (Or.inl rfl)
@@ -53,23 +44,14 @@ theorem adjacent_values {m} {Γ : Context m} (hA : IterationContext.Evidence Γ)
   let Γp := Context.add P (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_value n z a r _ hr
   have hAP := IterationContext.under_two hA P
-  have hwP : Derives Γp (omega w.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw P
-  have hzP : Derives Γp (empty z.castSucc.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using OrderedPairElimination.under_two hz P
+  move_facts (OrderedPairElimination.under_two · P) with [hw => hwP, hz => hzP : empty_rename]
   have hnP : Derives Γp (.mem n.castSucc.castSucc w.castSucc.castSucc) := OrderedPairElimination.under_two hn P
-  have hsP : Derives Γp (successor s.castSucc.castSucc n.castSucc.castSucc) := by
-    simpa only [Formula.raise, successor_rename] using OrderedPairElimination.under_two hs P
-  have htP : Derives Γp (value s.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc t.castSucc.castSucc) := by
-    simpa only [Formula.raise, value_rename] using OrderedPairElimination.under_two ht P
+  move_facts (OrderedPairElimination.under_two · P) with [hs => hsP : successor_rename, ht => htP : value_rename]
   let Q := witnesses s.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc t.castSucc.castSucc
   let Γq := Context.add Q (Context.image Formula.raise (Context.image Formula.raise Γp))
   apply eliminate_value s.castSucc.castSucc z.castSucc.castSucc a.castSucc.castSucc t.castSucc.castSucc _ htP
   have hAQ := IterationContext.under_two hAP Q
-  have hwQ : Derives Γq (omega w.castSucc.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hwP Q
-  have hzQ : Derives Γq (empty z.castSucc.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using OrderedPairElimination.under_two hzP Q
+  move_facts (OrderedPairElimination.under_two · Q) with [hwP => hwQ, hzP => hzQ : empty_rename]
   have hnQ : Derives Γq (.mem n.castSucc.castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc.castSucc) := OrderedPairElimination.under_two hnP Q
   have hsQ : Derives Γq (successor s.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc) := by
     simpa only [Formula.raise, successor_rename] using OrderedPairElimination.under_two hsP Q

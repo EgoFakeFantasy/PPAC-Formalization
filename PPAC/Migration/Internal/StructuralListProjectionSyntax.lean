@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectStructuralListLength
+import PPAC.Migration.Internal.StructuralListLengthUnique
 
 /-! 两个外部布尔实例只选择head或tail；每个实例均为纯对象关系。 -/
 namespace PPAC.Migration.Internal.StructuralListProjectionSyntax
@@ -18,24 +18,19 @@ def hasStep {m} (head : Bool) (w x : Fin m) : Formula m := .ex (step head w.cast
 
 def matrix (head : Bool) : Formula 3 := step head 0 1 2
 
-theorem body_rename {m k} (head : Bool) (w x y a : Fin m) (r : Fin m → Fin k) :
-    (body head w x y a).rename r = body head (r w) (r x) (r y) (r a) := by
+derive_rename body {m k} (head : Bool) (w x y a : Fin m) (r : Fin m → Fin k) by
   cases head <;> simp only [body, Bool.false_eq_true, if_false, if_true, Formula.rename, consCode_rename]
 
-theorem selected_rename {m k} (head : Bool) (w x y : Fin m) (r : Fin m → Fin k) :
-    (selected head w x y).rename r = selected head (r w) (r x) (r y) := by
+derive_rename selected {m k} (head : Bool) (w x y : Fin m) (r : Fin m → Fin k) by
   simp only [selected, Formula.rename, body_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem hasCons_rename {m k} (head : Bool) (w x : Fin m) (r : Fin m → Fin k) :
-    (hasCons head w x).rename r = hasCons head (r w) (r x) := by
+derive_rename hasCons {m k} (head : Bool) (w x : Fin m) (r : Fin m → Fin k) by
   simp only [hasCons, Formula.rename, selected_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem step_rename {m k} (head : Bool) (w x y : Fin m) (r : Fin m → Fin k) :
-    (step head w x y).rename r = step head (r w) (r x) (r y) := by
+derive_rename step {m k} (head : Bool) (w x y : Fin m) (r : Fin m → Fin k) by
   simp only [step, Formula.rename, Formula.neg, selected_rename, hasCons_rename, empty_rename]
 
-theorem hasStep_rename {m k} (head : Bool) (w x : Fin m) (r : Fin m → Fin k) :
-    (hasStep head w x).rename r = hasStep head (r w) (r x) := by
+derive_rename hasStep {m k} (head : Bool) (w x : Fin m) (r : Fin m → Fin k) by
   simp only [hasStep, Formula.rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_rel {m} (head : Bool) (ρ : Fin 1 → Fin m) (x y : Fin m) :
@@ -74,21 +69,7 @@ def recursors {m} (head : Bool) (w a : Fin m) : Formula m :=
 def iteration {m} (head : Bool) (w a r y : Fin m) : Formula m :=
   NaturalEvaluationSyntax.evaluation (matrix head) (params w) w a r y
 
-def iterationFiber {m} (head : Bool) (w a r : Fin m) : Formula m :=
-  NaturalEvaluationSyntax.uniqueValue (matrix head) (params w) w a r
-
-theorem recursors_rename {m k} (head : Bool) (w a : Fin m) (s : Fin m → Fin k) :
-    (recursors head w a).rename s = recursors head (s w) (s a) := by
-  simp only [recursors, OrdinalRecursionExistenceSyntax.allUnique_rename, NaturalRecursionSyntax.extend_rename, params]
-  rfl
-
-theorem iteration_rename {m k} (head : Bool) (w a r y : Fin m) (s : Fin m → Fin k) :
-    (iteration head w a r y).rename s = iteration head (s w) (s a) (s r) (s y) := by
+derive_rename iteration {m k} (head : Bool) (w a r y : Fin m) (s : Fin m → Fin k) by
   simp only [iteration, NaturalEvaluationSyntax.evaluation_rename, params]
-  rfl
-
-theorem iterationFiber_rename {m k} (head : Bool) (w a r : Fin m) (s : Fin m → Fin k) :
-    (iterationFiber head w a r).rename s = iterationFiber head (s w) (s a) (s r) := by
-  simp only [iterationFiber, NaturalEvaluationSyntax.uniqueValue_rename, params]
   rfl
 end PPAC.Migration.Internal.StructuralListProjectionSyntax

@@ -97,15 +97,6 @@ def graph {m} (z L Space C D Q F O : Project.Term m) : Project.Formula 1 m := .f
 
 derive_free_closed graph
 
-theorem graph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m}
-    (ρ : Env (Project.FirstOrderSemantics.reduct M) m) (z L Space C D Q F O : Project.Term m) :
-    Project.Formula.satisfies ρ (graph z L Space C D Q F O) ↔
-      Graph (z.eval ρ) (L.eval ρ) (Space.eval ρ) (C.eval ρ) (D.eval ρ) (Q.eval ρ) (F.eval ρ) (O.eval ρ) := by
-  simp only [graph,Graph,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    ForcingChainBound.rel_semantics (KuratowskiZF.interpretation hM),value_semantics hM,Definitional.Term.eval_weaken]
-  rfl
-
 theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) {z w W P Space C D Q F B L : M.Carrier .set}
     (h : ForcingCohenCodes.Data w W P Space C D) (hQ : MapsTo P P Q) (hF : MapsTo W W F)
     (hL : ForcingCohenCoordinates.Cartesian B w L) : ∃ O, Graph z L Space C D Q F O := by
@@ -156,36 +147,5 @@ theorem operation (hM : FirstOrder.Theory.Models M nativeZF) {z w W P Space C D 
   · intro a f x y hx hy
     have hx' := (hO a f x).mp hx
     exact value_unique h hQ hF hx'.2.1 hx'.2.2 ((hO a f y).mp hy).2.2
-
-def operationSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 11
-    (.imp (ProjectSyntax.encode id (ForcingCohenCodes.dataFormula (1 : Fin 11) 2 3 4 5 6))
-    (.imp (Project.Formula.isFunctionFromTo PureKuratowskiProject.convention (.bound 7) (.bound 3) (.bound 3))
-    (.imp (Project.Formula.isFunctionFromTo PureKuratowskiProject.convention (.bound 8) (.bound 2) (.bound 2))
-    (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (9 : Fin 11) 1 10))
-      (.existsE (.conj (graph (.bound 1) (.bound 11) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) .newest)
-        (ForcingCountableTreeAlgebra.operationFormula (𝒞 := PureKuratowskiProject.convention)
-          (.bound 2) (.bound 11) (.bound 3) .newest)))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    graph_freeClosed,ForcingCountableTreeAlgebra.operationFormula_freeClosed]
-
-theorem operation_models (hM : FirstOrder.Theory.Models M nativeZF) : (Project.fo_sentence operationSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) operationSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingCohenCodes.data_semantics (M := M),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),
-    Project.Formula.satisfies_isFunctionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    graph_semantics hM,ForcingCountableTreeAlgebra.operation_semantics (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)]
-  intro h hQ hF hL
-  have hQ' := (ForcingSupportSize.native_mapsTo hM _ _ _).mpr hQ
-  have hF' := (ForcingSupportSize.native_mapsTo hM _ _ _).mpr hF
-  obtain ⟨O,hO⟩ := exists_graph (z := bound 0) hM h hQ' hF' hL
-  exact ⟨O,hO,operation hM h hQ' hF' hL hO⟩
-
-theorem operation_kernel_certificate : FirstOrder.Derives nativeZF [] (Project.fo_sentence operationSentence) :=
-  ModelTransfer.derives (fun _ hM => operation_models hM)
 
 end PPAC.Migration.ForcingCohenOperation

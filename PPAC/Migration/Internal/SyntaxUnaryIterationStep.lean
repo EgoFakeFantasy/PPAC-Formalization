@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectFixedAxiomTest
+import PPAC.Migration.Internal.FixedAxiomTableSyntax
 
 /-! Totalized unary syntax-node step, using an object zero only outside omega. -/
 namespace PPAC.Migration.Internal.SyntaxUnaryIterationStep
@@ -14,12 +14,10 @@ def hasStep {m} (tag : Nat) (w x : Fin m) : Formula m := .ex (step tag w.castSuc
 
 def matrix (tag : Nat) : Formula 3 := step tag 0 1 2
 
-theorem step_rename {m l} (tag : Nat) (w x y : Fin m) (ρ : Fin m → Fin l) :
-    (step tag w x y).rename ρ = step tag (ρ w) (ρ x) (ρ y) := by
+derive_rename step {m l} (tag : Nat) (w x y : Fin m) (ρ : Fin m → Fin l) by
   simp only [step, Formula.rename, Formula.neg, SyntaxNodeSyntax.constructor_rename, empty_rename]
 
-theorem hasStep_rename {m l} (tag : Nat) (w x : Fin m) (ρ : Fin m → Fin l) :
-    (hasStep tag w x).rename ρ = hasStep tag (ρ w) (ρ x) := by
+derive_rename hasStep {m l} (tag : Nat) (w x : Fin m) (ρ : Fin m → Fin l) by
   simp only [hasStep, Formula.rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_rel {m} (tag : Nat) (ρ : Fin 1 → Fin m) (x y : Fin m) :

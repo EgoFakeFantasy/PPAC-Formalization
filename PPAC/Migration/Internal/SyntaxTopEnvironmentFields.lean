@@ -71,8 +71,7 @@ theorem instantiate_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a 
   let Δ := Context.add D (Context.image Formula.raise (Γ))
   apply Derives.exE (p := D) he
   have hZk := ZFContext.under hZ D
-  have hwk : Derives Δ (omega w.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (under hw D)
-  have hik : Derives Δ (empty i.castSucc) := of_eq (by simp only [Formula.raise, empty_rename]) (under hi D)
+  move_facts (under · D) with [hw => hwk, hi => hik : empty_rename]
   have hD : Derives Δ D := .hyp (Or.inl rfl)
   have ho := instantiate_data_zero hZk w.castSucc a.castSucc b.castSucc A.castSucc t.castSucc f.castSucc g.castSucc (Fin.last m) i.castSucc q.castSucc hwk hD hik
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, edge_rename]) ho

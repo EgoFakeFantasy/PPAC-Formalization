@@ -5,21 +5,14 @@ import PPAC.Migration.ForcingActiveEquality
 import PPAC.Migration.ForcingReplacementOrbit
 
 namespace PPAC.Migration.ForcingSupportOrbit
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
 open ForcingMapConditions (MapRel)
-open ForcingStabilizer (Action)
 open ForcingConditionGraphs (Permutation)
 open ForcingReplacementOrbit (Moved moved moved_semantics moved_unique)
 open ReplacementPredicates (paramsUp)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def ConditionMoved (v : Fin 7 → M.Carrier .set) (g z out : M.Carrier .set) : Prop :=
   ∃ A, MapRel actionFormula v g A ∧ PureKuratowski.PairMember M z out A

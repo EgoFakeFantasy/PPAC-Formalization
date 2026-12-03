@@ -28,9 +28,7 @@ theorem from_data {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w s f n y :
     exact SyntaxRenameQuerySyntax.of_eq (by simp only [H, OrdinalRecursionSyntax.history, matrix_operator, paramsUp, h0]) (hhist)
   apply Derives.exE (p := H) hh
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ H
-  have hn1 : Derives Δ (ordinal n.castSucc) := by exact SyntaxRenameQuerySyntax.of_eq (by simp only [Formula.raise, ordinal_rename]) (under hn H)
-  have hy1 : Derives Δ (data w.castSucc s.castSucc f.castSucc n.castSucc y.castSucc) := by
-    exact SyntaxRenameQuerySyntax.of_eq (by simp only [Formula.raise, data_rename]) (under hy H)
+  move_facts (under · H) with [hn => hn1 : ordinal_rename, hy => hy1 : data_rename]
   have hSOrd := OrdinalSuccessor.ordinal s.castSucc n.castSucc (ZFContext.arithmetic hZ1).base.foundation (.conjL hy1) hn1
   have hsub := OrdinalTransitivity.subset_of_member s.castSucc n.castSucc (.conjL hSOrd) (InsertLogic.new_member _ _ _ (.conjL hy1))
   have hH : Derives Δ H := .hyp (Or.inl rfl)
@@ -53,30 +51,4 @@ theorem from_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n y : Fi
   have hD : Derives Δ D := .hyp (Or.inl rfl)
   have hout := from_data (ZFContext.under_two hZ D) _ _ _ _ _ hn2 hD
   exact SyntaxRenameQuerySyntax.of_eq (by simp only [Formula.raise, stepHistory_rename]) (hout)
-
-theorem range_subset {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n y : Fin m)
-    (hn : Derives Γ (ordinal n)) (hy : Derives Γ (evaluation w n y)) : Derives Γ (RestrictionSyntax.subset y w) := by
-  have hh := from_value hZ w n y hn hy
-  let H := (graph w.castSucc (Fin.last m) n.castSucc).conj
-    (value w.castSucc n.castSucc (Fin.last m) y.castSucc)
-  let Δ := Context.add H (Context.image Formula.raise Γ)
-  apply Derives.exE (p := H) hh
-  have hH : Derives Δ H := .hyp (Or.inl rfl)
-  exact SyntaxRenameQuerySyntax.of_eq (by simp only [Formula.raise, RestrictionSyntax.subset_rename]) (SyntaxRenameOperatorExistence.subset _ _ _ _ (.conjR hH))
-
-theorem range_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w u n y : Fin m)
-    (hu : Derives Γ (PowerSetSyntax.powerOf u w)) (hn : Derives Γ (ordinal n))
-    (hy : Derives Γ (evaluation w n y)) : Derives Γ (.mem y u) :=
-  SyntaxContextCarrier.state_member w u y hu (range_subset hZ w n y hn hy)
-
-theorem off_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n y : Fin m)
-    (hn : Derives Γ (ordinal n)) (hb : Derives Γ (Formula.mem n w).neg)
-    (hy : Derives Γ (evaluation w n y)) : Derives Γ (empty y) := by
-  have hh := from_value hZ w n y hn hy
-  let H := (graph w.castSucc (Fin.last m) n.castSucc).conj
-    (value w.castSucc n.castSucc (Fin.last m) y.castSucc)
-  let Δ := Context.add H (Context.image Formula.raise Γ)
-  apply Derives.exE (p := H) hh
-  have hH : Derives Δ H := .hyp (Or.inl rfl)
-  exact SyntaxRenameQuerySyntax.of_eq (by simp only [Formula.raise, empty_rename]) (SyntaxRenameOperatorMembership.off_natural _ _ _ _ (under hb H) (.conjR hH))
 end PPAC.Migration.Internal.SyntaxRenameHistory

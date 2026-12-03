@@ -1,12 +1,11 @@
 /- The actual pinned Word.cost graph. Existing Raw evalHom folds internal
 (word,cost) states; formula-indexed Raw induction verifies the word component.
 The total-extension default is therefore absent from the source equations. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeCostOperation
 
 namespace PPAC.Migration.ConstructionProbeCostFold
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts
 open ConstructionProbeRaw
 open ConstructionProbeWord (WordCarrier)
@@ -16,11 +15,7 @@ open ConstructionProbeHomEvaluation (Eval Prepend)
 open ConstructionProbeHomEvaluationSyntax (LiftGraph)
 open ConstructionProbeLetters (Representatives)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem prepend_iff (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S W Q R Cap V default T N G Id s t q v z out : M.Carrier .set}
@@ -117,15 +112,10 @@ def projected {m : Nat} (LS q c : Fin m) : Project.Formula 1 m :=
   .existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge LS.succ q.succ 0))
     (PureKuratowskiProject.code (.bound 0) (.bound q.succ) (.bound c.succ)))
 
-theorem projected_freeClosed {m : Nat} (LS q c : Fin m) : (projected LS q c).FreeClosed := by
-  simp -implicitDefEqProofs [projected,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,PureKuratowskiProject.code]
-
-theorem projected_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (LS q c : Fin m) :
-    Project.Formula.satisfies env (projected LS q c) ↔ Projected (env.bound LS) (env.bound q) (env.bound c) := by
-  simp only [projected,Projected,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,KuratowskiZF.code_correct hM,Project.Term.eval_bound]
-  rfl
+interpret_project_formula projected {m} (LS q c) ↔ Projected
+  closed_with [ProjectSyntax.freeClosed, PureKuratowskiProject.code]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    KuratowskiZF.code_correct hM]
 
 def Graph (W LS C : M.Carrier .set) : Prop := ∀ q c, PureKuratowski.PairMember M q c C ↔
   (Project.FirstOrderSemantics.reduct M).mem q W ∧ Projected LS q c

@@ -28,19 +28,14 @@ theorem unique {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (e : Expr n) 
   | literal k => exact SyntaxNumerals.unique hZ k y z hy hz
   | var _ => exact eq_trans (.conjR hy) (eq_symm (.conjR hz))
   | succ e ih =>
-    let C := (graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (successor y.castSucc (Fin.last m))
-    let Δ := Context.add C (Context.image Formula.raise Γ)
-    apply Derives.exE (p := C) hy
+    obtain_object C := (graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (successor y.castSucc (Fin.last m))
+      from hy in Δ : Γ
     have hZ1 := ZFContext.under hZ C
-    have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw C)
-    have hn1 : Derives Δ (environmentNat n w.castSucc (fun i => (env i).castSucc)) := of_eq (environmentNat_rename n w env Fin.castSucc) (under hn C)
-    have hz1 : Derives Δ (graph (.succ e) w.castSucc (fun i => (env i).castSucc) z.castSucc) := of_eq (graph_rename (.succ e) w z env Fin.castSucc) (under hz C)
-    let D := (graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last (m+1))).conj (successor z.castSucc.castSucc (Fin.last (m+1)))
-    let Ξ := Context.add D (Context.image Formula.raise Δ)
-    apply Derives.exE (p := D) hz1
+    move_facts (under · C) with [hw => hw1, hn => hn1 : environmentNat_rename, hz => hz1 : graph_rename]
+    obtain_object D := (graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last (m+1))).conj (successor z.castSucc.castSucc (Fin.last (m+1)))
+      from hz1 in Ξ : Δ
     have hZ2 := ZFContext.under hZ1 D
-    have hw2 : Derives Ξ (omega w.castSucc.castSucc) := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 D)
-    have hn2 : Derives Ξ (environmentNat n w.castSucc.castSucc (fun i => (env i).castSucc.castSucc)) := of_eq (environmentNat_rename n w.castSucc (fun i => (env i).castSucc) Fin.castSucc) (under hn1 D)
+    move_facts (under · D) with [hw1 => hw2, hn1 => hn2 : environmentNat_rename]
     have hC : Derives Δ C := .hyp (Or.inl rfl)
     have hC2 : Derives Ξ ((graph e w.castSucc.castSucc (fun i => (env i).castSucc.castSucc) (Fin.last m).castSucc).conj (successor y.castSucc.castSucc (Fin.last m).castSucc)) := of_eq
       (by simp only [C, Formula.raise, Formula.rename, graph_rename, successor_rename]) (under hC D)

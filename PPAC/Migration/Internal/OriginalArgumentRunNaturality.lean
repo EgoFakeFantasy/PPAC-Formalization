@@ -8,9 +8,8 @@ open SyntaxRenameQuerySyntax (of_eq)
 theorem input_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Nat)
     (w mode depth parameter input output : Fin m) (hw : Derives Γ (omega w))
     (hr : Derives Γ (OriginalTransformRowSyntax.run kind w mode depth parameter input output)) : Derives Γ (.mem input w) := by
-  let B := (OriginalTransformRowSyntax.row kind w.castSucc mode.castSucc depth.castSucc parameter.castSucc input.castSucc output.castSucc (Fin.last m)).conj (HornLookupConditionSyntax.condition w.castSucc (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hr
+  obtain_object B := (OriginalTransformRowSyntax.row kind w.castSucc mode.castSucc depth.castSucc parameter.castSucc input.castSucc output.castSucc (Fin.last m)).conj (HornLookupConditionSyntax.condition w.castSucc (Fin.last m))
+    from hr in Δ : Γ
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact OriginalArgumentsMetadata.field_natural (ZFContext.under hZ B) kind _ _ _ _ _ _ _ 3 hw1 (.conjL hB)
@@ -18,9 +17,8 @@ theorem input_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : 
 theorem output_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Nat)
     (w mode depth parameter input output : Fin m) (hw : Derives Γ (omega w))
     (hr : Derives Γ (OriginalTransformRowSyntax.run kind w mode depth parameter input output)) : Derives Γ (.mem output w) := by
-  let B := (OriginalTransformRowSyntax.row kind w.castSucc mode.castSucc depth.castSucc parameter.castSucc input.castSucc output.castSucc (Fin.last m)).conj (HornLookupConditionSyntax.condition w.castSucc (Fin.last m))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hr
+  obtain_object B := (OriginalTransformRowSyntax.row kind w.castSucc mode.castSucc depth.castSucc parameter.castSucc input.castSucc output.castSucc (Fin.last m)).conj (HornLookupConditionSyntax.condition w.castSucc (Fin.last m))
+    from hr in Δ : Γ
   have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   exact OriginalArgumentsMetadata.field_natural (ZFContext.under hZ B) kind _ _ _ _ _ _ _ 4 hw1 (.conjL hB)

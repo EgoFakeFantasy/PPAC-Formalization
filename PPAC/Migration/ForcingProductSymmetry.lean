@@ -114,10 +114,4 @@ theorem models {k n : Nat} (rho : Fin 7 → Fin k) (I K B w G F mu pi inv c r i 
       (order_on hM env rho mul r hdata))
     (domain_transport hM env rho G F r i hdata)
 
-theorem kernel_certificate {k n : Nat} (rho : Fin 7 → Fin k) (I K B w G F mu pi inv c r i mul p p' : Fin k)
-    (v v' : Fin n → Fin k) (phi : Formula n) :
-    FirstOrder.Derives nativeZF []
-      (Translation.sentence (sentence rho I K B w G F mu pi inv c r i mul p p' v v' phi)) :=
-  ModelTransfer.derives (fun _ hM => models rho I K B w G F mu pi inv c r i mul p p' v v' phi hM)
-
 end PPAC.Migration.ForcingProductSymmetry

@@ -12,19 +12,16 @@ theorem at_actual_set {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y
     (ProjectionTraceSyntax.condition w.castSucc (Fin.last m))
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) hq
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hv1 := of_eq (ProjectionTraceSetSyntax.value_rename w V Fin.castSucc) (under hv B)
+  move_facts (under · B) with [hw => hw1, hv => hv1 : ProjectionTraceSetSyntax.value_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := ProjectionFieldCases.condition_sound (ZFContext.under hZ B) _ _ _ _ _ _ hw1 hv1 (.conjL hB) (.conjR hB)
   exact of_eq (RawCodeFieldSyntax.field_rename w x i y Fin.castSucc).symm ho
 
 theorem checked_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fin m)
     (hw : Derives Γ (omega w)) (hq : Derives Γ (ProjectionTraceSyntax.field w x i y)) : Derives Γ (RawCodeFieldSyntax.field w x i y) := by
-  let B := ProjectionTraceSetSyntax.value w.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (ProjectionTraceSet.exists_value hZ w)
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hq1 := of_eq (ProjectionTraceSyntax.field_rename w x i y Fin.castSucc) (under hq B)
+  obtain_object B := ProjectionTraceSetSyntax.value w.castSucc (Fin.last m)
+    from (ProjectionTraceSet.exists_value hZ w) in Δ : Γ
+  move_facts (under · B) with [hw => hw1, hq => hq1 : ProjectionTraceSyntax.field_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := at_actual_set (ZFContext.under hZ B) _ _ _ _ _ hw1 hB hq1
   exact of_eq (RawCodeFieldSyntax.field_rename w x i y Fin.castSucc).symm ho
@@ -68,11 +65,5 @@ theorem checked_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y :
     have hB : Derives (Context.add ((Formula.mem x w).conj ((Formula.mem i w).conj (RawCodeFieldSyntax.field w x i y))) Γ)
         ((Formula.mem x w).conj ((Formula.mem i w).conj (RawCodeFieldSyntax.field w x i y))) := .hyp (Or.inl rfl)
     exact checked_complete (ZFContext.add hZ _) w x i y (add hw _) (.conjL hB) (.conjL (.conjR hB)) (.conjR (.conjR hB))
-
-theorem checked_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y z : Fin m)
-    (hw : Derives Γ (omega w)) (hy : Derives Γ (ProjectionTraceSyntax.field w x i y))
-    (hz : Derives Γ (ProjectionTraceSyntax.field w x i z)) : Derives Γ (.equal y z) :=
-  RawCodeField.unique hZ w x i y z hw (ProjectionNodeFields.field_natural_at hZ w x i y 1 hw hy)
-    (checked_sound hZ w x i y hw hy) (checked_sound hZ w x i z hw hz)
 
 end PPAC.Migration.Internal.ProjectionField

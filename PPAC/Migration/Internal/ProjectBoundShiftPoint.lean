@@ -7,22 +7,12 @@ open SyntaxRenameQuerySyntax (of_eq)
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem code_input_subst {m} {Γ : Context m} (w i j x : Fin m) (he : Derives Γ (.equal i j))
-    (hc : Derives Γ (SyntaxVariableSyntax.code true w i x)) : Derives Γ (SyntaxVariableSyntax.code true w j x) := by
-  let P := SyntaxVariableSyntax.code true w.castSucc (Fin.last m) x.castSucc
-  have h0 : P.instantiate i = SyntaxVariableSyntax.code true w i x := by
-    simp only [P, Formula.instantiate, SyntaxVariableSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate j = SyntaxVariableSyntax.code true w j x := by
-    simp only [P, Formula.instantiate, SyntaxVariableSyntax.code_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hc))
+    (hc : Derives Γ (SyntaxVariableSyntax.code true w i x)) : Derives Γ (SyntaxVariableSyntax.code true w j x) :=
+  SyntaxMixedImageBinderAlign.head_code_subst_index w i j x he hc
 
 theorem successor_input_subst {m} {Γ : Context m} (s i j : Fin m) (he : Derives Γ (.equal i j))
-    (hs : Derives Γ (successor s i)) : Derives Γ (successor s j) := by
-  let P := successor s.castSucc (Fin.last m)
-  have h0 : P.instantiate i = successor s i := by
-    simp only [P, Formula.instantiate, successor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate j = successor s j := by
-    simp only [P, Formula.instantiate, successor_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hs))
+    (hs : Derives Γ (successor s i)) : Derives Γ (successor s j) :=
+  SyntaxIdentityLift.successor_subst s i j he hs
 
 theorem matrix_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x y q i j u v : Fin m)
     (hw : Derives Γ (omega w)) (hy : Derives Γ (matrix w x y i j)) (hq : Derives Γ (matrix w x q u v)) :

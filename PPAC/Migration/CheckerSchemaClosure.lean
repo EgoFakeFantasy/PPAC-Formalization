@@ -1,5 +1,5 @@
 import PPAC.Migration.CheckerGroundCollection
-import PPAC.Migration.Internal.SyntaxForallClosureTyping
+
 
 namespace PPAC.Migration.CheckerSchemaClosure
 open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.SetTheory

@@ -242,40 +242,4 @@ theorem equation_congr {n : Nat} {R : Formula (n+2)} {params : Fin n → M.Carri
     exact ⟨a,b,hc,(fun p => (ha p).trans (and_congr Iff.rfl (hm p).symm)),
       (fun p => (hb p).trans (and_congr Iff.rfl (he p).symm))⟩
 
-def existenceSentence {n : Nat} (R : Formula (n+2)) (P g x y : Fin n) : Source.Sentence :=
-  (Formula.ex (equation R Fin.castSucc P.castSucc g.castSucc x.castSucc y.castSucc (Fin.last n))).close
-
-def uniquenessSentence {n : Nat} (R : Formula (n+2)) (P g x y a b : Fin n) : Source.Sentence :=
-  ((equation R id P g x y a).imp ((equation R id P g x y b).imp (.equal a b))).close
-
-theorem existence_models {n : Nat} (R : Formula (n+2)) (P g x y : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (existenceSentence R P g x y)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v
-  obtain ⟨output, ho⟩ := equation_exists hM R v (v P) (v g) (v x) (v y)
-  refine ⟨output, ?_⟩
-  have he := equation_semantics (M := M) (Fin.lastCases output v) R Fin.castSucc
-    P.castSucc g.castSucc x.castSucc y.castSucc (Fin.last n)
-  simp only [Fin.lastCases_last, Fin.lastCases_castSucc] at he
-  exact he.mpr ho
-
-theorem uniqueness_models {n : Nat} (R : Formula (n+2)) (P g x y a b : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (uniquenessSentence R P g x y a b)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v ha hb
-  exact equation_unique hM ((equation_semantics (M := M) v R id P g x y a).mp ha)
-    ((equation_semantics (M := M) v R id P g x y b).mp hb)
-
-theorem existence_kernel_certificate {n : Nat} (R : Formula (n+2)) (P g x y : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (existenceSentence R P g x y)) :=
-  ModelTransfer.derives (fun _ hM => existence_models R P g x y hM)
-
-theorem uniqueness_kernel_certificate {n : Nat} (R : Formula (n+2)) (P g x y a b : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (uniquenessSentence R P g x y a b)) :=
-  ModelTransfer.derives (fun _ hM => uniqueness_models R P g x y a b hM)
-
 end PPAC.Migration.ForcingAtomicStep

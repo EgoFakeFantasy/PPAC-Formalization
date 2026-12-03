@@ -14,8 +14,7 @@ theorem at_typed_branch {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBou
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply SyntaxTermSyntax.eliminate_branch isBound w (SyntaxTermSyntax.limit isBound a b) n _ ht
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hL1 : Derives Δ (SyntaxMixedImageCodeSyntax.termLists w.castSucc a.castSucc b.castSucc c.castSucc d.castSucc R.castSucc S.castSucc) := of_eq (by simp only [Formula.raise, SyntaxMixedImageCodeSyntax.termLists_rename]) (under hL B)
+  move_facts (under · B) with [hw => hw1, hL => hL1 : SyntaxMixedImageCodeSyntax.termLists_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hBN : Derives Δ ((Formula.mem (Fin.last m) (SyntaxTermSyntax.limit isBound a.castSucc b.castSucc)).conj
       (SyntaxVariableSyntax.code isBound w.castSucc (Fin.last m) n.castSucc)) := of_eq (by simp only [B, SyntaxTermSyntax.branchWitness, SyntaxTermSyntax.limit_map]) hB
@@ -39,14 +38,10 @@ theorem checked_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b
     (hw : Derives Γ (omega w)) :
     Derives Γ ((checked w R S a b c d n q).iff (SyntaxCodedMixedTermSyntax.substituted w R S a b c d n q)) := by
   apply Derives.conjI
-  · apply Derives.impI
-    let P := checked w R S a b c d n q
-    have hP : Derives (Context.add P Γ) P := .hyp (Or.inl rfl)
+  · assume_object P : checked w R S a b c d n q with_fact hP
     have he := at_typed_term (ZFContext.add hZ P) w R S a b c d n q (add hw P) (.conjL (.conjL hP)) (.conjR (.conjL hP))
     exact .impE (.conjL he) (.conjR hP)
-  · apply Derives.impI
-    let P := SyntaxCodedMixedTermSyntax.substituted w R S a b c d n q
-    have hP : Derives (Context.add P Γ) P := .hyp (Or.inl rfl)
+  · assume_object P : SyntaxCodedMixedTermSyntax.substituted w R S a b c d n q with_fact hP
     have hi : Derives (Context.add P Γ) (inputGuard w R S a b c d n) := SyntaxCodedMixedTermTyping.input_of_substituted w R S a b c d n q hP
     have he := at_typed_term (ZFContext.add hZ P) w R S a b c d n q (add hw P) (.conjL hi) (.conjR hi)
     exact .conjI hi (.impE (.conjR he) hP)

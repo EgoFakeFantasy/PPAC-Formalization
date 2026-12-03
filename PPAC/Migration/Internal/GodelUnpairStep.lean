@@ -11,15 +11,10 @@ theorem lower_next {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b z p 
     (hab : Derives Γ (.mem a b)) (hp : Derives Γ (lower w a b p)) (hr : Derives Γ (successor r p)) : Derives Γ (preimage w r) := by
   have hzW := OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic hZ).base.extensionality hw hz
   have hs := Derives.impE (step_at w a (.conjL hw)) ha
-  let S := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) a.castSucc)
-  let Ξ := Context.add S (Context.image Formula.raise Γ)
-  change Derives Γ (.ex S) at hs
-  apply Derives.exE (p := S) hs
+  obtain_object [change] S := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) a.castSucc) from hs in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ S
-  have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw S
-  have hz1 : Derives Ξ (empty z.castSucc) := by simpa only [Formula.raise, empty_rename] using under hz S
-  have hp1 : Derives Ξ (lower w.castSucc a.castSucc b.castSucc p.castSucc) := by simpa only [Formula.raise, lower_rename] using under hp S
-  have hr1 : Derives Ξ (successor r.castSucc p.castSucc) := by simpa only [Formula.raise, successor_rename] using under hr S
+  move_facts (under · S) with [hw => hw1, hz => hz1 : empty_rename, hp => hp1 : lower_rename,
+    hr => hr1 : successor_rename]
   have hS : Derives Ξ S := .hyp (Or.inl rfl)
   have htb := GodelPairArithmetic.successor_below hZ1 _ _ _ _ hw1 (under ha S) (under hb S) (.conjR hS) (under hab S)
   have hout : Derives Ξ (preimage w.castSucc r.castSucc) := by
@@ -43,16 +38,10 @@ theorem upper_next {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b z p 
   have hzW := OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic hZ).base.extensionality hw hz
   have hba := GodelPairIntervals.reverse_below hZ _ _ _ hw ha hb hab
   have hs := Derives.impE (step_at w b (.conjL hw)) hb
-  let S := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) b.castSucc)
-  let Ξ := Context.add S (Context.image Formula.raise Γ)
-  change Derives Γ (.ex S) at hs
-  apply Derives.exE (p := S) hs
+  obtain_object [change] S := (Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) b.castSucc) from hs in Ξ : Γ
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ S
-  have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw S
-  have hz1 : Derives Ξ (empty z.castSucc) := by simpa only [Formula.raise, empty_rename] using under hz S
-  have hp1 : Derives Ξ (upper w.castSucc a.castSucc b.castSucc p.castSucc) := by simpa only [Formula.raise, upper_rename] using under hp S
-  have hr1 : Derives Ξ (successor r.castSucc p.castSucc) := by simpa only [Formula.raise, successor_rename] using under hr S
-  have hba1 : Derives Ξ (below b.castSucc a.castSucc) := by simpa only [Formula.raise, below_rename] using under hba S
+  move_facts (under · S) with [hw => hw1, hz => hz1 : empty_rename, hp => hp1, hr => hr1 : successor_rename,
+    hba => hba1 : below_rename]
   have hS : Derives Ξ S := .hyp (Or.inl rfl)
   have hout : Derives Ξ (preimage w.castSucc r.castSucc) := by
     apply Derives.disjE hba1
@@ -80,9 +69,7 @@ theorem code_next {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p r :
   have hz : Derives Γ (.ex Z) := .conjL (.conjL hw)
   apply Derives.exE (p := Z) hz
   have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ Z
-  have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Z
-  have hp1 : Derives Ξ (code w.castSucc a.castSucc b.castSucc p.castSucc) := by simpa only [Formula.raise, code_rename] using under hp Z
-  have hr1 : Derives Ξ (successor r.castSucc p.castSucc) := by simpa only [Formula.raise, successor_rename] using under hr Z
+  move_facts (under · Z) with [hw => hw1, hp => hp1 : code_rename, hr => hr1 : successor_rename]
   have hZ : Derives Ξ Z := .hyp (Or.inl rfl)
   have hout : Derives Ξ (preimage w.castSucc r.castSucc) := by
     apply Derives.disjE hp1
@@ -98,8 +85,7 @@ theorem successor_preimage {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   let Δ := Context.add W (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_preimage w p _ hp
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ W
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw W
-  have hr2 : Derives Δ (successor r.castSucc.castSucc p.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using OrderedPairElimination.under_two hr W
+  move_facts (OrderedPairElimination.under_two · W) with [hw => hw2, hr => hr2 : successor_rename]
   have hW : Derives Δ W := .hyp (Or.inl rfl)
   have hout := code_next hZ2 _ _ _ _ _ hw2 (.conjL (.conjL hW)) (.conjR (.conjL hW)) (.conjR hW) hr2
   simpa only [Formula.raise, preimage_rename] using hout

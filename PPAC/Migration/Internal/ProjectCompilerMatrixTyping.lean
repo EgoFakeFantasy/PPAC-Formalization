@@ -23,14 +23,8 @@ theorem single_known_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag 
 
 theorem binary_known_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin 4)
     (w b z X Y q : Fin m) (hw : Derives Γ (omega w)) (hc : Derives Γ (SyntaxLogicalSyntax.binaryCode kind w X Y q)) :
-    Derives Γ ((formulaCode w q b z).iff (binaryTypes w b z X Y)) := by
-  rcases kind with ⟨i,hi⟩
-  have h : i=0 ∨ i=1 ∨ i=2 ∨ i=3 := by omega
-  rcases h with rfl | rfl | rfl | rfl
-  · exact FormulaCodeKnownLogical.binary0_iff hZ w b z X Y q hw hc
-  · exact FormulaCodeKnownLogical.binary1_iff hZ w b z X Y q hw hc
-  · exact FormulaCodeKnownLogical.binary2_iff hZ w b z X Y q hw hc
-  · exact FormulaCodeKnownLogical.binary3_iff hZ w b z X Y q hw hc
+    Derives Γ ((formulaCode w q b z).iff (binaryTypes w b z X Y)) :=
+  PureSyntaxBinaryRule.known_iff hZ kind w b z X Y q hw hc
 
 theorem single_matrix {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat) (advance : Bool)
     (hs : (tag = 4 ∧ advance = false) ∨ (tag = 9 ∧ advance = true) ∨ (tag = 10 ∧ advance = true))

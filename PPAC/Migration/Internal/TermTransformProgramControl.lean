@@ -20,10 +20,7 @@ theorem intro_arm {m} {Γ : Context m} (isBound : Bool) (action : Action) (w R S
 
 theorem recognized_of_arm {m} {Γ : Context m} (isBound : Bool) (action : Action) (w R S n q : Fin m)
     (ha : Derives Γ (arm isBound action w R S n q)) : Derives Γ (SyntaxVariableDecodeSyntax.recognized isBound w n) := by
-  let B := armBody isBound action w R S n q
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) ha
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := armBody isBound action w R S n q from ha in Δ : Γ
   have ho := recognized_of_code isBound w.castSucc (Fin.last m) n.castSucc (.conjL hB)
   exact of_eq (SyntaxVariableDecodeSyntax.recognized_rename isBound w n Fin.castSucc).symm ho
 

@@ -8,8 +8,7 @@ open ReplacementPredicates (paramsUp)
 def restrictedExists {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f b : Fin m) : Formula m := .ex
   ((restrict (Fin.last m) f.castSucc b.castSucc).conj (recursor p (paramsUp ρ) (Fin.last m) b.castSucc))
 
-theorem restrictedExists_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f b : Fin m) (r : Fin m → Fin k) :
-    (restrictedExists p ρ f b).rename r = restrictedExists p (fun i => r (ρ i)) (r f) (r b) := by
+derive_rename restrictedExists {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f b : Fin m) (r : Fin m → Fin k) by
   simp only [restrictedExists, Formula.rename, restrict_rename, recursor_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
@@ -21,10 +20,7 @@ theorem history_restrict {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n 
   let Ξ := Context.add H (Context.image Formula.raise Γ)
   change Derives Γ (.ex H) at hh
   apply Derives.exE (p := H) hh
-  have hs' : Derives Ξ (subset x.castSucc b.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using under hs H
-  have hg' : Derives Ξ (restrict g.castSucc f.castSucc b.castSucc) := by
-    simpa only [Formula.raise, restrict_rename] using under hg H
+  move_facts (under · H) with [hs => hs' : subset_rename, hg => hg' : restrict_rename]
   have hH : Derives Ξ H := .hyp (Or.inl rfl)
   have hr := RestrictionHistory.through (Fin.last m) g.castSucc f.castSucc b.castSucc x.castSucc hs' hg' (.conjL hH)
   simpa only [Formula.raise, history_rename] using history_intro p (paramsUp ρ) g.castSucc x.castSucc (Fin.last m) y.castSucc hr (.conjR hH)
@@ -42,10 +38,7 @@ theorem equations_restrict {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin 
     simpa only [Formula.raise, restrict_rename] using Derives.rename Fin.castSucc hg
   have hf' : Derives Δ (equations p (paramsUp ρ) f.castSucc d.castSucc) := by
     simpa only [Formula.raise, equations_rename] using Derives.rename Fin.castSucc hf
-  apply Derives.impI
-  let X := Formula.mem (Fin.last m) b.castSucc
-  let Γx := Context.add X Δ
-  have hx : Derives Γx X := .hyp (Or.inl rfl)
+  assume_object X : Formula.mem (Fin.last m) b.castSucc in_context Γx := Δ with_fact hx
   have hxd : Derives Γx (.mem (Fin.last m) d.castSucc) := .impE (add (subset_at b.castSucc d.castSucc (Fin.last m) hs') _) hx
   have hxb := OrdinalTransitivity.subset_of_member b.castSucc (Fin.last m) (add ht' X) hx
   apply Derives.allI
@@ -57,10 +50,7 @@ theorem equations_restrict {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin 
   have hxdY : Derives Γy (.mem (Fin.last m).castSucc d.castSucc.castSucc) := Derives.rename Fin.castSucc hxd
   have hxbY : Derives Γy (subset (Fin.last m).castSucc b.castSucc.castSucc) := by
     simpa only [Formula.raise, subset_rename] using Derives.rename Fin.castSucc hxb
-  apply Derives.impI
-  let E := edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Ξ := Context.add E Γy
-  have he : Derives Ξ E := .hyp (Or.inl rfl)
+  assume_object E : edge g.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) in_context Ξ := Γy with_fact he
   have hold := RestrictionEdges.old_edge g.castSucc.castSucc f.castSucc.castSucc b.castSucc.castSucc
     (Fin.last m).castSucc (Fin.last (m+1)) (add hgY E) he
   have hhist := Derives.impE (Derives.impE (add (equations_at p (paramsUp (paramsUp ρ))
@@ -79,16 +69,9 @@ theorem exists_restricted {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n
     (ht : Derives Γ (transitiveSet b)) (hs : Derives Γ (subset b d))
     (hf : Derives Γ (recursor p ρ f d)) : Derives Γ (restrictedExists p ρ f b) := by
   have hex := exists_restrict f b hsep
-  let R := restrict (Fin.last m) f.castSucc b.castSucc
-  let Ξ := Context.add R (Context.image Formula.raise Γ)
-  change Derives Γ (.ex R) at hex
-  apply Derives.exE (p := R) hex
-  have ht' : Derives Ξ (transitiveSet b.castSucc) := by
-    simpa only [Formula.raise, transitiveSet_rename] using under ht R
-  have hs' : Derives Ξ (subset b.castSucc d.castSucc) := by
-    simpa only [Formula.raise, subset_rename] using under hs R
-  have hf' : Derives Ξ (recursor p (paramsUp ρ) f.castSucc d.castSucc) := by
-    simpa only [Formula.raise, recursor_rename] using under hf R
+  obtain_object [change] R := restrict (Fin.last m) f.castSucc b.castSucc from hex in Ξ : Γ
+  move_facts (under · R) with [ht => ht' : transitiveSet_rename, hs => hs' : subset_rename,
+    hf => hf' : recursor_rename]
   have hr : Derives Ξ R := .hyp (Or.inl rfl)
   have hrec := recursor_restrict p (paramsUp ρ) (Fin.last m) f.castSucc b.castSucc d.castSucc ht' hs' hr hf'
   have hout : Derives Ξ (restrictedExists p (paramsUp ρ) f.castSucc b.castSucc) := by

@@ -2,7 +2,6 @@ import PPAC.Migration.Internal.LookupTableRecursionSyntax
 
 /-! 原Separation和Extensionality消去具体查找集合值算子的总单值前提；覆盖全部内部历史。 -/
 namespace PPAC.Migration.Internal.LookupTableRecursionStep
-open SyntaxRenameQuerySyntax (of_eq)
 open Source SourceAlgebra SourceLogic GraphSyntax LookupTableOperatorSyntax LookupTableRecursionSyntax
 open ReplacementPredicates (paramsUp)
 attribute [local irreducible] NaturalRecursionSyntax.matrix

@@ -12,14 +12,6 @@ def formulaExpr : Expr 3 := (ObjectProofNode.theoryShape.queries[0]).2
 
 def axiomExpr : Expr 3 := (ObjectProofNode.theoryShape.queries[1]).2
 
-theorem actual_arity : ObjectProofNode.theoryShape.arity = 3 := rfl
-
-theorem actual_queries : ObjectProofNode.theoryShape.queries = [(.syntax, formulaExpr), (.axiom, axiomExpr)] := rfl
-
-theorem actual_formula : formulaExpr = LogicalStaticQueries.query false 0 1 := rfl
-
-theorem actual_axiom : axiomExpr = ObjectProofNode.node 0 [.var 2, .var 1] := rfl
-
 def axiomFields {m} (env : Fin 3 → Fin m) : Fin 2 → Fin m :=
   Fin.cases (env 2) (Fin.cases (env 1) Fin.elim0)
 

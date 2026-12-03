@@ -17,27 +17,6 @@ def normalizedHead4 {m} (universal : Bool) (w row : Fin m) (env : Fin 4 → Fin 
 
 def normalizedHead6 {m} (w row : Fin m) (env : Fin 6 → Fin m) : Formula m := LogicalRule25Head.normalized w row env
 
-theorem actual_rule20_arity : ObjectLogicalAxiom.rule20.arity = 4 := rfl
-
-theorem actual_rule23_arity : ObjectLogicalAxiom.rule23.arity = 4 := rfl
-
-theorem actual_rule25_arity : ObjectLogicalAxiom.rule25.arity = 6 := rfl
-
-theorem actual_rule20_queries : ObjectLogicalAxiom.rule20.queries =
-    [(false, LogicalInstantiateSyntax.formula4), (false, LogicalInstantiateSyntax.term4), (true, LogicalInstantiateSyntax.transform4)] := rfl
-
-theorem actual_rule23_queries : ObjectLogicalAxiom.rule23.queries = ObjectLogicalAxiom.rule20.queries := rfl
-
-theorem actual_rule25_queries : ObjectLogicalAxiom.rule25.queries =
-    [(false, LogicalInstantiateSyntax.leftTerm6), (false, LogicalInstantiateSyntax.rightTerm6), (false, LogicalInstantiateSyntax.formula6),
-     (true, LogicalInstantiateSyntax.leftTransform6), (true, LogicalInstantiateSyntax.rightTransform6)] := rfl
-
-theorem actual_head20 : head4 true = ObjectLogicalAxiom.rule20.head := rfl
-
-theorem actual_head23 : head4 false = ObjectLogicalAxiom.rule23.head := rfl
-
-theorem actual_head25 : head6 = ObjectLogicalAxiom.rule25.head := rfl
-
 def queryMatrix4 {m} (universal : Bool) (w row : Fin m) (env : Fin 4 → Fin m) : Formula m :=
   (graph (head4 universal) w env row).conj (LogicalInstantiateSyntax.bundle4 w env)
 
@@ -89,13 +68,9 @@ def normalizedMatrix6 {m} (w z row : Fin m) (env : Fin 6 → Fin m) : Formula m 
 
 def body6 {m} (w row : Fin m) : Formula (m+6) := boundedMatrix6 (old 6 w) (old 6 row) (slot 6)
 
-def specificationBody6 {m} (w z row : Fin m) : Formula (m+6) := specificationMatrix6 (old 6 w) (old 6 z) (old 6 row) (slot 6)
-
 def normalizedBody6 {m} (w z row : Fin m) : Formula (m+6) := normalizedMatrix6 (old 6 w) (old 6 z) (old 6 row) (slot 6)
 
 def node6 {m} (w row : Fin m) : Formula m := existsMany 6 (body6 w row)
-
-def specification6 {m} (w z row : Fin m) : Formula m := existsMany 6 (specificationBody6 w z row)
 
 def normalized6 {m} (w z row : Fin m) : Formula m := existsMany 6 (normalizedBody6 w z row)
 

@@ -6,16 +6,10 @@ import PPAC.Migration.ConstructionBaseCostBound
 import PPAC.Migration.ConstructionFractionDifference
 
 namespace PPAC.Migration.ConstructionBaseHeightGap
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionBaseWeights ConstructionFractionOrder ConstructionFractionDensity
 open ConstructionFractionAddition ConstructionFractionDifference ConstructionRealCuts
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Native finite successor is addition by the internal one. -/
 theorem succ_add (hM : FirstOrder.Theory.Models M nativeZF) {one a b : M.Carrier .set}
@@ -261,98 +255,6 @@ theorem source_margin (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨family,s,hf,hne,hs,hu,hl,hsc⟩ := ConstructionBaseCostBound.missing_supremum_bound hM hw hd hQ hc hcx hy hxy
   exact ⟨gap,family,s,hg,hadd,hf,hne,hs,hu,hl,fun p hp => hcg p (hsc p hp),
     fun h => hngc (fun p hp => hsc p (h p hp))⟩
-
-def marginAt {m : Nat} (w Q cost x y qx qy : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.existsE
-    (.conj (ConstructionPrincipalAddition.represented w.succ.succ.succ Q.succ.succ.succ 2)
-      (.conj (ConstructionPrincipalAddition.principalAdd w.succ.succ.succ Q.succ.succ.succ qx.succ.succ.succ 2 qy.succ.succ.succ)
-        (.conj (ConstructionBaseCostBound.missingFamily cost.succ.succ.succ x.succ.succ.succ y.succ.succ.succ 1)
-          (.conj (.existsE (.mem (.bound 0) (.bound 2)))
-            (.conj (cut w.succ.succ.succ Q.succ.succ.succ 0)
-              (.conj (supremum (1 : Fin (m+3)) 0)
-                (.conj (Project.Formula.subset (.bound 0) (.bound 2))
-                  (.neg (Project.Formula.subset (.bound 2) (.bound 0))))))))))))
-
-theorem marginAt_freeClosed {m : Nat} (w Q cost x y qx qy : Fin m) : (marginAt w Q cost x y qx qy).FreeClosed := by
-  simp -implicitDefEqProofs [marginAt,Definitional.Formula.FreeClosed,
-    ConstructionPrincipalAddition.represented_freeClosed,ConstructionPrincipalAddition.principalAdd_freeClosed,
-    ConstructionBaseCostBound.missingFamily_freeClosed,cut_freeClosed,supremum_freeClosed]
-
-theorem marginAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q cost x y qx qy : Fin m) :
-    Project.Formula.satisfies env (marginAt w Q cost x y qx qy) ↔
-      MarginAt hM (env.bound w) (env.bound Q) (env.bound cost) (env.bound x) (env.bound y) (env.bound qx) (env.bound qy) := by
-  simp only [marginAt,MarginAt,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ConstructionPrincipalAddition.represented_semantics hM,ConstructionPrincipalAddition.principalAdd_semantics hM,
-    ConstructionBaseCostBound.missingFamily_semantics hM,cut_semantics hM,supremum_semantics,
-    Project.Formula.satisfies_subset_iff]
-  constructor
-  · rintro ⟨g,f,s,hg,ha,hf,hn,hc,⟨hu,hl⟩,hb,hnb⟩
-    exact ⟨g,f,s,hg,ha,hf,hn,hc,hu,hl,hb,hnb⟩
-  · rintro ⟨g,f,s,hg,ha,hf,hn,hc,hu,hl,hb,hnb⟩
-    exact ⟨g,f,s,hg,ha,hf,hn,hc,⟨hu,hl⟩,hb,hnb⟩
-
-def marginLaw {m : Nat} (w Q height cost : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.forallE (.forallE (.forallE
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge height.succ.succ.succ.succ.succ 4 2))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge height.succ.succ.succ.succ.succ 3 1))
-        (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge cost.succ.succ.succ.succ.succ 4 0))
-          (.imp (.mem (.bound 4) (.bound 3))
-            (marginAt w.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ cost.succ.succ.succ.succ.succ 4 3 2 1)))))))))
-
-theorem marginLaw_freeClosed {m : Nat} (w Q height cost : Fin m) : (marginLaw w Q height cost).FreeClosed := by
-  simp -implicitDefEqProofs [marginLaw,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,marginAt_freeClosed]
-
-theorem marginLaw_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q height cost : Fin m) :
-    Project.Formula.satisfies env (marginLaw w Q height cost) ↔ ∀ x y qx qy cx,
-      PureKuratowski.PairMember M x qx (env.bound height) → PureKuratowski.PairMember M y qy (env.bound height) →
-      PureKuratowski.PairMember M x cx (env.bound cost) → (Project.FirstOrderSemantics.reduct M).mem x y →
-      MarginAt hM (env.bound w) (env.bound Q) (env.bound cost) x y qx qy := by
-  simp only [marginLaw,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,marginAt_semantics hM]
-  rfl
-
-/-- Actual source numeric data exist with the full strict margin, not an assumed field. -/
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 1 (.imp (Project.Formula.isOmega (.bound 0))
-    (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ConstructionBaseWeights.digits (9 : Fin 10) 8 7 6)
-        (.conj (ConstructionFractionOrder.carrier (9 : Fin 10) 5)
-        (.conj (cutCarrier (9 : Fin 10) 5 4)
-        (.conj (ConstructionCutWeights.graph true (9 : Fin 10) 8 7 8 5 3)
-        (.conj (ConstructionCutWeights.graph false (9 : Fin 10) 8 7 6 5 2)
-        (.conj (ConstructionCutWeights.rangeCuts (4 : Fin 10) 3)
-        (.conj (ConstructionCutWeights.rangeCuts (4 : Fin 10) 2)
-        (.conj (ConstructionFractionOrder.coordinates (9 : Fin 10) 1 8 8)
-        (.conj (principal (9 : Fin 10) 5 1 0)
-        (.conj (.mem (.bound 0) (.bound 4))
-        (.conj (ConstructionCutWeights.rangeBound (0 : Fin 10) 3)
-        (.conj (ConstructionCutWeights.rangeBound (0 : Fin 10) 2) (marginLaw (9 : Fin 10) 5 3 2)))))))))))))))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ConstructionBaseWeights.digits_freeClosed,
-    ConstructionFractionOrder.carrier_freeClosed,cutCarrier_freeClosed,ConstructionCutWeights.graph_freeClosed,ConstructionCutWeights.rangeCuts_freeClosed,
-    ConstructionFractionOrder.coordinates_freeClosed,principal_freeClosed,ConstructionCutWeights.rangeBound_freeClosed,marginLaw_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound]
-  intro hw
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ConstructionBaseWeights.digits_semantics,ConstructionFractionOrder.carrier_semantics hM,
-    cutCarrier_semantics hM,ConstructionCutWeights.graph_semantics hM,ConstructionCutWeights.rangeCuts_semantics hM,ConstructionFractionOrder.coordinates_semantics hM,
-    principal_semantics hM,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,ConstructionCutWeights.rangeBound_semantics hM,marginLaw_semantics hM]
-  obtain ⟨one,two,three,Q,R,height,cost,unitCode,unit,hd,hQ,hR,hh,hc,hhr,hcr,hu,hunit,hur,hhb,hcb⟩ :=
-    ConstructionCutWeights.exists_bounded_weights hM hw
-  exact ⟨one,two,three,Q,R,height,cost,unitCode,unit,hd,hQ,hR,hh,hc,hhr,hcr,hu,hunit,hur,hhb,hcb,
-    fun _ _ _ _ _ hqx hqy hcx hxy => source_margin hM hw hd hQ hh hc hqx hqy hcx hxy⟩
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
 
 
 end PPAC.Migration.ConstructionBaseHeightGap

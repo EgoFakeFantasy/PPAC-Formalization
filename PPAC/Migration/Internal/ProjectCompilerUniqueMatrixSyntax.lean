@@ -86,8 +86,7 @@ def matrix {m} (mode : Mode) (w b z n q : Fin m) (xs : Fin 4 → Fin m) : Formul
   | .forallCase => singleMatrix 9 true codeMatrix (parameters w) w b n q (xs 0) (xs 1)
   | .existsCase => singleMatrix 10 true codeMatrix (parameters w) w b n q (xs 0) (xs 1)
 
-theorem matrix_rename {m j} (mode : Mode) (w b z n q : Fin m) (xs : Fin 4 → Fin m) (σ : Fin m → Fin j) :
-    (matrix mode w b z n q xs).rename σ = matrix mode (σ w) (σ b) (σ z) (σ n) (σ q) (fun i => σ (xs i)) := by
+derive_rename matrix {m j} (mode : Mode) (w b z n q : Fin m) (xs : Fin 4 → Fin m) (σ : Fin m → Fin j) by
   cases mode <;> simp only [matrix, constant_rename, ProjectAtomicSyntax.compiled_rename,
     singleMatrix_rename, binaryMatrix_rename, parameters_map]
 
@@ -100,20 +99,10 @@ theorem body_lift {m j} (mode : Mode) (w b z n q : Fin m) (σ : Fin m → Fin j)
     (body mode w b z n q).rename (lift 4 σ) = body mode (σ w) (σ b) (σ z) (σ n) (σ q) := by
   simp only [body, matrix_rename, lift_old, lift_slot]
 
-theorem uniformCase_rename {m j} (mode : Mode) (w b z n q : Fin m) (σ : Fin m → Fin j) :
-    (uniformCase mode w b z n q).rename σ = uniformCase mode (σ w) (σ b) (σ z) (σ n) (σ q) := by
+derive_rename uniformCase {m j} (mode : Mode) (w b z n q : Fin m) (σ : Fin m → Fin j) by
   simp only [uniformCase, existsMany_rename, body_lift]
 
 def choices {m} (w b z n q : Fin m) : Formula m :=
   LogicalAllPatterns.disjoin (modes.map (fun mode => uniformCase mode w b z n q))
-
-theorem choices_rename {m j} (w b z n q : Fin m) (σ : Fin m → Fin j) :
-    (choices w b z n q).rename σ = choices (σ w) (σ b) (σ z) (σ n) (σ q) := by
-  unfold choices
-  rw [LogicalTableRenaming.disjoin_rename, List.map_map]
-  congr 1
-  apply List.map_congr_left
-  intro mode _
-  exact uniformCase_rename mode w b z n q σ
 
 end PPAC.Migration.Internal.ProjectCompilerUniqueMatrixSyntax

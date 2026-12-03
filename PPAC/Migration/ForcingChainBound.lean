@@ -187,23 +187,6 @@ def chainBound {n} (P C ν : Term n) : Formula 1 n :=
 
 derive_free_closed chainBound
 
-theorem chainBound_semantics (hE : Extensional M) {n} (ρ : Env M n) (P C ν : Term n) :
-    Formula.satisfies ρ (chainBound (𝒞 := 𝒞) P C ν) ↔
-      ChainBound I (P.eval ρ) (C.eval ρ) (ν.eval ρ) := by
-  simp only [chainBound, ChainBound, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
-    Formula.satisfies_subset_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_extensionalEq_iff_eq hE,
-    Formula.satisfies_cardinalLessOrEqual_iff I hE,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  change (∀ T, M.MemberSubset T (P.eval ρ) →
-    (∀ p q, M.mem p T → M.mem q T → M.PairMember I p q (C.eval ρ) → p = q) →
-      M.CardinalLessOrEqual I T (ν.eval ρ)) ↔ _
-  constructor
-  · intro h T hT hanti
-    exact h T hT (fun p q hp hq => hanti p hp q hq)
-  · intro h T hT hanti
-    exact h T hT (fun p hp q hq => hanti p q hp hq)
-
 def compatibleRefl {n} (P C : Term n) : Formula 1 n :=
   .forallE (.imp (.mem .newest P.weaken)
     (Formula.orderedPairMem 𝒞 .newest .newest C.weaken))
@@ -231,46 +214,8 @@ def single {n} (P C R A B : Term n) : Formula 1 n :=
 
 derive_free_closed single
 
-/-- Pure membership sentence, retaining all sets and the exact product. -/
-def boundSentence (𝒞 : OrderedPairConvention) : Sentence where
-  formula := Formula.forallClosure 7
-    (.imp (compatibleRefl (𝒞 := 𝒞) (.bound 0) (.bound 1))
-      (.imp (chainBound (𝒞 := 𝒞) (.bound 0) (.bound 1) (.bound 2))
-        (.imp (total (𝒞 := 𝒞) (.bound 0) (.bound 3) (.bound 4) (.bound 5))
-          (.imp (single (𝒞 := 𝒞) (.bound 0) (.bound 1) (.bound 3) (.bound 4) (.bound 5))
-            (.imp (Formula.isCartesianProduct 𝒞 (.bound 6) (.bound 4) (.bound 2))
-              (Formula.cardinalLessOrEqual 𝒞 (.bound 5) (.bound 6)))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]
-
-include I in
-/-- Arbitrary models of object ZFC; no external well-foundedness assumption. -/
-theorem bound_models (hZFC : M.Models ZFC) : M.SatisfiesSentence (boundSentence 𝒞) := by
-  apply (Structure.satisfiesSentence_iff M _).mpr
-  intro free
-  apply (Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Formula.satisfies_imp_iff, compatibleRefl, total, single,
-    Formula.satisfies_forall_iff, Formula.satisfies_exists_iff,
-    Formula.satisfies_conj_iff, Formula.satisfies_imp_iff, Formula.satisfies_mem_iff,
-    Formula.satisfies_orderedPairMem_iff I, Formula.satisfies_extensionalEq_iff_eq hZFC.1,
-    Formula.satisfies_isCartesianProduct_iff I, Formula.satisfies_cardinalLessOrEqual_iff I hZFC.1,
-    chainBound_semantics I hZFC.1, rel_semantics I,
-    Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  exact fun hrefl hc ht hs hW => cardinal_le_mul I hZFC hrefl hc ht hs hW
-
 end Internal
 
-open YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
 attribute [local implicit_reducible] SetTheory.signature FirstOrderSemantics.reduct
-
-/-- Object choice is discharged by the EXISTING internal L theorem. -/
-theorem bound_kernel_certificate : FirstOrder.Derives nativeZF []
-    (fo_sentence (ConstructibleGround.relative (boundSentence PureKuratowskiProject.convention))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  apply ConstructibleGround.relative_models hM
-  exact bound_models (KuratowskiZF.interpretation (ConstructibleSource.model_zf hM))
-    (InnerModel.l_model_zfc_l (ModelTransfer.project_models_iff.mp hM))
 
 end PPAC.Migration.ForcingChainBound

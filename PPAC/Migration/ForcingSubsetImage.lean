@@ -62,11 +62,6 @@ theorem unique_on (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
 def four {α : Type v} (f A D d : α) : Fin 4 → α :=
   Fin.cases f (Fin.cases A (Fin.cases D (Fin.cases d Fin.elim0)))
 
-private theorem four_map {α : Type v} {β : Type u} (g : α → β) (f A D d : α) :
-    (fun j => g (four f A D d j)) = four (g f) (g A) (g D) (g d) := by
-  funext j
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))) j
-
 /-- Source defaultRelation bounded by A and D, with no new choice of defaults. -/
 def subsetFormula : Formula 6 :=
   (Formula.mem 4 1).conj ((Formula.mem 5 2).conj (ForcingDefaultRelation.defaultFormula.rename
@@ -145,98 +140,5 @@ theorem graph_surjection (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     exact ⟨s,hs,hsr,a,(ForcingRelationGraphApplication.hs_actionAt env rho _ _ _ _).mpr
       ((domain_semantics env rho G F a).mp ha),haA,(relation_semantics hM env rho G F mul f A D d hpre hs).mpr
       ⟨haA,hsD,ForcingDefaultRelation.of_app hM hpre hs hApp hsD⟩⟩
-
-/-- Source subset-image implication at EVERY internal condition, keeping the
-full source surjection and the single explicitly given default. -/
-def laws {n m : Nat} (rho : Fin 7 → Fin n) (G F mul f A target D d : Fin n)
-    (base : Fin n → Fin m) (graph : Fin m) : Project.Formula 1 m :=
-  let rr : Fin n → Fin (m+1) := fun j => (base j).succ
-  let R := orderFormula (rho 0) mul
-  let H := domain rho G F
-  .forallE (.imp (.mem (.bound 0) (.bound (rr (rho 6))))
-    (.imp (ProjectSyntax.encode id (ForcingFormula.formula R H rr
-      (args3 (rr f) (rr A) (rr target)) (rr (rho 6)) 0 (Source.SetLanguage.surjection 0 1 2)))
-      (.imp (ProjectSyntax.encode id (ForcingPowerName.subsetF R H rr (rr (rho 6)) 0 (rr D) (rr target)))
-        (.imp (ProjectSyntax.encode id (ForcingAtomicRelations.forces false R rr (rr (rho 6)) (rr d) (rr D) 0))
-          (ProjectSyntax.encode id (ForcingFormula.formula R H rr
-            (args3 graph.succ (rr A) (rr D)) (rr (rho 6)) 0 (Source.SetLanguage.surjection 0 1 2)))))))
-
-def result {k : Nat} (rho : Fin 7 → Fin k) (I G F mul top f A target D d : Fin k) : Project.Formula 1 k :=
-  ForcingMapCalculus.produced rho I G F mul top (four f A D d) subsetFormula 1 2
-    (laws (fun j => (rho j).succ) G.succ F.succ mul.succ f.succ A.succ target.succ D.succ d.succ Fin.succ 0)
-
-theorem result_freeClosed {k : Nat} (rho : Fin 7 → Fin k) (I G F mul top f A target D d : Fin k) :
-    (result rho I G F mul top f A target D d).FreeClosed := by
-  simp -implicitDefEqProofs [result,ForcingMapCalculus.produced,laws,List.foldr,
-    Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-def sentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul top f A target D d : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    ([ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)),
-      ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G),
-      ProjectSyntax.encode id (ForcingNormalFilter.normal I G F),
-      ProjectSyntax.encode id (ForcingWithTopCarrier.empty top),
-      ProjectSyntax.encode id (ForcingAtomicBasic.preorder (orderFormula (rho 0) mul) id (rho 6)),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F f),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F A),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F D),
-      ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F d)].foldr
-      Definitional.Formula.imp (result rho I G F mul top f A target D d))
-  freeClosed := by
-    simp -implicitDefEqProofs [List.foldr,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,result_freeClosed]
-
-theorem models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul top f A target D d : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (sentence rho I K B w G F mul top f A target D d)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [List.foldr,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingProductFamily.presentation_semantics,
-    ForcingLabelPermutations.carrier_semantics,ForcingNormalFilter.normal_semantics,ForcingWithTopCarrier.empty_semantics,
-    ForcingAtomicBasic.preorder_semantics,ForcingHS.hs_semantics,id_eq]
-  intro hPres hG hF ht hpre hf hA hD hd
-  have hNames (j : Fin 4) : HS actionFormula (fun j => env (rho j)) (env G) (env (rho 6)) (env F)
-      (env (four f A D d j)) :=
-    Fin.cases hf (Fin.cases hA (Fin.cases hD (Fin.cases hd (fun i => Fin.elim0 i)))) j
-  obtain ⟨S,J,hS,hSF,hTuple,hGraph,hJHS,hFixed⟩ := ForcingMapCalculus.actual_reuse hM env rho I K B w G F mul top
-    (four f A D d) subsetFormula 1 2 hPres hG hF ht hNames
-  let other : Fin (k+1) → M.Carrier .set := Fin.cases S env
-  let ra : Fin 7 → Fin (k+1) := fun j => (rho j).succ
-  have he (j : Fin k) : other j.succ = env j := rfl
-  have hR (x y : M.Carrier .set) : MapRel (orderFormula (rho 0) mul) env x y ↔
-      MapRel (orderFormula (ra 0) mul.succ) other x y := by
-    simp only [ForcingProductSymmetry.orderFormula_semantics,ra,he]
-  have hpre' : ForcingAtomicBasic.PreorderOn (orderFormula (ra 0) mul.succ) other (other (ra 6)) := by
-    constructor
-    · intro p hp
-      exact (hR p p).mp (hpre.1 p hp)
-    · intro p q r hp hq hr hpq hqr
-      exact (hR p r).mp (hpre.2 p q r hp hq hr ((hR p q).mpr hpq) ((hR q r).mpr hqr))
-  have hGraph' : ForcingRelationGraph.Graph (orderFormula (ra 0) mul.succ)
-      (relation ra G.succ F.succ mul.succ f.succ A.succ D.succ d.succ)
-      other (ra 6) top.succ A.succ D.succ J := by
-    have hns : (fun j => (four f A D d j).succ) = four f.succ A.succ D.succ d.succ :=
-      four_map (fun j : Fin k => j.succ) f A D d
-    have hDom : four f A D d (1 : Fin 4) = A := rfl
-    have hCod : four f A D d (2 : Fin 4) = D := rfl
-    simpa only [relation,hns,hDom,hCod] using hGraph
-  have hFunctions (p : M.Carrier .set) (hp : (Project.FirstOrderSemantics.reduct M).mem p (other (ra 6))) :=
-    graph_surjection hM other ra I.succ K.succ B.succ w.succ G.succ F.succ mul.succ top.succ
-      f.succ A.succ target.succ D.succ d.succ hPres hG hF ht hpre' hA hD hd hGraph' hp
-  simp only [result,ForcingMapCalculus.produced,laws,List.foldr,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingConjugationGraph.subgroup_semantics,
-    ForcingTupleStabilizer.tupleFixed_semantics,ForcingRelationGraph.graph_semantics,ForcingHS.hs_semantics,
-    ForcingEquivariantMix.fixedAll_semantics,ForcingFormula.formula_semantics,ForcingPowerName.subsetF_semantics,
-    ForcingAtomicRelations.forces_semantics,four_map,id_eq]
-  exact ⟨S,J,hS,hSF,hTuple,hGraph,hJHS,hFixed,hFunctions⟩
-
-/-- Ordinary nativeZF original proof kernel; no L or Choice assumption. -/
-theorem kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul top f A target D d : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (sentence rho I K B w G F mul top f A target D d)) :=
-  ModelTransfer.derives (fun _ hM => models rho I K B w G F mul top f A target D d hM)
 
 end PPAC.Migration.ForcingSubsetImage

@@ -2,13 +2,12 @@
 Transport the same finite coefficient set along the literal attachment map.
 The inverse-image submonoid uses native Separation; graph composition and
 range use the already existing native constructors. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCellCoefficients
 import PPAC.Migration.ForcingSupportedNames
 
 namespace PPAC.Migration.ConstructionAttachmentCoefficients
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionCellGeneration
 open ConstructionCellCoefficients (Coefficients Finite coefficients_bound)
 open ConstructionRealCuts (Subset)
@@ -17,12 +16,8 @@ open ConstructionProbeMappedPath (NodeMap exists_node_map)
 open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (IdentityGraph function_input function_unique)
 open ForcingSupportedNames (Range)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def preimageMember {m : Nat} (W F S x : Fin m) : Project.Formula 1 m :=
   .conj (.mem (.bound x) (.bound W))
@@ -113,15 +108,13 @@ def oldFixed {m : Nat} (O F : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge O.succ.succ 1 0))
     (ProjectSyntax.encode id (Source.SetLanguage.edge F.succ.succ 0 1))))
 
-theorem oldFixed_freeClosed {m : Nat} (O F : Fin m) : (oldFixed O F).FreeClosed := by
-  simp [oldFixed,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem oldFixed_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (O F : Fin m) :
-    Project.Formula.satisfies env (oldFixed O F) ↔ OldFixed (env.bound O) (env.bound F) := by
-  simp only [oldFixed,OldFixed,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+model_formula_contract oldFixed {m} (O F) ↔ OldFixed
+  closed_by by
+    simp [oldFixed,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  semantics_by by
+    simp only [oldFixed,OldFixed,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
+      GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
+    rfl
 
 /-- Actual range and the two actual composite graphs of the supplied map. -/
 def ImageResult (w D I W V H e O P F R old generators : M.Carrier .set) : Prop :=
@@ -223,25 +216,20 @@ def imageResult {m : Nat} (w D I W V H e O P F R old generators : Fin m) : Proje
                   (.forallE (.imp (.mem (.bound 0) (.bound R.succ))
                     (ConstructionCellCoefficients.coefficients w.succ D.succ I.succ V.succ H.succ e.succ old.succ generators.succ 0))))))))))
 
-theorem imageResult_freeClosed {m : Nat} (w D I W V H e O P F R old generators : Fin m) :
-    (imageResult w D I W V H e O P F R old generators).FreeClosed := by
-  simp [imageResult,Definitional.Formula.FreeClosed,Project.Formula.subset,
-    ProjectSyntax.freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,
-    ConstructionCellCoefficients.coefficients_freeClosed]
-
-theorem imageResult_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D I W V H e O P F R old generators : Fin m) :
-    Project.Formula.satisfies env (imageResult w D I W V H e O P F R old generators) ↔
-      ImageResult (env.bound w) (env.bound D) (env.bound I) (env.bound W) (env.bound V) (env.bound H) (env.bound e)
-        (env.bound O) (env.bound P) (env.bound F) (env.bound R) (env.bound old) (env.bound generators) := by
-  simp only [imageResult,ImageResult,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_subset_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportedNames.range_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingConditionGraphs.identityGraph_semantics (M := M),ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,
-    ConstructionCellCoefficients.coefficients_semantics hM]
-  rfl
+model_formula_contract imageResult {m} (w D I W V H e O P F R old generators) ↔ ImageResult
+  closed_by by
+    simp [imageResult,Definitional.Formula.FreeClosed,Project.Formula.subset,
+      ProjectSyntax.freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,
+      ConstructionCellCoefficients.coefficients_freeClosed]
+  semantics_by by
+    simp only [imageResult,ImageResult,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_subset_iff,
+      Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
+      Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
+      GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+      ForcingSupportedNames.range_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),
+      ForcingConditionGraphs.identityGraph_semantics (M := M),ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,
+      ConstructionCellCoefficients.coefficients_semantics hM]
+    rfl
 
 /-- Identify the constructed range with the SAME named attachment endpoint. -/
 theorem image_at_range (hM : FirstOrder.Theory.Models M nativeZF)
@@ -251,72 +239,6 @@ theorem image_at_range (hM : FirstOrder.Theory.Models M nativeZF)
   have he : R' = R := (ModelTransfer.extensionality hM).eq_of_same_members R' R
     (fun x => (hResult.1 x).trans (hRange x).symm)
   exact he ▸ hResult
-
-/-- The supplied actual attachment endpoint R is preserved. Only its
-composite old/generator graphs are existentially constructed. -/
-def mergerSentence {m : Nat} (w n zero D mul e P C L projection A W T B G unit O roots V H eV F R : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero))
-      (.imp (.mem (.bound zero) (.bound w)) (.imp (ConstructionMergerPushout.presentation w n zero D mul e P C L projection A W T B G unit O roots)
-        (.imp (ConstructionProbePushoutSyntax.hom W V G H unit eV F) (.imp (oldFixed O F)
-          (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range W F R))
-            (.existsE (.existsE (imageResult w.succ.succ D.succ.succ n.succ.succ W.succ.succ V.succ.succ H.succ.succ eV.succ.succ O.succ.succ roots.succ.succ F.succ.succ R.succ.succ 1 0))))))))))
-  freeClosed := by
-    simp [Definitional.Formula.FreeClosed,Project.Formula.isOmega,Project.Formula.isInductive,
-      Project.Formula.isSuccessor,Project.Formula.isEmpty,ConstructionMergerPushout.presentation_freeClosed,
-      ConstructionProbePushoutSyntax.hom_freeClosed,oldFixed_freeClosed,imageResult_freeClosed,ProjectSyntax.freeClosed]
-
-theorem merger_models {m : Nat} (w n zero D mul e P C L projection A W T B G unit O roots V H eV F R : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (mergerSentence w n zero D mul e P C L projection A W T B G unit O roots V H eV F R)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (mergerSentence w n zero D mul e P C L projection A W T B G unit O roots V H eV F R)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_exists_iff,ConstructionMergerPushout.presentation_semantics hM,
-    ConstructionProbePushoutSyntax.hom_semantics hM,oldFixed_semantics hM,imageResult_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportedNames.range_semantics (M := M)]
-  intro hw hz hzw hA hF hFixed hRange
-  obtain ⟨R',old,generators,hResult⟩ := merger_image hM hA hw hz hzw hF hFixed
-  exact ⟨old,generators,image_at_range hM hResult hRange⟩
-
-theorem merger_kernel_certificate {m : Nat} (w n zero D mul e P C L projection A W T B G unit O roots V H eV F R : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (mergerSentence w n zero D mul e P C L projection A W T B G unit O roots V H eV F R)) :=
-  ModelTransfer.derives (fun _ hM => merger_models w n zero D mul e P C L projection A W T B G unit O roots V H eV F R hM)
-
-/-- The supplied actual attachment endpoint R is preserved. Only its
-composite old/generator graphs are existentially constructed. -/
-def probeSentence {m : Nat} (w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero))
-      (.imp (.mem (.bound zero) (.bound w)) (.imp (ConstructionProbePushoutSyntax.presentation w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O)
-        (.imp (ConstructionProbePushoutSyntax.hom W V G H unit eV F) (.imp (oldFixed O F)
-          (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range W F R))
-            (.existsE (.existsE (imageResult w.succ.succ D.succ.succ w.succ.succ W.succ.succ V.succ.succ H.succ.succ eV.succ.succ O.succ.succ P.succ.succ F.succ.succ R.succ.succ 1 0))))))))))
-  freeClosed := by
-    simp [Definitional.Formula.FreeClosed,Project.Formula.isOmega,Project.Formula.isInductive,
-      Project.Formula.isSuccessor,Project.Formula.isEmpty,ConstructionProbePushoutSyntax.presentation_freeClosed,
-      ConstructionProbePushoutSyntax.hom_freeClosed,oldFixed_freeClosed,imageResult_freeClosed,ProjectSyntax.freeClosed]
-
-theorem probe_models {m : Nat} (w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (probeSentence w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (probeSentence w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_exists_iff,ConstructionProbePushoutSyntax.presentation_semantics hM,
-    ConstructionProbePushoutSyntax.hom_semantics hM,oldFixed_semantics hM,imageResult_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportedNames.range_semantics (M := M)]
-  intro hw hz hzw hA hF hFixed hRange
-  obtain ⟨R',old,generators,hResult⟩ := probe_image hM hA hw hz hzw hF hFixed
-  exact ⟨old,generators,image_at_range hM hResult hRange⟩
-
-theorem probe_kernel_certificate {m : Nat} (w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (probeSentence w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R)) :=
-  ModelTransfer.derives (fun _ hM => probe_models w zero D mul e a b d node factor terminal target L C projection I act E W unit G K P O V H eV F R hM)
 
 /-- The same actual retained cut used by the source selected construction. -/
 def intersection {m : Nat} (cut retained D : Fin m) : Project.Formula 1 m :=
@@ -347,39 +269,5 @@ theorem exists_retained_cut (hM : FirstOrder.Theory.Models M nativeZF)
       ClosureMember I V H e old generators cut x := by
   obtain ⟨cut,hCut⟩ := KP.intersection_exists_d (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM)) retained D
   exact ⟨cut,hCut,retained_word hId hCoeff hCut hRetained hx⟩
-
-/-- The local selected_word inference, with retained-support containment
-explicit. This does not assume that the actual tower dependency graph exists. -/
-def retainedSentence {m : Nat} (I V H e old generators coefficients D retained x : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph D old))
-      (.imp (Project.Formula.subset (.bound coefficients) (.bound D))
-        (.imp (imageIn coefficients old retained)
-          (.imp (closureMember I V H e old generators coefficients x)
-            (.existsE (.conj (intersection 0 retained.succ D.succ)
-              (closureMember I.succ V.succ H.succ e.succ old.succ generators.succ 0 x.succ)))))))
-  freeClosed := by
-    simp [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.subset,
-      imageIn_freeClosed,closureMember_freeClosed,intersection_freeClosed]
-
-theorem retained_models {m : Nat} (I V H e old generators coefficients D retained x : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (retainedSentence I V H e old generators coefficients D retained x)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (retainedSentence I V H e old generators coefficients D retained x)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.identityGraph_semantics (M := M),imageIn_semantics hM,
-    closureMember_semantics hM,intersection_semantics (M := M)]
-  exact exists_retained_cut hM
-
-theorem retained_kernel_certificate {m : Nat} (I V H e old generators coefficients D retained x : Fin m) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (retainedSentence I V H e old generators coefficients D retained x)) :=
-  ModelTransfer.derives (fun _ hM => retained_models I V H e old generators coefficients D retained x hM)
 
 end PPAC.Migration.ConstructionAttachmentCoefficients

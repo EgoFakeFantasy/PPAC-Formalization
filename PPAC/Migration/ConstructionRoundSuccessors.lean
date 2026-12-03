@@ -4,20 +4,14 @@ retain operation witnesses, actual full objects/maps, profiles and size bounds. 
 import PPAC.Migration.ConstructionRoundFields
 
 namespace PPAC.Migration.ConstructionRoundSuccessors
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRoundFields
 open ConstructionProbeMappedPath (NodeMap)
 open ConstructionPersistentProfiles (ProbeProfile)
 open ConstructionMergerRelations (Prescription Valid CopyRel)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def ProbeDone (w N mulN markN O a b node : M.Carrier .set) : Prop :=
   ∃ gen oa ob mapped, PureKuratowski.PairMember M a oa O ∧ PureKuratowski.PairMember M b ob O ∧

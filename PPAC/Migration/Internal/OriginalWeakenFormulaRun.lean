@@ -34,9 +34,8 @@ theorem typed_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       (SyntaxWeakenFreeSyntax.weakened w a b B n q)) := by
   have ha := Derives.conjL (.conjR (FormulaCodeProperties.guards w n a b hn))
   have hb := Derives.conjR (.conjR (FormulaCodeProperties.guards w n a b hn))
-  let E0 := SyntaxIdentityMapSyntax.identityCode (old 1 w) (old 1 a) (Fin.last m)
-  let Γ1 := Context.add E0 (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E0) (SyntaxIdentityCode.exists_code hZ w a hw ha)
+  obtain_object E0 := SyntaxIdentityMapSyntax.identityCode (old 1 w) (old 1 a) (Fin.last m)
+    from (SyntaxIdentityCode.exists_code hZ w a hw ha) in Γ1 : Γ
   have hZ1 := ZFContext.under hZ E0
   have hI : Derives Γ1 E0 := .hyp (Or.inl rfl)
   have hw1 : Derives Γ1 (omega (old 1 w)) := of_eq (by simp only [Formula.raise, omega_rename, old]) (under hw E0)
@@ -45,9 +44,8 @@ theorem typed_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hn1 : Derives Γ1 (FormulaCodeSyntax.formulaCode (old 1 w) (old 1 n) (old 1 a) (old 1 b)) := of_eq (by simp only [Formula.raise, FormulaCodeSyntax.formulaCode_rename, old]) (under hn E0)
   have hB1 : Derives Γ1 (successor (old 1 B) (old 1 b)) := of_eq (by simp only [Formula.raise, successor_rename, old]) (under hB E0)
   have hb1 : Derives Γ1 (Formula.mem (old 1 b) (old 1 w)) := of_eq (by simp only [Formula.raise, Formula.rename, old]) (under hb E0)
-  let E1 := SyntaxFreeShiftSyntax.shiftCode (old 2 w) (old 2 b) (old 2 B) (Fin.last (m+1))
-  let Γ2 := Context.add E1 (Context.image Formula.raise Γ1)
-  apply Derives.exE (p := E1) (SyntaxFreeShiftCode.exists_code hZ1 (old 1 w) (old 1 b) (old 1 B) hw1 hb1 hB1)
+  obtain_object E1 := SyntaxFreeShiftSyntax.shiftCode (old 2 w) (old 2 b) (old 2 B) (Fin.last (m+1))
+    from (SyntaxFreeShiftCode.exists_code hZ1 (old 1 w) (old 1 b) (old 1 B) hw1 hb1 hB1) in Γ2 : Γ1
   have hZ2 := ZFContext.under hZ1 E1
   have hJ : Derives Γ2 E1 := .hyp (Or.inl rfl)
   have hI2 : Derives Γ2 (SyntaxIdentityMapSyntax.identityCode (old 2 w) (old 2 a) (Fin.last m).castSucc) :=
@@ -87,15 +85,5 @@ theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       (WeakenFreeProgramSyntax.executed w a b B n q)) :=
   iff_trans (typed_iff hZ w mode depth P a b B n q hw hm hd hn hB)
     (let he := WeakenFreeProgramCorrectness.executed_iff hZ w a b B n q hw; .conjI (.conjR he) (.conjL he))
-
-theorem output_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w mode depth P a b B n q : Fin m)
-    (hw : Derives Γ (omega w)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 0 mode))
-    (hd : Derives Γ (OriginalTermTraceSyntax.metadata w depth P))
-    (hn : Derives Γ (FormulaCodeSyntax.formulaCode w n a b)) (hB : Derives Γ (successor B b))
-    (hr : Derives Γ (OriginalTransformRowSyntax.run 3 w mode depth P n q)) :
-    Derives Γ (FormulaCodeSyntax.formulaCode w q a B) :=
-  WeakenFreeProgramValue.target_type hZ w a b B n q hw
-    (.impE (.conjL (program_iff hZ w mode depth P a b B n q hw hm hd hn hB)) hr)
 
 end PPAC.Migration.Internal.OriginalWeakenFormulaRun

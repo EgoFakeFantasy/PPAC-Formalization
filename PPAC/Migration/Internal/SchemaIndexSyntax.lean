@@ -43,11 +43,6 @@ def existsState {m} (site : Fin 3) (w n : Fin m) : Formula m := existsMany 5 (st
 def codedState {m} (site : Fin 3) (w n : Fin m) (scopes : Fin 4 → Fin m) (g R : Fin m) : Formula m :=
   (state site w n scopes g).conj (SyntaxMapCodeSyntax.encoded w g (sourceScope site scopes) (targetScope site scopes) R)
 
-def codedBody {m} (site : Fin 3) (w n : Fin m) : Formula (m+6) :=
-  codedState site (old 6 w) (old 6 n) (fun i => slot 6 i.castSucc.castSucc) (slot 6 (Fin.last 4).castSucc) (slot 6 (Fin.last 5))
-
-def existsCodedState {m} (site : Fin 3) (w n : Fin m) : Formula m := existsMany 6 (codedBody site w n)
-
 theorem sourceScope_map {α β : Type} (site : Fin 3) (scopes : Fin 4 → α) (f : α → β) :
     sourceScope site (fun i => f (scopes i)) = f (sourceScope site scopes) := by simp only [sourceScope]; split <;> rfl
 
@@ -57,8 +52,7 @@ theorem targetScope_map {α β : Type} (site : Fin 3) (scopes : Fin 4 → α) (f
 theorem chain_rename {m l} (n : Fin m) (scopes : Fin 4 → Fin m) (ρ : Fin m → Fin l) :
     (chain n scopes).rename ρ = chain (ρ n) (fun i => ρ (scopes i)) := by simp only [chain, Formula.rename, successor_rename]
 
-theorem matrix_rename {m l} (site : Fin 3) (w n : Fin m) (scopes : Fin 4 → Fin m) (g : Fin m) (env : Fin 2 → Fin m) (ρ : Fin m → Fin l) :
-    (matrix site w n scopes g env).rename ρ = matrix site (ρ w) (ρ n) (fun i => ρ (scopes i)) (ρ g) (fun i => ρ (env i)) := by
+derive_rename matrix {m l} (site : Fin 3) (w n : Fin m) (scopes : Fin 4 → Fin m) (g : Fin m) (env : Fin 2 → Fin m) (ρ : Fin m → Fin l) by
   rcases site with ⟨k,hk⟩
   have h : k=0 ∨ k=1 ∨ k=2 := by omega
   rcases h with rfl | rfl | rfl <;> simp only [matrix, Formula.rename, SchemaDoubleShiftSyntax.map_rename,
@@ -68,16 +62,13 @@ theorem body_lift {m l} (site : Fin 3) (w n : Fin m) (scopes : Fin 4 → Fin m) 
     (body site w n scopes g).rename (lift 2 ρ) = body site (ρ w) (ρ n) (fun i => ρ (scopes i)) (ρ g) := by
   simp only [body, matrix_rename, lift_old, lift_slot]
 
-theorem graph_rename {m l} (site : Fin 3) (w n : Fin m) (scopes : Fin 4 → Fin m) (g : Fin m) (ρ : Fin m → Fin l) :
-    (graph site w n scopes g).rename ρ = graph site (ρ w) (ρ n) (fun i => ρ (scopes i)) (ρ g) := by
+derive_rename graph {m l} (site : Fin 3) (w n : Fin m) (scopes : Fin 4 → Fin m) (g : Fin m) (ρ : Fin m → Fin l) by
   simp only [graph, existsMany_rename, body_lift]
 
-theorem existsGraph_rename {m l} (site : Fin 3) (w n : Fin m) (scopes : Fin 4 → Fin m) (ρ : Fin m → Fin l) :
-    (existsGraph site w n scopes).rename ρ = existsGraph site (ρ w) (ρ n) (fun i => ρ (scopes i)) := by
+derive_rename existsGraph {m l} (site : Fin 3) (w n : Fin m) (scopes : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
   simp only [existsGraph, Formula.rename, graph_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem state_rename {m l} (site : Fin 3) (w n : Fin m) (scopes : Fin 4 → Fin m) (g : Fin m) (ρ : Fin m → Fin l) :
-    (state site w n scopes g).rename ρ = state site (ρ w) (ρ n) (fun i => ρ (scopes i)) (ρ g) := by
+derive_rename state {m l} (site : Fin 3) (w n : Fin m) (scopes : Fin 4 → Fin m) (g : Fin m) (ρ : Fin m → Fin l) by
   simp only [state, Formula.rename, chain_rename, graph_rename]
 
 theorem stateBody_lift {m l} (site : Fin 3) (w n : Fin m) (ρ : Fin m → Fin l) :
@@ -86,15 +77,8 @@ theorem stateBody_lift {m l} (site : Fin 3) (w n : Fin m) (ρ : Fin m → Fin l)
 theorem existsState_rename {m l} (site : Fin 3) (w n : Fin m) (ρ : Fin m → Fin l) :
     (existsState site w n).rename ρ = existsState site (ρ w) (ρ n) := by simp only [existsState, existsMany_rename, stateBody_lift]
 
-theorem codedState_rename {m l} (site : Fin 3) (w n : Fin m) (scopes : Fin 4 → Fin m) (g R : Fin m) (ρ : Fin m → Fin l) :
-    (codedState site w n scopes g R).rename ρ = codedState site (ρ w) (ρ n) (fun i => ρ (scopes i)) (ρ g) (ρ R) := by
+derive_rename codedState {m l} (site : Fin 3) (w n : Fin m) (scopes : Fin 4 → Fin m) (g R : Fin m) (ρ : Fin m → Fin l) by
   simp only [codedState, Formula.rename, state_rename, SyntaxMapCodeSyntax.encoded_rename, sourceScope_map, targetScope_map]
-
-theorem codedBody_lift {m l} (site : Fin 3) (w n : Fin m) (ρ : Fin m → Fin l) :
-    (codedBody site w n).rename (lift 6 ρ) = codedBody site (ρ w) (ρ n) := by simp only [codedBody, codedState_rename, lift_old, lift_slot]
-
-theorem existsCodedState_rename {m l} (site : Fin 3) (w n : Fin m) (ρ : Fin m → Fin l) :
-    (existsCodedState site w n).rename ρ = existsCodedState site (ρ w) (ρ n) := by simp only [existsCodedState, existsMany_rename, codedBody_lift]
 
 theorem intro_graph {m} {Γ : Context m} (site : Fin 3) (w n : Fin m) (scopes : Fin 4 → Fin m) (g r h : Fin m)
     (hm : Derives Γ (matrix site w n scopes g (Source.SetLanguage.args2 r h))) : Derives Γ (graph site w n scopes g) := by

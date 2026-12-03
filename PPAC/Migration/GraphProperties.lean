@@ -10,10 +10,7 @@ theorem entry_input {m} {Γ : Context m} (d p x y : Fin m)
   let B := entryWitnesses d p
   let Γb := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply entry_elim d p _ hd
-  have heB : Derives Γb (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under_two he B
-  have hpB : Derives Γb (ordered p.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordered_rename] using under_two hp B
+  move_facts (under_two · B) with [he => heB : closed_rename, hp => hpB : ordered_rename]
   have hB : Derives Γb B := .hyp (Or.inl rfl)
   have hc := OrderedPairLogic.injective p.castSucc.castSucc p.castSucc.castSucc
     x.castSucc.castSucc y.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) heB hpB (.conjR hB)
@@ -27,10 +24,7 @@ theorem domain_of_edge {m} {Γ : Context m} (f d x y : Fin m)
   let P := (Formula.mem (Fin.last m) f.castSucc).conj (ordered (Fin.last m) x.castSucc y.castSucc)
   let Γp := Context.add P (Context.image Formula.raise Γ)
   apply edge_elim f x y _ hxy
-  have heP : Derives Γp (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he P
-  have hfP : Derives Γp (functionOn f.castSucc d.castSucc) := by
-    simpa only [Formula.raise, functionOn_rename] using under hf P
+  move_facts (under · P) with [he => heP : closed_rename, hf => hfP : functionOn_rename]
   have hP : Derives Γp P := .hyp (Or.inl rfl)
   exact entry_input d.castSucc (Fin.last m) x.castSucc y.castSucc heP (.conjR hP)
     (.impE (entries_at f.castSucc d.castSucc (Fin.last m) (.conjL hfP)) (.conjL hP))
@@ -41,14 +35,8 @@ theorem single_valued {m} {Γ : Context m} (f d x y z : Fin m)
     Derives Γ (.equal y z) := by
   have hx := domain_of_edge f d x y he hf hy
   have hv := Derives.impE (total_at f d x (.conjR hf)) hx
-  let V := valueAt f.castSucc x.castSucc (Fin.last m)
-  let Γv := Context.add V (Context.image Formula.raise Γ)
-  change Derives Γ (.ex V) at hv
-  apply Derives.exE (p := V) hv
-  have hyV : Derives Γv (edge f.castSucc x.castSucc y.castSucc) := by
-    simpa only [Formula.raise, edge_rename] using under hy V
-  have hzV : Derives Γv (edge f.castSucc x.castSucc z.castSucc) := by
-    simpa only [Formula.raise, edge_rename] using under hz V
+  obtain_object [change] V := valueAt f.castSucc x.castSucc (Fin.last m) from hv in Γv : Γ
+  move_facts (under · V) with [hy => hyV : edge_rename, hz => hzV : edge_rename]
   have hV : Derives Γv V := .hyp (Or.inl rfl)
   exact eq_trans (.impE (unique_at f.castSucc x.castSucc (Fin.last m) y.castSucc hV) hyV)
     (eq_symm (.impE (unique_at f.castSucc x.castSucc (Fin.last m) z.castSucc hV) hzV))
@@ -57,10 +45,7 @@ theorem single_valued {m} {Γ : Context m} (f d x y z : Fin m)
 theorem output_exists {m} {Γ : Context m} (f d x : Fin m)
     (hf : Derives Γ (functionOn f d)) (hx : Derives Γ (.mem x d)) : Derives Γ (hasEdge f x) := by
   have hv := Derives.impE (total_at f d x (.conjR hf)) hx
-  let V := valueAt f.castSucc x.castSucc (Fin.last m)
-  let Γv := Context.add V (Context.image Formula.raise Γ)
-  change Derives Γ (.ex V) at hv
-  apply Derives.exE (p := V) hv
+  obtain_object [change] V := valueAt f.castSucc x.castSucc (Fin.last m) from hv in Γv : Γ
   have he : Derives Γv (edge f.castSucc x.castSucc (Fin.last m)) := .conjL (.hyp (Or.inl rfl))
   have hr : Derives Γv (hasEdge f.castSucc x.castSucc) := by
     apply Derives.exI (Fin.last m)

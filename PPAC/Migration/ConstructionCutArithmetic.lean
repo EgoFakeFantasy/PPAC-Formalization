@@ -4,20 +4,13 @@ cartesian product and native definable-function graph constructors. -/
 import PPAC.Migration.ConstructionBasePointBound
 
 namespace PPAC.Migration.ConstructionCutArithmetic
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity ConstructionRealCuts
-open ConstructionFractionAddition (Sum)
 open ConstructionCutAddition (SumMember SumCut)
 open ConstructionProbeLetters (Representatives)
 open ForcingDiagramOrder (Product)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem below_omitted (hM : FirstOrder.Theory.Models M nativeZF) {w Q a q p : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
@@ -185,11 +178,6 @@ def MaxLaws (a b c : M.Carrier .set) : Prop := Subset a c ∧ Subset b c ∧
   (∀ t, Subset a t → Subset b t → Subset c t) ∧
   (∀ t, Subset a t → ¬ Subset t a → Subset b t → ¬ Subset t b → Subset c t ∧ ¬ Subset t c)
 
-def MaxTotal (R : M.Carrier .set) : Prop := ∀ a b,
-  (Project.FirstOrderSemantics.reduct M).mem a R → (Project.FirstOrderSemantics.reduct M).mem b R →
-    ∃ c, (Project.FirstOrderSemantics.reduct M).mem c R ∧ MaxCut a b c ∧ MaxLaws a b c ∧
-      ∀ d, MaxCut a b d → d = c
-
 theorem max_unique (hM : FirstOrder.Theory.Models M nativeZF) {a b c d : M.Carrier .set}
     (hc : MaxCut a b c) (hd : MaxCut a b d) : c = d :=
   (ModelTransfer.extensionality hM).eq_of_same_members c d (fun p => (hc p).trans (hd p).symm)
@@ -217,16 +205,5 @@ theorem max_laws (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carri
     rcases max_cases hM hw hQ ha hb hc with rfl | rfl
     · exact ⟨hat,hta⟩
     · exact ⟨hbt,htb⟩
-
-theorem exists_arithmetic (hM : FirstOrder.Theory.Models M nativeZF) {w Q R : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q) (hR : CutCarrier hM w Q R) :
-    ∃ I G, Representatives R R I ∧ MapsTo I R G ∧ Graph hM w Q R G ∧ Laws R G ∧ MaxTotal R := by
-  obtain ⟨I,G,hI,hG,hGraph,hLaws⟩ := exists_graph hM hw hQ hR
-  refine ⟨I,G,hI,hG,hGraph,hLaws,?_⟩
-  intro a b ha hb
-  have hca := (hR a).mp ha
-  have hcb := (hR b).mp hb
-  obtain ⟨c,hc,hMax⟩ := exists_max hM hw hQ hca hcb
-  exact ⟨c,(hR c).mpr hc,hMax,max_laws hM hw hQ hca hcb hMax,fun d hd => max_unique hM hd hMax⟩
 
 end PPAC.Migration.ConstructionCutArithmetic

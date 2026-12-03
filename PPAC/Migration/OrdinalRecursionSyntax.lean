@@ -25,8 +25,7 @@ def recursor {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f d : Fin m) : Fo
 def recursorExists {n m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d : Fin m) : Formula m := .ex
   (recursor p (paramsUp ρ) (Fin.last m) d.castSucc)
 
-theorem operator_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h y : Fin m) (r : Fin m → Fin k) :
-    (operator p ρ x h y).rename r = operator p (fun i => r (ρ i)) (r x) (r h) (r y) := by
+derive_rename operator {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h y : Fin m) (r : Fin m → Fin k) by
   rw [operator, rename_comp, operator]
   congr 1
   funext i
@@ -36,22 +35,18 @@ theorem operator_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (x h 
     · simp only [Fin.lastCases_last, Fin.lastCases_castSucc]
     · refine Fin.lastCases ?_ (fun j => ?_) j <;> simp only [Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem history_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f x y : Fin m) (r : Fin m → Fin k) :
-    (history p ρ f x y).rename r = history p (fun i => r (ρ i)) (r f) (r x) (r y) := by
+derive_rename history {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f x y : Fin m) (r : Fin m → Fin k) by
   simp only [history, Formula.rename, restrict_rename, operator_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem equations_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f d : Fin m) (r : Fin m → Fin k) :
-    (equations p ρ f d).rename r = equations p (fun i => r (ρ i)) (r f) (r d) := by
+derive_rename equations {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f d : Fin m) (r : Fin m → Fin k) by
   simp only [equations, Formula.rename, edge_rename, history_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem recursor_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f d : Fin m) (r : Fin m → Fin k) :
-    (recursor p ρ f d).rename r = recursor p (fun i => r (ρ i)) (r f) (r d) := by
+derive_rename recursor {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (f d : Fin m) (r : Fin m → Fin k) by
   simp only [recursor, Formula.rename, functionOn_rename, equations_rename]
 
-theorem recursorExists_rename {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d : Fin m) (r : Fin m → Fin k) :
-    (recursorExists p ρ d).rename r = recursorExists p (fun i => r (ρ i)) (r d) := by
+derive_rename recursorExists {n m k} (p : Formula (n+3)) (ρ : Fin n → Fin m) (d : Fin m) (r : Fin m → Fin k) by
   simp only [recursorExists, Formula.rename, recursor_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 

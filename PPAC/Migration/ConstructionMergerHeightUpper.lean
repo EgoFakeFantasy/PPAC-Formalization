@@ -6,9 +6,7 @@ import PPAC.Migration.ConstructionMergerHeightComparison
 import PPAC.Migration.ConstructionPrincipalSumBridge
 
 namespace PPAC.Migration.ConstructionMergerHeightUpper
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts (Subset Cut CutCarrier Principal)
 open ConstructionFractionOrder (Coordinates Carrier)
 open ConstructionProbeIntervals (Strict)
@@ -17,11 +15,7 @@ open ConstructionProbeLetters (Representatives)
 open ConstructionMergerFiniteWeights (CoordinateEval HeightValue)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem natural_zero_principal (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q zero one p : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)

@@ -5,20 +5,14 @@ No external countability or newly postulated reflected path. -/
 import PPAC.Migration.ConstructionSaturationCover
 
 namespace PPAC.Migration.ConstructionSaturationProbeStage
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerHistory (Row)
 open ConstructionTowerValidity (Valid row_field)
 open ForcingSupportSize (MapsTo Small)
 open ForcingConditionGraphs (function_input function_unique)
 open ConstructionProbeMappedPath (NodeMap)
 open ConstructionProbePath (Path)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem parameters (hM : FirstOrder.Theory.Models M nativeZF)
     {w N a b node : M.Carrier .set}

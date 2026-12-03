@@ -5,21 +5,15 @@ no new representative selection or quotient recoding. -/
 import PPAC.Migration.ConstructionGermGoodDense
 
 namespace PPAC.Migration.ConstructionGermPatternStability
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo)
 open ForcingCohenCoordinates (Cartesian)
 open ForcingCohenConditions (Condition)
 open ConstructionGermRawPattern (Value Slice Sequence At RawPattern)
 open ConstructionGermEventual (Space)
 open ConstructionGermComplete (Complete)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem rows_extend (hM : FirstOrder.Theory.Models M nativeZF) {C B S w lo hi p R : M.Carrier .set}
     (hlo : ForcingWithTopCarrier.Empty lo) (hhi : (Project.FirstOrderSemantics.reduct M).SuccessorOf hi lo)
@@ -161,77 +155,5 @@ theorem good_mono (hM : FirstOrder.Theory.Models M nativeZF)
   have hF' := pattern_preserved hM hX hC hDet hH hRows.1 hRowsU.1 (hK.transitive alpha hAlpha)
     hA hSeq hpr hExact hComplete (rows_extend hM hlo hhi hB hS hp hRows) (fun z hz => hExtendU z (hle z hz)) hF
   exact ⟨alpha,U,A,Seq,E,pr,T,F,hAlpha,hRowsU,hA,hSeq,hpr,hE,hProj,hExact,hT,hF',hInj,ConstructionGermComplete.mono hComplete hle⟩
-
-def preservationSentence {m : Nat} (w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian N w X)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian I K C)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo det X I)) (.imp (ConstructionGermCosets.carrier D I mul q root H) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo R C B)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo U C B)) (.imp (Project.Formula.subset (.bound alpha) (.bound K)) (.imp (ConstructionGermEventual.space alpha B A) (.imp (ConstructionGermEventual.space w A Seq) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo pr Seq E)) (.imp (ConstructionGermEventual.exactProjection w pr) (.imp (ConstructionGermComplete.complete w H N det alpha p) (.imp (Project.Formula.subset (.bound p) (.bound R)) (.imp (Project.Formula.subset (.bound p) (.bound U)) (.imp (ConstructionGermPattern.pattern w D chain H G N alpha B A E T det R pr F) (ConstructionGermPattern.pattern w D chain H G N alpha B A E T det U pr F))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.subset,
-      ConstructionGermCosets.carrier_freeClosed,ConstructionGermEventual.space_freeClosed,
-      ConstructionGermEventual.exactProjection_freeClosed,ConstructionGermComplete.complete_freeClosed,ConstructionGermPattern.pattern_freeClosed]
-
-theorem preservation_models {m : Nat} (w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (preservationSentence w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (preservationSentence w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingCohenCoordinates.cartesian_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M),ConstructionGermCosets.carrier_semantics hM,
-    ConstructionGermEventual.space_semantics hM,ConstructionGermEventual.exactProjection_semantics hM,
-    ConstructionGermComplete.complete_semantics hM,ConstructionGermPattern.pattern_semantics hM]
-  exact pattern_preserved hM
-
-theorem preservation_kernel_certificate {m : Nat} (w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (preservationSentence w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F)) :=
-  ModelTransfer.derives (fun _ hM => preservation_models w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F hM)
-
-def equalitySentence {m : Nat} (w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F Q : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian N w X)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian I K C)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo det X I)) (.imp (ConstructionGermCosets.carrier D I mul q root H) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo R C B)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo U C B)) (.imp (Project.Formula.subset (.bound alpha) (.bound K)) (.imp (ConstructionGermEventual.space alpha B A) (.imp (ConstructionGermEventual.space w A Seq) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo pr Seq E)) (.imp (ConstructionGermEventual.exactProjection w pr) (.imp (ConstructionGermComplete.complete w H N det alpha p) (.imp (Project.Formula.subset (.bound p) (.bound R)) (.imp (Project.Formula.subset (.bound p) (.bound U)) (.imp (ConstructionGermPattern.pattern w D chain H G N alpha B A E T det R pr F) (.imp (ConstructionGermPattern.pattern w D chain H G N alpha B A E T det U pr Q) (Project.Formula.extensionalEq (.bound F) (.bound Q))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.subset,Project.Formula.extensionalEq,
-      ConstructionGermCosets.carrier_freeClosed,ConstructionGermEventual.space_freeClosed,
-      ConstructionGermEventual.exactProjection_freeClosed,ConstructionGermComplete.complete_freeClosed,ConstructionGermPattern.pattern_freeClosed]
-
-theorem equality_models {m : Nat} (w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F Q : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (equalitySentence w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F Q)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (equalitySentence w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F Q)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingCohenCoordinates.cartesian_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M),ConstructionGermCosets.carrier_semantics hM,
-    ConstructionGermEventual.space_semantics hM,ConstructionGermEventual.exactProjection_semantics hM,
-    ConstructionGermComplete.complete_semantics hM,ConstructionGermPattern.pattern_semantics hM]
-  exact pattern_eq hM
-
-theorem equality_kernel_certificate {m : Nat} (w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F Q : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (equalitySentence w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F Q)) :=
-  ModelTransfer.derives (fun _ hM => equality_models w D I mul q root chain H G N X K C B alpha A Seq E T det p R U pr F Q hM)
-
-def monotonicitySentence {m : Nat} (w D I mul q root chain H G N X K C B S lo hi det p r : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ConstructionGermCosets.carrier D I mul q root H) (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo det X I)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian N w X)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian I K C)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian C B S)) (.imp (Project.Formula.isOrdinal (.bound K)) (.imp (Project.Formula.isEmpty (.bound lo)) (.imp (Project.Formula.isSuccessor (.bound hi) (.bound lo)) (.imp (Project.Formula.isSuccessor (.bound B) (.bound hi)) (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition S w p)) (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition S w r)) (.imp (Project.Formula.subset (.bound p) (.bound r)) (.imp (ConstructionGermGoodDense.good w D chain H G N K C B lo hi det p) (ConstructionGermGoodDense.good w D chain H G N K C B lo hi det r))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.subset,Project.Formula.isOrdinal,
-      Project.Formula.isEmpty,Project.Formula.isSuccessor,Project.Formula.extensionalEq,
-      ConstructionGermCosets.carrier_freeClosed,ConstructionGermGoodDense.good_freeClosed]
-
-theorem monotonicity_models {m : Nat} (w D I mul q root chain H G N X K C B S lo hi det p r : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (monotonicitySentence w D I mul q root chain H G N X K C B S lo hi det p r)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (monotonicitySentence w D I mul q root chain H G N X K C B S lo hi det p r)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_subset_iff,Project.Formula.satisfies_isOrdinal_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_isSuccessor_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingCohenCoordinates.cartesian_semantics (M := M),
-    ForcingSupportSize.mapsTo_semantics (M := M),ForcingCohenConditions.condition_semantics (M := M),
-    ConstructionGermCosets.carrier_semantics hM,ConstructionGermGoodDense.good_semantics hM]
-  exact good_mono hM
-
-theorem monotonicity_kernel_certificate {m : Nat} (w D I mul q root chain H G N X K C B S lo hi det p r : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (monotonicitySentence w D I mul q root chain H G N X K C B S lo hi det p r)) :=
-  ModelTransfer.derives (fun _ hM => monotonicity_models w D I mul q root chain H G N X K C B S lo hi det p r hM)
 
 end PPAC.Migration.ConstructionGermPatternStability

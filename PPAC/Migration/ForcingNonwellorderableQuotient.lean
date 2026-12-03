@@ -7,20 +7,14 @@ import PPAC.Migration.ForcingOutsideClassSet
 import PPAC.Migration.ForcingConcreteQuotientBijection
 
 namespace PPAC.Migration.ForcingNonwellorderableQuotient
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingMapConditions (MapRel)
 open ForcingProductFamily (actionFormula)
 open ForcingProductSymmetry (orderFormula)
 open ForcingPairUnion (domain)
 open ForcingSupportSize (Injection Small)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 2400000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 private theorem data_reindex (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     (env : Fin k → M.Carrier .set) (other : Fin n → M.Carrier .set)
@@ -447,153 +441,6 @@ def result {k : Nat} (rho : Fin 7 → Fin k) (G F mul labels name initial : Fin 
 theorem result_freeClosed {k : Nat} (rho : Fin 7 → Fin k) (G F mul labels name initial : Fin k) :
     (result rho G F mul labels name initial).FreeClosed := by
   simp -implicitDefEqProofs [result,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-def premises {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history mark H C incoming base labelMap top bit labels E bound zero high Q values groundTop seedMul seedUnit seedMark seedH seedC ordinalOne u seedK stageBound P outerF name groundValues lo Power continuum initial : Fin k) : List (Project.Formula 1 k) :=
-  [Project.Formula.isOrdinal (.bound K),
-   ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one),
-   ConstructionProbeSharedIntersections.conditionalJoins (rho 0) mul,
-   ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)),
-   ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G),
-   ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F),
-   Project.Formula.isOmega (.bound w),
-   Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu),
-   ConstructionSaturationIndex.hartogs mu I,
-   ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu),
-   ConstructionSaturationMergers.allMergers w history K,
-   ConstructionTowerHistory.row history K (rho 0) mul one mark H C incoming base K,
-   ProjectSyntax.encode id (Source.SetLanguage.functionOn labelMap K),
-   ProjectSyntax.encode id (ForcingWithTopCarrier.empty top),
-   ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K labelMap top bit labels),
-   ProjectSyntax.encode id (ForcingLabelBound.labelBound (rho 6) I K labelMap top bit bound),
-   ConstructionRoundStepSyntax.objectFields w Q values groundTop (rho 0) mul one mark H C,
-   .mem (.bound mark) (.bound (rho 0)),
-   ConstructionSaturationCardinals.cardinalsF (rho 0) mul mark mu,
-   ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F E),
-   ProjectSyntax.encode id (ForcingQuotientName.quotient rho G F mul I K labelMap top bit labels E id name),
-   .neg (ProjectSyntax.encode id (ForcingSupportSize.small K w)),
-   ProjectSyntax.encode id (Source.SetLanguage.injection labelMap K groundValues),
-   .mem (.bound lo) (.bound B),
-   .mem (.bound bit) (.bound B),
-   Project.Formula.isSuccessor (.bound B) (.bound high),
-   .neg (Project.Formula.extensionalEq (.bound lo) (.bound bit)),
-   ForcingProductParameters.two B,
-   Project.Formula.cardinalLessOrEqual PureKuratowskiProject.convention (.bound K) (.bound mu),
-   ConstructionConcreteCardinals.parameters w Power continuum mu,
-   ConstructionIdealProbes.allIdeals mu history K,
-   ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho G bound),
-   ConstructionSaturationIterationCases.context w Q values groundTop w seedMul seedUnit seedMark seedH seedC zero ordinalOne u seedK mu stageBound,
-   ConstructionSaturationIteration.recursive w Q values groundTop w seedMul seedUnit seedMark seedH seedC zero ordinalOne seedK mu stageBound stageBound history,
-   ConstructionSaturationIndex.data w mu K stageBound,
-   ConstructionTowerTransitions.matrix stageBound history zero P outerF,
-   Project.Formula.isSuccessor (.bound high) (.bound zero),
-   ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian I K (rho 1)),
-   ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian (rho 1) B (rho 2)),
-   .mem (.bound initial) (.bound (rho 6)),
-   ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) id (Source.SetLanguage.args1 name) (rho 6) initial (ForcingCheckOrdinal.wellorderable 0).neg)]
-
-def sentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history mark H C incoming base labelMap top bit labels E bound zero high Q values groundTop seedMul seedUnit seedMark seedH seedC ordinalOne u seedK stageBound P outerF name groundValues lo Power continuum initial : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k ((premises rho I K B w G F mul one mu history mark H C incoming base labelMap top bit labels E bound zero high Q values groundTop seedMul seedUnit seedMark seedH seedC ordinalOne u seedK stageBound P outerF name groundValues lo Power continuum initial).foldr
-    (fun a b => .imp a b) (result rho G F mul labels name initial))
-  freeClosed := by
-    simp -implicitDefEqProofs [premises,List.foldr,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOrdinal,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,
-      ConstructionSaturationIndex.hartogs_freeClosed,ConstructionSaturationMergers.allMergers_freeClosed,
-      ConstructionTowerHistory.row_freeClosed,ConstructionRoundStepSyntax.objectFields_freeClosed,
-      ConstructionSaturationCardinals.cardinalsF_freeClosed,Project.Formula.extensionalEq,
-      ForcingProductParameters.two_freeClosed,ConstructionConcreteCardinals.parameters_freeClosed,
-      ConstructionIdealProbes.allIdeals_freeClosed,ConstructionSaturationIterationCases.context_freeClosed,
-      ConstructionSaturationIteration.recursive_freeClosed,ConstructionSaturationIndex.data_freeClosed,
-      ConstructionTowerTransitions.matrix_freeClosed,Project.Formula.isSuccessor,result_freeClosed]
-
-theorem models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history mark H C incoming base labelMap top bit labels E bound zero high Q values groundTop seedMul seedUnit seedMark seedH seedC ordinalOne u seedK stageBound P outerF name groundValues lo Power continuum initial : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (sentence rho I K B w G F mul one mu history mark H C incoming base labelMap top bit labels E bound zero high Q values groundTop seedMul seedUnit seedMark seedH seedC ordinalOne u seedK stageBound P outerF name groundValues lo Power continuum initial)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  change Project.Formula.satisfies {bound := env,free := free}
-    ((premises rho I K B w G F mul one mu history mark H C incoming base labelMap top bit labels E bound zero high Q values groundTop seedMul seedUnit seedMark seedH seedC ordinalOne u seedK stageBound P outerF name groundValues lo Power continuum initial).foldr (fun a b => .imp a b) _)
-  simp only [premises,List.foldr,Project.Formula.satisfies_imp_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isOrdinal_iff,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingSupportFilter.filter_semantics (M := M),
-    Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM,
-    ForcingSupportSize.small_semantics (M := M),
-    ConstructionSaturationMergers.allMergers_semantics hM,
-    ConstructionTowerHistory.row_semantics hM,
-    ForcingConditionGraphs.functionOn_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M),
-    ForcingLabelSet.labelSet_semantics (M := M),
-    ForcingLabelBound.labelBound_semantics (M := M),
-    ConstructionRoundStepSyntax.objectFields_semantics hM,
-    Project.Formula.satisfies_mem_iff,
-    ConstructionSaturationCardinals.cardinalsF_semantics hM,
-    ForcingHS.hs_semantics (M := M),
-    ForcingQuotientName.quotient_semantics (M := M),
-    Project.Formula.satisfies_neg_iff,
-    ForcingSupportSize.injection_semantics (M := M),
-    Project.Formula.satisfies_isSuccessor_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ForcingProductParameters.two_semantics (M := M),
-    Project.Formula.satisfies_cardinalLessOrEqual_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ConstructionConcreteCardinals.parameters_semantics hM,
-    ConstructionIdealProbes.allIdeals_semantics hM,
-    ForcingSupportedNames.supported_semantics (M := M),
-    ConstructionSaturationIterationCases.context_semantics hM,
-    ConstructionSaturationIteration.recursive_semantics hM,
-    ConstructionSaturationIndex.data_semantics hM,
-    ConstructionTowerTransitions.matrix_semantics hM,
-    ForcingCohenCoordinates.cartesian_semantics (M := M),
-    ForcingFormula.formula_semantics (M := M),id_eq]
-  intro hK hm hJ hp hG hF hw hMu hI hSmallD hMergers hRow hLabelMap hTop hLabels hLabelBound hObjFields hMark hCard hEHS hName hUncountable hCoding hLo hBit hBitSuccessor hBits hTwo hKLeMu hParameters hAllIdeals hBound hctx hrec hindex hf hHigh hCoords hSpace hInitial hNot
-  obtain ⟨r,hr,hrInitial,graph,hHS,hForce⟩ := nonwellorderable hM hOrder hChoice env rho I K B w G F mul one mu history mark H C incoming base labelMap top bit labels E bound zero high Q values groundTop seedMul seedUnit seedMark seedH seedC ordinalOne u seedK stageBound P outerF name groundValues lo Power continuum initial
-    hK hm hJ hp hG hF hw hMu hI hSmallD hMergers hRow hLabelMap hTop hLabels hLabelBound hObjFields hMark hCard hEHS hName hUncountable hCoding hLo hBit hBitSuccessor hBits hTwo hKLeMu hParameters hAllIdeals hBound hctx hrec hindex hf hHigh hCoords hSpace hInitial hNot
-  simp only [result,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingMapConditions.rel_semantics (M := M),ForcingHS.hs_semantics (M := M),ForcingFormula.formula_semantics (M := M)]
-  refine ⟨r,hr,hrInitial,graph,hHS,?_⟩
-  have hargs : (fun i => (Fin.cases graph (Fin.cases r env) : Fin (k+2) → M.Carrier .set)
-      (Source.SetLanguage.args3 0 labels.succ.succ name.succ.succ i)) =
-      Source.SetLanguage.args3 graph (env labels) (env name) := by
-    funext i
-    exact Fin.cases rfl (fun i => Fin.cases rfl (fun i => Fin.cases rfl (fun i => Fin.elim0 i) i) i) i
-  change ForcingFormula.Force (orderFormula (rho 0) mul) (domain rho G F) env
-    (fun i => (Fin.cases graph (Fin.cases r env) : Fin (k+2) → M.Carrier .set)
-      (Source.SetLanguage.args3 0 labels.succ.succ name.succ.succ i))
-    (env (rho 6)) r ((Source.SetLanguage.surjection 0 1 2).conj (Source.SetLanguage.injection 0 1 2))
-  rw [hargs]
-  exact hForce
-
-theorem kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history mark H C incoming base labelMap top bit labels E bound zero high Q values groundTop seedMul seedUnit seedMark seedH seedC ordinalOne u seedK stageBound P outerF name groundValues lo Power continuum initial : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (sentence rho I K B w G F mul one mu history mark H C incoming base labelMap top bit labels E bound zero high Q values groundTop seedMul seedUnit seedMark seedH seedC ordinalOne u seedK stageBound P outerF name groundValues lo Power continuum initial))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let witness := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => witness }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (sentence rho I K B w G F mul one mu history mark H C incoming base labelMap top bit labels E bound zero high Q values groundTop seedMul seedUnit seedMark seedH seedC ordinalOne u seedK stageBound P outerF name groundValues lo Power continuum initial)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (sentence rho I K B w G F mul one mu history mark H C incoming base labelMap top bit labels E bound zero high Q values groundTop seedMul seedUnit seedMark seedH seedC ordinalOne u seedK stageBound P outerF name groundValues lo Power continuum initial)).mp
-      (models rho I K B w G F mul one mu history mark H C incoming base labelMap top bit labels E bound zero high Q values groundTop seedMul seedUnit seedMark seedH seedC ordinalOne u seedK stageBound P outerF name groundValues lo Power continuum initial hL (ConstructionRoundSelection.l_order hM) hChoice)
 
 
 

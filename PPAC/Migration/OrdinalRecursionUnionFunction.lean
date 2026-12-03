@@ -39,15 +39,10 @@ theorem entries_on {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence
     simpa only [Formula.raise, range_rename] using Derives.rename Fin.castSucc hr
   have hu' : Derives Δ (unionOf g.castSucc c.castSucc) := by
     simpa only [Formula.raise, unionOf_rename] using Derives.rename Fin.castSucc hu
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) g.castSucc
-  let Γz := Context.add M Δ
-  have hz : Derives Γz M := .hyp (Or.inl rfl)
+  assume_object M : Formula.mem (Fin.last m) g.castSucc in_context Γz := Δ with_fact hz
   have hex := Derives.impE (.conjL (add (union_at g.castSucc c.castSucc (Fin.last m) hu') M)) hz
-  let H := (Formula.mem (Fin.last (m+1)) c.castSucc.castSucc).conj (.mem (Fin.last m).castSucc (Fin.last (m+1)))
-  let Ξ := Context.add H (Context.image Formula.raise Γz)
-  change Derives Γz (.ex H) at hex
-  apply Derives.exE (p := H) hex
+  obtain_object [change] H := (Formula.mem (Fin.last (m+1)) c.castSucc.castSucc).conj (.mem (Fin.last m).castSucc (Fin.last (m+1)))
+    from hex in Ξ : Γz
   have hAH := OrdinalRecursionContext.under (OrdinalRecursionContext.add hA' M) H
   have haH : Derives Ξ (ordinal a.castSucc.castSucc) := by
     simpa only [Formula.raise, ordinal_rename] using under (add ha' M) H

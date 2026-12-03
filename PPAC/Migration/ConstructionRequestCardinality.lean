@@ -3,21 +3,16 @@ SAME source request set, internal omega and ALL prescription rows. Actual
 injective re-encoding pads partial starts; native function-space injection
 and existing infinite product/union bounds use exactly mu^omega=mu.
 Consumer: CompleteRounds enumeration; no object Choice premise. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionRequestPadding
 
 namespace PPAC.Migration.ConstructionRequestCardinality
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (MapsTo Small)
 open ConstructionRequestCarrier (Carrier Element WellFormed)
 open ConstructionRequestSchedule (ProbeCode MergerCode)
 open ConstructionRequestPadding (Padding)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem function_space_bound (hM : FirstOrder.Theory.Models M nativeZF)
     {w mu X Y F : M.Carrier .set}
@@ -61,18 +56,14 @@ def encoding {m : Nat} (WW Options zero one q code : Fin m) : Project.Formula 1 
   (ConstructionRequestSchedule.mergerCode one.succ.succ.succ (2 : Fin (m+3)) (0 : Fin (m+3))
   code.succ.succ.succ))))))))
 
-theorem encoding_freeClosed {m : Nat} (WW Options zero one q code : Fin m) :
-    (encoding WW Options zero one q code).FreeClosed := by
-  simp -implicitDefEqProofs [encoding,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRequestSchedule.probeCode_freeClosed,ConstructionRequestSchedule.mergerCode_freeClosed,Project.Formula.extensionalEq,ConstructionRequestPadding.padding_freeClosed]
-
-theorem encoding_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (WW Options zero one q code : Fin m) :
-    Project.Formula.satisfies env (encoding WW Options zero one q code) ↔ Encoding (env.bound WW) (env.bound Options) (env.bound zero) (env.bound one) (env.bound q) (env.bound code) := by
-  simp only [encoding,Encoding,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),Project.Formula.satisfies_disj_iff,ConstructionRequestSchedule.probeCode_semantics hM,ConstructionRequestSchedule.mergerCode_semantics hM,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),ForcingSupportSize.mapsTo_semantics (M := M),ConstructionRequestPadding.padding_semantics hM]
-  rfl
+interpret_project_formula encoding {m} (WW Options zero one q code) ↔ Encoding
+  closed_with [ProjectSyntax.freeClosed, ConstructionRequestSchedule.probeCode_freeClosed,
+    ConstructionRequestSchedule.mergerCode_freeClosed, Project.Formula.extensionalEq,
+    ConstructionRequestPadding.padding_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ConstructionRequestSchedule.probeCode_semantics hM, ConstructionRequestSchedule.mergerCode_semantics hM,
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    ForcingSupportSize.mapsTo_semantics (M := M), ConstructionRequestPadding.padding_semantics hM]
 
 
 theorem merger_fields {w D mul e zero one Requests q n P : M.Carrier .set}
@@ -207,87 +198,5 @@ theorem data_cardinal_le (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨bound,hBound⟩ := hRawSmall
   exact (ForcingSupportSize.native_small hM Requests mu).mpr
     (ZF.exists_compositionInjection hZF I hF hBound)
-
-def boundSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 8
-    (.imp (Project.Formula.isOmega (.bound 0))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound 0) (.bound 7))
-    (.imp (Project.Formula.isCardinalExponentiation PureKuratowskiProject.convention (.bound 7) (.bound 7) (.bound 0))
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (1 : Fin 8) 7))
-    (.imp (.mem (.bound 4) (.bound 0))
-    (.imp (.mem (.bound 5) (.bound 0))
-    (.imp (.neg (Project.Formula.extensionalEq (.bound 4) (.bound 5)))
-    (.imp (ConstructionRequestCarrier.carrier (0 : Fin 8) 1 2 3 4 5 6)
-      (ProjectSyntax.encode id (ForcingSupportSize.small (6 : Fin 8) 7))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionRequestCarrier.carrier_freeClosed,Project.Formula.extensionalEq,
-      Project.Formula.isCardinalExponentiation,Project.Formula.isFunctionSpace]
-
-theorem bound_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence boundSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) boundSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isCardinalExponentiation_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),ConstructionRequestCarrier.carrier_semantics hM]
-  exact fun hw hmu hpow hD hz ho hne hR => data_cardinal_le hM hw hmu hpow hD hz ho hne hR
-
-theorem bound_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence boundSentence) := ModelTransfer.derives (fun _ hM => bound_models hM)
-
-
-theorem exists_small_carrier (hM : FirstOrder.Theory.Models M nativeZF)
-    {w D mul e zero one mu : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hmu : (Project.FirstOrderSemantics.reduct M).IsInfiniteCardinal (KuratowskiZF.interpretation hM) w mu)
-    (hpow : (Project.FirstOrderSemantics.reduct M).IsCardinalExponentiation (KuratowskiZF.interpretation hM) mu mu w)
-    (hD : Small D mu)
-    (hz : (Project.FirstOrderSemantics.reduct M).mem zero w)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem one w)
-    (hne : zero ≠ one) : ∃ Requests, Carrier w D mul e zero one Requests ∧ Small Requests mu := by
-  obtain ⟨Requests,hR⟩ := ConstructionRequestCarrier.exists_carrier hM hw D mul e zero one
-  exact ⟨Requests,hR,data_cardinal_le hM hw hmu hpow hD hz ho hne hR⟩
-
-def constructionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 7 (.imp (Project.Formula.isOmega (.bound (0 : Fin 7))) (.imp
-    (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound (0 : Fin 7)) (.bound (6 :
-    Fin 7))) (.imp (Project.Formula.isCardinalExponentiation PureKuratowskiProject.convention (.bound (6 :
-    Fin 7)) (.bound (6 : Fin 7)) (.bound (0 : Fin 7))) (.imp (ProjectSyntax.encode id
-    (ForcingSupportSize.small (1 : Fin 7) (6 : Fin 7))) (.imp (.mem (.bound (4 : Fin 7)) (.bound (0 : Fin
-    7))) (.imp (.mem (.bound (5 : Fin 7)) (.bound (0 : Fin 7))) (.imp (.neg (Project.Formula.extensionalEq
-    (.bound (4 : Fin 7)) (.bound (5 : Fin 7)))) (.existsE (.conj (ConstructionRequestCarrier.carrier (0 :
-    Fin 7).succ (1 : Fin 7).succ (2 : Fin 7).succ (3 : Fin 7).succ (4 : Fin 7).succ (5 : Fin 7).succ (0 :
-    Fin 8)) (ProjectSyntax.encode id (ForcingSupportSize.small (0 : Fin 8) (6 : Fin
-    7).succ))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionRequestCarrier.carrier_freeClosed,Project.Formula.extensionalEq,
-      Project.Formula.isCardinalExponentiation,Project.Formula.isFunctionSpace]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isCardinalExponentiation_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),ConstructionRequestCarrier.carrier_semantics hM]
-  exact fun hw hmu hpow hD hz ho hne => exists_small_carrier hM hw hmu hpow hD hz ho hne
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
 
 end PPAC.Migration.ConstructionRequestCardinality

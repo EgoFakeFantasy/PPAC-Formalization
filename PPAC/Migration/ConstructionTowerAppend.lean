@@ -4,9 +4,7 @@ append and the existing full weighted fan/self-extension contracts. -/
 import PPAC.Migration.ConstructionTowerHistorySuccessor
 
 namespace PPAC.Migration.ConstructionTowerAppend
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerHistory (Row Records Field Charts)
 open ConstructionTowerValidity (Valid row_field)
 open ConstructionTowerTransitions (Before Order Matrix)
@@ -16,12 +14,7 @@ open ConstructionTowerSuccessor (FullLegs ProfileLegs BaseNatural SelfExtension)
 open ConstructionProbeMappedPath (NodeMap)
 open ForcingConditionGraphs (FunctionOn function_unique)
 open ForcingSupportSize (MapsTo)
-open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 variable {w Q R top D mul e mark H C J S next S' output E Domains F Muls Units Marks
   Heights Costs Incoming Origins Times P zero W G unitW markW HL LC Out base
   identity NewDomains NewOut : M.Carrier .set}
@@ -273,28 +266,6 @@ theorem preserves (hM : FirstOrder.Theory.Models M nativeZF)
         have et := self_leg ht
         subst f; subst t
         exact right_id hBase.1.1.1
-
-
-def append {m : Nat} (J S output next S0 : Fin m) : Project.Formula 1 m :=
-  (.conj (Project.Formula.isSuccessor (.bound next) (.bound J)) (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.functionOn S0 next)) (.forallE (.forallE (.iff (ProjectSyntax.encode id
-  (Source.SetLanguage.edge S0.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)))) (.disj (ProjectSyntax.encode id
-  (Source.SetLanguage.edge S.succ.succ (1 : Fin (m+2)) (0 : Fin (m+2)))) (.conj
-  (Project.Formula.extensionalEq (.bound (1 : Fin (m+2))) (.bound J.succ.succ))
-  (Project.Formula.extensionalEq (.bound (0 : Fin (m+2))) (.bound output.succ.succ)))))))))
-
-theorem append_freeClosed {m : Nat} (J S output next S0 : Fin m) :
-    (append J S output next S0).FreeClosed := by
-  simp -implicitDefEqProofs [append,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isSuccessor,Project.Formula.extensionalEq]
-
-theorem append_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J S output next S0 : Fin m) :
-    Project.Formula.satisfies env (append J S output next S0) ↔ Append (env.bound J) (env.bound S) (env.bound output) (env.bound next) (env.bound S0) := by
-  simp only [append,Append,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_iff_iff,
-    Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingConditionGraphs.functionOn_semantics (M := M),Project.Formula.satisfies_isSuccessor_iff,Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM)]
-  rfl
 
 
 end PPAC.Migration.ConstructionTowerAppend

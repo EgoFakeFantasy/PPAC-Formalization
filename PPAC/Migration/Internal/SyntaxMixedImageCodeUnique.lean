@@ -32,17 +32,4 @@ theorem subst_code {m} {Γ : Context m} (w f a c d L V : Fin m)
     simp only [P, Formula.instantiate, encoded_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
   exact of_eq e1 (Derives.eqSubst P he (of_eq e0.symm hc))
 
-theorem at_encoding {m} {Γ : Context m} (w f a c d L : Fin m)
-    (hL : Derives Γ (termList w a c d L)) (he : Derives Γ (StructuralListEncodeSyntax.encoding w f a L)) :
-    Derives Γ (encoded w f a c d L) := SyntaxMixedImageCodeFields.from_fields w f a c d L hL (.conjR he)
-
-theorem encoded_iff_input {m} {Γ : Context m} (w f a c d L : Fin m)
-    (he : Derives Γ (StructuralListEncodeSyntax.encoding w f a L)) :
-    Derives Γ ((encoded w f a c d L).iff (termList w a c d L)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact SyntaxMixedImageCodeFields.term_list w f a c d L (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact at_encoding w f a c d L (.hyp (Or.inl rfl)) (add he _)
-
 end PPAC.Migration.Internal.SyntaxMixedImageCodeUnique

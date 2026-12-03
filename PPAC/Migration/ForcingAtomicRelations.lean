@@ -85,39 +85,10 @@ def MemClause {n : Nat} (R : Formula (n+2)) (params : Fin n → M.Carrier .set) 
       (Definitional.Project.FirstOrderSemantics.reduct M).mem r P ∧ PureKuratowski.PairMember M nu r y ∧
         MapRel R params s r ∧ Forces true R params P x nu s
 
-def eqHalf {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (P x y p : Fin m) : Formula m :=
-  .all (.all ((Formula.mem (Fin.last (m+1)) P.castSucc.castSucc).imp
-    ((Source.SetLanguage.edge x.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).imp
-      (.all ((Formula.mem (Fin.last (m+2)) P.castSucc.castSucc.castSucc).imp
-        ((ReplacementPredicates.rel R (fun i => (rho i).castSucc.castSucc.castSucc)
-          (Fin.last (m+2)) p.castSucc.castSucc.castSucc).imp
-          ((ReplacementPredicates.rel R (fun i => (rho i).castSucc.castSucc.castSucc)
-            (Fin.last (m+2)) (Fin.last (m+1)).castSucc).imp
-            (forces false R (fun i => (rho i).castSucc.castSucc.castSucc) P.castSucc.castSucc.castSucc
-              (Fin.last m).castSucc.castSucc y.castSucc.castSucc.castSucc (Fin.last (m+2))))))))))
-
 def EqHalf {n : Nat} (R : Formula (n+2)) (params : Fin n → M.Carrier .set) (P x y p : M.Carrier .set) : Prop :=
   ∀ nu r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r P → PureKuratowski.PairMember M nu r x →
     ∀ q, (Definitional.Project.FirstOrderSemantics.reduct M).mem q P → MapRel R params q p →
       MapRel R params q r → Forces false R params P nu y q
-
-theorem memClause_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
-    (rho : Fin n → Fin m) (P x y p : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (memClause R rho P x y p) ↔
-      MemClause R (fun i => v (rho i)) (v P) (v x) (v y) (v p) := by
-  simp only [memClause,MemClause,Formula.Realize,KuratowskiZF.source_edge,
-    ForcingMapConditions.rel_semantics (M := M),forces_semantics (M := M),paramsUp,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-theorem eqHalf_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula (n+2))
-    (rho : Fin n → Fin m) (P x y p : Fin m) :
-    Formula.Realize (Definitional.Project.FirstOrderSemantics.reduct M).mem v (eqHalf R rho P x y p) ↔
-      EqHalf R (fun i => v (rho i)) (v P) (v x) (v y) (v p) := by
-  simp only [eqHalf,EqHalf,Formula.Realize,KuratowskiZF.source_edge,
-    ForcingMapConditions.rel_semantics (M := M),forces_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
 
 theorem memBody_iff (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
     {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P g x y p : M.Carrier .set}
@@ -162,43 +133,5 @@ theorem eq_iff (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   exact (query_iff_forces hM hg ⟨output,hv⟩ true).symm.trans
     ((query_at_value hM hg hv hcode true).trans ((hb p).trans
       (and_congr Iff.rfl (and_congr (eqHalf_iff hM hg hc.1) (eqHalf_iff hM hg hc.2.2)))))
-
-def membershipSentence {n : Nat} (R : Formula (n+2)) (P x y p : Fin n) : Source.Sentence :=
-  ((forces false R id P x y p).iff ((Formula.mem p P).conj (memClause R id P x y p))).close
-
-def equalitySentence {n : Nat} (R : Formula (n+2)) (P x y p : Fin n) : Source.Sentence :=
-  ((forces true R id P x y p).iff ((Formula.mem p P).conj
-    ((eqHalf R id P x y p).conj (eqHalf R id P y x p)))).close
-
-theorem membership_models {n : Nat} (R : Formula (n+2)) (P x y p : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (membershipSentence R P x y p)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v
-  have h := (forces_semantics (M := M) v false R id P x y p).trans
-    ((mem_iff hM R v (v P) (v x) (v y) (v p)).trans
-      (and_congr Iff.rfl (memClause_semantics (M := M) v R id P x y p).symm))
-  exact ⟨h.mp,h.mpr⟩
-
-theorem equality_models {n : Nat} (R : Formula (n+2)) (P x y p : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (equalitySentence R P x y p)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v
-  have h := (forces_semantics (M := M) v true R id P x y p).trans
-    ((eq_iff hM R v (v P) (v x) (v y) (v p)).trans
-      (and_congr Iff.rfl (and_congr (eqHalf_semantics (M := M) v R id P x y p).symm
-        (eqHalf_semantics (M := M) v R id P y x p).symm)))
-  exact ⟨h.mp,h.mpr⟩
-
-theorem membership_kernel_certificate {n : Nat} (R : Formula (n+2)) (P x y p : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (membershipSentence R P x y p)) :=
-  ModelTransfer.derives (fun _ hM => membership_models R P x y p hM)
-
-theorem equality_kernel_certificate {n : Nat} (R : Formula (n+2)) (P x y p : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (equalitySentence R P x y p)) :=
-  ModelTransfer.derives (fun _ hM => equality_models R P x y p hM)
 
 end PPAC.Migration.ForcingAtomicRelations

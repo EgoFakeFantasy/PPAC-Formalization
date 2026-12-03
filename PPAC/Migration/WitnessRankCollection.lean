@@ -20,10 +20,7 @@ theorem ordinals {n m} {Γ : Context m} (p : Formula (n+2)) (ρ : Fin n → Fin 
   let Δ := Context.image Formula.raise Γ
   have hr' : Derives Δ (range p (paramsUp ρ) c.castSucc a.castSucc) := by
     simpa only [Formula.raise, range_rename] using Derives.rename Fin.castSucc hr
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) c.castSucc
-  let Γb := Context.add M Δ
-  have hm : Derives Γb M := .hyp (Or.inl rfl)
+  assume_object M : Formula.mem (Fin.last m) c.castSucc in_context Γb := Δ with_fact hm
   have hi := Derives.impE (.conjL (add (range_at p (paramsUp ρ) c.castSucc a.castSucc (Fin.last m) hr') M)) hm
   let X := (Formula.mem (Fin.last (m+1)) a.castSucc.castSucc).conj
     (least p (paramsUp (paramsUp ρ)) (Fin.last (m+1)) (Fin.last m).castSucc)

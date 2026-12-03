@@ -30,10 +30,9 @@ theorem chain_successor {m} {Γ : Context m} (s a : Fin m)
   apply Derives.impI
   apply Derives.impI
   apply Derives.impI
-  apply Derives.impI
-  let K := (Formula.mem (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc).conj
+  assume_object K : (Formula.mem (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc).conj
     (.mem (Fin.last (m+1)).castSucc (Fin.last (m+2)))
-  let Γq := Context.add K (Context.add (.mem (Fin.last (m+2)) s.castSucc.castSucc.castSucc)
+    in_context Γq := (Context.add (.mem (Fin.last (m+2)) s.castSucc.castSucc.castSucc)
     (Context.add (.mem (Fin.last (m+1)).castSucc s.castSucc.castSucc.castSucc)
       (Context.add (.mem (Fin.last m).castSucc.castSucc s.castSucc.castSucc.castSucc) Δ)))
   have hc : Derives Γq ((Formula.mem (Fin.last (m+2)) a.castSucc.castSucc.castSucc).disj

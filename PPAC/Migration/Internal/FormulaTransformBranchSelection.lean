@@ -64,12 +64,8 @@ theorem atomic_from_full {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply Derives.impI
     exact atomic_from_full_at (ZFContext.add hZ _) 1 0 w R S a b c d h n q Fin.elim0 (add hw _) (add ho _) (add hg _) (.conjR (.hyp (Or.inl rfl))) (add hp _)
   have h2 : Derives Γ ((SyntaxAtomSyntax.membership w a b n).imp (FormulaAtomicProgramSyntax.run w R S a b c d n q)) := by
-    apply Derives.impI
-    let A := SyntaxAtomSyntax.membership w a b n
-    let Ξ := Context.add A Γ
-    let B := SyntaxAtomSyntax.memberBody w a b n
-    let Δ := Context.add B (raisedContext 3 Ξ)
-    apply HornBinderRules.eliminate_many 3 B _ (.conjR (.hyp (Or.inl rfl) : Derives Ξ A))
+    assume_object A : SyntaxAtomSyntax.membership w a b n in_context Ξ := Γ
+    obtain_objects 3, B := SyntaxAtomSyntax.memberBody w a b n from (.conjR (.hyp (Or.inl rfl) : Derives Ξ A)) in Δ : Ξ
     have hw1 : Derives Δ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (HornBinderRules.under_body 3 (add hw A) B)
     have ho1 : Derives Δ (OrdinalSyntax.ordinal (old 3 n)) := of_eq (OrdinalSyntax.ordinal_rename n (old 3)) (HornBinderRules.under_body 3 (add ho A) B)
     have hg1 : Derives Δ (FormulaTransformRecursionSyntax.graph (old 3 w) (old 3 h) (old 3 n)) := of_eq (FormulaTransformRecursionSyntax.graph_rename w h n (old 3)) (HornBinderRules.under_body 3 (add hg A) B)
@@ -78,12 +74,8 @@ theorem atomic_from_full {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     have ht := atomic_from_full_at (HornBinderRules.zf_body 3 (ZFContext.add hZ A) B) 2 3 (old 3 w) (old 3 R) (old 3 S) (old 3 a) (old 3 b) (old 3 c) (old 3 d) (old 3 h) (old 3 n) (old 3 q) (SyntaxAtomSyntax.three (slot 3 0) (slot 3 1) (slot 3 2)) hw1 ho1 hg1 (.conjR hB) hp1
     exact of_eq (FormulaAtomicProgramSyntax.run_rename w R S a b c d n q (old 3)).symm ht
   have h3 : Derives Γ ((SyntaxAtomSyntax.equality w a b n).imp (FormulaAtomicProgramSyntax.run w R S a b c d n q)) := by
-    apply Derives.impI
-    let A := SyntaxAtomSyntax.equality w a b n
-    let Ξ := Context.add A Γ
-    let B := SyntaxAtomSyntax.equalBody w a b n
-    let Δ := Context.add B (raisedContext 2 Ξ)
-    apply HornBinderRules.eliminate_many 2 B _ (.conjR (.hyp (Or.inl rfl) : Derives Ξ A))
+    assume_object A : SyntaxAtomSyntax.equality w a b n in_context Ξ := Γ
+    obtain_objects 2, B := SyntaxAtomSyntax.equalBody w a b n from (.conjR (.hyp (Or.inl rfl) : Derives Ξ A)) in Δ : Ξ
     have hw1 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 (add hw A) B)
     have ho1 : Derives Δ (OrdinalSyntax.ordinal (old 2 n)) := of_eq (OrdinalSyntax.ordinal_rename n (old 2)) (HornBinderRules.under_body 2 (add ho A) B)
     have hg1 : Derives Δ (FormulaTransformRecursionSyntax.graph (old 2 w) (old 2 h) (old 2 n)) := of_eq (FormulaTransformRecursionSyntax.graph_rename w h n (old 2)) (HornBinderRules.under_body 2 (add hg A) B)

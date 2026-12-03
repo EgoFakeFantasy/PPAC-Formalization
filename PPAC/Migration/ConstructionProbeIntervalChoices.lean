@@ -1,12 +1,11 @@
 /- Canonical source interval choices: all source graph edges and the exact
 missed-cost supremum are retained. This is the relation consumed by native
 function construction, not a host choice of one witness per letter. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeCostSupremum
 
 namespace PPAC.Migration.ConstructionProbeIntervalChoices
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts ConstructionProbeIntervals ConstructionProbeLetterIntervals
 open ConstructionProbeCostSupremum (Cap)
 open ConstructionProbeLetterFloor (FloorLaws)
@@ -14,11 +13,7 @@ open ConstructionProbeCostBounds (CostBounds)
 open ConstructionBaseMonoid (Divides)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Context (D mul K E H C F s floor t exit ht he c : M.Carrier .set) : Prop :=
   PureKuratowski.PairMember M s floor F ∧ PureKuratowski.PairMember M s t K ∧
@@ -121,20 +116,10 @@ def context {m : Nat} (D mul K E H C F s floor t exit ht he c : Fin m) : Project
   (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge H t ht)) (.conj (ProjectSyntax.encode id
   (Source.SetLanguage.edge H exit he)) (ConstructionProbeCostSupremum.cap D mul C t exit c))))))
 
-theorem context_freeClosed {m : Nat} (D mul K E H C F s floor t exit ht he c : Fin m) : (context D mul K E H C F s floor t exit ht he c).FreeClosed := by
-  simp -implicitDefEqProofs
-  [context,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeCostSupremum.cap_freeClosed]
-
-theorem context_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul K E H C F s floor t exit ht he c : Fin m) :
-    Project.Formula.satisfies env (context D mul K E H C F s floor t exit ht he c) ↔
-  Context (env.bound D) (env.bound mul) (env.bound K) (env.bound E) (env.bound H) (env.bound C) (env.bound
-  F) (env.bound s) (env.bound floor) (env.bound t) (env.bound exit) (env.bound ht) (env.bound he)
-  (env.bound c) := by
-  simp only [context,Context,Project.Formula.satisfies_conj_iff,GodelDefRecursion.encode_semantics
-  (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionProbeCostSupremum.cap_semantics
-  hM]
-  rfl
+interpret_project_formula context {m} (D mul K E H C F s floor t exit ht he c) ↔ Context
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbeCostSupremum.cap_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionProbeCostSupremum.cap_semantics hM]
 
 def choice {m : Nat} (w Q four D mul K E H C F s offset delta bound : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (context
@@ -146,53 +131,8 @@ def choice {m : Nat} (w Q four D mul K E H C F s offset delta bound : Fin m) : P
   Fin (m+6)) (2 : Fin (m+6)) (1 : Fin (m+6)) (0 : Fin (m+6)) offset.succ.succ.succ.succ.succ.succ
   delta.succ.succ.succ.succ.succ.succ bound.succ.succ.succ.succ.succ.succ))))))))
 
-theorem choice_freeClosed {m : Nat} (w Q four D mul K E H C F s offset delta bound : Fin m) : (choice w Q four D mul K E H C F s offset delta bound).FreeClosed := by
-  simp -implicitDefEqProofs
-  [choice,Definitional.Formula.FreeClosed,context_freeClosed,ConstructionProbeIntervalsSyntax.recipe_freeClosed]
-
-theorem choice_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q four D mul K E H C F s offset delta bound : Fin m) :
-    Project.Formula.satisfies env (choice w Q four D mul K E H C F s offset delta bound) ↔
-  Choice hM (env.bound w) (env.bound Q) (env.bound four) (env.bound D) (env.bound mul) (env.bound K)
-  (env.bound E) (env.bound H) (env.bound C) (env.bound F) (env.bound s) (env.bound offset) (env.bound
-  delta) (env.bound bound) := by
-  simp only
-  [choice,Choice,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_exists_iff,context_semantics
-  hM,ConstructionProbeIntervalsSyntax.recipe_semantics hM]
-  rfl
-
-def valid {m : Nat} (w Q four D mul S A K E H C F s offset delta bound : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (context
-  D.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ K.succ.succ.succ.succ.succ.succ
-  E.succ.succ.succ.succ.succ.succ H.succ.succ.succ.succ.succ.succ C.succ.succ.succ.succ.succ.succ
-  F.succ.succ.succ.succ.succ.succ s.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (4 : Fin (m+6)) (3 : Fin
-  (m+6)) (2 : Fin (m+6)) (1 : Fin (m+6)) (0 : Fin (m+6))) (.conj (ConstructionProbeIntervalsSyntax.recipe
-  w.succ.succ.succ.succ.succ.succ Q.succ.succ.succ.succ.succ.succ four.succ.succ.succ.succ.succ.succ (5 :
-  Fin (m+6)) (2 : Fin (m+6)) (1 : Fin (m+6)) (0 : Fin (m+6)) offset.succ.succ.succ.succ.succ.succ
-  delta.succ.succ.succ.succ.succ.succ bound.succ.succ.succ.succ.succ.succ) (.conj
-  (ConstructionProbeIntervalsSyntax.interval w.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ (5 : Fin (m+6)) (2 : Fin (m+6)) (1 : Fin (m+6)) (0 : Fin (m+6))
-  offset.succ.succ.succ.succ.succ.succ delta.succ.succ.succ.succ.succ.succ
-  bound.succ.succ.succ.succ.succ.succ) (ConstructionProbeIntervalsSyntax.outsideBound
-  D.succ.succ.succ.succ.succ.succ mul.succ.succ.succ.succ.succ.succ S.succ.succ.succ.succ.succ.succ
-  A.succ.succ.succ.succ.succ.succ C.succ.succ.succ.succ.succ.succ s.succ.succ.succ.succ.succ.succ (3 : Fin
-  (m+6)) bound.succ.succ.succ.succ.succ.succ))))))))))
-
-theorem valid_freeClosed {m : Nat} (w Q four D mul S A K E H C F s offset delta bound : Fin m) : (valid w Q four D mul S A K E H C F s offset delta bound).FreeClosed := by
-  simp -implicitDefEqProofs
-  [valid,Definitional.Formula.FreeClosed,context_freeClosed,ConstructionProbeIntervalsSyntax.recipe_freeClosed,ConstructionProbeIntervalsSyntax.interval_freeClosed,ConstructionProbeIntervalsSyntax.outsideBound_freeClosed]
-
-theorem valid_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q four D mul S A K E H C F s offset delta bound : Fin m) :
-    Project.Formula.satisfies env (valid w Q four D mul S A K E H C F s offset delta bound) ↔
-  Valid hM (env.bound w) (env.bound Q) (env.bound four) (env.bound D) (env.bound mul) (env.bound S)
-  (env.bound A) (env.bound K) (env.bound E) (env.bound H) (env.bound C) (env.bound F) (env.bound s)
-  (env.bound offset) (env.bound delta) (env.bound bound) := by
-  simp only
-  [valid,Valid,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_exists_iff,context_semantics
-  hM,ConstructionProbeIntervalsSyntax.recipe_semantics
-  hM,ConstructionProbeIntervalsSyntax.interval_semantics
-  hM,ConstructionProbeIntervalsSyntax.outsideBound_semantics hM]
-  rfl
+interpret_project_formula choice {m} (w Q four D mul K E H C F s offset delta bound) ↔ Choice hM
+  closed_with [context_freeClosed, ConstructionProbeIntervalsSyntax.recipe_freeClosed]
+  interpreted_with [context_semantics hM, ConstructionProbeIntervalsSyntax.recipe_semantics hM]
 
 end PPAC.Migration.ConstructionProbeIntervalChoices

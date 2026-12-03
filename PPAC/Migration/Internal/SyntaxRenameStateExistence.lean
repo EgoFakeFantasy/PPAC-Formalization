@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.SyntaxRenameStateDecode
+import PPAC.Migration.Internal.SyntaxRenameState
 
 /-! 合法元数据实际取得自然状态见证；供联合构造使用的最小存在接口。 -/
 namespace PPAC.Migration.Internal.SyntaxRenameStateExistence

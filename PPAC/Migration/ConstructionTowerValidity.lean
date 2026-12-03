@@ -2,23 +2,17 @@
 ConstructionIteration: full invariants stated DIRECTLY on the SAME record
 history. The recursive preservation proof is separate; validity is not
 inferred merely from record/function typing or assumed output diagrams. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionTowerTransitions
 
 namespace PPAC.Migration.ConstructionTowerValidity
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerHistory (Row Records Field Charts Chart)
 open ConstructionTowerTransitions (Before)
 open ConstructionRoundFields (ObjectFields MapFields Profiles)
 open ConstructionProbeMappedPath (NodeMap)
 open ForcingConditionGraphs (FunctionOn function_unique)
-open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Stage (hM : FirstOrder.Theory.Models M nativeZF)
     (w Q R top D mul e mark H C S i : M.Carrier .set) : Prop :=
@@ -125,18 +119,15 @@ def stage {m : Nat} (w Q R top D mul e mark H C S i : Fin m) : Project.Formula 1
   (m+10)))) (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph (9 : Fin (m+10)) (0 : Fin
   (m+10)))))))))))))))))))))
 
-theorem stage_freeClosed {m : Nat} (w Q R top D mul e mark H C S i : Fin m) :
-    (stage w Q R top D mul e mark H C S i).FreeClosed := by
-  simp -implicitDefEqProofs [stage,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionRoundStepSyntax.objectFields_freeClosed,ConstructionRoundStepSyntax.mapFields_freeClosed,ConstructionRoundStepSyntax.profiles_freeClosed,Project.Formula.isSuccessor]
-
-theorem stage_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C S i : Fin m) :
-    Project.Formula.satisfies env (stage w Q R top D mul e mark H C S i) ↔ Stage hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound S) (env.bound i) := by
-  simp only [stage,Stage,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionTowerHistory.row_semantics hM,ConstructionRoundStepSyntax.objectFields_semantics hM,ConstructionRoundStepSyntax.mapFields_semantics hM,ConstructionRoundStepSyntax.profiles_semantics hM,Project.Formula.satisfies_isSuccessor_iff,ForcingConditionGraphs.functionOn_semantics (M := M),ForcingConditionGraphs.identityGraph_semantics (M := M)]
-  rfl
+interpret_project_formula stage {m} (w Q R top D mul e mark H C S i) ↔ Stage hM
+  closed_with [ProjectSyntax.freeClosed, ConstructionTowerHistory.row_freeClosed,
+    ConstructionRoundStepSyntax.objectFields_freeClosed, ConstructionRoundStepSyntax.mapFields_freeClosed,
+    ConstructionRoundStepSyntax.profiles_freeClosed, Project.Formula.isSuccessor]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionTowerHistory.row_semantics hM, ConstructionRoundStepSyntax.objectFields_semantics hM,
+    ConstructionRoundStepSyntax.mapFields_semantics hM, ConstructionRoundStepSyntax.profiles_semantics hM,
+    Project.Formula.satisfies_isSuccessor_iff, ForcingConditionGraphs.functionOn_semantics (M := M),
+    ForcingConditionGraphs.identityGraph_semantics (M := M)]
 
 
 def homs {m : Nat} (w Q J S : Fin m) : Project.Formula 1 m :=
@@ -164,18 +155,13 @@ def homs {m : Nat} (w Q J S : Fin m) : Project.Formula 1 m :=
   w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (16 : Fin
   (m+19)) (8 : Fin (m+19)) (15 : Fin (m+19)) (7 : Fin (m+19)) (0 : Fin (m+19)))))))))))))))))))))))))))))
 
-theorem homs_freeClosed {m : Nat} (w Q J S : Fin m) :
-    (homs w Q J S).FreeClosed := by
-  simp -implicitDefEqProofs [homs,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionTowerTransitions.before_freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionRoundStepSyntax.mapFields_freeClosed,ConstructionRoundStepSyntax.profiles_freeClosed]
-
-theorem homs_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q J S : Fin m) :
-    Project.Formula.satisfies env (homs w Q J S) ↔ Homs hM (env.bound w) (env.bound Q) (env.bound J) (env.bound S) := by
-  simp only [homs,Homs,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionTowerTransitions.before_semantics hM,ConstructionTowerHistory.row_semantics hM,ConstructionRoundStepSyntax.mapFields_semantics hM,ConstructionRoundStepSyntax.profiles_semantics hM]
-  rfl
+interpret_project_formula homs {m} (w Q J S) ↔ Homs hM
+  closed_with [ProjectSyntax.freeClosed, ConstructionTowerTransitions.before_freeClosed,
+    ConstructionTowerHistory.row_freeClosed, ConstructionRoundStepSyntax.mapFields_freeClosed,
+    ConstructionRoundStepSyntax.profiles_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionTowerTransitions.before_semantics hM, ConstructionTowerHistory.row_semantics hM,
+    ConstructionRoundStepSyntax.mapFields_semantics hM, ConstructionRoundStepSyntax.profiles_semantics hM]
 
 
 def composition {m : Nat} (J S : Fin m) : Project.Formula 1 m :=
@@ -192,18 +178,12 @@ def composition {m : Nat} (J S : Fin m) : Project.Formula 1 m :=
   (0 : Fin (m+8)))) (ConstructionProbeMappedPathSyntax.nodeMap (2 : Fin (m+8)) (1 : Fin (m+8)) (0 : Fin
   (m+8)))))))))))))))))))))
 
-theorem composition_freeClosed {m : Nat} (J S : Fin m) :
-    (composition J S).FreeClosed := by
-  simp -implicitDefEqProofs [composition,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionTowerTransitions.before_freeClosed,ConstructionTowerHistory.field_freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-
-theorem composition_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J S : Fin m) :
-    Project.Formula.satisfies env (composition J S) ↔ Composition (env.bound J) (env.bound S) := by
-  simp only [composition,Composition,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionTowerTransitions.before_semantics hM,ConstructionTowerHistory.field_semantics hM,ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
-  rfl
+interpret_project_formula composition {m} (J S) ↔ Composition
+  closed_with [ProjectSyntax.freeClosed, ConstructionTowerTransitions.before_freeClosed,
+    ConstructionTowerHistory.field_freeClosed, ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionTowerTransitions.before_semantics hM, ConstructionTowerHistory.field_semantics hM,
+    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
 
 
 def natural {m : Nat} (J S : Fin m) : Project.Formula 1 m :=
@@ -217,18 +197,12 @@ def natural {m : Nat} (J S : Fin m) : Project.Formula 1 m :=
   (m+6)))) (ConstructionProbeMappedPathSyntax.nodeMap (3 : Fin (m+6)) (0 : Fin (m+6)) (2 : Fin
   (m+6))))))))))))))))
 
-theorem natural_freeClosed {m : Nat} (J S : Fin m) :
-    (natural J S).FreeClosed := by
-  simp -implicitDefEqProofs [natural,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionTowerTransitions.before_freeClosed,ConstructionTowerHistory.field_freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-
-theorem natural_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J S : Fin m) :
-    Project.Formula.satisfies env (natural J S) ↔ Natural (env.bound J) (env.bound S) := by
-  simp only [natural,Natural,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionTowerTransitions.before_semantics hM,ConstructionTowerHistory.field_semantics hM,ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
-  rfl
+interpret_project_formula natural {m} (J S) ↔ Natural
+  closed_with [ProjectSyntax.freeClosed, ConstructionTowerTransitions.before_freeClosed,
+    ConstructionTowerHistory.field_freeClosed, ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionTowerTransitions.before_semantics hM, ConstructionTowerHistory.field_semantics hM,
+    ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
 
 
 def valid {m : Nat} (w Q R top D mul e mark H C J S : Fin m) : Project.Formula 1 m :=
@@ -236,18 +210,11 @@ def valid {m : Nat} (w Q R top D mul e mark H C J S : Fin m) : Project.Formula 1
   J.succ)) (stage w.succ Q.succ R.succ top.succ D.succ mul.succ e.succ mark.succ H.succ C.succ S.succ (0 :
   Fin (m+1))))) (.conj (homs w Q J S) (.conj (composition J S) (natural J S)))))
 
-theorem valid_freeClosed {m : Nat} (w Q R top D mul e mark H C J S : Fin m) :
-    (valid w Q R top D mul e mark H C J S).FreeClosed := by
-  simp -implicitDefEqProofs [valid,Definitional.Formula.FreeClosed,ConstructionTowerHistory.records_freeClosed,stage_freeClosed,homs_freeClosed,composition_freeClosed,natural_freeClosed]
-
-theorem valid_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C J S : Fin m) :
-    Project.Formula.satisfies env (valid w Q R top D mul e mark H C J S) ↔ Valid hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound J) (env.bound S) := by
-  simp only [valid,Valid,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    ConstructionTowerHistory.records_semantics hM,stage_semantics hM,homs_semantics hM,composition_semantics hM,natural_semantics hM]
-  rfl
+interpret_project_formula valid {m} (w Q R top D mul e mark H C J S) ↔ Valid hM
+  closed_with [ConstructionTowerHistory.records_freeClosed, stage_freeClosed, homs_freeClosed, composition_freeClosed,
+    natural_freeClosed]
+  interpreted_with [ConstructionTowerHistory.records_semantics hM, stage_semantics hM, homs_semantics hM,
+    composition_semantics hM, natural_semantics hM]
 
 
 end PPAC.Migration.ConstructionTowerValidity

@@ -3,18 +3,12 @@ by b. Internal lengths range over all of omega; no host List or Nat recursion. -
 import PPAC.Migration.ConstructionProbeRawAction
 
 namespace PPAC.Migration.ConstructionProbeReduced
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw ConstructionProbeRawAction
 open ForcingSupportSize (MapsTo)
 open ConstructionProbeAlphabet (InCone)
 open ConstructionBaseMonoid (Divides)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Head divisibility of the prefix of length n of the reversed letter graph.
 The empty prefix has the compulsory terminal x as its head. -/

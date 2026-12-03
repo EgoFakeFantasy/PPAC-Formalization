@@ -8,14 +8,8 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 theorem step_mem {m} {Γ : Context m} (rules : List Rule) (rule : Rule) (hr : rule ∈ rules)
     (w r R : Fin m) (ha : Derives Γ (HornApplicationSyntax.application rule w r R)) :
-    Derives Γ (HornStepSyntax.step rules w r R) := by
-  induction rules with
-  | nil => exact False.elim (List.not_mem_nil hr)
-  | cons first rest ih =>
-    rcases List.mem_cons.mp hr with h | h
-    · subst first
-      exact .disjL ha
-    · exact .disjR (ih h)
+    Derives Γ (HornStepSyntax.step rules w r R) :=
+  HornStepSyntax.rule_intro rules rule hr w r R ha
 
 theorem step_subst_row {m} {Γ : Context m} (w r s R : Fin m)
     (he : Derives Γ (.equal r s)) (hs : Derives Γ (HornStepSyntax.step PureSyntaxRules.rules w r R)) :
@@ -35,10 +29,7 @@ theorem premise_free_eq {m} (rule : Rule) (hn : rule.premises = []) (w r R S : F
 theorem singleton_subset {m} {Γ : Context m} (w r R : Fin m)
     (hr : Derives Γ (.mem r w)) (hp : Derives Γ (PairSyntax.pair R r r)) :
     Derives Γ (RestrictionSyntax.subset R w) := by
-  apply Derives.allI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) R.castSucc
-  let Δ := Context.add M (Context.image Formula.raise Γ)
+  assume_object [1] M : Formula.mem (Fin.last m) R.castSucc in_context Δ := (Context.image Formula.raise Γ)
   have hp1 : Derives Δ (PairSyntax.pair R.castSucc r.castSucc r.castSucc) := of_eq (PairSyntax.pair_rename R r r Fin.castSucc) (under hp M)
   have hr1 : Derives Δ (.mem r.castSucc w.castSucc) := under hr M
   have hc := UnorderedPairLogic.member_cases R.castSucc r.castSucc r.castSucc (Fin.last m) hp1 (.hyp (Or.inl rfl))
@@ -49,12 +40,8 @@ theorem singleton_subset {m} {Γ : Context m} (w r R : Fin m)
 theorem singleton_closed {m} {Γ : Context m} (w r R : Fin m)
     (hp : Derives Γ (PairSyntax.pair R r r))
     (hs : Derives Γ (HornStepSyntax.step PureSyntaxRules.rules w r R)) : Derives Γ (PureSyntaxTrace.closed w R) := by
-  apply Derives.allI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) R.castSucc
-  let Δ := Context.add M (Context.image Formula.raise Γ)
-  have hp1 : Derives Δ (PairSyntax.pair R.castSucc r.castSucc r.castSucc) := of_eq (PairSyntax.pair_rename R r r Fin.castSucc) (under hp M)
-  have hs1 : Derives Δ (HornStepSyntax.step PureSyntaxRules.rules w.castSucc r.castSucc R.castSucc) := of_eq (HornStepSyntax.step_rename PureSyntaxRules.rules w r R Fin.castSucc) (under hs M)
+  assume_object [1] M : Formula.mem (Fin.last m) R.castSucc in_context Δ := (Context.image Formula.raise Γ)
+  move_facts (under · M) with [hp => hp1 : PairSyntax.pair_rename, hs => hs1 : HornStepSyntax.step_rename]
   have hc := UnorderedPairLogic.member_cases R.castSucc r.castSucc r.castSucc (Fin.last m) hp1 (.hyp (Or.inl rfl))
   apply Derives.disjE hc
   · exact step_subst_row w.castSucc r.castSucc (Fin.last m) R.castSucc (eq_symm (.hyp (Or.inl rfl))) (add hs1 _)
@@ -64,10 +51,8 @@ theorem premise_free_condition {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hmem : rule ∈ PureSyntaxRules.rules) (hn : rule.premises = []) (w r : Fin m)
     (hr : Derives Γ (.mem r w)) (ha : Derives Γ (HornApplicationSyntax.application rule w r w)) :
     Derives Γ (PureSyntaxTrace.condition w r) := by
-  let P := PairSyntax.pair (Fin.last m) r.castSucc r.castSucc
-  let Δ := Context.add P (Context.image Formula.raise Γ)
-  apply Derives.exE (p := P) (PairSyntax.pairing_instance r r (ZFContext.arithmetic hZ).base.pairing)
-  have hP : Derives Δ P := .hyp (Or.inl rfl)
+  obtain_object hP : P := PairSyntax.pair (Fin.last m) r.castSucc r.castSucc
+    from (PairSyntax.pairing_instance r r (ZFContext.arithmetic hZ).base.pairing) in Δ : Γ
   have hr1 : Derives Δ (.mem r.castSucc w.castSucc) := under hr P
   have ha1 : Derives Δ (HornApplicationSyntax.application rule w.castSucc r.castSucc w.castSucc) := of_eq
     (HornApplicationSyntax.application_rename rule w r w Fin.castSucc) (under ha P)

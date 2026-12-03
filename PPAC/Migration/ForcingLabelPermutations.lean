@@ -55,10 +55,6 @@ theorem exists_carrier (hM : FirstOrder.Theory.Models M nativeZF) (I : M.Carrier
   · intro hr
     exact (hG r).mpr ⟨(hSpace r).mpr ((native_endomap hM I r).mp hr.1),(hq r).mpr hr⟩
 
-theorem carrier_unique (hM : FirstOrder.Theory.Models M nativeZF) {I G H : M.Carrier .set}
-    (hG : Carrier I G) (hH : Carrier I H) : G = H :=
-  (ModelTransfer.extensionality hM).eq_of_same_members G H (fun r => (hG r).trans (hH r).symm)
-
 theorem identity_mem (hM : FirstOrder.Theory.Models M nativeZF) {I G : M.Carrier .set} (hG : Carrier I G) :
     ∃ e, (Definitional.Project.FirstOrderSemantics.reduct M).mem e G ∧ IdentityGraph I e := by
   obtain ⟨e,he,hi⟩ := exists_identity hM I
@@ -173,51 +169,5 @@ theorem closed_semantics {m : Nat} (env : Fin m → M.Carrier .set) (I K : Fin m
         ∃ t, (Definitional.Project.FirstOrderSemantics.reduct M).mem t (env K) ∧ CompositionGraph (env I) r s t) := by
   simp only [closed,Formula.Realize,identityGraph_semantics (M := M),inverseGraph_semantics (M := M),
     compositionGraph_semantics (M := M),Fin.lastCases_last,Fin.lastCases_castSucc]
-
-def closedSentence : Source.Sentence := ((carrier (0 : Fin 4) 1).imp ((fixing 1 2 3).imp
-  ((Source.SetLanguage.subset 2 0).imp (closed 0 3)))).close
-
-theorem closed_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence closedSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hG hK hJI
-  exact (closed_semantics (M := M) env 0 3).mpr
-    (fixing_closed hM ((carrier_semantics (M := M) env 0 1).mp hG)
-      ((fixing_semantics (M := M) env 1 2 3).mp hK)
-      ((subset_semantics env 2 0).mp hJI))
-
-theorem closed_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence closedSentence) :=
-  ModelTransfer.derives (fun _ hM => closed_models hM)
-
-def carrierSentence : Source.Sentence := (Formula.ex (carrier (0 : Fin 2) 1)).close
-
-def fixingSentence : Source.Sentence := (Formula.ex (fixing (0 : Fin 3) 1 2)).close
-
-theorem carrier_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence carrierSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env
-  obtain ⟨G,hG⟩ := exists_carrier hM (env 0)
-  refine ⟨G, ?_⟩
-  apply (carrier_semantics (M := M) (Fin.lastCases G env) (0 : Fin 1).castSucc (Fin.last 1)).mpr
-  simpa only [Fin.lastCases_castSucc,Fin.lastCases_last] using hG
-
-theorem fixing_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence fixingSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env
-  obtain ⟨K,hK⟩ := exists_fixing hM (env 0) (env 1)
-  refine ⟨K, ?_⟩
-  apply (fixing_semantics (M := M) (Fin.lastCases K env) (0 : Fin 2).castSucc (1 : Fin 2).castSucc (Fin.last 2)).mpr
-  simpa only [Fin.lastCases_castSucc,Fin.lastCases_last] using hK
-
-theorem carrier_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence carrierSentence) :=
-  ModelTransfer.derives (fun _ hM => carrier_models hM)
-
-theorem fixing_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence fixingSentence) :=
-  ModelTransfer.derives (fun _ hM => fixing_models hM)
 
 end PPAC.Migration.ForcingLabelPermutations

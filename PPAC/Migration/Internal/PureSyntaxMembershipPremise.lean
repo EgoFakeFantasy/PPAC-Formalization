@@ -14,15 +14,12 @@ theorem at_numeral {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R len : 
     (hl : Derives Γ (SyntaxNumeralSyntax.numeral 2 len)) (hs : Derives Γ (RestrictionSyntax.subset R w))
     (hc : Derives Γ (PureSyntaxTrace.closed w R)) (hp : Derives Γ (HornRuleSyntax.premise head w R env)) :
     Derives Γ (SyntaxMixedImageCodeSyntax.termList w len (env 0) (env 1) (env 2)) := by
-  let B := (graph head w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (.mem (Fin.last m) R.castSucc)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hp
+  obtain_object B := (graph head w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (.mem (Fin.last m) R.castSucc)
+    from hp in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hn1 : Derives Δ (environmentNat 3 w.castSucc (fun i => (env i).castSucc)) := of_eq (environmentNat_rename 3 w env Fin.castSucc) (under hn B)
-  have hl1 : Derives Δ (SyntaxNumeralSyntax.numeral 2 len.castSucc) := of_eq (SyntaxNumeralSyntax.numeral_rename 2 len Fin.castSucc) (under hl B)
-  have hs1 : Derives Δ (RestrictionSyntax.subset R.castSucc w.castSucc) := of_eq (RestrictionSyntax.subset_rename R w Fin.castSucc) (under hs B)
-  have hc1 : Derives Δ (PureSyntaxTrace.closed w.castSucc R.castSucc) := of_eq (PureSyntaxTrace.closed_rename w R Fin.castSucc) (under hc B)
+  move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
+    hl => hl1 : SyntaxNumeralSyntax.numeral_rename, hs => hs1 : RestrictionSyntax.subset_rename,
+    hc => hc1 : PureSyntaxTrace.closed_rename]
   have hv (i : Fin 3) : Derives Δ (graph (.var i) w.castSucc (fun j => (env j).castSucc) (env i).castSucc) := .conjI (environmentNat_at _ _ hn1 i) (.eqRefl _)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hi := HornExprConstructor.constructor_iff hZ1 4 1 fields w.castSucc (Fin.last m) (fun i => (env i).castSucc)
@@ -38,15 +35,12 @@ theorem pair_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R : Fin
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat 3 w env))
     (hs : Derives Γ (RestrictionSyntax.subset R w)) (hc : Derives Γ (PureSyntaxTrace.closed w R))
     (hp : Derives Γ (HornRuleSyntax.premise head w R env)) : Derives Γ (ArgumentPairOutput.output w (env 0) (env 1) (env 2)) := by
-  let L := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last m))
-  let Δ := Context.add L (Context.image Formula.raise Γ)
-  apply Derives.exE (p := L) (SyntaxNumerals.exists_numeral hZ 2 w hw)
+  obtain_object L := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last m))
+    from (SyntaxNumerals.exists_numeral hZ 2 w hw) in Δ : Γ
   have hZ1 := ZFContext.under hZ L
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw L)
-  have hn1 : Derives Δ (environmentNat 3 w.castSucc (fun i => (env i).castSucc)) := of_eq (environmentNat_rename 3 w env Fin.castSucc) (under hn L)
-  have hs1 : Derives Δ (RestrictionSyntax.subset R.castSucc w.castSucc) := of_eq (RestrictionSyntax.subset_rename R w Fin.castSucc) (under hs L)
-  have hc1 : Derives Δ (PureSyntaxTrace.closed w.castSucc R.castSucc) := of_eq (PureSyntaxTrace.closed_rename w R Fin.castSucc) (under hc L)
-  have hp1 : Derives Δ (HornRuleSyntax.premise head w.castSucc R.castSucc (fun i => (env i).castSucc)) := of_eq (HornRuleSyntax.premise_rename head w R env Fin.castSucc) (under hp L)
+  move_facts (under · L) with [hw => hw1, hn => hn1 : environmentNat_rename,
+    hs => hs1 : RestrictionSyntax.subset_rename, hc => hc1 : PureSyntaxTrace.closed_rename,
+    hp => hp1 : HornRuleSyntax.premise_rename]
   have hL : Derives Δ L := .hyp (Or.inl rfl)
   have ht := at_numeral hZ1 _ _ (Fin.last m) _ hw1 hn1 (.conjR hL) hs1 hc1 hp1
   exact of_eq (ArgumentPairOutput.output_rename w (env 0) (env 1) (env 2) Fin.castSucc).symm

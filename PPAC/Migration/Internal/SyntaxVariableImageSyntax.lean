@@ -33,12 +33,10 @@ def mapped {m} (bound : Bool) (w r a c d f : Fin m) : Formula m :=
 def existsMap {m} (bound : Bool) (w r a c d : Fin m) : Formula m := .ex
   (mapped bound w.castSucc r.castSucc a.castSucc c.castSucc d.castSucc (Fin.last m))
 
-theorem input_rename {m k} (bound : Bool) (w r a c d : Fin m) (ρ : Fin m → Fin k) :
-    (input bound w r a c d).rename ρ = input bound (ρ w) (ρ r) (ρ a) (ρ c) (ρ d) := by
+derive_rename input {m k} (bound : Bool) (w r a c d : Fin m) (ρ : Fin m → Fin k) by
   simp only [input, Formula.rename, contexts_rename, indexMap_rename, limit_map]
 
-theorem value_rename {m k} (bound : Bool) (w r c d i q : Fin m) (ρ : Fin m → Fin k) :
-    (value bound w r c d i q).rename ρ = value bound (ρ w) (ρ r) (ρ c) (ρ d) (ρ i) (ρ q) := by
+derive_rename value {m k} (bound : Bool) (w r c d i q : Fin m) (ρ : Fin m → Fin k) by
   simp only [value, body, Formula.rename, edge_rename, code_rename, term_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
@@ -46,21 +44,17 @@ theorem matrix_rel {p m} (bound : Bool) (w r c d : Fin p) (ρ : Fin p → Fin m)
     rel (matrix bound w r c d) ρ i q = value bound (ρ w) (ρ r) (ρ c) (ρ d) i q := by
   simp only [rel, Source.SetLanguage.relation, matrix, value_rename, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem law_rename {m k} (bound : Bool) (w r a c d f : Fin m) (ρ : Fin m → Fin k) :
-    (law bound w r a c d f).rename ρ = law bound (ρ w) (ρ r) (ρ a) (ρ c) (ρ d) (ρ f) := by
+derive_rename law {m k} (bound : Bool) (w r a c d f : Fin m) (ρ : Fin m → Fin k) by
   simp only [law, Formula.iff, Formula.rename, edge_rename, value_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem graph_rename {m k} (bound : Bool) (w r a c d f : Fin m) (ρ : Fin m → Fin k) :
-    (graph bound w r a c d f).rename ρ = graph bound (ρ w) (ρ r) (ρ a) (ρ c) (ρ d) (ρ f) := by
+derive_rename graph {m k} (bound : Bool) (w r a c d f : Fin m) (ρ : Fin m → Fin k) by
   simp only [graph, Formula.rename, functionOn_rename, law_rename]
 
-theorem mapped_rename {m k} (bound : Bool) (w r a c d f : Fin m) (ρ : Fin m → Fin k) :
-    (mapped bound w r a c d f).rename ρ = mapped bound (ρ w) (ρ r) (ρ a) (ρ c) (ρ d) (ρ f) := by
+derive_rename mapped {m k} (bound : Bool) (w r a c d f : Fin m) (ρ : Fin m → Fin k) by
   simp only [mapped, Formula.rename, input_rename, imageMap_rename, graph_rename]
 
-theorem existsMap_rename {m k} (bound : Bool) (w r a c d : Fin m) (ρ : Fin m → Fin k) :
-    (existsMap bound w r a c d).rename ρ = existsMap bound (ρ w) (ρ r) (ρ a) (ρ c) (ρ d) := by
+derive_rename existsMap {m k} (bound : Bool) (w r a c d : Fin m) (ρ : Fin m → Fin k) by
   simp only [existsMap, Formula.rename, mapped_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_graph {p m} (bound : Bool) (w r c d : Fin p) (ρ : Fin p → Fin m) (a f : Fin m) :

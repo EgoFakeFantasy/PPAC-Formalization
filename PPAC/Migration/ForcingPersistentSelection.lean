@@ -6,15 +6,9 @@ import PPAC.Migration.InternalWellOrderChoice
 import PPAC.Migration.GodelDefRecursion
 
 namespace PPAC.Migration.ForcingPersistentSelection
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
+ppac_model M in_universe u
 set_option maxRecDepth 8192
 set_option maxHeartbeats 2000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Rel2 {k : Nat} (f : Project.Formula 1 (k+2))
     (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) k)
@@ -183,11 +177,5 @@ theorem selection_models {k m : Nat} (L W : Project.Formula 1 (k+2)) (E : Projec
   · intro p a hp ha hwa
     exact dense_selected hM L W E hL hW hE
       ({bound := fun i => boundEnv (base i), free := free} : SetTheory.Env _ k) (boundEnv P) (boundEnv A) (boundEnv order) p a hWO hrefl htrans hemono herefl hetrans hp ha hwa
-
-theorem selection_kernel_certificate {k m : Nat} (L W : Project.Formula 1 (k+2)) (E : Project.Formula 1 (k+3))
-    (hL : L.FreeClosed) (hW : W.FreeClosed) (hE : E.FreeClosed)
-    (base : Fin k → Fin m) (P A order : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (selectionSentence L W E hL hW hE base P A order)) :=
-  ModelTransfer.derives (fun _ hM => selection_models L W E hL hW hE base P A order hM)
 
 end PPAC.Migration.ForcingPersistentSelection

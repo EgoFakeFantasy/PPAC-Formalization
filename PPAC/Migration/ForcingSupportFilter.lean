@@ -72,10 +72,6 @@ theorem exists_filter (hM : FirstOrder.Theory.Models M nativeZF) (I G mu : M.Car
   exact ⟨fun h => (hq K).mp ((hF K).mp h).2,
     fun h => (hF K).mpr ⟨(hPower K).mpr h.1.1,(hq K).mpr h⟩⟩
 
-theorem unique (hM : FirstOrder.Theory.Models M nativeZF) {I G mu F H : M.Carrier .set}
-    (hF : Filter I G mu F) (hH : Filter I G mu H) : F = H :=
-  (ModelTransfer.extensionality hM).eq_of_same_members F H (fun K => (hF K).trans (hH K).symm)
-
 theorem top_subgroup (hM : FirstOrder.Theory.Models M nativeZF) {I G : M.Carrier .set}
     (hG : Carrier I G) : Subgroup I G G :=
   ⟨fun _ h => h,ForcingLabelPermutations.identity_mem hM hG,
@@ -115,66 +111,5 @@ theorem normal_image (hM : FirstOrder.Theory.Models M nativeZF) {I G mu F r i c 
     (hG : Carrier I G) (hF : Filter I G mu F) (hr : Permutation I r) (hi : Endomap I i)
     (hri : InverseGraph r i) (hc : Permutation G c) (hcg : Graph I G r i c) : NormalImage F c :=
   fun K L hK hKL => (hF L).mpr (conjugate_supported hM hG hr hi hri hc hcg ((hF K).mp hK) hKL)
-
-def existenceSentence : Source.Sentence := (Formula.ex (filter
-  (0 : Fin 3).castSucc (1 : Fin 3).castSucc (2 : Fin 3).castSucc (Fin.last 3))).close
-
-def topSentence : Source.Sentence := ((carrier (0 : Fin 4) 1).imp ((filter 0 1 2 3).imp (.mem 1 3))).close
-
-def upwardSentence : Source.Sentence := ((filter (0 : Fin 6) 1 2 3).imp ((Formula.mem 4 3).imp
-  ((subgroup 0 1 5).imp ((Source.SetLanguage.subset 4 5).imp (.mem 5 3))))).close
-
-def normalImageSentence : Source.Sentence := ((carrier (0 : Fin 7) 1).imp ((filter 0 1 2 3).imp
-  ((permutation 0 4).imp ((endomap 0 5).imp ((inverseGraph 4 5).imp
-    ((permutation 1 6).imp ((graph 0 1 4 5 6).imp (normalImage 3 6)))))))).close
-
-theorem existence_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence existenceSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env
-  obtain ⟨F,hF⟩ := exists_filter hM (env 0) (env 1) (env 2)
-  refine ⟨F,?_⟩
-  apply (filter_semantics (M := M) (Fin.lastCases F env)
-    (0 : Fin 3).castSucc (1 : Fin 3).castSucc (2 : Fin 3).castSucc (Fin.last 3)).mpr
-  simpa only [Fin.lastCases_last,Fin.lastCases_castSucc] using hF
-
-theorem top_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence topSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hG hF
-  exact (((filter_semantics (M := M) env 0 1 2 3).mp hF) (env 1)).mpr
-    (top_supported hM ((ForcingLabelPermutations.carrier_semantics (M := M) env 0 1).mp hG) (env 2))
-
-theorem upward_models (_hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence upwardSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hF hK hL hKL
-  have hF' := (filter_semantics (M := M) env 0 1 2 3).mp hF
-  exact (hF' (env 5)).mpr (upward_supported ((hF' (env 4)).mp hK)
-    ((ForcingConjugationGraph.subgroup_semantics (M := M) env 0 1 5).mp hL)
-    ((ForcingLabelPermutations.subset_semantics (M := M) env 4 5).mp hKL))
-
-theorem normalImage_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence normalImageSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hG hF hr hi hri hc hcg
-  exact (ForcingStabilizerTransport.normalImage_semantics (M := M) env 3 6).mpr
-    (normal_image hM ((ForcingLabelPermutations.carrier_semantics (M := M) env 0 1).mp hG)
-      ((filter_semantics (M := M) env 0 1 2 3).mp hF) ((permutation_semantics (M := M) env 0 4).mp hr)
-      ((endomap_semantics (M := M) env 0 5).mp hi) ((inverseGraph_semantics (M := M) env 4 5).mp hri)
-      ((permutation_semantics (M := M) env 1 6).mp hc) ((ForcingConjugationGraph.graph_semantics (M := M) env 0 1 4 5 6).mp hcg))
-
-theorem existence_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence existenceSentence) :=
-  ModelTransfer.derives (fun _ hM => existence_models hM)
-theorem top_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence topSentence) :=
-  ModelTransfer.derives (fun _ hM => top_models hM)
-theorem upward_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence upwardSentence) :=
-  ModelTransfer.derives (fun _ hM => upward_models hM)
-theorem normalImage_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence normalImageSentence) :=
-  ModelTransfer.derives (fun _ hM => normalImage_models hM)
 
 end PPAC.Migration.ForcingSupportFilter

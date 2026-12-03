@@ -1,11 +1,10 @@
 /- Pinned ProbeWords.Path cone laws. Consumers: ProbeWords old divisibility,
 ProbeMargins, ProbePresentations and the initial probe generator. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeAlphabet
 
 namespace PPAC.Migration.ConstructionProbeCones
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingDiagramOrder (Product product product_semantics)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (MapsTo)
@@ -15,11 +14,7 @@ open ConstructionProbeLetters
 open ConstructionProbeAction
 open ConstructionProbeTransitions (Transition product_closed transition_closed)
 open ConstructionProbeAlphabet (InCone inCone inCone_freeClosed inCone_semantics)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def FiniteCone (w D mul F b i y : M.Carrier .set) : Prop :=
   ∃ j z, (Project.FirstOrderSemantics.reduct M).mem j w ∧
@@ -176,70 +171,30 @@ def finiteCone {m : Nat} (w D mul F b i y : Fin m) : Project.Formula 1 m :=
     (ConstructionProbeTransitions.transition D.succ.succ mul.succ.succ F.succ.succ i.succ.succ 1 y.succ.succ 0)
     (ProjectSyntax.encode id (divides D.succ.succ mul.succ.succ b.succ.succ 0))))))
 
-theorem finiteCone_freeClosed {m : Nat} (w D mul F b i y : Fin m) : (finiteCone w D mul F b i y).FreeClosed := by
-  simp -implicitDefEqProofs [finiteCone,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeTransitions.transition_freeClosed]
-
-theorem finiteCone_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul F b i y : Fin m) :
-    Project.Formula.satisfies env (finiteCone w D mul F b i y) ↔
-      FiniteCone (env.bound w) (env.bound D) (env.bound mul) (env.bound F) (env.bound b) (env.bound i) (env.bound y) := by
-  simp only [finiteCone,
-    FiniteCone,
-    Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,
-    ConstructionProbeTransitions.transition_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    divides_semantics (M := M)]
-  rfl
+interpret_project_formula finiteCone {m} (w D mul F b i y) ↔ FiniteCone
+  closed_with [ProjectSyntax.freeClosed, ConstructionProbeTransitions.transition_freeClosed]
+  interpreted_with [ConstructionProbeTransitions.transition_semantics hM,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), divides_semantics (M := M)]
 
 def joinProperty {m : Nat} (D mul x y j : Fin m) : Project.Formula 1 m :=
   (.forallE (.imp (.mem (.bound 0) (.bound D.succ)) (.iff (.conj (ProjectSyntax.encode id (divides D.succ
     mul.succ x.succ 0)) (ProjectSyntax.encode id (divides D.succ mul.succ y.succ 0))) (ProjectSyntax.encode id
     (divides D.succ mul.succ j.succ 0)))))
 
-theorem joinProperty_freeClosed {m : Nat} (D mul x y j : Fin m) : (joinProperty D mul x y j).FreeClosed := by
-  simp -implicitDefEqProofs [joinProperty,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem joinProperty_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul x y j : Fin m) :
-    Project.Formula.satisfies env (joinProperty D mul x y j) ↔
-      JoinProperty (env.bound D) (env.bound mul) (env.bound x) (env.bound y) (env.bound j) := by
-  simp only [joinProperty,
-    JoinProperty,
-    Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,
-    Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    divides_semantics (M := M)]
-  rfl
+interpret_project_formula joinProperty {m} (D mul x y j) ↔ JoinProperty
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), divides_semantics (M := M)]
 
 def initialProfile {m : Nat} (w D mul node b : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.conj (.mem (.bound 1) (.bound w.succ.succ)) (.conj (ProjectSyntax.encode id
     (Source.SetLanguage.edge node.succ.succ 1 0)) (ProjectSyntax.encode id (divides D.succ.succ mul.succ.succ
     b.succ.succ 0))))))
 
-theorem initialProfile_freeClosed {m : Nat} (w D mul node b : Fin m) : (initialProfile w D mul node b).FreeClosed := by
-  simp -implicitDefEqProofs [initialProfile,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem initialProfile_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul node b : Fin m) :
-    Project.Formula.satisfies env (initialProfile w D mul node b) ↔
-      InitialProfile (env.bound w) (env.bound D) (env.bound mul) (env.bound node) (env.bound b) := by
-  simp only [initialProfile,
-    InitialProfile,
-    Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    KuratowskiZF.source_edge,
+interpret_project_formula initialProfile {m} (w D mul node b) ↔ InitialProfile
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
     divides_semantics (M := M)]
-  rfl
 
 def coneLaws {m : Nat} (w D mul e zero node F L projection A : Fin m) : Project.Formula 1 m :=
   (.conj (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 3) (.bound D.succ.succ.succ.succ)) (.imp
@@ -262,79 +217,12 @@ def coneLaws {m : Nat} (w D mul e zero node F L projection A : Fin m) : Project.
     projection.succ.succ zero.succ.succ e.succ.succ 0)) (.iff (inCone L.succ.succ A.succ.succ 1 0)
     (initialProfile w.succ.succ D.succ.succ mul.succ.succ node.succ.succ 1)))))))))))
 
-theorem coneLaws_freeClosed {m : Nat} (w D mul e zero node F L projection A : Fin m) :
-    (coneLaws w D mul e zero node F L projection A).FreeClosed := by
-  simp -implicitDefEqProofs [coneLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    inCone_freeClosed,finiteCone_freeClosed,joinProperty_freeClosed,initialProfile_freeClosed]
-
-theorem coneLaws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w D mul e zero node F L projection A : Fin m) :
-    Project.Formula.satisfies env (coneLaws w D mul e zero node F L projection A) ↔
-      ConeLaws (env.bound w) (env.bound D) (env.bound mul) (env.bound e) (env.bound zero) (env.bound node) (env.bound F) (env.bound L) (env.bound projection) (env.bound A) := by
-  simp only [coneLaws,ConeLaws,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),product_semantics (M := M),
-    divides_semantics (M := M),inCone_semantics hM,finiteCone_semantics hM,joinProperty_semantics hM,
+interpret_project_formula coneLaws {m} (w D mul e zero node F L projection A) ↔ ConeLaws
+  closed_with [ProjectSyntax.freeClosed, inCone_freeClosed, finiteCone_freeClosed, joinProperty_freeClosed,
+    initialProfile_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), product_semantics (M := M),
+    divides_semantics (M := M), inCone_semantics hM, finiteCone_semantics hM, joinProperty_semantics hM,
     initialProfile_semantics hM]
-  rfl
-
-def constructionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 7 (.imp (Project.Formula.isOmega (.bound 0)) (.imp (.forallE (.neg (.mem (.bound
-    0) (.bound 5)))) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (1 : Fin 7) 2 3))
-    (.imp (path (0 : Fin 7) 1 2 3 4 5 6) (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.existsE (.existsE (.conj (factorTable (9 : Fin 16) 10 11 15 8) (.conj (terminalTable (9 : Fin 16) 10 11 15
-    14 7) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (7 : Fin 16) 9 10)) (.conj (representatives
-    (9 : Fin 16) 10 6) (.conj (letters (9 : Fin 16) 10 11 8 6 5) (.conj (ProjectSyntax.encode id
-    (Source.SetLanguage.mapsTo (4 : Fin 16) 6 5)) (.conj (projectionGraph (9 : Fin 16) 10 11 8 6 4) (.conj
-    (equalityLaw (9 : Fin 16) 10 11 8 4) (.conj (representatives (10 : Fin 16) 5 3) (.conj (ProjectSyntax.encode
-    id (Source.SetLanguage.mapsTo (2 : Fin 16) 3 5)) (.conj (actionTable (10 : Fin 16) 11 4 2) (.conj
-    (actionLaws (11 : Fin 16) 12 5 2) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (1 : Fin 16) 5
-    10)) (.conj (ConstructionProbeTarget.targetGraph (10 : Fin 16) 11 4 7 1) (.conj
-    (ConstructionProbeTarget.targetLaws (11 : Fin 16) 4 7 2 1) (.conj (.mem (.bound 0) (.bound 5)) (.conj
-    (ProjectSyntax.encode id (product (4 : Fin 16) 13 12 0)) (coneLaws (9 : Fin 16) 10 11 12 13 15 8 5 4
-    2))))))))))))))))))))))))))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    path_freeClosed,factorTable_freeClosed,terminalTable_freeClosed,representatives_freeClosed,letters_freeClosed,
-    projectionGraph_freeClosed,equalityLaw_freeClosed,actionTable_freeClosed,actionLaws_freeClosed,
-    ConstructionProbeTarget.targetGraph_freeClosed,ConstructionProbeTarget.targetLaws_freeClosed,coneLaws_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),path_semantics hM,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,factorTable_semantics hM,
-    terminalTable_semantics hM,representatives_semantics hM,letters_semantics hM,
-    ForcingSupportSize.mapsTo_semantics (M := M),projectionGraph_semantics hM,equalityLaw_semantics hM,
-    actionTable_semantics hM,actionLaws_semantics hM,ConstructionProbeTarget.targetGraph_semantics hM,
-    ConstructionProbeTarget.targetLaws_semantics hM,product_semantics (M := M),coneLaws_semantics hM]
-  intro hw hz hm hp
-  obtain ⟨pairs,hpairs⟩ := exists_ordered_pairs hM (bound 0)
-  obtain ⟨F,_,hF⟩ := exists_factor_table hM hm hp hpairs
-  obtain ⟨T,hTm,hT⟩ := exists_terminal_table hM hm hp
-  have hTable := table_laws hM hw hz hm hp hF hT
-  have hMeets := ConstructionProbeTransitions.meets_laws hM hw hm hp hF hTable
-  obtain ⟨C,hC⟩ := exists_representatives hM (bound 0) (bound 1)
-  obtain ⟨L,hL⟩ := exists_letters hM (bound 0) (bound 1) (bound 2) F C
-  obtain ⟨projection,hpMap,hProjection⟩ := exists_projection hM hL
-  have hE := equality_law hM hC hMeets hProjection
-  obtain ⟨I,A,hI,hA,hAction⟩ := exists_action hM hm hF hC hL hpMap hProjection hE
-  have hALaws := action_laws hM hm hF hC hL hpMap hProjection hE hAction
-  obtain ⟨K,hK,hTarget⟩ := ConstructionProbeTarget.exists_target hM hm hF hC hL hpMap hProjection hE hTm hTable
-  have hKLaws := ConstructionProbeTarget.target_laws hm hF hC hpMap hE hTm hTable hAction hTarget
-  have hzero := ForcingConditionGraphs.function_input hp.1.1 hp.2.2.1
-  obtain ⟨q,hq,hqEq⟩ := projected hM hC hpMap hzero hm.1.1
-  exact ⟨F,T,C,L,projection,I,A,K,q,hF,hT,hTm,hC,hL,hpMap,hProjection,hE,hI,hA,hAction,
-    hALaws,hK,hTarget,hKLaws,hq,hqEq,
-    cone_laws hM hm hp hF hTable hC hL hpMap hProjection hE hMeets hI hA hAction hALaws hK hKLaws⟩
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
 
 end PPAC.Migration.ConstructionProbeCones

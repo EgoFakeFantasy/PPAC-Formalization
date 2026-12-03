@@ -2,6 +2,7 @@
 witness_placement. Reuse the actual RootProbes, internal target diagrams,
 native bounded uniformization and compatible-copy selection. All probe
 families and moved Cohen conditions are internal sets. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingRootProbes
 import PPAC.Migration.ForcingOutsideCopies
 import PPAC.Migration.ForcingProbeDensity
@@ -88,21 +89,12 @@ def copy {n : Nat} (D I CC S w p s targets d i moved : Fin n) : Project.Formula 
           (.conj (ConstructionDiagramPlacements.fixesRange (up D) (up p) 0)
             (ConstructionDescentPlacement.actualMoved (up CC) (up S) (up w) 0 (up d) (up moved)))))))
 
-theorem copy_freeClosed {n : Nat} (D I CC S w p s targets d i moved : Fin n) :
-    (copy D I CC S w p s targets d i moved).FreeClosed := by
-  simp -implicitDefEqProofs [copy,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionDiagramPlacements.fixesRange_freeClosed,ConstructionDescentPlacement.actualMoved_freeClosed]
-
-theorem copy_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) n) (D I CC S w p s targets d i moved : Fin n) :
-    Project.Formula.satisfies env (copy D I CC S w p s targets d i moved) ↔
-      Copy (env.bound D) (env.bound I) (env.bound CC) (env.bound S) (env.bound w) (env.bound p)
-        (env.bound s) (env.bound targets) (env.bound d) (env.bound i) (env.bound moved) := by
-  simp only [copy,Copy,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingConditionGraphs.permutation_semantics (M := M),ForcingConditionGraphs.compositionGraph_semantics (M := M),
-    ConstructionDiagramPlacements.fixesRange_semantics hM,ConstructionDescentPlacement.actualMoved_semantics hM]
-  rfl
+interpret_project_formula copy {n} (D I CC S w p s targets d i moved) ↔ Copy
+  closed_with [ProjectSyntax.freeClosed, ConstructionDiagramPlacements.fixesRange_freeClosed,
+    ConstructionDescentPlacement.actualMoved_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingConditionGraphs.permutation_semantics (M := M), ForcingConditionGraphs.compositionGraph_semantics (M := M),
+    ConstructionDiagramPlacements.fixesRange_semantics hM, ConstructionDescentPlacement.actualMoved_semantics hM]
 
 /-- Replace the source host choose by bounded native uniformization on the
 existing Cohen carrier. No family of names or external choice is extracted. -/
@@ -316,147 +308,6 @@ theorem witness_placement (hM : FirstOrder.Theory.Models M nativeZF)
     exact ⟨a,nu,out,ha,hca,hNuHS,hSupport,hOut,ForcingFormula.mono hM hpre phi _ hMidW hOutW
       ((orderFormula_semantics env (rho 0) mul out mid).mpr
         ((ForcingSupportingRoot.code_le hOut hMid).mpr ⟨hma,hqt⟩)) hSym⟩
-
-private theorem lastCases_map {a : Type v1} {b : Type v2} {n : Nat} (f : a → b) (x : a) (v : Fin n → a) :
-    (fun j => f (Fin.lastCases x v j)) = Fin.lastCases (f x) (fun j => f (v j)) := by
-  funext j
-  refine Fin.lastCases ?_ (fun _ => ?_) j <;>
-    simp only [Fin.lastCases_last,Fin.lastCases_castSucc]
-
-/-- The exact output graph, HS witness, prescribed support and full formula. -/
-def resultFormula {k n : Nat} (rho : Fin 7 → Fin k) (G F w q c Hq : Fin k)
-    (v : Fin n → Fin k) (phi : Formula (n+1)) (mul : Fin k) : Project.Formula 1 k :=
-  let up : Fin k → Fin (k+3) := fun j => j.succ.succ.succ
-  .existsE (.existsE (.existsE
-    (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition (up (rho 2)) (up w) 2))
-      (.conj (ProjectSyntax.encode id (Source.SetLanguage.subset (up c) 2))
-        (.conj (ProjectSyntax.encode id (ForcingHS.hs actionFormula (fun j => up (rho j)) (up G) (up (rho 6)) (up F) 1))
-          (.conj (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll (fun j => up (rho j)) (up Hq) 1))
-            (.conj (ProjectSyntax.encode id (ForcingSupportingRoot.code 0 2 (up q)))
-              (ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) up
-                (Fin.lastCases 1 (fun j => up (v j))) (up (rho 6)) 0 phi)))))))))
-
-theorem resultFormula_freeClosed {k n : Nat} (rho : Fin 7 → Fin k) (G F w q c Hq : Fin k)
-    (v : Fin n → Fin k) (phi : Formula (n+1)) (mul : Fin k) :
-    (resultFormula rho G F w q c Hq v phi mul).FreeClosed := by
-  simp -implicitDefEqProofs [resultFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem resultFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    (env : Env (Project.FirstOrderSemantics.reduct M) k) (rho : Fin 7 → Fin k) (G F w q c Hq : Fin k)
-    (v : Fin n → Fin k) (phi : Formula (n+1)) (mul : Fin k) :
-    Project.Formula.satisfies env (resultFormula rho G F w q c Hq v phi mul) ↔
-      ∃ a nu out, Condition (env.bound (rho 2)) (env.bound w) a ∧
-        (Project.FirstOrderSemantics.reduct M).MemberSubset (env.bound c) a ∧
-        ForcingHS.HS actionFormula (fun j => env.bound (rho j)) (env.bound G) (env.bound (rho 6)) (env.bound F) nu ∧
-        Supported (fun j => env.bound (rho j)) (env.bound Hq) nu ∧ Code out a (env.bound q) ∧
-        Force (orderFormula (rho 0) mul) (domain rho G F) env.bound
-          (Fin.lastCases nu (fun j => env.bound (v j))) (env.bound (rho 6)) out phi := by
-  simp only [resultFormula,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenConditions.condition_semantics (M := M),ForcingLabelPermutations.subset_semantics (M := M),
-    ForcingHS.hs_semantics (M := M),ForcingSupportedNames.supported_semantics (M := M),
-    ForcingSupportingRoot.code_semantics (M := M),ForcingFormula.formula_semantics (M := M)]
-  simp only [id_eq,SetTheory.Env.push,Fin.cases_succ,Fin.cases_zero,lastCases_map]
-  rfl
-
-/-- Source witness_placement as an object sentence scheme. Every background
-guard is an original source hypothesis; actual RootProbes were proved from
-the same saturation system in ForcingRootProbes.on_core. -/
-def sentence {k n : Nat} (rho : Fin 7 → Fin k) (I K B w mu G F mul unit mark index p q s b d c Jp Hp Js Hs Jq Hq delta tau z : Fin k)
-    (v : Fin n → Fin k) (phi : Formula (n+1)) : Project.Sentence where
-  formula := Project.Formula.forallClosure k
-    (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)))
-      (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G))
-      (.imp (ProjectSyntax.encode id (ForcingNormalFilter.normal I G F))
-      (.imp (Project.Formula.isOmega (.bound w))
-      (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-      (.imp (.neg (ProjectSyntax.encode id (ForcingSupportSize.small I mu)))
-      (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu))
-      (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul unit))
-      (.imp (.mem (.bound mark) (.bound (rho 0)))
-      (.imp (ForcingRootProbes.rootProbes index (rho 0) mul unit mark)
-      (.imp (.neg (ProjectSyntax.encode id (ForcingSupportSize.small index w)))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection p (rho 0) I))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection s (rho 0) I))
-      (.imp (.mem (.bound b) (.bound (rho 0)))
-      (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.sub (rho 0) mul q mark p))
-      (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.sub (rho 0) mul s b p))
-      (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) p Jp))
-      (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G Jp Hp))
-      (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) s Js))
-      (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G Js Hs))
-      (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) q Jq))
-      (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G Jq Hq))
-      (.imp (ProjectSyntax.encode id (ForcingSupportingRoot.tupleSupported rho Hp v))
-      (.imp (ProjectSyntax.encode id (ForcingHS.hs actionFormula rho G (rho 6) F tau))
-      (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho Hs tau))
-      (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition (rho 2) w d))
-      (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition (rho 2) w c))
-      (.imp (ForcingLocalRecordPullback.supported (rho 0) s d)
-      (.imp (ConstructionCohenCompatibility.restricted Jp d delta)
-      (.imp (ConstructionCompatiblePlacement.compatible c delta)
-      (.imp (ProjectSyntax.encode id (ForcingSupportingRoot.code z d s))
-      (.imp (ProjectSyntax.encode id (ForcingFormula.formula (orderFormula (rho 0) mul) (domain rho G F) id (Fin.lastCases tau v) (rho 6) z phi))
-      (resultFormula rho G F w q c Hq v phi mul))))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,Project.Formula.isInfiniteCardinal,ForcingRootProbes.rootProbes_freeClosed,
-      ForcingLocalRecordPullback.supported_freeClosed,ConstructionCohenCompatibility.restricted_freeClosed,
-      ConstructionCompatiblePlacement.compatible_freeClosed,resultFormula_freeClosed]
-
-theorem models {k n : Nat} (rho : Fin 7 → Fin k) (I K B w mu G F mul unit mark index p q s b d c Jp Hp Js Hs Jq Hq delta tau z : Fin k)
-    (v : Fin n → Fin k) (phi : Formula (n+1))
-    (hM : FirstOrder.Theory.Models M nativeZF) (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (sentence rho I K B w mu G F mul unit mark index p q s b d c Jp Hp Js Hs Jq Hq delta tau z v phi)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingProductFamily.presentation_semantics (M := M),ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingNormalFilter.normal_semantics (M := M),ForcingSupportSize.small_semantics (M := M),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingRootProbes.rootProbes_semantics hM,
-    ForcingSupportSize.injection_semantics (M := M),ForcingDiagramOrder.sub_semantics (M := M),
-    ForcingSupportedNames.range_semantics (M := M),ForcingLabelPermutations.fixing_semantics (M := M),
-    ForcingSupportingRoot.tupleSupported_semantics (M := M),ForcingHS.hs_semantics (M := M),
-    ForcingSupportedNames.supported_semantics (M := M),ForcingCohenConditions.condition_semantics (M := M),
-    ForcingLocalRecordPullback.supported_semantics hM,ConstructionCohenCompatibility.restricted_semantics hM,
-    ConstructionCompatiblePlacement.compatible_semantics hM,ForcingSupportingRoot.code_semantics (M := M),
-    ForcingFormula.formula_semantics (M := M),resultFormula_semantics hM]
-  intro hPres hG hF hw hMu hLarge hSmall hm hMark hProbes hIndex hp hq hs hb hSubQ hSubS
-    hJp hHp hJs hHs hJq hHq hv hTau hTauSupport hd hc hSupp hRestr hRoot hz hf
-  simp only [id_eq,lastCases_map] at hf
-  exact witness_placement hM hChoice env rho I K B w mu G F mul unit mark index p q s b d c Jp Hp Js Hs Jq Hq delta tau z phi (fun j => env (v j))
-    hPres hG hF hw hMu hLarge hSmall hm hMark hProbes hIndex hp hq hs hb hSubQ hSubS
-    hJp hHp hJs hHs hJq hHq hv hTau hTauSupport hd hc hSupp hRestr hRoot hz hf
-
-/-- Ordinary native ZF endpoint. The existing internal L discharges ground
-Choice; no Choice premise or new proof kernel is added to this certificate. -/
-theorem kernel_certificate {k n : Nat} (rho : Fin 7 → Fin k) (I K B w mu G F mul unit mark index p q s b d c Jp Hp Js Hs Jq Hq delta tau z : Fin k)
-    (v : Fin n → Fin k) (phi : Formula (n+1)) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (ConstructibleGround.relative
-      (sentence rho I K B w mu G F mul unit mark index p q s b d c Jp Hp Js Hs Jq Hq delta tau z v phi))) := by
-  apply ModelTransfer.derives
-  intro N hN
-  have hL := ConstructibleSource.model_zf hN
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hN)
-  obtain ⟨witness,_⟩ := ZF.exists_omega (ModelTransfer.project_models_iff.mp hL)
-  let env : Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hN)) 0 :=
-    ⟨Fin.elim0,fun _ => witness⟩
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hN
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) _).mp
-      (models rho I K B w mu G F mul unit mark index p q s b d c Jp Hp Js Hs Jq Hq delta tau z v phi hL hChoice)
 
 end PPAC.Migration.ForcingWitnessPlacement
 

@@ -105,11 +105,6 @@ theorem jh_local_sigma1_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal
   js_less_local_l hM (jh_value_closed_l hM ha h) (jh_value_transitive_l hM h)
     (js_rep_access_l hM (jh_value_closed_l hM ha h) (jh_order_rep_l hM ha h)) hn ρ x y
 
-theorem jh_order_initial_l (hM : M.Models KPi) {a C x y : M.Domain} (ha : M.IsOrdinal a)
-    (h : Jh_value_d a C) (hy : M.mem y C) (hxy : Js_lt_d x y) : M.mem x C := by
-  obtain ⟨b, R, hb, hr⟩ := jh_order_rep_l hM ha h
-  exact js_less_initial_l hM hb hr hy hxy
-
 /-- 良序与局部定义合并；空的 J₀ 也有空良序，非空层再给出其结构内的解释。 -/
 theorem jh_local_wellorder_l (hM : M.Models KPi) {a C : M.Domain} (ha : M.IsOrdinal a) (h : Jh_value_d a C) :
     ∃ R, M.IsSetCodedWellOrder (kp_pair_l (KPi.models_iff_l.mp hM).1) R C ∧

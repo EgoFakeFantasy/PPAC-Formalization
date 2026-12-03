@@ -13,8 +13,7 @@ theorem exists_code {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound :
   have he : Derives Γ (.ex E) := of_eq (by simp only [SyntaxMapCodeSyntax.mapCode, E, SyntaxTermSyntax.limit_map]) (.conjR hi)
   apply Derives.exE (p := E) he
   have hZ1 := ZFContext.under hZ E
-  have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw E)
-  have hi1 : Derives Ξ (input isBound w.castSucc I.castSucc a.castSucc c.castSucc d.castSucc) := of_eq (input_rename isBound w I a c d Fin.castSucc) (under hi E)
+  move_facts (under · E) with [hw => hw1, hi => hi1 : input_rename]
   have hE : Derives Ξ E := .hyp (Or.inl rfl)
   have hf := SyntaxVariableImageGraph.exists_map hZ1 isBound w.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc hw1 (.conjI (.conjL hi1) (.conjR hE))
   let F := SyntaxVariableImageSyntax.mapped isBound w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc (Fin.last (m+1))

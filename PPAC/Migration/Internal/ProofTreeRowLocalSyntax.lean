@@ -15,16 +15,13 @@ def localCondition {m} (test : Formula 1) (w row : Fin m) : Formula m := .ex
   ((PairingProjectionSyntax.step true true w.castSucc row.castSucc (Fin.last m)).conj
     ((OmegaSyntax.empty (Fin.last m)).imp (atZero test w.castSucc row.castSucc)))
 
-theorem fieldCheck_rename {m l} (test : Formula 1) (w row z : Fin m) (ρ : Fin m → Fin l) :
-    (fieldCheck test w row z).rename ρ = fieldCheck test (ρ w) (ρ row) (ρ z) := by
+derive_rename fieldCheck {m l} (test : Formula 1) (w row z : Fin m) (ρ : Fin m → Fin l) by
   simp only [fieldCheck, Formula.rename, RawCodeFieldSyntax.field_rename, ProofAllTableRenaming.table_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem atZero_rename {m l} (test : Formula 1) (w row : Fin m) (ρ : Fin m → Fin l) :
-    (atZero test w row).rename ρ = atZero test (ρ w) (ρ row) := by
+derive_rename atZero {m l} (test : Formula 1) (w row : Fin m) (ρ : Fin m → Fin l) by
   simp only [atZero, Formula.rename, OmegaSyntax.empty_rename, fieldCheck_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem localCondition_rename {m l} (test : Formula 1) (w row : Fin m) (ρ : Fin m → Fin l) :
-    (localCondition test w row).rename ρ = localCondition test (ρ w) (ρ row) := by
+derive_rename localCondition {m l} (test : Formula 1) (w row : Fin m) (ρ : Fin m → Fin l) by
   simp only [localCondition, Formula.rename, PairingProjectionSyntax.step_rename, OmegaSyntax.empty_rename, atZero_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 end PPAC.Migration.Internal.ProofTreeRowLocalSyntax

@@ -11,14 +11,6 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}}
 
-theorem rw_empty_order_l (hKP : M.Models KP) {E : M.Domain} (he : ∀ x, ¬ M.mem x E) :
-    M.IsSetCodedWellOrder (kp_pair_l hKP) E E := by
-  refine ⟨⟨fun p hp => (he p hp).elim, ⟨fun p hp => (he p hp).elim, fun p hp => (he p hp).elim⟩,
-    fun p hp => (he p hp).elim⟩, ?_⟩
-  intro X hx hn
-  obtain ⟨x, hxx⟩ := hn
-  exact (he x (hx x hxx)).elim
-
 theorem rw_singleton_order_l (hKP : M.Models KP) {a Y E : M.Domain}
     (hy : Pair_d M Y a a) (he : ∀ x, ¬ M.mem x E) : M.IsSetCodedWellOrder (kp_pair_l hKP) E Y := by
   have eq x hx : x = a := ((hy x).mp hx).elim id id

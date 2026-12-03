@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectNaturalAdditionOrder
+import PPAC.Migration.Internal.NaturalAdditionOrderLaws
 
 /-! 仅映射原ZF公理假设的上下文接口；不把任何算术结论作为字段或新公理。 -/
 namespace PPAC.Migration.Internal.ZFContext

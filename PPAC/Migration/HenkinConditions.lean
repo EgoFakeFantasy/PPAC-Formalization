@@ -17,9 +17,7 @@ private abbrev test := OriginalAxiomCodeTest.test false
 proof of D → falsum. The free scope b may be an arbitrary internal number. -/
 def consistent {m} (w z b D F : Fin m) := (implication test w z b D F).neg
 
-theorem consistent_rename {m l} (w z b D F : Fin m) (r : Fin m → Fin l) :
-    (consistent w z b D F).rename r = consistent (r w) (r z) (r b) (r D) (r F) := by
-  simp only [consistent,Formula.neg,Formula.rename,implication_rename]
+derive_rename consistent {m l} (w z b D F) with r using [Formula.neg, Formula.rename, implication_rename]
 
 private theorem at_mp {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b D F : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
@@ -102,11 +100,7 @@ theorem decide_formula {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b 
   refine with_binary zf 0 w z b D A hw d a _ ?_
   intro l Δ r C zf₁ move pair
   rw [decision_move]
-  have ow := of_eq (omega_rename _ r) (move hw)
-  have ez := of_eq (empty_rename _ r) (move hz)
-  have dt := of_eq (formulaCode_rename _ _ _ _ r) (move d)
-  have atp := of_eq (formulaCode_rename _ _ _ _ r) (move a)
-  have ft := of_eq (formulaCode_rename _ _ _ _ r) (move f)
+  move_facts move with [hw => ow, hz => ez : empty_rename, d => dt, a => atp, f => ft]
   have ct := Derives.impE (.conjR (FormulaCodeKnownLogical.binary0_iff zf₁ _ _ _ _ _ _ ow pair))
     (.conjI (.conjR (FormulaCodeProperties.guards _ _ _ _ dt)) (.conjI dt atp))
   let H := implication test (r w) (r z) (r b) C (r F)
@@ -119,18 +113,6 @@ theorem decide_formula {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z b 
     have right := ForcingRelationGuardProof.project zf₁ test true _ _ _ _ _ _ ow ez dt atp ct pair
     exact of_eq (by simp only [Formula.instantiate,pos_move,Fin.lastCases_castSucc,Fin.lastCases_last,id_eq] <;> rfl)
       (.conjI (add pair _) (.conjI (add ct _) (.conjI (.hyp (Or.inl rfl)) (.conjI (add left _) (add right _)))))
-
-def decisionSentence : Sentence := ((omega (0 : Fin 6)).imp ((empty 1).imp ((formulaCode 0 3 1 2).imp
-  ((formulaCode 0 4 1 2).imp ((formulaCode 0 5 1 2).imp (decision 0 1 2 3 4 5)))))).close
-
-theorem decision_kernel : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence decisionSentence) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  repeat apply Derives.impI
-  exact decide_formula (by repeat first | apply ZFContext.add | exact ZFContext.source_ZF _) 0 1 2 3 4 5
-    (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))) (.hyp (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 
 private def startAt {m} (w z T F : Fin m) : Formula m :=
   (PureQuotationSyntax.formula (.truth : PureSyntaxQuotation.Fm [] []) w T).conj
@@ -167,16 +149,5 @@ theorem start {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z : Fin m)
   apply HornBinderRules.intro_many 2 _ v
   exact of_eq (by simp only [start_move,HornBinderSyntax.assign_old,HornBinderSyntax.assign_slot])
     (show Derives Δ (startAt (r w) (r z) (v 0) (v 1)) from .conjI qt (.conjI qf consistentD))
-
-def startSentence : Sentence := ((InternalConsistency.con (m := 2) false).imp
-  ((omega 0).imp ((empty 1).imp (initial 0 1)))).close
-
-theorem start_kernel : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence startSentence) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  repeat apply Derives.impI
-  exact start (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF _) _) _) _) 0 1
-    (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl)) (.hyp (Or.inr (Or.inr (Or.inl rfl))))
 
 end PPAC.Migration.HenkinConditions

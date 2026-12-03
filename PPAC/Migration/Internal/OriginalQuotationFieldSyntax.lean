@@ -10,8 +10,7 @@ def fields {m} : (children : List Tree) → Fin m → (Fin children.length → F
   | List.nil, w, _ => .equal w w
   | List.cons head tail, w, xs => (tree head w (xs 0)).conj (fields tail w (fun i => xs i.succ))
 
-theorem fields_rename {m k} (children : List Tree) (w : Fin m) (xs : Fin children.length → Fin m) (ρ : Fin m → Fin k) :
-    (fields children w xs).rename ρ = fields children (ρ w) (fun i => ρ (xs i)) := by
+derive_rename fields {m k} (children : List Tree) (w : Fin m) (xs : Fin children.length → Fin m) (ρ : Fin m → Fin k) by
   induction children with
   | nil => rfl
   | cons head tail ih => simp only [fields, Formula.rename, tree_rename, ih]
@@ -24,12 +23,6 @@ theorem fields_at {m} {Γ : Context m} (children : List Tree) (w : Fin m) (xs : 
     refine Fin.cases ?_ (fun j => ?_) i
     · exact .conjL hf
     · exact ih (fun k => xs k.succ) j (.conjR hf)
-
-theorem intro_fields {m} {Γ : Context m} (children : List Tree) (w : Fin m) (xs : Fin children.length → Fin m)
-    (hq : ∀ i, Derives Γ (tree (children.get i) w (xs i))) : Derives Γ (fields children w xs) := by
-  induction children with
-  | nil => exact .eqRefl w
-  | cons head tail ih => exact .conjI (hq 0) (ih (fun k => xs k.succ) (fun i => hq i.succ))
 
 theorem natural_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (children : List Tree) (w : Fin m)
     (xs : Fin children.length → Fin m) (hw : Derives Γ (omega w)) (hf : Derives Γ (fields children w xs)) :

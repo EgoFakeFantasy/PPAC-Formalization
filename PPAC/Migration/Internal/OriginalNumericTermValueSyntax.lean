@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectTypedArgumentList
+import PPAC.Migration.Internal.TypedArgumentListCases
 import PPAC.Migration.Internal.TermTransformProgramValue
 
 /-! 原Run₁实际有类型唯一输出纤维；执行仍为未改写的原完整规则表。 -/
@@ -31,13 +31,11 @@ theorem uniqueOutput_rename {m k} (w mode depth parameter n q : Fin m) (ρ : Fin
     (uniqueOutput w mode depth parameter n q).rename ρ = uniqueOutput (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ n) (ρ q) := by
   simp only [uniqueOutput, Formula.rename, OriginalTransformRowSyntax.run_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem value_rename {m k} (w mode depth parameter c d n q : Fin m) (ρ : Fin m → Fin k) :
-    (value w mode depth parameter c d n q).rename ρ = value (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ c) (ρ d) (ρ n) (ρ q) := by
-  simp only [value, Formula.rename, OriginalTransformRowSyntax.run_rename, SyntaxTermSyntax.term_rename, uniqueOutput_rename]
+derive_rename value {m k} (w mode depth parameter c d n q) with ρ using
+  [Formula.rename, OriginalTransformRowSyntax.run_rename, SyntaxTermSyntax.term_rename, uniqueOutput_rename]
 
-theorem fiber_rename {m k} (w mode depth parameter c d n : Fin m) (ρ : Fin m → Fin k) :
-    (fiber w mode depth parameter c d n).rename ρ = fiber (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ c) (ρ d) (ρ n) := by
-  simp only [fiber, Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename fiber {m k} (w mode depth parameter c d n) with ρ using
+  [Formula.rename, value_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem promise_rename {m k} (w mode depth parameter a b c d : Fin m) (ρ : Fin m → Fin k) :
     (promise w mode depth parameter a b c d).rename ρ = promise (ρ w) (ρ mode) (ρ depth) (ρ parameter) (ρ a) (ρ b) (ρ c) (ρ d) := by
@@ -60,12 +58,6 @@ theorem intro_fiber {m} {Γ : Context m} (w mode depth parameter c d n q : Fin m
     (hq : Derives Γ (value w mode depth parameter c d n q)) : Derives Γ (fiber w mode depth parameter c d n) := by
   apply Derives.exI q
   exact SyntaxRenameQuerySyntax.of_eq (by simp only [Formula.instantiate, value_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hq
-
-theorem run_of_value {m} {Γ : Context m} (w mode depth parameter c d n q : Fin m)
-    (hv : Derives Γ (value w mode depth parameter c d n q)) : Derives Γ (OriginalTransformRowSyntax.run 1 w mode depth parameter n q) := .conjL hv
-
-theorem target_type {m} {Γ : Context m} (w mode depth parameter c d n q : Fin m)
-    (hv : Derives Γ (value w mode depth parameter c d n q)) : Derives Γ (SyntaxTermSyntax.term w c d q) := .conjL (.conjR hv)
 
 theorem output_natural {m} {Γ : Context m} (w mode depth parameter c d n q : Fin m)
     (hv : Derives Γ (value w mode depth parameter c d n q)) : Derives Γ (.mem q w) := .conjL (.conjR (.conjR hv))

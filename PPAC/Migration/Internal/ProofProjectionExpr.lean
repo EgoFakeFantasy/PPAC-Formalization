@@ -38,10 +38,8 @@ theorem one_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (input outpu
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (SyntaxNumerals.exists_numeral (ZFContext.add hZ E) 1 w (add hw E))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename a w env Fin.castSucc) (lift hn)
-    have hp1 := of_eq (graph_rename input w p env Fin.castSucc) (lift hp)
-    have hy1 := of_eq (graph_rename output w y env Fin.castSucc) (lift hy)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hp => hp1 : graph_rename,
+      hy => hy1 : graph_rename]
     have hq : Derives Δ (ProjectionExprQuery.query (expr 1 input output) w.castSucc (fun j => (env j).castSucc)) :=
       of_eq (ProjectionExprQuery.query_rename _ w env Fin.castSucc) (under (Derives.hyp (Γ := Context.add E Γ) (Or.inl rfl)) B)
     have hB : Derives Δ B := .hyp (Or.inl rfl)
@@ -53,10 +51,8 @@ theorem one_iff {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (input outpu
     let Δ := Context.add B (Context.image Formula.raise (Context.add E Γ))
     apply Derives.exE (p := B) (.hyp (Or.inl rfl))
     have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise := under (add h E) B
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (lift hw)
-    have hn1 := of_eq (environmentNat_rename a w env Fin.castSucc) (lift hn)
-    have hp1 := of_eq (graph_rename input w p env Fin.castSucc) (lift hp)
-    have hy1 := of_eq (graph_rename output w y env Fin.castSucc) (lift hy)
+    move_facts lift with [hw => hw1, hn => hn1 : environmentNat_rename, hp => hp1 : graph_rename,
+      hy => hy1 : graph_rename]
     have hB : Derives Δ B := .hyp (Or.inl rfl)
     have hq := Derives.impE (.conjR (one_at (ZFContext.under (ZFContext.add hZ E) B) input output _ _ _ _ _ hw1 hn1 (.conjL hB) hp1 hy1)) (.conjR hB)
     exact of_eq (ProjectionExprQuery.query_rename _ w env Fin.castSucc).symm hq

@@ -25,26 +25,6 @@ theorem application_contradiction {m} {Γ : Context m} (hZ : ZFContext.Evidence 
   rw [he] at hg
   exact HornNodeDisjoint.node_contradiction hZ1 tag target k hne payload _ _ _ _ hw1 (.conjL hB) hg hc1
 
-def tagRules : List Rule := [ObjectProjection.tagZero, ObjectProjection.tagPositive]
-
-theorem tag_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat)
-    (w row trace : Fin m) (xs : Fin k → Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (SyntaxNodeSyntax.constructor k 0 w xs row))
-    (hs : Derives Γ (HornStepSyntax.step ObjectProjection.rules w row trace)) :
-    Derives Γ (HornStepSyntax.step tagRules w row trace) := by
-  apply HornStepSyntax.step_elim ObjectProjection.rules w row trace _ hs
-  intro rule hr
-  apply Derives.impI
-  simp only [ObjectProjection.rules, List.mem_cons, List.not_mem_nil, or_false] at hr
-  rcases hr with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact HornStepSyntax.rule_intro tagRules ObjectProjection.tagZero (by simp [tagRules]) w row trace (.hyp (Or.inl rfl))
-  · exact HornStepSyntax.rule_intro tagRules ObjectProjection.tagPositive (by simp [tagRules]) w row trace (.hyp (Or.inl rfl))
-  · exact .botE (application_contradiction (ZFContext.add hZ _) ObjectProjection.getZero 1 0 _ rfl (by decide) k w row trace xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-  · exact .botE (application_contradiction (ZFContext.add hZ _) ObjectProjection.getHead 1 0 _ rfl (by decide) k w row trace xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-  · exact .botE (application_contradiction (ZFContext.add hZ _) ObjectProjection.getTail 1 0 _ rfl (by decide) k w row trace xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-  · exact .botE (application_contradiction (ZFContext.add hZ _) ObjectProjection.fieldZero 2 0 _ rfl (by decide) k w row trace xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-  · exact .botE (application_contradiction (ZFContext.add hZ _) ObjectProjection.fieldPositive 2 0 _ rfl (by decide) k w row trace xs (add hw _) (add hc _) (.hyp (Or.inl rfl)))
-
 def getRules : List Rule := [ObjectProjection.getZero, ObjectProjection.getHead, ObjectProjection.getTail]
 
 theorem get_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Nat)

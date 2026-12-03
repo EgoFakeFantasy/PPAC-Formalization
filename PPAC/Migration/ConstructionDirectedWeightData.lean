@@ -1,24 +1,19 @@
 /- Pinned DirectLimits.height/cost/heightCost source input tables.
 Reuse actual native function graphs, accepted cut weights and actual Cap.
 Original stage conditions are explicit; no supplied limit weights or margins. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionDirectedProfiles
 import PPAC.Migration.ConstructionProbeHeightCost
 
 namespace PPAC.Migration.ConstructionDirectedWeightData
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (FunctionOn)
 open ForcingDiagramOrder (Product)
 open ConstructionProbeCostSupremum (Cap)
 open ConstructionProbeLetterIntervals (UniformMargins)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def WeightFamily (J Domains R Weights : M.Carrier .set) : Prop :=
   FunctionOn J Weights ∧ ∀ i D W, (Project.FirstOrderSemantics.reduct M).mem i J →
@@ -64,18 +59,10 @@ def weightFamily {m : Nat} (J Domains R Weights : Fin m) : Project.Formula 1 m :
   (ProjectSyntax.encode id (Source.SetLanguage.mapsTo (0 : Fin (m+3)) (1 : Fin (m+3))
   R.succ.succ.succ)))))))))
 
-theorem weightFamily_freeClosed {m : Nat} (J Domains R Weights : Fin m) :
-    (weightFamily J Domains R Weights).FreeClosed := by
-  simp -implicitDefEqProofs [weightFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem weightFamily_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Domains R Weights : Fin m) :
-    Project.Formula.satisfies env (weightFamily J Domains R Weights) ↔ WeightFamily (env.bound J) (env.bound Domains) (env.bound R) (env.bound Weights) := by
-  simp only [weightFamily,WeightFamily,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingConditionGraphs.functionOn_semantics,ForcingSupportSize.mapsTo_semantics (M := M)]
-  rfl
+interpret_project_formula weightFamily {m} (J Domains R Weights) ↔ WeightFamily
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ForcingConditionGraphs.functionOn_semantics, ForcingSupportSize.mapsTo_semantics (M := M)]
 
 
 def stable {m : Nat} (J E Domains F Weights : Fin m) : Project.Formula 1 m :=
@@ -90,18 +77,10 @@ def stable {m : Nat} (J E Domains F Weights : Fin m) : Project.Formula 1 m :=
   (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin (m+7)) (3 : Fin (m+7)) (2 : Fin
   (m+7))))))))))))))))
 
-theorem stable_freeClosed {m : Nat} (J E Domains F Weights : Fin m) :
-    (stable J E Domains F Weights).FreeClosed := by
-  simp -implicitDefEqProofs [stable,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedSystem.transition_freeClosed]
-
-theorem stable_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F Weights : Fin m) :
-    Project.Formula.satisfies env (stable J E Domains F Weights) ↔ Stable (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound Weights) := by
-  simp only [stable,Stable,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionDirectedSystem.transition_semantics hM]
-  rfl
+interpret_project_formula stable {m} (J E Domains F Weights) ↔ Stable
+  closed_with [ProjectSyntax.freeClosed, ConstructionDirectedSystem.transition_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    ConstructionDirectedSystem.transition_semantics hM]
 
 
 def heightBounds {m : Nat} (J Heights top : Fin m) : Project.Formula 1 m :=
@@ -113,15 +92,6 @@ theorem heightBounds_freeClosed {m : Nat} (J Heights top : Fin m) :
     (heightBounds J Heights top).FreeClosed := by
   simp -implicitDefEqProofs [heightBounds,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionCutWeights.rangeBound_freeClosed]
 
-theorem heightBounds_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Heights top : Fin m) :
-    Project.Formula.satisfies env (heightBounds J Heights top) ↔ HeightBounds (env.bound J) (env.bound Heights) (env.bound top) := by
-  simp only [heightBounds,HeightBounds,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionCutWeights.rangeBound_semantics hM]
-  rfl
-
 
 def costBounds {m : Nat} (J Costs top : Fin m) : Project.Formula 1 m :=
   (.forallE (.forallE (.imp (.mem (.bound (1 : Fin (m+2))) (.bound J.succ.succ)) (.imp (ProjectSyntax.encode
@@ -131,15 +101,6 @@ def costBounds {m : Nat} (J Costs top : Fin m) : Project.Formula 1 m :=
 theorem costBounds_freeClosed {m : Nat} (J Costs top : Fin m) :
     (costBounds J Costs top).FreeClosed := by
   simp -implicitDefEqProofs [costBounds,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeGateCap.bounds_freeClosed]
-
-theorem costBounds_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J Costs top : Fin m) :
-    Project.Formula.satisfies env (costBounds J Costs top) ↔ CostBounds (env.bound J) (env.bound Costs) (env.bound top) := by
-  simp only [costBounds,CostBounds,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionProbeGateCap.bounds_semantics hM]
-  rfl
 
 
 def uniformFamily {m : Nat} (w Q J Domains Muls Heights Costs : Fin m) : Project.Formula 1 m :=
@@ -155,15 +116,6 @@ def uniformFamily {m : Nat} (w Q J Domains Muls Heights Costs : Fin m) : Project
 theorem uniformFamily_freeClosed {m : Nat} (w Q J Domains Muls Heights Costs : Fin m) :
     (uniformFamily w Q J Domains Muls Heights Costs).FreeClosed := by
   simp -implicitDefEqProofs [uniformFamily,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeIntervalsSyntax.uniformMargins_freeClosed]
-
-theorem uniformFamily_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q J Domains Muls Heights Costs : Fin m) :
-    Project.Formula.satisfies env (uniformFamily w Q J Domains Muls Heights Costs) ↔ UniformFamily hM (env.bound w) (env.bound Q) (env.bound J) (env.bound Domains) (env.bound Muls) (env.bound Heights) (env.bound Costs) := by
-  simp only [uniformFamily,UniformFamily,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionProbeIntervalsSyntax.uniformMargins_semantics hM]
-  rfl
 
 
 def supremumLaws {m : Nat} (J E Domains F Muls Costs : Fin m) : Project.Formula 1 m :=
@@ -194,14 +146,5 @@ def supremumLaws {m : Nat} (J E Domains F Muls Costs : Fin m) : Project.Formula 
 theorem supremumLaws_freeClosed {m : Nat} (J E Domains F Muls Costs : Fin m) :
     (supremumLaws J E Domains F Muls Costs).FreeClosed := by
   simp -implicitDefEqProofs [supremumLaws,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeCostSupremum.cap_freeClosed]
-
-theorem supremumLaws_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F Muls Costs : Fin m) :
-    Project.Formula.satisfies env (supremumLaws J E Domains F Muls Costs) ↔ SupremumLaws (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound Muls) (env.bound Costs) := by
-  simp only [supremumLaws,SupremumLaws,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingDiagramOrder.product_semantics (M := M),ConstructionProbeCostSupremum.cap_semantics hM]
-  rfl
 
 end PPAC.Migration.ConstructionDirectedWeightData

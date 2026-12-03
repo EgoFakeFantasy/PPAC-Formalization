@@ -43,22 +43,4 @@ theorem domain_facts {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Eviden
   have ho := OrdinalRestriction.member a b ha hb
   exact .conjI (OrdinalSuccessor.ordinal s b hA.foundation hs ho)
     (OmegaElementary.successor_subset s b a hs hb (OrdinalTransitivity.subset_of_member a b (.conjL ha) hb))
-
-theorem graphs {n m} {Γ : Context m} (p : Formula (n+3)) (ρ : Fin n → Fin m) (c a : Fin m)
-    (hr : Derives Γ (range p ρ c a)) : Derives Γ (GraphFamilySyntax.graphs c) := by
-  apply Derives.allI
-  have hr' : Derives (Context.image Formula.raise Γ) (range p (paramsUp ρ) c.castSucc a.castSucc) := by
-    simpa only [Formula.raise, range_rename] using Derives.rename Fin.castSucc hr
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) c.castSucc
-  let Δ := Context.add M (Context.image Formula.raise Γ)
-  let W := witnesses p (paramsUp ρ) a.castSucc (Fin.last m)
-  let Ξ := Context.add W (Context.image Formula.raise (Context.image Formula.raise Δ))
-  apply eliminate p (paramsUp ρ) c.castSucc a.castSucc (Fin.last m) _ (add hr' M) (.hyp (Or.inl rfl))
-  have hW : Derives Ξ W := .hyp (Or.inl rfl)
-  have hout : Derives Ξ (GraphFamilySyntax.isGraph (Fin.last m).castSucc.castSucc) := by
-    apply Derives.exI (Fin.last (m+2))
-    simpa only [Formula.instantiate, GraphSyntax.functionOn_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-      using Derives.conjL (Derives.conjR (Derives.conjR hW))
-  simpa only [Formula.raise, GraphFamilySyntax.isGraph_rename] using hout
 end PPAC.Migration.OrdinalRecursionFamilyMembers

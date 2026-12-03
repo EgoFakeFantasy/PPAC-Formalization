@@ -131,8 +131,7 @@ private theorem collect {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (a : I
   refine ForcingCollectionGround.with_ground_proof zf true a.w a.z a.b a.count a.predicate a.nil a.scopes
     ow ez bw nw chain nil schema _ ?_
   intro l Δ r raw full zf₁ move comp result parent proof
-  have omega := of_eq (OmegaSyntax.omega_rename _ r) (move ow)
-  have zero := of_eq (OmegaSyntax.empty_rename _ r) (move ez)
+  move_facts move with [ow => omega, ez => zero : OmegaSyntax.empty_rename]
   refine ForcingCollectionGround.with_collection_instance zf₁ (r a.w) (r a.z) (r a.b) (r a.count) raw full
     (r a.D) (r a.nil) (r ∘ a.scopes) omega zero (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r)
       (move table)) result parent proof _ ?_

@@ -7,9 +7,7 @@ import PPAC.Migration.ConstructionMergerWeightEstimates
 import PPAC.Migration.ConstructionCutDifference
 
 namespace PPAC.Migration.ConstructionMergerHeightComparison
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts (Subset Cut CutCarrier)
 open ConstructionProbeIntervals (Strict)
 open ConstructionProbeHomEvaluation (Eval)
@@ -17,11 +15,7 @@ open ConstructionProbeLetters (Representatives)
 open ConstructionMergerFiniteWeights (CoordinateEval HeightValue)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem sum_step_comparison (hM : FirstOrder.Theory.Models M nativeZF)
     {w Q s t a b y v : M.Carrier .set}

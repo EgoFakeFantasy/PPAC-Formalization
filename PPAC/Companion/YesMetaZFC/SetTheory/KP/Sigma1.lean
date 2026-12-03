@@ -103,46 +103,6 @@ theorem s1_collection_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n
   obtain ⟨y, hyv, w, hwv, hw⟩ := (hψ x v).mp hvψ
   exact ⟨y, (hB y).mpr ⟨v, hv, hyv⟩, w, (hB w).mpr ⟨v, hv, hwv⟩, hw⟩
 
-/-- 互补的两条 Σ₁ 定义在任意集合上给出实际分离集。 -/
-theorem d1_separation_l (hKP : M.Models KP) {n} (φ ψ : Delta0BinarySchema n)
-    (ρ : Env M n) (X : M.Domain)
-    (hc : ∀ x, M.mem x X → ((∃ w, φ.toBinarySchema.denote ρ x w) ↔
-      ¬ ∃ w, ψ.toBinarySchema.denote ρ x w)) :
-    ∃ Y, ∀ x, M.mem x Y ↔ M.mem x X ∧ ∃ w, φ.toBinarySchema.denote ρ x w := by
-  classical
-  let θ : Delta0BinarySchema n := {
-    body := .disj φ.body ψ.body
-    freeClosed := by simpa only [Definitional.Formula.FreeClosed] using And.intro φ.freeClosed ψ.freeClosed
-    delta0 := .disj φ.delta0 ψ.delta0 }
-  have ht x w : θ.toBinarySchema.denote ρ x w ↔
-      φ.toBinarySchema.denote ρ x w ∨ ψ.toBinarySchema.denote ρ x w := by
-    simp only [BinarySchema.denote, θ, Formula.satisfies_disj_iff]
-  obtain ⟨B, hB⟩ := collection_exists_d hKP θ ρ X (by
-    intro x hx
-    by_cases h : ∃ w, φ.toBinarySchema.denote ρ x w
-    · exact h.elim fun w hw => ⟨w, (ht x w).mpr (Or.inl hw)⟩
-    · obtain ⟨w, hw⟩ := Classical.not_not.mp (fun hn => h ((hc x hx).mpr hn))
-      exact ⟨w, (ht x w).mpr (Or.inr hw)⟩)
-  let e : Fin (n + 2) → Fin (n + 3) := Fin.cases 0 (Fin.cases 1 (fun i => ⟨i.val + 3, by omega⟩))
-  let δ : Delta0UnarySchema (n + 1) := {
-    body := Formula.existsMem (.bound 1) (φ.body.rename e)
-    freeClosed := by simp -implicitDefEqProofs [φ.freeClosed]
-    delta0 := .existsMem _ (φ.delta0.rename_l e) }
-  have he x w : (((ρ.push B).push x).push w).reindex e = (ρ.push x).push w := by
-    rw [Env.mk.injEq]
-    exact ⟨funext (Fin.cases rfl (Fin.cases rfl (fun _ => rfl))), rfl⟩
-  have hδ x : δ.toUnarySchema.denote (ρ.push B) x ↔
-      ∃ w, M.mem w B ∧ φ.toBinarySchema.denote ρ x w := by
-    simp only [UnarySchema.denote, δ, Formula.satisfies_existsMem_iff, Formula.satisfies_rename, he]
-    rfl
-  obtain ⟨Y, hY⟩ := separation_exists_d hKP δ (ρ.push B) X
-  refine ⟨Y, fun x => (hY x).trans ?_⟩
-  change (M.mem x X ∧ δ.toUnarySchema.denote (ρ.push B) x) ↔ _
-  rw [hδ x]
-  refine ⟨fun ⟨hx, w, _, hw⟩ => ⟨hx, w, hw⟩, fun ⟨hx, hp⟩ => ?_⟩
-  obtain ⟨w, hwB, hw⟩ := hB x hx
-  exact ⟨hx, w, hwB, ((ht x w).mp hw).elim id (fun h => ((hc x hx).mp hp ⟨w, h⟩).elim)⟩
-
 /-- Σ₁ 单值关系在集合上的精确像集；收集见证后只需一次 Δ₀ 分离。 -/
 theorem s1_image_l (hKP : M.Models KP) {n} (φ : S1_binary n) (ρ : Env M n) (X : M.Domain)
     (ht : ∀ x, M.mem x X → ∃ y, φ.schema.denote ρ x y)

@@ -3,13 +3,12 @@
 The root equation and actual bounded ideal are retained. All diagrams, indices
 and ideals are internal sets. Reuse old Sub/index_unique and actual ideal
 contraction; no host category, quotient, or finite-path induction is substituted. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionIdealContraction
 import PPAC.Migration.ForcingDiagramPoset
 
 namespace PPAC.Migration.ConstructionComponentVertices
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionIdealProbes (ConeIdeal)
 open ConstructionIdealContraction (Contract)
 open ConstructionBaseMonoid (Divides)
@@ -17,11 +16,7 @@ open ConstructionProbeSharedIntersections (ConditionalJoins)
 open ForcingSupportSize (Injection)
 open ForcingDiagramOrder (Sub Product)
 open ForcingDiagramPoset (LeftCancelMonoid)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Vertex (D I mul q r a U : M.Carrier .set) : Prop :=
   Injection D I r ∧ Sub D mul r a q ∧ ConeIdeal D mul a U
@@ -89,16 +84,6 @@ theorem between (hM : FirstOrder.Theory.Models M nativeZF)
   have he := ConstructionIdealContraction.contract_unique hM
     (ConstructionIdealContraction.contract_comp hm hn hd hp hf.2.2 hW') hg.2.2
   exact ⟨d,hp,hdV,ht ▸ hsub,he ▸ hW'⟩
-
-theorem eq_of_index_one (hM : FirstOrder.Theory.Models M nativeZF)
-    {D I mul e q r a U s b V : M.Carrier .set}
-    (hm : LeftCancelMonoid D mul e) (hv : Vertex D I mul q r a U)
-    (hw : Vertex D I mul q s b V) (hf : Arrow D mul r U s V e) :
-    r = s ∧ a = b ∧ U = V := by
-  have hrs := sub_eq hM hv.1 hw.1 (ForcingDiagramPoset.sub_one hm hv.1) hf.2.1
-  subst s
-  have hab := ForcingDiagramPoset.index_unique hm hv.1 hv.2.2.2.1 hw.2.2.2.1 hv.2.1 hw.2.1
-  exact ⟨rfl,hab,(ConstructionIdealContraction.contract_one hM hm hv.2.2 hf.2.2).symm⟩
 
 /-- Source contractAt, constructing both the entire subdiagram and its exact right-quotient ideal. -/
 theorem contract_at (hM : FirstOrder.Theory.Models M nativeZF)
@@ -199,40 +184,21 @@ def vertex {m : Nat} (D I mul q r a U : Fin m) : Project.Formula 1 m :=
     (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.sub D mul r a q))
       (ConstructionIdealProbes.coneIdeal D mul a U))
 
-theorem vertex_freeClosed {m : Nat} (D I mul q r a U : Fin m) :
-    (vertex D I mul q r a U).FreeClosed := by
-  simp -implicitDefEqProofs [vertex,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionIdealProbes.coneIdeal_freeClosed]
-
-theorem vertex_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q r a U : Fin m) :
-    Project.Formula.satisfies env (vertex D I mul q r a U) ↔
-      Vertex (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound r) (env.bound a) (env.bound U) := by
-  simp only [vertex,Vertex,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.injection_semantics (M := M),ForcingDiagramOrder.sub_semantics (M := M),
+interpret_project_formula vertex {m} (D I mul q r a U) ↔ Vertex
+  closed_with [ProjectSyntax.freeClosed, ConstructionIdealProbes.coneIdeal_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingSupportSize.injection_semantics (M := M), ForcingDiagramOrder.sub_semantics (M := M),
     ConstructionIdealProbes.coneIdeal_semantics hM]
-  rfl
 
 def arrow {m : Nat} (D mul r U s V n : Fin m) : Project.Formula 1 m :=
   .conj (.mem (.bound n) (.bound U))
     (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.sub D mul r n s))
       (ConstructionIdealContraction.contract D mul n U V))
 
-theorem arrow_freeClosed {m : Nat} (D mul r U s V n : Fin m) :
-    (arrow D mul r U s V n).FreeClosed := by
-  simp -implicitDefEqProofs [arrow,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ConstructionIdealContraction.contract_freeClosed]
-
-theorem arrow_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul r U s V n : Fin m) :
-    Project.Formula.satisfies env (arrow D mul r U s V n) ↔
-      Arrow (env.bound D) (env.bound mul) (env.bound r) (env.bound U) (env.bound s) (env.bound V) (env.bound n) := by
-  simp only [arrow,Arrow,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.sub_semantics (M := M),ConstructionIdealContraction.contract_semantics hM,
-    Project.Term.eval_bound]
-  rfl
+interpret_project_formula arrow {m} (D mul r U s V n) ↔ Arrow
+  closed_with [ProjectSyntax.freeClosed, ConstructionIdealContraction.contract_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.sub_semantics (M := M), ConstructionIdealContraction.contract_semantics hM]
 
 def common {m : Nat} (D I mul q r U s V : Fin m) : Project.Formula 1 m :=
   (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (vertex D.succ.succ.succ.succ.succ
@@ -243,101 +209,8 @@ def common {m : Nat} (D I mul q r U s V : Fin m) : Project.Formula 1 m :=
   s.succ.succ.succ.succ.succ V.succ.succ.succ.succ.succ (4 : Fin (m+5)) (2 : Fin (m+5)) (0 : Fin
   (m+5))))))))))
 
-theorem common_freeClosed {m : Nat} (D I mul q r U s V : Fin m) :
-    (common D I mul q r U s V).FreeClosed := by
-  simp -implicitDefEqProofs [common,Definitional.Formula.FreeClosed,vertex_freeClosed,arrow_freeClosed]
-
-theorem common_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q r U s V : Fin m) :
-    Project.Formula.satisfies env (common D I mul q r U s V) ↔
-      Common (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound r) (env.bound U) (env.bound s) (env.bound V) := by
-  simp only [common,Common,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,vertex_semantics hM,arrow_semantics hM]
-  rfl
-
-def geometrySentence : Project.Sentence where
-  formula :=
-    (Project.Formula.forallClosure 16 (.imp (ProjectSyntax.encode id
-    (ForcingDiagramPoset.leftCancelMonoid (0 : Fin 16) (2 : Fin 16) (3 : Fin 16))) (.imp
-    (ConstructionProbeSharedIntersections.conditionalJoins (0 : Fin 16) (2 : Fin 16)) (.imp (vertex (0
-    : Fin 16) (1 : Fin 16) (2 : Fin 16) (4 : Fin 16) (5 : Fin 16) (6 : Fin 16) (7 : Fin 16)) (.imp
-    (vertex (0 : Fin 16) (1 : Fin 16) (2 : Fin 16) (4 : Fin 16) (8 : Fin 16) (9 : Fin 16) (10 : Fin
-    16)) (.imp (vertex (0 : Fin 16) (1 : Fin 16) (2 : Fin 16) (4 : Fin 16) (11 : Fin 16) (12 : Fin 16)
-    (13 : Fin 16)) (.conj (arrow (0 : Fin 16) (2 : Fin 16) (5 : Fin 16) (7 : Fin 16) (5 : Fin 16) (7 :
-    Fin 16) (3 : Fin 16)) (.conj (.imp (arrow (0 : Fin 16) (2 : Fin 16) (5 : Fin 16) (7 : Fin 16) (8 :
-    Fin 16) (10 : Fin 16) (14 : Fin 16)) (.imp (arrow (0 : Fin 16) (2 : Fin 16) (5 : Fin 16) (7 : Fin
-    16) (8 : Fin 16) (10 : Fin 16) (15 : Fin 16)) (Project.Formula.extensionalEq (.bound (14 : Fin
-    16)) (.bound (15 : Fin 16))))) (.conj (.imp (arrow (0 : Fin 16) (2 : Fin 16) (5 : Fin 16) (7 : Fin
-    16) (8 : Fin 16) (10 : Fin 16) (14 : Fin 16)) (ProjectSyntax.encode id
-    (ForcingDiagramOrder.product (2 : Fin 16) (14 : Fin 16) (9 : Fin 16) (6 : Fin 16)))) (.conj (.imp
-    (arrow (0 : Fin 16) (2 : Fin 16) (5 : Fin 16) (7 : Fin 16) (8 : Fin 16) (10 : Fin 16) (14 : Fin
-    16)) (.imp (arrow (0 : Fin 16) (2 : Fin 16) (8 : Fin 16) (10 : Fin 16) (11 : Fin 16) (13 : Fin 16)
-    (15 : Fin 16)) (.existsE (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product (2 : Fin
-    16).succ (14 : Fin 16).succ (15 : Fin 16).succ (0 : Fin 17))) (arrow (0 : Fin 16).succ (2 : Fin
-    16).succ (5 : Fin 16).succ (7 : Fin 16).succ (11 : Fin 16).succ (13 : Fin 16).succ (0 : Fin
-    17)))))) (.conj (.imp (arrow (0 : Fin 16) (2 : Fin 16) (5 : Fin 16) (7 : Fin 16) (8 : Fin 16) (10
-    : Fin 16) (14 : Fin 16)) (.imp (arrow (0 : Fin 16) (2 : Fin 16) (5 : Fin 16) (7 : Fin 16) (11 :
-    Fin 16) (13 : Fin 16) (15 : Fin 16)) (.imp (ProjectSyntax.encode id
-    (ConstructionBaseMonoid.divides (0 : Fin 16) (2 : Fin 16) (14 : Fin 16) (15 : Fin 16))) (.existsE
-    (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product (2 : Fin 16).succ (14 : Fin 16).succ
-    (0 : Fin 17) (15 : Fin 16).succ)) (arrow (0 : Fin 16).succ (2 : Fin 16).succ (8 : Fin 16).succ (10
-    : Fin 16).succ (11 : Fin 16).succ (13 : Fin 16).succ (0 : Fin 17))))))) (.conj (.imp (arrow (0 :
-    Fin 16) (2 : Fin 16) (5 : Fin 16) (7 : Fin 16) (8 : Fin 16) (10 : Fin 16) (3 : Fin 16)) (.conj
-    (Project.Formula.extensionalEq (.bound (5 : Fin 16)) (.bound (8 : Fin 16))) (.conj
-    (Project.Formula.extensionalEq (.bound (6 : Fin 16)) (.bound (9 : Fin 16)))
-    (Project.Formula.extensionalEq (.bound (7 : Fin 16)) (.bound (10 : Fin 16)))))) (.conj (.imp (.mem
-    (.bound (14 : Fin 16)) (.bound (7 : Fin 16))) (.existsE (.existsE (.existsE (.conj (vertex (0 :
-    Fin 16).succ.succ.succ (1 : Fin 16).succ.succ.succ (2 : Fin 16).succ.succ.succ (4 : Fin
-    16).succ.succ.succ (2 : Fin 19) (1 : Fin 19) (0 : Fin 19)) (arrow (0 : Fin 16).succ.succ.succ (2 :
-    Fin 16).succ.succ.succ (5 : Fin 16).succ.succ.succ (7 : Fin 16).succ.succ.succ (2 : Fin 19) (0 :
-    Fin 19) (14 : Fin 16).succ.succ.succ)))))) (.conj (.imp (arrow (0 : Fin 16) (2 : Fin 16) (5 : Fin
-    16) (7 : Fin 16) (8 : Fin 16) (10 : Fin 16) (14 : Fin 16)) (.imp (arrow (0 : Fin 16) (2 : Fin 16)
-    (5 : Fin 16) (7 : Fin 16) (11 : Fin 16) (13 : Fin 16) (15 : Fin 16)) (.existsE (.existsE (.existsE
-    (.existsE (.existsE (.conj (vertex (0 : Fin 16).succ.succ.succ.succ.succ (1 : Fin
-    16).succ.succ.succ.succ.succ (2 : Fin 16).succ.succ.succ.succ.succ (4 : Fin
-    16).succ.succ.succ.succ.succ (4 : Fin 21) (3 : Fin 21) (2 : Fin 21)) (.conj (arrow (0 : Fin
-    16).succ.succ.succ.succ.succ (2 : Fin 16).succ.succ.succ.succ.succ (8 : Fin
-    16).succ.succ.succ.succ.succ (10 : Fin 16).succ.succ.succ.succ.succ (4 : Fin 21) (2 : Fin 21) (1 :
-    Fin 21)) (arrow (0 : Fin 16).succ.succ.succ.succ.succ (2 : Fin 16).succ.succ.succ.succ.succ (11 :
-    Fin 16).succ.succ.succ.succ.succ (13 : Fin 16).succ.succ.succ.succ.succ (4 : Fin 21) (2 : Fin 21)
-    (0 : Fin 21))))))))))) (.imp (common (0 : Fin 16) (1 : Fin 16) (2 : Fin 16) (4 : Fin 16) (5 : Fin
-    16) (7 : Fin 16) (8 : Fin 16) (10 : Fin 16)) (.imp (common (0 : Fin 16) (1 : Fin 16) (2 : Fin 16)
-    (4 : Fin 16) (8 : Fin 16) (10 : Fin 16) (11 : Fin 16) (13 : Fin 16)) (common (0 : Fin 16) (1 : Fin
-    16) (2 : Fin 16) (4 : Fin 16) (5 : Fin 16) (7 : Fin 16) (11 : Fin 16) (13 : Fin
-    16))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,
-      vertex_freeClosed,arrow_freeClosed,common_freeClosed]
-
-theorem geometry_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence geometrySentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) geometrySentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingDiagramOrder.product_semantics (M := M),ConstructionBaseMonoid.divides_semantics (M := M),
-    ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    vertex_semantics hM,arrow_semantics hM,common_semantics hM,Project.Term.eval_bound]
-  intro hm hJ hv hw hz
-  refine ⟨identity hm hv,?_,?_,?_,?_,?_,?_,?_,?_⟩
-  · exact fun hf hg => arrow_index_unique hm hv hf hg
-  · exact fun hf => index_mul hm hv hw hf
-  · intro hf hg
-    obtain ⟨nm,_,hp⟩ := (hm.2.1 (bound 14) (hv.2.2.1 _ hf.1)).1 (bound 15) (hw.2.2.1 _ hg.1)
-    exact ⟨nm,hp,compose hm hv hw hf hg hp⟩
-  · exact fun hf hg hle => between hM hm hv hw hz hf hg hle
-  · exact fun hf => eq_of_index_one hM hm hv hw hf
-  · exact fun hn => exists_contraction hM hm hv hn
-  · exact fun hf hg => successors_directed hM hm hJ hv hw hz hf hg
-  · exact fun h1 h2 => common_trans hM hm hJ hv hw hz h1 h2
-
-theorem geometry_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence geometrySentence) := ModelTransfer.derives (fun _ hM => geometry_models hM)
+interpret_project_formula common {m} (D I mul q r U s V) ↔ Common
+  closed_with [vertex_freeClosed, arrow_freeClosed]
+  interpreted_with [vertex_semantics hM, arrow_semantics hM]
 
 end PPAC.Migration.ConstructionComponentVertices

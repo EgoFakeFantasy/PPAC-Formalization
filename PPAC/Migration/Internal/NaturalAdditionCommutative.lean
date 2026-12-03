@@ -9,9 +9,8 @@ def property {m} (w a n : Fin m) : Formula m := .all
   ((sum w.castSucc a.castSucc n.castSucc (Fin.last m)).imp (sum w.castSucc n.castSucc a.castSucc (Fin.last m)))
 def matrix : Formula 3 := property 0 1 2
 
-theorem property_rename {m k} (w a n : Fin m) (r : Fin m → Fin k) :
-    (property w a n).rename r = property (r w) (r a) (r n) := by
-  simp only [property, Formula.rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename property {m k} (w a n) with r using
+  [Formula.rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {m} (ρ : Fin 2 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) x := by
   have h0 : Fin.lastCases x ρ (0 : Fin 3) = ρ 0 := by
@@ -49,17 +48,11 @@ theorem step_point {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w 
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w))
     (hi : Derives Γ (property w a n)) (hs : Derives Γ (successor s n)) (hy : Derives Γ (sum w a s y)) : Derives Γ (sum w s a y) := by
   have ht := NaturalAdditionCore.exists_sum hA w a n hc hw ha hn
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc a.castSucc n.castSucc (Fin.last m))
-  let Ξ := Context.add T (Context.image Formula.raise Γ)
-  change Derives Γ (.ex T) at ht
-  apply Derives.exE (p := T) ht
+  obtain_object [change] T := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc a.castSucc n.castSucc (Fin.last m))
+    from ht in Ξ : Γ
   have hAT : ArithmeticContext.Evidence Ξ := ArithmeticContext.under hA T
-  have hcT : Derives Ξ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by simpa only [Formula.raise, closed_rename] using under hc T
-  have hsepT : Derives Ξ ((Source.SetLanguage.separation NaturalAdditionShift.matrix).rename Fin.elim0) := by simpa only [Formula.raise, closed_rename] using under hsep T
-  have hwT : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw T
-  have hiT : Derives Ξ (property w.castSucc a.castSucc n.castSucc) := by simpa only [Formula.raise, property_rename] using under hi T
-  have hsT : Derives Ξ (successor s.castSucc n.castSucc) := by simpa only [Formula.raise, successor_rename] using under hs T
-  have hyT : Derives Ξ (sum w.castSucc a.castSucc s.castSucc y.castSucc) := by simpa only [Formula.raise, sum_rename] using under hy T
+  move_facts (under · T) with [hc => hcT : closed_rename, hsep => hsepT : closed_rename, hw => hwT,
+    hi => hiT : property_rename, hs => hsT : successor_rename, hy => hyT : sum_rename]
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
   have hyt := NaturalAdditionLaws.successor_forward hAT _ _ _ _ _ _ hcT hwT (under ha T) (under hn T) hsT (.conjR hT) hyT
   have hna := property_at _ _ _ _ hiT (.conjR hT)
@@ -149,17 +142,4 @@ theorem commute {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n
   have hp : Derives Γ ((Formula.mem n w).imp (property w a n)) := by
     simpa only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
   exact property_at w a n y (.impE hp hn) hy
-
-theorem commutative_iff {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n y : Fin m)
-    (hc : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hcsep : Derives Γ ((Source.SetLanguage.separation matrix).rename Fin.elim0))
-    (hssep : Derives Γ ((Source.SetLanguage.separation NaturalAdditionShift.matrix).rename Fin.elim0))
-    (hzsep : Derives Γ ((Source.SetLanguage.separation NaturalAdditionZero.matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w)) :
-    Derives Γ ((sum w a n y).iff (sum w n a y)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact commute (ArithmeticContext.add hA _) w a n y (add hc _) (add hcsep _) (add hssep _) (add hzsep _) (add hw _) (add ha _) (add hn _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact commute (ArithmeticContext.add hA _) w n a y (add hc _) (add hcsep _) (add hssep _) (add hzsep _) (add hw _) (add hn _) (add ha _) (.hyp (Or.inl rfl))
 end PPAC.Migration.Internal.NaturalAdditionCommutative

@@ -10,13 +10,8 @@ def edgeIncluded {m} (f g : Fin m) : Formula m := .all (.all
 
 def sameEdges {m} (f g : Fin m) : Formula m := (edgeIncluded f g).conj (edgeIncluded g f)
 
-theorem edgeIncluded_rename {m k} (f g : Fin m) (r : Fin m → Fin k) :
-    (edgeIncluded f g).rename r = edgeIncluded (r f) (r g) := by
-  simp only [edgeIncluded, Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem sameEdges_rename {m k} (f g : Fin m) (r : Fin m → Fin k) :
-    (sameEdges f g).rename r = sameEdges (r f) (r g) := by
-  simp only [sameEdges, Formula.rename, edgeIncluded_rename]
+derive_rename edgeIncluded {m k} (f g) with r using
+  [Formula.rename, edge_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem edgeIncluded_at {m} {Γ : Context m} (f g x y : Fin m) (h : Derives Γ (edgeIncluded f g)) :
     Derives Γ ((edge f x y).imp (edge g x y)) := by

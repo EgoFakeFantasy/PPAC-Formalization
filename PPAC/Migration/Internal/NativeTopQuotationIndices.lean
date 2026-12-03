@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectNativeFormulaQuotation
+import PPAC.Migration.Internal.NativeFormulaQuotationValue
 
 /-! 纯签名有限上下文的确定变量位置模式；不是从内部模型或集合列表抽取值。 -/
 namespace PPAC.Migration.Internal.NativeTopQuotationIndices
@@ -40,11 +40,6 @@ def abstractBound {bound free : Ctx} : Mapping bound (SetSort.set :: bound) free
 
 def abstractFree {bound free : Ctx} : Mapping (SetSort.set :: free) (SetSort.set :: bound) free :=
   fun entry => match entry with | .here => .bvar .here | .there previous => .fvar previous
-
-theorem instantiateBound_eq {bound free : Ctx} (replacement : Tm bound free) :
-    @instantiateBound bound free replacement = @VariableSubstitution.instantiateTop ℒ bound free SetSort.set replacement := rfl
-
-theorem identityFree_eq {bound free : Ctx} : @identityFree bound free = @VariableSubstitution.freeId ℒ bound free := rfl
 
 theorem abstractBound_eq {bound free : Ctx} : @abstractBound bound free = @VariableSubstitution.abstractBound ℒ bound free SetSort.set := rfl
 

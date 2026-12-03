@@ -25,9 +25,6 @@ theorem shifted_get {bound free : PureSyntaxQuotation.Ctx} (values : List (PureS
   rcases j with ⟨j, hj⟩
   simp only [shifted, originalIndex, List.get_eq_getElem, List.getElem_map]
 
-theorem newBound_get_zero {bound free : PureSyntaxQuotation.Ctx} (values : List (PureSyntaxQuotation.Tm bound free)) :
-    (newBound values).get ⟨0, by exact Nat.zero_lt_succ (shifted values).length⟩ = .bvar .here := rfl
-
 theorem newBound_get_succ {bound free : PureSyntaxQuotation.Ctx} (values : List (PureSyntaxQuotation.Tm bound free)) (j : Fin (shifted values).length) :
     (newBound values).get j.succ = (values.get (originalIndex values j)).weakenBound YesMetaZFC.SetTheory.SetSort.set := by
   simp only [newBound, List.get_cons_succ', shifted_get]

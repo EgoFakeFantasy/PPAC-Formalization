@@ -263,44 +263,6 @@ theorem cardinal_le (hZF : M.Models ZF) {w S A z R C mu P : M.Domain}
   obtain ⟨Pmu, hPmu⟩ := hp
   exact ZF.exists_compositionInjection hZF I hCP hPmu
 
-/-- Exact source fixed-point hypotheses bound all internally well-founded tree codes. -/
-def boundSentence (𝒞 : OrderedPairConvention) : Sentence where
-  formula := Formula.forallClosure 7 (.imp (Formula.isOmega (.bound 0))
-    (.imp (Formula.isInfiniteCardinal 𝒞 (.bound 0) (.bound 6))
-    (.imp (Formula.isCardinalExponentiation 𝒞 (.bound 6) (.bound 6) (.bound 0))
-    (.imp (Formula.cardinalLessOrEqual 𝒞 (.bound 2) (.bound 6))
-    (.imp (ExistingFiniteSequenceBounds.fseq_space_m (𝒞 := 𝒞) (.bound 0) (.bound 0) (.bound 1))
-    (.imp (carrier (𝒞 := 𝒞) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5))
-    (Formula.cardinalLessOrEqual 𝒞 (.bound 5) (.bound 6))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-    Formula.isInfiniteCardinal, Formula.isCardinalExponentiation, Formula.isFunctionSpace]
-
-open YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
 attribute [local implicit_reducible] SetTheory.signature FirstOrderSemantics.reduct
-
-/-- Consume the already proved fixed-power normalization without rebuilding it. -/
-theorem bound_models {N : FirstOrder.Structure.{0,0,0,u} ℒ} (hN : FirstOrder.Theory.Models N nativeZF) :
-    (FirstOrderSemantics.reduct N).SatisfiesSentence (boundSentence PureKuratowskiProject.convention) := by
-  have hZF := ModelTransfer.project_models_iff.mp hN
-  let J := KuratowskiZF.interpretation hN
-  apply (Structure.satisfiesSentence_iff _ _).mpr
-  intro free
-  apply (Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Formula.satisfies_imp_iff, Formula.satisfies_isOmega_iff,
-    Formula.satisfies_isInfiniteCardinal_iff J hZF.1, Formula.satisfies_isCardinalExponentiation_iff J hZF.1,
-    Formula.satisfies_cardinalLessOrEqual_iff J hZF.1, ExistingFiniteSequenceBounds.fseq_space_sat_l J hZF.1,
-    carrier_semantics J hZF.1]
-  intro hw hmu hPow hA hS hC
-  obtain ⟨P, hP⟩ := ZF.exists_functionSpace hZF J (bound 0) (bound 6)
-  obtain ⟨Pmu, hPmu⟩ := (ConstructionConcreteCardinals.normalize_power hN hPow hP).2.symm hZF J
-  exact cardinal_le J hZF hw hmu hS hC hA hP ⟨Pmu, hPmu.1⟩
-
-theorem bound_kernel_certificate : FirstOrder.Derives nativeZF []
-    (fo_sentence (boundSentence PureKuratowskiProject.convention)) := by
-  apply ModelTransfer.derives
-  intro N hN
-  exact (FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hN) _).mpr (bound_models hN)
 
 end PPAC.Migration.ForcingCountableTreeCardinality

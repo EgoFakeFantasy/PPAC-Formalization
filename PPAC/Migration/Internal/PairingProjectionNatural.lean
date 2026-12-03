@@ -4,32 +4,9 @@ import PPAC.Migration.Internal.PairingProjection
 namespace PPAC.Migration.Internal.PairingProjectionNatural
 open Source SourceAlgebra SourceLogic OmegaSyntax PairingProjectionSyntax
 
-theorem bare_selected {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w x : Fin m)
-    (hw : Derives Γ (omega w)) (hx : Derives Γ (.mem x w)) : Derives Γ (hasSelected false head w x) := by
-  let B := GodelUnpairSyntax.witness w.castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply GodelUnpairSyntax.eliminate_preimage w x _ (GodelUnpairExistence.preimage_exists hZ w x hw hx)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hout := intro_hasSelected false head w.castSucc.castSucc x.castSucc.castSucc _
-    (PairingProjection.selected_code false head _ _ _ _ (.conjL (.conjL hB)) (.conjR (.conjL hB)) (.conjR hB))
-  simpa only [Formula.raise, hasSelected_rename] using hout
-
-theorem raw_selected {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w x : Fin m)
-    (hw : Derives Γ (omega w)) (hx : Derives Γ (.mem x w)) (hp : Derives Γ (empty x).neg) : Derives Γ (hasSelected true head w x) := by
-  let B := StructuralNodeDecodeSyntax.witness w.castSucc.castSucc x.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))
-  let Δ := Context.add B (Context.image Formula.raise (Context.image Formula.raise Γ))
-  apply StructuralNodeDecodeSyntax.eliminate_preimage w x _ (StructuralNodeDecodeExistence.preimage_exists hZ w x hw hx hp)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have hout := intro_hasSelected true head w.castSucc.castSucc x.castSucc.castSucc _
-    (PairingProjection.selected_code true head _ _ _ _ (.conjL (.conjL hB)) (.conjR (.conjL hB)) (.conjR hB))
-  simpa only [Formula.raise, hasSelected_rename] using hout
-
 theorem raw_selected_positive {m} {Γ : Context m} (head : Bool) (w x y : Fin m)
     (hy : Derives Γ (selected true head w x y)) : Derives Γ (empty x).neg := by
-  let B := body true head w.castSucc x.castSucc y.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hy
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := body true head w.castSucc x.castSucc y.castSucc (Fin.last m) from hy in Δ : Γ
   have hout := StructuralNodeProperties.positive w.castSucc _ _ x.castSucc (.conjR hB)
   simpa only [Formula.raise, Formula.neg, Formula.rename, empty_rename] using hout
 
@@ -46,13 +23,6 @@ theorem raw_zero_unselected {m} {Γ : Context m} (head : Bool) (w x : Fin m)
 theorem raw_zero {m} {Γ : Context m} (head : Bool) (w x y : Fin m)
     (hx : Derives Γ (empty x)) (hy : Derives Γ (step true head w x y)) : Derives Γ (empty y) :=
   PairingProjection.off_selected true head w x y (raw_zero_unselected head w x hx) hy
-
-theorem natural_raw_unselected_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w x : Fin m)
-    (hw : Derives Γ (omega w)) (hx : Derives Γ (.mem x w)) (hu : Derives Γ (hasSelected true head w x).neg) :
-    Derives Γ (empty x) := by
-  apply SourcePropositional.by_cases (empty x) (empty x)
-  · exact .hyp (Or.inl rfl)
-  · exact .botE (.impE (add hu _) (raw_selected (ZFContext.add hZ _) head w x (add hw _) (add hx _) (.hyp (Or.inl rfl))))
 
 theorem bare_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (head : Bool) (w x y : Fin m)
     (hw : Derives Γ (omega w)) (hx : Derives Γ (empty x)) (hy : Derives Γ (step false head w x y)) : Derives Γ (empty y) := by

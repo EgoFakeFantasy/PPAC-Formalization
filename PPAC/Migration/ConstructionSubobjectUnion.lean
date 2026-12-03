@@ -5,26 +5,18 @@ is imposed on the target or cocone. Consumer: Square.union -> future_cut. -/
 import PPAC.Migration.ConstructionCellRestriction
 
 namespace PPAC.Migration.ConstructionSubobjectUnion
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem (IndexLaws)
 open ConstructionBlockStages (MonotoneImages)
 open ConstructionCellRestriction (Stages)
 open ConstructionConservativeHull (Closure ProductGraph)
-open ConstructionRealCuts (Subset)
 open ConstructionProbePushout (Hom)
-open ConstructionProbeMappedPath (NodeMap)
 open ConstructionDirectedWeightData (WeightFamily)
 open ForcingConditionGraphs (FunctionOn IdentityGraph function_input function_unique)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Union (K Domains U : M.Carrier .set) : Prop := ∀ x,
   (Project.FirstOrderSemantics.reduct M).mem x U ↔ ∃ i D,
@@ -243,140 +235,5 @@ theorem universal_lift (hM : FirstOrder.Theory.Models M nativeZF)
       ∀ other, Hom U N GU GN e unitN other → Restricts K Domains Legs other → other = lift := by
   obtain ⟨lift,hL,hGraph,hR⟩ := exists_lift hM hE hne hD hMono hStages hC hStable hU hGU
   exact ⟨lift,hL,hGraph,hR,fun other hOther hS => unique hM hC.2.1 hU hL.1 hOther.1 hR hS⟩
-
-theorem factorization {K Domains Legs N lift i D f inc : M.Carrier .set}
-    (hLegs : WeightFamily K Domains N Legs)
-    (hR : Restricts K Domains Legs lift) (hi : (Project.FirstOrderSemantics.reduct M).mem i K)
-    (hDi : PureKuratowski.PairMember M i D Domains) (hif : PureKuratowski.PairMember M i f Legs)
-    (hInc : IdentityGraph D inc) : NodeMap inc lift f := by
-  intro x y
-  constructor
-  · intro hxy
-    have hxD := function_input (hLegs.2 i D f hi hDi hif).1 hxy
-    exact ⟨x,(hInc x x).mpr ⟨hxD,rfl⟩,(hR i D f x y hi hDi hif hxD).mpr hxy⟩
-  · rintro ⟨z,hxz,hzy⟩
-    obtain ⟨hxD,rfl⟩ := (hInc x z).mp hxz
-    exact (hR i D f x y hi hDi hif hxD).mp hzy
-
-
-
-def unionFormula {m : Nat} (K Domains U : Fin m) : Project.Formula 1 m :=
-  (.forallE (.iff (.mem (.bound 0) (.bound U.succ)) (.existsE (.existsE (.conj (.mem (.bound 1) (.bound K.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ.succ 1 0)) (.mem (.bound 2) (.bound 0))))))))
-
-theorem unionFormula_freeClosed {m : Nat} (K Domains U : Fin m) :
-    (unionFormula K Domains U).FreeClosed := by
-  simp -implicitDefEqProofs [unionFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem unionFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (K Domains U : Fin m) :
-    Project.Formula.satisfies env (unionFormula K Domains U) ↔ Union (env.bound K) (env.bound Domains) (env.bound U) := by
-  simp only [unionFormula,Union,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
-
-def cocone {m : Nat} (K Domains Muls Legs GV e N GN unitN : Fin m) : Project.Formula 1 m :=
-  (.conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn Muls K)) (.conj (ConstructionDirectedWeightData.weightFamily K Domains N Legs) (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 3) (.bound K.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ.succ.succ 3 2)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Muls.succ.succ.succ.succ 3 1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Legs.succ.succ.succ.succ 3 0)) (.conj (ConstructionConservativeHull.productGraph 2 GV.succ.succ.succ.succ 1) (ConstructionProbePushoutSyntax.hom 2 N.succ.succ.succ.succ 1 GN.succ.succ.succ.succ e.succ.succ.succ.succ unitN.succ.succ.succ.succ 0))))))))))))
-
-theorem cocone_freeClosed {m : Nat} (K Domains Muls Legs GV e N GN unitN : Fin m) :
-    (cocone K Domains Muls Legs GV e N GN unitN).FreeClosed := by
-  simp -implicitDefEqProofs [cocone,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedWeightData.weightFamily_freeClosed,ConstructionConservativeHull.productGraph_freeClosed,ConstructionProbePushoutSyntax.hom_freeClosed]
-
-theorem cocone_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (K Domains Muls Legs GV e N GN unitN : Fin m) :
-    Project.Formula.satisfies env (cocone K Domains Muls Legs GV e N GN unitN) ↔ Cocone (env.bound K) (env.bound Domains) (env.bound Muls) (env.bound Legs) (env.bound GV) (env.bound e) (env.bound N) (env.bound GN) (env.bound unitN) := by
-  simp only [cocone,Cocone,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingConditionGraphs.functionOn_semantics (M := M),KuratowskiZF.source_edge,ConstructionDirectedWeightData.weightFamily_semantics hM,ConstructionConservativeHull.productGraph_semantics hM,ConstructionProbePushoutSyntax.hom_semantics hM]
-  rfl
-
-def compatible {m : Nat} (K E Domains Legs : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 6) (.bound K.succ.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound 5) (.bound K.succ.succ.succ.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge E.succ.succ.succ.succ.succ.succ.succ 6 5)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ.succ.succ.succ.succ.succ 6 4)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Legs.succ.succ.succ.succ.succ.succ.succ 6 3)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Legs.succ.succ.succ.succ.succ.succ.succ 5 2)) (.imp (.mem (.bound 1) (.bound 4)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 3 1 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge 2 1 0)))))))))))))))))
-
-theorem compatible_freeClosed {m : Nat} (K E Domains Legs : Fin m) :
-    (compatible K E Domains Legs).FreeClosed := by
-  simp -implicitDefEqProofs [compatible,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem compatible_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (K E Domains Legs : Fin m) :
-    Project.Formula.satisfies env (compatible K E Domains Legs) ↔ Compatible (env.bound K) (env.bound E) (env.bound Domains) (env.bound Legs) := by
-  simp only [compatible,Compatible,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
-
-def graph {m : Nat} (K Legs lift : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge lift.succ.succ 1 0)) (.existsE (.existsE (.conj (.mem (.bound 1) (.bound K.succ.succ.succ.succ)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge Legs.succ.succ.succ.succ 1 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge 0 3 2)))))))))
-
-theorem graph_freeClosed {m : Nat} (K Legs lift : Fin m) :
-    (graph K Legs lift).FreeClosed := by
-  simp -implicitDefEqProofs [graph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem graph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (K Legs lift : Fin m) :
-    Project.Formula.satisfies env (graph K Legs lift) ↔ Graph (env.bound K) (env.bound Legs) (env.bound lift) := by
-  simp only [graph,Graph,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
-
-def restrictsFormula {m : Nat} (K Domains Legs lift : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.mem (.bound 4) (.bound K.succ.succ.succ.succ.succ)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Domains.succ.succ.succ.succ.succ 4 3)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Legs.succ.succ.succ.succ.succ 4 2)) (.imp (.mem (.bound 1) (.bound 3)) (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge lift.succ.succ.succ.succ.succ 1 0)) (ProjectSyntax.encode id (Source.SetLanguage.edge 2 1 0))))))))))))
-
-theorem restrictsFormula_freeClosed {m : Nat} (K Domains Legs lift : Fin m) :
-    (restrictsFormula K Domains Legs lift).FreeClosed := by
-  simp -implicitDefEqProofs [restrictsFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem restrictsFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (K Domains Legs lift : Fin m) :
-    Project.Formula.satisfies env (restrictsFormula K Domains Legs lift) ↔ Restricts (env.bound K) (env.bound Domains) (env.bound Legs) (env.bound lift) := by
-  simp only [restrictsFormula,Restricts,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
-
-def directedSupSentence {m : Nat} (V GV e K E Domains : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid V GV e)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.conical V GV e)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins V GV) (.imp (ConstructionDirectedSystem.indexLaws K E) (.imp (.existsE (.mem (.bound 0) (.bound K.succ))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn Domains K)) (.imp (ConstructionBlockStages.monotoneImages K E Domains) (.imp (ConstructionCellRestriction.stages V GV e Domains) (.existsE (.existsE (.existsE (.existsE (.conj (unionFormula K.succ.succ.succ.succ Domains.succ.succ.succ.succ 3) (ConstructionSelectedCellRestriction.baseFormula V.succ.succ.succ.succ GV.succ.succ.succ.succ e.succ.succ.succ.succ 3 2 1 0))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionDirectedSystem.indexLaws_freeClosed,ConstructionBlockStages.monotoneImages_freeClosed,ConstructionCellRestriction.stages_freeClosed,unionFormula_freeClosed,ConstructionSelectedCellRestriction.baseFormula_freeClosed]
-
-theorem directedSup_models {m : Nat} (V GV e K E Domains : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (directedSupSentence V GV e K E Domains)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (directedSupSentence V GV e K E Domains)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),ForcingConditionGraphs.functionOn_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ConstructionDirectedSystem.indexLaws_semantics hM,ConstructionBlockStages.monotoneImages_semantics hM,ConstructionCellRestriction.stages_semantics hM,unionFormula_semantics hM,ConstructionSelectedCellRestriction.baseFormula_semantics hM]
-  exact directedSup hM
-
-theorem directedSup_kernel_certificate {m : Nat} (V GV e K E Domains : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (directedSupSentence V GV e K E Domains)) :=
-  ModelTransfer.derives (fun _ hM => directedSup_models V GV e K E Domains hM)
-
-def liftSentence {m : Nat} (V GV e K E Domains Muls Legs U GU N GN unitN : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ConstructionDirectedSystem.indexLaws K E) (.imp (.existsE (.mem (.bound 0) (.bound K.succ))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn Domains K)) (.imp (ConstructionBlockStages.monotoneImages K E Domains) (.imp (ConstructionCellRestriction.stages V GV e Domains) (.imp (cocone K Domains Muls Legs GV e N GN unitN) (.imp (compatible K E Domains Legs) (.imp (unionFormula K Domains U) (.imp (ConstructionConservativeHull.productGraph U GV GU) (.existsE (.conj (ConstructionProbePushoutSyntax.hom U.succ N.succ GU.succ GN.succ e.succ unitN.succ 0) (.conj (graph K.succ Legs.succ 0) (.conj (restrictsFormula K.succ Domains.succ Legs.succ 0) (.forallE (.imp (ConstructionProbePushoutSyntax.hom U.succ.succ N.succ.succ GU.succ.succ GN.succ.succ e.succ.succ unitN.succ.succ 0) (.imp (restrictsFormula K.succ.succ Domains.succ.succ Legs.succ.succ 0) (Project.Formula.extensionalEq (.bound 0) (.bound 1))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedSystem.indexLaws_freeClosed,ConstructionBlockStages.monotoneImages_freeClosed,ConstructionCellRestriction.stages_freeClosed,cocone_freeClosed,compatible_freeClosed,unionFormula_freeClosed,ConstructionConservativeHull.productGraph_freeClosed,ConstructionProbePushoutSyntax.hom_freeClosed,graph_freeClosed,restrictsFormula_freeClosed,Project.Formula.extensionalEq]
-
-theorem lift_models {m : Nat} (V GV e K E Domains Muls Legs U GU N GN unitN : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (liftSentence V GV e K E Domains Muls Legs U GU N GN unitN)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (liftSentence V GV e K E Domains Muls Legs U GU N GN unitN)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingConditionGraphs.functionOn_semantics (M := M),ConstructionDirectedSystem.indexLaws_semantics hM,ConstructionBlockStages.monotoneImages_semantics hM,ConstructionCellRestriction.stages_semantics hM,cocone_semantics hM,compatible_semantics hM,unionFormula_semantics hM,ConstructionConservativeHull.productGraph_semantics hM,ConstructionProbePushoutSyntax.hom_semantics hM,graph_semantics hM,restrictsFormula_semantics hM]
-  exact universal_lift hM
-
-theorem lift_kernel_certificate {m : Nat} (V GV e K E Domains Muls Legs U GU N GN unitN : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (liftSentence V GV e K E Domains Muls Legs U GU N GN unitN)) :=
-  ModelTransfer.derives (fun _ hM => lift_models V GV e K E Domains Muls Legs U GU N GN unitN hM)
-
-def factorizationSentence {m : Nat} (K Domains Legs N lift i D f inc : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (ConstructionDirectedWeightData.weightFamily K Domains N Legs) (.imp (restrictsFormula K Domains Legs lift) (.imp (.mem (.bound i) (.bound K)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Domains i D)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge Legs i f)) (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph D inc)) (ConstructionProbeMappedPathSyntax.nodeMap inc lift f)))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDirectedWeightData.weightFamily_freeClosed,restrictsFormula_freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed]
-
-theorem factorization_models {m : Nat} (K Domains Legs N lift i D f inc : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (factorizationSentence K Domains Legs N lift i D f inc)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (factorizationSentence K Domains Legs N lift i D f inc)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingConditionGraphs.identityGraph_semantics (M := M),ConstructionDirectedWeightData.weightFamily_semantics hM,restrictsFormula_semantics hM,ConstructionProbeMappedPathSyntax.nodeMap_semantics hM]
-  exact factorization
-
-theorem factorization_kernel_certificate {m : Nat} (K Domains Legs N lift i D f inc : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (factorizationSentence K Domains Legs N lift i D f inc)) :=
-  ModelTransfer.derives (fun _ hM => factorization_models K Domains Legs N lift i D f inc hM)
 
 end PPAC.Migration.ConstructionSubobjectUnion

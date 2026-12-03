@@ -7,8 +7,7 @@ open Source SourceAlgebra SourceLogic RestrictionSyntax OrdinalSyntax OrdinalDif
 def comparison {m} (a b : Fin m) : Formula m :=
   (Formula.equal a b).disj ((Formula.mem a b).disj (.mem b a))
 
-theorem comparison_rename {m k} (a b : Fin m) (ρ : Fin m → Fin k) :
-    (comparison a b).rename ρ = comparison (ρ a) (ρ b) := rfl
+derive_rename comparison {m k} (a b : Fin m) (ρ : Fin m → Fin k) by rfl
 
 theorem from_subset {m} {Γ : Context m} (a b : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
@@ -35,9 +34,7 @@ theorem compare {m} {Γ : Context m} (a b : Fin m)
       (add (add ha _) _) (add (add hb _) _) (.hyp (Or.inl rfl))
     exact .impE (add hno _) hc
   have hex := exists_minimal a b (add hs _) (add hf _) (has_of_not_subset a b hn)
-  let M := minimal a.castSucc b.castSucc (Fin.last m)
-  let Ξ := Context.add M (Context.image Formula.raise Δ)
-  apply Derives.exE (p := M) hex
+  obtain_object M := minimal a.castSucc b.castSucc (Fin.last m) from hex in Ξ : Δ
   have he' : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
     simpa only [Formula.raise, closed_rename] using under (add he _) M
   have hf' : Derives Ξ (Source.SetLanguage.foundation.rename Fin.elim0) := by

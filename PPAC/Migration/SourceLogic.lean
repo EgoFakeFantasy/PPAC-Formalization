@@ -1,3 +1,4 @@
+import PPAC.Migration.ObjectImpIntroduction
 import PPAC.Migration.SourceAlgebra
 
 /-! 仅由锁定19规则组成的源派生等词/新鲜变量接口。 -/
@@ -32,4 +33,16 @@ theorem mem_subst {m} {Γ : Context m} {s t w : Fin m}
     simpa only [Formula.instantiate, Formula.rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hsw
   have hi := Derives.eqSubst (.mem (Fin.last m) w.castSucc) hst hs
   simpa only [Formula.instantiate, Formula.rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
+/-- Select a constructor branch using the contradiction obtained for each
+different numerical tag in the extended object context. -/
+theorem select_tag {m k} {Γ : Context m} (B : Fin k → Formula m) (i j : Fin k)
+    (reject : i.val ≠ j.val → Derives (Context.add (B j) Γ) (B j) →
+      Derives (Context.add (B j) Γ) .bot) : Derives Γ ((B j).imp (B i)) := by
+  apply Derives.impI
+  have hj : Derives (Context.add (B j) Γ) (B j) := .hyp (Or.inl rfl)
+  by_cases h : i.val = j.val
+  · obtain rfl : i = j := Fin.ext h
+    exact hj
+  · exact .botE (reject h hj)
+
 end PPAC.Migration.SourceLogic

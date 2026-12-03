@@ -32,41 +32,29 @@ def matrix : Formula 1 := universal 0
 
 theorem empty_original {m} (z : Fin m) : Source.SetLanguage.empty z = empty z := rfl
 
-theorem successor_original {m} (s x : Fin m) : Source.SetLanguage.successor s x = successor s x := rfl
-
 theorem infinity_original : Source.SetLanguage.infinity = .ex (isInductive (0 : Fin 1)) := rfl
 
-theorem empty_rename {m k} (z : Fin m) (r : Fin m → Fin k) :
-    (empty z).rename r = empty (r z) := by
-  simp only [empty, Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename empty {m k} (z) with r using [Formula.rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem successor_rename {m k} (s x : Fin m) (r : Fin m → Fin k) :
-    (successor s x).rename r = successor (r s) (r x) := by
-  simp only [successor, insert_rename]
+derive_rename successor {m k} (s x) with r using [insert_rename]
 
-theorem zeroIn_rename {m k} (i : Fin m) (r : Fin m → Fin k) :
-    (zeroIn i).rename r = zeroIn (r i) := by
-  simp only [zeroIn, Formula.rename, empty_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename zeroIn {m k} (i) with r using [Formula.rename, empty_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem stepIn_rename {m k} (i x : Fin m) (r : Fin m → Fin k) :
-    (stepIn i x).rename r = stepIn (r i) (r x) := by
-  simp only [stepIn, Formula.rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename stepIn {m k} (i x) with r using
+  [Formula.rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem isInductive_rename {m k} (i : Fin m) (r : Fin m → Fin k) :
-    (isInductive i).rename r = isInductive (r i) := by
-  simp only [isInductive, Formula.rename, zeroIn_rename, stepIn_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename isInductive {m k} (i) with r using
+  [Formula.rename, zeroIn_rename, stepIn_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem universal_rename {m k} (x : Fin m) (r : Fin m → Fin k) :
-    (universal x).rename r = universal (r x) := by
-  simp only [universal, Formula.rename, isInductive_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename universal {m k} (x) with r using
+  [Formula.rename, isInductive_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem omega_rename {m k} (w : Fin m) (r : Fin m → Fin k) :
     (omega w).rename r = omega (r w) := by
   simp only [omega, Formula.rename, isInductive_rename, RestrictionSyntax.subset_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem cut_rename {m k} (w i : Fin m) (r : Fin m → Fin k) :
-    (cut w i).rename r = cut (r w) (r i) := by
-  simp only [cut, Formula.iff, Formula.rename, universal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename cut {m k} (w i) with r using
+  [Formula.iff, Formula.rename, universal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem empty_at {m} {Γ : Context m} (z x : Fin m) (h : Derives Γ (empty z)) : Derives Γ (Formula.mem x z).neg := by
   have hi := Derives.allE x h

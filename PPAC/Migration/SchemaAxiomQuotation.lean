@@ -21,18 +21,10 @@ private theorem separation_forward {m n} {Γ : Context m} (hZ : ZFContext.Eviden
     (hValid : Derives Γ (ProjectSourceCodeSyntax.sourceCode w body (sourceScope 0 scopes) z))
     (hm : Derives Γ (SchemaAxiomCompilation.schemaResult false w count z body out scopes)) :
     Derives Γ (PureQuotationSyntax.formula (NativeAxiomCertificateData.sentence (.separation schema)) w out) := by
-  let B := SchemaAxiomCompilation.schemaBody false w count z body out scopes
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 B _ hm
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 2, hB : B := SchemaAxiomCompilation.schemaBody false w count z body out scopes from hm in Δ : Γ
   have hZ2 := HornBinderRules.zf_body 2 hZ B
-  have hw2 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw B)
-  have hn2 : Derives Δ (SyntaxNumeralSyntax.numeral n (old 2 count)) :=
-    of_eq (SyntaxNumeralSyntax.numeral_rename n count (old 2)) (HornBinderRules.under_body 2 hn B)
-  have hz2 : Derives Δ (empty (old 2 z)) := of_eq (empty_rename z (old 2)) (HornBinderRules.under_body 2 hz B)
-  have hc2 : Derives Δ (chain (old 2 count) (fun i => old 2 (scopes i))) :=
-    of_eq (chain_rename count scopes (old 2)) (HornBinderRules.under_body 2 hChain B)
-  have hb2 := of_eq (OriginalTreeQuotationSyntax.tree_rename _ w body (old 2)) (HornBinderRules.under_body 2 hBody B)
+  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw2, hn => hn2 : SyntaxNumeralSyntax.numeral_rename,
+    hz => hz2 : empty_rename, hChain => hc2 : chain_rename, hBody => hb2 : OriginalTreeQuotationSyntax.tree_rename]
   have hv2 : Derives Δ (ProjectSourceCodeSyntax.sourceCode (old 2 w) (old 2 body)
       (sourceScope 0 (fun i => old 2 (scopes i))) (old 2 z)) :=
     of_eq (by simp only [ProjectSourceCodeSyntax.sourceCode_rename,sourceScope_map]) (HornBinderRules.under_body 2 hValid B)
@@ -61,18 +53,10 @@ private theorem collection_forward {m n} {Γ : Context m} (hZ : ZFContext.Eviden
     (hValid : Derives Γ (ProjectSourceCodeSyntax.sourceCode w body (sourceScope 1 scopes) z))
     (hm : Derives Γ (SchemaAxiomCompilation.schemaResult true w count z body out scopes)) :
     Derives Γ (PureQuotationSyntax.formula (NativeAxiomCertificateData.sentence (.collection schema)) w out) := by
-  let B := SchemaAxiomCompilation.schemaBody true w count z body out scopes
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 B _ hm
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 2, hB : B := SchemaAxiomCompilation.schemaBody true w count z body out scopes from hm in Δ : Γ
   have hZ2 := HornBinderRules.zf_body 2 hZ B
-  have hw2 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw B)
-  have hn2 : Derives Δ (SyntaxNumeralSyntax.numeral n (old 2 count)) :=
-    of_eq (SyntaxNumeralSyntax.numeral_rename n count (old 2)) (HornBinderRules.under_body 2 hn B)
-  have hz2 : Derives Δ (empty (old 2 z)) := of_eq (empty_rename z (old 2)) (HornBinderRules.under_body 2 hz B)
-  have hc2 : Derives Δ (chain (old 2 count) (fun i => old 2 (scopes i))) :=
-    of_eq (chain_rename count scopes (old 2)) (HornBinderRules.under_body 2 hChain B)
-  have hb2 := of_eq (OriginalTreeQuotationSyntax.tree_rename _ w body (old 2)) (HornBinderRules.under_body 2 hBody B)
+  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw2, hn => hn2 : SyntaxNumeralSyntax.numeral_rename,
+    hz => hz2 : empty_rename, hChain => hc2 : chain_rename, hBody => hb2 : OriginalTreeQuotationSyntax.tree_rename]
   have hv2 : Derives Δ (ProjectSourceCodeSyntax.sourceCode (old 2 w) (old 2 body)
       (sourceScope 1 (fun i => old 2 (scopes i))) (old 2 z)) :=
     of_eq (by simp only [ProjectSourceCodeSyntax.sourceCode_rename,sourceScope_map]) (HornBinderRules.under_body 2 hValid B)
@@ -183,63 +167,5 @@ theorem collection_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (fun hZ w count z body out scopes hw hn hz hChain hBody hValid hm =>
       collection_forward hZ schema w count z body out scopes hw hn hz hChain hBody hValid hm)
     w count z body out scopes hw hn hz hChain hBody hValid
-
-private def assumptions {m parameterCount source : Nat} (collection : Bool)
-    (input : YesMetaZFC.SetTheory.Definitional.Project.Formula 1 source)
-    (w count z body : Fin m) (scopes : Fin 4 → Fin m) : Source.Formula m :=
-  (omega w).conj ((SyntaxNumeralSyntax.numeral parameterCount count).conj ((empty z).conj
-    ((chain count scopes).conj ((OriginalTreeQuotationSyntax.tree
-      (YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ProjectEncode.formula input) w body).conj
-        (ProjectSourceCodeSyntax.sourceCode w body (sourceScope (SchemaAxiomCompilation.firstSite collection) scopes) z)))))
-
-private def statement {m parameterCount source : Nat} (collection : Bool)
-    (input : YesMetaZFC.SetTheory.Definitional.Project.Formula 1 source) (output : PureSyntaxQuotation.Fm [] [])
-    (w count z body out : Fin m) (scopes : Fin 4 → Fin m) : Source.Sentence :=
-  ((assumptions (parameterCount := parameterCount) collection input w count z body scopes).imp
-    ((SchemaAxiomCompilation.schemaResult collection w count z body out scopes).iff (PureQuotationSyntax.formula output w out))).close
-
-private theorem source_certificate {m parameterCount source} (collection : Bool)
-    (input : YesMetaZFC.SetTheory.Definitional.Project.Formula 1 source) (output : PureSyntaxQuotation.Fm [] [])
-    (prover : ∀ {l} {Δ : Context l}, ZFContext.Evidence Δ → ∀ (w count z body out : Fin l) (scopes : Fin 4 → Fin l),
-      Derives Δ (omega w) → Derives Δ (SyntaxNumeralSyntax.numeral parameterCount count) → Derives Δ (empty z) →
-      Derives Δ (chain count scopes) → Derives Δ (OriginalTreeQuotationSyntax.tree
-        (YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.ProjectEncode.formula input) w body) →
-      Derives Δ (ProjectSourceCodeSyntax.sourceCode w body (sourceScope (SchemaAxiomCompilation.firstSite collection) scopes) z) →
-      Derives Δ ((SchemaAxiomCompilation.schemaResult collection w count z body out scopes).iff (PureQuotationSyntax.formula output w out)))
-    (w count z body out : Fin m) (scopes : Fin 4 → Fin m) :
-    Derives (Source.SetLanguage.ZF.at 0) (statement (parameterCount := parameterCount) collection input output w count z body out scopes) := by
-  apply close_derives
-  apply Derives.impI
-  let F := assumptions (parameterCount := parameterCount) collection input w count z body scopes
-  let Δ := Context.add F (Source.SetLanguage.ZF.at m)
-  have hF : Derives Δ F := .hyp (Or.inl rfl)
-  have hZ := ZFContext.add (ZFContext.source_ZF m) F
-  have hRest := Derives.conjR (.conjR (.conjR hF))
-  exact prover hZ w count z body out scopes (.conjL hF) (.conjL (.conjR hF)) (.conjL (.conjR (.conjR hF)))
-    (.conjL hRest) (.conjL (.conjR hRest)) (.conjR (.conjR hRest))
-
-def separationSentence {m n} (schema : YesMetaZFC.SetTheory.Definitional.Project.UnarySchema n)
-    (w count z body out : Fin m) (scopes : Fin 4 → Fin m) : Source.Sentence :=
-  statement (parameterCount := n) false schema.body (NativeAxiomCertificateData.sentence (.separation schema)) w count z body out scopes
-
-theorem separation_kernel_certificate {m n} (schema : YesMetaZFC.SetTheory.Definitional.Project.UnarySchema n)
-    (w count z body out : Fin m) (scopes : Fin 4 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (separationSentence schema w count z body out scopes)) :=
-  ZFReplay.replay (TheoryTransport.sentence (source_certificate false schema.body (NativeAxiomCertificateData.sentence (.separation schema))
-    (fun hZ w count z body out scopes hw hn hz hChain hBody hValid =>
-      separation_iff hZ schema w count z body out scopes hw hn hz hChain hBody hValid)
-    w count z body out scopes))
-
-def collectionSentence {m n} (schema : YesMetaZFC.SetTheory.Definitional.Project.BinarySchema n)
-    (w count z body out : Fin m) (scopes : Fin 4 → Fin m) : Source.Sentence :=
-  statement (parameterCount := n) true schema.body (NativeAxiomCertificateData.sentence (.collection schema)) w count z body out scopes
-
-theorem collection_kernel_certificate {m n} (schema : YesMetaZFC.SetTheory.Definitional.Project.BinarySchema n)
-    (w count z body out : Fin m) (scopes : Fin 4 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (collectionSentence schema w count z body out scopes)) :=
-  ZFReplay.replay (TheoryTransport.sentence (source_certificate true schema.body (NativeAxiomCertificateData.sentence (.collection schema))
-    (fun hZ w count z body out scopes hw hn hz hChain hBody hValid =>
-      collection_iff hZ schema w count z body out scopes hw hn hz hChain hBody hValid)
-    w count z body out scopes))
 
 end PPAC.Migration.SchemaAxiomQuotation

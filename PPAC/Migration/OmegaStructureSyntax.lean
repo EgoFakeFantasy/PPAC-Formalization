@@ -18,17 +18,13 @@ def subsetMatrix : Formula 2 := subset 1 0
 
 def transitiveMatrix : Formula 1 := transitive 0
 
-theorem predecessor_rename {m k} (w x : Fin m) (r : Fin m → Fin k) :
-    (predecessor w x).rename r = predecessor (r w) (r x) := by
-  simp only [predecessor, Formula.rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename predecessor {m k} (w x) with r using
+  [Formula.rename, successor_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem split_rename {m k} (w x : Fin m) (r : Fin m → Fin k) :
-    (split w x).rename r = split (r w) (r x) := by
-  simp only [split, Formula.rename, empty_rename, predecessor_rename]
+derive_rename split {m k} (w x) with r using [Formula.rename, empty_rename, predecessor_rename]
 
-theorem transitive_rename {m k} (x : Fin m) (r : Fin m → Fin k) :
-    (transitive x).rename r = transitive (r x) := by
-  simp only [transitive, Formula.rename, subset_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename transitive {m k} (x) with r using
+  [Formula.rename, subset_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem split_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : pred splitMatrix ρ x = split (ρ 0) x := by
   have h0 : Fin.lastCases x ρ (0 : Fin 2) = ρ 0 := by
@@ -58,13 +54,6 @@ theorem transitive_at {m} {Γ : Context m} (x y : Fin m) (h : Derives Γ (transi
     Derives Γ ((Formula.mem y x).imp (subset y x)) := by
   have hi := Derives.allE y h
   simpa only [Formula.instantiate, Formula.rename, subset_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
-
-theorem holds_at {n m} {Γ : Context m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (w x : Fin m)
-    (h : Derives Γ (OmegaInductionSyntax.holds p ρ w)) :
-    Derives Γ ((Formula.mem x w).imp (pred p ρ x)) := by
-  have hi := Derives.allE x h
-  simpa only [Formula.instantiate, Formula.rename, pred_rename, ReplacementPredicates.paramsUp,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hi
 
 theorem predecessor_intro {m} {Γ : Context m} (w s x : Fin m)
     (hx : Derives Γ (.mem x w)) (hs : Derives Γ (successor s x)) : Derives Γ (predecessor w s) := by

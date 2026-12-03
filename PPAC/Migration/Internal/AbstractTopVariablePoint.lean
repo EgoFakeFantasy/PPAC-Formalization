@@ -5,7 +5,6 @@ import PPAC.Migration.Internal.TermTransformProgramVariable
 /-! mode1零深度数值分支与实际AbstractFreeTop两张原自然码表逐点对齐。 -/
 namespace PPAC.Migration.Internal.AbstractTopVariablePoint
 open Source SourceAlgebra SourceLogic OmegaSyntax AbstractVariableValueSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 
 theorem remove_scope {m} {Γ : Context m} {p q r : Formula m} (hp : Derives Γ p)
     (he : Derives Γ ((p.conj q).iff r)) : Derives Γ (q.iff r) := by

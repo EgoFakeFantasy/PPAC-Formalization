@@ -5,17 +5,11 @@ constructor and already proved extend_permutation_off; no new graph backend. -/
 import PPAC.Migration.ConstructionPlacementExtensions
 
 namespace PPAC.Migration.ConstructionPlacementPasting
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (Small)
 open ForcingConditionGraphs (Permutation)
 open ForcingLabelPermutations (Fixes)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Union (U A B : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).IsUnionOfTwo U A B
@@ -151,29 +145,12 @@ def unionF {m : Nat} (U A B : Fin m) : Project.Formula 1 m :=
 theorem unionF_freeClosed {m : Nat} (U A B : Fin m) : (unionF U A B).FreeClosed := by
   simp -implicitDefEqProofs [unionF,Definitional.Formula.FreeClosed]
 
-theorem unionF_semantics {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (U A B : Fin m) :
-    Project.Formula.satisfies env (unionF U A B) ↔ Union (env.bound U) (env.bound A) (env.bound B) := by
-  simp only [unionF,Union,Structure.IsUnionOfTwo,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_disj_iff,Project.Term.eval_bound]
-  rfl
-
 def intersection {m : Nat} (A B root : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound root.succ))
     (.conj (.mem (.bound 0) (.bound A.succ)) (.mem (.bound 0) (.bound B.succ))))
 
 theorem intersection_freeClosed {m : Nat} (A B root : Fin m) : (intersection A B root).FreeClosed := by
   simp -implicitDefEqProofs [intersection,Definitional.Formula.FreeClosed]
-
-theorem intersection_semantics {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (A B root : Fin m) :
-    Project.Formula.satisfies env (intersection A B root) ↔
-      Intersection (env.bound A) (env.bound B) (env.bound root) := by
-  simp only [intersection,Intersection,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_conj_iff,Project.Term.eval_bound]
-  rfl
 
 def imageIntersection {m : Nat} (a A b B root : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound root.succ))
@@ -187,16 +164,6 @@ theorem imageIntersection_freeClosed {m : Nat} (a A b B root : Fin m) :
   simp -implicitDefEqProofs [imageIntersection,Definitional.Formula.FreeClosed,
     Project.Formula.orderedPairMem_freeClosed]
 
-theorem imageIntersection_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (a A b B root : Fin m) :
-    Project.Formula.satisfies env (imageIntersection a A b B root) ↔
-      ImageIntersection (env.bound a) (env.bound A) (env.bound b) (env.bound B) (env.bound root) := by
-  simp only [imageIntersection,ImageIntersection,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),Project.Term.eval_bound]
-  rfl
-
 def agreesOn {m : Nat} (S p a : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.imp (.mem (.bound 1) (.bound S.succ.succ))
     (.imp (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 1) (.bound 0) (.bound a.succ.succ))
@@ -204,15 +171,6 @@ def agreesOn {m : Nat} (S p a : Fin m) : Project.Formula 1 m :=
 
 theorem agreesOn_freeClosed {m : Nat} (S p a : Fin m) : (agreesOn S p a).FreeClosed := by
   simp -implicitDefEqProofs [agreesOn,Definitional.Formula.FreeClosed,Project.Formula.orderedPairMem_freeClosed]
-
-theorem agreesOn_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (S p a : Fin m) :
-    Project.Formula.satisfies env (agreesOn S p a) ↔
-      AgreesOn (env.bound S) (env.bound p) (env.bound a) := by
-  simp only [agreesOn,AgreesOn,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_orderedPairMem_iff
-      (KuratowskiZF.interpretation hM),Project.Term.eval_bound]
-  rfl
 
 def inputs {m : Nat} (I A B root a b : Fin m) : Project.Formula 1 m :=
   .conj (Project.Formula.subset (.bound A) (.bound I))
@@ -228,33 +186,6 @@ theorem inputs_freeClosed {m : Nat} (I A B root a b : Fin m) : (inputs I A B roo
   simp -implicitDefEqProofs [inputs,Definitional.Formula.FreeClosed,Project.Formula.subset,
     intersection_freeClosed,ProjectSyntax.freeClosed,imageIntersection_freeClosed]
 
-theorem inputs_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (I A B root a b : Fin m) :
-    Project.Formula.satisfies env (inputs I A B root a b) ↔
-      Inputs (env.bound I) (env.bound A) (env.bound B) (env.bound root) (env.bound a) (env.bound b) := by
-  simp only [inputs,Inputs,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_subset_iff,
-    intersection_semantics,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.permutation_semantics (M := M),ForcingLabelPermutations.fixes_semantics (M := M),
-    imageIntersection_semantics hM,Project.Term.eval_bound]
-  rfl
-
-def pasted {m : Nat} (I A B a b U f : Fin m) : Project.Formula 1 m :=
-  .conj (unionF U A B) (.conj (ProjectSyntax.encode id (Source.SetLanguage.injection f U I))
-    (.conj (agreesOn A f a) (agreesOn B f b)))
-
-theorem pasted_freeClosed {m : Nat} (I A B a b U f : Fin m) : (pasted I A B a b U f).FreeClosed := by
-  simp -implicitDefEqProofs [pasted,Definitional.Formula.FreeClosed,unionF_freeClosed,
-    ProjectSyntax.freeClosed,agreesOn_freeClosed]
-
-theorem pasted_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (I A B a b U f : Fin m) :
-    Project.Formula.satisfies env (pasted I A B a b U f) ↔
-      Pasted (env.bound I) (env.bound A) (env.bound B) (env.bound a) (env.bound b) (env.bound U) (env.bound f) := by
-  simp only [pasted,Pasted,Project.Formula.satisfies_conj_iff,unionF_semantics,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.injection_semantics (M := M),agreesOn_semantics hM]
-  rfl
-
 def extended {m : Nat} (I A B v K a b U p : Fin m) : Project.Formula 1 m :=
   .conj (unionF U A B) (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.permutation I p))
     (.conj (agreesOn A p a) (.conj (agreesOn B p b) (ConstructionPlacementExtensions.avoids K p v U))))
@@ -263,37 +194,6 @@ theorem extended_freeClosed {m : Nat} (I A B v K a b U p : Fin m) :
     (extended I A B v K a b U p).FreeClosed := by
   simp -implicitDefEqProofs [extended,Definitional.Formula.FreeClosed,unionF_freeClosed,
     ProjectSyntax.freeClosed,agreesOn_freeClosed,ConstructionPlacementExtensions.avoids_freeClosed]
-
-theorem extended_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (I A B v K a b U p : Fin m) :
-    Project.Formula.satisfies env (extended I A B v K a b U p) ↔
-      Extended (env.bound I) (env.bound A) (env.bound B) (env.bound v) (env.bound K)
-        (env.bound a) (env.bound b) (env.bound U) (env.bound p) := by
-  simp only [extended,Extended,Project.Formula.satisfies_conj_iff,unionF_semantics,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.permutation_semantics (M := M),agreesOn_semantics hM,
-    ConstructionPlacementExtensions.avoids_semantics hM]
-  rfl
-
-def pasteSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 6 (.imp (inputs 0 1 2 3 4 5)
-    (.existsE (.existsE (pasted (0 : Fin 6).succ.succ (1 : Fin 6).succ.succ (2 : Fin 6).succ.succ
-      (4 : Fin 6).succ.succ (5 : Fin 6).succ.succ 1 0))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,inputs_freeClosed,pasted_freeClosed]
-
-theorem paste_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence pasteSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) pasteSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    inputs_semantics hM,pasted_semantics hM]
-  exact fun h => paste_placements hM h
-
-theorem paste_kernel_certificate : FirstOrder.Derives nativeZF [] (Project.fo_sentence pasteSentence) :=
-  ModelTransfer.derives (fun _ hM => paste_models hM)
 
 def constructionSentence : Project.Sentence where
   formula := Project.Formula.forallClosure 10
@@ -311,40 +211,5 @@ def constructionSentence : Project.Sentence where
     simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,
       Project.Formula.isInfiniteCardinal,ProjectSyntax.freeClosed,inputs_freeClosed,
       Project.Formula.subset,extended_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_neg_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),inputs_semantics hM,
-    Project.Formula.satisfies_subset_iff,extended_semantics hM,Project.Term.eval_bound]
-  exact fun hw hMu hLarge h hvSub hKSub hA hB hv hK =>
-    extend_two_placements hM hChoice hw hMu hLarge h hvSub hKSub hA hB hv hK
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative constructionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM constructionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) constructionSentence).mp (construction_models hL hChoice)
 
 end PPAC.Migration.ConstructionPlacementPasting

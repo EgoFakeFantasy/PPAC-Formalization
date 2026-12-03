@@ -4,16 +4,10 @@ addition. This does not identify arbitrary real cuts with rational cuts. -/
 import PPAC.Migration.ConstructionPrincipalAddition
 
 namespace PPAC.Migration.ConstructionFractionDifference
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity ConstructionFractionAddition
 open ConstructionRealCuts ConstructionPrincipalAddition
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Multiplying both coordinates preserves the represented fraction. -/
 theorem scaled_equiv (hM : FirstOrder.Theory.Models M nativeZF) {w q r a b k ak bk : M.Carrier .set}
@@ -108,15 +102,6 @@ theorem principal_difference_exists (hM : FirstOrder.Theory.Models M nativeZF) {
   subst e
   exact ⟨gap,⟨g,(hQ g).mpr hg,hgap⟩,q,g,s,hq,(hQ g).mpr hg,hc,hgap,hs,he⟩
 
-theorem principal_difference_unique (hM : FirstOrder.Theory.Models M nativeZF) {w Q c d gap gap' : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (hg : PrincipalAdd hM w Q c gap d) (hg' : PrincipalAdd hM w Q c gap' d) : gap = gap' := by
-  have h1 := ConstructionPrincipalAddition.add_comm hM hw hg
-  have h2 := ConstructionPrincipalAddition.add_comm hM hw hg'
-  have le1 := (ConstructionPrincipalAddition.add_le_iff hM hw hQ h1 h2).mp (fun _ h => h)
-  have le2 := (ConstructionPrincipalAddition.add_le_iff hM hw hQ h2 h1).mp (fun _ h => h)
-  exact (ModelTransfer.extensionality hM).eq_of_same_members gap gap' (fun p => ⟨le1 p,le2 p⟩)
-
 theorem sum_zero (hM : FirstOrder.Theory.Models M nativeZF) {w q z zero one : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hq : Fraction w q)
     (hz : Coordinates w z zero one) (hzero : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p zero)
@@ -162,65 +147,5 @@ theorem principal_zero_exists (hM : FirstOrder.Theory.Models M nativeZF) {w Q : 
     exact hh.2.2 (zero_le hM hw ((hQ p).mp hh.1) hz hzero hone)
   · rintro c ⟨q,hq,hc⟩
     exact ⟨q,z,q,hq,hzQ,hc,hzcut,sum_zero hM hw ((hQ q).mp hq) hz hzero hone,hc⟩
-
-theorem strict_difference_positive (hM : FirstOrder.Theory.Models M nativeZF) {w Q c d gap : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (hc : Represented hM w Q c) (hg : PrincipalAdd hM w Q c gap d) (hstrict : ¬ Subset d c) :
-    ∃ p, (Project.FirstOrderSemantics.reduct M).mem p gap := by
-  classical
-  obtain ⟨zero,_,_,hidentity⟩ := principal_zero_exists hM hw hQ
-  apply Classical.byContradiction
-  intro hn
-  have hsub : Subset gap zero := fun p hp => (hn ⟨p,hp⟩).elim
-  exact hstrict ((ConstructionPrincipalAddition.add_le_iff hM hw hQ
-    (ConstructionPrincipalAddition.add_comm hM hw hg)
-    (ConstructionPrincipalAddition.add_comm hM hw (hidentity c hc))).mpr hsub)
-
-def differenceLaw {m : Nat} (w Q : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.imp (represented w.succ.succ Q.succ.succ 1)
-    (.imp (represented w.succ.succ Q.succ.succ 0) (.imp (Project.Formula.subset (.bound 1) (.bound 0))
-      (.existsE (.conj (represented w.succ.succ.succ Q.succ.succ.succ 0)
-        (.conj (principalAdd w.succ.succ.succ Q.succ.succ.succ 2 0 1)
-          (.conj (.forallE (.imp (principalAdd w.succ.succ.succ.succ Q.succ.succ.succ.succ 3 0 2)
-            (Project.Formula.extensionalEq (.bound 0) (.bound 1))))
-            (.imp (.neg (Project.Formula.subset (.bound 1) (.bound 2))) (.existsE (.mem (.bound 0) (.bound 1))))))))))))
-
-theorem differenceLaw_freeClosed {m : Nat} (w Q : Fin m) : (differenceLaw w Q).FreeClosed := by
-  simp -implicitDefEqProofs [differenceLaw,Definitional.Formula.FreeClosed,represented_freeClosed,principalAdd_freeClosed]
-
-theorem differenceLaw_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q : Fin m) :
-    Project.Formula.satisfies env (differenceLaw w Q) ↔ ∀ c d,
-      Represented hM (env.bound w) (env.bound Q) c → Represented hM (env.bound w) (env.bound Q) d → Subset c d →
-      ∃ gap, Represented hM (env.bound w) (env.bound Q) gap ∧ PrincipalAdd hM (env.bound w) (env.bound Q) c gap d ∧
-        (∀ g, PrincipalAdd hM (env.bound w) (env.bound Q) c g d → g = gap) ∧
-        (¬ Subset d c → ∃ p, (Project.FirstOrderSemantics.reduct M).mem p gap) := by
-  simp only [differenceLaw,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_neg_iff,
-    represented_semantics hM,principalAdd_semantics hM,Project.Formula.satisfies_subset_iff,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,ConstructionRealCuts.Subset]
-  rfl
-
-def differenceSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 2 (.imp (Project.Formula.isOmega (.bound 0))
-    (.imp (carrier (0 : Fin 2) 1) (differenceLaw (0 : Fin 2) 1)))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,carrier_freeClosed,differenceLaw_freeClosed]
-
-theorem difference_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence differenceSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) differenceSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound,
-    carrier_semantics hM,differenceLaw_semantics hM]
-  intro hw hQ c d hc hd hcd
-  obtain ⟨gap,hgap,hadd⟩ := principal_difference_exists hM hw hQ hc hd hcd
-  exact ⟨gap,hgap,hadd,fun _ h => principal_difference_unique hM hw hQ h hadd,
-    fun h => strict_difference_positive hM hw hQ hc hadd h⟩
-
-theorem difference_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence differenceSentence) := ModelTransfer.derives (fun _ hM => difference_models hM)
 
 end PPAC.Migration.ConstructionFractionDifference

@@ -76,31 +76,4 @@ theorem injective {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b c d n
     simpa only [N, rawWitness, Formula.raise, Formula.rename, GodelPairSyntax.code_rename, successor_rename] using under hN R
   have hR : Derives Δ R := .hyp (Or.inl rfl)
   exact input_unique hZ2 _ _ _ _ _ _ _ _ hw2 (lift ha) (lift hb) (lift hc) (lift hd) (.conjL hN2) (.conjL hR) (.conjR hN2) (.conjR hR)
-
-theorem unique_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w tag payload : Fin m)
-    (hw : Derives Γ (omega w)) (ht : Derives Γ (.mem tag w)) (hp : Derives Γ (.mem payload w)) : Derives Γ (encodeFiber w tag payload) := by
-  have hn := StructuralNodeExistence.exists_raw hZ w tag payload hw ht hp
-  let N := (Formula.mem (Fin.last m) w.castSucc).conj (raw w.castSucc tag.castSucc payload.castSucc (Fin.last m))
-  let Ξ := Context.add N (Context.image Formula.raise Γ)
-  change Derives Γ (.ex N) at hn
-  apply Derives.exE (p := N) hn
-  have hN : Derives Ξ N := .hyp (Or.inl rfl)
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ N
-  have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw N
-  have hu : Derives Ξ (.all ((raw w.castSucc.castSucc tag.castSucc.castSucc payload.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) := by
-    apply Derives.allI
-    apply Derives.impI
-    let R := raw w.castSucc.castSucc tag.castSucc.castSucc payload.castSucc.castSucc (Fin.last (m+1))
-    let Δ := Context.add R (Context.image Formula.raise Ξ)
-    have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 R
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 R
-    have hOld : Derives Δ (raw w.castSucc.castSucc tag.castSucc.castSucc payload.castSucc.castSucc (Fin.last m).castSucc) := by
-      simpa only [Formula.raise, raw_rename] using under (Derives.conjR hN) R
-    exact unique hZ2 _ _ _ _ _ hw2 (under (under ht N) R) (under (under hp N) R) (.hyp (Or.inl rfl)) hOld
-  have hout : Derives Ξ (encodeFiber w.castSucc tag.castSucc payload.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simp only [Formula.instantiate, Formula.rename, raw_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-    exact .conjI hN hu
-  simpa only [Formula.raise, encodeFiber_rename] using hout
 end PPAC.Migration.Internal.StructuralNodeCore

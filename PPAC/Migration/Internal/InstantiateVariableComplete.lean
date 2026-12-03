@@ -94,10 +94,8 @@ theorem from_tail {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r idx : F
     (SyntaxVariableSyntax.code true w.castSucc (Fin.last m) (xs 4).castSucc))
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) ht
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hc1 := of_eq (SyntaxNodeSyntax.constructor_rename 5 1 w xs r Fin.castSucc) (under hc B)
-  have hm1 := of_eq (SyntaxNumeralSyntax.numeral_rename 2 (xs 0) Fin.castSucc) (under hm B)
-  have hv1 := of_eq (SyntaxVariableSyntax.code_rename true w idx (xs 3) Fin.castSucc) (under hv B)
+  move_facts (under · B) with [hw => hw1, hc => hc1 : SyntaxNodeSyntax.constructor_rename,
+    hm => hm1 : SyntaxNumeralSyntax.numeral_rename, hv => hv1 : SyntaxVariableSyntax.code_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := bound_predecessor (ZFContext.under hZ B) w.castSucc r.castSucc idx.castSucc (Fin.last m)
     (fun j => (xs j).castSucc) hw1 hc1 hm1 hv1 (.conjL hB) (.conjL (.conjR hB)) (.conjR (.conjR hB))

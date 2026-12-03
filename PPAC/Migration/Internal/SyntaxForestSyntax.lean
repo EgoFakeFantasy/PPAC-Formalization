@@ -17,31 +17,19 @@ def forest {m} : (k : Nat) → Fin m → (Fin k → Fin m) → Fin m → Formula
 def existsForest {m} (k : Nat) (w : Fin m) (xs : Fin k → Fin m) : Formula m := .ex
   ((Formula.mem (Fin.last m) w.castSucc).conj (forest k w.castSucc (fun i => (xs i).castSucc) (Fin.last m)))
 
-theorem inputs_rename {m n} (k : Nat) (w : Fin m) (xs : Fin k → Fin m) (s : Fin m → Fin n) :
-    (inputs k w xs).rename s = inputs k (s w) (fun i => s (xs i)) := by
+derive_rename inputs {m n} (k : Nat) (w : Fin m) (xs : Fin k → Fin m) (s : Fin m → Fin n) by
   induction k with
   | zero => rfl
   | succ k ih => simp only [inputs, Formula.rename, ih]
 
-theorem forest_rename {m n} (k : Nat) (w : Fin m) (xs : Fin k → Fin m) (x : Fin m) (s : Fin m → Fin n) :
-    (forest k w xs x).rename s = forest k (s w) (fun i => s (xs i)) (s x) := by
+derive_rename forest {m n} (k : Nat) (w : Fin m) (xs : Fin k → Fin m) (x : Fin m) (s : Fin m → Fin n) by
   induction k generalizing m n with
   | zero => exact nilCode_rename w x s
   | succ k ih =>
     simp only [forest, Formula.rename, ih, consCode_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem existsForest_rename {m n} (k : Nat) (w : Fin m) (xs : Fin k → Fin m) (s : Fin m → Fin n) :
-    (existsForest k w xs).rename s = existsForest k (s w) (fun i => s (xs i)) := by
+derive_rename existsForest {m n} (k : Nat) (w : Fin m) (xs : Fin k → Fin m) (s : Fin m → Fin n) by
   simp only [existsForest, Formula.rename, forest_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem inputs_at {m} {Γ : Context m} (k : Nat) (w : Fin m) (xs : Fin k → Fin m) (i : Fin k)
-    (hs : Derives Γ (inputs k w xs)) : Derives Γ (.mem (xs i) w) := by
-  induction k with
-  | zero => exact Fin.elim0 i
-  | succ k ih =>
-    refine Fin.cases ?_ (fun j => ?_) i
-    · exact .conjL hs
-    · exact ih (fun a => xs a.succ) j (.conjR hs)
 
 theorem intro_inputs {m} {Γ : Context m} (k : Nat) (w : Fin m) (xs : Fin k → Fin m)
     (hs : ∀ i, Derives Γ (.mem (xs i) w)) : Derives Γ (inputs k w xs) := by

@@ -43,10 +43,7 @@ private theorem free_at {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hZ1 := ZFContext.under hZ E0
   have hj := InsertExistence.exists_insert i.castSucc i.castSucc
     (ZFContext.arithmetic hZ1).base.pairing (ZFContext.arithmetic hZ1).base.union
-  let E1 := successor (Fin.last (m+1)) (old 2 i)
-  let Δ2 := Context.add E1 (Context.image Formula.raise Δ1)
-  apply Derives.exE (p := E1) hj
-  have hE1 : Derives Δ2 E1 := .hyp (Or.inl rfl)
+  obtain_object hE1 : E1 := successor (Fin.last (m+1)) (old 2 i) from hj in Δ2 : Δ1
   have h2 := of_eq (freeInput_rename w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc I.castSucc J.castSucc
     R.castSucc S.castSucc K.castSucc H.castSucc i.castSucc x.castSucc u.castSucc t.castSucc Fin.castSucc) (under h1 E1)
   have hZ2 := ZFContext.under hZ1 E1
@@ -121,9 +118,7 @@ def frame {m} (w z b A B G I J R S K H I2 R2 : Fin m) (v : Fin 4 → Fin m) : Fo
           ((IndexTermImageCodeSyntax.converted true w I2 R2 A A b).conj
             (ForcingScopeIdentity.promotedData w z b A G v)))))))
 
-theorem frame_rename {m l} (w z b A B G I J R S K H I2 R2 : Fin m) (v : Fin 4 → Fin m) (ρ : Fin m → Fin l) :
-    (frame w z b A B G I J R S K H I2 R2 v).rename ρ =
-      frame (ρ w) (ρ z) (ρ b) (ρ A) (ρ B) (ρ G) (ρ I) (ρ J) (ρ R) (ρ S) (ρ K) (ρ H) (ρ I2) (ρ R2) (fun i => ρ (v i)) := by
+derive_rename frame {m l} (w z b A B G I J R S K H I2 R2 : Fin m) (v : Fin 4 → Fin m) (ρ : Fin m → Fin l) by
   simp only [frame, Formula.rename, omega_rename, empty_rename, SyntaxFreeShiftSyntax.shiftCode_rename,
     IndexTermImageCodeSyntax.environment_rename, SyntaxTopCodedEnvironmentSyntax.abstractCoded_rename,
     SyntaxIdentityMapSyntax.identityCode_rename, IndexTermImageCodeSyntax.converted_rename, ForcingScopeIdentity.promotedData_rename]
@@ -139,13 +134,7 @@ theorem term_diagram {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hi : Derives Γ (frame w z b A B G I J R S K H I2 R2 v)) :
     Derives Γ (ForcingTermDiagram.diagram w (four z z A A) (four b B b b)
       (four R K R2 (v 2)) (four S H (v 3) (v 3))) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let E := (ForcingTermDiagram.step (old 5 w) (four (old 5 z) (old 5 z) (old 5 A) (old 5 A))
+  assume_object [5] E : (ForcingTermDiagram.step (old 5 w) (four (old 5 z) (old 5 z) (old 5 A) (old 5 A))
       (four (old 5 b) (old 5 B) (old 5 b) (old 5 b))
       (four (old 5 R) (old 5 K) (old 5 R2) (old 5 (v 2)))
       (four (old 5 S) (old 5 H) (old 5 (v 3)) (old 5 (v 3))) 0 (slot 5 0) (slot 5 1)).conj
@@ -161,8 +150,7 @@ theorem term_diagram {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       (four (old 5 b) (old 5 B) (old 5 b) (old 5 b))
       (four (old 5 R) (old 5 K) (old 5 R2) (old 5 (v 2)))
       (four (old 5 S) (old 5 H) (old 5 (v 3)) (old 5 (v 3))) 3 (slot 5 0) (slot 5 4))))
-  let Δ := Context.add E (raisedContext 5 Γ)
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+    in_context Δ := (raisedContext 5 Γ) with_fact hE
   have h5 := of_eq (frame_rename w z b A B G I J R S K H I2 R2 v (old 5)) (HornBinderRules.under_body 5 hi E)
   have hZ5 := HornBinderRules.zf_body 5 hZ E
   have hw := Derives.conjL h5
@@ -212,9 +200,8 @@ No chosen operation tables, abstract output or expected equality. -/
 def input {m} (w z b A B G W : Fin m) : Formula m :=
   (omega w).conj ((empty z).conj ((successor A z).conj (SyntaxWeakenFreeSyntax.weakened w z b B G W)))
 
-theorem input_rename {m l} (w z b A B G W : Fin m) (ρ : Fin m → Fin l) :
-    (input w z b A B G W).rename ρ = input (ρ w) (ρ z) (ρ b) (ρ A) (ρ B) (ρ G) (ρ W) := by
-  simp only [input, Formula.rename, omega_rename, empty_rename, successor_rename, SyntaxWeakenFreeSyntax.weakened_rename]
+derive_rename input {m l} (w z b A B G W) with ρ using
+  [Formula.rename, omega_rename, empty_rename, successor_rename, SyntaxWeakenFreeSyntax.weakened_rename]
 
 private def opening {m} (w z b A B G W I J R S K H : Fin m) : Formula m :=
   (input w z b A B G W).conj ((SyntaxFreeShiftSyntax.shiftCode w b B J).conj
@@ -274,10 +261,8 @@ private theorem with_image {m} {Γ : Context m} (w z b A B G W I J R S K H I2 R2
   have hKM := Derives.conjL (.conjR (.conjR (.conjR h.ho)))
   have htW := SyntaxWeakenFreeOutput.target_type w z b B G W (.conjR (.conjR (.conjR hi)))
   have he := SyntaxTopFormulaExistence.abstract_at_codes_exists h.zf w z b A B W K H hw hKM htW
-  let E := SyntaxTopFormulaSyntax.abstracted w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc W.castSucc (Fin.last m)
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) he
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := SyntaxTopFormulaSyntax.abstracted w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc W.castSucc (Fin.last m)
+    from he in Δ : Γ
   have hh := at_abstract w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc G.castSucc W.castSucc
     I.castSucc J.castSucc R.castSucc S.castSucc K.castSucc H.castSucc I2.castSucc R2.castSucc (Fin.last m)
     (fun i => (v i).castSucc) (h.in_body E)
@@ -297,10 +282,8 @@ private theorem with_identity {m} {Γ : Context m} (w z b A B G W I J R S K H I2
     (.conjR (.conjR (.conjR (.conjR hp)))))
   have he := IndexTermImageCodeExistence.exists_code h.zf true w I2 A A b hw
     (.conjI hCtx (SyntaxIdentityCode.map_code w A I2 hI2))
-  let E := IndexTermImageCodeSyntax.converted true w.castSucc I2.castSucc (Fin.last m) A.castSucc A.castSucc b.castSucc
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) he
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := IndexTermImageCodeSyntax.converted true w.castSucc I2.castSucc (Fin.last m) A.castSucc A.castSucc b.castSucc
+    from he in Δ : Γ
   have hh := with_image w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc G.castSucc W.castSucc
     I.castSucc J.castSucc R.castSucc S.castSucc K.castSucc H.castSucc I2.castSucc (Fin.last m)
     (fun i => (v i).castSucc) (h.in_body E)
@@ -316,10 +299,7 @@ private theorem with_promotion {m} {Γ : Context m} (w z b A B G W I J R S K H :
   have hA := Derives.conjL (.conjR (FormulaCodeProperties.guards w G A b
     (.conjR (.conjR (.conjR (.conjR hp))))))
   have he := SyntaxIdentityCode.exists_code h.zf w A hw hA
-  let E := SyntaxIdentityMapSyntax.identityCode w.castSucc A.castSucc (Fin.last m)
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) he
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := SyntaxIdentityMapSyntax.identityCode w.castSucc A.castSucc (Fin.last m) from he in Δ : Γ
   have hh := with_identity w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc G.castSucc W.castSucc
     I.castSucc J.castSucc R.castSucc S.castSucc K.castSucc H.castSucc (Fin.last m)
     (fun i => (v i).castSucc) (h.in_body E)
@@ -332,10 +312,8 @@ private theorem after_opening {m} {Γ : Context m} (w z b A B G W I J R S K H : 
   have hi := Derives.conjL h.ho
   have he := ForcingScopeIdentity.promote h.zf w z b A G (.conjL hi) (.conjL (.conjR hi))
     (.conjL (.conjR (.conjR hi))) h.source
-  let E := ForcingScopeIdentity.promotedData (old 4 w) (old 4 z) (old 4 b) (old 4 A) (old 4 G) (slot 4)
-  let Δ := Context.add E (raisedContext 4 Γ)
-  apply HornBinderRules.eliminate_many 4 E _ he
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_objects 4, hE : E := ForcingScopeIdentity.promotedData (old 4 w) (old 4 z) (old 4 b) (old 4 A) (old 4 G) (slot 4)
+    from he in Δ : Γ
   have hh := with_promotion (old 4 w) (old 4 z) (old 4 b) (old 4 A) (old 4 B) (old 4 G) (old 4 W)
     (old 4 I) (old 4 J) (old 4 R) (old 4 S) (old 4 K) (old 4 H) (slot 4) (h.in_body E) hE
   exact of_eq (SyntaxTopFormulaSyntax.abstracted_rename w z b A B W G (old 4)).symm hh
@@ -362,10 +340,8 @@ private theorem after_environment {m} {Γ : Context m} (w z b A B G W I J R S : 
     .conjI (.conjR (FormulaCodeProperties.guards w G z b (.conjL hInp)))
       (.conjI (.conjL (.conjR (.conjR h.hi))) (.conjR hInp))
   have he := SyntaxTopCodedEnvironmentExistence.abstract_exists h.zf w z b A B hw hAbsInput
-  let E := SyntaxTopCodedEnvironmentSyntax.abstractCoded (old 2 w) (old 2 z) (old 2 b) (old 2 A) (old 2 B) (slot 2 0) (slot 2 1)
-  let Δ := Context.add E (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 E _ he
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_objects 2, hE : E := SyntaxTopCodedEnvironmentSyntax.abstractCoded (old 2 w) (old 2 z) (old 2 b) (old 2 A) (old 2 B) (slot 2 0) (slot 2 1)
+    from he in Δ : Γ
   have hRaw := h.in_body E
   have hJ2 := of_eq (SyntaxFreeShiftSyntax.shiftCode_rename w b B J (old 2)) (HornBinderRules.under_body 2 hJ E)
   have hEnv2 := of_eq (IndexTermImageCodeSyntax.environment_rename w I J R S z b z B (old 2)) (HornBinderRules.under_body 2 hEnv E)
@@ -411,63 +387,10 @@ No frame, chosen tables, abstract output or expected equality premise. -/
 theorem derive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z b A B G W : Fin m)
     (hi : Derives Γ (input w z b A B G W)) :
     Derives Γ (SyntaxTopFormulaSyntax.abstracted w z b A B W G) := by
-  let E := weakData (old 2 w) (old 2 z) (old 2 b) (old 2 B) (old 2 G) (old 2 W) (slot 2 0) (slot 2 1)
-  let Δ := Context.add E (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 E _ (.conjR (.conjR (.conjR hi)))
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_objects 2, hE : E := weakData (old 2 w) (old 2 z) (old 2 b) (old 2 B) (old 2 G) (old 2 W) (slot 2 0) (slot 2 1)
+    from (.conjR (.conjR (.conjR hi))) in Δ : Γ
   have h2 := (show Raw Γ w z b A B G W from ⟨hZ, hi⟩).in_body E
   have hh := after_weak (old 2 w) (old 2 z) (old 2 b) (old 2 A) (old 2 B) (old 2 G) (old 2 W) (slot 2 0) (slot 2 1) h2 hE
   exact of_eq (SyntaxTopFormulaSyntax.abstracted_rename w z b A B W G (old 2)).symm hh
-
-def sentence {m} (w z b A B G W : Fin m) : Source.Sentence :=
-  ((input w z b A B G W).imp (SyntaxTopFormulaSyntax.abstracted w z b A B W G)).close
-
-theorem kernel_certificate {m} (w z b A B G W : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence w z b A B G W)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := input w z b A B G W
-  let Γ := Context.add E (Source.SetLanguage.ZF.at m)
-  have hE : Derives Γ E := .hyp (Or.inl rfl)
-  exact derive (ZFContext.add (ZFContext.source_ZF m) E) w z b A B G W hE
-
-/-- Consume the newly proved actual weak/abstract cancellation immediately.
-The old Global abstraction answer premise is REMOVED. Only actual original
-weakening into the SAME generated canonical Global remains to be matched by
-the source freshening consumer. Body/forall proofs are generated as before. -/
-theorem generalize_layout {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
-    (w z b A B G Extra Pre Tail : Fin m) (H v : Fin 6 → Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (hA : Derives Γ (successor A z))
-    (hWeak : Derives Γ (SyntaxWeakenFreeSyntax.weakened w z b B G (v 3)))
-    (h : Derives Γ (ForcingProofUniversal.resultData test w z b A B Extra Pre Tail H v)) :
-    Derives Γ (ForcingProofUniversal.guarded test w z b A B G (v 3) (v 4) Tail) := by
-  have hG := Derives.conjL (SyntaxWeakenFreeOutput.input_of_weakened hZ w z b B G (v 3) hw hWeak)
-  have hAbs := derive hZ w z b A B G (v 3) (.conjI hw (.conjI hz (.conjI hA hWeak)))
-  exact ForcingProofUniversal.generalize_layout hZ test w z b A B G Extra Pre Tail H v hw hz hG hAbs h
-
-def guardedInput {m} (test : Formula 1) (w z b A B G Extra Pre Tail : Fin m) (H v : Fin 6 → Fin m) : Formula m :=
-  (omega w).conj ((empty z).conj ((successor A z).conj
-    ((SyntaxWeakenFreeSyntax.weakened w z b B G (v 3)).conj
-      (ForcingProofUniversal.resultData test w z b A B Extra Pre Tail H v))))
-
-def guardedSentence {m} (test : Formula 1) (w z b A B G Extra Pre Tail : Fin m) (H v : Fin 6 → Fin m) : Source.Sentence :=
-  ((guardedInput test w z b A B G Extra Pre Tail H v).imp
-    (ForcingProofUniversal.guarded test w z b A B G (v 3) (v 4) Tail)).close
-
-theorem guarded_kernel_certificate {m} (test : Formula 1) (w z b A B G Extra Pre Tail : Fin m) (H v : Fin 6 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
-      (Translation.sentence (guardedSentence test w z b A B G Extra Pre Tail H v)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := guardedInput test w z b A B G Extra Pre Tail H v
-  let Γ := Context.add E (Source.SetLanguage.ZF.at m)
-  have hE : Derives Γ E := .hyp (Or.inl rfl)
-  exact generalize_layout (ZFContext.add (ZFContext.source_ZF m) E) test w z b A B G Extra Pre Tail H v
-    (.conjL hE) (.conjL (.conjR hE)) (.conjL (.conjR (.conjR hE)))
-    (.conjL (.conjR (.conjR (.conjR hE)))) (.conjR (.conjR (.conjR (.conjR hE))))
 
 end PPAC.Migration.ForcingFreshBackground

@@ -3,9 +3,7 @@ Use the existing actual Word multiplication and native function graph constructo
 import PPAC.Migration.ConstructionProbeOldEmbedding
 
 namespace PPAC.Migration.ConstructionProbeGenerator
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw ConstructionProbeRawAction ConstructionProbeEvaluation
 open ConstructionProbeOldEmbedding ConstructionProbeWordMonoid
 open ConstructionProbeLetterAction (LetterAct letterAct_oldAct_b)
@@ -15,11 +13,7 @@ open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ForcingSupportSize (MapsTo)
 open ConstructionBaseMonoid (Divides)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem not_headDiv_unit {w D S zero mul A b e unit : M.Carrier .set}
     (hz : ∀ v, ¬ (Project.FirstOrderSemantics.reduct M).mem v zero)

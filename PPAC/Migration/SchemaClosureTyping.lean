@@ -27,14 +27,11 @@ def point {m} (w n a d b f out : Fin m) : Source.Formula m :=
 def property {m} (w n : Fin m) : Source.Formula m := OriginalUniversalBlock.allMany 5
   (point (old 5 w) (old 5 n) (slot 5 0) (slot 5 1) (slot 5 2) (slot 5 3) (slot 5 4))
 
-theorem point_rename {m l} (w n a d b f out : Fin m) (r : Fin m → Fin l) :
-    (point w n a d b f out).rename r = point (r w) (r n) (r a) (r d) (r b) (r f) (r out) := by
-  simp only [point,Formula.rename,NaturalAdditionSyntax.sum_rename,
-    FormulaCodeSyntax.formulaCode_rename,SyntaxUnaryIterationSyntax.forallClosure_rename]
+derive_rename point {m l} (w n a d b f out) with r using
+  [Formula.rename, NaturalAdditionSyntax.sum_rename, FormulaCodeSyntax.formulaCode_rename,
+   SyntaxUnaryIterationSyntax.forallClosure_rename]
 
-theorem property_rename {m l} (w n : Fin m) (r : Fin m → Fin l) :
-    (property w n).rename r = property (r w) (r n) := by
-  simp only [property,OriginalUniversalBlock.allMany_rename,point_rename,lift_old,lift_slot]
+derive_rename property {m l} (w n) with r using [OriginalUniversalBlock.allMany_rename, point_rename, lift_old, lift_slot]
 
 def matrix : Source.Formula 2 := property 0 1
 
@@ -91,10 +88,8 @@ private theorem step_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hd : Derives Γ (NaturalAdditionSyntax.sum w b s d)) (ha : Derives Γ (FormulaCodeSyntax.formulaCode w a d f))
     (ho : Derives Γ (SyntaxUnaryIterationSyntax.forallClosure w a s out)) :
     Derives Γ (FormulaCodeSyntax.formulaCode w out b f) := by
-  let B := (Source.Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) b.castSucc)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (.impE (OmegaSyntax.step_at w b (.conjL hw)) hb)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_object hB : B := (Source.Formula.mem (Fin.last m) w.castSucc).conj (successor (Fin.last m) b.castSucc)
+    from (.impE (OmegaSyntax.step_at w b (.conjL hw)) hb) in Δ : Γ
   have hZ1 := ZFContext.under hZ B
   have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
   let T := (Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj
@@ -202,86 +197,5 @@ theorem closed {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n a z out : 
   have hzW := OmegaStructureAlgebra.zero_member w z (ZFContext.arithmetic hZ).base.extensionality hw hz
   have hsum := ZFArithmetic.add_commute hZ w n z n hw hn hzW (ZFArithmetic.add_zero hZ w n z hw hn hz)
   exact typed hZ w n a n z z out hw hn hzW hsum ha ho
-
-def sentence {m} (w n a z out : Fin m) : Source.Sentence :=
-  ((omega w).imp ((Source.Formula.mem n w).imp ((empty z).imp ((FormulaCodeSyntax.formulaCode w a n z).imp
-    ((SyntaxUnaryIterationSyntax.forallClosure w a n out).imp (FormulaCodeSyntax.formulaCode w out z z)))))).close
-
-theorem source_certificate {m} (w n a z out : Fin m) : Derives (Source.SetLanguage.ZF.at 0) (sentence w n a z out) := by
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  let Δ := Context.add (SyntaxUnaryIterationSyntax.forallClosure w a n out)
-    (Context.add (FormulaCodeSyntax.formulaCode w a n z) (Context.add (empty z)
-      (Context.add (Source.Formula.mem n w) (Context.add (omega w) (Source.SetLanguage.ZF.at m)))))
-  have hZ : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) _) _
-  exact closed hZ w n a z out (.hyp (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))))
-    (.hyp (Or.inr (Or.inr (Or.inr (Or.inl rfl))))) (.hyp (Or.inr (Or.inr (Or.inl rfl))))
-    (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-theorem kernel_certificate {m} (w n a z out : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence w n a z out)) :=
-  ZFReplay.replay (TheoryTransport.sentence (source_certificate w n a z out))
-
-
-/-- Actual whole closure, closed-formula type and uniqueness on ALL candidates. -/
-def closedFiber {m} (w n a z : Fin m) : Source.Formula m := .ex
-  (((Source.Formula.mem (Fin.last m) w.castSucc).conj
-    (SyntaxUnaryIterationSyntax.forallClosure w.castSucc a.castSucc n.castSucc (Fin.last m))).conj
-      ((FormulaCodeSyntax.formulaCode w.castSucc (Fin.last m) z.castSucc z.castSucc).conj
-        (.all ((SyntaxUnaryIterationSyntax.forallClosure w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))).imp
-          (.equal (Fin.last (m+1)) (Fin.last m).castSucc)))))
-
-theorem closedFiber_rename {m l} (w n a z : Fin m) (r : Fin m → Fin l) :
-    (closedFiber w n a z).rename r = closedFiber (r w) (r n) (r a) (r z) := by
-  simp only [closedFiber,Formula.rename,SyntaxUnaryIterationSyntax.forallClosure_rename,
-    FormulaCodeSyntax.formulaCode_rename,Formula.liftRen,Fin.lastCases_last,Fin.lastCases_castSucc]
-
-/-- Consumes the existing original recursor's actual unique output; no given
-output, trace, typed-output oracle or external standard count. -/
-theorem closed_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n a z : Fin m)
-    (hw : Derives Γ (omega w)) (hn : Derives Γ (Source.Formula.mem n w)) (hz : Derives Γ (empty z))
-    (ha : Derives Γ (FormulaCodeSyntax.formulaCode w a n z)) : Derives Γ (closedFiber w n a z) := by
-  let B := ((Source.Formula.mem (Fin.last m) w.castSucc).conj
-    (SyntaxUnaryIterationSyntax.forallClosure w.castSucc a.castSucc n.castSucc (Fin.last m))).conj
-      (.all ((SyntaxUnaryIterationSyntax.forallClosure w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))).imp
-        (.equal (Fin.last (m+1)) (Fin.last m).castSucc)))
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (SyntaxUnaryIterationCore.exists_unique hZ 9 w a n hw
-    (.conjL (FormulaCodeProperties.guards _ _ _ _ ha)) hn)
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
-  have ht := closed (ZFContext.under hZ B) w.castSucc n.castSucc a.castSucc z.castSucc (Fin.last m)
-    (of_eq (omega_rename w Fin.castSucc) (under hw B)) (under hn B)
-    (of_eq (empty_rename z Fin.castSucc) (under hz B))
-    (of_eq (FormulaCodeSyntax.formulaCode_rename w a n z Fin.castSucc) (under ha B)) (.conjR (.conjL hB))
-  have hout : Derives Δ (closedFiber w.castSucc n.castSucc a.castSucc z.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    exact of_eq (by simp only [Formula.instantiate,Formula.rename,SyntaxUnaryIterationSyntax.forallClosure_rename,
-      FormulaCodeSyntax.formulaCode_rename,Formula.liftRen,Fin.lastCases_last,Fin.lastCases_castSucc,id_eq])
-      (.conjI (.conjL hB) (.conjI ht (.conjR hB)))
-  exact of_eq (closedFiber_rename w n a z Fin.castSucc).symm hout
-
-def fiber_sentence {m} (w n a z : Fin m) : Source.Sentence :=
-  ((omega w).imp ((Source.Formula.mem n w).imp ((empty z).imp
-    ((FormulaCodeSyntax.formulaCode w a n z).imp (closedFiber w n a z))))).close
-
-theorem fiber_source_certificate {m} (w n a z : Fin m) : Derives (Source.SetLanguage.ZF.at 0) (fiber_sentence w n a z) := by
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  let Δ := Context.add (FormulaCodeSyntax.formulaCode w a n z) (Context.add (empty z)
-    (Context.add (Source.Formula.mem n w) (Context.add (omega w) (Source.SetLanguage.ZF.at m))))
-  have hZ : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _) _
-  exact closed_fiber hZ w n a z (.hyp (Or.inr (Or.inr (Or.inr (Or.inl rfl)))))
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
-
-theorem fiber_kernel_certificate {m} (w n a z : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (fiber_sentence w n a z)) :=
-  ZFReplay.replay (TheoryTransport.sentence (fiber_source_certificate w n a z))
 
 end PPAC.Migration.SchemaClosureTyping

@@ -14,9 +14,7 @@ theorem at_index {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool
   change Derives Γ (.ex J) at he
   apply Derives.exE he
   have hZ1 := ZFContext.under hZ J
-  have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw J
-  have hm1 : Derives Ξ (indexMap w.castSucc r.castSucc a.castSucc c.castSucc) := by simpa only [Formula.raise, indexMap_rename] using under hm J
-  have hn1 : Derives Ξ (code bound w.castSucc i.castSucc n.castSucc) := by simpa only [Formula.raise, code_rename] using under hn J
+  move_facts (under · J) with [hw => hw1, hm => hm1 : indexMap_rename, hn => hn1 : code_rename]
   have hJ : Derives Ξ J := .hyp (Or.inl rfl)
   have hjNat := StructuralListTraceOrder.member_member hZ1 w.castSucc (Fin.last m) c.castSucc hw1 (.conjR (.conjL hm1)) (.conjL hJ)
   have hc := SyntaxVariables.exists_code hZ1 bound w.castSucc (Fin.last m) hw1 hjNat
@@ -45,8 +43,7 @@ theorem for_branch {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bo
   let I := SyntaxTermSyntax.branchWitness bound w a n
   let Δ := Context.add I (Context.image Formula.raise Γ)
   apply SyntaxTermSyntax.eliminate_branch bound w a n _ hn
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw I
-  have hm1 : Derives Δ (indexMap w.castSucc r.castSucc a.castSucc c.castSucc) := by simpa only [Formula.raise, indexMap_rename] using under hm I
+  move_facts (under · I) with [hw => hw1, hm => hm1 : indexMap_rename]
   have hI : Derives Δ I := .hyp (Or.inl rfl)
   have ho := at_index (ZFContext.under hZ I) bound w.castSucc r.castSucc a.castSucc c.castSucc n.castSucc (Fin.last m) hw1 hm1 (.conjL hI) (.conjR hI)
   simpa only [Formula.raise, existsBranch_rename] using ho

@@ -1,8 +1,3 @@
-# Reused native L dependency slice
+# Reused YesMetaZFC proofs
 
-Source: EgoFakeFantasy/YesMetaZFC at 79793365c2145c53db37eaf8ab23a64826bd9738.
-Only the 140 missing mathematical modules needed by Jensen/ZF/Choice are retained.
-Proof bodies are unchanged; imports point to this slice or the pinned native base.
-Choice and derive_free_closed reuse existing implementations. Original LICENSE and
-NOTICE are retained. No retired reflection archive was restored. Exact source and
-adapter hashes are recorded in the L reuse acceptance and SOURCE_LOCK.
+These mathematical modules are adapted from EgoFakeFantasy/YesMetaZFC at commit 79793365c2145c53db37eaf8ab23a64826bd9738. They supply the constructible-universe, set-theoretic and satisfaction results used by the migration. Imports refer to the local slice or the native base pinned in lakefile.toml. Source attribution and license terms are in LICENSE and NOTICE.

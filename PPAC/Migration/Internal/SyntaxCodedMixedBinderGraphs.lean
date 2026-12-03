@@ -64,16 +64,4 @@ theorem at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c
   have hh := subst_free_target w.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc s.castSucc.castSucc.castSucc.castSucc a.castSucc.castSucc.castSucc.castSucc b.castSucc.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc.castSucc A.castSucc.castSucc.castSucc.castSucc C.castSucc.castSucc.castSucc.castSucc k.castSucc.castSucc.castSucc.castSucc (Fin.last (m+3)) h.castSucc.castSucc.castSucc.castSucc (.conjR eo) hk
   exact of_eq (by simp only [Formula.raise, SyntaxMixedImageBinderSyntax.lifted_rename]) hh
 
-theorem at_graphs_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b c d A C K H r s k h : Fin m)
-    (hi : Derives Γ (SyntaxMixedImageCodeSyntax.encodings w r s a b c d R S))
-    (ho : Derives Γ (SyntaxMixedImageCodeSyntax.encodings w k h A b C d K H)) :
-    Derives Γ ((lifted w R S a b c d A C K H).iff (SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k h)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact at_graphs (ZFContext.add hZ _) w R S a b c d A C K H r s k h (add hi _) (add ho _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    have hb : Derives (Context.add (SyntaxMixedImageBinderSyntax.lifted w r s a b c d A C k h) Γ) (state w R S a b c d A C K H r s k h) :=
-      .conjI (add hi _) (.conjI (.hyp (Or.inl rfl)) (add ho _))
-    exact intro_lifted w R S a b c d A C K H r s k h hb
-
 end PPAC.Migration.Internal.SyntaxCodedMixedBinderGraphs

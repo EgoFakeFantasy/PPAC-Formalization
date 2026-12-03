@@ -40,9 +40,7 @@ theorem edge_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool
   apply Derives.conjI
   · apply Derives.impI
     exact .conjR (.impE (add (.conjL he) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    let V := value bound w r c d i q
-    have hV : Derives (Context.add V Γ) V := .hyp (Or.inl rfl)
+  · assume_object V : value bound w r c d i q with_fact hV
     have hi := SyntaxVariableImagePoint.source_member (ZFContext.add hZ V) bound w r a c d i q (add (.conjL hf) V) hV
     exact .impE (add (.conjR he) V) (.conjI hi hV)
 end PPAC.Migration.Internal.SyntaxVariableImageGraph

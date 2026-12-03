@@ -38,10 +38,8 @@ private theorem source : Source.Derives (Source.SetLanguage.ZF.at 0) law.close :
   · let body : PureSyntaxQuotation.Fm [.set] [] := .truth
     refine ProjectCompilerQuotation.eliminate_quotations zf 1 (fun _ => PureSyntaxQuotation.formulaTree body) 0 ow _ ?_
     intro l Δ r v zf₁ move qs
-    have ow' := of_eq (omega_rename _ r) (move ow)
-    have ez' := of_eq (empty_rename _ r) (move ez)
-    have su' := of_eq (successor_rename _ _ r) (move su)
-    have q' := of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (move q)
+    move_facts move with [ow => ow', ez => ez' : empty_rename, su => su' : successor_rename,
+      q => q' : PureQuotationSyntax.formula_rename]
     have hbody : Source.Derives Δ (PureQuotationSyntax.formula body (r 0) (v 0)) := qs 0
     have head := OriginalQuotationNodeFields.tree_to_constructor zf₁ 10 [PureSyntaxQuotation.formulaTree body]
       (r 0) (r 3) (fun _ => v 0) ow' (.conjI hbody (.eqRefl _)) q'

@@ -18,9 +18,7 @@ theorem negation_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply HornBinderRules.eliminate_many 2 F _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 2 (ZFContext.add hZ E) F
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ (p.rename (old 2)) := HornBinderRules.under_body 2 (add hp E) F
-    have hw1 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (lift hw)
-    have hn1 : Derives Δ (FormulaCodeSyntax.formulaCode (old 2 w) (old 2 n) (old 2 a) (old 2 b)) := of_eq (FormulaCodeSyntax.formulaCode_rename w n a b (old 2)) (lift hn)
-    have ha1 : Derives Δ (OriginalFormulaHistoryAgreementSyntax.agreement (old 2 w) (old 2 mode) (old 2 depth) (old 2 parameter) (old 2 h) (old 2 R) (old 2 S) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 n)) := of_eq (OriginalFormulaHistoryAgreementSyntax.agreement_rename w mode depth parameter h R S a b c d n (old 2)) (lift ha)
+    move_facts lift with [hw => hw1, hn => hn1, ha => ha1 : OriginalFormulaHistoryAgreementSyntax.agreement_rename]
     have hF : Derives Δ F := .hyp (Or.inl rfl)
     have hSource := Derives.conjL (Derives.conjL hF)
     have ht := OriginalLogicalChildTypes.negation hZ1 (old 2 w) (old 2 a) (old 2 b) (old 2 n) (slot 2 0) hw1 hn1 hSource
@@ -35,9 +33,7 @@ theorem negation_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply HornBinderRules.eliminate_many 2 F _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 2 (ZFContext.add hZ E) F
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ (p.rename (old 2)) := HornBinderRules.under_body 2 (add hp E) F
-    have hw1 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (lift hw)
-    have hn1 : Derives Δ (FormulaCodeSyntax.formulaCode (old 2 w) (old 2 n) (old 2 a) (old 2 b)) := of_eq (FormulaCodeSyntax.formulaCode_rename w n a b (old 2)) (lift hn)
-    have ha1 : Derives Δ (OriginalFormulaHistoryAgreementSyntax.agreement (old 2 w) (old 2 mode) (old 2 depth) (old 2 parameter) (old 2 h) (old 2 R) (old 2 S) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 n)) := of_eq (OriginalFormulaHistoryAgreementSyntax.agreement_rename w mode depth parameter h R S a b c d n (old 2)) (lift ha)
+    move_facts lift with [hw => hw1, hn => hn1, ha => ha1 : OriginalFormulaHistoryAgreementSyntax.agreement_rename]
     have hF : Derives Δ F := .hyp (Or.inl rfl)
     have hSource := Derives.conjL hF
     have ht := OriginalLogicalChildTypes.negation hZ1 (old 2 w) (old 2 a) (old 2 b) (old 2 n) (slot 2 0) hw1 hn1 hSource
@@ -59,9 +55,7 @@ theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin
     apply HornBinderRules.eliminate_many 4 F _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 4 (ZFContext.add hZ E) F
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ (p.rename (old 4)) := HornBinderRules.under_body 4 (add hp E) F
-    have hw1 : Derives Δ (omega (old 4 w)) := of_eq (omega_rename w (old 4)) (lift hw)
-    have hn1 : Derives Δ (FormulaCodeSyntax.formulaCode (old 4 w) (old 4 n) (old 4 a) (old 4 b)) := of_eq (FormulaCodeSyntax.formulaCode_rename w n a b (old 4)) (lift hn)
-    have ha1 : Derives Δ (OriginalFormulaHistoryAgreementSyntax.agreement (old 4 w) (old 4 mode) (old 4 depth) (old 4 parameter) (old 4 h) (old 4 R) (old 4 S) (old 4 a) (old 4 b) (old 4 c) (old 4 d) (old 4 n)) := of_eq (OriginalFormulaHistoryAgreementSyntax.agreement_rename w mode depth parameter h R S a b c d n (old 4)) (lift ha)
+    move_facts lift with [hw => hw1, hn => hn1, ha => ha1 : OriginalFormulaHistoryAgreementSyntax.agreement_rename]
     have hF : Derives Δ F := .hyp (Or.inl rfl)
     have hSource := Derives.conjL (Derives.conjL hF)
     have ht := OriginalLogicalChildTypes.binary hZ1 kind (old 4 w) (old 4 a) (old 4 b) (old 4 n) (slot 4 0) (slot 4 1) hw1 hn1 hSource
@@ -78,9 +72,7 @@ theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin
     apply HornBinderRules.eliminate_many 4 F _ (.hyp (Or.inl rfl))
     have hZ1 := HornBinderRules.zf_body 4 (ZFContext.add hZ E) F
     have lift {p : Formula m} (hp : Derives Γ p) : Derives Δ (p.rename (old 4)) := HornBinderRules.under_body 4 (add hp E) F
-    have hw1 : Derives Δ (omega (old 4 w)) := of_eq (omega_rename w (old 4)) (lift hw)
-    have hn1 : Derives Δ (FormulaCodeSyntax.formulaCode (old 4 w) (old 4 n) (old 4 a) (old 4 b)) := of_eq (FormulaCodeSyntax.formulaCode_rename w n a b (old 4)) (lift hn)
-    have ha1 : Derives Δ (OriginalFormulaHistoryAgreementSyntax.agreement (old 4 w) (old 4 mode) (old 4 depth) (old 4 parameter) (old 4 h) (old 4 R) (old 4 S) (old 4 a) (old 4 b) (old 4 c) (old 4 d) (old 4 n)) := of_eq (OriginalFormulaHistoryAgreementSyntax.agreement_rename w mode depth parameter h R S a b c d n (old 4)) (lift ha)
+    move_facts lift with [hw => hw1, hn => hn1, ha => ha1 : OriginalFormulaHistoryAgreementSyntax.agreement_rename]
     have hF : Derives Δ F := .hyp (Or.inl rfl)
     have hSource := Derives.conjL hF
     have ht := OriginalLogicalChildTypes.binary hZ1 kind (old 4 w) (old 4 a) (old 4 b) (old 4 n) (slot 4 0) (slot 4 1) hw1 hn1 hSource

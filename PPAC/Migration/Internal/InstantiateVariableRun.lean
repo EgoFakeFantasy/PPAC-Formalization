@@ -22,14 +22,10 @@ theorem output_natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound 
   | false => exact mem_subst (eq_symm hv) hx
   | true =>
     have h0 : Derives Γ (((Formula.mem i d).conj (.equal y x)).imp (.mem y w)) := by
-      apply Derives.impI
-      let E := (Formula.mem i d).conj (.equal y x)
-      have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+      assume_object E : (Formula.mem i d).conj (.equal y x) with_fact hE
       exact mem_subst (eq_symm (.conjR hE)) (add hx E)
     have h1 : Derives Γ (((Formula.equal i d).conj (.equal y P)).imp (.mem y w)) := by
-      apply Derives.impI
-      let E := (Formula.equal i d).conj (.equal y P)
-      have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+      assume_object E : (Formula.equal i d).conj (.equal y P) with_fact hE
       exact mem_subst (eq_symm (.conjR hE)) (add hp E)
     have h2 : Derives Γ ((boundTail w d i y).imp (.mem y w)) := by
       apply Derives.impI
@@ -56,9 +52,7 @@ theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bound : Bool)
       (HornRowFields.five mode.castSucc depth.castSucc P.castSucc x.castSucc y.castSucc) hw1 (.conjL hB) hm1 hv1
     have ho := Derives.impE (.conjL he) (.conjR hB)
     exact of_eq (valueSpec_rename bound w depth P idx x y Fin.castSucc).symm ho
-  · apply Derives.impI
-    let E := valueSpec bound w depth P idx x y
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : valueSpec bound w depth P idx x y with_fact hE
     have hx := HornVariableValue.code_natural hZ bound w idx x hw hv
     have hy := output_natural (ZFContext.add hZ E) bound w depth P idx x y (add hw E) (add hx E) (add (.conjR hd) E) hE
     have hmode := SyntaxNumerals.range (ZFContext.add hZ E) 2 w mode (add hw E) (add hm E)

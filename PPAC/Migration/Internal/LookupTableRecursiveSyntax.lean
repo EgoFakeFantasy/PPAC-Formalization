@@ -23,13 +23,9 @@ theorem successorCase_rename {m k} (w n i y : Fin m) (ρ : Fin m → Fin k) :
     (successorCase w n i y).rename ρ = successorCase (ρ w) (ρ n) (ρ i) (ρ y) := by
   simp only [successorCase, successorBody, Formula.rename, StructuralListProjectionSyntax.selected_rename, successor_rename, executed_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem step_rename {m k} (w n i y : Fin m) (ρ : Fin m → Fin k) :
-    (step w n i y).rename ρ = step (ρ w) (ρ n) (ρ i) (ρ y) := by
-  simp only [step, Formula.rename, zeroCase_rename, successorCase_rename]
+derive_rename step {m k} (w n i y) with ρ using [Formula.rename, zeroCase_rename, successorCase_rename]
 
-theorem criterion_rename {m k} (w n i y : Fin m) (ρ : Fin m → Fin k) :
-    (criterion w n i y).rename ρ = criterion (ρ w) (ρ n) (ρ i) (ρ y) := by
-  simp only [criterion, Formula.rename, legal_rename, step_rename]
+derive_rename criterion {m k} (w n i y) with ρ using [Formula.rename, legal_rename, step_rename]
 
 theorem intro_successor {m} {Γ : Context m} (w n i y t j : Fin m)
     (ht : Derives Γ (StructuralListProjectionSyntax.selected false w n t)) (hj : Derives Γ (.mem j w))

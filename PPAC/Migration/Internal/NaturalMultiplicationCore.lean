@@ -25,10 +25,7 @@ theorem evaluation_at_zero {m} {Γ : Context m} (w a n y e : Fin m)
   change Derives Γ (.ex Y) at hy
   apply Derives.exE (p := Y) hy
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
-  have hextY : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hext Y
-  have heY : Derives Ξ (empty e.castSucc) := by
-    simpa only [Formula.raise, empty_rename] using under he Y
+  move_facts (under · Y) with [hext => hextY : closed_rename, he => heY : empty_rename]
   have heq := OmegaUniversal.empty_unique (Fin.last m) e.castSucc hextY (.conjL hY) heY
   have hout := initial_subst NaturalMultiplicationStep.matrix (paramsUp (params w a)) w.castSucc
     (Fin.last m) e.castSucc n.castSucc y.castSucc heq (.conjR hY)
@@ -45,10 +42,7 @@ theorem closure {m} {Γ : Context m} (w a n y : Fin m)
   change Derives Γ (.ex Y) at hy
   apply Derives.exE (p := Y) hy
   have hY : Derives Ξ Y := .hyp (Or.inl rfl)
-  have hextY : Derives Ξ (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hext Y
-  have hwY : Derives Ξ (omega w.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using under hw Y
+  move_facts (under · Y) with [hext => hextY : closed_rename, hw => hwY]
   have hew := OmegaStructureAlgebra.zero_member w.castSucc (Fin.last m) hextY hwY (.conjL hY)
   exact NaturalEvaluationRange.evaluation_range NaturalMultiplicationStep.matrix (paramsUp (params w a)) w.castSucc
     (Fin.last m) n.castSucc y.castSucc w.castSucc hew
@@ -65,15 +59,8 @@ theorem unique {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n 
   apply Derives.exE (p := E) hzero
   have hA' : ArithmeticContext.Evidence Ξ := ArithmeticContext.under hA E
   have he : Derives Ξ (empty (Fin.last m)) := .conjR (.hyp (Or.inl rfl))
-  have hAdd' : Derives Ξ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hAdd E
-  have hMul' : Derives Ξ ((NaturalRecursion.uniquenessSentence NaturalMultiplicationStep.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hMul E
-  have hw' : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw E
-  have hy' : Derives Ξ (product w.castSucc a.castSucc n.castSucc y.castSucc) := by
-    simpa only [Formula.raise, product_rename] using under hy E
-  have hz' : Derives Ξ (product w.castSucc a.castSucc n.castSucc z.castSucc) := by
-    simpa only [Formula.raise, product_rename] using under hz E
+  move_facts (under · E) with [hAdd => hAdd' : closed_rename, hMul => hMul' : closed_rename, hw => hw',
+    hy => hy' : product_rename, hz => hz' : product_rename]
   exact NaturalEvaluationUniqueness.evaluation_unique NaturalMultiplicationStep.matrix (params w.castSucc a.castSucc)
     w.castSucc (Fin.last m) n.castSucc y.castSucc z.castSucc hA'.base.extensionality hw' (under hn E)
     (OmegaOrdinals.elements w.castSucc hA'.base.foundation hA'.ordinalSeparation hw')
@@ -90,11 +77,7 @@ theorem exists_product {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ)
   have hzero : Derives Γ (.ex E) := .conjL (.conjL hw)
   apply Derives.exE (p := E) hzero
   have hA' : ArithmeticContext.Evidence Ξ := ArithmeticContext.under hA E
-  have hAdd' : Derives Ξ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hAdd E
-  have hMul' : Derives Ξ ((NaturalRecursion.uniquenessSentence NaturalMultiplicationStep.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hMul E
-  have hw' : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw E
+  move_facts (under · E) with [hAdd => hAdd' : closed_rename, hMul => hMul' : closed_rename, hw => hw']
   have hev := NaturalEvaluationExistence.at_natural NaturalMultiplicationStep.matrix (params w.castSucc a.castSucc)
     w.castSucc (Fin.last m) n.castSucc hw' (under hn E)
     (OmegaOrdinals.elements w.castSucc hA'.base.foundation hA'.ordinalSeparation hw')
@@ -115,42 +98,4 @@ theorem exists_product {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ)
     simpa only [Formula.raise, omega_rename] using under hw' Y
   have hout := intro_exists _ _ _ _ (closure _ _ _ _ hextΔ hwΔ hy) hy
   simpa only [Formula.raise, existsProduct_rename] using hout
-
-theorem exists_unique {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a n : Fin m)
-    (hAdd : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0))
-    (hMul : Derives Γ ((NaturalRecursion.uniquenessSentence NaturalMultiplicationStep.matrix).rename Fin.elim0))
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hn : Derives Γ (.mem n w)) : Derives Γ (fiber w a n) := by
-  have hy := exists_product hA w a n hAdd hMul hw ha hn
-  let Y := (Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc n.castSucc (Fin.last m))
-  let Ξ := Context.add Y (Context.image Formula.raise Γ)
-  change Derives Γ (.ex Y) at hy
-  apply Derives.exE (p := Y) hy
-  have hY : Derives Ξ Y := .hyp (Or.inl rfl)
-  have hA' : ArithmeticContext.Evidence Ξ := ArithmeticContext.under hA Y
-  have hAdd' : Derives Ξ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hAdd Y
-  have hMul' : Derives Ξ ((NaturalRecursion.uniquenessSentence NaturalMultiplicationStep.matrix).rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hMul Y
-  have hw' : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Y
-  have hu : Derives Ξ (.all ((product w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) := by
-    apply Derives.allI
-    apply Derives.impI
-    let Z := product w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))
-    let Δ := Context.add Z (Context.image Formula.raise Ξ)
-    have hAddΔ : Derives Δ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by
-      simpa only [Formula.raise, closed_rename] using under hAdd' Z
-    have hMulΔ : Derives Δ ((NaturalRecursion.uniquenessSentence NaturalMultiplicationStep.matrix).rename Fin.elim0) := by
-      simpa only [Formula.raise, closed_rename] using under hMul' Z
-    have hwΔ : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw' Z
-    have hp : Derives Δ (product w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc) := by
-      simpa only [Formula.raise, product_rename] using under (Derives.conjR hY) Z
-    exact unique (ArithmeticContext.under hA' Z) _ _ _ _ _ hAddΔ hMulΔ hwΔ
-      (under (under ha Y) Z) (under (under hn Y) Z) (.hyp (Or.inl rfl)) hp
-  have hout : Derives Ξ (fiber w.castSucc a.castSucc n.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simp only [Formula.instantiate, Formula.rename, product_rename, Formula.liftRen,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-    exact .conjI hY hu
-  simpa only [Formula.raise, NaturalMultiplicationSyntax.fiber_rename] using hout
 end PPAC.Migration.Internal.NaturalMultiplicationCore

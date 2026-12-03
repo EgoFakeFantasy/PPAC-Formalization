@@ -41,11 +41,8 @@ theorem member_image {m} {Γ : Context m} (w f l n p : Fin m)
 
 theorem image_member {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l n p : Fin m)
     (hr : Derives Γ (reading w f l n)) (hp : Derives Γ (image w n l p)) : Derives Γ (.mem p f) := by
-  let I := (Formula.mem (Fin.last m) l.castSucc).conj (entry w.castSucc n.castSucc (Fin.last m) p.castSucc)
-  let Ξ := Context.add I (Context.image Formula.raise Γ)
-  change Derives Γ (.ex I) at hp
-  apply Derives.exE (p := I) hp
-  have hI : Derives Ξ I := .hyp (Or.inl rfl)
+  obtain_object [change] hI : I := (Formula.mem (Fin.last m) l.castSucc).conj (entry w.castSucc n.castSucc (Fin.last m) p.castSucc)
+    from hp in Ξ : Γ
   let Y := (field w.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).conj
     (ordered p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))
   let Δ := Context.add Y (Context.image Formula.raise Ξ)
@@ -75,16 +72,11 @@ theorem graph_from_reading {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
 theorem zero_reading {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w f l z n : Fin m)
     (hw : Derives Γ (omega w)) (hl : Derives Γ (.mem l w)) (hz : Derives Γ (empty z))
     (ha : Derives Γ (aligned w f z l n)) : Derives Γ (reading w f l n) := by
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m).castSucc l.castSucc.castSucc
-  let Δ := Context.add M (Context.image Formula.raise (Context.image Formula.raise Γ))
+  assume_object [2] M : Formula.mem (Fin.last m).castSucc l.castSucc.castSucc
+    in_context Δ := (Context.image Formula.raise (Context.image Formula.raise Γ))
   have hZ2 : ZFContext.Evidence Δ := ZFContext.under_two hZ M
   have lift {a : Formula m} (ha : Derives Γ a) : Derives Δ a.raise.raise := OrderedPairElimination.under_two ha M
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hz2 : Derives Δ (empty z.castSucc.castSucc) := by simpa only [Formula.raise, empty_rename] using lift hz
-  have ha2 : Derives Δ (aligned w.castSucc.castSucc f.castSucc.castSucc z.castSucc.castSucc l.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, aligned_rename] using lift ha
+  move_facts lift with [hw => hw2, hz => hz2 : empty_rename, ha => ha2 : aligned_rename]
   have hi : Derives Δ M := .hyp (Or.inl rfl)
   have hiW := StructuralListTraceOrder.member_member hZ2 _ _ _ hw2 (lift hl) hi
   have hsum := NaturalArithmeticBounds.add_zero_left hZ2 _ _ _ hw2 hz2 hiW

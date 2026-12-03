@@ -155,9 +155,7 @@ private theorem correct_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ ((graph e w env y).iff (OriginalTreeQuotationSyntax.tree t w y)) := by
   have hn := environment_quotes hZ inputs w env hw he
   apply Derives.conjI
-  · apply Derives.impI
-    let E := graph e w env y
-    let Ξ := Context.add E Γ
+  · assume_object E : graph e w env y in_context Ξ := Γ
     let P := (Source.Formula.mem (Fin.last m) w.castSucc).conj
       (OriginalTreeQuotationSyntax.tree t w.castSucc (Fin.last m))
     let Δ := Context.add P (Context.image Formula.raise Ξ)
@@ -214,32 +212,6 @@ private theorem collection_tree {k} (schema : YesMetaZFC.SetTheory.Definitional.
   apply IntrinsicQuotation.treeValue_injective
   rw [pure_value]
   exact SchemaAxiomAssembly.collection_quotation schema
-
-/-- Consume the EXISTING exact native Separation template identity. -/
-theorem separation_core_iff {m k} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (schema : YesMetaZFC.SetTheory.Definitional.Project.UnarySchema k) (w y : Fin m) (env : Fin 3 → Fin m)
-    (hw : Derives Γ (omega w))
-    (he : ∀ i, Derives Γ (OriginalTreeQuotationSyntax.tree (separationInputs schema i) w (env i))) :
-    Derives Γ ((graph (SchemaAxiomAssembly.coreProgram false) w env y).iff
-      (PureQuotationSyntax.formula (fo_formula (YesMetaZFC.SetTheory.Axioms.Schema.separationCore schema) (separationCore_closed schema)) w y)) := by
-  have h := correct_iff hZ (separationInputs schema) (pureProgram SchemaTemplate.separation)
-    (purePlug (separationInputs schema) SchemaTemplate.separation)
-    (pure_template_correct (separationInputs schema) SchemaTemplate.separation) w y env hw he
-  rw [separation_tree] at h
-  exact of_eq (by rfl) h
-
-/-- Consume the EXISTING exact native Collection template identity. -/
-theorem collection_core_iff {m k} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (schema : YesMetaZFC.SetTheory.Definitional.Project.BinarySchema k) (w y : Fin m) (env : Fin 3 → Fin m)
-    (hw : Derives Γ (omega w))
-    (he : ∀ i, Derives Γ (OriginalTreeQuotationSyntax.tree (collectionInputs schema i) w (env i))) :
-    Derives Γ ((graph (SchemaAxiomAssembly.coreProgram true) w env y).iff
-      (PureQuotationSyntax.formula (fo_formula (YesMetaZFC.SetTheory.Axioms.Schema.collectionCore schema) (collectionCore_closed schema)) w y)) := by
-  have h := correct_iff hZ (collectionInputs schema) (pureProgram SchemaTemplate.collection)
-    (purePlug (collectionInputs schema) SchemaTemplate.collection)
-    (pure_template_correct (collectionInputs schema) SchemaTemplate.collection) w y env hw he
-  rw [collection_tree] at h
-  exact of_eq (by rfl) h
 
 private theorem assembled_tree_iff {m n} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (collection : Bool) (inputs : Fin 3 → Tree) (core : Tree)
@@ -319,65 +291,5 @@ theorem collection_iff {m k} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have h := assembled_tree_iff hZ true (collectionInputs schema) _ hc w count y env hw hn he
   rw [collection_tree,SchemaClosureQuotation.original_closure_tree] at h
   exact of_eq (by rfl) h
-
-private def matrixQuotes {m} (inputs : Fin 3 → Tree) (w : Fin m) (env : Fin 3 → Fin m) : Source.Formula m :=
-  (OriginalTreeQuotationSyntax.tree (inputs 0) w (env 0)).conj
-    ((OriginalTreeQuotationSyntax.tree (inputs 1) w (env 1)).conj (OriginalTreeQuotationSyntax.tree (inputs 2) w (env 2)))
-
-private theorem matrixQuotes_at {m} {Γ : Context m} (inputs : Fin 3 → Tree) (w : Fin m) (env : Fin 3 → Fin m)
-    (he : Derives Γ (matrixQuotes inputs w env)) (i : Fin 3) :
-    Derives Γ (OriginalTreeQuotationSyntax.tree (inputs i) w (env i)) := by
-  exact Fin.cases (.conjL he) (fun j => Fin.cases (.conjL (.conjR he))
-    (fun k => Fin.cases (.conjR (.conjR he)) (fun z => Fin.elim0 z) k) j) i
-
-def separationSentence {m k} (schema : YesMetaZFC.SetTheory.Definitional.Project.UnarySchema k)
-    (w count y : Fin m) (env : Fin 3 → Fin m) : Source.Sentence :=
-  ((omega w).imp ((SyntaxNumeralSyntax.numeral k count).imp
-    ((matrixQuotes (separationInputs schema) w env).imp
-      ((SchemaAxiomAssembly.assembled false w count env y).iff
-        (PureQuotationSyntax.formula (NativeAxiomCertificateData.sentence (.separation schema)) w y))))).close
-
-def collectionSentence {m k} (schema : YesMetaZFC.SetTheory.Definitional.Project.BinarySchema k)
-    (w count y : Fin m) (env : Fin 3 → Fin m) : Source.Sentence :=
-  ((omega w).imp ((SyntaxNumeralSyntax.numeral k count).imp
-    ((matrixQuotes (collectionInputs schema) w env).imp
-      ((SchemaAxiomAssembly.assembled true w count env y).iff
-        (PureQuotationSyntax.formula (NativeAxiomCertificateData.sentence (.collection schema)) w y))))).close
-
-theorem separation_source_certificate {m k} (schema : YesMetaZFC.SetTheory.Definitional.Project.UnarySchema k)
-    (w count y : Fin m) (env : Fin 3 → Fin m) :
-    Derives (Source.SetLanguage.ZF.at 0) (separationSentence schema w count y env) := by
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  let Δ := Context.add (matrixQuotes (separationInputs schema) w env)
-    (Context.add (SyntaxNumeralSyntax.numeral k count) (Context.add (omega w) (Source.SetLanguage.ZF.at m)))
-  have hZ : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _
-  exact separation_iff hZ schema w count y env (.hyp (Or.inr (Or.inr (Or.inl rfl))))
-    (.hyp (Or.inr (Or.inl rfl))) (matrixQuotes_at _ w env (.hyp (Or.inl rfl)))
-
-theorem collection_source_certificate {m k} (schema : YesMetaZFC.SetTheory.Definitional.Project.BinarySchema k)
-    (w count y : Fin m) (env : Fin 3 → Fin m) :
-    Derives (Source.SetLanguage.ZF.at 0) (collectionSentence schema w count y env) := by
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  let Δ := Context.add (matrixQuotes (collectionInputs schema) w env)
-    (Context.add (SyntaxNumeralSyntax.numeral k count) (Context.add (omega w) (Source.SetLanguage.ZF.at m)))
-  have hZ : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _
-  exact collection_iff hZ schema w count y env (.hyp (Or.inr (Or.inr (Or.inl rfl))))
-    (.hyp (Or.inr (Or.inl rfl))) (matrixQuotes_at _ w env (.hyp (Or.inl rfl)))
-
-theorem separation_kernel_certificate {m k} (schema : YesMetaZFC.SetTheory.Definitional.Project.UnarySchema k)
-    (w count y : Fin m) (env : Fin 3 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (separationSentence schema w count y env)) :=
-  ZFReplay.replay (TheoryTransport.sentence (separation_source_certificate schema w count y env))
-
-theorem collection_kernel_certificate {m k} (schema : YesMetaZFC.SetTheory.Definitional.Project.BinarySchema k)
-    (w count y : Fin m) (env : Fin 3 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (collectionSentence schema w count y env)) :=
-  ZFReplay.replay (TheoryTransport.sentence (collection_source_certificate schema w count y env))
 
 end PPAC.Migration.SchemaTemplateQuotation

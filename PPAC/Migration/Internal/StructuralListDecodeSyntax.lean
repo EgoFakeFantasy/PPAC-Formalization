@@ -10,8 +10,7 @@ def decomposition {m} (w n : Fin m) : Formula m := (nilCode w n).disj (tailCase 
 
 theorem tailCase_rename {m k} (w n : Fin m) (r : Fin m → Fin k) : (tailCase w n).rename r = tailCase (r w) (r n) := by
   simp only [tailCase, Formula.rename, valid_rename, step_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem decomposition_rename {m k} (w n : Fin m) (r : Fin m → Fin k) : (decomposition w n).rename r = decomposition (r w) (r n) := by
-  simp only [decomposition, Formula.rename, nilCode_rename, tailCase_rename]
+derive_rename decomposition {m k} (w n) with r using [Formula.rename, nilCode_rename, tailCase_rename]
 
 theorem intro_tail {m} {Γ : Context m} (w n t : Fin m) (ht : Derives Γ (valid w t)) (hs : Derives Γ (step w t n)) : Derives Γ (tailCase w n) := by
   apply Derives.exI t

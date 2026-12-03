@@ -20,25 +20,18 @@ def layerMember {m} (a z : Fin m) : Formula m := .ex (.ex
 def membership {m} (a y : Fin m) : Formula m := .all
   ((Formula.mem (Fin.last m) y.castSucc).iff (layerMember a.castSucc (Fin.last m)))
 
-theorem graphData_rename {m k} (a h z b v : Fin m) (r : Fin m → Fin k) :
-    (graphData a h z b v).rename r = graphData (r a) (r h) (r z) (r b) (r v) := by
-  simp only [graphData, Formula.rename, edge_rename, subset_rename]
+derive_rename graphData {m k} (a h z b v) with r using [Formula.rename, edge_rename, subset_rename]
 
-theorem layerData_rename {m k} (a z b v : Fin m) (r : Fin m → Fin k) :
-    (layerData a z b v).rename r = layerData (r a) (r z) (r b) (r v) := by
-  simp only [layerData, Formula.rename, layer_rename, subset_rename]
+derive_rename layerData {m k} (a z b v) with r using [Formula.rename, layer_rename, subset_rename]
 
-theorem graphMember_rename {m k} (a h z : Fin m) (r : Fin m → Fin k) :
-    (graphMember a h z).rename r = graphMember (r a) (r h) (r z) := by
-  simp only [graphMember, Formula.rename, graphData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename graphMember {m k} (a h z) with r using
+  [Formula.rename, graphData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem layerMember_rename {m k} (a z : Fin m) (r : Fin m → Fin k) :
-    (layerMember a z).rename r = layerMember (r a) (r z) := by
-  simp only [layerMember, Formula.rename, layerData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename layerMember {m k} (a z) with r using
+  [Formula.rename, layerData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem membership_rename {m k} (a y : Fin m) (r : Fin m → Fin k) :
-    (membership a y).rename r = membership (r a) (r y) := by
-  simp only [membership, Formula.rename, Formula.iff, layerMember_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename membership {m k} (a y) with r using
+  [Formula.rename, Formula.iff, layerMember_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_graphMember {m} {Γ : Context m} (a h z b v : Fin m)
     (hw : Derives Γ (graphData a h z b v)) : Derives Γ (graphMember a h z) := by

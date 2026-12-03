@@ -15,13 +15,6 @@ theorem premise_iff {m a} {Γ : Context m} (e : Expr a) (w V : Fin m) (env : Fin
     of_eq (ProjectionTraceSetSyntax.value_rename w V Fin.castSucc) (.rename Fin.castSucc hv)
   exact FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl _) (ProjectionTraceSet.member_iff _ _ _ hv1)
 
-theorem premises_iff {m a} {Γ : Context m} (es : List (Expr a)) (w V : Fin m) (env : Fin a → Fin m)
-    (hv : Derives Γ (ProjectionTraceSetSyntax.value w V)) :
-    Derives Γ ((HornRuleSyntax.premises es w V env).iff (ProjectionExprQuery.premises es w env)) := by
-  induction es with
-  | nil => exact SyntaxTypeLocalTransfer.iff_refl _
-  | cons e es ih => exact FormulaCodeCongruence.conj_congr (premise_iff e w V env hv) ih
-
 def three {α : Type} (a b c : α) : Fin 3 → α := Fin.cases a (Fin.cases b (Fin.cases c Fin.elim0))
 
 def getFields {a} (x i y : Fin a) : Fin 3 → Expr a := three (Expr.var x) (.var i) (.var y)

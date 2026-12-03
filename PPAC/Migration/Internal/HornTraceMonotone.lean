@@ -9,9 +9,8 @@ open YesMetaZFC.Automation.ObjectHorn (Expr Rule)
 theorem premise {m n} {Γ : Context m} (e : Expr n) (w R S : Fin m) (env : Fin n → Fin m)
     (hs : Derives Γ (RestrictionSyntax.subset R S)) (he : Derives Γ (HornRuleSyntax.premise e w R env)) :
     Derives Γ (HornRuleSyntax.premise e w S env) := by
-  let B := (HornExprSyntax.graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (.mem (Fin.last m) R.castSucc)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) he
+  obtain_object B := (HornExprSyntax.graph e w.castSucc (fun i => (env i).castSucc) (Fin.last m)).conj (.mem (Fin.last m) R.castSucc)
+    from he in Δ : Γ
   have hs1 : Derives Δ (RestrictionSyntax.subset R.castSucc S.castSucc) :=
     of_eq (RestrictionSyntax.subset_rename R S Fin.castSucc) (under hs B)
   have hB : Derives Δ B := .hyp (Or.inl rfl)

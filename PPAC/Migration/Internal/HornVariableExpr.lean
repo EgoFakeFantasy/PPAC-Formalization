@@ -9,9 +9,6 @@ open YesMetaZFC.Automation.ObjectHorn (Expr)
 def expression {n} (bound : Bool) (e : Expr n) : Expr n :=
   Expr.node (.literal (SyntaxVariableSyntax.tag bound)) [Expr.node e []]
 
-theorem actual_expression {n} (bound : Bool) (e : Expr n) : expression bound e =
-    YesMetaZFC.Automation.ObjectSyntaxTransform.varCode (!bound) e := by cases bound <;> rfl
-
 theorem code_graph {m n} {Γ : Context m} (bound : Bool) (e : Expr n) (w idx y : Fin m) (env : Fin n → Fin m)
     (hi : Derives Γ (graph e w env idx)) (hc : Derives Γ (SyntaxVariableSyntax.code bound w idx y)) :
     Derives Γ (graph (expression bound e) w env y) := by

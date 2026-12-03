@@ -8,8 +8,6 @@ open YesMetaZFC.Automation
 
 theorem actual_head : (ObjectFormulaSyntax.relationRule .membership).head = PureSyntaxFormulaGraph.head (0 : Fin 3) 1 PureSyntaxMembershipInput.input := rfl
 
-theorem actual_premises : (ObjectFormulaSyntax.relationRule .membership).premises = [PureSyntaxMembershipPremise.head] := rfl
-
 theorem rule_mem : ObjectFormulaSyntax.relationRule .membership ∈ PureSyntaxRules.rules := by
   simp [PureSyntaxRules.rules, PureSyntaxRules.remaining]
 
@@ -59,10 +57,8 @@ theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b
   let B := HornApplicationSyntax.body (ObjectFormulaSyntax.relationRule .membership) w r R
   let Δ := Context.add B (raisedContext 3 Γ)
   apply HornApplicationRules.eliminate_application (ObjectFormulaSyntax.relationRule .membership) w r R _ ha
-  have hw1 : Derives Δ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (HornBinderRules.under_body 3 hw B)
-  have hs1 : Derives Δ (RestrictionSyntax.subset (old 3 R) (old 3 w)) := of_eq (RestrictionSyntax.subset_rename R w (old 3)) (HornBinderRules.under_body 3 hs B)
-  have hc1 : Derives Δ (PureSyntaxTrace.closed (old 3 w) (old 3 R)) := of_eq (PureSyntaxTrace.closed_rename w R (old 3)) (HornBinderRules.under_body 3 hc B)
-  have hr1 : Derives Δ (PureSyntaxTrace.formulaRow (old 3 w) (old 3 b) (old 3 f) (old 3 n) (old 3 r)) := of_eq (PureSyntaxTrace.formulaRow_rename w b f n r (old 3)) (HornBinderRules.under_body 3 hr B)
+  move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hs => hs1 : RestrictionSyntax.subset_rename,
+    hc => hc1 : PureSyntaxTrace.closed_rename, hr => hr1 : PureSyntaxTrace.formulaRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ht := matrix_sound (HornBinderRules.zf_body 3 hZ B) _ _ _ _ _ _ (slot 3) hw1 (.conjL hB) hs1 hc1 hr1 (.conjR (.conjR hB))
   exact of_eq (FormulaCodeSyntax.formulaCode_rename w n b f (old 3)).symm ht

@@ -95,14 +95,11 @@ theorem single_case_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)  (tag 
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     (hs : Derives Γ (FormulaCodeRecursiveSyntax.singleCase tag advance w a b n))
     : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q)) := by
-  let B := FormulaCodeRecursiveSyntax.singleCaseBody tag advance w a b n
-  let Δ := Context.add B (raisedContext 1 Γ)
-  apply HornBinderRules.eliminate_many 1 B _ (.conjR hs)
-  have hw1 : Derives Δ (omega (old 1 w)) := of_eq (omega_rename w (old 1)) (HornBinderRules.under_body 1 hw B)
-  have hi1 : Derives Δ (InstantiateUniformInductionSyntax.allFramesIH (old 1 w) (old 1 n)) := of_eq (InstantiateUniformInductionSyntax.allFramesIH_rename w n (old 1)) (HornBinderRules.under_body 1 hi B)
-  have hf1 : Derives Δ (InstantiateOperationFrameSyntax.frame (old 1 w) (old 1 mode) (old 1 depth) (old 1 P) (old 1 a) (old 1 b) (old 1 c) (old 1 e) (old 1 R) (old 1 S)) := of_eq (InstantiateOperationFrameSyntax.frame_rename w mode depth P a b c e R S (old 1)) (HornBinderRules.under_body 1 hf B)
-  have hn1 : Derives Δ (FormulaCodeSyntax.formulaCode (old 1 w) (old 1 n) (old 1 a) (old 1 b)) := of_eq (FormulaCodeSyntax.formulaCode_rename w n a b (old 1)) (HornBinderRules.under_body 1 hn B)
-  have hg1 : Derives Δ (FormulaTransformRecursionSyntax.graph (old 1 w) (old 1 h) (old 1 n)) := of_eq (FormulaTransformRecursionSyntax.graph_rename w h n (old 1)) (HornBinderRules.under_body 1 hg B)
+  obtain_objects 1, B := FormulaCodeRecursiveSyntax.singleCaseBody tag advance w a b n from (.conjR hs) in Δ : Γ
+  move_facts (HornBinderRules.under_body 1 · B) with [hw => hw1,
+    hi => hi1 : InstantiateUniformInductionSyntax.allFramesIH_rename,
+    hf => hf1 : InstantiateOperationFrameSyntax.frame_rename, hn => hn1,
+    hg => hg1 : FormulaTransformRecursionSyntax.graph_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ht : Derives Δ ((OriginalTransformRowSyntax.run 3 (old 1 w) (old 1 mode) (old 1 depth) (old 1 P) (old 1 n) (old 1 q)).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram (old 1 w) (old 1 R) (old 1 S) (old 1 a) (old 1 b) (old 1 c) (old 1 e) (old 1 h) (old 1 n) (old 1 q))) := by
     rcases valid with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -120,14 +117,11 @@ theorem binary_case_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)  (kind
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     (hs : Derives Γ (FormulaCodeRecursiveSyntax.binaryCase kind w a b n))
     : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q)) := by
-  let B := FormulaCodeRecursiveSyntax.binaryCaseBody kind w a b n
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 B _ (.conjR hs)
-  have hw1 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw B)
-  have hi1 : Derives Δ (InstantiateUniformInductionSyntax.allFramesIH (old 2 w) (old 2 n)) := of_eq (InstantiateUniformInductionSyntax.allFramesIH_rename w n (old 2)) (HornBinderRules.under_body 2 hi B)
-  have hf1 : Derives Δ (InstantiateOperationFrameSyntax.frame (old 2 w) (old 2 mode) (old 2 depth) (old 2 P) (old 2 a) (old 2 b) (old 2 c) (old 2 e) (old 2 R) (old 2 S)) := of_eq (InstantiateOperationFrameSyntax.frame_rename w mode depth P a b c e R S (old 2)) (HornBinderRules.under_body 2 hf B)
-  have hn1 : Derives Δ (FormulaCodeSyntax.formulaCode (old 2 w) (old 2 n) (old 2 a) (old 2 b)) := of_eq (FormulaCodeSyntax.formulaCode_rename w n a b (old 2)) (HornBinderRules.under_body 2 hn B)
-  have hg1 : Derives Δ (FormulaTransformRecursionSyntax.graph (old 2 w) (old 2 h) (old 2 n)) := of_eq (FormulaTransformRecursionSyntax.graph_rename w h n (old 2)) (HornBinderRules.under_body 2 hg B)
+  obtain_objects 2, B := FormulaCodeRecursiveSyntax.binaryCaseBody kind w a b n from (.conjR hs) in Δ : Γ
+  move_facts (HornBinderRules.under_body 2 · B) with [hw => hw1,
+    hi => hi1 : InstantiateUniformInductionSyntax.allFramesIH_rename,
+    hf => hf1 : InstantiateOperationFrameSyntax.frame_rename, hn => hn1,
+    hg => hg1 : FormulaTransformRecursionSyntax.graph_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ht := binary_iff (HornBinderRules.zf_body 2 hZ B) kind (slot 2 0) (slot 2 1) (old 2 w) (old 2 n) (old 2 mode) (old 2 depth) (old 2 P) (old 2 a) (old 2 b) (old 2 c) (old 2 e) (old 2 R) (old 2 S) (old 2 h) (old 2 q) hw1 hi1 hf1 hn1 hg1 (.conjL hB)
   exact of_eq (by simp only [Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, FormulaTransformProgramSyntax.run_rename]) ht
@@ -141,101 +135,14 @@ theorem program_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hg : Derives Γ (FormulaTransformRecursionSyntax.graph w h n))
     : Derives Γ ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q)) := by
   have hc := Derives.conjR (.impE (.conjL (FormulaCodeRecursive.recursive_iff hZ w n a b hw)) hn)
-  have h0 : Derives Γ ((SyntaxAtomSyntax.atomic w a b n).imp ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q))) := by
-    apply Derives.impI
-    let C := SyntaxAtomSyntax.atomic w a b n
-    let Δ := Context.add C Γ
-    have hZ0 := ZFContext.add hZ C
-    have hw0 := add hw C
-    have hf0 := add hf C
-    have hn0 := add hn C
-    have hg0 := add hg C
-    have hC : Derives Δ C := .hyp (Or.inl rfl)
-    exact atomic_iff hZ0 w n mode depth P a b c e R S h q hw0 hf0 hn0 hg0 hC
-  have h1 : Derives Γ ((FormulaCodeRecursiveSyntax.singleCase 4 false w a b n).imp ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q))) := by
-    apply Derives.impI
-    let C := FormulaCodeRecursiveSyntax.singleCase 4 false w a b n
-    let Δ := Context.add C Γ
-    have hZ0 := ZFContext.add hZ C
-    have hw0 := add hw C
-    have hi0 := add hi C
-    have hf0 := add hf C
-    have hn0 := add hn C
-    have hg0 := add hg C
-    have hC : Derives Δ C := .hyp (Or.inl rfl)
-    exact single_case_iff hZ0 4 false (Or.inl ⟨rfl, rfl⟩) w n mode depth P a b c e R S h q hw0 hi0 hf0 hn0 hg0 hC
-  have h2 : Derives Γ ((FormulaCodeRecursiveSyntax.binaryCase 0 w a b n).imp ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q))) := by
-    apply Derives.impI
-    let C := FormulaCodeRecursiveSyntax.binaryCase 0 w a b n
-    let Δ := Context.add C Γ
-    have hZ0 := ZFContext.add hZ C
-    have hw0 := add hw C
-    have hi0 := add hi C
-    have hf0 := add hf C
-    have hn0 := add hn C
-    have hg0 := add hg C
-    have hC : Derives Δ C := .hyp (Or.inl rfl)
-    exact binary_case_iff hZ0 0 w n mode depth P a b c e R S h q hw0 hi0 hf0 hn0 hg0 hC
-  have h3 : Derives Γ ((FormulaCodeRecursiveSyntax.binaryCase 1 w a b n).imp ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q))) := by
-    apply Derives.impI
-    let C := FormulaCodeRecursiveSyntax.binaryCase 1 w a b n
-    let Δ := Context.add C Γ
-    have hZ0 := ZFContext.add hZ C
-    have hw0 := add hw C
-    have hi0 := add hi C
-    have hf0 := add hf C
-    have hn0 := add hn C
-    have hg0 := add hg C
-    have hC : Derives Δ C := .hyp (Or.inl rfl)
-    exact binary_case_iff hZ0 1 w n mode depth P a b c e R S h q hw0 hi0 hf0 hn0 hg0 hC
-  have h4 : Derives Γ ((FormulaCodeRecursiveSyntax.binaryCase 2 w a b n).imp ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q))) := by
-    apply Derives.impI
-    let C := FormulaCodeRecursiveSyntax.binaryCase 2 w a b n
-    let Δ := Context.add C Γ
-    have hZ0 := ZFContext.add hZ C
-    have hw0 := add hw C
-    have hi0 := add hi C
-    have hf0 := add hf C
-    have hn0 := add hn C
-    have hg0 := add hg C
-    have hC : Derives Δ C := .hyp (Or.inl rfl)
-    exact binary_case_iff hZ0 2 w n mode depth P a b c e R S h q hw0 hi0 hf0 hn0 hg0 hC
-  have h5 : Derives Γ ((FormulaCodeRecursiveSyntax.binaryCase 3 w a b n).imp ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q))) := by
-    apply Derives.impI
-    let C := FormulaCodeRecursiveSyntax.binaryCase 3 w a b n
-    let Δ := Context.add C Γ
-    have hZ0 := ZFContext.add hZ C
-    have hw0 := add hw C
-    have hi0 := add hi C
-    have hf0 := add hf C
-    have hn0 := add hn C
-    have hg0 := add hg C
-    have hC : Derives Δ C := .hyp (Or.inl rfl)
-    exact binary_case_iff hZ0 3 w n mode depth P a b c e R S h q hw0 hi0 hf0 hn0 hg0 hC
-  have h6 : Derives Γ ((FormulaCodeRecursiveSyntax.singleCase 9 true w a b n).imp ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q))) := by
-    apply Derives.impI
-    let C := FormulaCodeRecursiveSyntax.singleCase 9 true w a b n
-    let Δ := Context.add C Γ
-    have hZ0 := ZFContext.add hZ C
-    have hw0 := add hw C
-    have hi0 := add hi C
-    have hf0 := add hf C
-    have hn0 := add hn C
-    have hg0 := add hg C
-    have hC : Derives Δ C := .hyp (Or.inl rfl)
-    exact single_case_iff hZ0 9 true (Or.inr (Or.inl ⟨rfl, rfl⟩)) w n mode depth P a b c e R S h q hw0 hi0 hf0 hn0 hg0 hC
-  have h7 : Derives Γ ((FormulaCodeRecursiveSyntax.singleCase 10 true w a b n).imp ((OriginalTransformRowSyntax.run 3 w mode depth P n q).iff (FormulaTransformProgramSyntax.run FormulaTransformProgramSyntax.formulaProgram w R S a b c e h n q))) := by
-    apply Derives.impI
-    let C := FormulaCodeRecursiveSyntax.singleCase 10 true w a b n
-    let Δ := Context.add C Γ
-    have hZ0 := ZFContext.add hZ C
-    have hw0 := add hw C
-    have hi0 := add hi C
-    have hf0 := add hf C
-    have hn0 := add hn C
-    have hg0 := add hg C
-    have hC : Derives Δ C := .hyp (Or.inl rfl)
-    exact single_case_iff hZ0 10 true (Or.inr (Or.inr ⟨rfl, rfl⟩)) w n mode depth P a b c e R S h q hw0 hi0 hf0 hn0 hg0 hC
-  exact .impE (disj_imp h0 (disj_imp h1 (disj_imp h2 (disj_imp h3 (disj_imp h4 (disj_imp h5 (disj_imp h6 h7))))))) hc
+  apply FormulaCodeCaseLogic.eliminate w n a b _ hc
+  · exact atomic_iff (ZFContext.add hZ _) w n mode depth P a b c e R S h q
+      (add hw _) (add hf _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
+  · intro tag advance valid
+    exact single_case_iff (ZFContext.add hZ _) tag advance valid w n mode depth P a b c e R S h q
+      (add hw _) (add hi _) (add hf _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
+  · intro kind
+    exact binary_case_iff (ZFContext.add hZ _) kind w n mode depth P a b c e R S h q
+      (add hw _) (add hi _) (add hf _) (add hn _) (add hg _) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.Internal.InstantiateFullFormulaProgram

@@ -18,10 +18,7 @@ theorem shift_head {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (k : Fin 4)
   obtain ty := SyntaxWeakenFreeOutput.target_type _ _ _ _ _ _ wy
   refine HenkinConditions.with_binary zf k w a B X Y ow tx ty _ ?_
   intro l Δ r v zfr move hv
-  have hw := of_eq (omega_rename _ r) (move ow)
-  have hx := of_eq (weakened_rename _ _ _ _ _ _ r) (move wx)
-  have hy := of_eq (weakened_rename _ _ _ _ _ _ r) (move wy)
-  have hn := of_eq (weakened_rename _ _ _ _ _ _ r) (move wn)
+  move_facts move with [ow => hw, wx => hx, wy => hy, wn => hn]
   have hty := SyntaxWeakenFreeOutput.source_type zfr _ _ _ _ _ _ hw hn
   have scope := Derives.conjR (FormulaCodeProperties.guards _ _ _ _ hty)
   have su := Derives.conjR (SyntaxWeakenFreeOutput.input_of_weakened zfr _ _ _ _ _ _ hw hn)

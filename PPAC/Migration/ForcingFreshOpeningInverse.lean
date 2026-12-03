@@ -1,5 +1,6 @@
 import PPAC.Migration.ForcingFreshBackground
-import PPAC.Migration.ForcingNestedGuardProof
+import PPAC.Migration.Internal.SyntaxWeakenFreeAtoms
+import PPAC.Migration.ForcingWeakenedOverwrite
 
 /-! Fresh opening of a one-bound-variable body: free weakening, actual
 InstantiateTop at fresh free0, then actual AbstractTop. Reuse original
@@ -20,21 +21,16 @@ def frame {m} (w z b A B t I J R S L M K H : Fin m) : Formula m :=
           ((IndexTermImageCodeSyntax.environment w I J R S A b A B).conj
             ((SyntaxTopCodedEnvironmentSyntax.instantiateCoded w z B A t L M).conj
               (SyntaxTopCodedEnvironmentSyntax.abstractCoded w z b A B K H))))))))
-theorem frame_rename {m l} (w z b A B t I J R S L M K H : Fin m) (ρ : Fin m → Fin l) :
-    (frame w z b A B t I J R S L M K H).rename ρ =
-      frame (ρ w) (ρ z) (ρ b) (ρ A) (ρ B) (ρ t) (ρ I) (ρ J) (ρ R) (ρ S) (ρ L) (ρ M) (ρ K) (ρ H) := by
-  simp only [frame, Formula.rename, omega_rename, empty_rename, successor_rename,
-    SyntaxVariableSyntax.code_rename, SyntaxIdentityMapSyntax.identityCode_rename,
-    SyntaxFreeShiftSyntax.shiftCode_rename, IndexTermImageCodeSyntax.environment_rename,
-    SyntaxTopCodedEnvironmentSyntax.instantiateCoded_rename, SyntaxTopCodedEnvironmentSyntax.abstractCoded_rename]
+derive_rename frame {m l} (w z b A B t I J R S L M K H) with ρ using
+  [Formula.rename, omega_rename, empty_rename, successor_rename, SyntaxVariableSyntax.code_rename,
+   SyntaxIdentityMapSyntax.identityCode_rename, SyntaxFreeShiftSyntax.shiftCode_rename,
+   IndexTermImageCodeSyntax.environment_rename, SyntaxTopCodedEnvironmentSyntax.instantiateCoded_rename,
+   SyntaxTopCodedEnvironmentSyntax.abstractCoded_rename]
 
 def path {m} (w z b A B R S L M K H x u v y : Fin m) : Formula m :=
   (substituted w R S A b A B x u).conj
     ((substituted w L M A B z B u v).conj (substituted w K H z B A b v y))
-theorem path_rename {m l} (w z b A B R S L M K H x u v y : Fin m) (ρ : Fin m → Fin l) :
-    (path w z b A B R S L M K H x u v y).rename ρ =
-      path (ρ w) (ρ z) (ρ b) (ρ A) (ρ B) (ρ R) (ρ S) (ρ L) (ρ M) (ρ K) (ρ H) (ρ x) (ρ u) (ρ v) (ρ y) := by
-  simp only [path, Formula.rename, substituted_rename]
+derive_rename path {m l} (w z b A B R S L M K H x u v y) with ρ using [Formula.rename, substituted_rename]
 
 private structure Inputs {m} (Γ : Context m) (w z b A B t I J R S L M K H x u v y : Fin m) : Prop where
   zf : ZFContext.Evidence Γ
@@ -219,8 +215,7 @@ theorem term_diagram {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     Derives Γ (ForcingTermDiagram.diagram w (four A A z A) (four b B B b)
       (four R L K R3) (four S M H S3)) := by
   apply OriginalUniversalBlock.intro_many 5
-  apply Derives.impI
-  let P := (ForcingTermDiagram.step (old 5 w) (four (old 5 A) (old 5 A) (old 5 z) (old 5 A))
+  assume_object P : (ForcingTermDiagram.step (old 5 w) (four (old 5 A) (old 5 A) (old 5 z) (old 5 A))
       (four (old 5 b) (old 5 B) (old 5 B) (old 5 b)) (four (old 5 R) (old 5 L) (old 5 K) (old 5 R3))
       (four (old 5 S) (old 5 M) (old 5 H) (old 5 S3)) 0 (slot 5 0) (slot 5 1)).conj
     ((ForcingTermDiagram.step (old 5 w) (four (old 5 A) (old 5 A) (old 5 z) (old 5 A))
@@ -232,8 +227,7 @@ theorem term_diagram {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
         (ForcingTermDiagram.step (old 5 w) (four (old 5 A) (old 5 A) (old 5 z) (old 5 A))
       (four (old 5 b) (old 5 B) (old 5 B) (old 5 b)) (four (old 5 R) (old 5 L) (old 5 K) (old 5 R3))
       (four (old 5 S) (old 5 M) (old 5 H) (old 5 S3)) 3 (slot 5 0) (slot 5 4))))
-  let Δ := Context.add P (raisedContext 5 Γ)
-  have hP : Derives Δ P := .hyp (Or.inl rfl)
+    in_context Δ := (raisedContext 5 Γ) with_fact hP
   have hf5 := of_eq (frame_rename w z b A B t I J R S L M K H (old 5)) (HornBinderRules.under_body 5 hf P)
   have hZ5 := HornBinderRules.zf_body 5 hZ P
   have h0 : Derives Δ (path (old 5 w) (old 5 z) (old 5 b) (old 5 A) (old 5 B)
@@ -316,33 +310,16 @@ theorem formula {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (of_eq (SyntaxMixedFormulaJudgmentSyntax.substituted_rename w K H z B A b V Q Fin.castSucc) (SourceLogic.under h2 E))
     (.hyp (Or.inl rfl))
 
-def sentence {m} (w z b A B t I J R S L M K H F U V Q : Fin m) : Source.Sentence :=
-  (((frame w z b A B t I J R S L M K H).conj
-    ((SyntaxMixedFormulaJudgmentSyntax.substituted w R S A b A B F U).conj
-      ((SyntaxMixedFormulaJudgmentSyntax.substituted w L M A B z B U V).conj
-        (SyntaxMixedFormulaJudgmentSyntax.substituted w K H z B A b V Q)))).imp (.equal Q F)).close
-theorem kernel_certificate {m} (w z b A B t I J R S L M K H F U V Q : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence w z b A B t I J R S L M K H F U V Q)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  exact formula (ZFContext.add (ZFContext.source_ZF m) _) w z b A B t I J R S L M K H F U V Q
-    (.conjL (.hyp (Or.inl rfl))) (.conjL (.conjR (.hyp (Or.inl rfl))))
-    (.conjL (.conjR (.conjR (.hyp (Or.inl rfl))))) (.conjR (.conjR (.conjR (.hyp (Or.inl rfl)))))
-
 def operationInput {m} (w z b A B t F U V Q : Fin m) : Formula m :=
   (omega w).conj ((empty z).conj ((successor A z).conj
     ((SyntaxVariableSyntax.code false w z t).conj
       ((SyntaxWeakenFreeSyntax.weakened w A b B F U).conj
         ((SyntaxTopFormulaSyntax.instantiated w z B A t U V).conj
           (SyntaxTopFormulaSyntax.abstracted w z b A B V Q))))))
-theorem operationInput_rename {m l} (w z b A B t F U V Q : Fin m) (ρ : Fin m → Fin l) :
-    (operationInput w z b A B t F U V Q).rename ρ =
-      operationInput (ρ w) (ρ z) (ρ b) (ρ A) (ρ B) (ρ t) (ρ F) (ρ U) (ρ V) (ρ Q) := by
-  simp only [operationInput, Formula.rename, omega_rename, empty_rename, successor_rename,
-    SyntaxVariableSyntax.code_rename, SyntaxWeakenFreeSyntax.weakened_rename,
-    SyntaxTopFormulaSyntax.instantiated_rename, SyntaxTopFormulaSyntax.abstracted_rename]
+derive_rename operationInput {m l} (w z b A B t F U V Q) with ρ using
+  [Formula.rename, omega_rename, empty_rename, successor_rename, SyntaxVariableSyntax.code_rename,
+   SyntaxWeakenFreeSyntax.weakened_rename, SyntaxTopFormulaSyntax.instantiated_rename,
+   SyntaxTopFormulaSyntax.abstracted_rename]
 
 private structure OpParams (m : Nat) where
   w : Fin m
@@ -383,12 +360,9 @@ private theorem at_operations {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) 
   apply HornBinderRules.eliminate_many 2 E _ he
   have hE : Derives Δ E := .hyp (Or.inl rfl)
   have hZ2 := HornBinderRules.zf_body 2 hZ E
-  have hi2 := of_eq (operationInput_rename p.w p.z p.b p.A p.B p.t p.F p.U p.V p.Q (old 2)) (HornBinderRules.under_body 2 hi E)
-  have hwk2 := of_eq (weakState_rename p I J (old 2)) (HornBinderRules.under_body 2 hwk E)
-  have hin2 := of_eq (SyntaxTopFormulaSyntax.instantiateState_rename p.w p.z p.B p.A p.t p.U p.V L M (old 2))
-    (HornBinderRules.under_body 2 hin E)
-  have hab2 := of_eq (SyntaxTopFormulaSyntax.abstractState_rename p.w p.z p.b p.A p.B p.V p.Q K H (old 2))
-    (HornBinderRules.under_body 2 hab E)
+  move_facts (HornBinderRules.under_body 2 · E) with [hi => hi2 : operationInput_rename, hwk => hwk2,
+    hin => hin2 : SyntaxTopFormulaSyntax.instantiateState_rename,
+    hab => hab2 : SyntaxTopFormulaSyntax.abstractState_rename]
   have hf : Derives Δ (frame (old 2 p.w) (old 2 p.z) (old 2 p.b) (old 2 p.A) (old 2 p.B) (old 2 p.t)
     (old 2 I) (old 2 J) (slot 2 0) (slot 2 1) (old 2 L) (old 2 M) (old 2 K) (old 2 H)) :=
     .conjI (.conjL hi2) (.conjI (.conjL (.conjR hi2)) (.conjI (.conjL (.conjR (.conjR hi2)))
@@ -441,27 +415,14 @@ theorem from_operations {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     ⟨old 2 w,old 2 z,old 2 b,old 2 A,old 2 B,old 2 t,old 2 F,old 2 U,old 2 V,old 2 Q⟩ (slot 2 0) (slot 2 1)
     (of_eq (operationInput_rename w z b A B t F U V Q (old 2)) (HornBinderRules.under_body 2 hi E)) (.hyp (Or.inl rfl))
 
-def operationSentence {m} (w z b A B t F U V Q : Fin m) : Source.Sentence :=
-  ((operationInput w z b A B t F U V Q).imp (.equal Q F)).close
-theorem operation_kernel_certificate {m} (w z b A B t F U V Q : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (operationSentence w z b A B t F U V Q)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  exact from_operations (ZFContext.add (ZFContext.source_ZF m) _) w z b A B t F U V Q (.hyp (Or.inl rfl))
-
 def input {m} (w z b A B t F U V : Fin m) : Formula m :=
   (omega w).conj ((empty z).conj ((successor A z).conj
     ((SyntaxVariableSyntax.code false w z t).conj
       ((SyntaxWeakenFreeSyntax.weakened w A b B F U).conj
         (SyntaxTopFormulaSyntax.instantiated w z B A t U V)))))
-theorem input_rename {m l} (w z b A B t F U V : Fin m) (ρ : Fin m → Fin l) :
-    (input w z b A B t F U V).rename ρ =
-      input (ρ w) (ρ z) (ρ b) (ρ A) (ρ B) (ρ t) (ρ F) (ρ U) (ρ V) := by
-  simp only [input, Formula.rename, omega_rename, empty_rename, successor_rename,
-    SyntaxVariableSyntax.code_rename, SyntaxWeakenFreeSyntax.weakened_rename,
-    SyntaxTopFormulaSyntax.instantiated_rename]
+derive_rename input {m l} (w z b A B t F U V) with ρ using
+  [Formula.rename, omega_rename, empty_rename, successor_rename, SyntaxVariableSyntax.code_rename,
+   SyntaxWeakenFreeSyntax.weakened_rename, SyntaxTopFormulaSyntax.instantiated_rename]
 private theorem with_abstract {m} {Γ : Context m} (w z b A B t F U V Q : Fin m)
     (hi : Derives Γ (input w z b A B t F U V))
     (ha : Derives Γ (SyntaxTopFormulaSyntax.abstracted w z b A B V Q)) :
@@ -488,10 +449,8 @@ theorem derive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z b A B t F 
     .conjI (.conjI hzN hbN) (.conjI ha (.conjR weakInput))
   have ht := SyntaxTopFormulaTyping.instantiate_target_type w z B A t U V inst
   have he := SyntaxTopFormulaExistence.abstract_exists hZ w z b A B V hw (.conjI hEnv ht)
-  let E := SyntaxTopFormulaSyntax.abstracted w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc V.castSucc (Fin.last m)
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) he
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
+  obtain_object hE : E := SyntaxTopFormulaSyntax.abstracted w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc V.castSucc (Fin.last m)
+    from he in Δ : Γ
   have hi1 := of_eq (input_rename w z b A B t F U V Fin.castSucc) (SourceLogic.under hi E)
   have eq := from_operations (ZFContext.under hZ E) w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc t.castSucc
     F.castSucc U.castSucc V.castSucc (Fin.last m)
@@ -502,79 +461,5 @@ theorem derive {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z b A B t F 
     Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
     (.eqSubst P eq (of_eq (by simp only [P, Formula.instantiate, SyntaxTopFormulaSyntax.abstracted_rename,
       Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]; rfl) hE))
-
-def deriveSentence {m} (w z b A B t F U V : Fin m) : Source.Sentence :=
-  ((input w z b A B t F U V).imp (SyntaxTopFormulaSyntax.abstracted w z b A B V F)).close
-theorem derive_kernel_certificate {m} (w z b A B t F U V : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (deriveSentence w z b A B t F U V)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  exact derive (ZFContext.add (ZFContext.source_ZF m) _) w z b A B t F U V (.hyp (Or.inl rfl))
-
-/-- Actual consumer of the accepted literal nested-body production.
-The actual original fresh INSTANCE into its K is computational input;
-the generated mode3 answer is identified with the actual parent body. -/
-theorem identify_nested {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
-    (w z b A B t F U G W M O Tail I K J : Fin m)
-    (hi : Derives Γ (input w z b A B t F U K))
-    (hd : Derives Γ (ForcingNestedGuardProof.data test w z b A B G W M O Tail I K J)) :
-    Derives Γ (.equal J F) :=
-  from_operations hZ w z b A B t F U K J
-    (with_abstract w z b A B t F U K J hi (.conjL (.conjR (.conjR hd))))
-
-private theorem single_body_subst {m} {Γ : Context m} (w F J P : Fin m)
-    (he : Derives Γ (.equal F J)) (hc : Derives Γ (SyntaxLogicalSyntax.singleCode 9 w F P)) :
-    Derives Γ (SyntaxLogicalSyntax.singleCode 9 w J P) := by
-  let X := SyntaxLogicalSyntax.singleCode 9 w.castSucc (Fin.last m) P.castSucc
-  exact of_eq (by simp only [X, Formula.instantiate, SyntaxLogicalSyntax.singleCode_rename,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (.eqSubst X he (of_eq (by simp only [X, Formula.instantiate, SyntaxLogicalSyntax.singleCode_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) hc))
-
-/-- Match the actual parent ALL constructor and transport the ORIGINAL
-generated conditional Root proof to that SAME parent code. This requires
-the actual native instance-to-K record, not an assumed code equality.
-Producing that record from the complete raw new-parent query remains the
-source modal consumer's obligation. -/
-theorem consume_nested {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
-    (w z b A B t F U G W M O Tail I K J Parent : Fin m)
-    (hi : Derives Γ (input w z b A B t F U K))
-    (hd : Derives Γ (ForcingNestedGuardProof.data test w z b A B G W M O Tail I K J))
-    (hc : Derives Γ (SyntaxLogicalSyntax.singleCode 9 w F Parent)) :
-    Derives Γ (InternalProofBackground.implication test w z b G Parent) := by
-  have he := identify_nested hZ test w z b A B t F U G W M O Tail I K J hi hd
-  have hJ := single_body_subst w F J Parent (eq_symm he) hc
-  have hp := Derives.conjR (Derives.conjR (Derives.conjR hd))
-  let E := (SyntaxLogicalSyntax.singleCode 9 w.castSucc J.castSucc (Fin.last m)).conj
-    (InternalProofBackground.implication test w.castSucc z.castSucc b.castSucc G.castSucc (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) hp
-  have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have eq := SyntaxLogicalFields.single_unique (ZFContext.under hZ E) 9 w.castSucc J.castSucc (Fin.last m) Parent.castSucc
-    (of_eq (omega_rename w Fin.castSucc) (SourceLogic.under (.conjL hi) E)) (.conjL hE)
-    (of_eq (SyntaxLogicalSyntax.singleCode_rename 9 w J Parent Fin.castSucc) (SourceLogic.under hJ E))
-  let P := InternalProofBackground.implication test w.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc G.castSucc.castSucc (Fin.last (m+1))
-  exact of_eq (by simp only [P, Formula.raise, Formula.instantiate, InternalProofBackground.implication_rename,
-    Fin.lastCases_last, Fin.lastCases_castSucc, id_eq])
-    (.eqSubst P eq (of_eq (by simp only [P, Formula.instantiate, InternalProofBackground.implication_rename,
-      Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]) (.conjR hE)))
-
-def consumeSentence {m} (target : Bool) (w z b A B t F U G W M O Tail I K J Parent : Fin m) : Source.Sentence :=
-  (((input w z b A B t F U K).conj
-    ((ForcingNestedGuardProof.data (OriginalAxiomCodeTest.test target) w z b A B G W M O Tail I K J).conj
-      (SyntaxLogicalSyntax.singleCode 9 w F Parent))).imp
-        (InternalProofBackground.implication (OriginalAxiomCodeTest.test target) w z b G Parent)).close
-theorem consume_kernel_certificate {m} (target : Bool) (w z b A B t F U G W M O Tail I K J Parent : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
-      (Translation.sentence (consumeSentence target w z b A B t F U G W M O Tail I K J Parent)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  exact consume_nested (ZFContext.add (ZFContext.source_ZF m) _) (OriginalAxiomCodeTest.test target)
-    w z b A B t F U G W M O Tail I K J Parent
-    (.conjL (.hyp (Or.inl rfl))) (.conjL (.conjR (.hyp (Or.inl rfl)))) (.conjR (.conjR (.hyp (Or.inl rfl))))
 
 end PPAC.Migration.ForcingFreshOpeningInverse

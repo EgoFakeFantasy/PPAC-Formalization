@@ -5,15 +5,9 @@ hypotheses are EXACTLY those of the actual finite-overlap placement consumer. -/
 import PPAC.Migration.ConstructionPlacementFreshness
 
 namespace PPAC.Migration.ConstructionPlacementExtensions
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (Small)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Difference (I A C : M.Carrier .set) : Prop :=
   ∀ x, (Project.FirstOrderSemantics.reduct M).mem x C ↔
@@ -275,17 +269,6 @@ theorem extend_permutation_off (hM : FirstOrder.Theory.Models M nativeZF)
   have hyz := ForcingConditionGraphs.function_unique hp.1.1 hxy hpz
   exact ((hD z).mp hz).2 ((hB z).mpr (Or.inl (hyz ▸ hyK)))
 
-/-- Pinned ConcreteSystem.I: the actual label set is Hartogs(mu).
-Its non-smallness is proved, rather than assumed as another parent input. -/
-theorem exists_labels (hM : FirstOrder.Theory.Models M nativeZF) (mu : M.Carrier .set) :
-    ∃ I, (Project.FirstOrderSemantics.reduct M).IsHartogsNumber (KuratowskiZF.interpretation hM) I mu ∧
-      ¬ Small I mu := by
-  have hZF := ModelTransfer.project_models_iff.mp hM
-  obtain ⟨I,hI⟩ := ExistingOrdinalEnumeration.exists_hartogsNumber_kernel hZF
-    (KuratowskiZF.interpretation hM) mu
-  exact ⟨I,hI,fun h => hI.not_cardinalLessOrEqual (ZF.modelsKP hZF)
-    ((ForcingSupportSize.native_small hM I mu).mp h)⟩
-
 def extendsF {m : Nat} (f p : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.imp
     (Project.Formula.orderedPairMem PureKuratowskiProject.convention (.bound 1) (.bound 0) (.bound f.succ.succ))
@@ -293,13 +276,6 @@ def extendsF {m : Nat} (f p : Fin m) : Project.Formula 1 m :=
 
 theorem extendsF_freeClosed {m : Nat} (f p : Fin m) : (extendsF f p).FreeClosed := by
   simp -implicitDefEqProofs [extendsF,Definitional.Formula.FreeClosed,Project.Formula.orderedPairMem_freeClosed]
-
-theorem extendsF_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (f p : Fin m) :
-    Project.Formula.satisfies env (extendsF f p) ↔ Extends (env.bound f) (env.bound p) := by
-  simp only [extendsF,Extends,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),Project.Term.eval_bound]
-  rfl
 
 def avoids {m : Nat} (K p v S : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.imp (.mem (.bound 1) (.bound v.succ.succ))
@@ -310,15 +286,6 @@ def avoids {m : Nat} (K p v S : Fin m) : Project.Formula 1 m :=
 
 theorem avoids_freeClosed {m : Nat} (K p v S : Fin m) : (avoids K p v S).FreeClosed := by
   simp -implicitDefEqProofs [avoids,Definitional.Formula.FreeClosed,Project.Formula.orderedPairMem_freeClosed]
-
-theorem avoids_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (K p v S : Fin m) :
-    Project.Formula.satisfies env (avoids K p v S) ↔
-      Avoids (env.bound K) (env.bound p) (env.bound v) (env.bound S) := by
-  simp only [avoids,Avoids,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_orderedPairMem_iff (KuratowskiZF.interpretation hM),Project.Term.eval_bound]
-  rfl
 
 def placement {m : Nat} (I S v K f mu : Fin m) : Project.Formula 1 m :=
   .imp (Project.Formula.subset (.bound S) (.bound I))
@@ -335,25 +302,6 @@ theorem placement_freeClosed {m : Nat} (I S v K f mu : Fin m) : (placement I S v
   simp -implicitDefEqProofs [placement,Definitional.Formula.FreeClosed,Project.Formula.subset,
     ProjectSyntax.freeClosed,extendsF_freeClosed,avoids_freeClosed]
 
-theorem placement_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (I S v K f mu : Fin m) :
-    Project.Formula.satisfies env (placement I S v K f mu) ↔
-      ((Project.FirstOrderSemantics.reduct M).MemberSubset (env.bound S) (env.bound I) →
-        (Project.FirstOrderSemantics.reduct M).MemberSubset (env.bound v) (env.bound I) →
-        (Project.FirstOrderSemantics.reduct M).MemberSubset (env.bound K) (env.bound I) →
-        Small (env.bound S) (env.bound mu) → Small (env.bound v) (env.bound mu) →
-        Small (env.bound K) (env.bound mu) →
-        ForcingSupportSize.Injection (env.bound S) (env.bound I) (env.bound f) →
-        ∃ p, ForcingConditionGraphs.Permutation (env.bound I) p ∧ Extends (env.bound f) p ∧
-          Avoids (env.bound K) p (env.bound v) (env.bound S)) := by
-  simp only [placement,Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_subset_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),
-    ForcingConditionGraphs.permutation_semantics (M := M),extendsF_semantics hM,avoids_semantics hM,
-    Project.Term.eval_bound]
-  rfl
-
 def constructionSentence : Project.Sentence where
   formula := Project.Formula.forallClosure 7
     (.imp (Project.Formula.isOmega (.bound 0))
@@ -363,117 +311,6 @@ def constructionSentence : Project.Sentence where
   freeClosed := by
     simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,
       Project.Formula.isInfiniteCardinal,ProjectSyntax.freeClosed,placement_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_neg_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),placement_semantics hM,Project.Term.eval_bound]
-  intro hw hMu hLarge hSSub hVSub hKSub hS hv hK hf
-  exact extend_permutation_off hM hChoice hw hMu hLarge hSSub hVSub hKSub hS hv hK
-    ((ForcingSupportSize.native_injection hM (bound 3) (bound 2) (bound 6)).mp hf)
-
-def labelsSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 1 (.existsE
-    (.conj (ConstructionSaturationIndex.hartogs (0 : Fin 1).succ 0)
-      (.neg (ProjectSyntax.encode id (ForcingSupportSize.small (0 : Fin 2) (0 : Fin 1).succ)))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ConstructionSaturationIndex.hartogs_freeClosed,
-      ProjectSyntax.freeClosed]
-
-theorem labels_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence labelsSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) labelsSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ConstructionSaturationIndex.hartogs_semantics hM,Project.Formula.satisfies_neg_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M)]
-  exact exists_labels hM (bound 0)
-
-theorem labels_kernel_certificate : FirstOrder.Derives nativeZF [] (Project.fo_sentence labelsSentence) :=
-  ModelTransfer.derives (fun _ hM => labels_models hM)
-
-/-- ONE actually constructed label set works for ALL internal placement
-inputs, not a separately supplied label set or one permutation chosen in Lean. -/
-def actualLabelsSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 2
-    (.imp (Project.Formula.isOmega (.bound 0))
-      (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound 0) (.bound 1))
-        (.existsE (.conj (ConstructionSaturationIndex.hartogs (1 : Fin 2).succ 0)
-          (.conj (.neg (ProjectSyntax.encode id (ForcingSupportSize.small (0 : Fin 3) (1 : Fin 2).succ)))
-            (.forallE (.forallE (.forallE (.forallE (placement 4 3 2 1 0 6))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,
-      Project.Formula.isInfiniteCardinal,ConstructionSaturationIndex.hartogs_freeClosed,
-      ProjectSyntax.freeClosed,placement_freeClosed]
-
-theorem actualLabels_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence actualLabelsSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) actualLabelsSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ConstructionSaturationIndex.hartogs_semantics hM,Project.Formula.satisfies_neg_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),Project.Formula.satisfies_forall_iff,
-    placement_semantics hM,Project.Term.eval_bound]
-  intro hw hMu
-  obtain ⟨I,hHartogs,hLarge⟩ := exists_labels hM (bound 1)
-  refine ⟨I,hHartogs,hLarge,?_⟩
-  intro S v K f hSSub hVSub hKSub hS hv hK hf
-  exact extend_permutation_off hM hChoice hw hMu hLarge hSSub hVSub hKSub hS hv hK
-    ((ForcingSupportSize.native_injection hM S I f).mp hf)
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative constructionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM constructionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) constructionSentence).mp (construction_models hL hChoice)
-
-theorem actualLabels_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative actualLabelsSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM actualLabelsSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) actualLabelsSentence).mp (actualLabels_models hL hChoice)
 
 end PPAC.Migration.ConstructionPlacementExtensions
 

@@ -12,33 +12,24 @@ theorem correct_zero {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z : Fi
   apply Derives.allI
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
   have lift {P : Formula m} (h : Derives Γ P) : Derives Δ P.raise.raise := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)
-  have hw2 : Derives Δ (omega w.castSucc.castSucc) := of_eq (by simp only [Formula.raise, omega_rename]) (lift hw)
-  have hz2 : Derives Δ (empty z.castSucc.castSucc) := of_eq (by simp only [Formula.raise, empty_rename]) (lift hz)
+  move_facts lift with [hw => hw2, hz => hz2 : empty_rename]
   exact ProjectionGetZeroIndex.checked_iff (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc)
     w.castSucc.castSucc (Fin.last m).castSucc z.castSucc.castSucc (Fin.last (m+1)) hw2 hz2
 
 theorem base {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 1 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) : Derives Γ (OmegaInductionSyntax.base ProjectionGetInductionSyntax.matrix ρ) := by
   simp only [OmegaInductionSyntax.base, ProjectionGetInductionSyntax.matrix_pred, paramsUp]
-  apply Derives.allI
-  apply Derives.impI
-  let B := empty (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
+  assume_object [1] B : empty (Fin.last m) in_context Δ := (Context.image Formula.raise Γ)
   have hw1 : Derives Δ (omega (ρ 0).castSucc) := of_eq (omega_rename (ρ 0) Fin.castSucc) (under hw B)
   exact correct_zero (ZFContext.under hZ B) _ _ hw1 (.hyp (Or.inl rfl))
 
 theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (ρ : Fin 1 → Fin m)
     (hw : Derives Γ (omega (ρ 0))) : Derives Γ (OmegaInductionSyntax.step ProjectionGetInductionSyntax.matrix ρ (ρ 0)) := by
   simp only [OmegaInductionSyntax.step, ProjectionGetInductionSyntax.matrix_pred, paramsUp]
-  apply Derives.allI
-  apply Derives.allI
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m).castSucc (ρ 0).castSucc.castSucc
-  let C := correct (ρ 0).castSucc.castSucc (Fin.last m).castSucc
-  let S := successor (Fin.last (m+1)) (Fin.last m).castSucc
-  let Δ := Context.add S (Context.add C (Context.add M (Context.image Formula.raise (Context.image Formula.raise Γ))))
+  assume_object [2] M : Formula.mem (Fin.last m).castSucc (ρ 0).castSucc.castSucc
+  assume_object C : correct (ρ 0).castSucc.castSucc (Fin.last m).castSucc
+  assume_object S : successor (Fin.last (m+1)) (Fin.last m).castSucc
+    in_context Δ := (Context.add C (Context.add M (Context.image Formula.raise (Context.image Formula.raise Γ))))
   have hZ2 := ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) M) C) S
   have hw2 : Derives Δ (omega (ρ 0).castSucc.castSucc) := by
     simpa only [Formula.raise, omega_rename] using add (add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc hw)) M) C) S
@@ -69,24 +60,5 @@ theorem checked_complete {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x 
     (hw : Derives Γ (omega w)) (hx : Derives Γ (.mem x w)) (hi : Derives Γ (.mem i w))
     (hy : Derives Γ (RawCodeGetSyntax.get w x i y)) : Derives Γ (ProjectionTraceSyntax.get w x i y) :=
   .impE (.conjR (checked_at_index hZ w x i y hw hi)) (.conjI hx hy)
-
-theorem checked_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y : Fin m) (hw : Derives Γ (omega w)) :
-    Derives Γ ((ProjectionTraceSyntax.get w x i y).iff
-      ((Formula.mem x w).conj ((Formula.mem i w).conj (RawCodeGetSyntax.get w x i y)))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    have hq : Derives (Context.add (ProjectionTraceSyntax.get w x i y) Γ) (ProjectionTraceSyntax.get w x i y) := .hyp (Or.inl rfl)
-    exact .conjI (ProjectionNodeFields.get_natural_at (ZFContext.add hZ _) w x i y 0 (add hw _) hq)
-      (.conjI (ProjectionNodeFields.get_natural_at (ZFContext.add hZ _) w x i y 1 (add hw _) hq) (checked_sound (ZFContext.add hZ _) w x i y (add hw _) hq))
-  · apply Derives.impI
-    have hB : Derives (Context.add ((Formula.mem x w).conj ((Formula.mem i w).conj (RawCodeGetSyntax.get w x i y))) Γ)
-        ((Formula.mem x w).conj ((Formula.mem i w).conj (RawCodeGetSyntax.get w x i y))) := .hyp (Or.inl rfl)
-    exact checked_complete (ZFContext.add hZ _) w x i y (add hw _) (.conjL hB) (.conjL (.conjR hB)) (.conjR (.conjR hB))
-
-theorem checked_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i y z : Fin m)
-    (hw : Derives Γ (omega w)) (hy : Derives Γ (ProjectionTraceSyntax.get w x i y))
-    (hz : Derives Γ (ProjectionTraceSyntax.get w x i z)) : Derives Γ (.equal y z) :=
-  RawCodeGetValues.unique hZ w x i y z hw (ProjectionNodeFields.get_natural_at hZ w x i y 1 hw hy)
-    (checked_sound hZ w x i y hw hy) (checked_sound hZ w x i z hw hz)
 
 end PPAC.Migration.Internal.ProjectionGetInduction

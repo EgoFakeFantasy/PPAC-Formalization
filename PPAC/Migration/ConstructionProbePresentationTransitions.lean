@@ -1,11 +1,10 @@
 /- Pinned ProbeGates.Path.transitions_from_adjacent.
 Reuse native IsOmega.induction on an explicit pure formula; no target cancellation. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbeIndexedGeneratorsSyntax
 
 namespace PPAC.Migration.ConstructionProbePresentationTransitions
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbePath
 open ConstructionProbeLiftHom (PreservesProducts)
 open ConstructionFractionOrder (NatLe)
@@ -13,11 +12,7 @@ open ConstructionBaseCostBound (natLeF natLeF_freeClosed natLeF_semantics)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Unit Associative)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Transport (factor f p mulN i j : M.Carrier .set) : Prop := ∀ d fd pi pj,
   Product factor i j d → PureKuratowski.PairMember M d fd f →
@@ -31,18 +26,10 @@ def transport {m : Nat} (factor f p mulN i j : Fin m) : Project.Formula 1 m :=
     p.succ.succ.succ.succ j.succ.succ.succ.succ 0)) (ProjectSyntax.encode id (ForcingDiagramOrder.product
     mulN.succ.succ.succ.succ 2 0 1))))))))))
 
-theorem transport_freeClosed {m : Nat} (factor f p mulN i j : Fin m) :
-    (transport factor f p mulN i j).FreeClosed := by
-  simp -implicitDefEqProofs [transport,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem transport_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (factor f p mulN i j : Fin m) :
-    Project.Formula.satisfies env (transport factor f p mulN i j) ↔
-      Transport (env.bound factor) (env.bound f) (env.bound p) (env.bound mulN) (env.bound i) (env.bound j) := by
-  simp only [transport,Transport,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M),KuratowskiZF.source_edge]
-  rfl
+interpret_project_formula transport {m} (factor f p mulN i j) ↔ Transport
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M), KuratowskiZF.source_edge]
 
 def Stage (w factor f p mulN j : M.Carrier .set) : Prop := ∀ i,
   (Project.FirstOrderSemantics.reduct M).mem i w → NatLe i j → Transport factor f p mulN i j
@@ -51,17 +38,9 @@ def stage {m : Nat} (w factor f p mulN j : Fin m) : Project.Formula 1 m :=
   .forallE (.imp (.mem (.bound 0) (.bound w.succ)) (.imp (natLeF 0 j.succ)
     (transport factor.succ f.succ p.succ mulN.succ 0 j.succ)))
 
-theorem stage_freeClosed {m : Nat} (w factor f p mulN j : Fin m) :
-    (stage w factor f p mulN j).FreeClosed := by
-  simp -implicitDefEqProofs [stage,Definitional.Formula.FreeClosed,natLeF_freeClosed,transport_freeClosed]
-
-theorem stage_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w factor f p mulN j : Fin m) :
-    Project.Formula.satisfies env (stage w factor f p mulN j) ↔
-      Stage (env.bound w) (env.bound factor) (env.bound f) (env.bound p) (env.bound mulN) (env.bound j) := by
-  simp only [stage,Stage,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,natLeF_semantics hM,transport_semantics hM]
-  rfl
+interpret_project_formula stage {m} (w factor f p mulN j) ↔ Stage
+  closed_with [natLeF_freeClosed, transport_freeClosed]
+  interpreted_with [natLeF_semantics hM, transport_semantics hM]
 
 def Adjacent (w factor f p mulN : M.Carrier .set) : Prop := ∀ i j,
   (Project.FirstOrderSemantics.reduct M).mem i w → (Project.FirstOrderSemantics.reduct M).mem j w →

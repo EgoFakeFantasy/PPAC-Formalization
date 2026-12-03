@@ -5,19 +5,13 @@ The certificate uses the existing internal L, without object Choice in nativeZF.
 import PPAC.Migration.ForcingEligibleMapFamily
 
 namespace PPAC.Migration.ForcingEligibleSystem
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingSupportSize (MapsTo Injection Small)
 open ForcingEligibleFamily (Data)
 open ForcingProductSymmetry (orderFormula)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem map_data (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
     {R : Formula (k+2)} {Hdom : Formula (k+1)} {env : Fin k → M.Carrier .set}
@@ -194,18 +188,6 @@ def identity {m : Nat} (objects maps : Fin m) : Project.Formula 1 m :=
   let a : Fin (m+4) := 0
   (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up objects) r Or)) (.imp (ProjectSyntax.encode id (PairSyntax.ordered z r r)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up maps) z a)) (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph Or a)))))))))
 
-theorem identity_freeClosed {m : Nat} (objects maps : Fin m) : (identity objects maps).FreeClosed := by
-  simp -implicitDefEqProofs [identity,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem identity_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (objects maps : Fin m) :
-    Project.Formula.satisfies env (identity objects maps) ↔
-      Identity (env.bound objects) (env.bound maps) := by
-  simp only [identity,Identity,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    KuratowskiZF.source_code,ForcingConditionGraphs.identityGraph_semantics (M := M)]
-  rfl
-
 def composition {m : Nat} (objects maps : Fin m) : Project.Formula 1 m :=
   let up : Fin m → Fin (m+12) := fun i => i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
   let r : Fin (m+12) := 11
@@ -222,18 +204,6 @@ def composition {m : Nat} (objects maps : Fin m) : Project.Formula 1 m :=
   let a02 : Fin (m+12) := 0
   (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up objects) r Or)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up objects) s Os)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up objects) t Ot)) (.imp (ProjectSyntax.encode id (PairSyntax.ordered z01 r s)) (.imp (ProjectSyntax.encode id (PairSyntax.ordered z12 s t)) (.imp (ProjectSyntax.encode id (PairSyntax.ordered z02 r t)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up maps) z01 a01)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up maps) z12 a12)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up maps) z02 a02)) (ProjectSyntax.encode id (ForcingConditionGraphs.compositionGraph Or a12 a01 a02)))))))))))))))))))))))
 
-theorem composition_freeClosed {m : Nat} (objects maps : Fin m) : (composition objects maps).FreeClosed := by
-  simp -implicitDefEqProofs [composition,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem composition_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (objects maps : Fin m) :
-    Project.Formula.satisfies env (composition objects maps) ↔
-      Composition (env.bound objects) (env.bound maps) := by
-  simp only [composition,Composition,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    KuratowskiZF.source_code,ForcingConditionGraphs.compositionGraph_semantics (M := M)]
-  rfl
-
 def injective {m : Nat} (objects maps : Fin m) : Project.Formula 1 m :=
   let up : Fin m → Fin (m+6) := fun i => i.succ.succ.succ.succ.succ.succ
   let r : Fin (m+6) := 5
@@ -243,18 +213,6 @@ def injective {m : Nat} (objects maps : Fin m) : Project.Formula 1 m :=
   let z : Fin (m+6) := 1
   let a : Fin (m+6) := 0
   (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up objects) r Or)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up objects) s Os)) (.imp (ProjectSyntax.encode id (PairSyntax.ordered z r s)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up maps) z a)) (ProjectSyntax.encode id (Source.SetLanguage.injection a Or Os))))))))))))
-
-theorem injective_freeClosed {m : Nat} (objects maps : Fin m) : (injective objects maps).FreeClosed := by
-  simp -implicitDefEqProofs [injective,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem injective_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (objects maps : Fin m) :
-    Project.Formula.satisfies env (injective objects maps) ↔
-      Injective (env.bound objects) (env.bound maps) := by
-  simp only [injective,Injective,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    KuratowskiZF.source_code,ForcingSupportSize.injection_semantics (M := M)]
-  rfl
 
 def intersection {m : Nat} (D objects maps : Fin m) : Project.Formula 1 m :=
   let up : Fin m → Fin (m+19) := fun i => i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
@@ -279,124 +237,10 @@ def intersection {m : Nat} (D objects maps : Fin m) : Project.Formula 1 m :=
   let y : Fin (m+19) := 0
   (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up objects) p OP)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up objects) s0 O0)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up objects) s1 O1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up objects) v OV)) (.imp (ProjectSyntax.encode id (PairSyntax.ordered z0 s0 v)) (.imp (ProjectSyntax.encode id (PairSyntax.ordered z1 s1 v)) (.imp (ProjectSyntax.encode id (PairSyntax.ordered zk0 p s0)) (.imp (ProjectSyntax.encode id (PairSyntax.ordered zk1 p s1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up maps) z0 a0)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up maps) z1 a1)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up maps) zk0 b0)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge (up maps) zk1 b1)) (.imp (ConstructionDiagramPlacements.rangeIntersection (up D) s0 s1 p) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge a0 x0 y)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge a1 x1 y)) (ProjectSyntax.encode id (ForcingLocalIntersection.result OP b0 b1 x0 x1))))))))))))))))))))))))))))))))))))
 
-theorem intersection_freeClosed {m : Nat} (D objects maps : Fin m) : (intersection D objects maps).FreeClosed := by
-  simp -implicitDefEqProofs [intersection,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionDiagramPlacements.rangeIntersection_freeClosed]
-
-theorem intersection_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D objects maps : Fin m) :
-    Project.Formula.satisfies env (intersection D objects maps) ↔
-      Intersection (env.bound D) (env.bound objects) (env.bound maps) := by
-  simp only [intersection,Intersection,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    KuratowskiZF.source_code,ConstructionDiagramPlacements.rangeIntersection_semantics hM,ForcingLocalIntersection.result_semantics (M := M)]
-  rfl
-
 def system {m : Nat} (D objects maps : Fin m) : Project.Formula 1 m :=
   .conj (ProjectSyntax.encode id (ForcingEligibleMapFamily.compatible objects maps))
     (.conj (identity objects maps) (.conj (composition objects maps)
       (.conj (injective objects maps) (intersection D objects maps))))
-
-theorem system_freeClosed {m : Nat} (D objects maps : Fin m) : (system D objects maps).FreeClosed := by
-  simp -implicitDefEqProofs [system,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    identity_freeClosed,composition_freeClosed,injective_freeClosed,intersection_freeClosed]
-
-theorem system_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D objects maps : Fin m) :
-    Project.Formula.satisfies env (system D objects maps) ↔
-      System (env.bound D) (env.bound objects) (env.bound maps) := by
-  simp only [system,System,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingEligibleMapFamily.compatible_semantics (M := M),
-    identity_semantics hM,composition_semantics hM,injective_semantics hM,intersection_semantics hM]
-  rfl
-
-def constructionSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa e mark H C incoming base I K B G F mul c t b labels nameBound g q Aq fixingQ E : Fin k) : Project.Sentence where
-  formula :=
-    let up : Fin k → Fin (k+5) := fun i => i.succ.succ.succ.succ.succ
-    let objImage : Fin (k+5) := 4
-    let objects : Fin (k+5) := 3
-    let S : Fin (k+5) := 2
-    let mapImage : Fin (k+5) := 1
-    let maps : Fin (k+5) := 0
-    Project.Formula.forallClosure k
-      (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu)) (.imp (ConstructionSaturationIndex.hartogs mu I) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu)) (.imp (ConstructionSaturationMergers.allMergers w history kappa) (.imp (ConstructionTowerHistory.row history kappa (rho 0) mul e mark H C incoming base kappa) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul e)) (.imp (ProjectSyntax.encode id (ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6))) (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.carrier I G)) (.imp (ProjectSyntax.encode id (ForcingSupportFilter.filter I G mu F)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn c K)) (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty t)) (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K c t b labels)) (.imp (ProjectSyntax.encode id (ForcingLabelBound.labelBound (rho 6) I K c t b nameBound)) (.imp (ProjectSyntax.encode id (ForcingLocalAtomic.cohenFilter (rho 3) g)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I)) (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) q Aq)) (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G Aq fixingQ)) (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho fixingQ E)) (.existsE (.existsE (.existsE (.existsE (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo objects (up (rho 4)) objImage)) (.conj (ProjectSyntax.encode id (ForcingEligibleFamily.family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) up (fun i => up (rho i)) (up G) (up F) (up mul) (up g) (up q) (up nameBound) (up labels) (up E) (up (rho 4)) objects)) (.conj (ProjectSyntax.encode id (ForcingEligibleMapFamily.arrows (up (rho 0)) (up mul) (up (rho 4)) S)) (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo maps S mapImage)) (.conj (ProjectSyntax.encode id (ForcingEligibleMapFamily.family (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) up (fun i => up (rho i)) (up G) (up F) (up mul) (up g) (up q) (up nameBound) (up labels) (up E) S maps)) (system (up (rho 0)) objects maps))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-      Project.Formula.isOmega,Project.Formula.isInfiniteCardinal,
-      ConstructionSaturationIndex.hartogs_freeClosed,ProjectSyntax.freeClosed,
-      ConstructionSaturationMergers.allMergers_freeClosed,ConstructionTowerHistory.row_freeClosed,
-      system_freeClosed]
-
-theorem construction_models {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa e mark H C incoming base I K B G F mul c t b labels nameBound g q Aq fixingQ E : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (constructionSentence rho w mu history kappa e mark H C incoming base I K B G F mul c t b labels nameBound g q Aq fixingQ E)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (constructionSentence rho w mu history kappa e mark H C incoming base I K B G F mul c t b labels nameBound g q Aq fixingQ E)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    ConstructionSaturationIndex.hartogs_semantics hM,
-    ForcingSupportSize.small_semantics (M := M),
-    ConstructionSaturationMergers.allMergers_semantics hM,
-    ConstructionTowerHistory.row_semantics hM,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLabelPermutations.carrier_semantics (M := M),
-    ForcingSupportFilter.filter_semantics (M := M),
-    ForcingConditionGraphs.functionOn_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M),
-    ForcingLabelSet.labelSet_semantics (M := M),
-    ForcingLabelBound.labelBound_semantics (M := M),
-    ForcingLocalAtomic.cohenFilter_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M),
-    ForcingSupportedNames.range_semantics (M := M),
-    ForcingLabelPermutations.fixing_semantics (M := M),
-    ForcingSupportedNames.supported_semantics (M := M),
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ForcingSupportSize.mapsTo_semantics (M := M),
-    ForcingEligibleFamily.family_semantics (M := M),
-    ForcingEligibleMapFamily.arrows_semantics (M := M),
-    ForcingEligibleMapFamily.family_semantics (M := M),
-    system_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),Project.Term.eval_bound]
-  intro hw hMu hI hD hMergers hRow hm hp hG hFilter hc ht hLabels hBound hg hq hRangeQ hFixQ hE
-  obtain ⟨objImage,objects,hObjMap,hObj⟩ := ForcingEligibleFamily.exists_family hM
-    (orderFormula (rho 0) mul) (ForcingPairUnion.domain rho G F) bound rho G F mul g q nameBound labels E I (rho 4)
-    hp.2.2.2.1
-  obtain ⟨S,hS⟩ := ForcingEligibleMapFamily.exists_arrows hM bound (rho 0) mul (rho 4)
-  obtain ⟨mapImage,maps,hMap,hMaps⟩ := ForcingEligibleMapFamily.exists_family hM bound rho G F mul
-    I K B w e g q nameBound labels E S hm hp hg hS
-  exact ⟨objImage,objects,S,mapImage,maps,hObjMap,hObj,hS,hMap,hMaps,
-    system_of_families hM hChoice bound rho G F mul
-      hw hMu hI hD hMergers hRow hm hp hG hFilter hc ht hLabels hBound hg hq hRangeQ hFixQ hE hObj hS hMaps⟩
-
-theorem construction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (w mu history kappa e mark H C incoming base I K B G F mul c t b labels nameBound g q Aq fixingQ E : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (constructionSentence rho w mu history kappa e mark H C incoming base I K B G F mul c t b labels nameBound g q Aq fixingQ E))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let zero := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => zero }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (constructionSentence rho w mu history kappa e mark H C incoming base I K B G F mul c t b labels nameBound g q Aq fixingQ E)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (constructionSentence rho w mu history kappa e mark H C incoming base I K B G F mul c t b labels nameBound g q Aq fixingQ E)).mp
-      (construction_models rho w mu history kappa e mark H C incoming base I K B G F mul c t b labels nameBound g q Aq fixingQ E hL hChoice)
 
 
 end PPAC.Migration.ForcingEligibleSystem

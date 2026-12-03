@@ -6,17 +6,11 @@ import PPAC.Migration.ForcingRelationGraphApplication
 import PPAC.Migration.ForcingCodeSelection
 
 namespace PPAC.Migration.ForcingAssignedRelation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingProductSymmetry (orderFormula)
 open ForcingRelationGraphApplication (actionAt)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def relation {k : Nat} (rho : Fin 7 → Fin k)
     (I G F mul q bound labels E w top K B zero Q labelMap bit : Fin k) (families : Fin 16 → Fin k) : Formula (k+3) :=
@@ -75,37 +69,5 @@ theorem regular (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   intro r hr hrp
   obtain ⟨s, _, hsr, hs⟩ := hd r hr hrp
   exact ⟨s, hsr, (relation_semantics hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit families s x y).mp hs⟩
-
-def lawsSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k) : Source.Sentence :=
-  ((ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one).imp
-    ((ForcingProductFamily.presentation (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).imp
-      ((ForcingRelationGraphForcing.monotone (orderFormula (rho 0) mul) (actionAt rho)
-        (relation rho I G F mul q bound labels E w top K B zero Q labelMap bit families) id (rho 6) G F).conj
-      ((ForcingRelationGraphForcing.congruent (orderFormula (rho 0) mul) (actionAt rho)
-        (relation rho I G F mul q bound labels E w top K B zero Q labelMap bit families) id (rho 6) G F).conj
-       (ForcingRelationGraphForcing.regular (orderFormula (rho 0) mul) (actionAt rho)
-        (relation rho I G F mul q bound labels E w top K B zero Q labelMap bit families) id (rho 6) G F))))).close
-
-theorem laws_models {k : Nat} (rho : Fin 7 → Fin k)
-    (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (lawsSentence rho I G F mul q bound labels E w top K B zero Q labelMap bit one families)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hm hp
-  have hm' := (ForcingDiagramPoset.leftCancelMonoid_semantics (M := M) env (rho 0) mul one).mp hm
-  have hp' := (ForcingProductFamily.presentation_semantics (M := M) env (rho 0) I K B w (rho 1) (rho 2) (rho 3) (rho 4) (rho 5) (rho 6)).mp hp
-  exact ⟨(ForcingRelationGraphForcing.monotone_semantics (M := M) env (orderFormula (rho 0) mul) (actionAt rho)
-      (relation rho I G F mul q bound labels E w top K B zero Q labelMap bit families) id (rho 6) G F).mpr (monotone hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit one families hm' hp'),
-    (ForcingRelationGraphForcing.congruent_semantics (M := M) env (orderFormula (rho 0) mul) (actionAt rho)
-      (relation rho I G F mul q bound labels E w top K B zero Q labelMap bit families) id (rho 6) G F).mpr (congruent hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit one families hm' hp'),
-    (ForcingRelationGraphForcing.regular_semantics (M := M) env (orderFormula (rho 0) mul) (actionAt rho)
-      (relation rho I G F mul q bound labels E w top K B zero Q labelMap bit families) id (rho 6) G F).mpr (regular hM env rho I G F mul q bound labels E w top K B zero Q labelMap bit one families hm' hp')⟩
-
-theorem laws_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I G F mul q bound labels E w top K B zero Q labelMap bit one : Fin k) (families : Fin 16 → Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (lawsSentence rho I G F mul q bound labels E w top K B zero Q labelMap bit one families)) :=
-  ModelTransfer.derives (fun _ hM => laws_models rho I G F mul q bound labels E w top K B zero Q labelMap bit one families hM)
 
 end PPAC.Migration.ForcingAssignedRelation

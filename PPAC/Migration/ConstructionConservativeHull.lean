@@ -2,14 +2,13 @@
 The actual subset is closed under products, specified ambient right factors,
 and ambient conditional joins. Restrict the existing multiplication graph and
 construct the literal inclusion; prove all four original conservation fields. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionProbePushoutSyntax
 import PPAC.Migration.ConstructionProbeGateCap
 import PPAC.Migration.ConstructionProbeSharedIntersections
 
 namespace PPAC.Migration.ConstructionConservativeHull
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ForcingSupportSize (MapsTo Injection)
@@ -19,11 +18,7 @@ open ConstructionBaseMonoid (Divides)
 open ConstructionProbeCones (JoinProperty)
 open ConstructionProbeSharedIntersections (ConditionalJoins)
 open ConstructionProbeConservative (Conservative)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def MulClosed (S mul : M.Carrier .set) : Prop := ∀ x y z,
   (Project.FirstOrderSemantics.reduct M).mem x S →
@@ -236,16 +231,10 @@ def mulClosed {m : Nat} (S mul : Fin m) : Project.Formula 1 m :=
       (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product mul.succ.succ.succ 2 1 0))
         (.mem (.bound 0) (.bound S.succ.succ.succ)))))))
 
-theorem mulClosed_freeClosed {m : Nat} (S mul : Fin m) : (mulClosed S mul).FreeClosed := by
-  simp -implicitDefEqProofs [mulClosed,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem mulClosed_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (S mul : Fin m) :
-    Project.Formula.satisfies env (mulClosed S mul) ↔ MulClosed (env.bound S) (env.bound mul) := by
-  simp only [mulClosed,MulClosed,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
+interpret_project_formula mulClosed {m} (S mul) ↔ MulClosed
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M)]
 
 def factorClosed {m : Nat} (S D mul : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.forallE (.imp (.mem (.bound 2) (.bound S.succ.succ.succ))
@@ -254,16 +243,10 @@ def factorClosed {m : Nat} (S D mul : Fin m) : Project.Formula 1 m :=
         (.imp (ProjectSyntax.encode id (ForcingDiagramOrder.product mul.succ.succ.succ 2 0 1))
           (.mem (.bound 0) (.bound S.succ.succ.succ))))))))
 
-theorem factorClosed_freeClosed {m : Nat} (S D mul : Fin m) : (factorClosed S D mul).FreeClosed := by
-  simp -implicitDefEqProofs [factorClosed,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem factorClosed_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (S D mul : Fin m) :
-    Project.Formula.satisfies env (factorClosed S D mul) ↔ FactorClosed (env.bound S) (env.bound D) (env.bound mul) := by
-  simp only [factorClosed,FactorClosed,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
+interpret_project_formula factorClosed {m} (S D mul) ↔ FactorClosed
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M)]
 
 def joinClosed {m : Nat} (S D mul : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.forallE (.imp (.mem (.bound 2) (.bound S.succ.succ.succ))
@@ -272,33 +255,19 @@ def joinClosed {m : Nat} (S D mul : Fin m) : Project.Formula 1 m :=
         (.imp (ConstructionProbeCones.joinProperty D.succ.succ.succ mul.succ.succ.succ 2 1 0)
           (.mem (.bound 0) (.bound S.succ.succ.succ))))))))
 
-theorem joinClosed_freeClosed {m : Nat} (S D mul : Fin m) : (joinClosed S D mul).FreeClosed := by
-  simp -implicitDefEqProofs [joinClosed,Definitional.Formula.FreeClosed,
-    ConstructionProbeCones.joinProperty_freeClosed]
-
-theorem joinClosed_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (S D mul : Fin m) :
-    Project.Formula.satisfies env (joinClosed S D mul) ↔ JoinClosed (env.bound S) (env.bound D) (env.bound mul) := by
-  simp only [joinClosed,JoinClosed,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,ConstructionProbeCones.joinProperty_semantics hM]
-  rfl
+interpret_project_formula joinClosed {m} (S D mul) ↔ JoinClosed
+  closed_with [ConstructionProbeCones.joinProperty_freeClosed]
+  interpreted_with [ConstructionProbeCones.joinProperty_semantics hM]
 
 def closure {m : Nat} (D mul e S : Fin m) : Project.Formula 1 m :=
   .conj (Project.Formula.subset (.bound S) (.bound D))
     (.conj (.mem (.bound e) (.bound S))
       (.conj (mulClosed S mul) (.conj (factorClosed S D mul) (joinClosed S D mul))))
 
-theorem closure_freeClosed {m : Nat} (D mul e S : Fin m) : (closure D mul e S).FreeClosed := by
-  simp -implicitDefEqProofs [closure,Definitional.Formula.FreeClosed,
-    mulClosed_freeClosed,factorClosed_freeClosed,joinClosed_freeClosed]
-
-theorem closure_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D mul e S : Fin m) :
-    Project.Formula.satisfies env (closure D mul e S) ↔
-      Closure (env.bound D) (env.bound mul) (env.bound e) (env.bound S) := by
-  simp only [closure,Closure,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_subset_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    mulClosed_semantics hM,factorClosed_semantics hM,joinClosed_semantics hM]
+interpret_project_formula closure {m} (D mul e S) ↔ Closure
+  closed_with [mulClosed_freeClosed, factorClosed_freeClosed, joinClosed_freeClosed]
+  interpreted_with [Project.Formula.satisfies_subset_iff, mulClosed_semantics hM, factorClosed_semantics hM,
+    joinClosed_semantics hM]
 
 def productGraph {m : Nat} (S mul G : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.forallE (.iff
@@ -307,15 +276,10 @@ def productGraph {m : Nat} (S mul G : Fin m) : Project.Formula 1 m :=
       (.conj (.mem (.bound 1) (.bound S.succ.succ.succ))
         (ProjectSyntax.encode id (ForcingDiagramOrder.product mul.succ.succ.succ 2 1 0)))))))
 
-theorem productGraph_freeClosed {m : Nat} (S mul G : Fin m) : (productGraph S mul G).FreeClosed := by
-  simp -implicitDefEqProofs [productGraph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem productGraph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (S mul G : Fin m) :
-    Project.Formula.satisfies env (productGraph S mul G) ↔ ProductGraph (env.bound S) (env.bound mul) (env.bound G) := by
-  simp only [productGraph,ProductGraph,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramOrder.product_semantics (M := M)]
-  rfl
+interpret_project_formula productGraph {m} (S mul G) ↔ ProductGraph
+  closed_with [ProjectSyntax.freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingDiagramOrder.product_semantics (M := M)]
 
 end PPAC.Migration.ConstructionConservativeHull

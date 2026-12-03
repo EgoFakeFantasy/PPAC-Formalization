@@ -13,9 +13,7 @@ theorem single_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Na
   let C := singleCaseBody tag advance w b f n
   let Δ := Context.add C (Context.image Formula.raise Γ)
   apply eliminate_single tag advance w b f n _ hs
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw C
-  have hc1 : Derives Δ (singleCode tag w.castSucc x.castSucc n.castSucc) := by
-    simpa only [Formula.raise, singleCode_rename] using under hc C
+  move_facts (under · C) with [hw => hw1, hc => hc1 : singleCode_rename]
   have hctx : Derives Δ (contexts w.castSucc b.castSucc f.castSucc) := by
     simpa only [Formula.raise, contexts_rename] using under (Derives.conjL hs) C
   have hC : Derives Δ C := .hyp (Or.inl rfl)
@@ -41,10 +39,7 @@ theorem binary_types {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : F
   let C := binaryCaseBody kind w b f n
   let Δ := Context.add C (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate_binary kind w b f n _ hs
-  have hw1 : Derives Δ (omega w.castSucc.castSucc) := by
-    simpa only [Formula.raise, omega_rename] using OrderedPairElimination.under_two hw C
-  have hc1 : Derives Δ (binaryCode kind w.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc n.castSucc.castSucc) := by
-    simpa only [Formula.raise, binaryCode_rename] using OrderedPairElimination.under_two hc C
+  move_facts (OrderedPairElimination.under_two · C) with [hw => hw1, hc => hc1 : binaryCode_rename]
   have hctx : Derives Δ (contexts w.castSucc.castSucc b.castSucc.castSucc f.castSucc.castSucc) := by
     simpa only [Formula.raise, contexts_rename] using OrderedPairElimination.under_two (Derives.conjL hs) C
   have hC : Derives Δ C := .hyp (Or.inl rfl)
@@ -66,18 +61,4 @@ theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin
     have hx := SyntaxConstructors.child_member (ZFContext.add hZ (binaryTypes w b f x y)) 2 (binaryTag kind) w (two x y) n 0 (add hw _) (add hc _)
     have hy := SyntaxConstructors.child_member (ZFContext.add hZ (binaryTypes w b f x y)) 2 (binaryTag kind) w (two x y) n 1 (add hw _) (add hc _)
     exact intro_binary kind w b f x y n (.conjL ht) (.conjI (add hc _) (.conjI hx (.conjI hy (.conjR ht))))
-
-theorem quantified_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (universal : Bool) (w b f x n k : Fin m)
-    (hw : Derives Γ (omega w)) (hc : Derives Γ (singleCode (quantifierTag universal) w x n)) (hk : Derives Γ (successor k b)) :
-    Derives Γ ((singleCase (quantifierTag universal) true w b f n).iff ((contexts w b f).conj (formulaCode w x k f))) := by
-  have hh := single_iff hZ (quantifierTag universal) true w b f x n hw hc
-  have ha := FormulaCodeBranchSyntax.at_successor hZ w x b f k hk
-  apply Derives.conjI
-  · apply Derives.impI
-    have ht := Derives.impE (add (.conjL hh) (singleCase (quantifierTag universal) true w b f n)) (.hyp (Or.inl rfl))
-    exact .conjI (.conjL ht) (.impE (add (.conjL ha) _) (.conjR ht))
-  · apply Derives.impI
-    have ht : Derives (Context.add ((contexts w b f).conj (formulaCode w x k f)) Γ)
-        ((contexts w b f).conj (formulaCode w x k f)) := .hyp (Or.inl rfl)
-    exact .impE (add (.conjR hh) _) (.conjI (.conjL ht) (.impE (add (.conjR ha) _) (.conjR ht)))
 end PPAC.Migration.Internal.FormulaCodeBranchTyping

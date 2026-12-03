@@ -19,9 +19,7 @@ theorem fields_rename {m j} (w R S k n q : Fin m) (ρ : Fin m → Fin j) :
     (fields w R S k n q).rename ρ = fields (ρ w) (ρ R) (ρ S) (ρ k) (ρ n) (ρ q) := by
   simp only [fields, Formula.rename, field_rename, TermTransformProgramSyntax.run_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem mapped_rename {m j} (w R S k c d n q : Fin m) (ρ : Fin m → Fin j) :
-    (mapped w R S k c d n q).rename ρ = mapped (ρ w) (ρ R) (ρ S) (ρ k) (ρ c) (ρ d) (ρ n) (ρ q) := by
-  simp only [mapped, Formula.rename, SyntaxMixedImageCodeSyntax.termList_rename, fields_rename]
+derive_rename mapped {m j} (w R S k c d n q) with ρ using [Formula.rename, SyntaxMixedImageCodeSyntax.termList_rename, fields_rename]
 
 theorem fields_at {m} {Γ : Context m} (w R S k n q i x y : Fin m)
     (hf : Derives Γ (fields w R S k n q)) (hi : Derives Γ (.mem i k))

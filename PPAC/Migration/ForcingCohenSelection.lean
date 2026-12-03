@@ -4,9 +4,7 @@ its covariance is derived from the existing full product action graph. -/
 import PPAC.Migration.ForcingOrdinalRoot
 
 namespace PPAC.Migration.ForcingCohenSelection
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ReplacementPredicates (paramsUp rel)
 open ForcingMapConditions (MapRel)
@@ -15,11 +13,7 @@ open ForcingSupportingRoot (Code code)
 open ForcingCohenConditions (Condition)
 open ForcingSupportSize (Injection)
 open ForcingOrdinalFixed (Fixed FixedFamily)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Source typed witnesses become actual internal condition/diagram predicates. -/
 def Lift {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set)
@@ -160,91 +154,5 @@ theorem covariant_semantics (hM : FirstOrder.Theory.Models M nativeZF) {n m : Na
     ForcingCohenConditions.condition_semantics (M := M),ConstructionCohenCompatibility.moved_semantics hM,
     ForcingMapConditions.rel_semantics (M := M)]
   rfl
-
-/-- Both the coe equation and derived covariance, not an assumed invariant. -/
-def liftSentence {n m : Nat} (R : Formula (n+2)) (rp : Fin n → Fin m) (ra : Fin 7 → Fin m)
-    (I K B w H X a z d s : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp
-    (ProjectSyntax.encode id (ForcingProductFamily.presentation (ra 0) I K B w (ra 1) (ra 2) (ra 3) (ra 4) (ra 5) (ra 6)))
-    (.imp (covariant R rp (ra 2) w H X) (.conj
-      (ProjectSyntax.encode id (ForcingOrdinalFixed.invariant (liftRelation R rp (ra 0) I (ra 2) w) id ra H X))
-      (ProjectSyntax.encode id ((ForcingCohenConditions.condition (ra 2) w d).imp
-        ((Source.SetLanguage.injection s (ra 0) I).imp ((code z d s).imp
-          ((lift R rp (ra 0) I (ra 2) w a z).iff (rel R rp a d)))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,covariant_freeClosed]
-
-theorem lift_models {n m : Nat} (R : Formula (n+2)) (rp : Fin n → Fin m) (ra : Fin 7 → Fin m)
-    (I K B w H X a z d s : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (liftSentence R rp ra I K B w H X a z d s)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),covariant_semantics hM,
-    ForcingProductFamily.presentation_semantics (M := M),ForcingOrdinalFixed.invariant_semantics (M := M),
-    Source.Formula.iff,Formula.Realize,ForcingCohenConditions.condition_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M),ForcingSupportingRoot.code_semantics (M := M),
-    lift_semantics (M := M),ForcingMapConditions.rel_semantics (M := M)]
-  intro hp hR
-  refine ⟨lift_invariant hM R rp env ra I w hp hR,?_⟩
-  intro hd hs hz
-  have he := lift_coe (R := R) (env := fun j => env (rp j)) (a := env a) hd hs hz
-  exact ⟨he.mp,he.mpr⟩
-
-theorem lift_kernel_certificate {n m : Nat} (R : Formula (n+2)) (rp : Fin n → Fin m) (ra : Fin 7 → Fin m)
-    (I K B w H X a z d s : Fin m) : FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (liftSentence R rp ra I K B w H X a z d s)) :=
-  ModelTransfer.derives (fun _ hM => lift_models R rp ra I K B w H X a z d s hM)
-
-
-def context {m : Nat} (ra : Fin 7 → Fin m) (I K B w G F H : Fin m) : Formula m :=
-  (ForcingProductFamily.presentation (ra 0) I K B w (ra 1) (ra 2) (ra 3) (ra 4) (ra 5) (ra 6)).conj
-    ((ForcingLabelPermutations.carrier I G).conj ((ForcingNormalFilter.normal I G F).conj
-      ((ForcingConjugationGraph.subgroup I G H).conj (Formula.mem H F))))
-
-/-- The generated graph and type, with the source Cohen predicate as input. -/
-def constructionSentence {n m : Nat} (R : Formula (n+2)) (rp : Fin n → Fin m) (ra : Fin 7 → Fin m)
-    (I K B w G F H X order : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp
-    (covariant R rp (ra 2) w H X) (.imp
-    (ProjectSyntax.encode id (context ra I K B w G F H)) (.imp
-    (Project.Formula.isSetCodedWellOrder PureKuratowskiProject.convention (.bound order) (.bound X))
-    (.existsE (.existsE (.conj
-      (ProjectSyntax.encode id (ForcingOrdinalRanks.ranks (liftRelation R rp (ra 0) I (ra 2) w)
-        (fun j => j.succ.succ) X.succ.succ order.succ.succ (ra 6).succ.succ 1)) (.conj
-      (ProjectSyntax.encode id (ForcingCollectedName.collected (liftRelation R rp (ra 0) I (ra 2) w)
-        (fun j => j.succ.succ) X.succ.succ 1 (ra 6).succ.succ 0)) (.conj
-      (ProjectSyntax.encode id (ForcingOrdinalFixed.fixedFamily (fun j => (ra j).succ.succ)
-        G.succ.succ F.succ.succ H.succ.succ X.succ.succ 1))
-      (ProjectSyntax.encode id (ForcingOrdinalFixed.fixed (fun j => (ra j).succ.succ)
-        G.succ.succ F.succ.succ H.succ.succ 0))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,covariant_freeClosed]
-
-theorem construction_models {n m : Nat} (R : Formula (n+2)) (rp : Fin n → Fin m) (ra : Fin 7 → Fin m)
-    (I K B w G F H X order : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence R rp ra I K B w G F H X order)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_isSetCodedWellOrder_iff (KuratowskiZF.interpretation hM),Project.Term.eval_bound,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    covariant_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    context,Formula.Realize,ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLabelPermutations.carrier_semantics (M := M),ForcingNormalFilter.normal_semantics (M := M),
-    ForcingConjugationGraph.subgroup_semantics (M := M),ForcingOrdinalRanks.ranks_semantics (M := M),
-    ForcingCollectedName.collected_semantics (M := M),ForcingOrdinalFixed.fixedFamily_semantics (M := M),
-    ForcingOrdinalFixed.fixed_semantics (M := M)]
-  rintro hR ⟨hp,hG,hF,hH,hHF⟩ hOrder
-  exact exists_fixed_ranks hM R rp env ra I w hp hG hF hH hHF hR hOrder
-
-theorem construction_kernel_certificate {n m : Nat} (R : Formula (n+2)) (rp : Fin n → Fin m) (ra : Fin 7 → Fin m)
-    (I K B w G F H X order : Fin m) : FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (constructionSentence R rp ra I K B w G F H X order)) :=
-  ModelTransfer.derives (fun _ hM => construction_models R rp ra I K B w G F H X order hM)
 
 end PPAC.Migration.ForcingCohenSelection

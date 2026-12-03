@@ -1,3 +1,4 @@
+import PPAC.Migration.ObtainObject
 import PPAC.Migration.UnorderedPairLogic
 
 /-! 三次对象配对构造原Kuratowski有序对；没有宿主配对函数。 -/
@@ -17,19 +18,13 @@ theorem exists_pair {m} {Γ : Context m} (x y : Fin m)
     (hpair : Derives Γ (Source.SetLanguage.pairing.rename Fin.elim0)) :
     Derives Γ (orderedExists x y) := by
   have heS := pairing_instance x x hpair
-  let S := pair (Fin.last m) x.castSucc x.castSucc
-  let Γs := Context.add S (Context.image Formula.raise Γ)
-  change Derives Γ (.ex S) at heS
-  apply Derives.exE (p := S) heS
+  obtain_object [change] S := pair (Fin.last m) x.castSucc x.castSucc from heS in Γs : Γ
   have resultS : Derives Γs (orderedExists x.castSucc y.castSucc) := by
     have hs : Derives Γs S := .hyp (Or.inl rfl)
     have hpairS : Derives Γs (Source.SetLanguage.pairing.rename Fin.elim0) := by
       simpa only [Formula.raise, closed_rename] using under hpair S
     have heT := pairing_instance x.castSucc y.castSucc hpairS
-    let T := pair (Fin.last (m+1)) x.castSucc.castSucc y.castSucc.castSucc
-    let Γt := Context.add T (Context.image Formula.raise Γs)
-    change Derives Γs (.ex T) at heT
-    apply Derives.exE (p := T) heT
+    obtain_object [change] T := pair (Fin.last (m+1)) x.castSucc.castSucc y.castSucc.castSucc from heT in Γt : Γs
     have resultT : Derives Γt (orderedExists x.castSucc.castSucc y.castSucc.castSucc) := by
       have hsT : Derives Γt (pair (Fin.last m).castSucc x.castSucc.castSucc x.castSucc.castSucc) := by
         simpa only [Formula.raise, S, pair_rename] using under hs T
@@ -37,10 +32,8 @@ theorem exists_pair {m} {Γ : Context m} (x y : Fin m)
       have hpairT : Derives Γt (Source.SetLanguage.pairing.rename Fin.elim0) := by
         simpa only [Formula.raise, closed_rename] using under hpairS T
       have heP := pairing_instance (Fin.last m).castSucc (Fin.last (m+1)) hpairT
-      let P := pair (Fin.last (m+2)) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc
-      let Γp := Context.add P (Context.image Formula.raise Γt)
-      change Derives Γt (.ex P) at heP
-      apply Derives.exE (p := P) heP
+      obtain_object [change] P := pair (Fin.last (m+2)) (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc
+        from heP in Γp : Γt
       have resultP : Derives Γp (orderedExists x.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc) := by
         have hsP : Derives Γp (pair (Fin.last m).castSucc.castSucc
             x.castSucc.castSucc.castSucc x.castSucc.castSucc.castSucc) := by

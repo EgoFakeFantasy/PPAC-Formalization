@@ -4,46 +4,14 @@ PowerName bound/atomic forcing equations; no rank or support restriction. -/
 import PPAC.Migration.ForcingLabelSet
 
 namespace PPAC.Migration.ForcingLabelBound
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ForcingLabelNames (Label)
 open ForcingLabelSet (LabelSet)
 open ForcingPowerName (Bound Subset SubsetF)
-open ForcingAtomicRelations (Forces)
 open ForcingMapConditions (MapRel)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1600000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
-
-/-- Source-language adapter for the existing, unchanged PowerName.Bound. -/
-def bound {k : Nat} (W sigma B : Fin k) : Formula k :=
-  .all ((Formula.mem (Fin.last k) B.castSucc).iff (.ex (.ex (.ex
-    ((Source.SetLanguage.edge sigma.castSucc.castSucc.castSucc.castSucc
-      (Fin.last (k+1)).castSucc.castSucc (Fin.last (k+2)).castSucc).conj
-      ((Formula.mem (Fin.last (k+3)) W.castSucc.castSucc.castSucc.castSucc).conj
-        (PairSyntax.ordered (Fin.last k).castSucc.castSucc.castSucc
-          (Fin.last (k+1)).castSucc.castSucc (Fin.last (k+3)))))))))
-
-theorem bound_semantics {k : Nat} (env : Fin k → M.Carrier .set) (W sigma B : Fin k) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (bound W sigma B) ↔
-      Bound (env W) (env sigma) (env B) := by
-  simp only [bound,Bound,Source.Formula.iff,Formula.Realize,KuratowskiZF.source_edge,KuratowskiZF.source_code,
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h z => ⟨fun hz => by
-    obtain ⟨child,c,p,he,hp,hcode⟩ := (h z).1 hz
-    exact ⟨child,c,he,p,hp,hcode⟩,fun hz => by
-      obtain ⟨child,c,he,p,hp,hcode⟩ := hz
-      exact (h z).2 ⟨child,c,p,he,hp,hcode⟩⟩,
-    fun h z => ⟨fun hz => by
-      obtain ⟨child,c,he,p,hp,hcode⟩ := (h z).mp hz
-      exact ⟨child,c,p,he,hp,hcode⟩,fun hz => by
-        obtain ⟨child,c,p,he,hp,hcode⟩ := hz
-        exact (h z).mpr ⟨child,c,he,p,hp,hcode⟩⟩⟩
 
 def Entry (W I K c t b z : M.Carrier .set) : Prop :=
   ∃ child j p, (Project.FirstOrderSemantics.reduct M).mem j I ∧ Label W K c t j b child ∧
@@ -134,55 +102,5 @@ theorem normalized_subset (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
   obtain ⟨_,j,hj,hl⟩ := (edge_bound hM hb child d).mp heB
   exact ⟨s,child,t,hsW,hsr,ht,(ForcingLabelSet.edge_labelSet hM hs child t).mpr ⟨rfl,j,hj,hl⟩,
     hTop s hsW,heq⟩
-
-def equationSentence : Source.Sentence :=
-  ((ForcingLabelSet.labelSet (0 : Fin 8) 1 2 3 4 5 6).imp
-    ((bound 0 6 7).iff (labelBound 0 1 2 3 4 5 7))).close
-
-theorem equation_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence equationSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hs
-  have h := bound_iff (B := env 7) hM ((ForcingLabelSet.labelSet_semantics (M := M) env 0 1 2 3 4 5 6).mp hs)
-  exact ⟨fun hb => (labelBound_semantics (M := M) env 0 1 2 3 4 5 7).mpr
-    (h.mp ((bound_semantics (M := M) env 0 6 7).mp hb)),
-    fun hb => (bound_semantics (M := M) env 0 6 7).mpr
-      (h.mpr ((labelBound_semantics (M := M) env 0 1 2 3 4 5 7).mp hb))⟩
-
-theorem equation_kernel_certificate :
-    FirstOrder.Derives nativeZF [] (Translation.sentence equationSentence) :=
-  ModelTransfer.derives (fun _ hM => equation_models hM)
-
-def subsetSentence {k : Nat} (rho : Fin 7 → Fin k)
-    (I K c t b sigma B nu p G F mul : Fin k) : Source.Sentence :=
-  ((ForcingLabelSet.labelSet (rho 6) I K c t b sigma).imp
-    ((labelBound (rho 6) I K c t b B).imp
-      ((Source.SetLanguage.subset nu B).imp
-        ((ForcingWithTopCarrier.empty t).imp
-          ((Formula.mem t (rho 6)).imp
-            (ForcingPowerName.subsetF (ForcingProductSymmetry.orderFormula (rho 0) mul)
-              (ForcingPairUnion.domain rho G F) id (rho 6) p nu sigma)))))).close
-
-theorem subset_models {k : Nat} (rho : Fin 7 → Fin k)
-    (I K c t b sigma B nu p G F mul : Fin k) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (subsetSentence rho I K c t b sigma B nu p G F mul)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hs hb hn ht htW
-  apply (ForcingPowerName.subsetF_semantics (M := M) env (ForcingProductSymmetry.orderFormula (rho 0) mul)
-    (ForcingPairUnion.domain rho G F) id (rho 6) p nu sigma).mpr
-  exact normalized_subset hM (ForcingProductSymmetry.orderFormula (rho 0) mul)
-    (ForcingPairUnion.domain rho G F) env
-    ((ForcingLabelSet.labelSet_semantics (M := M) env (rho 6) I K c t b sigma).mp hs)
-    ((labelBound_semantics (M := M) env (rho 6) I K c t b B).mp hb)
-    ((ForcingLabelPermutations.subset_semantics (M := M) env nu B).mp hn) htW
-    (fun q _ => (ForcingProductSymmetry.orderFormula_semantics env (rho 0) mul q (env t)).mpr
-      (Or.inl ((ForcingWithTopCarrier.empty_semantics (M := M) env t).mp ht)))
-
-theorem subset_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k)
-    (I K c t b sigma B nu p G F mul : Fin k) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (subsetSentence rho I K c t b sigma B nu p G F mul)) :=
-  ModelTransfer.derives (fun _ hM => subset_models rho I K c t b sigma B nu p G F mul hM)
 
 end PPAC.Migration.ForcingLabelBound

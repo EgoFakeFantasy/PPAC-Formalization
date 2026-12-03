@@ -4,16 +4,13 @@ The new tower uses exactly stage(i) sup retained in the SAME terminal monoid. -/
 import PPAC.Migration.ConstructionFutureTower
 
 namespace PPAC.Migration.ConstructionReordered
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionSelectedCellRestriction (Base)
 open ConstructionUnionPushout (Square base_inclusion)
 open ConstructionConservativeHull (Closure ProductGraph)
 open ConstructionCellRestriction (Stages Cell Attachment)
 open ConstructionFutureFamily (CutAt Suprema Products)
 open ConstructionFirstAppearance (Timeline Cover NewAt Index)
-open ConstructionIntermediate (Sup)
 open ConstructionRealCuts (Subset)
 open ConstructionProbePushout (Hom)
 open ConstructionProbeConservative (Conservative)
@@ -21,12 +18,8 @@ open ForcingConditionGraphs (function_unique function_input)
 open ForcingSupportSize (Injection)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ConstructionProbeSharedIntersections (ConditionalJoins)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Read the actual image isomorphism using the existing inverse_hom. -/
 theorem attachment_image (hM : FirstOrder.Theory.Models M nativeZF)
@@ -297,60 +290,6 @@ theorem construction (hM : FirstOrder.Theory.Models M nativeZF)
   · intro D hbotD hD
     exact ConstructionFutureTower.bottom hM hT.2.1 hF hT.2.2.1 hRet hbotD hD
 
-def stepsFormula {m : Nat} (w zero V GV e I R futures : Fin m) : Project.Formula 1 m :=
-  (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.forallE (.imp (.disj (Project.Formula.extensionalEq (.bound 9) (.bound 8)) (ConstructionFirstAppearance.cover I.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9 8)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge futures.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 9 7)) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge futures.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 8 6)) (.imp (ConstructionSelectedCellRestriction.baseFormula V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 7 5 3 1) (.imp (ConstructionSelectedCellRestriction.baseFormula V.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ GV.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 6 4 2 0) (.disj (Project.Formula.extensionalEq (.bound 7) (.bound 6)) (ConstructionCellRestriction.attachmentFormula w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 7 3 e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ 6 2)))))))))))))))))
-
-theorem stepsFormula_freeClosed {m : Nat} (w zero V GV e I R futures : Fin m) :
-    (stepsFormula w zero V GV e I R futures).FreeClosed := by
-  simp -implicitDefEqProofs [stepsFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    Project.Formula.extensionalEq,ConstructionFirstAppearance.cover_freeClosed,
-    ConstructionSelectedCellRestriction.baseFormula_freeClosed,ConstructionCellRestriction.attachmentFormula_freeClosed]
-
-theorem stepsFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w zero V GV e I R futures : Fin m) :
-    Project.Formula.satisfies env (stepsFormula w zero V GV e I R futures) ↔ Steps hM (env.bound w) (env.bound zero) (env.bound V) (env.bound GV) (env.bound e) (env.bound I) (env.bound R) (env.bound futures) := by
-  simp only [stepsFormula,Steps,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_disj_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ConstructionFirstAppearance.cover_semantics hM,ConstructionSelectedCellRestriction.baseFormula_semantics hM,ConstructionCellRestriction.attachmentFormula_semantics hM]
-  rfl
-
-def resultFormula {m : Nat} (w zero V GV e I R bottom top S retained futures muls : Fin m) : Project.Formula 1 m :=
-  (.conj (ConstructionFutureFamily.supremaFormula I V GV e retained S futures) (.conj (ConstructionFutureFamily.productsFormula I GV futures muls) (.conj (ConstructionCellRestriction.stages V GV e futures) (.conj (ConstructionFirstAppearance.timeline V I R bottom futures) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge futures top V)) (.conj (stepsFormula w zero V GV e I R futures) (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge S.succ bottom.succ 0)) (.imp (Project.Formula.subset (.bound 0) (.bound retained.succ)) (ProjectSyntax.encode id (Source.SetLanguage.edge futures.succ bottom.succ retained.succ)))))))))))
-
-theorem resultFormula_freeClosed {m : Nat} (w zero V GV e I R bottom top S retained futures muls : Fin m) :
-    (resultFormula w zero V GV e I R bottom top S retained futures muls).FreeClosed := by
-  simp -implicitDefEqProofs [resultFormula,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    Project.Formula.subset,stepsFormula_freeClosed,ConstructionFutureFamily.supremaFormula_freeClosed,ConstructionFutureFamily.productsFormula_freeClosed,ConstructionCellRestriction.stages_freeClosed,ConstructionFirstAppearance.timeline_freeClosed]
-
-theorem resultFormula_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w zero V GV e I R bottom top S retained futures muls : Fin m) :
-    Project.Formula.satisfies env (resultFormula w zero V GV e I R bottom top S retained futures muls) ↔ Result hM (env.bound w) (env.bound zero) (env.bound V) (env.bound GV) (env.bound e) (env.bound I) (env.bound R) (env.bound bottom) (env.bound top) (env.bound S) (env.bound retained) (env.bound futures) (env.bound muls) := by
-  simp only [resultFormula,Result,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    stepsFormula_semantics hM,ConstructionFutureFamily.supremaFormula_semantics hM,ConstructionFutureFamily.productsFormula_semantics hM,ConstructionCellRestriction.stages_semantics hM,ConstructionFirstAppearance.timeline_semantics hM]
-  rfl
-
-/-- Complete source reordered as a pure-membership nativeZF theorem. -/
-def constructionSentence {m : Nat} (w zero one V GV e I R bottom top S index cells deps retained : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero)) (.imp (.mem (.bound zero) (.bound w)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid V GV e)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.conical V GV e)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins V GV) (.imp (ConstructionCellRestriction.stages V GV e S) (.imp (ConstructionConservativeHull.closure V GV e retained) (.imp (ConstructionFirstAppearance.timeline V I R bottom S) (.imp (ConstructionFirstAppearance.indexGraph V I R bottom S index) (.imp (ConstructionStepCellSelection.graph w zero one V GV e I R S cells) (.imp (ConstructionStepCellSelection.atNew w zero one V GV e I R S cells) (.imp (ConstructionGlobalDependencies.graph zero V I R bottom S index cells deps) (.imp (ConstructionCountableConservativeHull.dependenciesClosed deps retained) (.imp (.mem (.bound top) (.bound I)) (.imp (.forallE (.imp (.mem (.bound 0) (.bound I.succ)) (ConstructionFutureLimit.closedLe R.succ 0 top.succ))) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge S top V)) (.existsE (.existsE (resultFormula w.succ.succ zero.succ.succ V.succ.succ GV.succ.succ e.succ.succ I.succ.succ R.succ.succ bottom.succ.succ top.succ.succ S.succ.succ retained.succ.succ 1 0))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega,Project.Formula.isEmpty,ConstructionFutureLimit.closedLe_freeClosed,resultFormula_freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionCellRestriction.stages_freeClosed,ConstructionConservativeHull.closure_freeClosed,ConstructionFirstAppearance.timeline_freeClosed,ConstructionFirstAppearance.indexGraph_freeClosed,ConstructionStepCellSelection.graph_freeClosed,ConstructionStepCellSelection.atNew_freeClosed,ConstructionGlobalDependencies.graph_freeClosed,ConstructionCountableConservativeHull.dependenciesClosed_freeClosed]
-
-theorem construction_models {m : Nat} (w zero one V GV e I R bottom top S index cells deps retained : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence w zero one V GV e I R bottom top S index cells deps retained)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence w zero one V GV e I R bottom top S index cells deps retained)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isEmpty_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),ConstructionFutureLimit.closedLe_semantics hM,resultFormula_semantics hM,ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ConstructionCellRestriction.stages_semantics hM,ConstructionConservativeHull.closure_semantics hM,ConstructionFirstAppearance.timeline_semantics hM,ConstructionFirstAppearance.indexGraph_semantics hM,ConstructionStepCellSelection.graph_semantics hM,ConstructionStepCellSelection.atNew_semantics hM,ConstructionGlobalDependencies.graph_semantics hM,ConstructionCountableConservativeHull.dependenciesClosed_semantics hM]
-  exact construction hM
-
-theorem construction_kernel_certificate {m : Nat} (w zero one V GV e I R bottom top S index cells deps retained : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence w zero one V GV e I R bottom top S index cells deps retained)) :=
-  ModelTransfer.derives (fun _ hM => construction_models w zero one V GV e I R bottom top S index cells deps retained hM)
-
 /-- The source flattened index already has its actual top: the empty
 WithTop code. Consume those original records instead of assuming a new top. -/
 theorem actual_top (hM : FirstOrder.Theory.Models M nativeZF)
@@ -389,23 +328,5 @@ theorem actual (hM : FirstOrder.Theory.Models M nativeZF)
     ∃ futures muls, Result hM w zero V GV e I R bottom zero S retained futures muls := by
   obtain ⟨htop,hTop,hTerminal⟩ := actual_top hM hz hData hGraph
   exact construction hM hw hz hzw hv hc hJ hStages hRet hT hIndex hCells hNew hGlobal hClosed htop hTop hTerminal
-
-def actualSentence {m : Nat} (w zero one V GV e I R bottom S index cells deps retained kappa traces Indices A r history outerF : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero)) (.imp (.mem (.bound zero) (.bound w)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid V GV e)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.conical V GV e)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins V GV) (.imp (ConstructionCellRestriction.stages V GV e S) (.imp (ConstructionConservativeHull.closure V GV e retained) (.imp (ConstructionFirstAppearance.timeline V I R bottom S) (.imp (ConstructionFirstAppearance.indexGraph V I R bottom S index) (.imp (ConstructionStepCellSelection.graph w zero one V GV e I R S cells) (.imp (ConstructionStepCellSelection.atNew w zero one V GV e I R S cells) (.imp (ConstructionGlobalDependencies.graph zero V I R bottom S index cells deps) (.imp (ConstructionCountableConservativeHull.dependenciesClosed deps retained) (.imp (ConstructionBlockIndex.data kappa traces Indices A r I R) (.imp (ConstructionFlatStages.graph history outerF kappa V zero traces I S) (.existsE (.existsE (resultFormula w.succ.succ zero.succ.succ V.succ.succ GV.succ.succ e.succ.succ I.succ.succ R.succ.succ bottom.succ.succ zero.succ.succ S.succ.succ retained.succ.succ 1 0)))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega,Project.Formula.isEmpty,resultFormula_freeClosed,ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionCellRestriction.stages_freeClosed,ConstructionConservativeHull.closure_freeClosed,ConstructionFirstAppearance.timeline_freeClosed,ConstructionFirstAppearance.indexGraph_freeClosed,ConstructionStepCellSelection.graph_freeClosed,ConstructionStepCellSelection.atNew_freeClosed,ConstructionGlobalDependencies.graph_freeClosed,ConstructionCountableConservativeHull.dependenciesClosed_freeClosed,ConstructionBlockIndex.data_freeClosed,ConstructionFlatStages.graph_freeClosed]
-
-theorem actual_models {m : Nat} (w zero one V GV e I R bottom S index cells deps retained kappa traces Indices A r history outerF : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (actualSentence w zero one V GV e I R bottom S index cells deps retained kappa traces Indices A r history outerF)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (actualSentence w zero one V GV e I R bottom S index cells deps retained kappa traces Indices A r history outerF)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isEmpty_iff,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),resultFormula_semantics hM,ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,ConstructionCellRestriction.stages_semantics hM,ConstructionConservativeHull.closure_semantics hM,ConstructionFirstAppearance.timeline_semantics hM,ConstructionFirstAppearance.indexGraph_semantics hM,ConstructionStepCellSelection.graph_semantics hM,ConstructionStepCellSelection.atNew_semantics hM,ConstructionGlobalDependencies.graph_semantics hM,ConstructionCountableConservativeHull.dependenciesClosed_semantics hM,ConstructionBlockIndex.data_semantics hM,ConstructionFlatStages.graph_semantics hM]
-  exact actual hM
-
-theorem actual_kernel_certificate {m : Nat} (w zero one V GV e I R bottom S index cells deps retained kappa traces Indices A r history outerF : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (actualSentence w zero one V GV e I R bottom S index cells deps retained kappa traces Indices A r history outerF)) :=
-  ModelTransfer.derives (fun _ hM => actual_models w zero one V GV e I R bottom S index cells deps retained kappa traces Indices A r history outerF hM)
 
 end PPAC.Migration.ConstructionReordered

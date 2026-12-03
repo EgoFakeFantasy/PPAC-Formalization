@@ -1,41 +1,18 @@
-import PPAC.Migration.Internal.ObjectGodelPair
+import PPAC.Migration.Internal.GodelPairInjective
 
 /-! 全内部自然码的解码关系及实际唯一纤维；所有分量均为对象变量。 -/
 namespace PPAC.Migration.Internal.GodelUnpairSyntax
 open Source SourceAlgebra SourceLogic GodelPairSyntax
-open NaturalAdditionBounds (below below_rename)
 
 def witness {m} (w p a b : Fin m) : Formula m :=
   ((Formula.mem a w).conj (.mem b w)).conj (code w a b p)
 def preimage {m} (w p : Fin m) : Formula m := .ex (.ex
   (witness w.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
-def exactAt {m} (w p a b : Fin m) : Formula m := .all (.all
-  ((witness w.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).iff
-    ((Formula.equal (Fin.last m).castSucc a.castSucc.castSucc).conj (.equal (Fin.last (m+1)) b.castSucc.castSucc))))
-def fiber {m} (w p : Fin m) : Formula m := .ex (.ex
-  ((witness w.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).conj
-    (exactAt w.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))))
-def boundedFiber {m} (w p : Fin m) : Formula m := .ex (.ex
-  (((witness w.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))).conj
-    (exactAt w.castSucc.castSucc p.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)))).conj
-      ((below (Fin.last m).castSucc p.castSucc.castSucc).conj (below (Fin.last (m+1)) p.castSucc.castSucc))))
 def matrix : Formula 2 := preimage 0 1
 
-theorem witness_rename {m k} (w p a b : Fin m) (r : Fin m → Fin k) :
-    (witness w p a b).rename r = witness (r w) (r p) (r a) (r b) := by
-  simp only [witness, Formula.rename, code_rename]
-theorem preimage_rename {m k} (w p : Fin m) (r : Fin m → Fin k) :
-    (preimage w p).rename r = preimage (r w) (r p) := by
-  simp only [preimage, Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem exactAt_rename {m k} (w p a b : Fin m) (r : Fin m → Fin k) :
-    (exactAt w p a b).rename r = exactAt (r w) (r p) (r a) (r b) := by
-  simp only [exactAt, Formula.iff, Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem fiber_rename {m k} (w p : Fin m) (r : Fin m → Fin k) :
-    (fiber w p).rename r = fiber (r w) (r p) := by
-  simp only [fiber, Formula.rename, witness_rename, exactAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-theorem boundedFiber_rename {m k} (w p : Fin m) (r : Fin m → Fin k) :
-    (boundedFiber w p).rename r = boundedFiber (r w) (r p) := by
-  simp only [boundedFiber, Formula.rename, witness_rename, exactAt_rename, below_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename witness {m k} (w p a b) with r using [Formula.rename, code_rename]
+derive_rename preimage {m k} (w p) with r using
+  [Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 theorem matrix_pred {m} (ρ : Fin 1 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = preimage (ρ 0) x := by
   have h0 : Fin.lastCases x ρ (0 : Fin 2) = ρ 0 := by
     change Fin.lastCases x ρ (0 : Fin 1).castSucc = ρ 0

@@ -19,12 +19,8 @@ theorem tail_application {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x 
   have hZ5 := HornBinderRules.zf_body 5 hZ B
   have hw5 : Derives Δ (omega (old 5 w)) := of_eq (omega_rename w (old 5)) (HornBinderRules.under_body 5 hw B)
   have hi5 : Derives Δ (.mem (old 5 i) (old 5 w)) := HornBinderRules.under_body 5 hi B
-  have hs5 : Derives Δ (successor (old 5 s) (old 5 i)) := of_eq (successor_rename s i (old 5)) (HornBinderRules.under_body 5 hs B)
-  have hc5 : Derives Δ (correct (old 5 w) (old 5 i)) := of_eq (correct_rename w i (old 5)) (HornBinderRules.under_body 5 hc B)
-  have hv5 : Derives Δ (ProjectionTraceSetSyntax.value (old 5 w) (old 5 V)) :=
-    of_eq (ProjectionTraceSetSyntax.value_rename w V (old 5)) (HornBinderRules.under_body 5 hv B)
-  have hr5 : Derives Δ (ProjectionTraceSyntax.getRow (old 5 w) (old 5 x) (old 5 s) (old 5 y) (old 5 row)) :=
-    of_eq (ProjectionTraceSyntax.getRow_rename w x s y row (old 5)) (HornBinderRules.under_body 5 hr B)
+  move_facts (HornBinderRules.under_body 5 · B) with [hs => hs5 : successor_rename, hc => hc5 : correct_rename,
+    hv => hv5 : ProjectionTraceSetSyntax.value_rename, hr => hr5 : ProjectionTraceSyntax.getRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hn : Derives Δ (environmentNat 5 (old 5 w) (slot 5)) := .conjL hB
   have hh : Derives Δ (graph ObjectProjection.getTail.head (old 5 w) (slot 5) (old 5 row)) := .conjL (.conjR (.conjR hB))
@@ -65,10 +61,8 @@ theorem at_actual_set {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i s
     (ProjectionTraceSyntax.condition w.castSucc (Fin.last m))
   let Δ := Context.add B (Context.image Formula.raise Γ)
   apply Derives.exE (p := B) hq
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hs1 := of_eq (successor_rename s i Fin.castSucc) (under hs B)
-  have hc1 := of_eq (correct_rename w i Fin.castSucc) (under hc B)
-  have hv1 := of_eq (ProjectionTraceSetSyntax.value_rename w V Fin.castSucc) (under hv B)
+  move_facts (under · B) with [hw => hw1, hs => hs1 : successor_rename, hc => hc1 : correct_rename,
+    hv => hv1 : ProjectionTraceSetSyntax.value_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := condition_sound (ZFContext.under hZ B) _ _ _ _ _ _ _ hw1 (under hi B) hs1 hc1 hv1 (.conjL hB) (.conjR hB)
   exact of_eq (RawCodeGetSyntax.get_rename w x s y Fin.castSucc).symm ho
@@ -76,13 +70,10 @@ theorem at_actual_set {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i s
 theorem checked_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w x i s y : Fin m)
     (hw : Derives Γ (omega w)) (hi : Derives Γ (.mem i w)) (hs : Derives Γ (successor s i))
     (hc : Derives Γ (correct w i)) (hq : Derives Γ (ProjectionTraceSyntax.get w x s y)) : Derives Γ (RawCodeGetSyntax.get w x s y) := by
-  let B := ProjectionTraceSetSyntax.value w.castSucc (Fin.last m)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) (ProjectionTraceSet.exists_value hZ w)
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hs1 := of_eq (successor_rename s i Fin.castSucc) (under hs B)
-  have hc1 := of_eq (correct_rename w i Fin.castSucc) (under hc B)
-  have hq1 := of_eq (ProjectionTraceSyntax.get_rename w x s y Fin.castSucc) (under hq B)
+  obtain_object B := ProjectionTraceSetSyntax.value w.castSucc (Fin.last m)
+    from (ProjectionTraceSet.exists_value hZ w) in Δ : Γ
+  move_facts (under · B) with [hw => hw1, hs => hs1 : successor_rename, hc => hc1 : correct_rename,
+    hq => hq1 : ProjectionTraceSyntax.get_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ho := at_actual_set (ZFContext.under hZ B) _ _ _ _ _ _ hw1 (under hi B) hs1 hc1 hB hq1
   exact of_eq (RawCodeGetSyntax.get_rename w x s y Fin.castSucc).symm ho

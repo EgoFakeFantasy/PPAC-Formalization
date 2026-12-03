@@ -5,35 +5,18 @@ import PPAC.Migration.ForcingOrdinalFixed
 import PPAC.Migration.ForcingPowerName
 
 namespace PPAC.Migration.ForcingOrdinalMembership
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
-open ReplacementPredicates (paramsUp rel)
 open ForcingMapConditions (MapRel)
 open ForcingAtomicRelations (Forces forces)
 open ForcingAtomicBasic (PreorderOn)
 open ForcingCollectedName (Collected)
 open ForcingOrdinalRanks (Ranks)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- The predecessor restriction is present exactly for rank membership. -/
 def Before (initial : Bool) (order a b : M.Carrier .set) : Prop :=
   if initial then PureKuratowski.PairMember M b a order else True
-
-def before {m : Nat} (initial : Bool) (order a b : Fin m) : Formula m :=
-  if initial then Source.SetLanguage.edge order b a else .equal b b
-
-theorem before_semantics {m : Nat} (env : Fin m → M.Carrier .set)
-    (initial : Bool) (order a b : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (before initial order a b) ↔
-      Before initial (env order) (env a) (env b) := by
-  cases initial <;> simp only [before,Before,Bool.false_eq_true,ite_false,ite_true,
-    Formula.Realize,KuratowskiZF.source_edge,eq_self]
 
 /-- Dense selected predecessor witnesses, retaining actual graph values. -/
 def Dense {k n : Nat} (initial : Bool) (L : Formula (k+2)) (lp : Fin k → M.Carrier .set)
@@ -131,111 +114,6 @@ theorem selectedRank_mem_selectedRank (hM : FirstOrder.Theory.Models M nativeZF)
     ((rank_edges hM hRanks hb hnb na p).mpr ⟨hp,a,ha,hab,hna,hR⟩)
     (ForcingAtomicBasic.eq_refl hM hpre na p hp)
 
-def dense {k n m : Nat} (initial : Bool) (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a nu p : Fin m) : Formula m :=
-  let up : Fin m → Fin (m+5) := fun i => i.castSucc.castSucc.castSucc.castSucc.castSucc
-  let q := (Fin.last m).castSucc.castSucc.castSucc.castSucc
-  let r := (Fin.last (m+1)).castSucc.castSucc.castSucc
-  let b := (Fin.last (m+2)).castSucc.castSucc
-  let c := (Fin.last (m+3)).castSucc
-  let child := Fin.last (m+4)
-  .all ((Formula.mem (Fin.last m) P.castSucc).imp
-    ((rel L (paramsUp lp) (Fin.last m) p.castSucc).imp (.ex (.ex (.ex (.ex
-      ((Formula.mem r (up P)).conj ((rel L (fun i => up (lp i)) r q).conj
-      ((Formula.mem b (up X)).conj ((before initial (up order) (up a) b).conj
-      ((Formula.mem c (up P)).conj ((Source.SetLanguage.edge (up history) b child).conj
-      ((rel R (fun i => up (rp i)) b c).conj ((rel L (fun i => up (lp i)) r c).conj
-      (forces true L (fun i => up (lp i)) (up P) (up nu) child r)))))))))))))))
-
-theorem dense_semantics {k n m : Nat} (env : Fin m → M.Carrier .set)
-    (initial : Bool) (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a nu p : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env
-      (dense initial L lp R rp P X order history a nu p) ↔
-    Dense initial L (fun i => env (lp i)) R (fun i => env (rp i))
-      (env P) (env X) (env order) (env history) (env a) (env nu) (env p) := by
-  simp only [dense,Dense,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
-    before_semantics (M := M),KuratowskiZF.source_edge,ForcingAtomicRelations.forces_semantics (M := M),
-    paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
-
-def specification {n m : Nat} (initial : Bool) (R : Formula (n+2)) (rp : Fin n → Fin m)
-    (P X order history a name : Fin m) : Formula m :=
-  if initial then (ForcingOrdinalRanks.ranks R rp X order P history).conj
-    ((Formula.mem a X).conj (Source.SetLanguage.edge history a name))
-  else ForcingCollectedName.collected R rp X history P name
-
-theorem specification_semantics {n m : Nat} (env : Fin m → M.Carrier .set)
-    (initial : Bool) (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a name : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env
-      (specification initial R rp P X order history a name) ↔
-    if initial then Ranks R (fun i => env (rp i)) (env X) (env order) (env P) (env history) ∧
-      (Project.FirstOrderSemantics.reduct M).mem (env a) (env X) ∧
-      PureKuratowski.PairMember M (env a) (env name) (env history)
-    else Collected R (fun i => env (rp i)) (env X) (env history) (env P) (env name) := by
-  cases initial <;> simp only [specification,Bool.false_eq_true,ite_false,ite_true,
-    Formula.Realize,ForcingOrdinalRanks.ranks_semantics (M := M),
-    ForcingCollectedName.collected_semantics (M := M),KuratowskiZF.source_edge]
-
-def membershipSentence {k n m : Nat} (initial : Bool) (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a name nu p : Fin m) : Source.Sentence :=
-  ((specification initial R rp P X order history a name).imp ((Formula.mem p P).imp
-    ((forces false L lp P nu name p).iff (dense initial L lp R rp P X order history a nu p)))).close
-
-theorem membership_models {k n m : Nat} (initial : Bool) (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a name nu p : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (membershipSentence initial L lp R rp P X order history a name nu p)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hs hp
-  have hs' := (specification_semantics (M := M) env initial R rp P X order history a name).mp hs
-  have hm : Forces false L (fun i => env (lp i)) (env P) (env nu) (env name) (env p) ↔
-      Dense initial L (fun i => env (lp i)) R (fun i => env (rp i))
-        (env P) (env X) (env order) (env history) (env a) (env nu) (env p) := by
-    cases initial with
-    | false => exact mem_selectionType hM L _ R _ hs' hp
-    | true => exact mem_selectedRank hM L _ R _ hs'.1 hs'.2.1 hs'.2.2 hp
-  have hf := ForcingAtomicRelations.forces_semantics (M := M) env false L lp P nu name p
-  have hd := dense_semantics (M := M) env initial L lp R rp P X order history a nu p
-  exact ⟨fun h => hd.mpr (hm.mp (hf.mp h)),fun h => hf.mpr (hm.mpr (hd.mp h))⟩
-
-theorem membership_kernel_certificate {k n m : Nat} (initial : Bool) (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a name nu p : Fin m) :
-    FirstOrder.Derives nativeZF []
-      (Translation.sentence (membershipSentence initial L lp R rp P X order history a name nu p)) :=
-  ModelTransfer.derives (fun _ hM => membership_models initial L lp R rp P X order history a name nu p hM)
-
-def selectedSentence {k n m : Nat} (initial : Bool) (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a name b child p : Fin m) : Source.Sentence :=
-  ((specification initial R rp P X order history a name).imp
-    ((ForcingAtomicBasic.preorder L lp P).imp ((Formula.mem b X).imp
-      ((before initial order a b).imp ((Source.SetLanguage.edge history b child).imp
-        ((Formula.mem p P).imp ((rel R rp b p).imp (forces false L lp P child name p)))))))).close
-
-theorem selected_models {k n m : Nat} (initial : Bool) (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a name b child p : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (selectedSentence initial L lp R rp P X order history a name b child p)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hs hpre hb hba hbc hp hR
-  have hs' := (specification_semantics (M := M) env initial R rp P X order history a name).mp hs
-  have hpre' := (ForcingAtomicBasic.preorder_semantics (M := M) env L lp P).mp hpre
-  have hba' := (before_semantics (M := M) env initial order a b).mp hba
-  have hbc' := (KuratowskiZF.source_edge env history b child).mp hbc
-  have hR' := (ForcingMapConditions.rel_semantics (M := M) env R rp b p).mp hR
-  apply (ForcingAtomicRelations.forces_semantics (M := M) env false L lp P child name p).mpr
-  cases initial with
-  | false => exact selectedRank_mem_selectionType hM hpre' hs' hb hbc' hp hR'
-  | true => exact selectedRank_mem_selectedRank hM hpre' hs'.1 hb hs'.2.1 hbc' hs'.2.2 hba' hp hR'
-
-theorem selected_kernel_certificate {k n m : Nat} (initial : Bool) (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a name b child p : Fin m) :
-    FirstOrder.Derives nativeZF []
-      (Translation.sentence (selectedSentence initial L lp R rp P X order history a name b child p)) :=
-  ModelTransfer.derives (fun _ hM => selected_models initial L lp R rp P X order history a name b child p hM)
-
 /-- Source initial-segment inclusion, already for every internal candidate name. -/
 theorem rank_inclusion (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
     {L : Formula (k+2)} {lp : Fin k → M.Carrier .set} {R : Formula (n+2)} {rp : Fin n → M.Carrier .set}
@@ -271,69 +149,5 @@ theorem type_inclusion (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
   obtain ⟨r,c,d,child,hr,hrq,hc,_,hd,hcc,hR,hrd,heq⟩ :=
     (mem_selectedRank hM L lp R rp hRanks ha hna hp).mp hm q hq hqp
   exact ⟨r,c,d,child,hr,hrq,hc,True.intro,hd,hcc,hR,hrd,heq⟩
-
-/-- Exact existing source SubsetF interface, with an arbitrary name-domain formula. -/
-theorem selectedRank_subset (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
-    {R : Formula (n+2)} {rp : Fin n → M.Carrier .set}
-    {P X order history a b na nb p : M.Carrier .set}
-    (hOrder : (Project.FirstOrderSemantics.reduct M).IsSetCodedWellOrder
-      (KuratowskiZF.interpretation hM) order X)
-    (hRanks : Ranks R rp X order P history)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a X) (hb : (Project.FirstOrderSemantics.reduct M).mem b X)
-    (hna : PureKuratowski.PairMember M a na history) (hnb : PureKuratowski.PairMember M b nb history)
-    (hab : a = b ∨ PureKuratowski.PairMember M a b order) : ForcingPowerName.SubsetF L H lp P p na nb :=
-  fun _ _ _ _ _ hm => rank_inclusion hM hOrder hRanks ha hb hna hnb hab hm
-
-theorem selectedRank_subset_selectionType (hM : FirstOrder.Theory.Models M nativeZF) {k n : Nat}
-    {L : Formula (k+2)} {H : Formula (k+1)} {lp : Fin k → M.Carrier .set}
-    {R : Formula (n+2)} {rp : Fin n → M.Carrier .set}
-    {P X order history a na selection p : M.Carrier .set}
-    (hRanks : Ranks R rp X order P history) (hs : Collected R rp X history P selection)
-    (ha : (Project.FirstOrderSemantics.reduct M).mem a X)
-    (hna : PureKuratowski.PairMember M a na history) : ForcingPowerName.SubsetF L H lp P p na selection :=
-  fun _ _ _ _ _ hm => type_inclusion hM hRanks hs ha hna hm
-
-def inclusionBody {k n m : Nat} (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a b na nb selection nu p : Fin m) : Formula m :=
-  (ForcingOrdinalRanks.ranks R rp X order P history).imp
-    ((ForcingCollectedName.collected R rp X history P selection).imp
-      ((Formula.mem a X).imp ((Formula.mem b X).imp
-        ((Source.SetLanguage.edge history a na).imp ((Source.SetLanguage.edge history b nb).imp
-          (((Formula.equal a b).disj (Source.SetLanguage.edge order a b)).imp
-            (((forces false L lp P nu na p).imp (forces false L lp P nu nb p)).conj
-              ((forces false L lp P nu na p).imp (forces false L lp P nu selection p)))))))))
-
-/-- All-candidate membership inclusion implies the original unrestricted-HS subset clause. -/
-def inclusionSentence {k n m : Nat} (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a b na nb selection nu p : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp
-    (Project.Formula.isSetCodedWellOrder PureKuratowskiProject.convention (.bound order) (.bound X))
-    (ProjectSyntax.encode id (inclusionBody L lp R rp P X order history a b na nb selection nu p)))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem inclusion_models {k n m : Nat} (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a b na nb selection nu p : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (inclusionSentence L lp R rp P X order history a b na nb selection nu p)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_isSetCodedWellOrder_iff (KuratowskiZF.interpretation hM),Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),inclusionBody,Formula.Realize,
-    ForcingOrdinalRanks.ranks_semantics (M := M),ForcingCollectedName.collected_semantics (M := M),
-    KuratowskiZF.source_edge,ForcingAtomicRelations.forces_semantics (M := M)]
-  intro hOrder hRanks hs ha hb hna hnb hab
-  exact ⟨fun hm => rank_inclusion hM hOrder hRanks ha hb hna hnb hab hm,
-    fun hm => type_inclusion hM hRanks hs ha hna hm⟩
-
-theorem inclusion_kernel_certificate {k n m : Nat} (L : Formula (k+2)) (lp : Fin k → Fin m)
-    (R : Formula (n+2)) (rp : Fin n → Fin m) (P X order history a b na nb selection nu p : Fin m) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (inclusionSentence L lp R rp P X order history a b na nb selection nu p)) :=
-  ModelTransfer.derives (fun _ hM => inclusion_models L lp R rp P X order history a b na nb selection nu p hM)
 
 end PPAC.Migration.ForcingOrdinalMembership

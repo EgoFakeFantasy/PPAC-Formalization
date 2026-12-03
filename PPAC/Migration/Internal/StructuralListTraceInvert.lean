@@ -23,10 +23,7 @@ theorem successor_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z e 
   apply eliminate_row w f p _ hr
   have hZ3 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.rename (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) Fin.castSucc) R
   have lift {q : Formula m} (hq : Derives Γ q) : Derives Δ q.raise.raise.raise := GraphInsertElimination.under_three hq R
-  have hw3 : Derives Δ (omega w.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hs3 : Derives Δ (successor l.castSucc.castSucc.castSucc p.castSucc.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
-  have ht3 : Derives Δ (trace w.castSucc.castSucc.castSucc z.castSucc.castSucc.castSucc e.castSucc.castSucc.castSucc l.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc f.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc) := by
-    simpa only [Formula.raise, trace_rename] using lift ht
+  move_facts lift with [hw => hw3, hs => hs3 : successor_rename, ht => ht3 : trace_rename]
   have hR : Derives Δ R := .hyp (Or.inl rfl)
   have hjl := OmegaUniversal.successor_unique _ _ _ (ZFContext.arithmetic hZ3).base.extensionality (.conjL hR) hs3
   have hedge := edge_input_subst _ _ _ _ hjl (.conjL (.conjR (.conjR hR)))

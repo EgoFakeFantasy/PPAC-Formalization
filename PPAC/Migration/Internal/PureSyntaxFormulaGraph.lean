@@ -1,4 +1,5 @@
-import PPAC.Migration.Internal.PureArgumentsModeThree
+import PPAC.Migration.Internal.PureSyntaxArgumentInduction
+import PPAC.Migration.Internal.OriginalFreeSubstFormulaRun
 import PPAC.Migration.Internal.FormulaCodeKnownAtomic
 
 /-! 真实kind4行的通用三字段表达式图；类型比较不进入接受关系定义。 -/

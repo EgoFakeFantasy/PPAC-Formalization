@@ -16,15 +16,11 @@ theorem graph_at_row {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind :
     Derives Γ ((graph (Expr.node (.literal kind) (List.ofFn (fields j0 j1 j2 e f))) w env r).iff
       ((graph e w env n).conj (graph f w env q))) := by
   apply Derives.conjI
-  · apply Derives.impI
-    let E := graph (Expr.node (.literal kind) (List.ofFn (fields j0 j1 j2 e f))) w env r
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : graph (Expr.node (.literal kind) (List.ofFn (fields j0 j1 j2 e f))) w env r with_fact hE
     have h3 := HornRowFields.field_graph (ZFContext.add hZ E) kind (fields j0 j1 j2 e f) w r env (HornRowFields.five (env j0) (env j1) (env j2) n q) 3 (add hw E) (add hn E) hE (add hc E)
     have h4 := HornRowFields.field_graph (ZFContext.add hZ E) kind (fields j0 j1 j2 e f) w r env (HornRowFields.five (env j0) (env j1) (env j2) n q) 4 (add hw E) (add hn E) hE (add hc E)
     exact .conjI h3 h4
-  · apply Derives.impI
-    let E := (graph e w env n).conj (graph f w env q)
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : (graph e w env n).conj (graph f w env q) with_fact hE
     have hv (i : Fin a) : Derives (Context.add E Γ) (graph (.var i) w env (env i)) := .conjI (add (environmentNat_at w env hn i) E) (.eqRefl _)
     have hs : ∀ i, Derives (Context.add E Γ) (graph ((fields j0 j1 j2 e f) i) w env (HornRowFields.five (env j0) (env j1) (env j2) n q i)) :=
       fun i => Fin.cases (hv j0) (fun a => Fin.cases (hv j1) (fun b => Fin.cases (hv j2) (fun c => Fin.cases (.conjL hE) (fun _ => .conjR hE) c) b) a) i

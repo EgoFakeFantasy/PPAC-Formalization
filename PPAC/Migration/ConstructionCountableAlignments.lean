@@ -1,14 +1,13 @@
 /- Pinned ConcreteQuotients.countable_quotient_of_cells:177-186 (halign).
 The SAME countable reordered base works for EVERY component stabilizer element.
 Consume existing actual chain indices, alignment laws, hull and finite descent. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCountableReordering
 import PPAC.Migration.ConstructionReorderedDescent
 import PPAC.Migration.ForcingGermAlignments
 
 namespace PPAC.Migration.ConstructionCountableAlignments
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ConstructionProbeSharedIntersections (ConditionalJoins)
 open ConstructionComponentCofinal (Chain EncodedCommon)
@@ -16,14 +15,9 @@ open ForcingGermAlignments (Alignment Indices Index)
 open ForcingComponentMove (Move)
 open ForcingConditionGraphs (Permutation CompositionGraph function_input function_unique)
 open ForcingSupportSize (Small MapsTo Injection)
-open ForcingSupportedNames (Range)
 open ConstructionRealCuts (Subset)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Exactly a source component stabilizer element, not an arbitrary action. -/
 def Stabilizes (D I mul q root pi : M.Carrier .set) : Prop :=
@@ -37,18 +31,9 @@ def point {m : Nat} (D I mul q root chain pi p : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0))
     (ForcingGermAlignments.alignment D.succ.succ I.succ.succ mul.succ.succ q.succ.succ root.succ.succ chain.succ.succ pi.succ.succ 1 0)))
 
-theorem point_freeClosed {m : Nat} (D I mul q root chain pi p : Fin m) :
-    (point D I mul q root chain pi p).FreeClosed := by
-  simp -implicitDefEqProofs [point,Definitional.Formula.FreeClosed,PureKuratowskiProject.code,
-    ForcingGermAlignments.alignment_freeClosed]
-
-theorem point_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q root chain pi p : Fin m) :
-    Project.Formula.satisfies env (point D I mul q root chain pi p) ↔
-      Point (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound root) (env.bound chain) (env.bound pi) (env.bound p) := by
-  simp only [point,Point,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    KuratowskiZF.code_correct hM,ForcingGermAlignments.alignment_semantics hM]
-  rfl
+interpret_project_formula point {m} (D I mul q root chain pi p) ↔ Point
+  closed_with [PureKuratowskiProject.code, ForcingGermAlignments.alignment_freeClosed]
+  interpreted_with [KuratowskiZF.code_correct hM, ForcingGermAlignments.alignment_semantics hM]
 
 theorem alignment_typed {w D I mul q zero root vertices chain pi i x : M.Carrier .set}
     (hC : Chain w D I mul q zero root vertices chain)
@@ -202,87 +187,18 @@ def stabilizes {m : Nat} (D I mul q root pi : Fin m) : Project.Formula 1 m :=
       (.existsE (.conj (ForcingComponentMove.move D.succ I.succ mul.succ q.succ pi.succ root.succ 0)
         (ConstructionComponentCofinal.encodedCommon D.succ I.succ mul.succ q.succ root.succ 0))))
 
-theorem stabilizes_freeClosed {m : Nat} (D I mul q root pi : Fin m) :
-    (stabilizes D I mul q root pi).FreeClosed := by
-  simp -implicitDefEqProofs [stabilizes,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-    ForcingComponentMove.move_freeClosed,ConstructionComponentCofinal.encodedCommon_freeClosed]
-
-theorem stabilizes_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (D I mul q root pi : Fin m) :
-    Project.Formula.satisfies env (stabilizes D I mul q root pi) ↔ Stabilizes (env.bound D) (env.bound I) (env.bound mul) (env.bound q) (env.bound root) (env.bound pi) := by
-  simp only [stabilizes,Stabilizes,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_exists_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingConditionGraphs.permutation_semantics (M := M),
-    ForcingConditionGraphs.compositionGraph_semantics (M := M),ForcingComponentMove.move_semantics hM,
-    ConstructionComponentCofinal.encodedCommon_semantics hM]
-  rfl
+interpret_project_formula stabilizes {m} (D I mul q root pi) ↔ Stabilizes
+  closed_with [ProjectSyntax.freeClosed, ForcingComponentMove.move_freeClosed,
+    ConstructionComponentCofinal.encodedCommon_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ForcingConditionGraphs.permutation_semantics (M := M), ForcingConditionGraphs.compositionGraph_semantics (M := M),
+    ForcingComponentMove.move_semantics hM, ConstructionComponentCofinal.encodedCommon_semantics hM]
 
 def aligned {m : Nat} (w V labels GV q root chain base : Fin m) : Project.Formula 1 m :=
   .forallE (.imp (stabilizes V.succ labels.succ GV.succ q.succ root.succ 0)
     (.existsE (.existsE (.conj (.mem (.bound 1) (.bound w.succ.succ.succ))
       (.conj (.mem (.bound 0) (.bound base.succ.succ.succ))
         (ForcingGermAlignments.alignment V.succ.succ.succ labels.succ.succ.succ GV.succ.succ.succ q.succ.succ.succ root.succ.succ.succ chain.succ.succ.succ 2 1 0))))))
-
-theorem aligned_freeClosed {m : Nat} (w V labels GV q root chain base : Fin m) : (aligned w V labels GV q root chain base).FreeClosed := by
-  simp -implicitDefEqProofs [aligned,Definitional.Formula.FreeClosed,stabilizes_freeClosed,
-    ForcingGermAlignments.alignment_freeClosed]
-
-theorem aligned_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w V labels GV q root chain base : Fin m) :
-    Project.Formula.satisfies env (aligned w V labels GV q root chain base) ↔ Aligned (env.bound w) (env.bound V) (env.bound labels) (env.bound GV) (env.bound q) (env.bound root) (env.bound chain) (env.bound base) := by
-  simp only [aligned,Aligned,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    Project.Term.eval_bound,stabilizes_semantics hM,ForcingGermAlignments.alignment_semantics hM]
-  rfl
-
-def constructionSentence {m : Nat} (w zero one V GV e I R bottom S index cells D kappa traces Indices A r history outerF labels q root vertices chain : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (Project.Formula.isEmpty (.bound zero)) (.imp (.mem (.bound zero) (.bound w)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid V GV e)) (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.conical V GV e)) (.imp (ConstructionProbeSharedIntersections.conditionalJoins V GV) (.imp (ConstructionCellRestriction.stages V GV e S) (.imp (ConstructionFirstAppearance.timeline V I R bottom S) (.imp (ConstructionFirstAppearance.indexGraph V I R bottom S index) (.imp (ConstructionStepCellSelection.graph w zero one V GV e I R S cells) (.imp (ConstructionStepCellSelection.atNew w zero one V GV e I R S cells) (.imp (ConstructionBlockIndex.data kappa traces Indices A r I R) (.imp (ConstructionFlatStages.graph history outerF kappa V zero traces I S) (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge S bottom D)) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small D w)) (.imp (ConstructionComponentCarrier.carrier V labels GV q vertices) (.imp (ConstructionComponentCofinal.chain w V labels GV q zero root vertices chain) (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q V labels)) (.existsE (.conj (ConstructionConservativeHull.closure V.succ GV.succ e.succ 0) (.conj (ProjectSyntax.encode id (ForcingSupportSize.small 0 w.succ)) (aligned w.succ V.succ labels.succ GV.succ q.succ root.succ chain.succ 0))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,Project.Formula.isEmpty,ConstructionConservativeHull.closure_freeClosed,aligned_freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,ConstructionCellRestriction.stages_freeClosed,
-      ConstructionFirstAppearance.timeline_freeClosed,ConstructionFirstAppearance.indexGraph_freeClosed,
-      ConstructionStepCellSelection.graph_freeClosed,ConstructionStepCellSelection.atNew_freeClosed,
-      ConstructionBlockIndex.data_freeClosed,ConstructionFlatStages.graph_freeClosed,
-      ConstructionComponentCarrier.carrier_freeClosed,ConstructionComponentCofinal.chain_freeClosed]
-
-theorem construction_models {m : Nat} (w zero one V GV e I R bottom S index cells D kappa traces Indices A r history outerF labels q root vertices chain : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (constructionSentence w zero one V GV e I R bottom S index cells D kappa traces Indices A r history outerF labels q root vertices chain)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (constructionSentence w zero one V GV e I R bottom S index cells D kappa traces Indices A r history outerF labels q root vertices chain)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isEmpty_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ForcingDiagramPoset.conical_semantics (M := M),
-    ForcingSupportSize.small_semantics (M := M),ForcingSupportSize.injection_semantics (M := M),aligned_semantics hM,
-    ConstructionConservativeHull.closure_semantics hM,ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ConstructionCellRestriction.stages_semantics hM,ConstructionFirstAppearance.timeline_semantics hM,
-    ConstructionFirstAppearance.indexGraph_semantics hM,ConstructionStepCellSelection.graph_semantics hM,
-    ConstructionStepCellSelection.atNew_semantics hM,ConstructionBlockIndex.data_semantics hM,
-    ConstructionFlatStages.graph_semantics hM,ConstructionComponentCarrier.carrier_semantics hM,ConstructionComponentCofinal.chain_semantics hM]
-  exact construction hM hChoice
-
-theorem construction_kernel_certificate {m : Nat} (w zero one V GV e I R bottom S index cells D kappa traces Indices A r history outerF labels q root vertices chain : Fin m) : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative (constructionSentence w zero one V GV e I R bottom S index cells D kappa traces Indices A r history outerF labels q root vertices chain))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (constructionSentence w zero one V GV e I R bottom S index cells D kappa traces Indices A r history outerF labels q root vertices chain)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (constructionSentence w zero one V GV e I R bottom S index cells D kappa traces Indices A r history outerF labels q root vertices chain)).mp (construction_models w zero one V GV e I R bottom S index cells D kappa traces Indices A r history outerF labels q root vertices chain hL hChoice)
 
 
 end PPAC.Migration.ConstructionCountableAlignments

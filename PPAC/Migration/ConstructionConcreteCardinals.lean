@@ -2,20 +2,15 @@
 Reuse existing ordinal enumeration/order type, native cardinal representatives,
 function-space transport, exponent laws and original internal regularity.
 All functions/cardinals remain sets in the same native model. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionIdealProbes
 import YesMetaZFC.SetTheory.Card.OrdinalCardinality
 import YesMetaZFC.SetTheory.Card.Arithmetic.Exponentiation
 import YesMetaZFC.SetTheory.Card.Arithmetic.PowerSet
 
 namespace PPAC.Migration.ConstructionConcreteCardinals
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
+ppac_model M in_universe u
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem cardinal_of_set (hM : FirstOrder.Theory.Models M nativeZF)
     (hChoice : ConstructionDirectedCardinality.Choice (M := M)) (S : M.Carrier .set) :
@@ -318,56 +313,17 @@ def parameters {m : Nat} (w P c mu : Fin m) : Project.Formula 1 m :=
   (Project.Formula.isCardinalExponentiation PureKuratowskiProject.convention (.bound mu) (.bound mu) (.bound
   w)) (ConstructionSaturationIndex.omegaOneLe w mu)))))))))
 
-theorem parameters_freeClosed {m : Nat} (w P c mu : Fin m) :
-    (parameters w P c mu).FreeClosed := by
-  simp -implicitDefEqProofs [parameters,Definitional.Formula.FreeClosed,Project.Formula.isPowerSet,Project.Formula.isCardinalOf_freeClosed,Project.Formula.isInfiniteCardinal,Project.Formula.isCardinalExponentiation,Project.Formula.isFunctionSpace,Project.Formula.isFunctionFromTo_freeClosed,ConstructionSaturationIndex.hartogs_freeClosed,ConstructionSaturationIndex.regular_freeClosed,ConstructionSaturationIndex.omegaOneLe_freeClosed]
-
-theorem parameters_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w P c mu : Fin m) :
-    Project.Formula.satisfies env (parameters w P c mu) ↔ Parameters hM (env.bound w) (env.bound P) (env.bound c) (env.bound mu) := by
-  simp only [parameters,Parameters,
-    Project.Formula.satisfies_conj_iff,
-    Project.Term.eval_bound,
-    Project.Formula.satisfies_isPowerSet_iff,Project.Formula.satisfies_isCardinalOf_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),Project.Formula.satisfies_isCardinalExponentiation_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),ConstructionSaturationIndex.hartogs_semantics hM,ConstructionSaturationIndex.regular_semantics hM,ConstructionSaturationIndex.omegaOneLe_semantics hM]
-
-
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 1
-    (.imp (Project.Formula.isOmega (.bound (0 : Fin 1)))
-      (.existsE (.existsE (.existsE (parameters (3 : Fin 4) (2 : Fin 4) (1 : Fin 4) (0 : Fin 4))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isOmega,parameters_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_exists_iff,parameters_semantics hM,Project.Term.eval_bound]
-  exact parameters_exists hM hChoice
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative constructionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM constructionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) constructionSentence).mp
-    (construction_models hL hChoice)
+interpret_project_formula parameters {m} (w P c mu) ↔ Parameters hM
+  closed_with [Project.Formula.isPowerSet, Project.Formula.isCardinalOf_freeClosed, Project.Formula.isInfiniteCardinal,
+    Project.Formula.isCardinalExponentiation, Project.Formula.isFunctionSpace,
+    Project.Formula.isFunctionFromTo_freeClosed, ConstructionSaturationIndex.hartogs_freeClosed,
+    ConstructionSaturationIndex.regular_freeClosed, ConstructionSaturationIndex.omegaOneLe_freeClosed]
+  interpreted_with [Project.Formula.satisfies_isPowerSet_iff,
+    Project.Formula.satisfies_isCardinalOf_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
+    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
+    Project.Formula.satisfies_isCardinalExponentiation_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
+    ConstructionSaturationIndex.hartogs_semantics hM, ConstructionSaturationIndex.regular_semantics hM,
+    ConstructionSaturationIndex.omegaOneLe_semantics hM]
 
 
 

@@ -88,8 +88,7 @@ theorem application_sound {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (bou
   let B := HornApplicationSyntax.body (ObjectTermSyntax.variableRule (!bound)) w r R
   let Δ := Context.add B (raisedContext 3 Γ)
   apply HornApplicationRules.eliminate_application (ObjectTermSyntax.variableRule (!bound)) w r R _ ha
-  have hw1 : Derives Δ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (HornBinderRules.under_body 3 hw B)
-  have hr1 : Derives Δ (PureSyntaxTrace.termRow (old 3 w) (old 3 b) (old 3 f) (old 3 n) (old 3 r)) := of_eq (PureSyntaxTrace.termRow_rename w b f n r (old 3)) (HornBinderRules.under_body 3 hr B)
+  move_facts (HornBinderRules.under_body 3 · B) with [hw => hw1, hr => hr1 : PureSyntaxTrace.termRow_rename]
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have ht := matrix_sound (HornBinderRules.zf_body 3 hZ B) bound (old 3 w) (old 3 b) (old 3 f) (old 3 n) (old 3 r) (old 3 R) (slot 3) hw1 (.conjL hB) hr1 (.conjR (.conjR hB))
   exact of_eq (SyntaxTermSyntax.term_rename w b f n (old 3)).symm ht

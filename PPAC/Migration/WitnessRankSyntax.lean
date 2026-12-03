@@ -43,43 +43,23 @@ theorem append_rename {n m k} (ρ : Fin n → Fin m) (x : Fin m) (r : Fin m → 
 theorem append_up {n m} (ρ : Fin n → Fin m) (x : Fin m) :
     paramsUp (Fin.lastCases x ρ) = Fin.lastCases x.castSucc (paramsUp ρ) := append_rename ρ x Fin.castSucc
 
-theorem witness_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (x a : Fin m) (r : Fin m → Fin k) :
-    (witness p ρ x a).rename r = witness p (fun i => r (ρ i)) (r x) (r a) := by
+derive_rename witness {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (x a : Fin m) (r : Fin m → Fin k) by
   simp only [witness, Formula.rename, rel_rename, LayerRankSyntax.rank_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem hasOrdinal_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (x : Fin m) (r : Fin m → Fin k) :
-    (hasOrdinal p ρ x).rename r = hasOrdinal p (fun i => r (ρ i)) (r x) := by
+derive_rename hasOrdinal {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (x : Fin m) (r : Fin m → Fin k) by
   simp only [hasOrdinal, Formula.rename, ordinal_rename, witness_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem least_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (x a : Fin m) (r : Fin m → Fin k) :
-    (least p ρ x a).rename r = least p (fun i => r (ρ i)) (r x) (r a) := by
+derive_rename least {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (x a : Fin m) (r : Fin m → Fin k) by
   simp only [least, OrdinalLeastSyntax.least_rename, append_rename]
 
-theorem uniqueLeast_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (x a : Fin m) (r : Fin m → Fin k) :
-    (uniqueLeast p ρ x a).rename r = uniqueLeast p (fun i => r (ρ i)) (r x) (r a) := by
-  simp only [uniqueLeast, Formula.rename, least_rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem fiber_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (x : Fin m) (r : Fin m → Fin k) :
-    (fiber p ρ x).rename r = fiber p (fun i => r (ρ i)) (r x) := by
-  simp only [fiber, Formula.rename, least_rename, uniqueLeast_rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem image_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (d a : Fin m) (r : Fin m → Fin k) :
-    (image p ρ d a).rename r = image p (fun i => r (ρ i)) (r d) (r a) := by
+derive_rename image {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (d a : Fin m) (r : Fin m → Fin k) by
   simp only [image, Formula.rename, least_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem range_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (c d : Fin m) (r : Fin m → Fin k) :
-    (range p ρ c d).rename r = range p (fun i => r (ρ i)) (r c) (r d) := by
+derive_rename range {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (c d : Fin m) (r : Fin m → Fin k) by
   simp only [range, Formula.rename, Formula.iff, image_rename, paramsUp,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem rangeExists_rename {n m k} (p : Formula (n+2)) (ρ : Fin n → Fin m) (d : Fin m) (r : Fin m → Fin k) :
-    (rangeExists p ρ d).rename r = rangeExists p (fun i => r (ρ i)) (r d) := by
-  simp only [rangeExists, Formula.rename, range_rename, paramsUp,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem predicate_pred {n m} (p : Formula (n+2)) (ρ : Fin n → Fin m) (x a : Fin m) :

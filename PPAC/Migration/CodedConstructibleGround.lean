@@ -60,38 +60,6 @@ def presentationAt {n} (X R L E : Fin n) : Project.Formula 1 n := .conj
 
 derive_free_closed presentationAt
 
-theorem presentation_at {n} (env : Env V n) (X R L E : Fin n) :
-    Project.Formula.satisfies env (presentationAt X R L E) ↔
-      Presentation hM (env.bound X) (env.bound R) (env.bound L) (env.bound E) := by
-  simp only [presentationAt,Presentation,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_orderedPairMem_iff I,
-    inL_at hM]
-  rfl
-
-def sentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 4
-    (.imp (Project.Formula.isInjectionFromTo pairs (.bound 2) (.bound 0) (.bound 3))
-      (.imp (Project.Formula.existsMem (.bound 0) (inL 1 2 0))
-        (.existsE (.existsE (.existsE (.existsE
-          (.conj (SetTheory.Internal.smdl_m (𝒞 := pairs) (.bound 1) (.bound 3) (.bound 2))
-            (.conj (Project.Formula.isInjectionFromTo pairs (.bound 0) (.bound 3) (.bound 7))
-              (presentationAt 4 5 3 2)))))))))
-  freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,Project.Formula.isInjectionFromTo]
-
-theorem kernel_certificate : FirstOrder.Derives nativeZF [] (Project.fo_sentence sentence) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have zf := ModelTransfer.project_models_iff.mp hM
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) sentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isInjectionFromTo_iff
-    (KuratowskiZF.interpretation hM) zf.1,Project.Formula.satisfies_existsMem_iff,inL_at hM,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    SetTheory.Internal.smdl_sat_l (KuratowskiZF.interpretation hM),presentation_at hM]
-  exact build hM (⟨bound,free⟩ : Env (Project.FirstOrderSemantics.reduct M) 4) 0 1
-
 private def bare (X R : (V).Domain) : GroundData (V).Domain := ⟨X,R,X,fun _ => X⟩
 
 abbrev onCode (X R : (V).Domain) (ne : ∃ x, (V).mem x X) := codedGround hM (bare X R) ne

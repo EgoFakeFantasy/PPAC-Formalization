@@ -55,13 +55,10 @@ theorem exists_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S c 
     (hw : Derives Γ (omega w)) (hf : Derives Γ (imageMap w f a c d))
     (hm : Derives Γ (SyntaxIndexMapSyntax.maps w R S c d C D)) (hi : Derives Γ (.mem i a)) :
     Derives Γ (.ex (value w.castSucc R.castSucc S.castSucc c.castSucc d.castSucc C.castSucc D.castSucc f.castSucc i.castSucc (Fin.last m))) := by
-  let T := edge f.castSucc i.castSucc (Fin.last m)
-  let Ξ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) (GraphProperties.output_exists f a i (SyntaxTermImageSyntax.image_function w f a c d hf) hi)
+  obtain_object T := edge f.castSucc i.castSucc (Fin.last m)
+    from (GraphProperties.output_exists f a i (SyntaxTermImageSyntax.image_function w f a c d hf) hi) in Ξ : Γ
   have hZ1 := ZFContext.under hZ T
-  have hw1 : Derives Ξ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw T)
-  have hf1 : Derives Ξ (imageMap w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc) := of_eq (imageMap_rename w f a c d Fin.castSucc) (under hf T)
-  have hm1 : Derives Ξ (SyntaxIndexMapSyntax.maps w.castSucc R.castSucc S.castSucc c.castSucc d.castSucc C.castSucc D.castSucc) := of_eq (SyntaxIndexMapSyntax.maps_rename w R S c d C D Fin.castSucc) (under hm T)
+  move_facts (under · T) with [hw => hw1, hf => hf1 : imageMap_rename, hm => hm1 : SyntaxIndexMapSyntax.maps_rename]
   have hT : Derives Ξ T := .hyp (Or.inl rfl)
   have ht := SyntaxTermImageSyntax.image_type w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc i.castSucc (Fin.last m) hf1 hT
   let Q := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj

@@ -28,12 +28,7 @@ theorem edge_cases {m} {Γ : Context m} (g f p x y a b : Fin m)
   let Q := (Formula.mem (Fin.last m) g.castSucc).conj (ordered (Fin.last m) a.castSucc b.castSucc)
   let Γq := Context.add Q (Context.image Formula.raise Γ)
   apply edge_elim g a b _ hab
-  have heQ : Derives Γq (Source.SetLanguage.extensionality.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under he Q
-  have hiQ : Derives Γq (insert g.castSucc f.castSucc p.castSucc) := by
-    simpa only [Formula.raise, insert_rename] using under hi Q
-  have hpQ : Derives Γq (ordered p.castSucc x.castSucc y.castSucc) := by
-    simpa only [Formula.raise, ordered_rename] using under hp Q
+  move_facts (under · Q) with [he => heQ : closed_rename, hi => hiQ : insert_rename, hp => hpQ : ordered_rename]
   have hQ : Derives Γq Q := .hyp (Or.inl rfl)
   have hc := InsertLogic.member_cases g.castSucc f.castSucc p.castSucc (Fin.last m) hiQ (.conjL hQ)
   apply Derives.disjE hc

@@ -16,31 +16,19 @@ theorem exists_layer {m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence
     (hh : Derives Γ (HierarchyRecursion.existenceSentence.rename Fin.elim0))
     (ha : Derives Γ (ordinal a)) : Derives Γ (layerExists a) := by
   have hex := InsertExistence.exists_insert a a hA.pairing hA.union
-  let S := OmegaSyntax.successor (Fin.last m) a.castSucc
-  let Γs := Context.add S (Context.image Formula.raise Γ)
-  change Derives Γ (.ex S) at hex
-  apply Derives.exE (p := S) hex
+  obtain_object [change] S := OmegaSyntax.successor (Fin.last m) a.castSucc from hex in Γs : Γ
   have hAS := OrdinalRecursionContext.under hA S
-  have hhS : Derives Γs (HierarchyRecursion.existenceSentence.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hh S
-  have haS : Derives Γs (ordinal a.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under ha S
+  move_facts (under · S) with [hh => hhS : closed_rename, ha => haS : ordinal_rename]
   have hS : Derives Γs S := .hyp (Or.inl rfl)
   have hOrd := OrdinalSuccessor.ordinal (Fin.last m) a.castSucc hAS.foundation hS haS
   have hf := exists_graph (Fin.last m) hhS hOrd
-  let F := graph (Fin.last (m+1)) (Fin.last m).castSucc
-  let Γf := Context.add F (Context.image Formula.raise Γs)
-  change Derives Γs (.ex F) at hf
-  apply Derives.exE (p := F) hf
+  obtain_object [change] F := graph (Fin.last (m+1)) (Fin.last m).castSucc from hf in Γf : Γs
   have hSF : Derives Γf (OmegaSyntax.successor (Fin.last m).castSucc a.castSucc.castSucc) := by
     simpa only [Formula.raise, S, OmegaSyntax.successor_rename] using under hS F
   have hF : Derives Γf F := .hyp (Or.inl rfl)
   have hx := InsertLogic.new_member (Fin.last m).castSucc a.castSucc.castSucc a.castSucc.castSucc hSF
   have hy := GraphProperties.output_exists (Fin.last (m+1)) (Fin.last m).castSucc a.castSucc.castSucc (.conjL hF) hx
-  let Y := edge (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc (Fin.last (m+2))
-  let Ξ := Context.add Y (Context.image Formula.raise Γf)
-  change Derives Γf (.ex Y) at hy
-  apply Derives.exE (p := Y) hy
+  obtain_object [change] Y := edge (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc (Fin.last (m+2)) from hy in Ξ : Γf
   have hSY : Derives Ξ (OmegaSyntax.successor (Fin.last m).castSucc.castSucc a.castSucc.castSucc.castSucc) := by
     simpa only [Formula.raise, OmegaSyntax.successor_rename] using under hSF Y
   have hFY : Derives Ξ (graph (Fin.last (m+1)).castSucc (Fin.last m).castSucc.castSucc) := by

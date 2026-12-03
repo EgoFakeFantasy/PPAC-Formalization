@@ -14,8 +14,7 @@ theorem membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode
   let Δ := Context.add F (raisedContext 3 Γ)
   apply SyntaxAtomLogic.eliminate_member w a b n _ hS
   have hZ3 := HornBinderRules.zf_body 3 hZ F
-  have hw3 : Derives Δ (omega (old 3 w)) := of_eq (omega_rename w (old 3)) (HornBinderRules.under_body 3 hw F)
-  have hf3 : Derives Δ (frame (old 3 w) (old 3 mode) (old 3 depth) (old 3 P) (old 3 a) (old 3 b) (old 3 c) (old 3 e) (old 3 R) (old 3 S)) := of_eq (frame_rename w mode depth P a b c e R S (old 3)) (HornBinderRules.under_body 3 hF F)
+  move_facts (HornBinderRules.under_body 3 · F) with [hw => hw3, hF => hf3 : frame_rename]
   have hB : Derives Δ F := .hyp (Or.inl rfl)
   have hT : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 (old 3 w) (old 3 a) (old 3 b) (SyntaxAtomSyntax.two (slot 3 1) (slot 3 2))) :=
     .conjI (.conjL (.conjR (.conjL hB))) (.conjI (.conjR (.conjR (.conjL hB))) (.eqRefl (old 3 w)))
@@ -30,8 +29,7 @@ theorem equality_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode d
   let Δ := Context.add F (raisedContext 2 Γ)
   apply SyntaxAtomLogic.eliminate_equality w a b n _ hS
   have hZ2 := HornBinderRules.zf_body 2 hZ F
-  have hw2 : Derives Δ (omega (old 2 w)) := of_eq (omega_rename w (old 2)) (HornBinderRules.under_body 2 hw F)
-  have hf2 : Derives Δ (frame (old 2 w) (old 2 mode) (old 2 depth) (old 2 P) (old 2 a) (old 2 b) (old 2 c) (old 2 e) (old 2 R) (old 2 S)) := of_eq (frame_rename w mode depth P a b c e R S (old 2)) (HornBinderRules.under_body 2 hF F)
+  move_facts (HornBinderRules.under_body 2 · F) with [hw => hw2, hF => hf2 : frame_rename]
   have hB : Derives Δ F := .hyp (Or.inl rfl)
   have hT : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 (old 2 w) (old 2 a) (old 2 b) (SyntaxAtomSyntax.two (slot 2 0) (slot 2 1))) :=
     .conjI (.conjL (.conjL hB)) (.conjI (.conjR (.conjL hB)) (.eqRefl (old 2 w)))

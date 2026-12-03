@@ -4,7 +4,6 @@ import PPAC.Migration.Internal.ProofTreeConstructorFacts
 namespace PPAC.Migration.Internal.ProofTreeZeroGuard
 open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax
 open SyntaxRenameQuerySyntax (of_eq)
-open YesMetaZFC.Automation.ObjectHorn (Expr)
 
 theorem one_nonempty {m} {Γ : Context m} (x : Fin m) (hx : Derives Γ (SyntaxNumeralSyntax.numeral 1 x)) :
     Derives Γ (empty x).neg := by

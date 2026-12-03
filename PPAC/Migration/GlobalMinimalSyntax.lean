@@ -14,17 +14,9 @@ def minimal {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) (x : Fin m) : Formu
 def minimalExists {n m} (p : Formula (n+1)) (ρ : Fin n → Fin m) : Formula m :=
   .ex (minimal p (paramsUp ρ) (Fin.last m))
 
-def sentence {n} (p : Formula (n+1)) : Source.Sentence := ((has p id).imp (minimalExists p id)).close
-
-theorem has_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) :
-    (has p ρ).rename r = has p (fun i => r (ρ i)) := by
-  simp only [has, Formula.rename, pred_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem minimal_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (x : Fin m) (r : Fin m → Fin k) :
-    (minimal p ρ x).rename r = minimal p (fun i => r (ρ i)) (r x) := by
+derive_rename minimal {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (x : Fin m) (r : Fin m → Fin k) by
   simp only [minimal, Formula.rename, pred_rename, SetInductionSyntax.below_rename]
 
-theorem minimalExists_rename {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) :
-    (minimalExists p ρ).rename r = minimalExists p (fun i => r (ρ i)) := by
+derive_rename minimalExists {n m k} (p : Formula (n+1)) (ρ : Fin n → Fin m) (r : Fin m → Fin k) by
   simp only [minimalExists, Formula.rename, minimal_rename, paramsUp, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 end PPAC.Migration.GlobalMinimalSyntax

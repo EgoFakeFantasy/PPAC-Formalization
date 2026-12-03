@@ -2,17 +2,12 @@
 Reuse the positive-denominator existence/uniqueness argument in the pinned
 YesMetaZFC Descriptive/Dyadic donor. Fractions here are pairs of internal
 naturals; no identification with a complete real field or margin is claimed. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionBaseMonoid
 
 namespace PPAC.Migration.ConstructionBaseWeights
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
+ppac_model M in_universe u
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Denominator (hM : FirstOrder.Theory.Models M nativeZF) (w two offset n p : M.Carrier .set) : Prop :=
   ∃ k, (Project.FirstOrderSemantics.reduct M).mem k w ∧
@@ -25,19 +20,16 @@ def denominator {m : Nat} (w two offset n p : Fin m) : Project.Formula 1 m :=
     (.conj (Project.Formula.isOrdinalAddition PureKuratowskiProject.convention (.bound 0) (.bound n.succ) (.bound offset.succ))
       (Project.Formula.isOrdinalExponentiation PureKuratowskiProject.convention (.bound p.succ) (.bound two.succ) (.bound 0)))))
 
-theorem denominator_freeClosed {m : Nat} (w two offset n p : Fin m) : (denominator w two offset n p).FreeClosed := by
-  simp -implicitDefEqProofs [denominator,Definitional.Formula.FreeClosed]
-
-theorem denominator_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w two offset n p : Fin m) :
-    Project.Formula.satisfies env (denominator w two offset n p) ↔
-      Denominator hM (env.bound w) (env.bound two) (env.bound offset) (env.bound n) (env.bound p) := by
-  simp only [denominator,Denominator,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_isOrdinalAddition_iff
-      (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isOrdinalExponentiation_iff (KuratowskiZF.interpretation hM)
-      (ModelTransfer.extensionality hM),Project.Term.eval_bound]
-  rfl
+model_formula_contract denominator {m} (w two offset n p) ↔ Denominator hM
+  closed_by by
+    simp -implicitDefEqProofs [denominator,Definitional.Formula.FreeClosed]
+  semantics_by by
+    simp only [denominator,Denominator,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
+      Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_isOrdinalAddition_iff
+        (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
+      Project.Formula.satisfies_isOrdinalExponentiation_iff (KuratowskiZF.interpretation hM)
+        (ModelTransfer.extensionality hM),Project.Term.eval_bound]
+    rfl
 
 theorem denominator_exists (hM : FirstOrder.Theory.Models M nativeZF) {w two offset n : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
@@ -186,27 +178,6 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) (height : Bool)
       exact (hpairs q).mpr ⟨a,ha,p,hpw,hq⟩)
   exact ⟨f,fun n q => (hf n q).trans (and_congr Iff.rfl (weightSchema_semantics hM height env n q))⟩
 
-def graph {m : Nat} (height : Bool) (w one two offset f : Fin m) : Project.Formula 1 m :=
-  .forallE (.forallE (.iff
-    (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ (1 : Fin (m+2)) 0))
-    (.conj (.mem (.bound 1) (.bound w.succ.succ))
-      (weight height w.succ.succ one.succ.succ two.succ.succ offset.succ.succ 1 0))))
-
-theorem graph_freeClosed {m : Nat} (height : Bool) (w one two offset f : Fin m) :
-    (graph height w one two offset f).FreeClosed := by
-  simp -implicitDefEqProofs [graph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,weight_freeClosed]
-
-theorem graph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
-    (height : Bool) (w one two offset f : Fin m) :
-    Project.Formula.satisfies env (graph height w one two offset f) ↔
-      Graph hM height (env.bound w) (env.bound one) (env.bound two) (env.bound offset) (env.bound f) := by
-  simp only [graph,Graph,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,weight_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    Project.Term.eval_bound]
-  rfl
-
 def Digits (w one two three : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem one w ∧
   (Project.FirstOrderSemantics.reduct M).mem two w ∧
@@ -223,33 +194,6 @@ theorem digits_exists {w : M.Carrier .set} (hw : (Project.FirstOrderSemantics.re
   obtain ⟨two,htwo,htw⟩ := hw.1.2 one how
   obtain ⟨three,hthree,hthw⟩ := hw.1.2 two htw
   exact ⟨one,two,three,how,htw,hthw,⟨zero,hz,hone⟩,htwo,hthree⟩
-
-def digits {m : Nat} (w one two three : Fin m) : Project.Formula 1 m :=
-  .conj (.mem (.bound one) (.bound w)) (.conj (.mem (.bound two) (.bound w))
-    (.conj (.mem (.bound three) (.bound w)) (.conj (Project.Formula.isOrdinalOne (.bound one))
-      (.conj (Project.Formula.isSuccessor (.bound two) (.bound one))
-        (Project.Formula.isSuccessor (.bound three) (.bound two))))))
-
-theorem digits_freeClosed {m : Nat} (w one two three : Fin m) : (digits w one two three).FreeClosed := by
-  simp -implicitDefEqProofs [digits,Definitional.Formula.FreeClosed]
-
-theorem digits_semantics {m : Nat} (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
-    (w one two three : Fin m) : Project.Formula.satisfies env (digits w one two three) ↔
-      Digits (env.bound w) (env.bound one) (env.bound two) (env.bound three) := by
-  simp only [digits,Digits,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_isOrdinalOne_iff,Project.Formula.satisfies_isSuccessor_iff,Project.Term.eval_bound]
-
-theorem graph_total_unique (hM : FirstOrder.Theory.Models M nativeZF) {height : Bool}
-    {w one two offset f n : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
-    (hone : (Project.FirstOrderSemantics.reduct M).mem one w)
-    (ht : (Project.FirstOrderSemantics.reduct M).mem two w)
-    (htn : ∃ a, (Project.FirstOrderSemantics.reduct M).mem a two)
-    (ho : (Project.FirstOrderSemantics.reduct M).mem offset w)
-    (hf : Graph hM height w one two offset f)
-    (hn : (Project.FirstOrderSemantics.reduct M).mem n w) :
-    ∃ q, PureKuratowski.PairMember M n q f ∧ ∀ r, PureKuratowski.PairMember M n r f → r = q := by
-  obtain ⟨q,hq⟩ := weight_exists hM height hw hone ht htn ho hn
-  exact ⟨q,(hf n q).mpr ⟨hn,hq⟩,fun r hr => weight_unique hM hw ht ho ((hf n r).mp hr).2 hq⟩
 
 theorem exists_weights (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
@@ -317,40 +261,8 @@ theorem weight_proper (hM : FirstOrder.Theory.Models M nativeZF) {height : Bool}
     · exact hpa.symm ▸ hop
     · exact hpa.predecessor_mem
 
-def properFraction {m : Nat} (w q : Fin m) : Project.Formula 1 m :=
-  .existsE (.existsE (.conj (.mem (.bound 1) (.bound w.succ.succ))
-    (.conj (.mem (.bound 0) (.bound w.succ.succ))
-      (.conj (PureKuratowskiProject.code (.bound q.succ.succ) (.bound 1) (.bound 0))
-        (.conj (.existsE (.mem (.bound 0) (.bound 2))) (.mem (.bound 1) (.bound 0)))))))
-
-theorem properFraction_freeClosed {m : Nat} (w q : Fin m) : (properFraction w q).FreeClosed := by
-  simp -implicitDefEqProofs [properFraction,Definitional.Formula.FreeClosed,PureKuratowskiProject.code]
-
-theorem properFraction_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w q : Fin m) :
-    Project.Formula.satisfies env (properFraction w q) ↔ ProperFraction (env.bound w) (env.bound q) := by
-  simp only [properFraction,ProperFraction,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_mem_iff,KuratowskiZF.code_correct hM,
-    Project.Term.eval_bound]
-  rfl
-
 def RangeProper (w f : M.Carrier .set) : Prop :=
   ∀ n q, PureKuratowski.PairMember M n q f → ProperFraction w q
-
-def rangeProper {m : Nat} (w f : Fin m) : Project.Formula 1 m := .forallE (.forallE (.imp
-  (ProjectSyntax.encode id (Source.SetLanguage.edge f.succ.succ (1 : Fin (m+2)) 0))
-  (properFraction w.succ.succ 0)))
-
-theorem rangeProper_freeClosed {m : Nat} (w f : Fin m) : (rangeProper w f).FreeClosed := by
-  simp -implicitDefEqProofs [rangeProper,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,properFraction_freeClosed]
-
-theorem rangeProper_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w f : Fin m) :
-    Project.Formula.satisfies env (rangeProper w f) ↔ RangeProper (env.bound w) (env.bound f) := by
-  simp only [rangeProper,RangeProper,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    properFraction_semantics hM]
-  rfl
 
 theorem weights_proper (hM : FirstOrder.Theory.Models M nativeZF) {w one two three height cost : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hd : Digits w one two three)
@@ -367,32 +279,5 @@ theorem weights_proper (hM : FirstOrder.Theory.Models M nativeZF) {w one two thr
     obtain ⟨hn,hq⟩ := (hc n q).mp hq
     exact weight_proper hM hw hd.2.2.2.1 hd.2.1 hd.2.2.2.2.1.predecessor_mem hd.2.2.1
       ⟨two,hd.2.2.2.2.2.predecessor_mem⟩ hn hq
-
-/-- Only fraction graphs; it contains no asserted real-field or margin predicate. -/
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 1 (.imp (Project.Formula.isOmega (.bound 0))
-    (.existsE (.existsE (.existsE (.existsE (.existsE
-      (.conj (digits (5 : Fin 6) 4 3 2)
-        (.conj (graph true (5 : Fin 6) 4 3 4 1)
-          (.conj (graph false (5 : Fin 6) 4 3 2 0)
-            (.conj (rangeProper (5 : Fin 6) 1) (rangeProper (5 : Fin 6) 0)))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,digits_freeClosed,graph_freeClosed,rangeProper_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound]
-  intro hw
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,digits_semantics,
-    graph_semantics hM,rangeProper_semantics hM]
-  obtain ⟨one,two,three,height,cost,hd,hh,hc⟩ := exists_weights hM hw
-  exact ⟨one,two,three,height,cost,hd,hh,hc,weights_proper hM hw hd hh hc⟩
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
 
 end PPAC.Migration.ConstructionBaseWeights

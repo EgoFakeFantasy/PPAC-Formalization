@@ -22,29 +22,18 @@ def range {m} (c x : Fin m) : Formula m := .all
 
 def rangeExists {m} (x : Fin m) : Formula m := .ex (range (Fin.last m) x.castSucc)
 
-theorem rank_rename {m k} (x a : Fin m) (r : Fin m → Fin k) :
-    (rank x a).rename r = rank (r x) (r a) := by
-  simp only [rank, OrdinalLeastSyntax.least_rename]
+derive_rename rank {m k} (x a) with r using [OrdinalLeastSyntax.least_rename]
 
-theorem uniqueRank_rename {m k} (x a : Fin m) (r : Fin m → Fin k) :
-    (uniqueRank x a).rename r = uniqueRank (r x) (r a) := by
-  simp only [uniqueRank, Formula.rename, rank_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename uniqueRank {m k} (x a) with r using
+  [Formula.rename, rank_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem fiber_rename {m k} (x : Fin m) (r : Fin m → Fin k) :
-    (fiber x).rename r = fiber (r x) := by
-  simp only [fiber, Formula.rename, rank_rename, uniqueRank_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename fiber {m k} (x) with r using
+  [Formula.rename, rank_rename, uniqueRank_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem image_rename {m k} (x a : Fin m) (r : Fin m → Fin k) :
-    (image x a).rename r = image (r x) (r a) := by
-  simp only [image, Formula.rename, rank_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename image {m k} (x a) with r using [Formula.rename, rank_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem range_rename {m k} (c x : Fin m) (r : Fin m → Fin k) :
-    (range c x).rename r = range (r c) (r x) := by
-  simp only [range, Formula.rename, Formula.iff, image_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem rangeExists_rename {m k} (x : Fin m) (r : Fin m → Fin k) :
-    (rangeExists x).rename r = rangeExists (r x) := by
-  simp only [rangeExists, Formula.rename, range_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename range {m k} (c x) with r using
+  [Formula.rename, Formula.iff, image_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem least_fiber {m} (x : Fin m) :
     OrdinalLeastSyntax.fiber containsMatrix (fun _ => x) = fiber x := by

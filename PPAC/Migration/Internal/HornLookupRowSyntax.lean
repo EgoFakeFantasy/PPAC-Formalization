@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectBoundedLookupDispatch
+import PPAC.Migration.Internal.HornApplicationBounds
 
 /-! 原lookup行的全部内部字段、实际码值与等词传输。 -/
 namespace PPAC.Migration.Internal.HornLookupRowSyntax
@@ -10,13 +10,7 @@ def row {m} (w n i y r : Fin m) : Formula m := SyntaxNodeSyntax.constructor 3 0 
 def existsRow {m} (w n i y : Fin m) : Formula m := .ex
   ((Formula.mem (Fin.last m) w.castSucc).conj (row w.castSucc n.castSucc i.castSucc y.castSucc (Fin.last m)))
 
-theorem row_rename {m k} (w n i y r : Fin m) (ρ : Fin m → Fin k) :
-    (row w n i y r).rename ρ = row (ρ w) (ρ n) (ρ i) (ρ y) (ρ r) := by
-  simp only [row, SyntaxNodeSyntax.constructor_rename, OriginalLookupRuleMatrix.rowFields_map]
-
-theorem existsRow_rename {m k} (w n i y : Fin m) (ρ : Fin m → Fin k) :
-    (existsRow w n i y).rename ρ = existsRow (ρ w) (ρ n) (ρ i) (ρ y) := by
-  simp only [existsRow, Formula.rename, row_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename row {m k} (w n i y r) with ρ using [SyntaxNodeSyntax.constructor_rename, OriginalLookupRuleMatrix.rowFields_map]
 
 theorem fields_equal {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y a b c r : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (row w n i y r)) (hs : Derives Γ (row w a b c r)) :
@@ -42,20 +36,6 @@ theorem exists_row {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w n i y : 
   have hs : ∀ j : Fin 3, Derives Γ (.mem (OriginalLookupExpr.rowFields n i y j) w) :=
     fun j => Fin.cases hn (fun k => Fin.cases hi (fun _ => hy) k) j
   exact SyntaxConstructors.exists_constructor hZ 3 0 w _ hw (SyntaxForestSyntax.intro_inputs 3 w _ hs)
-
-theorem value_subst {m} {Γ : Context m} (w n i y r z : Fin m)
-    (he : Derives Γ (.equal y z)) (hr : Derives Γ (row w n i y r)) : Derives Γ (row w n i z r) := by
-  let P := row w.castSucc n.castSucc i.castSucc (Fin.last m) r.castSucc
-  have h0 : P.instantiate y = row w n i y r := by simp only [P, Formula.instantiate, row_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate z = row w n i z r := by simp only [P, Formula.instantiate, row_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hr))
-
-theorem code_subst {m} {Γ : Context m} (w n i y r s : Fin m)
-    (he : Derives Γ (.equal r s)) (hr : Derives Γ (row w n i y r)) : Derives Γ (row w n i y s) := by
-  let P := row w.castSucc n.castSucc i.castSucc y.castSucc (Fin.last m)
-  have h0 : P.instantiate r = row w n i y r := by simp only [P, Formula.instantiate, row_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  have h1 : P.instantiate s = row w n i y s := by simp only [P, Formula.instantiate, row_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-  exact of_eq h1 (Derives.eqSubst P he (of_eq h0.symm hr))
 
 theorem execution_value_subst {m} {Γ : Context m} (w n i y z : Fin m)
     (he : Derives Γ (.equal y z)) (hy : Derives Γ (LookupTableExecutionSyntax.executed w n i y)) :

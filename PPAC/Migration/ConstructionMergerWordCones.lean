@@ -6,12 +6,9 @@ Consumer: OverlapPrescription.merger_hasConditionalJoins / MergerData.extension.
 import PPAC.Migration.ConstructionMergerWordDivisibility
 
 namespace PPAC.Migration.ConstructionMergerWordCones
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw (Raw Carrier Old Cons)
 open ConstructionProbeLetters (Representatives)
-open ConstructionProbeAction (projected projected_range)
 open ConstructionMergerWordAction (ActionTable)
 open ConstructionMergerWordProduct (Laws)
 open ConstructionMergerWordLength (Length exists_length cons_lengths product_length)
@@ -21,14 +18,9 @@ open ConstructionBaseMonoid (AdditionGraph Divides)
 open ConstructionProbeCones (JoinProperty joinProperty joinProperty_freeClosed joinProperty_semantics)
 open ConstructionProbeSharedIntersections (ConditionalJoins)
 open ConstructionProbeGates (divides_trans)
-open ForcingDiagramOrder (Product product product_semantics)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem length_le_of_dvd (hM : FirstOrder.Theory.Models M nativeZF)
     {w D L zero mul A W plus T H x y a b : M.Carrier .set}

@@ -5,9 +5,7 @@ import PPAC.Migration.ConstructionProbeOldEmbeddingSyntax
 import PPAC.Migration.ConstructionProbeAlphabetMapSyntax
 
 namespace PPAC.Migration.ConstructionProbeConservative
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw (Raw Old cases_raw)
 open ConstructionProbeRawAction (HeadDiv headDiv_old_iff headDiv_cons_iff cons_letter)
 open ConstructionProbeOldEmbedding (OldGraph exists_old_graph)
@@ -21,11 +19,7 @@ open ConstructionBaseMonoid (Divides)
 open ForcingDiagramPoset (LeftCancelMonoid)
 open ForcingSupportSize (Injection)
 open ForcingConditionGraphs (function_input)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- All target elements, not merely the image of the old carrier. -/
 def Intersections (D N mul mulN f : M.Carrier .set) : Prop := ∀ x y j fx fy fj,

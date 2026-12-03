@@ -10,9 +10,8 @@ def property {m} (w a b n : Fin m) : Formula m := .all
     ((sum w.castSucc b.castSucc n.castSucc (Fin.last m)).imp (.equal a.castSucc b.castSucc)))
 def matrix : Formula 4 := property 0 1 2 3
 
-theorem property_rename {m k} (w a b n : Fin m) (r : Fin m → Fin k) :
-    (property w a b n).rename r = property (r w) (r a) (r b) (r n) := by
-  simp only [property, Formula.rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename property {m k} (w a b n) with r using
+  [Formula.rename, sum_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem matrix_pred {m} (ρ : Fin 3 → Fin m) (x : Fin m) : MinimalPredicates.pred matrix ρ x = property (ρ 0) (ρ 1) (ρ 2) x := by
   have h0 : Fin.lastCases x ρ (0 : Fin 4) = ρ 0 := by
@@ -63,10 +62,8 @@ theorem step_point {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w 
     (hay : Derives Γ (sum w a s y)) (hby : Derives Γ (sum w b s y)) : Derives Γ (.equal a b) := by
   have hx := NaturalAdditionCore.exists_sum hA w a n hc hw ha hn
   have hz := NaturalAdditionCore.exists_sum hA w b n hc hw hb hn
-  let X := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc a.castSucc n.castSucc (Fin.last m))
-  let Ξ := Context.add X (Context.image Formula.raise Γ)
-  change Derives Γ (.ex X) at hx
-  apply Derives.exE (p := X) hx
+  obtain_object [change] X := (Formula.mem (Fin.last m) w.castSucc).conj (sum w.castSucc a.castSucc n.castSucc (Fin.last m))
+    from hx in Ξ : Γ
   let Z := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (sum w.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1)))
   let Δ := Context.add Z (Context.image Formula.raise Ξ)
   have hz' : Derives Ξ (existsSum w.castSucc b.castSucc n.castSucc) := by simpa only [Formula.raise, existsSum_rename] using under hz X
@@ -74,12 +71,8 @@ theorem step_point {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w 
   apply Derives.exE (p := Z) hz'
   have lift {q : Formula m} (h : Derives Γ q) : Derives Δ q.raise.raise := under (under h X) Z
   have hA' : ArithmeticContext.Evidence Δ := ArithmeticContext.under (ArithmeticContext.under hA X) Z
-  have hc' : Derives Δ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by simpa only [Formula.raise, closed_rename] using lift hc
-  have hw' : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hi' : Derives Δ (property w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, property_rename] using lift hi
-  have hs' : Derives Δ (successor s.castSucc.castSucc n.castSucc.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
-  have hay' : Derives Δ (sum w.castSucc.castSucc a.castSucc.castSucc s.castSucc.castSucc y.castSucc.castSucc) := by simpa only [Formula.raise, sum_rename] using lift hay
-  have hby' : Derives Δ (sum w.castSucc.castSucc b.castSucc.castSucc s.castSucc.castSucc y.castSucc.castSucc) := by simpa only [Formula.raise, sum_rename] using lift hby
+  move_facts lift with [hc => hc' : closed_rename, hw => hw', hi => hi' : property_rename,
+    hs => hs' : successor_rename, hay => hay' : sum_rename, hby => hby' : sum_rename]
   have hX : Derives Δ X.raise := under (Derives.hyp (Γ := Ξ) (Or.inl rfl)) Z
   have hxs : Derives Δ (sum w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc (Fin.last m).castSucc) := by
     simpa only [X, Formula.raise, Formula.rename, sum_rename] using Derives.conjR hX
@@ -100,10 +93,8 @@ theorem step_property {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) 
   apply Derives.allI
   let Δ := Context.image Formula.raise Γ
   have lift {q : Formula m} (h : Derives Γ q) : Derives Δ q.raise := Derives.rename Fin.castSucc h
-  have hc' : Derives Δ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by simpa only [Formula.raise, closed_rename] using lift hc
-  have hw' : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-  have hi' : Derives Δ (property w.castSucc a.castSucc b.castSucc n.castSucc) := by simpa only [Formula.raise, property_rename] using lift hi
-  have hs' : Derives Δ (successor s.castSucc n.castSucc) := by simpa only [Formula.raise, successor_rename] using lift hs
+  move_facts lift with [hc => hc' : closed_rename, hw => hw', hi => hi' : property_rename,
+    hs => hs' : successor_rename]
   apply Derives.impI
   apply Derives.impI
   exact step_point (ArithmeticContext.add (ArithmeticContext.add (ArithmeticContext.rename hA Fin.castSucc) _) _) _ _ _ _ _ _
@@ -126,8 +117,7 @@ theorem step {m} {Γ : Context m} (hA : ArithmeticContext.Evidence Γ) (w a b : 
   let Δ := Context.image Formula.raise (Context.image Formula.raise Γ)
   have lift {q : Formula m} (h : Derives Γ q) : Derives Δ q.raise.raise := Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)
   have hA' := ArithmeticContext.rename (ArithmeticContext.rename hA Fin.castSucc) Fin.castSucc
-  have hc' : Derives Δ ((NaturalRecursion.uniquenessSentence NaturalSuccessorStep.matrix).rename Fin.elim0) := by simpa only [Formula.raise, closed_rename] using lift hc
-  have hw' : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
+  move_facts lift with [hc => hc' : closed_rename, hw => hw']
   apply Derives.impI
   apply Derives.impI
   apply Derives.impI

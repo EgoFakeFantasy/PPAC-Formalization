@@ -5,16 +5,10 @@ import PPAC.Migration.ForcingOrbitParameterFamily
 import PPAC.Migration.ForcingAssigned
 
 namespace PPAC.Migration.ForcingAssignedParameterFields
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingConditionGraphs (FunctionOn function_unique function_input)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 65536
 set_option maxHeartbeats 500000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Value (j : Fin 16) (high output value : M.Carrier .set) : Prop :=
   ∃ root chain r index U labelSet codes order group support fixing ranks selection rankBound tab germGroup quotient projection reps N X detector J patternCarrier patternOrder selectorDomain selector packA packB packC,
@@ -165,20 +159,6 @@ def projection (j : Fin 16) {m : Nat} (high Q records graph : Fin m) : Project.F
   .conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn graph Q))
     (.forallE (.forallE (.iff (ProjectSyntax.encode id (Source.SetLanguage.edge graph.succ.succ 1 0))
       (.conj (.mem (.bound 1) (.bound Q.succ.succ)) (field j high.succ.succ records.succ.succ 1 0)))))
-
-theorem projection_freeClosed (j : Fin 16) {m : Nat} (high Q records graph : Fin m) :
-    (projection j high Q records graph).FreeClosed := by
-  simp -implicitDefEqProofs [projection,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,field_freeClosed]
-
-theorem projection_semantics (hM : FirstOrder.Theory.Models M nativeZF) (j : Fin 16) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (high Q records graph : Fin m) :
-    Project.Formula.satisfies env (projection j high Q records graph) ↔
-      Projection j (env.bound high) (env.bound Q) (env.bound records) (env.bound graph) := by
-  simp only [projection,Projection,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingConditionGraphs.functionOn_semantics (M := M),field_semantics hM]
-  rfl
 
 theorem exists_projection (hM : FirstOrder.Theory.Models M nativeZF) (j : Fin 16) {k : Nat}
     (env : Fin k → M.Carrier .set) (rho : Fin 7 → Fin k) (I K B w G F mul q bound labels E zero names high objects maps reps chains orbitQuotient : Fin k)

@@ -24,19 +24,10 @@ theorem code_member {m} {Γ : Context m} (w n l : Fin m) (hl : Derives Γ (hasLe
   StructuralListValidity.range w n (valid_of_length w n l hl)
 
 theorem from_existsTrace {m} {Γ : Context m} (w z e l d n : Fin m) (hf : Derives Γ (existsTrace w z e l d n)) : Derives Γ (hasLength w n l) := by
-  let F := trace w.castSucc z.castSucc e.castSucc l.castSucc d.castSucc (Fin.last m) n.castSucc
-  let Δ := Context.add F (Context.image Formula.raise Γ)
-  change Derives Γ (.ex F) at hf
-  apply Derives.exE (p := F) hf
-  have hF : Derives Δ F := .hyp (Or.inl rfl)
+  obtain_object [change] hF : F := trace w.castSucc z.castSucc e.castSucc l.castSucc d.castSucc (Fin.last m) n.castSucc
+    from hf in Δ : Γ
   have hout := intro_length _ _ _ _ _ _ _ hF
   simpa only [Formula.raise, hasLength_rename] using hout
-
-theorem code_subst {m} {Γ : Context m} (w n p l : Fin m) (he : Derives Γ (.equal n p)) (hl : Derives Γ (hasLength w n l)) : Derives Γ (hasLength w p l) := by
-  have hi : Derives Γ ((hasLength w.castSucc (Fin.last m) l.castSucc).instantiate n) := by
-    simpa only [Formula.instantiate, hasLength_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hl
-  have ho := Derives.eqSubst (hasLength w.castSucc (Fin.last m) l.castSucc) he hi
-  simpa only [Formula.instantiate, hasLength_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using ho
 
 theorem intro_existsLength {m} {Γ : Context m} (w n l : Fin m) (hl : Derives Γ (.mem l w)) (hL : Derives Γ (hasLength w n l)) : Derives Γ (existsLength w n) := by
   apply Derives.exI l

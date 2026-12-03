@@ -2,21 +2,16 @@
 Actual SAME source recursive tower; INTERNAL ordinal induction on a pure
 stage-size formula. Reuse existing full successor SizeBound and actual
 canonical colimit Bound; object Choice explicit only for source union bound. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionTowerMapSucc
 
 namespace PPAC.Migration.ConstructionTowerCardinality
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingSupportSize (Small)
 open ConstructionTowerHistory (Field Row)
 open ConstructionTowerIterationCases (Context)
 open ConstructionTowerIteration (Recursive Good)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 variable {w Q R top D mul e mark H C zero one u lengthBound Schedule history mu : M.Carrier .set}
 
 def At (S mu i : M.Carrier .set) : Prop := ∀ N, Field 0 S i N → Small N mu
@@ -46,35 +41,18 @@ def atStage {m : Nat} (S mu i : Fin m) : Project.Formula 1 m :=
   (.forallE (.imp (ConstructionTowerHistory.field 0 S.succ i.succ (0 : Fin (m+1))) (ProjectSyntax.encode id
   (ForcingSupportSize.small (0 : Fin (m+1)) mu.succ))))
 
-theorem atStage_freeClosed {m : Nat} (S mu i : Fin m) :
-    (atStage S mu i).FreeClosed := by
-  simp -implicitDefEqProofs [atStage,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionTowerHistory.field_freeClosed]
-
-theorem atStage_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (S mu i : Fin m) :
-    Project.Formula.satisfies env (atStage S mu i) ↔ At (env.bound S) (env.bound mu) (env.bound i) := by
-  simp only [atStage,At,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ConstructionTowerHistory.field_semantics hM 0,ForcingSupportSize.small_semantics (M := M)]
-  rfl
+interpret_project_formula atStage {m} (S mu i) ↔ At
+  closed_with [ProjectSyntax.freeClosed, ConstructionTowerHistory.field_freeClosed]
+  interpreted_with [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
+    ConstructionTowerHistory.field_semantics hM 0, ForcingSupportSize.small_semantics (M := M)]
 
 
 def allSmall {m : Nat} (J S mu : Fin m) : Project.Formula 1 m :=
   (.forallE (.imp (.mem (.bound (0 : Fin (m+1))) (.bound J.succ)) (atStage S.succ mu.succ (0 : Fin (m+1)))))
 
-theorem allSmall_freeClosed {m : Nat} (J S mu : Fin m) :
-    (allSmall J S mu).FreeClosed := by
-  simp -implicitDefEqProofs [allSmall,Definitional.Formula.FreeClosed,atStage_freeClosed]
-
-theorem allSmall_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J S mu : Fin m) :
-    Project.Formula.satisfies env (allSmall J S mu) ↔ AllSmall (env.bound J) (env.bound S) (env.bound mu) := by
-  simp only [allSmall,AllSmall,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    atStage_semantics hM]
-  rfl
+interpret_project_formula allSmall {m} (J S mu) ↔ AllSmall
+  closed_with [atStage_freeClosed]
+  interpreted_with [atStage_semantics hM]
 
 
 theorem stage_small (hM : FirstOrder.Theory.Models M nativeZF)
@@ -153,40 +131,6 @@ theorem stage_small (hM : FirstOrder.Theory.Models M nativeZF)
   exact hAll hi
 
 
-def boundSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 17 (.imp (ConstructionDirectedCardinality.choice ) (.imp
-    (ConstructionTowerIterationCases.context (0 : Fin 17) (1 : Fin 17) (2 : Fin 17) (3 : Fin 17) (4 : Fin
-    17) (5 : Fin 17) (6 : Fin 17) (7 : Fin 17) (8 : Fin 17) (9 : Fin 17) (10 : Fin 17) (11 : Fin 17) (12 :
-    Fin 17) (13 : Fin 17) (14 : Fin 17)) (.imp (ConstructionTowerIteration.recursive (0 : Fin 17) (1 : Fin
-    17) (2 : Fin 17) (3 : Fin 17) (4 : Fin 17) (5 : Fin 17) (6 : Fin 17) (7 : Fin 17) (8 : Fin 17) (9 : Fin
-    17) (10 : Fin 17) (11 : Fin 17) (13 : Fin 17) (14 : Fin 17) (13 : Fin 17) (15 : Fin 17)) (.imp
-    (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound (0 : Fin 17)) (.bound (16 :
-    Fin 17))) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (4 : Fin 17) (16 : Fin 17))) (.imp
-    (ProjectSyntax.encode id (ForcingSupportSize.small (13 : Fin 17) (16 : Fin 17))) (allSmall (13 : Fin 17)
-    (15 : Fin 17) (16 : Fin 17)))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionDirectedCardinality.choice_freeClosed,ConstructionTowerIterationCases.context_freeClosed,
-      ConstructionTowerIteration.recursive_freeClosed,allSmall_freeClosed]
-
-theorem bound_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence boundSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) boundSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    ConstructionDirectedCardinality.choice_semantics hM,ConstructionTowerIterationCases.context_semantics hM,
-    ConstructionTowerIteration.recursive_semantics hM,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),allSmall_semantics hM]
-  exact fun hc hCtx hRec hmu hD hJ => stage_small hM hc hCtx hRec hmu hD hJ
-
-theorem bound_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence boundSentence) := ModelTransfer.derives (fun _ hM => bound_models hM)
-
-
 theorem exists_tower (hM : FirstOrder.Theory.Models M nativeZF)
     (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
     (hChoice : ConstructionDirectedCardinality.Choice (M := M))
@@ -214,139 +158,5 @@ theorem exists_tower (hM : FirstOrder.Theory.Models M nativeZF)
     exact hSmall i hi N ((hCharts.1.2 i N).mp hN).2
   exact ⟨history,Domains,Muls,Units,Marks,Heights,Costs,Incoming,Origins,Times,E,P,F,
     hRec,hValid,hCharts,hTime,hE,hF,hData,hSucc,hSmall,hStages⟩
-
-def constructionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 16 (.imp (ConstructionTowerIterationCases.context (0 : Fin 16) (1 : Fin 16)
-    (2 : Fin 16) (3 : Fin 16) (4 : Fin 16) (5 : Fin 16) (6 : Fin 16) (7 : Fin 16) (8 : Fin 16) (9 : Fin 16)
-    (10 : Fin 16) (11 : Fin 16) (12 : Fin 16) (13 : Fin 16) (14 : Fin 16)) (.imp
-    (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound (0 : Fin 16)) (.bound (15 :
-    Fin 16))) (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (4 : Fin 16) (15 : Fin 16))) (.imp
-    (ProjectSyntax.encode id (ForcingSupportSize.small (13 : Fin 16) (15 : Fin 16))) (.existsE (.existsE
-    (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-    (.existsE (.conj (ConstructionTowerIteration.recursive (0 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (10 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (11 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (13 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (14 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (13 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (12 : Fin (29))) (.conj
-    (ConstructionTowerValidity.valid (0 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (13 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (12 : Fin (29))) (.conj
-    (ConstructionTowerHistory.charts (13 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (12 : Fin (29)) (11 : Fin (29)) (10
-    : Fin (29)) (9 : Fin (29)) (8 : Fin (29)) (7 : Fin (29)) (6 : Fin (29)) (5 : Fin (29)) (4 : Fin (29)) (3
-    : Fin (29))) (.conj (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph (13 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin (29)))) (.conj
-    (ConstructionTowerTransitions.order (13 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin (29))) (.conj
-    (ConstructionTowerTransitions.matrix (13 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (12 : Fin (29)) (10 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin (29)) (0 : Fin (29)))
-    (.conj (ConstructionTowerDiagram.data (0 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (13 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin (29)) (11 : Fin (29)) (0 :
-    Fin (29)) (10 : Fin (29)) (9 : Fin (29)) (8 : Fin (29)) (7 : Fin (29)) (6 : Fin (29)) (4 : Fin (29)))
-    (.conj (.forallE (.forallE (.imp (.mem (.bound (1 : Fin 31)) (.bound (13 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp (.mem (.bound (0
-    : Fin 31)) (.bound (13 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)) (.imp
-    (Project.Formula.isSuccessor (.bound (0 : Fin 31)) (.bound (1 : Fin 31)))
-    (ConstructionTowerMapSucc.successorAt (0 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (1 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (2 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (3 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (4 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (5 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (6 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (7 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (8 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (9 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (10 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (11 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (14 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (12 : Fin (29)).succ.succ
-    (0 : Fin (29)).succ.succ (1 : Fin 31) (0 : Fin 31))))))) (.conj (allSmall (13 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (12 : Fin (29)) (15 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)
-    (ConstructionDirectedCardinality.stageSmall (13 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ (11 : Fin (29)) (15 : Fin
-    16).succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionTowerIterationCases.context_freeClosed,ConstructionTowerIteration.recursive_freeClosed,
-      ConstructionTowerValidity.valid_freeClosed,ConstructionTowerHistory.charts_freeClosed,
-      ConstructionTowerTransitions.order_freeClosed,ConstructionTowerTransitions.matrix_freeClosed,
-      ConstructionTowerDiagram.data_freeClosed,ConstructionTowerMapSucc.successorAt_freeClosed,
-      Project.Formula.isSuccessor,allSmall_freeClosed,ConstructionDirectedCardinality.stageSmall_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_isSuccessor_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Term.eval_bound,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingSupportSize.small_semantics (M := M),
-    ConstructionTowerIterationCases.context_semantics hM,ConstructionTowerIteration.recursive_semantics hM,
-    ConstructionTowerValidity.valid_semantics hM,ConstructionTowerHistory.charts_semantics hM,
-    ForcingConditionGraphs.identityGraph_semantics (M := M),
-    ConstructionTowerTransitions.order_semantics hM,ConstructionTowerTransitions.matrix_semantics hM,
-    ConstructionTowerDiagram.data_semantics hM,ConstructionTowerMapSucc.successorAt_semantics hM,
-    allSmall_semantics hM,ConstructionDirectedCardinality.stageSmall_semantics hM]
-  exact fun hCtx hmu hD hJ => exists_tower hM hOrder hChoice hCtx hmu hD hJ
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative constructionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM constructionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) constructionSentence).mp
-    (construction_models hL (ConstructionRoundSelection.l_order hM) hChoice)
 
 end PPAC.Migration.ConstructionTowerCardinality

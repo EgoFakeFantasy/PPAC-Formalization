@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectProjectAtomic
+import PPAC.Migration.Internal.ProjectAtomicExistence
 
 /-! Independent source grammar for the three Project atoms and two constants. -/
 namespace PPAC.Migration.Internal.ProjectSourceAtomSyntax
@@ -18,13 +18,11 @@ theorem binaryBody_lift {m l} (kind : Fin 3) (w b n : Fin m) (ρ : Fin m → Fin
     (binaryBody kind w b n).rename (lift 2 ρ) = binaryBody kind (ρ w) (ρ b) (ρ n) := by
   simp only [binaryBody, ProjectAtomicSyntax.sourceAt_rename, lift_old, lift_slot]
 
-theorem binaryAtom_rename {m l} (kind : Fin 3) (w b n : Fin m) (ρ : Fin m → Fin l) :
-    (binaryAtom kind w b n).rename ρ = binaryAtom kind (ρ w) (ρ b) (ρ n) := by
+derive_rename binaryAtom {m l} (kind : Fin 3) (w b n : Fin m) (ρ : Fin m → Fin l) by
   simp only [binaryAtom, existsMany_rename, binaryBody_lift]
 
-theorem atomic_rename {m l} (w b f n : Fin m) (ρ : Fin m → Fin l) :
-    (atomic w b f n).rename ρ = atomic (ρ w) (ρ b) (ρ f) (ρ n) := by
-  simp only [atomic, Formula.rename, SyntaxAtomSyntax.nullary_rename, SyntaxTermSyntax.contexts_rename, binaryAtom_rename]
+derive_rename atomic {m l} (w b f n) with ρ using
+  [Formula.rename, SyntaxAtomSyntax.nullary_rename, SyntaxTermSyntax.contexts_rename, binaryAtom_rename]
 
 theorem intro_binary {m} {Γ : Context m} (kind : Fin 3) (w b x y n : Fin m)
     (hi : Derives Γ (ProjectAtomicSyntax.sourceAt kind w b x y n)) : Derives Γ (binaryAtom kind w b n) := by

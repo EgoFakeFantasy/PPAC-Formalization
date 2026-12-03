@@ -17,9 +17,8 @@ theorem single_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : N
   have hxN := StructuralListTraceOrder.member_member hZ w x n hw hn hb
   have hp := earlier_at w n x he hxN hb
   have hEx := SyntaxMixedFormulaCheckExistence.exists_at_property hZ advance w x R S a b c d hw hp (.conjR hT) (.conjR hi)
-  let X := SyntaxMixedFormulaRecursiveSyntax.check advance w.castSucc x.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m)
-  let Ξ := Context.add X (Context.image Formula.raise Γ)
-  apply Derives.exE (p := X) hEx
+  obtain_object X := SyntaxMixedFormulaRecursiveSyntax.check advance w.castSucc x.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc (Fin.last m)
+    from hEx in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) :=
     of_eq (by simp only [Formula.raise, omega_rename]) (under (hw) X)
   have hi1 : Derives Ξ (input w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc n.castSucc) :=
@@ -42,9 +41,8 @@ theorem binary_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : 
   have hyN := StructuralListTraceOrder.member_member hZ w y n hw hn (.conjR hb)
   have hpY := earlier_at w n y he hyN (.conjR hb)
   have hEx := SyntaxMixedFormulaCheckExistence.exists_at_property hZ false w x R S a b c d hw hp (.conjL (.conjR hT)) (.conjR hi)
-  let X := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc x.castSucc (Fin.last m)
-  let Ξ := Context.add X (Context.image Formula.raise Γ)
-  apply Derives.exE (p := X) hEx
+  obtain_object X := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc x.castSucc (Fin.last m)
+    from hEx in Ξ : Γ
   have hw1 : Derives Ξ (omega w.castSucc) :=
     of_eq (by simp only [Formula.raise, omega_rename]) (under (hw) X)
   have hpY1 : Derives Ξ (property w.castSucc y.castSucc) :=
@@ -52,9 +50,8 @@ theorem binary_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : 
   have hy1 : Derives Ξ (FormulaCodeSyntax.formulaCode w.castSucc y.castSucc a.castSucc b.castSucc) := of_eq (FormulaCodeSyntax.formulaCode_rename w y a b Fin.castSucc) (under (Derives.conjR (.conjR hT)) X)
   have hL1 : Derives Ξ (SyntaxMixedImageCodeSyntax.termLists w.castSucc a.castSucc b.castSucc c.castSucc d.castSucc R.castSucc S.castSucc) := of_eq (SyntaxMixedImageCodeSyntax.termLists_rename w a b c d R S Fin.castSucc) (under (Derives.conjR hi) X)
   have hEy := SyntaxMixedFormulaCheckExistence.exists_at_property (ZFContext.under hZ X) false w.castSucc y.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc hw1 hpY1 hy1 hL1
-  let Y := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc y.castSucc.castSucc (Fin.last (m+1))
-  let Δ := Context.add Y (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := Y) hEy
+  obtain_object Y := SyntaxMixedFormulaJudgmentSyntax.substituted w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc y.castSucc.castSucc (Fin.last (m+1))
+    from hEy in Δ : Ξ
   have hw2 : Derives Δ (omega w.castSucc.castSucc) :=
     of_eq (by simp only [Formula.raise, omega_rename]) (under (under (hw) X) Y)
   have hi2 : Derives Δ (input w.castSucc.castSucc R.castSucc.castSucc S.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc c.castSucc.castSucc d.castSucc.castSucc n.castSucc.castSucc) :=

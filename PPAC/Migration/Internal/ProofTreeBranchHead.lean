@@ -4,7 +4,6 @@ import PPAC.Migration.Internal.ProofTreeTraceQuery
 /-! 原六形状头表达式与精确数值构造器的对应；不使用宿主求值。 -/
 namespace PPAC.Migration.Internal.ProofTreeBranchHead
 open Source SourceAlgebra SourceLogic OmegaSyntax HornExprSyntax
-open SyntaxRenameQuerySyntax (of_eq)
 open YesMetaZFC.Automation
 
 theorem payload_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (s : ObjectProofTree.Shape)

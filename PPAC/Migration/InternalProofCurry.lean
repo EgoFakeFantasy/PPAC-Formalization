@@ -1,6 +1,6 @@
 import PPAC.Migration.InternalProofImplication
 import PPAC.Migration.InternalProofBackground
-import PPAC.Migration.ForcingTransitiveGuardProof
+import PPAC.Migration.ForcingRelationGuardProof
 
 /-! Original K/S/AND11 proof production discharges a LOCAL conjunction.
 All intermediate formula codes and proof witnesses are constructed internally.
@@ -17,10 +17,6 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 
 def data {m} (w G A C D I : Fin m) (v : Fin 6 → Fin m) : Formula m :=
   (SyntaxLogicalSyntax.binaryCode 2 w (A) (C) (v 0)).conj ((SyntaxLogicalSyntax.binaryCode 2 w (A) (D) (v 1)).conj ((SyntaxLogicalSyntax.binaryCode 2 w (A) (I) (v 2)).conj ((SyntaxLogicalSyntax.binaryCode 2 w (v 0) (v 1) (v 3)).conj ((SyntaxLogicalSyntax.binaryCode 2 w (G) (v 0) (v 4)).conj ((SyntaxLogicalSyntax.binaryCode 2 w (G) (v 1) (v 5)))))))
-
-theorem data_rename {m l} (w G A C D I : Fin m) (v : Fin 6 → Fin m) (ρ : Fin m → Fin l) :
-    (data w G A C D I v).rename ρ = data (ρ w) (ρ G) (ρ A) (ρ C) (ρ D) (ρ I) (fun i => ρ (v i)) := by
-  simp only [data, Formula.rename, SyntaxLogicalSyntax.binaryCode_rename]
 
 theorem at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
     (w z b G A C D I : Fin m) (v : Fin 6 → Fin m)
@@ -50,8 +46,7 @@ def result {m} (test : Formula 1) (w z b G A D : Fin m) : Formula m := .ex
   ((SyntaxLogicalSyntax.binaryCode 2 w.castSucc A.castSucc D.castSucc (Fin.last m)).conj
     (implication test w.castSucc z.castSucc b.castSucc G.castSucc (Fin.last m)))
 
-theorem result_rename {m l} (test : Formula 1) (w z b G A D : Fin m) (ρ : Fin m → Fin l) :
-    (result test w z b G A D).rename ρ = result test (ρ w) (ρ z) (ρ b) (ρ G) (ρ A) (ρ D) := by
+derive_rename result {m l} (test : Formula 1) (w z b G A D : Fin m) (ρ : Fin m → Fin l) by
   simp only [result, Formula.rename, SyntaxLogicalSyntax.binaryCode_rename, implication_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem produce {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
@@ -160,16 +155,14 @@ def doubleData {m} (test : Formula 1) (w z b G A B D J K : Fin m) : Formula m :=
   (SyntaxLogicalSyntax.binaryCode 2 w B D J).conj
     ((SyntaxLogicalSyntax.binaryCode 2 w A J K).conj (implication test w z b G K))
 
-theorem doubleData_rename {m l} (test : Formula 1) (w z b G A B D J K : Fin m) (ρ : Fin m → Fin l) :
-    (doubleData test w z b G A B D J K).rename ρ = doubleData test (ρ w) (ρ z) (ρ b) (ρ G) (ρ A) (ρ B) (ρ D) (ρ J) (ρ K) := by
+derive_rename doubleData {m l} (test : Formula 1) (w z b G A B D J K : Fin m) (ρ : Fin m → Fin l) by
   simp only [doubleData, Formula.rename, SyntaxLogicalSyntax.binaryCode_rename, implication_rename]
 
 def doubleBody {m} (test : Formula 1) (w z b G A B D : Fin m) : Formula (m+2) :=
   doubleData test (old 2 w) (old 2 z) (old 2 b) (old 2 G) (old 2 A) (old 2 B) (old 2 D) (slot 2 0) (slot 2 1)
 def doubleResult {m} (test : Formula 1) (w z b G A B D : Fin m) : Formula m := existsMany 2 (doubleBody test w z b G A B D)
 
-theorem doubleResult_rename {m l} (test : Formula 1) (w z b G A B D : Fin m) (ρ : Fin m → Fin l) :
-    (doubleResult test w z b G A B D).rename ρ = doubleResult test (ρ w) (ρ z) (ρ b) (ρ G) (ρ A) (ρ B) (ρ D) := by
+derive_rename doubleResult {m l} (test : Formula 1) (w z b G A B D : Fin m) (ρ : Fin m → Fin l) by
   simp only [doubleResult, existsMany_rename, doubleBody, doubleData_rename, lift_old, lift_slot]
 
 /-- Discharge BOTH local antecedents in their source order. Fixed G is kept
@@ -189,9 +182,7 @@ theorem twice {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 
   let Δ := Context.add E (Context.image Formula.raise Γ)
   apply Derives.exE (p := E) he
   have hE : Derives Δ E := .hyp (Or.inl rfl)
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw E)
-  have hB1 := of_eq (formulaCode_rename w B z b Fin.castSucc) (under hB E)
-  have hD1 := of_eq (formulaCode_rename w D z b Fin.castSucc) (under hD E)
+  move_facts (under · E) with [hw => hw1, hB => hB1, hD => hD1]
   have hJ := Derives.impE (.conjR (FormulaCodeKnownLogical.binary2_iff (ZFContext.under hZ E) w.castSucc z.castSucc b.castSucc B.castSucc D.castSucc (Fin.last m) hw1 (.conjL hE))) (.conjI (.conjR (FormulaCodeProperties.guards w.castSucc B.castSucc z.castSucc b.castSucc hB1)) (.conjI hB1 hD1))
   have hNext := from_implication (ZFContext.under hZ E) test w.castSucc z.castSucc b.castSucc G.castSucc A.castSucc C1.castSucc (Fin.last m) hw1
     (of_eq (empty_rename z Fin.castSucc) (under hz E))
@@ -209,115 +200,5 @@ theorem twice {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 
     apply HornBinderRules.intro_many 2 _ (SetLanguage.args2 (Fin.last m).castSucc (Fin.last (m+1)))
     exact of_eq (by simp only [doubleBody, doubleData_rename, assign_old, assign_slot]; rfl) (.conjI (.conjL hE2) hF)
   exact of_eq (by simp only [Formula.raise, doubleResult_rename]) hout
-
-def input {m} (test : Formula 1) (w z b G A C D : Fin m) : Formula m :=
-  (omega w).conj ((empty z).conj ((formulaCode w G z b).conj ((formulaCode w A z b).conj ((formulaCode w D z b).conj ((SyntaxLogicalSyntax.binaryCode 0 w G A C).conj ((implication test w z b C D)))))))
-
-def sentence {m} (target : Bool) (w z b G A C D : Fin m) : Source.Sentence :=
-  ((input (OriginalAxiomCodeTest.test target) w z b G A C D).imp (result (OriginalAxiomCodeTest.test target) w z b G A D)).close
-
-theorem kernel_certificate {m} (target : Bool) (w z b G A C D : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence target w z b G A C D)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := input (OriginalAxiomCodeTest.test target) w z b G A C D
-  let Γ := Context.add E (Source.SetLanguage.ZF.at m)
-  have h : Derives Γ E := .hyp (Or.inl rfl)
-  exact from_implication (ZFContext.add (ZFContext.source_ZF m) E) (OriginalAxiomCodeTest.test target) w z b G A C D
-    (.conjL h)
-    (.conjL (.conjR h))
-    (.conjL (.conjR (.conjR h)))
-    (.conjL (.conjR (.conjR (.conjR h))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR h)))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR h))))))
-    (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h))))))
-
-def doubleInput {m} (test : Formula 1) (w z b G A B C1 C2 D : Fin m) : Formula m :=
-  (omega w).conj ((empty z).conj ((formulaCode w G z b).conj ((formulaCode w A z b).conj ((formulaCode w B z b).conj ((formulaCode w D z b).conj ((SyntaxLogicalSyntax.binaryCode 0 w G A C1).conj ((SyntaxLogicalSyntax.binaryCode 0 w C1 B C2).conj ((implication test w z b C2 D)))))))))
-
-def doubleSentence {m} (target : Bool) (w z b G A B C1 C2 D : Fin m) : Source.Sentence :=
-  ((doubleInput (OriginalAxiomCodeTest.test target) w z b G A B C1 C2 D).imp (doubleResult (OriginalAxiomCodeTest.test target) w z b G A B D)).close
-
-theorem double_kernel_certificate {m} (target : Bool) (w z b G A B C1 C2 D : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (doubleSentence target w z b G A B C1 C2 D)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := doubleInput (OriginalAxiomCodeTest.test target) w z b G A B C1 C2 D
-  let Γ := Context.add E (Source.SetLanguage.ZF.at m)
-  have h : Derives Γ E := .hyp (Or.inl rfl)
-  exact twice (ZFContext.add (ZFContext.source_ZF m) E) (OriginalAxiomCodeTest.test target) w z b G A B C1 C2 D
-    (.conjL h)
-    (.conjL (.conjR h))
-    (.conjL (.conjR (.conjR h)))
-    (.conjL (.conjR (.conjR (.conjR h))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR h)))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR h))))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h)))))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h))))))))
-    (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h))))))))
-
-def negativeCurried {m} (test : Formula 1) (w z T Extra Local D Bottom Rest : Fin m) : Formula m :=
-  (SyntaxLogicalSyntax.binaryCode 2 w D Bottom Rest).conj
-    ((SyntaxAtomSyntax.zeroScalar w Bottom).conj (result test w z T Extra Local Rest))
-
-theorem negativeCurried_rename {m l} (test : Formula 1) (w z T Extra Local D Bottom Rest : Fin m) (ρ : Fin m → Fin l) :
-    (negativeCurried test w z T Extra Local D Bottom Rest).rename ρ = negativeCurried test (ρ w) (ρ z) (ρ T) (ρ Extra) (ρ Local) (ρ D) (ρ Bottom) (ρ Rest) := by
-  simp only [negativeCurried, Formula.rename, SyntaxLogicalSyntax.binaryCode_rename, SyntaxAtomSyntax.zeroScalar_rename, result_rename]
-
-/-- The actual accepted local negative consumer feeds the currying operator.
-Extra stays EXACTLY the same; the entire local row G0 moves to an implication
-antecedent. Actual source-row identification and final forall freshness are
-separate obligations, never assumed as target-proof answers here. -/
-theorem from_local_negative {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
-    (w z T C Refl Pre Extra Ctx D Bottom Rest I Y : Fin m) (G : Fin 5 → Fin m) (H : Fin 6 → Fin m) (U F P : Fin 3 → Fin m) (N : Fin 5 → Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hr : Derives Γ (ForcingTransitiveGuardProof.row w z T C Refl Pre G H U F P N))
-    (hCtx : Derives Γ (formulaCode w Ctx z T))
-    (hConj : Derives Γ (SyntaxLogicalSyntax.binaryCode 0 w Extra (G 0) Ctx))
-    (hY : Derives Γ (formulaCode w Y z T))
-    (hOuter : Derives Γ (SyntaxLogicalSyntax.binaryCode 2 w (H 0) I Y))
-    (hOrder : Derives Γ (SyntaxLogicalSyntax.binaryCode 2 w (H 5) Rest I))
-    (hRest : Derives Γ (SyntaxLogicalSyntax.binaryCode 2 w D Bottom Rest))
-    (hBottom : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bottom))
-    (hp : Derives Γ (implication test w z T Ctx Y)) :
-    Derives Γ (negativeCurried test w z T Extra (G 0) D Bottom Rest) := by
-  have hLocal := ForcingTransitiveGuardProof.at_negative_under hZ test w z T C Refl Pre Extra Ctx D Bottom Rest I Y G H U F P N hw hz hr hCtx hConj hY hOuter hOrder hRest hBottom hp
-  have hG := Derives.conjL hr
-  have hExtra := Derives.conjL (Derives.conjR (Derives.impE (Derives.conjL (FormulaCodeKnownLogical.binary0_iff hZ w z T Extra (G 0) Ctx hw hConj)) hCtx))
-  have hI := Derives.conjR (Derives.conjR (Derives.impE (Derives.conjL (FormulaCodeKnownLogical.binary2_iff hZ w z T (H 0) I Y hw hOuter)) hY))
-  have hRt := Derives.conjR (Derives.conjR (Derives.impE (Derives.conjL (FormulaCodeKnownLogical.binary2_iff hZ w z T (H 5) Rest I hw hOrder)) hI))
-  have hCurry := from_implication hZ test w z T Extra (G 0) Ctx Rest hw hz hExtra hG hRt hConj (.conjR (.conjR hLocal))
-  exact .conjI hRest (.conjI hBottom hCurry)
-
-def negativeInput {m} (test : Formula 1) (w z T C Refl Pre Extra Ctx D Bottom Rest I Y : Fin m) (G : Fin 5 → Fin m) (H : Fin 6 → Fin m) (U F P : Fin 3 → Fin m) (N : Fin 5 → Fin m) : Formula m :=
-  ForcingTransitiveGuardProof.ambientInput test w z T C Refl Pre Extra Ctx D Bottom Rest I Y G H U F P N
-
-def negativeSentence {m} (target : Bool) (w z T C Refl Pre Extra Ctx D Bottom Rest I Y : Fin m) (G : Fin 5 → Fin m) (H : Fin 6 → Fin m) (U F P : Fin 3 → Fin m) (N : Fin 5 → Fin m) : Source.Sentence :=
-  ((negativeInput (OriginalAxiomCodeTest.test target) w z T C Refl Pre Extra Ctx D Bottom Rest I Y G H U F P N).imp (negativeCurried (OriginalAxiomCodeTest.test target) w z T Extra (G 0) D Bottom Rest)).close
-
-theorem negative_kernel_certificate {m} (target : Bool) (w z T C Refl Pre Extra Ctx D Bottom Rest I Y : Fin m) (G : Fin 5 → Fin m) (H : Fin 6 → Fin m) (U F P : Fin 3 → Fin m) (N : Fin 5 → Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (negativeSentence target w z T C Refl Pre Extra Ctx D Bottom Rest I Y G H U F P N)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := negativeInput (OriginalAxiomCodeTest.test target) w z T C Refl Pre Extra Ctx D Bottom Rest I Y G H U F P N
-  let Γ := Context.add E (Source.SetLanguage.ZF.at m)
-  have h : Derives Γ E := .hyp (Or.inl rfl)
-  have hBase := Derives.conjL h
-  exact from_local_negative (ZFContext.add (ZFContext.source_ZF m) E) (OriginalAxiomCodeTest.test target) w z T C Refl Pre Extra Ctx D Bottom Rest I Y G H U F P N
-    (.conjL hBase) (.conjL (.conjR hBase)) (.conjR (.conjR hBase))
-    (.conjL (.conjR h))
-    (.conjL (.conjR (.conjR h)))
-    (.conjL (.conjR (.conjR (.conjR h))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR h)))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR h))))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h)))))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h))))))))
-    (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h))))))))
 
 end PPAC.Migration.InternalProofCurry

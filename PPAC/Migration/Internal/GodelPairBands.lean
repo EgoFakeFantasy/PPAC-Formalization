@@ -14,28 +14,18 @@ theorem lower_polynomial {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a 
   have hqW := mul_range hZ _ _ _ _ hw hq
   have hqp := sum_left_bound hZ _ _ _ _ hw hqW ha hp
   apply Derives.conjI
-  · apply Derives.allI
-    apply Derives.impI
-    let Q := product w.castSucc b.castSucc b.castSucc (Fin.last m)
-    let Δ := Context.add Q (Context.image Formula.raise Γ)
+  · assume_object [1] Q : product w.castSucc b.castSucc b.castSucc (Fin.last m) in_context Δ := (Context.image Formula.raise Γ)
     have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ Q
-    have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Q
-    have hq1 : Derives Δ (product w.castSucc b.castSucc b.castSucc q.castSucc) := by simpa only [Formula.raise, product_rename] using under hq Q
+    move_facts (under · Q) with [hw => hw1, hq => hq1 : product_rename]
     have he := mul_unique hZ1 _ _ _ _ _ hw1 (under hb Q) (under hb Q) hq1 (.hyp (Or.inl rfl))
     have hlo : Derives Δ (below q.castSucc p.castSucc) := by simpa only [Formula.raise, below_rename] using under hqp Q
     exact NaturalOrderBasic.below_subst_left _ _ _ he hlo
-  · apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    apply Derives.impI
-    let S := successor (Fin.last m).castSucc b.castSucc.castSucc
-    let V := product w.castSucc.castSucc (Fin.last m).castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    let Δ := Context.add V (Context.add S (Context.image Formula.raise (Context.image Formula.raise Γ)))
+  · assume_object [2] S : successor (Fin.last m).castSucc b.castSucc.castSucc
+    assume_object V : product w.castSucc.castSucc (Fin.last m).castSucc (Fin.last m).castSucc (Fin.last (m+1))
+      in_context Δ := (Context.add S (Context.image Formula.raise (Context.image Formula.raise Γ)))
     have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)) S) V
     have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) S) V
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-    have hq2 : Derives Δ (product w.castSucc.castSucc b.castSucc.castSucc b.castSucc.castSucc q.castSucc.castSucc) := by simpa only [Formula.raise, product_rename] using lift hq
-    have hp2 : Derives Δ (sum w.castSucc.castSucc q.castSucc.castSucc a.castSucc.castSucc p.castSucc.castSucc) := by simpa only [Formula.raise, sum_rename] using lift hp
+    move_facts lift with [hw => hw2, hq => hq2 : product_rename, hp => hp2 : sum_rename]
     exact GodelPairIntervals.lower_ceiling hZ2 _ _ _ _ _ _ _ hw2 (lift ha) (lift hb) hq2 hp2 (lift hab) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 
 theorem upper_polynomial {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b p q t : Fin m)
@@ -48,29 +38,18 @@ theorem upper_polynomial {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a 
   have htp := sum_left_bound hZ _ _ _ _ hw htW hb hp
   have hqp := NaturalOrderBasic.transitive hZ _ _ _ _ hw hpW hqt htp
   apply Derives.conjI
-  · apply Derives.allI
-    apply Derives.impI
-    let Q := product w.castSucc a.castSucc a.castSucc (Fin.last m)
-    let Δ := Context.add Q (Context.image Formula.raise Γ)
+  · assume_object [1] Q : product w.castSucc a.castSucc a.castSucc (Fin.last m) in_context Δ := (Context.image Formula.raise Γ)
     have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ Q
-    have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw Q
-    have hq1 : Derives Δ (product w.castSucc a.castSucc a.castSucc q.castSucc) := by simpa only [Formula.raise, product_rename] using under hq Q
+    move_facts (under · Q) with [hw => hw1, hq => hq1 : product_rename]
     have he := mul_unique hZ1 _ _ _ _ _ hw1 (under ha Q) (under ha Q) hq1 (.hyp (Or.inl rfl))
     have hlo : Derives Δ (below q.castSucc p.castSucc) := by simpa only [Formula.raise, below_rename] using under hqp Q
     exact NaturalOrderBasic.below_subst_left _ _ _ he hlo
-  · apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    apply Derives.impI
-    let S := successor (Fin.last m).castSucc a.castSucc.castSucc
-    let V := product w.castSucc.castSucc (Fin.last m).castSucc (Fin.last m).castSucc (Fin.last (m+1))
-    let Δ := Context.add V (Context.add S (Context.image Formula.raise (Context.image Formula.raise Γ)))
+  · assume_object [2] S : successor (Fin.last m).castSucc a.castSucc.castSucc
+    assume_object V : product w.castSucc.castSucc (Fin.last m).castSucc (Fin.last m).castSucc (Fin.last (m+1))
+      in_context Δ := (Context.add S (Context.image Formula.raise (Context.image Formula.raise Γ)))
     have lift {f : Formula m} (h : Derives Γ f) : Derives Δ f.raise.raise := add (add (Derives.rename Fin.castSucc (Derives.rename Fin.castSucc h)) S) V
     have hZ2 : ZFContext.Evidence Δ := ZFContext.add (ZFContext.add (ZFContext.rename (ZFContext.rename hZ Fin.castSucc) Fin.castSucc) S) V
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using lift hw
-    have hq2 : Derives Δ (product w.castSucc.castSucc a.castSucc.castSucc a.castSucc.castSucc q.castSucc.castSucc) := by simpa only [Formula.raise, product_rename] using lift hq
-    have ht2 : Derives Δ (sum w.castSucc.castSucc q.castSucc.castSucc a.castSucc.castSucc t.castSucc.castSucc) := by simpa only [Formula.raise, sum_rename] using lift ht
-    have hp2 : Derives Δ (sum w.castSucc.castSucc t.castSucc.castSucc b.castSucc.castSucc p.castSucc.castSucc) := by simpa only [Formula.raise, sum_rename] using lift hp
+    move_facts lift with [hw => hw2, hq => hq2 : product_rename, ht => ht2 : sum_rename, hp => hp2 : sum_rename]
     have hba := GodelPairIntervals.reverse_below hZ _ _ _ hw ha hb hab
     have hba2 : Derives Δ (below b.castSucc.castSucc a.castSucc.castSucc) := by simpa only [Formula.raise, below_rename] using lift hba
     exact GodelPairIntervals.upper_ceiling hZ2 _ _ _ _ _ _ _ _ hw2 (lift ha) (lift hb) hq2 ht2 hp2 hba2 (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))

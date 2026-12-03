@@ -18,8 +18,7 @@ theorem exists_push {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S c d
   let Δ := Context.add G (Context.image Formula.raise Γ)
   have he1 : Derives Γ (.ex G) := of_eq (by simp only [G, matrix_graph, paramsUp, id_eq]) he
   apply Derives.exE (p := G) he1
-  have hf1 : Derives Δ (imageMap w.castSucc f.castSucc a.castSucc c.castSucc d.castSucc) := of_eq (imageMap_rename w f a c d Fin.castSucc) (under hf G)
-  have hm1 : Derives Δ (SyntaxIndexMapSyntax.maps w.castSucc R.castSucc S.castSucc c.castSucc d.castSucc C.castSucc D.castSucc) := of_eq (SyntaxIndexMapSyntax.maps_rename w R S c d C D Fin.castSucc) (under hm G)
+  move_facts (under · G) with [hf => hf1 : imageMap_rename, hm => hm1 : SyntaxIndexMapSyntax.maps_rename]
   have hG : Derives Δ G := .hyp (Or.inl rfl)
   have hp : Derives Δ (pushed w.castSucc R.castSucc S.castSucc c.castSucc d.castSucc C.castSucc D.castSucc f.castSucc a.castSucc (Fin.last m)) := .conjI hf1 (.conjI hm1 (.conjI (.conjL hG) (.conjR hG)))
   have ho := intro_exists w.castSucc R.castSucc S.castSucc c.castSucc d.castSucc C.castSucc D.castSucc f.castSucc a.castSucc (Fin.last m) hp
@@ -44,9 +43,7 @@ theorem edge_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S c d C 
   apply Derives.conjI
   · apply Derives.impI
     exact .conjR (.impE (add (.conjL he) _) (.hyp (Or.inl rfl)))
-  · apply Derives.impI
-    let V := value w R S c d C D f i q
-    have hV : Derives (Context.add V Γ) V := .hyp (Or.inl rfl)
+  · assume_object V : value w R S c d C D f i q with_fact hV
     have hi := SyntaxTermImagePushPoint.source_member (ZFContext.add hZ V) w R S c d C D f a i q (add (.conjL hg) V) hV
     exact .impE (add (.conjR he) V) (.conjI hi hV)
 

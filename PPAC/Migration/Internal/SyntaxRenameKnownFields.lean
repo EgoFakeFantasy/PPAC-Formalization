@@ -11,9 +11,7 @@ theorem remove_input {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a 
     (hl : Derives Γ ((SyntaxRenameOutputSyntax.input w R S a b c d n).imp ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q).iff P))) :
     Derives Γ ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q).iff P) := by
   apply Derives.conjI
-  · apply Derives.impI
-    let Q := SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q
-    have hQ : Derives (Context.add Q Γ) Q := .hyp (Or.inl rfl)
+  · assume_object Q : SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q with_fact hQ
     have hI := SyntaxRenameOutput.input_of_renamed (ZFContext.add hZ Q) w R S a b c d n q (add hw Q) hQ
     exact .impE (.conjL (.impE (add hl Q) hI)) hQ
   · apply Derives.impI
@@ -30,9 +28,7 @@ theorem equality_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply Derives.impI
     exact SyntaxRenameKnownSource.equality_input (ZFContext.add hZ P) w R S r s a b c d n x y X Y (add hw P) (add hr P) (add hs P) (add hc P) (.hyp (Or.inl rfl))
   have hl : Derives Γ ((SyntaxRenameOutputSyntax.input w R S a b c d n).imp ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q).iff P)) := by
-    apply Derives.impI
-    let I := SyntaxRenameOutputSyntax.input w R S a b c d n
-    have hI : Derives (Context.add I Γ) I := .hyp (Or.inl rfl)
+    assume_object I : SyntaxRenameOutputSyntax.input w R S a b c d n with_fact hI
     have h1 := SyntaxRenameSelectedIff.source_case (ZFContext.add hZ I) 3 2 w R S r s a b c d n q (SyntaxAtomSyntax.two x y) (add hw I) hI (add hr I) (add hs I) (add hc I)
     have h2 := SyntaxRenameRawFields.equality_iff (ZFContext.add hZ I) w r s a b c d n q x y X Y (add hw I) (add hc I) (add hd I)
     exact SyntaxTypeLocalTransfer.iff_trans h1 h2
@@ -48,9 +44,7 @@ theorem membership_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     apply Derives.impI
     exact SyntaxRenameKnownSource.membership_input (ZFContext.add hZ P) w R S r s a b c d n z Z x y X Y (add hw P) (add hr P) (add hs P) (add hc P) (.hyp (Or.inl rfl))
   have hl : Derives Γ ((SyntaxRenameOutputSyntax.input w R S a b c d n).imp ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q).iff P)) := by
-    apply Derives.impI
-    let I := SyntaxRenameOutputSyntax.input w R S a b c d n
-    have hI : Derives (Context.add I Γ) I := .hyp (Or.inl rfl)
+    assume_object I : SyntaxRenameOutputSyntax.input w R S a b c d n with_fact hI
     have h1 := SyntaxRenameSelectedIff.source_case (ZFContext.add hZ I) 2 3 w R S r s a b c d n q (SyntaxAtomSyntax.three z x y) (add hw I) hI (add hr I) (add hs I) (add hc I)
     have h2 := SyntaxRenameRawFields.membership_iff (ZFContext.add hZ I) w r s a b c d n q z Z x y X Y (add hw I) (add hc I) (add hd I)
     exact SyntaxTypeLocalTransfer.iff_trans h1 h2
@@ -67,9 +61,7 @@ theorem single_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (tag : Nat)
     apply Derives.impI
     exact SyntaxRenameKnownSource.single_input (ZFContext.add hZ P) tag advance valid w R S r s a b c d n x X (add hw P) (add hr P) (add hs P) (add hc P) (.hyp (Or.inl rfl))
   have hl : Derives Γ ((SyntaxRenameOutputSyntax.input w R S a b c d n).imp ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q).iff P)) := by
-    apply Derives.impI
-    let I := SyntaxRenameOutputSyntax.input w R S a b c d n
-    have hI : Derives (Context.add I Γ) I := .hyp (Or.inl rfl)
+    assume_object I : SyntaxRenameOutputSyntax.input w R S a b c d n with_fact hI
     have h1 : Derives (Context.add I Γ) ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q).iff (SyntaxRenameRecursiveSyntax.single tag advance w R S a b c d n q)) := by
       rcases valid with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · exact SyntaxRenameSelectedIff.source_case (ZFContext.add hZ I) 4 1 w R S r s a b c d n q (fun _ => x) (add hw I) hI (add hr I) (add hs I) (add hc I)
@@ -89,9 +81,7 @@ theorem binary_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fin
     apply Derives.impI
     exact SyntaxRenameKnownSource.binary_input (ZFContext.add hZ P) kind w R S r s a b c d n x y X Y (add hw P) (add hr P) (add hs P) (add hc P) (.hyp (Or.inl rfl))
   have hl : Derives Γ ((SyntaxRenameOutputSyntax.input w R S a b c d n).imp ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q).iff P)) := by
-    apply Derives.impI
-    let I := SyntaxRenameOutputSyntax.input w R S a b c d n
-    have hI : Derives (Context.add I Γ) I := .hyp (Or.inl rfl)
+    assume_object I : SyntaxRenameOutputSyntax.input w R S a b c d n with_fact hI
     have h1 : Derives (Context.add I Γ) ((SyntaxRenameJudgmentSyntax.renamed w R S a b c d n q).iff (SyntaxRenameRecursiveSyntax.binary kind w R S a b c d n q)) := by
       have hk : kind = (0 : Fin 4) ∨ kind = 1 ∨ kind = 2 ∨ kind = 3 := by omega
       rcases hk with rfl | rfl | rfl | rfl

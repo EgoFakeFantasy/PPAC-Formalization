@@ -15,12 +15,8 @@ theorem member_history {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evid
   let Ξ := Context.add W (Context.image Formula.raise (Context.image Formula.raise Γ))
   apply eliminate p ρ c a h _ hr hm
   have hAW := OrdinalRecursionContext.under_two hA W
-  have haW : Derives Ξ (ordinal a.castSucc.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using OrderedPairElimination.under_two ha W
-  have huW : Derives Ξ (unionOf g.castSucc.castSucc c.castSucc.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using OrderedPairElimination.under_two hu W
-  have hcompW : Derives Ξ (GraphFamilySyntax.compatible c.castSucc.castSucc) := by
-    simpa only [Formula.raise, GraphFamilySyntax.compatible_rename] using OrderedPairElimination.under_two hcomp W
+  move_facts (OrderedPairElimination.under_two · W) with [ha => haW : ordinal_rename, hu => huW : unionOf_rename,
+    hcomp => hcompW : GraphFamilySyntax.compatible_rename]
   have hmW : Derives Ξ (.mem h.castSucc.castSucc c.castSucc.castSucc) := OrderedPairElimination.under_two hm W
   have hxyW : Derives Ξ (edge h.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc) := by
     simpa only [Formula.raise, edge_rename] using OrderedPairElimination.under_two hxy W
@@ -44,19 +40,11 @@ theorem point_history {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evide
     (hu : Derives Γ (unionOf g c)) (hcomp : Derives Γ (GraphFamilySyntax.compatible c))
     (hxy : Derives Γ (edge g x y)) : Derives Γ (history p ρ g x y) := by
   have hex := GraphFamilyEdges.edge_from_union g c x y hu hxy
-  let H := (Formula.mem (Fin.last m) c.castSucc).conj (edge (Fin.last m) x.castSucc y.castSucc)
-  let Ξ := Context.add H (Context.image Formula.raise Γ)
-  change Derives Γ (.ex H) at hex
-  apply Derives.exE (p := H) hex
+  obtain_object [change] H := (Formula.mem (Fin.last m) c.castSucc).conj (edge (Fin.last m) x.castSucc y.castSucc)
+    from hex in Ξ : Γ
   have hAH := OrdinalRecursionContext.under hA H
-  have haH : Derives Ξ (ordinal a.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under ha H
-  have hrH : Derives Ξ (range p (paramsUp ρ) c.castSucc a.castSucc) := by
-    simpa only [Formula.raise, range_rename] using under hr H
-  have huH : Derives Ξ (unionOf g.castSucc c.castSucc) := by
-    simpa only [Formula.raise, unionOf_rename] using under hu H
-  have hcH : Derives Ξ (GraphFamilySyntax.compatible c.castSucc) := by
-    simpa only [Formula.raise, GraphFamilySyntax.compatible_rename] using under hcomp H
+  move_facts (under · H) with [ha => haH : ordinal_rename, hr => hrH : range_rename, hu => huH : unionOf_rename,
+    hcomp => hcH : GraphFamilySyntax.compatible_rename]
   have hH : Derives Ξ H := .hyp (Or.inl rfl)
   simpa only [Formula.raise, history_rename] using member_history hAH p (paramsUp ρ) g.castSucc c.castSucc a.castSucc
     (Fin.last m) x.castSucc y.castSucc haH hrH huH hcH (.conjL hH) (.conjR hH)
@@ -76,9 +64,7 @@ theorem equations {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Evidence 
     simpa only [Formula.raise, unionOf_rename] using Derives.rename Fin.castSucc hu
   have hcomp' : Derives Δ (GraphFamilySyntax.compatible c.castSucc) := by
     simpa only [Formula.raise, GraphFamilySyntax.compatible_rename] using Derives.rename Fin.castSucc hcomp
-  apply Derives.impI
-  let M := Formula.mem (Fin.last m) a.castSucc
-  let Γx := Context.add M Δ
+  assume_object M : Formula.mem (Fin.last m) a.castSucc in_context Γx := Δ
   apply Derives.allI
   let Γy := Context.image Formula.raise Γx
   have hAY := OrdinalRecursionContext.rename (OrdinalRecursionContext.add hA' M) Fin.castSucc
@@ -108,17 +94,10 @@ theorem exists_union {n m} {Γ : Context m} (hA : OrdinalRecursionContext.Eviden
     (hdet : Derives Γ (deterministic p ρ)) (ha : Derives Γ (ordinal a))
     (hF : Derives Γ (family p ρ c a)) : Derives Γ (recursorExists p ρ a) := by
   have hex := union_instance c hA.union
-  let G := unionOf (Fin.last m) c.castSucc
-  let Ξ := Context.add G (Context.image Formula.raise Γ)
-  change Derives Γ (.ex G) at hex
-  apply Derives.exE (p := G) hex
+  obtain_object [change] G := unionOf (Fin.last m) c.castSucc from hex in Ξ : Γ
   have hAG := OrdinalRecursionContext.under hA G
-  have hdetG : Derives Ξ (deterministic p (paramsUp ρ)) := by
-    simpa only [Formula.raise, deterministic_rename] using under hdet G
-  have haG : Derives Ξ (ordinal a.castSucc) := by
-    simpa only [Formula.raise, ordinal_rename] using under ha G
-  have hFG : Derives Ξ (family p (paramsUp ρ) c.castSucc a.castSucc) := by
-    simpa only [Formula.raise, family_rename] using under hF G
+  move_facts (under · G) with [hdet => hdetG : deterministic_rename, ha => haG : ordinal_rename,
+    hF => hFG : family_rename]
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
   have hRec := recursor hAG p (paramsUp ρ) (Fin.last m) c.castSucc a.castSucc hdetG haG hFG hG
   have hout : Derives Ξ (recursorExists p (paramsUp ρ) a.castSucc) := by

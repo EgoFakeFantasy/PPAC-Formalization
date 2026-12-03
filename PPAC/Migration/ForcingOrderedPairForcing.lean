@@ -163,48 +163,4 @@ theorem eq_opair_iff (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
       (eq_pair_cancel_left hM hpre ht htop hd hB h)
   · exact fun ⟨hx,hy⟩ => eq_opair_congr hM hpre ht htop ha hb hx hy
 
-def equalitySentence {n : Nat} (R : Formula (n+2)) (P t x y x' y' a b p : Fin n) : Source.Sentence :=
-  ((ForcingAtomicBasic.preorder R id P).imp ((Formula.mem t P).imp
-    ((Formula.all ((Formula.mem (Fin.last n) P.castSucc).imp
-      (ReplacementPredicates.rel R (ReplacementPredicates.paramsUp id) (Fin.last n) t.castSucc))).imp
-    ((ForcingOrderedPairName.orderedPairName t x y a).imp
-    ((ForcingOrderedPairName.orderedPairName t x' y' b).imp
-    ((ForcingAtomicRelations.forces true R id P a b p).iff
-    ((ForcingAtomicRelations.forces true R id P x x' p).conj
-      (ForcingAtomicRelations.forces true R id P y y' p)))))))).close
-
-theorem equality_models {n : Nat} (R : Formula (n+2)) (P t x y x' y' a b p : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (equalitySentence R P t x y x' y' a b p)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env hpre ht htop ha hb
-  have htop' : ∀ r, (Definitional.Project.FirstOrderSemantics.reduct M).mem r (env P) → MapRel R env r (env t) := by
-    intro r hr
-    let v : Fin (n+1) → M.Carrier .set := Fin.lastCases r env
-    have hr' : Formula.Realize (fun a b => M.relInterp .membership (.cons a (.cons b .nil)))
-        v (.mem (Fin.last n) P.castSucc) := by
-      simpa only [v,Formula.Realize,Fin.lastCases_last,Fin.lastCases_castSucc,
-        Definitional.Project.FirstOrderSemantics.reduct] using hr
-    have hrel := (ForcingMapConditions.rel_semantics (M := M) v R
-      (ReplacementPredicates.paramsUp (id : Fin n → Fin n)) (Fin.last n) t.castSucc).mp (htop r hr')
-    simpa only [v,ReplacementPredicates.paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc,id_eq] using hrel
-  have h := eq_opair_iff hM
-    ((ForcingAtomicBasic.preorder_semantics (M := M) env R id P).mp hpre) ht htop'
-    ((ForcingOrderedPairName.orderedPairName_semantics (M := M) env t x y a).mp ha)
-    ((ForcingOrderedPairName.orderedPairName_semantics (M := M) env t x' y' b).mp hb) (p := env p)
-  constructor
-  · intro he
-    obtain ⟨hx,hy⟩ := h.mp ((ForcingAtomicRelations.forces_semantics (M := M) env true R id P a b p).mp he)
-    exact ⟨(ForcingAtomicRelations.forces_semantics (M := M) env true R id P x x' p).mpr hx,
-      (ForcingAtomicRelations.forces_semantics (M := M) env true R id P y y' p).mpr hy⟩
-  · intro he
-    exact (ForcingAtomicRelations.forces_semantics (M := M) env true R id P a b p).mpr
-      (h.mpr ⟨(ForcingAtomicRelations.forces_semantics (M := M) env true R id P x x' p).mp he.1,
-        (ForcingAtomicRelations.forces_semantics (M := M) env true R id P y y' p).mp he.2⟩)
-
-theorem equality_kernel_certificate {n : Nat} (R : Formula (n+2)) (P t x y x' y' a b p : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (equalitySentence R P t x y x' y' a b p)) :=
-  ModelTransfer.derives (fun _ hM => equality_models R P t x y x' y' a b p hM)
-
 end PPAC.Migration.ForcingOrderedPairForcing

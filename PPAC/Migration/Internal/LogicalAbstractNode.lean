@@ -14,17 +14,13 @@ theorem matrix21_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z row 
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) :
     Derives Γ ((boundedMatrix21 w row env).iff (normalizedMatrix21 w z row env)) := by
   apply Derives.conjI
-  · apply Derives.impI
-    let E := boundedMatrix21 w row env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : boundedMatrix21 w row env with_fact hE
     have hn := Derives.conjL hE
     have hh := Derives.conjL (.conjR (.conjR hE))
     have ht := Derives.impE (.conjL (LogicalAbstractAllQueries.bundle21_iff (ZFContext.add hZ E) w z env (add hw E) hn (add hz E))) (.conjR (.conjR (.conjR hE)))
     have hc := Derives.impE (.conjL (LogicalRule21Head.head_iff (ZFContext.add hZ E) w row env (add hw E) hn)) hh
     exact .conjI hn (.conjI hc ht)
-  · apply Derives.impI
-    let E := normalizedMatrix21 w z row env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : normalizedMatrix21 w z row env with_fact hE
     have hn := Derives.conjL hE
     have hh := Derives.impE (.conjR (LogicalRule21Head.head_iff (ZFContext.add hZ E) w row env (add hw E) hn)) (.conjL (.conjR hE))
     have hb := head21_bounds (ZFContext.add hZ E) w row env (add hw E) hn hh
@@ -48,17 +44,13 @@ theorem matrix24_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z row 
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) :
     Derives Γ ((boundedMatrix24 w row env).iff (normalizedMatrix24 w z row env)) := by
   apply Derives.conjI
-  · apply Derives.impI
-    let E := boundedMatrix24 w row env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : boundedMatrix24 w row env with_fact hE
     have hn := Derives.conjL hE
     have hh := Derives.conjL (.conjR (.conjR hE))
     have ht := Derives.impE (.conjL (LogicalAbstractAllQueries.bundle24_iff (ZFContext.add hZ E) w z env (add hw E) hn (add hz E))) (.conjR (.conjR (.conjR hE)))
     have hc := Derives.impE (.conjL (LogicalRule24Head.head_iff (ZFContext.add hZ E) w row env (add hw E) hn)) hh
     exact .conjI hn (.conjI hc ht)
-  · apply Derives.impI
-    let E := normalizedMatrix24 w z row env
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  · assume_object E : normalizedMatrix24 w z row env with_fact hE
     have hn := Derives.conjL hE
     have hh := Derives.impE (.conjR (LogicalRule24Head.head_iff (ZFContext.add hZ E) w row env (add hw E) hn)) (.conjL (.conjR hE))
     have hb := head24_bounds (ZFContext.add hZ E) w row env (add hw E) hn hh

@@ -13,16 +13,9 @@ theorem step {m} {Γ : Context m} (x : Fin m)
     (hh : Derives Γ (membersCovered x)) : Derives Γ (cover x) := by
   have ht := LayerRankCollection.total_ranks x hUnique hh
   have hc := LayerRankCollection.exists_range x hUnique hRep hh
-  let C := range (Fin.last m) x.castSucc
-  let Ξ := Context.add C (Context.image Formula.raise Γ)
-  change Derives Γ (.ex C) at hc
-  apply Derives.exE (p := C) hc
-  have hBoundC : Derives Ξ (ObjectOrdinalUnion.strictSentence.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hBound C
-  have hExC : Derives Ξ (ObjectCumulativeHierarchy.existenceSentence.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hEx C
-  have hMemC : Derives Ξ (ObjectHierarchyAlgebra.membershipSentence.rename Fin.elim0) := by
-    simpa only [Formula.raise, closed_rename] using under hMem C
+  obtain_object [change] C := range (Fin.last m) x.castSucc from hc in Ξ : Γ
+  move_facts (under · C) with [hBound => hBoundC : closed_rename, hEx => hExC : closed_rename,
+    hMem => hMemC : closed_rename]
   have htC : Derives Ξ (ReplacementPredicates.total matrix Fin.elim0 x.castSucc) := by
     simpa only [Formula.raise, ReplacementPredicates.total_rename, empty_parameters] using under ht C
   have hC : Derives Ξ C := .hyp (Or.inl rfl)

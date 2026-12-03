@@ -32,16 +32,12 @@ theorem replace_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hN : Derives Γ (SyntaxForestSyntax.forest 2 w (SyntaxAtomSyntax.two x y) n))
     (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y))) :
     Derives Γ ((OriginalTransformRowSyntax.run 2 w mode depth L n q).iff (ArgumentPairProgramSyntax.returned w R L a c x y q)) := by
-  let E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) (SyntaxNumerals.exists_numeral hZ 2 w h0)
+  obtain_object E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last m))
+    from (SyntaxNumerals.exists_numeral hZ 2 w h0) in Δ : Γ
   have hZ1 := ZFContext.under hZ E
-  have h01 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under h0 E)
-  have h11 : Derives Δ (SyntaxNumeralSyntax.numeral 3 mode.castSucc) := of_eq (SyntaxNumeralSyntax.numeral_rename 3 mode Fin.castSucc) (under h1 E)
-  have h21 : Derives Δ (OriginalTermTraceSyntax.metadata w.castSucc depth.castSucc L.castSucc) := of_eq (OriginalTermTraceSyntax.metadata_rename w depth L Fin.castSucc) (under h2 E)
-  have h31 : Derives Δ (SyntaxIdentityMapSyntax.identityCode w.castSucc a.castSucc I.castSucc) := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w a I Fin.castSucc) (under h3 E)
-  have h41 : Derives Δ (IndexTermImageCodeSyntax.converted true w.castSucc I.castSucc R.castSucc a.castSucc a.castSucc c.castSucc) := of_eq (IndexTermImageCodeSyntax.converted_rename true w I R a a c Fin.castSucc) (under h4 E)
-  have h51 : Derives Δ (SyntaxMixedImageCodeSyntax.termList w.castSucc b.castSucc a.castSucc c.castSucc L.castSucc) := of_eq (SyntaxMixedImageCodeSyntax.termList_rename w b a c L Fin.castSucc) (under h5 E)
+  move_facts (under · E) with [h0 => h01, h1 => h11 : SyntaxNumeralSyntax.numeral_rename,
+    h2 => h21 : OriginalTermTraceSyntax.metadata_rename, h3 => h31 : SyntaxIdentityMapSyntax.identityCode_rename,
+    h4 => h41 : IndexTermImageCodeSyntax.converted_rename, h5 => h51 : SyntaxMixedImageCodeSyntax.termList_rename]
   have hN1 : Derives Δ (SyntaxForestSyntax.forest 2 w.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc) n.castSucc) := of_eq (by simp only [SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map]) (under hN E)
   have hT1 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 w.castSucc a.castSucc b.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc)) := of_eq (by simp only [ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (under hT E)
   have hE : Derives Δ E := .hyp (Or.inl rfl)
@@ -77,17 +73,13 @@ theorem weaken_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (hN : Derives Γ (SyntaxForestSyntax.forest 2 w (SyntaxAtomSyntax.two x y) n))
     (hT : Derives Γ (ArgumentForestProgramSyntax.typedInputs 2 w a b (SyntaxAtomSyntax.two x y))) :
     Derives Γ ((OriginalTransformRowSyntax.run 2 w mode depth parameter n q).iff (ArgumentPairProgramSyntax.returned w R S a B x y q)) := by
-  let E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last m))
-  let Δ := Context.add E (Context.image Formula.raise Γ)
-  apply Derives.exE (p := E) (SyntaxNumerals.exists_numeral hZ 2 w h0)
+  obtain_object E := (Formula.mem (Fin.last m) w.castSucc).conj (SyntaxNumeralSyntax.numeral 2 (Fin.last m))
+    from (SyntaxNumerals.exists_numeral hZ 2 w h0) in Δ : Γ
   have hZ1 := ZFContext.under hZ E
-  have h01 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under h0 E)
-  have h11 : Derives Δ (SyntaxNumeralSyntax.numeral 0 mode.castSucc) := of_eq (SyntaxNumeralSyntax.numeral_rename 0 mode Fin.castSucc) (under h1 E)
-  have h21 : Derives Δ (OriginalTermTraceSyntax.metadata w.castSucc depth.castSucc parameter.castSucc) := of_eq (OriginalTermTraceSyntax.metadata_rename w depth parameter Fin.castSucc) (under h2 E)
-  have h31 : Derives Δ (SyntaxIdentityMapSyntax.identityCode w.castSucc a.castSucc I.castSucc) := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w a I Fin.castSucc) (under h3 E)
-  have h41 : Derives Δ (SyntaxFreeShiftSyntax.shiftCode w.castSucc b.castSucc B.castSucc J.castSucc) := of_eq (SyntaxFreeShiftSyntax.shiftCode_rename w b B J Fin.castSucc) (under h4 E)
-  have h51 : Derives Δ (IndexTermImageCodeSyntax.converted true w.castSucc I.castSucc R.castSucc a.castSucc a.castSucc B.castSucc) := of_eq (IndexTermImageCodeSyntax.converted_rename true w I R a a B Fin.castSucc) (under h5 E)
-  have h61 : Derives Δ (IndexTermImageCodeSyntax.converted false w.castSucc J.castSucc S.castSucc b.castSucc a.castSucc B.castSucc) := of_eq (IndexTermImageCodeSyntax.converted_rename false w J S b a B Fin.castSucc) (under h6 E)
+  move_facts (under · E) with [h0 => h01, h1 => h11 : SyntaxNumeralSyntax.numeral_rename,
+    h2 => h21 : OriginalTermTraceSyntax.metadata_rename, h3 => h31 : SyntaxIdentityMapSyntax.identityCode_rename,
+    h4 => h41 : SyntaxFreeShiftSyntax.shiftCode_rename, h5 => h51 : IndexTermImageCodeSyntax.converted_rename,
+    h6 => h61 : IndexTermImageCodeSyntax.converted_rename]
   have hN1 : Derives Δ (SyntaxForestSyntax.forest 2 w.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc) n.castSucc) := of_eq (by simp only [SyntaxForestSyntax.forest_rename, SyntaxAtomSyntax.two_map]) (under hN E)
   have hT1 : Derives Δ (ArgumentForestProgramSyntax.typedInputs 2 w.castSucc a.castSucc b.castSucc (SyntaxAtomSyntax.two x.castSucc y.castSucc)) := of_eq (by simp only [ArgumentForestProgramSyntax.typedInputs_rename, SyntaxAtomSyntax.two_map]) (under hT E)
   have hE : Derives Δ E := .hyp (Or.inl rfl)

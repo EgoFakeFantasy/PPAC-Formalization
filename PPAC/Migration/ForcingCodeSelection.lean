@@ -6,17 +6,11 @@ import PPAC.Migration.ForcingWorksCovariance
 import PPAC.Migration.ProjectDecode
 
 namespace PPAC.Migration.ForcingCodeSelection
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingProductSymmetry (orderFormula)
 open ForcingMapConditions (MapRel)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 private theorem decode_term {d n : Nat} (r : Fin d → Fin n) (t : Project.Term d)
     (h : t.freeSupport = []) (env : Fin n → M.Carrier .set) (free : FreeVarId → M.Carrier .set) :
@@ -203,122 +197,5 @@ theorem isSelected_covariance (hM : FirstOrder.Theory.Models M nativeZF)
     pi inv c act ai zero root vertices chain names codes order rootT code
     hm hJ hData hw hMu hI hSmallD hSmall hMergers hRow hLabelMap hTop hLabels hLabelBound hBound
     hq hA hHq hpiHq hE hFix hRoot hStab hChain hCarrier hCodeMem hTail hc hdd
-
-def constructionSentence {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names code codes order group : Fin k) : Project.Sentence where
-  formula :=
-    let R := relation rho I G F mul q bound labels E root w chain codes order
-    let up : Fin k → Fin (k+3) := fun j => j.succ.succ.succ
-    Project.Formula.forallClosure k (.imp (ProjectSyntax.encode id (ForcingDiagramPoset.leftCancelMonoid (rho 0) mul one))
-    (.imp (ConstructionProbeSharedIntersections.conditionalJoins (rho 0) mul)
-    (.imp (ProjectSyntax.encode id (ForcingProductCovariance.systemData rho I K B w G F mu pi inv c act ai))
-    (.imp (Project.Formula.isOmega (.bound w))
-    (.imp (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound w) (.bound mu))
-    (.imp (ConstructionSaturationIndex.hartogs mu I)
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small (rho 0) mu))
-    (.imp (ProjectSyntax.encode id (ForcingSupportSize.small w mu))
-    (.imp (ConstructionSaturationMergers.allMergers w history kappa)
-    (.imp (ConstructionTowerHistory.row history kappa (rho 0) mul one mark H C incoming base kappa)
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.functionOn labelMap K))
-    (.imp (ProjectSyntax.encode id (ForcingWithTopCarrier.empty top))
-    (.imp (ProjectSyntax.encode id (ForcingLabelSet.labelSet (rho 6) I K labelMap top bit labels))
-    (.imp (ProjectSyntax.encode id (ForcingLabelBound.labelBound (rho 6) I K labelMap top bit bound))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho G bound))
-    (.imp (ProjectSyntax.encode id (Source.SetLanguage.injection q (rho 0) I))
-    (.imp (ProjectSyntax.encode id (ForcingSupportedNames.range (rho 0) q A))
-    (.imp (ProjectSyntax.encode id (ForcingLabelPermutations.fixing G A Hq))
-    (.imp (ProjectSyntax.encode id (ForcingEquivariantMix.fixedAll rho Hq E))
-    (.imp (ConstructionComponentCofinal.chain w (rho 0) I mul q zero root vertices chain)
-    (.imp (ForcingTailCodes.carrier rho G F bound w names chain codes)
-    (.imp (.mem (.bound code) (.bound codes))
-    (.imp (ForcingTailGroup.tailGroup w (rho 0) G chain group)
-    (.imp (.mem (.bound pi) (.bound group))
-    (.existsE (.conj
-      (ProjectSyntax.encode id (ForcingLocalTransport.cohenPart (rho 1).succ (rho 2).succ (rho 3).succ pi.succ 0))
-      (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge 2 1 0))
-        (.iff (ProjectSyntax.encode id (ReplacementPredicates.rel R up (up code) 0))
-          (ProjectSyntax.encode id (ReplacementPredicates.rel R up (up code) 1))))))))))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      ConstructionProbeSharedIntersections.conditionalJoins_freeClosed,
-      ConstructionSaturationIndex.hartogs_freeClosed,ConstructionSaturationMergers.allMergers_freeClosed,
-      ConstructionTowerHistory.row_freeClosed,ConstructionComponentCofinal.chain_freeClosed,
-      ForcingTailCodes.carrier_freeClosed,ForcingTailGroup.tailGroup_freeClosed]
-
-theorem construction_models {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names code codes order group : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (constructionSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names code codes order group)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),ConstructionProbeSharedIntersections.conditionalJoins_semantics hM,
-    ForcingProductCovariance.systemData_semantics (M := M),ConstructionSaturationIndex.hartogs_semantics hM,
-    ForcingSupportSize.small_semantics (M := M),ConstructionSaturationMergers.allMergers_semantics hM,
-    ConstructionTowerHistory.row_semantics hM,ForcingConditionGraphs.functionOn_semantics (M := M),
-    ForcingWithTopCarrier.empty_semantics (M := M),ForcingLabelSet.labelSet_semantics (M := M),
-    ForcingLabelBound.labelBound_semantics (M := M),ForcingSupportedNames.supported_semantics (M := M),
-    ForcingSupportSize.injection_semantics (M := M),ForcingSupportedNames.range_semantics (M := M),
-    ForcingLabelPermutations.fixing_semantics (M := M),
-    
-    ConstructionComponentCofinal.chain_semantics hM,ForcingTailCodes.carrier_semantics hM,
-    ForcingTailGroup.tailGroup_semantics hM,ForcingLocalTransport.cohenPart_semantics (M := M),
-    KuratowskiZF.source_edge,ForcingMapConditions.rel_semantics (M := M)]
-  intro hm hJ hData hw hMu hI hSmallD hSmall hMergers hRow hLabelMap hTop hLabels hLabelBound hBound hq hA hHq hE hChain hCarrier hCodeMem hGroup hpiGroup
-  have hDataCopy := hData
-  obtain ⟨_,_,_,_,_,_,_,hAct,_,_⟩ := hDataCopy
-  obtain ⟨ac,hc⟩ := ForcingLocalTransport.part_of_action hAct
-  refine ⟨ac,hc,?_⟩
-  intro d dT hdd
-  exact (mapRel_relation hM env rho I G F mul q bound labels E root w chain codes order (env code) dT).trans
-    ((isSelected_covariance hM hChoice env rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names codes order group (env code)
-      hm hJ hData hw hMu hI hSmallD hSmall hMergers hRow hLabelMap hTop hLabels hLabelBound hBound hq hA hHq hE hChain hCarrier hCodeMem hGroup hpiGroup hc hdd).trans
-      (mapRel_relation hM env rho I G F mul q bound labels E root w chain codes order (env code) d).symm)
-
-theorem construction_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names code codes order group : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (constructionSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names code codes order group))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let witness := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => witness }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (constructionSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names code codes order group)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (constructionSentence rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names code codes order group)).mp
-      (construction_models rho I K B w G F mul one mu history kappa mark H C incoming base q A Hq labelMap top bit labels E bound pi inv c act ai zero root vertices chain names code codes order group hL hChoice)
-
-def monotoneSentence {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (ProjectSyntax.encode id
-    (ForcingCohenRankConsumers.monotone (relation rho I G F mul q bound labels E root w chain codes order) id (rho 2) w codes))
-  freeClosed := by simp [ProjectSyntax.freeClosed]
-
-theorem monotone_models {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order : Fin k)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (monotoneSentence rho I G F mul q bound labels E root w chain codes order)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenRankConsumers.monotone_semantics (M := M)]
-  exact monotone hM env rho I G F mul q bound labels E root w chain codes order
-
-theorem monotone_kernel_certificate {k : Nat} (rho : Fin 7 → Fin k) (I G F mul q bound labels E root w chain codes order : Fin k) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (monotoneSentence rho I G F mul q bound labels E root w chain codes order)) :=
-  ModelTransfer.derives (fun _ hM => monotone_models rho I G F mul q bound labels E root w chain codes order hM)
 
 end PPAC.Migration.ForcingCodeSelection

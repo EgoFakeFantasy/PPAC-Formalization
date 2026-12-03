@@ -3,27 +3,20 @@ old_common_multiple_iff:273, preserve_old_cone_intersection:283,
 dvd_snoc_iff:290 and snoc_dvd_snoc_iff:323.
 Use the existing Raw coefficient and append representation, not a new parser.
 Consumer: Word.exists_cone_join and original Merger old-conservativity. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionMergerCopyCones
 
 namespace PPAC.Migration.ConstructionMergerWordDivisibility
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw (Raw Carrier Old Cons)
 open ConstructionProbeLetters (Representatives)
-open ConstructionProbeAction (projected projected_range)
 open ConstructionMergerWordAction (ActionTable)
 open ConstructionMergerWordProduct (Laws)
 open ConstructionMergerCopyCones (Reaches)
 open ConstructionBaseMonoid (Divides)
 open ConstructionProbeCones (JoinProperty)
-open ForcingDiagramOrder (Product product product_semantics)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Leading (D q x : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).mem x D ∧ ∃ f, PureKuratowski.Code M q f x
@@ -84,15 +77,9 @@ theorem dvd_snoc_iff (hM : FirstOrder.Theory.Models M nativeZF)
 def leading {m0 : Nat} (D q x : Fin m0) : Project.Formula 1 m0 :=
   .conj (.mem (.bound x) (.bound D)) (.existsE (PureKuratowskiProject.code (.bound q.succ) (.bound 0) (.bound x.succ)))
 
-theorem leading_freeClosed {m0 : Nat} (D q x : Fin m0) : (leading D q x).FreeClosed := by
-  simp -implicitDefEqProofs [leading,Definitional.Formula.FreeClosed,PureKuratowskiProject.code]
-
-theorem leading_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m0 : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m0) (D q x : Fin m0) :
-    Project.Formula.satisfies env (leading D q x) ↔ Leading (env.bound D) (env.bound q) (env.bound x) := by
-  simp only [leading,Leading,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,KuratowskiZF.code_correct hM]
-  rfl
+interpret_project_formula leading {m0} (D q x) ↔ Leading
+  closed_with [PureKuratowskiProject.code]
+  interpreted_with [KuratowskiZF.code_correct hM]
 
 def oldDivAt {m0 : Nat} (D zero mul W H q : Fin m0) : Project.Formula 1 m0 :=
   (.forallE (.forallE (.forallE (.imp (ConstructionProbeRaw.old zero.succ.succ.succ D.succ.succ.succ 2 1) (.imp (leading D.succ.succ.succ q.succ.succ.succ 0) (.iff (ProjectSyntax.encode id (ConstructionBaseMonoid.divides W.succ.succ.succ H.succ.succ.succ 1 q.succ.succ.succ)) (ProjectSyntax.encode id (ConstructionBaseMonoid.divides D.succ.succ.succ mul.succ.succ.succ 2 0))))))))

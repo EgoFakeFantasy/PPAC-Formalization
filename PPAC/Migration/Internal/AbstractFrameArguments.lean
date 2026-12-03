@@ -11,17 +11,11 @@ theorem fields_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode dep
     (hL : Derives Γ (SyntaxMixedImageCodeSyntax.termList w k a b n)) :
     Derives Γ ((OriginalArgumentFieldSyntax.fields w mode depth P k n q).iff (ArgumentProgramFieldSyntax.fields w R S k n q)) := by
   apply Derives.conjI
-  · apply Derives.impI
-    let E := OriginalArgumentFieldSyntax.fields w mode depth P k n q
-    have hEF : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    let C := (Formula.mem (slot 3 0) (old 3 k)).conj
+  · assume_object E : OriginalArgumentFieldSyntax.fields w mode depth P k n q with_fact hEF
+    assume_object [3] C : (Formula.mem (slot 3 0) (old 3 k)).conj
       ((StructuralListFieldSyntax.field (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)).conj
         (StructuralListFieldSyntax.field (old 3 w) (old 3 q) (slot 3 0) (slot 3 2)))
-    let Δ := Context.add C (raisedContext 3 (Context.add E Γ))
+      in_context Δ := (raisedContext 3 (Context.add E Γ))
     have hZ3 := HornBinderRules.zf_body 3 (ZFContext.add hZ E) C
     have hw3 : Derives Δ (omega (old 3 w)) := of_eq (by simp only [omega_rename]) (HornBinderRules.under_body 3 (add hw E) C)
     have hFrame3 : Derives Δ (frame (old 3 w) (old 3 mode) (old 3 depth) (old 3 P) (old 3 a) (old 3 b) (old 3 c) (old 3 e) (old 3 R) (old 3 S)) := of_eq (frame_rename w mode depth P a b c e R S (old 3)) (HornBinderRules.under_body 3 (add hFrame E) C)
@@ -34,17 +28,11 @@ theorem fields_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode dep
     have hRel := OriginalArgumentFieldSyntax.fields_at (old 3 w) (old 3 mode) (old 3 depth) (old 3 P) (old 3 k) (old 3 n) (old 3 q)
       (slot 3 0) (slot 3 1) (slot 3 2) hF (.conjL hC) (.conjL (.conjR hC)) (.conjR (.conjR hC))
     exact .impE (.conjL hiff) hRel
-  · apply Derives.impI
-    let E := ArgumentProgramFieldSyntax.fields w R S k n q
-    have hEF : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.allI
-    apply Derives.impI
-    let C := (Formula.mem (slot 3 0) (old 3 k)).conj
+  · assume_object E : ArgumentProgramFieldSyntax.fields w R S k n q with_fact hEF
+    assume_object [3] C : (Formula.mem (slot 3 0) (old 3 k)).conj
       ((StructuralListFieldSyntax.field (old 3 w) (old 3 n) (slot 3 0) (slot 3 1)).conj
         (StructuralListFieldSyntax.field (old 3 w) (old 3 q) (slot 3 0) (slot 3 2)))
-    let Δ := Context.add C (raisedContext 3 (Context.add E Γ))
+      in_context Δ := (raisedContext 3 (Context.add E Γ))
     have hZ3 := HornBinderRules.zf_body 3 (ZFContext.add hZ E) C
     have hw3 : Derives Δ (omega (old 3 w)) := of_eq (by simp only [omega_rename]) (HornBinderRules.under_body 3 (add hw E) C)
     have hFrame3 : Derives Δ (frame (old 3 w) (old 3 mode) (old 3 depth) (old 3 P) (old 3 a) (old 3 b) (old 3 c) (old 3 e) (old 3 R) (old 3 S)) := of_eq (frame_rename w mode depth P a b c e R S (old 3)) (HornBinderRules.under_body 3 (add hFrame E) C)
@@ -71,21 +59,5 @@ theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth 
   have hFields := fields_iff hZ w mode depth P a b c e R S n q k hw hFrame hL
   exact SyntaxTypeLocalTransfer.iff_trans hRaw
     (FormulaCodeCongruence.conj_congr (SyntaxTypeLocalTransfer.iff_refl (SyntaxMixedImageCodeSyntax.termList w k c e q)) hFields)
-
-theorem guarded_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode depth P a b c e R S n q k : Fin m)
-    (hw : Derives Γ (omega w)) (hFrame : Derives Γ (frame w mode depth P a b c e R S)) :
-    Derives Γ (((SyntaxMixedImageCodeSyntax.termList w k a b n).conj (OriginalTransformRowSyntax.run 2 w mode depth P n q)).iff
-      ((SyntaxMixedImageCodeSyntax.termList w k a b n).conj (ArgumentProgramFieldSyntax.mapped w R S k c e n q))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := (SyntaxMixedImageCodeSyntax.termList w k a b n).conj (OriginalTransformRowSyntax.run 2 w mode depth P n q)
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    have hh := run_iff (ZFContext.add hZ E) w mode depth P a b c e R S n q k (add hw E) (add hFrame E) (.conjL hE)
-    exact .conjI (.conjL hE) (.impE (.conjL hh) (.conjR hE))
-  · apply Derives.impI
-    let E := (SyntaxMixedImageCodeSyntax.termList w k a b n).conj (ArgumentProgramFieldSyntax.mapped w R S k c e n q)
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    have hh := run_iff (ZFContext.add hZ E) w mode depth P a b c e R S n q k (add hw E) (add hFrame E) (.conjL hE)
-    exact .conjI (.conjL hE) (.impE (.conjR hh) (.conjR hE))
 
 end PPAC.Migration.Internal.AbstractFrameArguments

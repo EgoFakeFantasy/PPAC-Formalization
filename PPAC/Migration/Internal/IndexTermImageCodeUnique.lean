@@ -31,41 +31,4 @@ theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound : Bool
   have hEnc := SyntaxMixedImageCodeUnique.subst_graph w.castSucc.castSucc.castSucc (Fin.last (m+2)) a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc U.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc he (.conjR hG)
   exact SyntaxMixedImageCodeUnique.unique_code hZ3 w.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc a.castSucc.castSucc.castSucc c.castSucc.castSucc.castSucc d.castSucc.castSucc.castSucc T.castSucc.castSucc.castSucc U.castSucc.castSucc.castSucc hw3 (.conjR (.conjR hB3)) hEnc
 
-theorem unique_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound : Bool) (w I T a c d : Fin m)
-    (hw : Derives Γ (omega w)) (hT : Derives Γ (converted isBound w I T a c d)) : Derives Γ (uniqueCode isBound w I T a c d) := by
-  apply Derives.allI
-  apply Derives.impI
-  let U := converted isBound w.castSucc I.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc
-  let Δ := Context.add U (Context.image Formula.raise Γ)
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw U)
-  have hT1 : Derives Δ (converted isBound w.castSucc I.castSucc T.castSucc a.castSucc c.castSucc d.castSucc) := of_eq (converted_rename isBound w I T a c d Fin.castSucc) (under hT U)
-  exact unique (ZFContext.under hZ U) isBound w.castSucc I.castSucc (Fin.last m) T.castSucc a.castSucc c.castSucc d.castSucc hw1 (.hyp (Or.inl rfl)) hT1
-
-theorem actual_fiber {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound : Bool) (w I a c d : Fin m)
-    (hw : Derives Γ (omega w)) (hi : Derives Γ (input isBound w I a c d)) : Derives Γ (fiber isBound w I a c d) := by
-  have he := IndexTermImageCodeExistence.exists_code hZ isBound w I a c d hw hi
-  let T := converted isBound w.castSucc I.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE he
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw T)
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
-  have ho := intro_fiber isBound w.castSucc I.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc hT (unique_output (ZFContext.under hZ T) isBound w.castSucc I.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc hw1 hT)
-  exact of_eq (by simp only [Formula.raise, fiber_rename]) ho
-
-theorem input_of_exists {m} {Γ : Context m} (isBound : Bool) (w I a c d : Fin m)
-    (he : Derives Γ (existsCode isBound w I a c d)) : Derives Γ (input isBound w I a c d) := by
-  let T := converted isBound w.castSucc I.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE he
-  have hi := IndexTermImageCodeTyping.input_of_converted isBound w.castSucc I.castSucc (Fin.last m) a.castSucc c.castSucc d.castSucc (Derives.hyp (Or.inl rfl) : Derives Δ T)
-  exact of_eq (input_rename isBound w I a c d Fin.castSucc).symm hi
-
-theorem exists_iff_input {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (isBound : Bool) (w I a c d : Fin m)
-    (hw : Derives Γ (omega w)) : Derives Γ ((existsCode isBound w I a c d).iff (input isBound w I a c d)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact input_of_exists isBound w I a c d (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact IndexTermImageCodeExistence.exists_code (ZFContext.add hZ _) isBound w I a c d (add hw _) (.hyp (Or.inl rfl))
-
 end PPAC.Migration.Internal.IndexTermImageCodeUnique

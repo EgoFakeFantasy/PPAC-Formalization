@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.SyntaxMixedFormulaOutputClassify
+import PPAC.Migration.Internal.SyntaxMixedFormulaOutputInduction
 
 /-! 子判断的目标字段替换，保持实际映射码、完整图及两端作用域。 -/
 namespace PPAC.Migration.Internal.SyntaxMixedFormulaEndpointSubst

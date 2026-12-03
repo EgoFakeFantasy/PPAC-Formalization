@@ -1,10 +1,8 @@
 /- Pinned interpretedLetter_exit and the actual indexed presentation universal property. -/
-import PPAC.Migration.ConstructionProbeInterpretedLettersSyntax
+import PPAC.Migration.ConstructionProbeInterpretedLetters
 
 namespace PPAC.Migration.ConstructionProbePresentedLift
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw ConstructionProbeLiftHom ConstructionProbeInterpretedLetters
 open ConstructionProbePresentationTransitions
 open ConstructionProbeLetters (Representatives Letters Projection EqualityLaw)
@@ -19,11 +17,7 @@ open ConstructionProbeIndexedGenerators (ProbeGraph presentedHom_ext)
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Unit Associative)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Original hbexit: p(i)*f(b)=f(terminal(i)*d), using actual graph values. -/
 def IndexedExit (terminal mul d b f p mulN : M.Carrier .set) : Prop := ∀ i t v pi fb fv,

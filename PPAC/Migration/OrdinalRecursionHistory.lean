@@ -9,11 +9,9 @@ open IterationSyntax GraphFamilySyntax
 def belowAgreement {m} (f g d e x : Fin m) : Formula m :=
   BoundedInduction.below agreementMatrix (args4 f g d e) d x
 
-theorem belowAgreement_rename {m k} (f g d e x : Fin m) (r : Fin m → Fin k) :
-    (belowAgreement f g d e x).rename r = belowAgreement (r f) (r g) (r d) (r e) (r x) := by
-  simp only [belowAgreement, BoundedInduction.below, agreement_pred, ReplacementPredicates.paramsUp,
-    args4_0, args4_1, args4_2, args4_3, Formula.rename, commonAt_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename belowAgreement {m k} (f g d e x) with r using
+  [BoundedInduction.below, agreement_pred, ReplacementPredicates.paramsUp, args4_0, args4_1, args4_2, args4_3,
+   Formula.rename, commonAt_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem below_at {m} {Γ : Context m} (f g d e x y : Fin m) (hh : Derives Γ (belowAgreement f g d e x)) :
     Derives Γ ((Formula.mem y d).imp ((Formula.mem y x).imp (commonAt f g d e y))) := by

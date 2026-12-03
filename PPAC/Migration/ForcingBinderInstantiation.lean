@@ -10,7 +10,6 @@ restricted to canonical variable offsets, and may have nonstandard indices. -/
 namespace PPAC.Migration.ForcingBinderInstantiation
 open Internal Source SourceAlgebra SourceLogic OmegaSyntax HornBinderSyntax
 open SyntaxRenameQuerySyntax (of_eq)
-open StructuralListFieldSyntax (field field_rename)
 open SyntaxCodedMixedTermSyntax (substituted substituted_rename)
 set_option maxRecDepth 32768
 attribute [local irreducible] NaturalRecursionSyntax.matrix
@@ -32,8 +31,7 @@ theorem closed_output {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   apply SyntaxTermSyntax.eliminate_branch false w T t _ hfree
   have hE : Derives Δ E := .hyp (Or.inl rfl)
   have hZ1 := ZFContext.under hZ E
-  have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw E)
-  have he1 := of_eq (SyntaxTopCodedEnvironmentSyntax.instantiateCoded_rename w z T C P r s Fin.castSucc) (under he E)
+  move_facts (under · E) with [hw => hw1, he => he1]
   have hu1 : Derives Δ (.equal u.castSucc t.castSucc) := under hu E
   have hi1 := of_eq (substituted_rename w r s C T z T u v Fin.castSucc) (under hi E)
   have hcodeU := Derives.impE (Derives.conjR (AbstractBinderRename.code_iff_equal hZ1 false w.castSucc (Fin.last m)
@@ -56,9 +54,7 @@ def path {m} (w z _a f T A C _R S K H _P r s D x u v y : Fin m) : Formula m :=
   (substituted w K H A f C T x u).conj
     ((substituted w r s C T z T u v).conj (substituted w D S A f z T x y))
 
-theorem path_rename {m l} (w z a f T A C R S K H P r s D x u v y : Fin m) (ρ : Fin m → Fin l) :
-    (path w z a f T A C R S K H P r s D x u v y).rename ρ = path (ρ w) (ρ z) (ρ a) (ρ f) (ρ T) (ρ A) (ρ C) (ρ R) (ρ S) (ρ K) (ρ H) (ρ P) (ρ r) (ρ s) (ρ D) (ρ x) (ρ u) (ρ v) (ρ y) := by
-  simp only [path, Formula.rename, substituted_rename]
+derive_rename path {m l} (w z a f T A C R S K H P r s D x u v y) with ρ using [Formula.rename, substituted_rename]
 
 private theorem free_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z a f T A C R S K H P r s D x u v y i : Fin m)
@@ -200,19 +196,5 @@ theorem term {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     exact free_point (ZFContext.under (ZFContext.add hZ E) B) w.castSucc z.castSucc a.castSucc f.castSucc T.castSucc A.castSucc C.castSucc
       R.castSucc S.castSucc K.castSucc H.castSucc P.castSucc r.castSucc s.castSucc D.castSucc x.castSucc u.castSucc v.castSucc y.castSucc (Fin.last m)
       hf1 hp1 (Derives.conjR hB)
-
-def sentence {m} (w z a f T A C R S K H P r s D x u v y : Fin m) : Source.Sentence :=
-  (((frame w z a f T A C R S K H P r s D).conj (path w z a f T A C R S K H P r s D x u v y)).imp (.equal v y)).close
-
-theorem kernel_certificate {m} (w z a f T A C R S K H P r s D x u v y : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence w z a f T A C R S K H P r s D x u v y)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := (frame w z a f T A C R S K H P r s D).conj (path w z a f T A C R S K H P r s D x u v y)
-  let Δ := Context.add E (Source.SetLanguage.ZF.at m)
-  have h : Derives Δ E := .hyp (Or.inl rfl)
-  exact term (ZFContext.add (ZFContext.source_ZF m) E) w z a f T A C R S K H P r s D x u v y (Derives.conjL h) (Derives.conjR h)
 
 end PPAC.Migration.ForcingBinderInstantiation

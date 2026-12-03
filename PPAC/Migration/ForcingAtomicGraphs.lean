@@ -152,27 +152,4 @@ theorem value_semantics {n m : Nat} (v : Fin m → M.Carrier .set) (R : Formula 
     paramsUp, Fin.lastCases_last, Fin.lastCases_castSucc]
   rfl
 
-theorem unique (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
-    {R : Formula (n+2)} {params : Fin n → M.Carrier .set} {P x y a b : M.Carrier .set}
-    (ha : Value R params P x y a) (hb : Value R params P x y b) : a = b := by
-  obtain ⟨g,hg,ha⟩ := ha
-  obtain ⟨h,hh,hb⟩ := hb
-  exact compatible hM hg hh x y a b ha hb
-
-def uniquenessSentence {n : Nat} (R : Formula (n+2)) (P x y a b : Fin n) : Source.Sentence :=
-  ((value R id P x y a).imp ((value R id P x y b).imp (.equal a b))).close
-
-theorem uniqueness_models {n : Nat} (R : Formula (n+2)) (P x y a b : Fin n)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence (uniquenessSentence R P x y a b)).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro v ha hb
-  exact unique hM ((value_semantics (M := M) v R id P x y a).mp ha)
-    ((value_semantics (M := M) v R id P x y b).mp hb)
-
-theorem uniqueness_kernel_certificate {n : Nat} (R : Formula (n+2)) (P x y a b : Fin n) :
-    FirstOrder.Derives nativeZF [] (Translation.sentence (uniquenessSentence R P x y a b)) :=
-  ModelTransfer.derives (fun _ hM => uniqueness_models R P x y a b hM)
-
 end PPAC.Migration.ForcingAtomicGraphs

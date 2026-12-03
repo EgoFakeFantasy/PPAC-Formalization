@@ -7,13 +7,6 @@ namespace PPAC.Migration.Internal.LogicalAllPatterns
 open Source SourceAlgebra SourceLogic OmegaSyntax
 open YesMetaZFC.Automation
 
-def originalTable : List ObjectLogicalAxiom.Shape := [
-  ObjectLogicalAxiom.rule0, ObjectLogicalAxiom.rule1, ObjectLogicalAxiom.rule2, ObjectLogicalAxiom.rule3, ObjectLogicalAxiom.rule4, ObjectLogicalAxiom.rule5, ObjectLogicalAxiom.rule6, ObjectLogicalAxiom.rule7, ObjectLogicalAxiom.rule8, ObjectLogicalAxiom.rule9, ObjectLogicalAxiom.rule10, ObjectLogicalAxiom.rule11, ObjectLogicalAxiom.rule12, ObjectLogicalAxiom.rule13, ObjectLogicalAxiom.rule14, ObjectLogicalAxiom.rule15, ObjectLogicalAxiom.rule16, ObjectLogicalAxiom.rule17, ObjectLogicalAxiom.rule18, ObjectLogicalAxiom.rule19, ObjectLogicalAxiom.rule20, ObjectLogicalAxiom.rule21, ObjectLogicalAxiom.rule22, ObjectLogicalAxiom.rule23, ObjectLogicalAxiom.rule24, ObjectLogicalAxiom.rule25, ObjectLogicalAxiom.rule26]
-
-theorem original_table_exact : originalTable = ObjectLogicalAxiom.shapes := rfl
-
-theorem original_table_length : originalTable.length = 27 := by decide
-
 def patternNodes {m} (w row : Fin m) : List (Formula m) := [
   LogicalStaticNodeSyntax.node 3 false (ObjectLogicalAxiom.rule0.head) w row,
   LogicalStaticNodeSyntax.node 1 false (ObjectLogicalAxiom.rule1.head) w row,

@@ -109,8 +109,4 @@ theorem lr_reflect_core_l {n d} (φ : Formula 1 n) (hφ : φ.FreeClosed) {X : M.
     obtain ⟨y, hyX, hy⟩ := hc ρ hρ ⟨x, (Formula.satisfies_neg_iff _ _).mpr hn⟩
     exact (Formula.satisfies_neg_iff _ _).mp hy ((tr y hyX).mpr (hx y hyX))
 
-def Lr_reflect_d {n} (φ : Formula 1 n) (X : M.Domain) : Prop := ∀ ρ : Env M n,
-  (∀ i, M.mem (ρ.bound i) X) → (Formula.satisfies ρ φ ↔
-    Formula.satisfies (ρ.push X) (lr_rel_m φ .newest (fun i => .bound i.succ)))
-
 end YesMetaZFC.SetTheory

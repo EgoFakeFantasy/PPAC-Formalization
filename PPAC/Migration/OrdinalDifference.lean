@@ -22,20 +22,13 @@ def minimalExists {m} (a b : Fin m) : Formula m :=
 theorem outside_pred {m} (b x : Fin m) :
     MinimalPredicates.pred outsideMatrix (fun _ => b) x = (Formula.mem x b).neg := rfl
 
-theorem difference_rename {m k} (a b x : Fin m) (ρ : Fin m → Fin k) :
-    (difference a b x).rename ρ = difference (ρ a) (ρ b) (ρ x) := rfl
+derive_rename difference {m k} (a b x : Fin m) (ρ : Fin m → Fin k) by rfl
 
-theorem hasDifference_rename {m k} (a b : Fin m) (ρ : Fin m → Fin k) :
-    (hasDifference a b).rename ρ = hasDifference (ρ a) (ρ b) := by
-  simp only [hasDifference, Formula.rename, difference_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename hasDifference {m k} (a b) with ρ using
+  [Formula.rename, difference_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem minimal_rename {m k} (a b x : Fin m) (ρ : Fin m → Fin k) :
-    (minimal a b x).rename ρ = minimal (ρ a) (ρ b) (ρ x) := by
-  simp only [minimal, Formula.rename, Formula.neg, difference_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem minimalExists_rename {m k} (a b : Fin m) (ρ : Fin m → Fin k) :
-    (minimalExists a b).rename ρ = minimalExists (ρ a) (ρ b) := by
-  simp only [minimalExists, Formula.rename, minimal_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename minimal {m k} (a b x) with ρ using
+  [Formula.rename, Formula.neg, difference_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem minimal_at {m} {Γ : Context m} (a b x y : Fin m) (h : Derives Γ (minimal a b x)) :
     Derives Γ ((difference a b y).imp (Formula.mem y x).neg) := by

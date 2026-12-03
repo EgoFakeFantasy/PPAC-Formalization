@@ -38,27 +38,4 @@ theorem run_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode z P a 
     a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1)) n.castSucc.castSucc q.castSucc.castSucc hw2 hm2 hd2 hz2 hD hn2
   exact of_eq (by simp only [Formula.raise, Formula.iff, Formula.rename, OriginalTransformRowSyntax.run_rename, abstracted_rename]) ho
 
-theorem source_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b A B n q : Fin m)
-    (hw : Derives Γ (omega w)) (hq : Derives Γ (abstracted w a b A B n q)) :
-    Derives Γ (FormulaCodeSyntax.formulaCode w n a B) :=
-  SyntaxTopFormulaTyping.abstract_source_type hZ w a b A B n q hw hq
-
-theorem guarded_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w mode z P a b A B n q : Fin m)
-    (hw : Derives Γ (omega w)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral 1 mode))
-    (hd : Derives Γ (OriginalTermTraceSyntax.metadata w z P)) (hz : Derives Γ (empty z))
-    (hi : Derives Γ (SyntaxTopEnvironmentSyntax.abstractInput w a b A B)) :
-    Derives Γ (((FormulaCodeSyntax.formulaCode w n a B).conj (OriginalTransformRowSyntax.run 3 w mode z P n q)).iff (abstracted w a b A B n q)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    let E := (FormulaCodeSyntax.formulaCode w n a B).conj (OriginalTransformRowSyntax.run 3 w mode z P n q)
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    have he := run_iff (ZFContext.add hZ E) w mode z P a b A B n q (add hw E) (add hm E) (add hd E) (add hz E) (add hi E) (.conjL hE)
-    exact .impE (.conjL he) (.conjR hE)
-  · apply Derives.impI
-    let E := abstracted w a b A B n q
-    have hE : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
-    have ht := source_type (ZFContext.add hZ E) w a b A B n q (add hw E) hE
-    have he := run_iff (ZFContext.add hZ E) w mode z P a b A B n q (add hw E) (add hm E) (add hd E) (add hz E) (add hi E) ht
-    exact .conjI ht (.impE (.conjR he) hE)
-
 end PPAC.Migration.Internal.AbstractTopFormulaOperation

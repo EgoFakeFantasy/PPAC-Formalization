@@ -7,14 +7,11 @@ import PPAC.Migration.ConstructionMergerWordHeightCost
 import PPAC.Migration.ConstructionMergerCardinality
 
 namespace PPAC.Migration.ConstructionMergerParent
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionRealCuts (Subset Cut CutCarrier)
 open ConstructionCutAddition (SumCut)
 open ConstructionProbeIntervals (Strict)
 open ConstructionProbeLetters (Representatives)
-open ConstructionMergerCopyCones (Reaches)
 open ConstructionMergerFiniteWeights (HeightValue CostValue)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
@@ -23,11 +20,7 @@ open ConstructionProbeLetterIntervals (UniformMargins MissedBound)
 open ConstructionMergerHeightCost (CopiesHeightCost)
 open ConstructionBaseMonoid (Divides)
 open ConstructionProbeRaw (Old Cons)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     {w n D mul e P zero Q R Height Cost top one u mark : M.Carrier .set}

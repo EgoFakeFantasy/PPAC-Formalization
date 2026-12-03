@@ -14,9 +14,7 @@ theorem source_case {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (kind : Fi
   apply Derives.conjI
   · apply Derives.impI
     exact SyntaxMixedFormulaTagCases.of_substituted (ZFContext.add hZ _) kind arity w R S a b c d n q xs (add hw _) (add hc _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    let B := SyntaxMixedFormulaTagCases.tagBranch kind w R S a b c d n q
-    have hB : Derives (Context.add B Γ) B := .hyp (Or.inl rfl)
+  · assume_object B : SyntaxMixedFormulaTagCases.tagBranch kind w R S a b c d n q with_fact hB
     have ht := SyntaxMixedFormulaCaseTyping.selected (ZFContext.add hZ B) kind w R S a b c d n q (add hw B) (add hi B) hB
     exact SyntaxMixedFormulaCases.intro_from_cases (ZFContext.add hZ B) w R S a b c d n q (add hw B) (add hi B) ht (SyntaxMixedFormulaBranchIntro.intro_cases kind w R S a b c d n q hB)
 end PPAC.Migration.Internal.SyntaxMixedFormulaSelectedIff

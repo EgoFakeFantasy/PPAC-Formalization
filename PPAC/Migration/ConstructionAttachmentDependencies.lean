@@ -2,26 +2,21 @@
 CellCuts.selected_dependencies/selected_word:94-123. A single fixed
 attachment supplies the same internal support graph for all its words.
 Global tower newIndex/stepCell assembly remains a separate consumer. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionAttachmentCoefficients
 import PPAC.Migration.ConstructionRoundSelection
 import PPAC.Migration.ConstructionCountableConservativeHull
 
 namespace PPAC.Migration.ConstructionAttachmentDependencies
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionCellGeneration
 open ConstructionCellCoefficients (Finite Coefficients)
 open ConstructionAttachmentCoefficients (ImageResult)
 open ConstructionRealCuts (Subset)
 open ForcingSupportSize (MapsTo)
 open ForcingConditionGraphs (FunctionOn IdentityGraph function_unique)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 16384
 set_option maxHeartbeats 4000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Support (w D I V H e old generators x S : M.Carrier .set) : Prop :=
   Subset S D ∧ Finite w S ∧ ClosureMember I V H e old generators S x
@@ -31,20 +26,14 @@ def support {m : Nat} (w D I V H e old generators x S : Fin m) : Project.Formula
     (.conj (ConstructionCellCoefficients.finite w S)
       (closureMember I V H e old generators S x))
 
-theorem support_freeClosed {m : Nat} (w D I V H e old generators x S : Fin m) :
-    (support w D I V H e old generators x S).FreeClosed := by
-  simp [support,Definitional.Formula.FreeClosed,Project.Formula.subset,
-    ConstructionCellCoefficients.finite_freeClosed,closureMember_freeClosed]
-
-theorem support_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
-    (w D I V H e old generators x S : Fin m) :
-    Project.Formula.satisfies env (support w D I V H e old generators x S) ↔
-      Support (env.bound w) (env.bound D) (env.bound I) (env.bound V) (env.bound H)
-        (env.bound e) (env.bound old) (env.bound generators) (env.bound x) (env.bound S) := by
-  simp only [support,Support,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    ConstructionCellCoefficients.finite_semantics hM,closureMember_semantics hM]
+model_formula_contract support {m} (w D I V H e old generators x S) ↔ Support
+  closed_by by
+    simp [support,Definitional.Formula.FreeClosed,Project.Formula.subset,
+      ConstructionCellCoefficients.finite_freeClosed,closureMember_freeClosed]
+  semantics_by by
+    simp only [support,Support,Project.Formula.satisfies_conj_iff,
+      Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
+      ConstructionCellCoefficients.finite_semantics hM,closureMember_semantics hM]
 
 /-- A definable representative of the source chosen finite support. -/
 def Picked (w D I V H e old generators x S : M.Carrier .set) : Prop :=
@@ -57,22 +46,10 @@ def picked {m : Nat} (w D I V H e old generators x S : Fin m) : Project.Formula 
     (.forallE (.imp (support w.succ D.succ I.succ V.succ H.succ e.succ old.succ generators.succ x.succ 0)
       (.neg (InnerModel.js_less_m (.bound 0) (.bound S.succ)))))
 
-theorem picked_freeClosed {m : Nat} (w D I V H e old generators x S : Fin m) :
-    (picked w D I V H e old generators x S).FreeClosed := by
-  simp -implicitDefEqProofs [picked,Definitional.Formula.FreeClosed,support_freeClosed,
-    InnerModel.js_less_m_freeClosed]
-
-theorem picked_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
-    (w D I V H e old generators x S : Fin m) :
-    Project.Formula.satisfies env (picked w D I V H e old generators x S) ↔
-      Picked (env.bound w) (env.bound D) (env.bound I) (env.bound V) (env.bound H)
-        (env.bound e) (env.bound old) (env.bound generators) (env.bound x) (env.bound S) := by
-  simp only [picked,Picked,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_neg_iff,Project.Term.eval_bound,support_semantics hM,
+interpret_project_formula picked {m} (w D I V H e old generators x S) ↔ Picked
+  closed_with [support_freeClosed, InnerModel.js_less_m_freeClosed]
+  interpreted_with [support_semantics hM,
     InnerModel.js_less_formula_l (ZF.modelsKP (ModelTransfer.project_models_iff.mp hM))]
-  rfl
 
 theorem picked_total (hM : FirstOrder.Theory.Models M nativeZF)
     (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
@@ -155,22 +132,16 @@ def row {m : Nat} (D I generators parameters C x Y : Fin m) : Project.Formula 1 
           (.existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge C.succ.succ x.succ.succ 0))
             (.mem (.bound 1) (.bound 0))))))))
 
-theorem row_freeClosed {m : Nat} (D I generators parameters C x Y : Fin m) :
-    (row D I generators parameters C x Y).FreeClosed := by
-  simp [row,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem row_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
-    (D I generators parameters C x Y : Fin m) :
-    Project.Formula.satisfies env (row D I generators parameters C x Y) ↔
-      Row (env.bound D) (env.bound I) (env.bound generators) (env.bound parameters)
-        (env.bound C) (env.bound x) (env.bound Y) := by
-  simp only [row,Row,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_disj_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+model_formula_contract row {m} (D I generators parameters C x Y) ↔ Row
+  closed_by by
+    simp [row,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  semantics_by by
+    simp only [row,Row,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
+      Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_disj_iff,
+      Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_neg_iff,
+      Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
+      GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
+    rfl
 
 theorem row_exists (hM : FirstOrder.Theory.Models M nativeZF)
     {w D I V H e old generators R C parameters x : M.Carrier .set}
@@ -350,22 +321,16 @@ def supports {m : Nat} (w D I V H e old generators R C : Fin m) : Project.Formul
         (picked w.succ.succ D.succ.succ I.succ.succ V.succ.succ H.succ.succ e.succ.succ
           old.succ.succ generators.succ.succ 1 0)))))
 
-theorem supports_freeClosed {m : Nat} (w D I V H e old generators R C : Fin m) :
-    (supports w D I V H e old generators R C).FreeClosed := by
-  simp [supports,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,picked_freeClosed]
-
-theorem supports_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
-    (w D I V H e old generators R C : Fin m) :
-    Project.Formula.satisfies env (supports w D I V H e old generators R C) ↔
-      Supports (env.bound w) (env.bound D) (env.bound I) (env.bound V) (env.bound H)
-        (env.bound e) (env.bound old) (env.bound generators) (env.bound R) (env.bound C) := by
-  simp only [supports,Supports,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingConditionGraphs.functionOn_semantics (M := M),picked_semantics hM]
-  rfl
+model_formula_contract supports {m} (w D I V H e old generators R C) ↔ Supports
+  closed_by by
+    simp [supports,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,picked_freeClosed]
+  semantics_by by
+    simp only [supports,Supports,Project.Formula.satisfies_conj_iff,
+      Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
+      Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
+      GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
+      ForcingConditionGraphs.functionOn_semantics (M := M),picked_semantics hM]
+    rfl
 
 def graph {m : Nat} (D I generators parameters R C deps : Fin m) : Project.Formula 1 m :=
   .conj (ProjectSyntax.encode id (Source.SetLanguage.functionOn deps R))
@@ -373,132 +338,15 @@ def graph {m : Nat} (D I generators parameters R C deps : Fin m) : Project.Formu
       (.conj (.mem (.bound 1) (.bound R.succ.succ))
         (row D.succ.succ I.succ.succ generators.succ.succ parameters.succ.succ C.succ.succ 1 0)))))
 
-theorem graph_freeClosed {m : Nat} (D I generators parameters R C deps : Fin m) :
-    (graph D I generators parameters R C deps).FreeClosed := by
-  simp [graph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,row_freeClosed]
-
-theorem graph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m)
-    (D I generators parameters R C deps : Fin m) :
-    Project.Formula.satisfies env (graph D I generators parameters R C deps) ↔
-      Graph (env.bound D) (env.bound I) (env.bound generators) (env.bound parameters)
-        (env.bound R) (env.bound C) (env.bound deps) := by
-  simp only [graph,Graph,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingConditionGraphs.functionOn_semantics (M := M),row_semantics hM]
-  rfl
-
-def constructionSentence {m : Nat} (w D I W V H e O P F R old generators parameters : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (ConstructionAttachmentCoefficients.imageResult w D I W V H e O P F R old generators)
-      (.imp (Project.Formula.subset (.bound parameters) (.bound V))
-        (.existsE (.existsE (.conj
-          (supports w.succ.succ D.succ.succ I.succ.succ V.succ.succ H.succ.succ e.succ.succ
-            old.succ.succ generators.succ.succ R.succ.succ 1)
-          (graph D.succ.succ I.succ.succ generators.succ.succ parameters.succ.succ R.succ.succ 1 0))))))
-  freeClosed := by
-    simp [Definitional.Formula.FreeClosed,Project.Formula.subset,
-      ConstructionAttachmentCoefficients.imageResult_freeClosed,supports_freeClosed,graph_freeClosed]
-
-theorem construction_models {m : Nat} (w D I W V H e O P F R old generators parameters : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M))) :
-    (Project.fo_sentence (constructionSentence w D I W V H e O P F R old generators parameters)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (constructionSentence w D I W V H e O P F R old generators parameters)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    ConstructionAttachmentCoefficients.imageResult_semantics hM,supports_semantics hM,graph_semantics hM]
-  exact exists_for_attachment hM hOrder
-
-/-- Discharge the global order through the EXISTING internal L interpretation. -/
-theorem construction_kernel_certificate {m : Nat} (w D I W V H e O P F R old generators parameters : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (ConstructibleGround.relative
-      (constructionSentence w D I W V H e O P F R old generators parameters))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  apply ConstructibleGround.relative_models hM (constructionSentence w D I W V H e O P F R old generators parameters)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality (ConstructibleSource.model_zf hM))
-      (constructionSentence w D I W V H e O P F R old generators parameters)).mp
-    (construction_models w D I W V H e O P F R old generators parameters
-      (ConstructibleSource.model_zf hM) (ConstructionRoundSelection.l_order hM))
-
-def selectedSentence {m : Nat} (w D I V H e old generators R C parameters deps retained x : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (supports w D I V H e old generators R C)
-      (.imp (graph D I generators parameters R C deps)
-        (.imp (ProjectSyntax.encode id (ForcingConditionGraphs.identityGraph D old))
-          (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo generators I V))
-            (.imp (ConstructionCountableConservativeHull.dependenciesClosed deps retained)
-              (.imp (.mem (.bound x) (.bound R)) (.imp (.mem (.bound x) (.bound retained))
-                (.imp (.neg (.mem (.bound x) (.bound D)))
-                  (.conj (Project.Formula.subset (.bound parameters) (.bound retained))
-                    (.conj (ProjectSyntax.encode id (Source.SetLanguage.mapsTo generators I retained))
-                      (.existsE (.conj (ConstructionAttachmentCoefficients.intersection 0 retained.succ D.succ)
-                        (closureMember I.succ V.succ H.succ e.succ old.succ generators.succ 0 x.succ)))))))))))))
-  freeClosed := by
-    simp [Definitional.Formula.FreeClosed,Project.Formula.subset,ProjectSyntax.freeClosed,
-      supports_freeClosed,graph_freeClosed,ConstructionCountableConservativeHull.dependenciesClosed_freeClosed,
-      ConstructionAttachmentCoefficients.intersection_freeClosed,closureMember_freeClosed]
-
-theorem selected_models {m : Nat} (w D I V H e old generators R C parameters deps retained x : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (selectedSentence w D I V H e old generators R C parameters deps retained x)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (selectedSentence w D I V H e old generators R C parameters deps retained x)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_subset_iff,supports_semantics hM,graph_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingConditionGraphs.identityGraph_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M),
-    ConstructionCountableConservativeHull.dependenciesClosed_semantics hM,
-    ConstructionAttachmentCoefficients.intersection_semantics (M := M),closureMember_semantics hM]
-  exact selected_word hM
-
-theorem selected_kernel_certificate {m : Nat} (w D I V H e old generators R C parameters deps retained x : Fin m) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (selectedSentence w D I V H e old generators R C parameters deps retained x)) :=
-  ModelTransfer.derives (fun _ hM => selected_models w D I V H e old generators R C parameters deps retained x hM)
-
-def countableSentence {m : Nat} (w D I V H e old generators R C parameters deps : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m
-    (.imp (Project.Formula.isOmega (.bound w))
-      (.imp (supports w D I V H e old generators R C)
-      (.imp (graph D I generators parameters R C deps)
-      (.imp (ProjectSyntax.encode id (Source.SetLanguage.mapsTo generators I V))
-      (.imp (ProjectSyntax.encode id (ForcingSupportSize.small I w))
-      (.imp (ProjectSyntax.encode id (ForcingSupportSize.small parameters w))
-      (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge deps.succ.succ 1 0)) (ProjectSyntax.encode id (ForcingSupportSize.small 0 w.succ.succ)))))))))))
-  freeClosed := by
-    simp [Definitional.Formula.FreeClosed,Project.Formula.isOmega,Project.Formula.isInductive,
-      Project.Formula.isEmpty,Project.Formula.isSuccessor,ProjectSyntax.freeClosed,supports_freeClosed,graph_freeClosed]
-
-theorem countable_models {m : Nat} (w D I V H e old generators R C parameters deps : Fin m)
-    (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (countableSentence w D I V H e old generators R C parameters deps)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)
-    (countableSentence w D I V H e old generators R C parameters deps)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_forall_iff,Project.Term.eval_bound,supports_semantics hM,graph_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    ForcingSupportSize.mapsTo_semantics (M := M),ForcingSupportSize.small_semantics (M := M)]
-  exact countable_rows hM
-
-theorem countable_kernel_certificate {m : Nat} (w D I V H e old generators R C parameters deps : Fin m) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (countableSentence w D I V H e old generators R C parameters deps)) :=
-  ModelTransfer.derives (fun _ hM => countable_models w D I V H e old generators R C parameters deps hM)
+model_formula_contract graph {m} (D I generators parameters R C deps) ↔ Graph
+  closed_by by
+    simp [graph,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,row_freeClosed]
+  semantics_by by
+    simp only [graph,Graph,Project.Formula.satisfies_conj_iff,
+      Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
+      Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
+      GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
+      ForcingConditionGraphs.functionOn_semantics (M := M),row_semantics hM]
+    rfl
 
 end PPAC.Migration.ConstructionAttachmentDependencies

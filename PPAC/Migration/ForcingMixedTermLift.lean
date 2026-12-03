@@ -87,10 +87,8 @@ private theorem all_terms {m} {Γ : Context m} {w R S a b c d A C K H U V r s z 
     have h1 := (h.add E).under B
     have ht1 := SyntaxCodedMixedTermTyping.source_type w.castSucc R.castSucc S.castSucc a.castSucc b.castSucc c.castSucc d.castSucc x.castSucc q.castSucc h1.old
     have hin := StructuralListTraceOrder.member_member h1.zf w.castSucc (Fin.last m) a.castSucc h1.omega (.conjL (.conjL ht1)) (.conjL hB)
-    let F := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last (m+1)) (Fin.last m).castSucc)
-    let Ξ := Context.add F (Context.image Formula.raise Δ)
-    apply Derives.exE (p := F) (OriginalBinderStepSyntax.successor_exists w.castSucc (Fin.last m) h1.omega hin)
-    have hF : Derives Ξ F := .hyp (Or.inl rfl)
+    obtain_object hF : F := (Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).conj (successor (Fin.last (m+1)) (Fin.last m).castSucc)
+      from (OriginalBinderStepSyntax.successor_exists w.castSucc (Fin.last m) h1.omega hin) in Ξ : Δ
     have hc : Derives Ξ (SyntaxVariableSyntax.code true w.castSucc.castSucc (Fin.last m).castSucc x.castSucc.castSucc) :=
       of_eq (SyntaxVariableSyntax.code_rename true w.castSucc (Fin.last m) x.castSucc Fin.castSucc) (under (.conjR hB) F)
     have ho := at_variable (h1.under F) true (Fin.last m).castSucc (Fin.last (m+1)) hc (.conjR hF)
@@ -118,10 +116,8 @@ theorem natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       (SyntaxRenameTermSyntax.renamed w U V c d C d q Y)) := by
   have hIn := SyntaxCodedMixedBinderTyping.input_of_lifted w R S a b c d A C K H hl
   have hctx := Derives.conjL (.conjR (.conjL (.conjL hIn)))
-  let B := SyntaxMixedImageHead.head (old 2 w) (old 2 C) (old 2 d) (slot 2 0) (slot 2 1)
-  let Δ := Context.add B (raisedContext 2 Γ)
-  apply HornBinderRules.eliminate_many 2 B _ (SyntaxMixedImageHead.exists_head hZ w c C d hw (.conjL hctx) (.conjR hctx) (.conjR (.conjR hIn)))
-  have hB : Derives Δ B := .hyp (Or.inl rfl)
+  obtain_objects 2, hB : B := SyntaxMixedImageHead.head (old 2 w) (old 2 C) (old 2 d) (slot 2 0) (slot 2 1)
+    from (SyntaxMixedImageHead.exists_head hZ w c C d hw (.conjL hctx) (.conjR hctx) (.conjR (.conjR hIn))) in Δ : Γ
   have hi : Inputs Δ (old 2 w) (old 2 R) (old 2 S) (old 2 a) (old 2 b) (old 2 c) (old 2 d) (old 2 A) (old 2 C)
       (old 2 K) (old 2 H) (old 2 U) (old 2 V) (old 2 r) (old 2 s) (slot 2 0) (slot 2 1) (old 2 x) (old 2 q) (old 2 X) (old 2 Y) := {
     zf := HornBinderRules.zf_body 2 hZ B
@@ -136,31 +132,5 @@ theorem natural {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     raised := of_eq (SyntaxRenameTermSyntax.renamed_rename w r s a b A b x X (old 2)) (HornBinderRules.under_body 2 hx B)
   }
   exact of_eq (by simp only [Formula.iff, Formula.rename, SyntaxCodedMixedTermSyntax.substituted_rename, SyntaxRenameTermSyntax.renamed_rename]) (all_terms hi)
-
-def input {m} (w R S a b c d A C K H U V r s x q X : Fin m) : Formula m :=
-  (omega w).conj ((SyntaxCodedMixedBinderSyntax.lifted w R S a b c d A C K H).conj ((SyntaxFreeShiftSyntax.shiftMap w a A r).conj ((SyntaxIdentityMapSyntax.identityMap w b s).conj ((SyntaxFreeShiftSyntax.shiftMap w c C U).conj ((SyntaxIdentityMapSyntax.identityMap w d V).conj ((SyntaxCodedMixedTermSyntax.substituted w R S a b c d x q).conj ((SyntaxRenameTermSyntax.renamed w r s a b A b x X))))))))
-
-def sentence {m} (w R S a b c d A C K H U V r s x q X Y : Fin m) : Source.Sentence :=
-  ((input w R S a b c d A C K H U V r s x q X).imp ((SyntaxCodedMixedTermSyntax.substituted w K H A b C d X Y).iff
-    (SyntaxRenameTermSyntax.renamed w U V c d C d q Y))).close
-
-theorem kernel_certificate {m} (w R S a b c d A C K H U V r s x q X Y : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence w R S a b c d A C K H U V r s x q X Y)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let E := input w R S a b c d A C K H U V r s x q X
-  let Γ := Context.add E (Source.SetLanguage.ZF.at m)
-  have h : Derives Γ E := .hyp (Or.inl rfl)
-  exact natural (ZFContext.add (ZFContext.source_ZF m) E) w R S a b c d A C K H U V r s x q X Y
-    (.conjL h)
-    (.conjL (.conjR h))
-    (.conjL (.conjR (.conjR h)))
-    (.conjL (.conjR (.conjR (.conjR h))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR h)))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR h))))))
-    (.conjL (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h)))))))
-    (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR (.conjR h)))))))
 
 end PPAC.Migration.ForcingMixedTermLift

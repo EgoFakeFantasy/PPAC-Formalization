@@ -2,12 +2,11 @@
 Read the actual current row, execute the SAME selected complete round,
 compose ALL old incoming legs and the original base inclusion, and append
 the new actual row using the existing full Valid-preservation theorem. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionSaturationStep
 
 namespace PPAC.Migration.ConstructionSaturationSuccessor
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerHistory (Row Field Chart Charts)
 open ConstructionTowerValidity (Valid row_field)
 open ConstructionRoundFields (ObjectFields MapFields Profiles)
@@ -16,11 +15,7 @@ open ConstructionDirectedWeightData (WeightFamily)
 open ConstructionProbeMappedPath (NodeMap)
 open ForcingConditionGraphs (FunctionOn)
 open ForcingSupportSize (MapsTo Small)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Value (hM : FirstOrder.Theory.Models M nativeZF)
     (w Q R top D mul e mark H C zero one K mu J S prev output : M.Carrier .set) : Prop :=
@@ -224,105 +219,19 @@ def value {m : Nat} (w Q R top D mul e mark H C zero one K mu J S prev output : 
   J.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
   output.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ))))))))))))))))))))))))))))))))))))))
 
-theorem value_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one K mu J S prev output : Fin m) :
-    (value w Q R top D mul e mark H C zero one K mu J S prev output).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,ConstructionTowerHistory.chart_freeClosed,ConstructionTowerHistory.row_freeClosed,Project.Formula.isSuccessor,ConstructionSaturationStep.picked_freeClosed,ConstructionSaturationStep.candidate_freeClosed,ConstructionRoundSelection.pack_freeClosed,ConstructionTowerSuccessor.graph_freeClosed,ConstructionDirectedWeightData.weightFamily_freeClosed,ConstructionTowerSuccessor.successorEquation_freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,ConstructionRoundStepSyntax.mapFields_freeClosed,ConstructionTowerSuccessor.selfExtension_freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one K mu J S prev output : Fin m) :
-    Project.Formula.satisfies env (value w Q R top D mul e mark H C zero one K mu J S prev output) ↔ Value hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound K) (env.bound mu) (env.bound J) (env.bound S) (env.bound prev) (env.bound output) := by
-  simp only [value,Value,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Term.eval_bound,
-    ConstructionTowerHistory.chart_semantics hM 0,ConstructionTowerHistory.row_semantics hM,Project.Formula.satisfies_isSuccessor_iff,ConstructionSaturationStep.picked_semantics hM,ConstructionSaturationStep.candidate_semantics hM,ConstructionRoundSelection.pack_semantics hM,ConstructionTowerSuccessor.graph_semantics hM,ConstructionDirectedWeightData.weightFamily_semantics hM,ConstructionTowerSuccessor.successorEquation_semantics hM,ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,ConstructionRoundStepSyntax.mapFields_semantics hM,ConstructionTowerSuccessor.selfExtension_semantics hM]
-  rfl
-
-
-def constructionSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 18 (.imp (Project.Formula.isOmega (.bound (0 : Fin 18))) (.imp
-    (ConstructionFractionOrder.carrier (0 : Fin 18) (1 : Fin 18)) (.imp (ConstructionRealCuts.cutCarrier (0
-    : Fin 18) (1 : Fin 18) (2 : Fin 18)) (.imp (ConstructionFractionOrder.coordinates (0 : Fin 18) (12 : Fin
-    18) (11 : Fin 18) (11 : Fin 18)) (.imp (Project.Formula.isOrdinalOne (.bound (11 : Fin 18))) (.imp
-    (ConstructionRealCuts.principal (0 : Fin 18) (1 : Fin 18) (12 : Fin 18) (3 : Fin 18)) (.imp
-    (Project.Formula.isEmpty (.bound (10 : Fin 18))) (.imp (.mem (.bound (10 : Fin 18)) (.bound (0 : Fin
-    18))) (.imp (.existsE (.mem (.bound (0 : Fin 19)) (.bound (13 : Fin 18).succ))) (.imp
-    (Project.Formula.isInfiniteCardinal PureKuratowskiProject.convention (.bound (0 : Fin 18)) (.bound (14 :
-    Fin 18))) (.imp (Project.Formula.isCardinalExponentiation PureKuratowskiProject.convention (.bound (14 :
-    Fin 18)) (.bound (14 : Fin 18)) (.bound (0 : Fin 18))) (.imp (ProjectSyntax.encode id
-    (ForcingSupportSize.small (13 : Fin 18) (14 : Fin 18))) (.imp (Project.Formula.isOrdinal (.bound (15 :
-    Fin 18))) (.imp (Project.Formula.isSuccessor (.bound (15 : Fin 18)) (.bound (17 : Fin 18))) (.imp
-    (ConstructionTowerValidity.valid (0 : Fin 18) (1 : Fin 18) (2 : Fin 18) (3 : Fin 18) (4 : Fin 18) (5 :
-    Fin 18) (6 : Fin 18) (7 : Fin 18) (8 : Fin 18) (9 : Fin 18) (15 : Fin 18) (16 : Fin 18)) (.imp
-    (ConstructionTowerCardinality.allSmall (15 : Fin 18) (16 : Fin 18) (14 : Fin 18)) (.existsE (.conj
-    (value (0 : Fin 18).succ (1 : Fin 18).succ (2 : Fin 18).succ (3 : Fin 18).succ (4 : Fin 18).succ (5 :
-    Fin 18).succ (6 : Fin 18).succ (7 : Fin 18).succ (8 : Fin 18).succ (9 : Fin 18).succ (10 : Fin 18).succ
-    (11 : Fin 18).succ (13 : Fin 18).succ (14 : Fin 18).succ (15 : Fin 18).succ (16 : Fin 18).succ (17 : Fin
-    18).succ (0 : Fin 19)) (.conj (.forallE (.imp (value (0 : Fin 18).succ.succ (1 : Fin 18).succ.succ (2 :
-    Fin 18).succ.succ (3 : Fin 18).succ.succ (4 : Fin 18).succ.succ (5 : Fin 18).succ.succ (6 : Fin
-    18).succ.succ (7 : Fin 18).succ.succ (8 : Fin 18).succ.succ (9 : Fin 18).succ.succ (10 : Fin
-    18).succ.succ (11 : Fin 18).succ.succ (13 : Fin 18).succ.succ (14 : Fin 18).succ.succ (15 : Fin
-    18).succ.succ (16 : Fin 18).succ.succ (17 : Fin 18).succ.succ (0 : Fin 20))
-    (Project.Formula.extensionalEq (.bound (0 : Fin 20)) (.bound (1 : Fin 20))))) (.existsE (.existsE (.conj
-    (ConstructionTowerAppend.append (15 : Fin 18).succ.succ.succ (16 : Fin 18).succ.succ.succ (0 : Fin
-    19).succ.succ (1 : Fin 21) (0 : Fin 21)) (.conj (ConstructionTowerValidity.valid (0 : Fin
-    18).succ.succ.succ (1 : Fin 18).succ.succ.succ (2 : Fin 18).succ.succ.succ (3 : Fin 18).succ.succ.succ
-    (4 : Fin 18).succ.succ.succ (5 : Fin 18).succ.succ.succ (6 : Fin 18).succ.succ.succ (7 : Fin
-    18).succ.succ.succ (8 : Fin 18).succ.succ.succ (9 : Fin 18).succ.succ.succ (1 : Fin 21) (0 : Fin 21))
-    (ConstructionTowerCardinality.allSmall (1 : Fin 21) (0 : Fin 21) (14 : Fin
-    18).succ.succ.succ)))))))))))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,
-      Project.Formula.isOmega,ConstructionFractionOrder.carrier_freeClosed,
-      ConstructionRealCuts.cutCarrier_freeClosed,ConstructionFractionOrder.coordinates_freeClosed,
-      Project.Formula.isOrdinalOne,ConstructionRealCuts.principal_freeClosed,Project.Formula.isEmpty,
-      Project.Formula.isInfiniteCardinal,Project.Formula.isCardinalExponentiation,Project.Formula.isFunctionSpace,
-      Project.Formula.isOrdinal,Project.Formula.isSuccessor,ConstructionTowerValidity.valid_freeClosed,
-      ConstructionTowerCardinality.allSmall_freeClosed,value_freeClosed,Project.Formula.extensionalEq,
-      ConstructionTowerAppend.append_freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF)
-    (hOrder : Project.Gw_order_d (InnerModel.Js_lt_d (M := Project.FirstOrderSemantics.reduct M)))
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_isOmega_iff,Project.Formula.satisfies_isOrdinalOne_iff,
-    Project.Formula.satisfies_isEmpty_iff,Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_isInfiniteCardinal_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_isCardinalExponentiation_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    ConstructionFractionOrder.carrier_semantics hM,ConstructionRealCuts.cutCarrier_semantics hM,
-    ConstructionFractionOrder.coordinates_semantics hM,ConstructionRealCuts.principal_semantics hM,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),ForcingSupportSize.small_semantics (M := M),
-    Project.Formula.satisfies_isOrdinal_iff,Project.Formula.satisfies_isSuccessor_iff,
-    ConstructionTowerValidity.valid_semantics hM,ConstructionTowerCardinality.allSmall_semantics hM,
-    value_semantics hM,ConstructionTowerAppend.append_semantics hM]
-  exact fun hw hQ hR hCoordinates hone hTop hz hzw hK hmu hpow hKSmall hJ hSucc hV hSmall =>
-    exists_value hM hOrder hChoice hw hQ hR hCoordinates hone hTop hz hzw hK hmu hpow hKSmall hJ hSucc hV hSmall
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence (ConstructibleGround.relative constructionSentence)) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let z := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    { bound := Fin.elim0, free := fun _ => z }
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM constructionSentence
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) constructionSentence).mp
-    (construction_models hL (ConstructionRoundSelection.l_order hM) hChoice)
+interpret_project_formula value {m} (w Q R top D mul e mark H C zero one K mu J S prev output) ↔ Value hM
+  closed_with [ConstructionTowerHistory.chart_freeClosed, ConstructionTowerHistory.row_freeClosed,
+    Project.Formula.isSuccessor, ConstructionSaturationStep.picked_freeClosed,
+    ConstructionSaturationStep.candidate_freeClosed, ConstructionRoundSelection.pack_freeClosed,
+    ConstructionTowerSuccessor.graph_freeClosed, ConstructionDirectedWeightData.weightFamily_freeClosed,
+    ConstructionTowerSuccessor.successorEquation_freeClosed, ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,
+    ConstructionRoundStepSyntax.mapFields_freeClosed, ConstructionTowerSuccessor.selfExtension_freeClosed]
+  interpreted_with [ConstructionTowerHistory.chart_semantics hM 0, ConstructionTowerHistory.row_semantics hM,
+    Project.Formula.satisfies_isSuccessor_iff, ConstructionSaturationStep.picked_semantics hM,
+    ConstructionSaturationStep.candidate_semantics hM, ConstructionRoundSelection.pack_semantics hM,
+    ConstructionTowerSuccessor.graph_semantics hM, ConstructionDirectedWeightData.weightFamily_semantics hM,
+    ConstructionTowerSuccessor.successorEquation_semantics hM, ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,
+    ConstructionRoundStepSyntax.mapFields_semantics hM, ConstructionTowerSuccessor.selfExtension_semantics hM]
 
 
 

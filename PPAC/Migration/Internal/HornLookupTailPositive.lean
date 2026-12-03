@@ -17,13 +17,10 @@ theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R n i y r : Fi
   have hv2 : Derives Δ (value w.castSucc.castSucc R.castSucc.castSucc) := of_eq (by simp only [Formula.raise, value_rename]) (SyntaxRenameBinders.under_2 hv A)
   have hr2 : Derives Δ (row w.castSucc.castSucc n.castSucc.castSucc i.castSucc.castSucc y.castSucc.castSucc r.castSucc.castSucc) := of_eq (by simp only [Formula.raise, row_rename]) (SyntaxRenameBinders.under_2 hr A)
   have hA : Derives Δ A := .hyp (Or.inl rfl)
-  let H := StructuralListProjectionSyntax.body false w.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2))
-  let Ξ := Context.add H (Context.image Formula.raise Δ)
-  apply Derives.exE (p := H) (.conjL hA)
+  obtain_object H := StructuralListProjectionSyntax.body false w.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+2))
+    from (.conjL hA) in Ξ : Δ
   have hZ3 := ZFContext.under hZ2 H
-  have hw3 : Derives Ξ (omega w.castSucc.castSucc.castSucc) := of_eq (omega_rename _ Fin.castSucc) (under hw2 H)
-  have hv3 : Derives Ξ (value w.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc) := of_eq (value_rename _ _ Fin.castSucc) (under hv2 H)
-  have hr3 : Derives Ξ (row w.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc i.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc) := of_eq (row_rename _ _ _ _ _ Fin.castSucc) (under hr2 H)
+  move_facts (under · H) with [hw2 => hw3, hv2 => hv3 : value_rename, hr2 => hr3 : row_rename]
   have hj3 : Derives Ξ (.mem (Fin.last (m+1)).castSucc w.castSucc.castSucc.castSucc) := under (.conjL (.conjL (.conjR hA))) H
   have hs3 : Derives Ξ (successor i.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc) := of_eq (successor_rename _ _ Fin.castSucc) (under (.conjR (.conjL (.conjR hA))) H)
   have he3 : Derives Ξ (LookupTableExecutionSyntax.executed w.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc (Fin.last (m+1)).castSucc y.castSucc.castSucc.castSucc) := of_eq (LookupTableExecutionSyntax.executed_rename _ _ _ _ Fin.castSucc) (under (.conjR (.conjR hA)) H)
@@ -35,15 +32,12 @@ theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R n i y r : Fi
   let Ω := Context.add F (Context.image Formula.raise Ξ)
   apply Derives.exE (p := F) hex
   have hZ4 := ZFContext.under hZ3 F
-  have hw4 : Derives Ω (omega w.castSucc.castSucc.castSucc.castSucc) := of_eq (omega_rename _ Fin.castSucc) (under hw3 F)
-  have hv4 : Derives Ω (value w.castSucc.castSucc.castSucc.castSucc R.castSucc.castSucc.castSucc.castSucc) := of_eq (value_rename _ _ Fin.castSucc) (under hv3 F)
-  have hr4 : Derives Ω (row w.castSucc.castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc i.castSucc.castSucc.castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc r.castSucc.castSucc.castSucc.castSucc) := of_eq (row_rename _ _ _ _ _ Fin.castSucc) (under hr3 F)
+  move_facts (under · F) with [hw3 => hw4, hv3 => hv4 : value_rename, hr3 => hr4 : row_rename]
   have hh4 : Derives Ω (.mem (Fin.last (m+2)).castSucc w.castSucc.castSucc.castSucc.castSucc) := under (.conjR (.conjL hH)) F
   have ht4 : Derives Ω (.mem (Fin.last m).castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc.castSucc) := under (.conjL (.conjL hH)) F
   have hj4 : Derives Ω (.mem (Fin.last (m+1)).castSucc.castSucc w.castSucc.castSucc.castSucc.castSucc) := under hj3 F
   have hy4 : Derives Ω (.mem y.castSucc.castSucc.castSucc.castSucc w.castSucc.castSucc.castSucc.castSucc) := under hy3 F
-  have hs4 : Derives Ω (successor i.castSucc.castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc) := of_eq (successor_rename _ _ Fin.castSucc) (under hs3 F)
-  have he4 : Derives Ω (LookupTableExecutionSyntax.executed w.castSucc.castSucc.castSucc.castSucc (Fin.last m).castSucc.castSucc.castSucc (Fin.last (m+1)).castSucc.castSucc y.castSucc.castSucc.castSucc.castSucc) := of_eq (LookupTableExecutionSyntax.executed_rename _ _ _ _ Fin.castSucc) (under he3 F)
+  move_facts (under · F) with [hs3 => hs4 : successor_rename, he3 => he4 : LookupTableExecutionSyntax.executed_rename]
   have hC4 : Derives Ω (StructuralListSyntax.consCode w.castSucc.castSucc.castSucc.castSucc (Fin.last (m+2)).castSucc (Fin.last m).castSucc.castSucc.castSucc n.castSucc.castSucc.castSucc.castSucc) := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ Fin.castSucc) (under (.conjR hH) F)
   have hF : Derives Ω F := .hyp (Or.inl rfl)
   have hm := HornLookupTraceValue.successful_member hZ4 _ _ _ _ _ _ hw4 hv4 (.conjR hF) he4

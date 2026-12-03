@@ -1,22 +1,17 @@
 /- Actual nonnegative cut products for the scale*height and scale*cost
 operations in the pinned ProbeMargins.rawHeight/rawCost. Only native
 Separation and existing function constructors are used for the sets/graphs. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionFractionProduct
 import PPAC.Migration.ConstructionCutArithmetic
 
 namespace PPAC.Migration.ConstructionCutProduct
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionFractionOrder ConstructionFractionDensity ConstructionRealCuts
 open ConstructionFractionProduct (product product_freeClosed product_semantics)
 open ConstructionProbeLetters (Representatives)
 open ForcingSupportSize (MapsTo)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Member (hM : FirstOrder.Theory.Models M nativeZF) (w a b p : M.Carrier .set) : Prop :=
   ∃ q r s, (Project.FirstOrderSemantics.reduct M).mem q a ∧
@@ -32,31 +27,17 @@ def member {m : Nat} (w a b p : Fin m) : Project.Formula 1 m :=
     (.conj (.mem (.bound 1) (.bound b.succ.succ.succ))
       (.conj (product w.succ.succ.succ 2 1 0) (lt w.succ.succ.succ p.succ.succ.succ 0))))))
 
-theorem member_freeClosed {m : Nat} (w a b p : Fin m) : (member w a b p).FreeClosed := by
-  simp -implicitDefEqProofs [member,Definitional.Formula.FreeClosed,product_freeClosed,lt_freeClosed]
-
-theorem member_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w a b p : Fin m) :
-    Project.Formula.satisfies env (member w a b p) ↔
-      Member hM (env.bound w) (env.bound a) (env.bound b) (env.bound p) := by
-  simp only [member,Member,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Term.eval_bound,product_semantics hM,lt_semantics hM]
-  rfl
+interpret_project_formula member {m} (w a b p) ↔ Member hM
+  closed_with [product_freeClosed, lt_freeClosed]
+  interpreted_with [product_semantics hM, lt_semantics hM]
 
 def value {m : Nat} (w Q a b c : Fin m) : Project.Formula 1 m :=
   .forallE (.iff (.mem (.bound 0) (.bound c.succ))
     (.conj (.mem (.bound 0) (.bound Q.succ)) (member w.succ a.succ b.succ 0)))
 
-theorem value_freeClosed {m : Nat} (w Q a b c : Fin m) : (value w Q a b c).FreeClosed := by
-  simp -implicitDefEqProofs [value,Definitional.Formula.FreeClosed,member_freeClosed]
-
-theorem value_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q a b c : Fin m) :
-    Project.Formula.satisfies env (value w Q a b c) ↔
-      Value hM (env.bound w) (env.bound Q) (env.bound a) (env.bound b) (env.bound c) := by
-  simp only [value,Value,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_conj_iff,Project.Term.eval_bound,member_semantics hM]
-  rfl
+interpret_project_formula value {m} (w Q a b c) ↔ Value hM
+  closed_with [member_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff, member_semantics hM]
 
 theorem exists_value (hM : FirstOrder.Theory.Models M nativeZF) (w Q a b : M.Carrier .set) :
     ∃ c, Value hM w Q a b c := by
@@ -112,15 +93,6 @@ theorem value_mono {hM : FirstOrder.Theory.Models M nativeZF} {w Q a b a' b' c c
   obtain ⟨hpQ,q,r,s,hq,hr,hs,hps⟩ := (hc p).mp hp
   exact (hc' p).mpr ⟨hpQ,q,r,s,ha q hq,hb r hr,hs,hps⟩
 
-theorem value_zero {hM : FirstOrder.Theory.Models M nativeZF} {w Q z a : M.Carrier .set}
-    (hz : ∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p z) :
-    Value hM w Q z a z ∧ Value hM w Q a z z := by
-  constructor
-  · intro p
-    exact ⟨fun h => (hz p h).elim,fun ⟨_,q,_,_,hq,_,_,_⟩ => (hz q hq).elim⟩
-  · intro p
-    exact ⟨fun h => (hz p h).elim,fun ⟨_,_,r,_,_,hr,_,_⟩ => (hz r hr).elim⟩
-
 /-- The product of two positive cuts is positive. The witness is obtained
 inside the model using roundedness and the actual zero fraction. -/
 theorem value_nonempty (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M.Carrier .set}
@@ -150,18 +122,6 @@ theorem value_nonempty (hM : FirstOrder.Theory.Models M nativeZF) {w Q a b c : M
 def Graph (hM : FirstOrder.Theory.Models M nativeZF) (w Q R G : M.Carrier .set) : Prop := ∀ a b c,
   ForcingDiagramOrder.Product G a b c ↔ (Project.FirstOrderSemantics.reduct M).mem a R ∧
     (Project.FirstOrderSemantics.reduct M).mem b R ∧ Value hM w Q a b c
-
-def Laws (R G : M.Carrier .set) : Prop :=
-  (∀ a b c, ForcingDiagramOrder.Product G a b c → ForcingDiagramOrder.Product G b a c) ∧
-  (∀ a b c a' b' c', ForcingDiagramOrder.Product G a b c → ForcingDiagramOrder.Product G a' b' c' →
-    Subset a a' → Subset b b' → Subset c c') ∧
-  (∀ z a, (Project.FirstOrderSemantics.reduct M).mem z R → (Project.FirstOrderSemantics.reduct M).mem a R →
-    (∀ p, ¬ (Project.FirstOrderSemantics.reduct M).mem p z) →
-    ForcingDiagramOrder.Product G z a z ∧ ForcingDiagramOrder.Product G a z z) ∧
-  (∀ a b c, ForcingDiagramOrder.Product G a b c →
-    (∃ p, (Project.FirstOrderSemantics.reduct M).mem p a) →
-    (∃ p, (Project.FirstOrderSemantics.reduct M).mem p b) →
-    ∃ p, (Project.FirstOrderSemantics.reduct M).mem p c)
 
 def pairValue {m : Nat} (w Q p c : Fin m) : Project.Formula 1 m :=
   .existsE (.existsE (.conj (PureKuratowskiProject.code (.bound p.succ.succ) (.bound 1) (.bound 0))
@@ -215,21 +175,5 @@ theorem exists_graph (hM : FirstOrder.Theory.Models M nativeZF) {w Q R : M.Carri
   · rintro ⟨ha,hb,hc⟩
     obtain ⟨p,hp⟩ := KuratowskiZF.exists_code hM a b
     exact ⟨p,hp,(hg p c).mpr ⟨(hI p).mpr ⟨a,b,ha,hb,hp⟩,(he p c).mpr ⟨a,b,hp,hc⟩⟩⟩
-
-theorem graph_laws (hM : FirstOrder.Theory.Models M nativeZF) {w Q R G : M.Carrier .set}
-    (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) (hQ : Carrier w Q)
-    (hR : CutCarrier hM w Q R) (hg : Graph hM w Q R G) : Laws R G := by
-  refine ⟨?_,?_,?_,?_⟩
-  · intro a b c hc
-    obtain ⟨ha,hb,hc⟩ := (hg a b c).mp hc
-    exact (hg b a c).mpr ⟨hb,ha,value_comm hM hw hc⟩
-  · intro a b c a' b' c' hc hc' ha hb
-    exact value_mono ((hg a b c).mp hc).2.2 ((hg a' b' c').mp hc').2.2 ha hb
-  · intro z a hz ha hEmpty
-    obtain ⟨hl,hr⟩ := value_zero (hM := hM) (w := w) (Q := Q) (a := a) hEmpty
-    exact ⟨(hg z a z).mpr ⟨hz,ha,hl⟩,(hg a z z).mpr ⟨ha,hz,hr⟩⟩
-  · intro a b c hc
-    obtain ⟨ha,hb,hc⟩ := (hg a b c).mp hc
-    exact value_nonempty hM hw hQ ((hR a).mp ha) ((hR b).mp hb) hc
 
 end PPAC.Migration.ConstructionCutProduct

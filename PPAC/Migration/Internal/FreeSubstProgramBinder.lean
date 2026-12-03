@@ -1,4 +1,4 @@
-import PPAC.Migration.Internal.ObjectFreeVariablePrograms
+import PPAC.Migration.Internal.WeakenFreeProgramValue
 import PPAC.Migration.Internal.SyntaxIdentityLift
 
 /-! 量词下原自由替换表L严格不变；实际新环境与子程序重新满足同一个特化接口。 -/
@@ -70,20 +70,5 @@ theorem lifted_environment {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
   have hEnv1 := environment_subst_free w M J K H u a v c L hFree hEnv
   have hEnv2 := environment_subst_bound w M J K L u a v c u (eq_symm (.conjL hId)) hEnv1
   exact .conjI (.conjL hId) (.conjI (.conjR hId) (.conjI hFree hEnv2))
-
-theorem child_execution {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w b a c L I J R u v M K H x q : Fin m)
-    (hw : Derives Γ (omega w)) (he : Derives Γ (IndexTermImageCodeSyntax.environment w I J R L b a b c))
-    (hi : Derives Γ (SyntaxIdentityMapSyntax.identityCode w b I))
-    (hl : Derives Γ (SyntaxFreeSubstSyntax.codeConversion w a c L J))
-    (ho : Derives Γ (SyntaxMapLiftSyntax.codedLift w b b I u v M))
-    (hn : Derives Γ (SyntaxCodedMixedBinderSyntax.lifted w R L b a b c u v K H))
-    (hx : Derives Γ (FormulaTransformExecutionSyntax.executed w K H u a v c x q)) :
-    Derives Γ (FreeSubstProgramSyntax.executed w u a c L x q) := by
-  have hh := lifted_environment hZ w b a c L I J R u v M K H hw he hi hl ho hn
-  have hRun := execution_subst_bound w K L u a v c x q u (eq_symm (.conjL hh))
-    (execution_subst_free w K H u a v c x q L (.conjL (.conjR (.conjR hh))) hx)
-  exact FreeSubstProgramSyntax.intro_executed w u a c L x q M K
-    (SyntaxFreeSubstCode.list_of_conversion w a c L J hl) (.conjL (.conjR hh))
-    (.conjL (.conjR (.conjR (.conjR hh)))) hRun
 
 end PPAC.Migration.Internal.FreeSubstProgramBinder

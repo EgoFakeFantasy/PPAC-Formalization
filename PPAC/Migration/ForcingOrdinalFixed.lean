@@ -5,20 +5,14 @@ import PPAC.Migration.ForcingOrdinalRanks
 import PPAC.Migration.ForcingCollectedHS
 
 namespace PPAC.Migration.ForcingOrdinalFixed
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open Source (Formula)
 open ReplacementPredicates (paramsUp rel)
 open ForcingMapConditions (MapRel)
 open ForcingProductFamily (Presentation actionFormula mapRel_action)
 open ForcingCollectedName (Collected)
 open ForcingStabilizer (Action)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Fixed (v : Fin 7 → M.Carrier .set) (G F H name : M.Carrier .set) : Prop :=
   ForcingHS.HS actionFormula v G (v 6) F name ∧ ∀ g,
@@ -77,28 +71,6 @@ def Invariant {n : Nat} (R : Formula (n+2)) (env : Fin n → M.Carrier .set)
     MapRel actionFormula v g a → (Project.FirstOrderSemantics.reduct M).mem i X →
     (Project.FirstOrderSemantics.reduct M).mem p (v 6) → PureKuratowski.PairMember M p q a →
     MapRel R env i p → MapRel R env i q
-
-def invariant {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m)
-    (ra : Fin 7 → Fin m) (H X : Fin m) : Formula m :=
-  let r5 := paramsUp (paramsUp (paramsUp (paramsUp (paramsUp rho))))
-  let a5 := paramsUp (paramsUp (paramsUp (paramsUp (paramsUp ra))))
-  let g := (Fin.last m).castSucc.castSucc.castSucc.castSucc
-  let a := (Fin.last (m+1)).castSucc.castSucc.castSucc
-  let i := (Fin.last (m+2)).castSucc.castSucc
-  let p := (Fin.last (m+3)).castSucc
-  let q := Fin.last (m+4)
-  .all (.all (.all (.all (.all ((Formula.mem g H.castSucc.castSucc.castSucc.castSucc.castSucc).imp
-    ((rel actionFormula a5 g a).imp ((Formula.mem i X.castSucc.castSucc.castSucc.castSucc.castSucc).imp
-      ((Formula.mem p (a5 6)).imp ((Source.SetLanguage.edge a p q).imp
-        ((rel R r5 i p).imp (rel R r5 i q)))))))))))
-
-theorem invariant_semantics {n m : Nat} (env : Fin m → M.Carrier .set)
-    (R : Formula (n+2)) (rho : Fin n → Fin m) (ra : Fin 7 → Fin m) (H X : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (invariant R rho ra H X) ↔
-      Invariant R (fun j => env (rho j)) (fun j => env (ra j)) (env H) (env X) := by
-  simp only [invariant,Invariant,Formula.Realize,ForcingMapConditions.rel_semantics (M := M),
-    KuratowskiZF.source_edge,paramsUp,Fin.lastCases_last,Fin.lastCases_castSucc]
-  rfl
 
 /-- Exact use of FixedName.collect: same index, same child, moved condition. -/
 theorem collected_fixed (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
@@ -186,64 +158,5 @@ theorem exists_fixed_ranks (hM : FirstOrder.Theory.Models M nativeZF) {n : Nat}
   obtain ⟨history,selection,hr,hs,_,_⟩ := ForcingOrdinalRanks.ranks_and_type_exists hM R env (v 6) hOrder
   have hf := ranks_fixed hM R env v hp hG hF hH hHF hInvariant hOrder hr
   exact ⟨history,selection,hr,hs,hf,collected_fixed hM R env v hp hG hF hH hHF hf hInvariant hs⟩
-
-def context {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (ra : Fin 7 → Fin m)
-    (I K B w G F H X : Fin m) : Formula m :=
-  (ForcingProductFamily.presentation (ra 0) I K B w (ra 1) (ra 2) (ra 3) (ra 4) (ra 5) (ra 6)).conj
-    ((ForcingLabelPermutations.carrier I G).conj ((ForcingNormalFilter.normal I G F).conj
-      ((ForcingConjugationGraph.subgroup I G H).conj ((Formula.mem H F).conj (invariant R rho ra H X)))))
-
-theorem context_semantics {n m : Nat} (env : Fin m → M.Carrier .set)
-    (R : Formula (n+2)) (rho : Fin n → Fin m) (ra : Fin 7 → Fin m) (I K B w G F H X : Fin m) :
-    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (context R rho ra I K B w G F H X) ↔
-      Presentation (env (ra 0)) (env I) (env K) (env B) (env w) (env (ra 1)) (env (ra 2))
-        (env (ra 3)) (env (ra 4)) (env (ra 5)) (env (ra 6)) ∧
-      ForcingLabelPermutations.Carrier (env I) (env G) ∧ ForcingNormalFilter.Normal (env I) (env G) (env F) ∧
-      ForcingConjugationGraph.Subgroup (env I) (env G) (env H) ∧
-      (Project.FirstOrderSemantics.reduct M).mem (env H) (env F) ∧
-      Invariant R (fun j => env (rho j)) (fun j => env (ra j)) (env H) (env X) := by
-  simp only [context,Formula.Realize,ForcingProductFamily.presentation_semantics (M := M),
-    ForcingLabelPermutations.carrier_semantics (M := M),ForcingNormalFilter.normal_semantics (M := M),
-    ForcingConjugationGraph.subgroup_semantics (M := M),invariant_semantics (M := M)]
-
-/-- Original pure-membership statement; all source action/filter premises remain explicit. -/
-def constructionSentence {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (ra : Fin 7 → Fin m)
-    (I K B w G F H X order : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp
-    (ProjectSyntax.encode id (context R rho ra I K B w G F H X)) (.imp
-    (Project.Formula.isSetCodedWellOrder PureKuratowskiProject.convention (.bound order) (.bound X))
-    (.existsE (.existsE (.conj
-      (ProjectSyntax.encode id (ForcingOrdinalRanks.ranks R (fun j => (rho j).succ.succ)
-        X.succ.succ order.succ.succ (ra 6).succ.succ 1)) (.conj
-      (ProjectSyntax.encode id (ForcingCollectedName.collected R (fun j => (rho j).succ.succ)
-        X.succ.succ 1 (ra 6).succ.succ 0)) (.conj
-      (ProjectSyntax.encode id (fixedFamily (fun j => (ra j).succ.succ)
-        G.succ.succ F.succ.succ H.succ.succ X.succ.succ 1))
-      (ProjectSyntax.encode id (fixed (fun j => (ra j).succ.succ)
-        G.succ.succ F.succ.succ H.succ.succ 0)))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem construction_models {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (ra : Fin 7 → Fin m)
-    (I K B w G F H X order : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence R rho ra I K B w G F H X order)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_isSetCodedWellOrder_iff (KuratowskiZF.interpretation hM),Project.Term.eval_bound,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),context_semantics (M := M),
-    ForcingOrdinalRanks.ranks_semantics (M := M),ForcingCollectedName.collected_semantics (M := M),
-    fixedFamily_semantics (M := M),fixed_semantics (M := M)]
-  rintro ⟨hp,hG,hF,hH,hHF,hInvariant⟩ hOrder
-  exact exists_fixed_ranks hM R (fun j => bound (rho j)) (fun j => bound (ra j))
-    hp hG hF hH hHF hInvariant hOrder
-
-theorem construction_kernel_certificate {n m : Nat} (R : Formula (n+2)) (rho : Fin n → Fin m) (ra : Fin 7 → Fin m)
-    (I K B w G F H X order : Fin m) : FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (constructionSentence R rho ra I K B w G F H X order)) :=
-  ModelTransfer.derives (fun _ hM => construction_models R rho ra I K B w G F H X order hM)
 
 end PPAC.Migration.ForcingOrdinalFixed

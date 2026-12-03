@@ -45,18 +45,12 @@ theorem exists_numeral {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (k : Na
   | zero => exact .conjL (.conjL hw)
   | succ k ih =>
     have hp := ih hZ w hw
-    let P := (Formula.mem (Fin.last m) w.castSucc).conj (numeral k (Fin.last m))
-    let Ξ := Context.add P (Context.image Formula.raise Γ)
-    change Derives Γ (.ex P) at hp
-    apply Derives.exE (p := P) hp
+    obtain_object [change] P := (Formula.mem (Fin.last m) w.castSucc).conj (numeral k (Fin.last m)) from hp in Ξ : Γ
     have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ P
     have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw P
     have hP : Derives Ξ P := .hyp (Or.inl rfl)
     have hs := InsertExistence.exists_insert (Fin.last m) (Fin.last m) (ZFContext.arithmetic hZ1).base.pairing (ZFContext.arithmetic hZ1).base.union
-    let S := successor (Fin.last (m+1)) (Fin.last m).castSucc
-    let Δ := Context.add S (Context.image Formula.raise Ξ)
-    change Derives Ξ (.ex S) at hs
-    apply Derives.exE (p := S) hs
+    obtain_object [change] S := successor (Fin.last (m+1)) (Fin.last m).castSucc from hs in Δ : Ξ
     have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 S
     have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 S
     have hP2 : Derives Δ ((Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).conj (numeral k (Fin.last m).castSucc)) := by
@@ -89,9 +83,7 @@ theorem less {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (i j : Nat) (hij 
       exact InsertLogic.old_member _ _ _ _ (.conjR hY) (ih hZ1 i hij' _ _ hx1 (.conjL hY))
 theorem different {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (i j : Nat) (hij : i ≠ j) (x y : Fin m)
     (hx : Derives Γ (numeral i x)) (hy : Derives Γ (numeral j y)) : Derives Γ (Formula.equal x y).neg := by
-  apply Derives.impI
-  let E := Formula.equal x y
-  have he : Derives (Context.add E Γ) E := .hyp (Or.inl rfl)
+  assume_object E : Formula.equal x y with_fact he
   have hZ1 := ZFContext.add hZ E
   by_cases hlt : i < j
   · have hm := less hZ1 i j hlt x y (add hx E) (add hy E)

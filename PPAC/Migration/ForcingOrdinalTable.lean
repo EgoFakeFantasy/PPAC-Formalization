@@ -2,19 +2,14 @@
 Actual consumer: GermSelectors.ordinalTable:33 and Preliminary:38-45.
 The table is selected once as an INTERNAL set graph. No condition parameter.
 Reuse existing internal function spaces and the retained donor uniformizer. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ForcingCodeLinkCovariance
 import YesMetaZFC.SetTheory.FunctionSpaceConstruction
 
 namespace PPAC.Migration.ForcingOrdinalTable
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
+ppac_model M in_universe u
 set_option maxRecDepth 16384
 set_option maxHeartbeats 6000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Eligible (hM : FirstOrder.Theory.Models M nativeZF) (labels bound theta : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).IsOrdinal theta ∧
@@ -26,15 +21,11 @@ def eligible {k : Nat} (labels bound theta : Fin k) : Project.Formula 1 k :=
     (.conj (.disj (Project.Formula.extensionalEq (.bound theta) (.bound bound)) (.mem (.bound theta) (.bound bound)))
       (Project.Formula.equinumerous PureKuratowskiProject.convention (.bound labels) (.bound theta)))
 
-theorem eligible_freeClosed {k : Nat} (labels bound theta : Fin k) : (eligible labels bound theta).FreeClosed := by
-  simp -implicitDefEqProofs [eligible,Definitional.Formula.FreeClosed]
-
-theorem eligible_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) k) (labels bound theta : Fin k) :
-    Project.Formula.satisfies env (eligible labels bound theta) ↔ Eligible hM (env.bound labels) (env.bound bound) (env.bound theta) := by
-  simp only [eligible,Eligible,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_disj_iff,
-    Project.Formula.satisfies_isOrdinal_iff,Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_equinumerous_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),Project.Term.eval_bound]
+interpret_project_formula eligible {k} (labels bound theta) ↔ Eligible hM
+  closed_with []
+  interpreted_with [Project.Formula.satisfies_isOrdinal_iff,
+    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
+    Project.Formula.satisfies_equinumerous_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM)]
 
 def Table (hM : FirstOrder.Theory.Models M nativeZF) (labels bound tab : M.Carrier .set) : Prop :=
   (Project.FirstOrderSemantics.reduct M).IsSetFunction (KuratowskiZF.interpretation hM) tab ∧
@@ -49,19 +40,13 @@ def table {k : Nat} (labels bound tab : Fin k) : Project.Formula 1 k :=
     (.forallE (.forallE (.imp (ProjectSyntax.encode id (Source.SetLanguage.edge tab.succ.succ 1 0))
       (Project.Formula.isBijectionFromTo PureKuratowskiProject.convention (.bound 0) (.bound labels.succ.succ) (.bound 1))))))
 
-theorem table_freeClosed {k : Nat} (labels bound tab : Fin k) : (table labels bound tab).FreeClosed := by
-  simp -implicitDefEqProofs [table,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,eligible_freeClosed]
-
-theorem table_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) k) (labels bound tab : Fin k) :
-    Project.Formula.satisfies env (table labels bound tab) ↔ Table hM (env.bound labels) (env.bound bound) (env.bound tab) := by
-  simp only [table,Table,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_iff_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_imp_iff,
+interpret_project_formula table {k} (labels bound tab) ↔ Table hM
+  closed_with [ProjectSyntax.freeClosed, eligible_freeClosed]
+  interpreted_with [Project.Formula.satisfies_iff_iff,
     Project.Formula.satisfies_isFunction_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
     Project.Formula.satisfies_isBijectionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,
-    eligible_semantics hM,Project.Term.eval_bound]
-  rfl
+    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), KuratowskiZF.source_edge,
+    eligible_semantics hM]
 
 theorem chooseTable (hM : FirstOrder.Theory.Models M nativeZF)
     (hChoice : ConstructionDirectedCardinality.Choice (M := M)) (labels bound : M.Carrier .set)
@@ -121,15 +106,13 @@ def indices {k : Nat} (tab theta label beta : Fin k) : Project.Formula 1 k :=
   .existsE (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge tab.succ theta.succ 0))
     (ProjectSyntax.encode id (Source.SetLanguage.edge 0 label.succ beta.succ)))
 
-theorem indices_freeClosed {k : Nat} (tab theta label beta : Fin k) : (indices tab theta label beta).FreeClosed := by
-  simp [indices,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
-
-theorem indices_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) k) (tab theta label beta : Fin k) :
-    Project.Formula.satisfies env (indices tab theta label beta) ↔ Indices (M := M) (env.bound tab) (env.bound theta) (env.bound label) (env.bound beta) := by
-  simp only [indices,Indices,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
-  rfl
+model_formula_contract indices {k} (tab theta label beta) ↔ Indices (M := M)
+  closed_by by
+    simp [indices,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed]
+  semantics_by by
+    simp only [indices,Indices,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
+      GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge]
+    rfl
 
 theorem indices_bijection (hM : FirstOrder.Theory.Models M nativeZF) {labels bound tab theta : M.Carrier .set}
     (hTable : Table hM labels bound tab) (hTheta : Eligible hM labels bound theta) :
@@ -143,66 +126,5 @@ theorem indices_bijection (hM : FirstOrder.Theory.Models M nativeZF) {labels bou
     have hfg := hTable.1.2 theta g f hg hf
     exact hfg ▸ hgb
   · exact fun hb => ⟨f,hf,hb⟩
-
-def indexBijection {k : Nat} (labels tab theta : Fin k) : Project.Formula 1 k :=
-  .existsE (.conj (Project.Formula.isBijectionFromTo PureKuratowskiProject.convention (.bound 0) (.bound labels.succ) (.bound theta.succ))
-    (.forallE (.forallE (.iff (indices tab.succ.succ.succ theta.succ.succ.succ 1 0)
-      (ProjectSyntax.encode id (Source.SetLanguage.edge 2 1 0))))))
-
-theorem indexBijection_freeClosed {k : Nat} (labels tab theta : Fin k) : (indexBijection labels tab theta).FreeClosed := by
-  simp -implicitDefEqProofs [indexBijection,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,indices_freeClosed]
-
-theorem indexBijection_semantics (hM : FirstOrder.Theory.Models M nativeZF) {k : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) k) (labels tab theta : Fin k) :
-    Project.Formula.satisfies env (indexBijection labels tab theta) ↔
-      ∃ f, (Project.FirstOrderSemantics.reduct M).IsSetBijectionFromTo (KuratowskiZF.interpretation hM) f (env.bound labels) (env.bound theta) ∧
-        ∀ label beta, Indices (env.bound tab) (env.bound theta) label beta ↔ PureKuratowski.PairMember M label beta f := by
-  simp only [indexBijection,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_iff_iff,
-    Project.Formula.satisfies_isBijectionFromTo_iff (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM),
-    indices_semantics hM,GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,Project.Term.eval_bound]
-  rfl
-
-def constructionSentence {k : Nat} (labels bound : Fin k) : Project.Sentence where
-  formula := Project.Formula.forallClosure k (.imp (Project.Formula.isOrdinal (.bound bound))
-    (.existsE (.conj (table labels.succ bound.succ 0)
-      (.forallE (.imp (eligible labels.succ.succ bound.succ.succ 0) (indexBijection labels.succ.succ 1 0))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,table_freeClosed,eligible_freeClosed,indexBijection_freeClosed]
-
-theorem construction_models {k : Nat} (labels bound : Fin k) (hM : FirstOrder.Theory.Models M nativeZF)
-    (hChoice : ConstructionDirectedCardinality.Choice (M := M)) :
-    (Project.fo_sentence (constructionSentence labels bound)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM),SetTheory.Structure.satisfiesSentence_iff]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro env
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOrdinal_iff,
-    Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,Project.Formula.satisfies_forall_iff,
-    table_semantics hM,eligible_semantics hM,indexBijection_semantics hM,Project.Term.eval_bound]
-  intro hBound
-  obtain ⟨tab,hTab⟩ := chooseTable hM hChoice (env labels) (env bound) hBound
-  exact ⟨tab,hTab,fun _ hTheta => indices_bijection hM hTab hTheta⟩
-
-theorem construction_kernel_certificate {k : Nat} (labels bound : Fin k) :
-    FirstOrder.Derives nativeZF []
-      (Project.fo_sentence (ConstructibleGround.relative (constructionSentence labels bound))) := by
-  apply ModelTransfer.derives
-  intro M hM
-  have hL := ConstructibleSource.model_zf hM
-  have hRawChoice := (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) Axioms.choice).mp (ConstructibleSource.model_choice hM)
-  let witness := Classical.choice ((ConstructibleSource.model hM).nonempty .set)
-  let env : SetTheory.Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hM)) 0 :=
-    {bound := Fin.elim0,free := fun _ => witness}
-  have hSat : Project.Formula.satisfies env (ConstructionDirectedCardinality.choice (m := 0)) := by
-    change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
-    rw [Project.Formula.satisfies_rename]
-    exact hRawChoice env.free
-  have hChoice := (ConstructionDirectedCardinality.choice_semantics hL env).mp hSat
-  apply ConstructibleGround.relative_models hM (constructionSentence labels bound)
-  exact (Project.FirstOrderSemantics.sentence_correct
-    (ModelTransfer.extensionality hL) (constructionSentence labels bound)).mp
-      (construction_models labels bound hL hChoice)
 
 end PPAC.Migration.ForcingOrdinalTable

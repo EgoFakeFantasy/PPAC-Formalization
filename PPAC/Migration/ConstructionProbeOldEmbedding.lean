@@ -3,9 +3,7 @@ The actual set graph is constructed by the existing native function interface. -
 import PPAC.Migration.ConstructionProbeWordMonoidSyntax
 
 namespace PPAC.Migration.ConstructionProbeOldEmbedding
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionProbeRaw ConstructionProbeRawAction ConstructionProbeEvaluation
 open ConstructionProbeWordMonoid
 open ConstructionProbeWord (WordCarrier word_raw)
@@ -14,11 +12,7 @@ open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ForcingSupportSize (Injection)
 open ConstructionBaseMonoid (Divides)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem old_word (hM : FirstOrder.Theory.Models M nativeZF)
     {w D S zero mul A b W x q : M.Carrier .set}

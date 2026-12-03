@@ -101,16 +101,4 @@ theorem sfm_iff_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
     hg X R E f hf, ← h.sat_l I hZF hF hj X R E f, ← h.sat_l I hZF hF hi X R E f]
   exact ⟨fun h => ⟨h.1, h.2⟩, fun h => ⟨h.mp, h.mpr⟩⟩
 
-theorem sfm_ex_l (hZF : M.Models ZF) {ω n F i j} (hω : M.IsOmega ω)
-    (hF : Sfm_d I ω n F) (hi : M.mem i ω) (hj : M.mem j n) : ∃ m G k,
-    Sbuild_d I ω n F m G k ∧ ∀ X R E f, M.mem f E →
-      (Ssat_d I X R E G m k f ↔ ∃ x g,
-        M.mem x X ∧ Senv_update_d I f i x g ∧ Ssat_d I X R E F n j g) := by
-  obtain ⟨c, hc⟩ := sop_exists_l I (ZF.modelsKP hZF) 3 i j
-  obtain ⟨m, G, h, he⟩ := sfm_node_build_l I hZF hω hF (Or.inr (Or.inr (Or.inr ⟨i, j, hc, hi, hj⟩)))
-  refine ⟨m, G, n, h, fun X R E f hf => ?_⟩
-  obtain ⟨H, hH⟩ := seval_exists_l I hZF X R E G h.program.2.1.1
-  exact (ssat_exists_l I hZF h.program hH he hc hf).trans (exists_congr fun x => exists_congr fun g =>
-    and_congr_right fun _ => and_congr_right fun _ => (h.sat_l I hZF hF hj X R E g).symm)
-
 end YesMetaZFC.SetTheory.Internal

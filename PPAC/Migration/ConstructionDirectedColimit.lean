@@ -2,12 +2,11 @@
 Retain the SAME complete actual weighted pointed object, every profile and
 all canonical inclusions; construct its actual internal cocone leg family
 and prove the full universal property for every internal target cocone. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionDirectedCocone
 
 namespace PPAC.Migration.ConstructionDirectedColimit
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ConstructionDirectedMonoidData (Family HomLaws ConicalFamily)
 open ConstructionDirectedConservativeData
@@ -18,11 +17,7 @@ open ConstructionRealCuts (Cut CutCarrier)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Colimit (J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC : M.Carrier .set) : Prop :=
   ∃ K, ConstructionDirectedCocone.Cocone J E Domains F L projection K ∧
@@ -41,18 +36,13 @@ def colimit {m : Nat} (J E Domains F Muls Units Heights Costs Marks L projection
   (ConstructionDirectedLiftSyntax.universalProperty J.succ E.succ Domains.succ F.succ Muls.succ Units.succ
   Heights.succ Costs.succ Marks.succ L.succ projection.succ G.succ unit.succ mark.succ HL.succ LC.succ))))))
 
-theorem colimit_freeClosed {m : Nat} (J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC : Fin m) :
-    (colimit J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC).FreeClosed := by
-  simp -implicitDefEqProofs [colimit,Definitional.Formula.FreeClosed,ConstructionDirectedCocone.cocone_freeClosed,ConstructionDirectedLiftSyntax.legs_freeClosed,ConstructionDirectedLiftSyntax.markLegs_freeClosed,ConstructionDirectedLiftSyntax.weightedLegs_freeClosed,ConstructionDirectedLiftSyntax.universalProperty_freeClosed]
-
-theorem colimit_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC : Fin m) :
-    Project.Formula.satisfies env (colimit J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC) ↔ Colimit (env.bound J) (env.bound E) (env.bound Domains) (env.bound F) (env.bound Muls) (env.bound Units) (env.bound Heights) (env.bound Costs) (env.bound Marks) (env.bound L) (env.bound projection) (env.bound G) (env.bound unit) (env.bound mark) (env.bound HL) (env.bound LC) := by
-  simp only [colimit,Colimit,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_conj_iff,
-    
-    ConstructionDirectedCocone.cocone_semantics hM,ConstructionDirectedLiftSyntax.legs_semantics hM,ConstructionDirectedLiftSyntax.markLegs_semantics hM,ConstructionDirectedLiftSyntax.weightedLegs_semantics hM,ConstructionDirectedLiftSyntax.universalProperty_semantics hM]
-  rfl
+interpret_project_formula colimit {m} (J E Domains F Muls Units Heights Costs Marks L projection G unit mark HL LC) ↔ Colimit
+  closed_with [ConstructionDirectedCocone.cocone_freeClosed, ConstructionDirectedLiftSyntax.legs_freeClosed,
+    ConstructionDirectedLiftSyntax.markLegs_freeClosed, ConstructionDirectedLiftSyntax.weightedLegs_freeClosed,
+    ConstructionDirectedLiftSyntax.universalProperty_freeClosed]
+  interpreted_with [ConstructionDirectedCocone.cocone_semantics hM, ConstructionDirectedLiftSyntax.legs_semantics hM,
+    ConstructionDirectedLiftSyntax.markLegs_semantics hM, ConstructionDirectedLiftSyntax.weightedLegs_semantics hM,
+    ConstructionDirectedLiftSyntax.universalProperty_semantics hM]
 
 theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     (J E Domains F Muls Units w Q R top Heights Costs Marks : M.Carrier .set)

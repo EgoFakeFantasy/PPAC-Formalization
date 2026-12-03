@@ -21,24 +21,14 @@ def product {m} (w a n y : Fin m) : Formula m := .ex
     w.castSucc (Fin.last m) n.castSucc y.castSucc))
 def existsProduct {m} (w a n : Fin m) : Formula m := .ex
   ((Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc n.castSucc (Fin.last m)))
-def fiber {m} (w a n : Fin m) : Formula m := .ex
-  (((Formula.mem (Fin.last m) w.castSucc).conj (product w.castSucc a.castSucc n.castSucc (Fin.last m))).conj (.all
-    ((product w.castSucc.castSucc a.castSucc.castSucc n.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
 
-theorem product_rename {m k} (w a n y : Fin m) (r : Fin m → Fin k) :
-    (product w a n y).rename r = product (r w) (r a) (r n) (r y) := by
+derive_rename product {m k} (w a n y : Fin m) (r : Fin m → Fin k) by
   simp only [product, Formula.rename, empty_rename, NaturalEvaluationSyntax.evaluation_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
   rw [← params_rename w a r]
 
-theorem existsProduct_rename {m k} (w a n : Fin m) (r : Fin m → Fin k) :
-    (existsProduct w a n).rename r = existsProduct (r w) (r a) (r n) := by
-  simp only [existsProduct, Formula.rename, product_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem fiber_rename {m k} (w a n : Fin m) (r : Fin m → Fin k) :
-    (fiber w a n).rename r = fiber (r w) (r a) (r n) := by
-  simp only [fiber, Formula.rename, product_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsProduct {m k} (w a n) with r using
+  [Formula.rename, product_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_product {m} {Γ : Context m} (w a n y e : Fin m) (he : Derives Γ (empty e))
     (hy : Derives Γ (NaturalEvaluationSyntax.evaluation NaturalMultiplicationStep.matrix (params w a) w e n y)) : Derives Γ (product w a n y) := by

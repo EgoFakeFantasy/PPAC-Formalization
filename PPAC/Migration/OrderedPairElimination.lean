@@ -7,9 +7,7 @@ open Source PairSyntax
 def bundle {m} (p x y s t : Fin m) : Formula m :=
   (pair s x x).conj ((pair t x y).conj (pair p s t))
 
-theorem bundle_rename {m k} (p x y s t : Fin m) (r : Fin m → Fin k) :
-    (bundle p x y s t).rename r = bundle (r p) (r x) (r y) (r s) (r t) := by
-  simp only [bundle, Formula.rename, pair_rename]
+derive_rename bundle {m k} (p x y s t) with r using [Formula.rename, pair_rename]
 
 abbrev witnesses {m} (p x y : Fin m) : Formula (m+2) :=
   bundle p.castSucc.castSucc x.castSucc.castSucc y.castSucc.castSucc

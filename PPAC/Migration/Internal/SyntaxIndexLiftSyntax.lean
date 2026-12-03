@@ -23,20 +23,11 @@ def lifted {m} (w r a c u v g : Fin m) : Formula m :=
 def existsLift {m} (w r a c u v : Fin m) : Formula m := .ex
   (lifted w.castSucc r.castSucc a.castSucc c.castSucc u.castSucc v.castSucc (Fin.last m))
 
-def liftFiber {m} (w r a c u v : Fin m) : Formula m := .ex
-  ((lifted w.castSucc r.castSucc a.castSucc c.castSucc u.castSucc v.castSucc (Fin.last m)).conj
-    (.all ((lifted w.castSucc.castSucc r.castSucc.castSucc a.castSucc.castSucc c.castSucc.castSucc
-      u.castSucc.castSucc v.castSucc.castSucc (Fin.last (m+1))).imp
-        (.equal (Fin.last (m+1)) (Fin.last m).castSucc))))
+derive_rename shifted {m k} (r a i j) with ρ using
+  [shiftBody, Formula.rename, edge_rename, successor_rename, Formula.liftRen, Fin.lastCases_last,
+   Fin.lastCases_castSucc]
 
-theorem shifted_rename {m k} (r a i j : Fin m) (ρ : Fin m → Fin k) :
-    (shifted r a i j).rename ρ = shifted (ρ r) (ρ a) (ρ i) (ρ j) := by
-  simp only [shifted, shiftBody, Formula.rename, edge_rename, successor_rename,
-    Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem value_rename {m k} (r a i j : Fin m) (ρ : Fin m → Fin k) :
-    (value r a i j).rename ρ = value (ρ r) (ρ a) (ρ i) (ρ j) := by
-  simp only [value, Formula.rename, empty_rename, shifted_rename]
+derive_rename value {m k} (r a i j) with ρ using [Formula.rename, empty_rename, shifted_rename]
 
 theorem matrix_rel {m} (ρ : Fin 2 → Fin m) (i j : Fin m) :
     rel matrix ρ i j = value (ρ 0) (ρ 1) i j := by
@@ -54,18 +45,12 @@ theorem matrix_rel {m} (ρ : Fin 2 → Fin m) (i j : Fin m) :
     exact Fin.lastCases_last
   simp only [rel, Source.SetLanguage.relation, matrix, value_rename, h0, h1, h2, h3]
 
-theorem lifted_rename {m k} (w r a c u v g : Fin m) (ρ : Fin m → Fin k) :
-    (lifted w r a c u v g).rename ρ = lifted (ρ w) (ρ r) (ρ a) (ρ c) (ρ u) (ρ v) (ρ g) := by
+derive_rename lifted {m k} (w r a c u v g : Fin m) (ρ : Fin m → Fin k) by
   simp only [lifted, Formula.rename, indexMap_rename, successor_rename, RelationGraphSyntax.edgeLaw_rename]
   rfl
 
-theorem existsLift_rename {m k} (w r a c u v : Fin m) (ρ : Fin m → Fin k) :
-    (existsLift w r a c u v).rename ρ = existsLift (ρ w) (ρ r) (ρ a) (ρ c) (ρ u) (ρ v) := by
-  simp only [existsLift, Formula.rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
-
-theorem liftFiber_rename {m k} (w r a c u v : Fin m) (ρ : Fin m → Fin k) :
-    (liftFiber w r a c u v).rename ρ = liftFiber (ρ w) (ρ r) (ρ a) (ρ c) (ρ u) (ρ v) := by
-  simp only [liftFiber, Formula.rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsLift {m k} (w r a c u v) with ρ using
+  [Formula.rename, lifted_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_shifted {m} {Γ : Context m} (r a i j k l : Fin m)
     (hk : Derives Γ (.mem k a)) (he : Derives Γ (edge r k l))

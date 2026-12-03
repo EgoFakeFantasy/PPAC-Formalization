@@ -14,14 +14,8 @@ theorem forward {m} {Γ : Context m} (b a x s p z : Fin m)
     (hs : Derives Γ (pair s x x)) (hp : Derives Γ (pair p a s)) (hu : Derives Γ (unionOf b p))
     (hz : Derives Γ (.mem z b)) : Derives Γ ((Formula.mem z a).disj (.equal z x)) := by
   have he := Derives.impE (.conjL (union_at b p z hu)) hz
-  let W := (Formula.mem (Fin.last m) p.castSucc).conj (.mem z.castSucc (Fin.last m))
-  let Γw := Context.add W (Context.image Formula.raise Γ)
-  change Derives Γ (.ex W) at he
-  apply Derives.exE (p := W) he
-  have hsW : Derives Γw (pair s.castSucc x.castSucc x.castSucc) := by
-    simpa only [Formula.raise, pair_rename] using under hs W
-  have hpW : Derives Γw (pair p.castSucc a.castSucc s.castSucc) := by
-    simpa only [Formula.raise, pair_rename] using under hp W
+  obtain_object [change] W := (Formula.mem (Fin.last m) p.castSucc).conj (.mem z.castSucc (Fin.last m)) from he in Γw : Γ
+  move_facts (under · W) with [hs => hsW : pair_rename, hp => hpW : pair_rename]
   have hW : Derives Γw W := .hyp (Or.inl rfl)
   have hc := member_cases p.castSucc a.castSucc s.castSucc (Fin.last m) hpW (.conjL hW)
   apply Derives.disjE hc
@@ -89,11 +83,4 @@ theorem unique {m} {Γ : Context m} (b c a x : Fin m)
     (he : Derives Γ (Source.SetLanguage.extensionality.rename Fin.elim0))
     (hb : Derives Γ (insert b a x)) (hc : Derives Γ (insert c a x)) : Derives Γ (.equal b c) :=
   .impE (extensionality_instance b c he) (same_members b c a x hb hc)
-
-theorem subst_point {m} {Γ : Context m} (b a x z : Fin m)
-    (he : Derives Γ (.equal x z)) (hb : Derives Γ (insert b a x)) : Derives Γ (insert b a z) := by
-  have hi : Derives Γ ((insert b.castSucc a.castSucc (Fin.last m)).instantiate x) := by
-    simpa only [Formula.instantiate, insert_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using hb
-  have h := Derives.eqSubst (insert b.castSucc a.castSucc (Fin.last m)) he hi
-  simpa only [Formula.instantiate, insert_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using h
 end PPAC.Migration.InsertLogic

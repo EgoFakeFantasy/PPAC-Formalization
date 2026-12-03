@@ -57,21 +57,4 @@ theorem to_selected {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : B
   · exact .botE (mode_rejected (ZFContext.add hZ _) three rule hmode w r R xs (add hw _) (add hc _) (add hm _) (.hyp (Or.inl rfl)))
   · exact HornStepSyntax.rule_intro (selected three) rule hkeep w r R (.hyp (Or.inl rfl))
 
-theorem from_selected {m} {Γ : Context m} (three : Bool) (w r R : Fin m)
-    (he : Derives Γ (HornStepSyntax.step (selected three) w r R)) : Derives Γ (HornStepSyntax.originalStep w r R) := by
-  apply HornStepSyntax.step_elim (selected three) w r R _ he
-  intro rule hr
-  apply Derives.impI
-  exact HornStepSyntax.rule_intro _ rule (selected_mem three rule hr) w r R (.hyp (Or.inl rfl))
-
-theorem dispatch_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (three : Bool)
-    (w r R : Fin m) (xs : Fin 5 → Fin m) (hw : Derives Γ (omega w))
-    (hc : Derives Γ (SyntaxNodeSyntax.constructor 5 1 w xs r)) (hm : Derives Γ (SyntaxNumeralSyntax.numeral (mode three) (xs 0))) :
-    Derives Γ ((HornStepSyntax.originalStep w r R).iff (HornStepSyntax.step (selected three) w r R)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact to_selected (ZFContext.add hZ _) three w r R xs (add hw _) (add hc _) (add hm _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact from_selected three w r R (.hyp (Or.inl rfl))
-
 end PPAC.Migration.Internal.OriginalModeDispatch

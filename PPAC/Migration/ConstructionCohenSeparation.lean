@@ -1,23 +1,18 @@
 /- Pinned CohenForcing.Condition.insert:229, fresh_level:245,
 separate_labels:256. Reuse singleton fill and the existing ordinal-image bound;
 no new insertion, choice, or cardinal backend. -/
+import PPAC.Migration.ModelFormulaContract
 import PPAC.Migration.ConstructionCohenFusion
 import PPAC.Migration.ForcingLabelNames
 
 namespace PPAC.Migration.ConstructionCohenSeparation
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingCohenCoordinates (Cartesian)
 open ForcingCohenConditions (Condition)
 open ConstructionCohenCompatibility (Entry)
 open ForcingSupportSize (Small)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 32768
 set_option maxHeartbeats 8000000
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def Level (z k : M.Carrier .set) : Prop :=
   ∃ a i b, PureKuratowski.Code M z a b ∧ PureKuratowski.Code M a i k
@@ -33,15 +28,9 @@ def level {m : Nat} (z k : Fin m) : Project.Formula 1 m :=
     (PureKuratowskiProject.code (.bound z.succ.succ.succ) (.bound 2) (.bound 0))
     (PureKuratowskiProject.code (.bound 2) (.bound 1) (.bound k.succ.succ.succ)))))
 
-theorem level_freeClosed {m : Nat} (z k : Fin m) : (level z k).FreeClosed := by
-  simp -implicitDefEqProofs [level,Definitional.Formula.FreeClosed,PureKuratowskiProject.code]
-
-theorem level_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (z k : Fin m) :
-    Project.Formula.satisfies env (level z k) ↔ Level (env.bound z) (env.bound k) := by
-  simp only [level,Level,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    KuratowskiZF.code_correct hM,Project.Term.eval_bound]
-  rfl
+interpret_project_formula level {m} (z k) ↔ Level
+  closed_with [PureKuratowskiProject.code]
+  interpreted_with [KuratowskiZF.code_correct hM]
 
 theorem exists_levels (hM : FirstOrder.Theory.Models M nativeZF)
     {w I K C B S p : M.Carrier .set} (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w)
@@ -157,30 +146,5 @@ theorem separate_labels (hM : FirstOrder.Theory.Models M nativeZF)
   obtain ⟨z,hz,hzr⟩ := hLo
   exact ⟨s,a,hs,fun z hz => insert_le hIns' z (insert_le hIns z hz),ha,
     ⟨x,hx,z,hz,insert_le hIns' z hzr⟩,⟨y,hy,(insert_edge hM hIns').mpr (Or.inr ⟨rfl,rfl⟩)⟩⟩
-
-def constructionSentence {m : Nat} (w I K C B S p j k lo hi : Fin m) : Project.Sentence where
-  formula := Project.Formula.forallClosure m (.imp (Project.Formula.isOmega (.bound w)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian I K C)) (.imp (ProjectSyntax.encode id (ForcingCohenCoordinates.cartesian C B S)) (.imp (ProjectSyntax.encode id (ForcingCohenConditions.condition S w p)) (.imp (.neg (ProjectSyntax.encode id (ForcingSupportSize.small K w))) (.imp (.mem (.bound j) (.bound I)) (.imp (.mem (.bound k) (.bound I)) (.imp (.neg (Project.Formula.extensionalEq (.bound j) (.bound k))) (.imp (.mem (.bound lo) (.bound B)) (.imp (.mem (.bound hi) (.bound B)) (.existsE (.existsE (.conj (ProjectSyntax.encode id (ForcingCohenConditions.condition S.succ.succ w.succ.succ 1)) (.conj (Project.Formula.subset (.bound p.succ.succ) (.bound 1)) (.conj (.mem (.bound 0) (.bound K.succ.succ)) (.conj (ConstructionCohenCompatibility.entry 1 j.succ.succ 0 lo.succ.succ) (ConstructionCohenCompatibility.entry 1 k.succ.succ 0 hi.succ.succ)))))))))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,Project.Formula.isOmega,
-      Project.Formula.subset,Project.Formula.extensionalEq,ConstructionCohenCompatibility.entry_freeClosed]
-
-theorem construction_models {m : Nat} (w I K C B S p j k lo hi : Fin m) (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence (constructionSentence w I K C B S p j k lo hi)).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) (constructionSentence w I K C B S p j k lo hi)]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff,Project.Formula.satisfies_neg_iff,Project.Formula.satisfies_isOmega_iff,
-    Project.Formula.satisfies_subset_iff,Project.Term.eval_bound,
-    Project.Formula.satisfies_extensionalEq_iff_eq (ModelTransfer.extensionality hM),
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingCohenCoordinates.cartesian_semantics (M := M),ForcingCohenConditions.condition_semantics (M := M),
-    ForcingSupportSize.small_semantics (M := M),ConstructionCohenCompatibility.entry_semantics hM]
-  exact separate_labels hM
-
-theorem construction_kernel_certificate {m : Nat} (w I K C B S p j k lo hi : Fin m) :
-    FirstOrder.Derives nativeZF [] (Project.fo_sentence (constructionSentence w I K C B S p j k lo hi)) :=
-  ModelTransfer.derives (fun _ hM => construction_models w I K C B S p j k lo hi hM)
 
 end PPAC.Migration.ConstructionCohenSeparation

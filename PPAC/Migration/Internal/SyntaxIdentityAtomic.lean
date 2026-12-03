@@ -64,13 +64,11 @@ theorem at_graphs {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S r s a
 theorem at_codes {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w R S a b n : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (SyntaxIdentityMapSyntax.identityCode w a R))
     (hs : Derives Γ (SyntaxIdentityMapSyntax.identityCode w b S)) (ha : Derives Γ (atomic w a b n)) : Derives Γ (self w R S a b n) := by
-  let G := (encoded w.castSucc (Fin.last m) a.castSucc a.castSucc R.castSucc).conj (diagonal (Fin.last m))
-  let Ξ := Context.add G (Context.image Formula.raise Γ)
-  apply Derives.exE (p := G) hr
+  obtain_object G := (encoded w.castSucc (Fin.last m) a.castSucc a.castSucc R.castSucc).conj (diagonal (Fin.last m))
+    from hr in Ξ : Γ
   have hs1 : Derives Ξ (SyntaxIdentityMapSyntax.identityCode w.castSucc b.castSucc S.castSucc) := of_eq (SyntaxIdentityMapSyntax.identityCode_rename w b S Fin.castSucc) (under hs G)
-  let H := (encoded w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc b.castSucc.castSucc S.castSucc.castSucc).conj (diagonal (Fin.last (m+1)))
-  let Δ := Context.add H (Context.image Formula.raise Ξ)
-  apply Derives.exE (p := H) hs1
+  obtain_object H := (encoded w.castSucc.castSucc (Fin.last (m+1)) b.castSucc.castSucc b.castSucc.castSucc S.castSucc.castSucc).conj (diagonal (Fin.last (m+1)))
+    from hs1 in Δ : Ξ
   have hG : Derives Ξ G := .hyp (Or.inl rfl)
   have g2 : Derives Δ ((encoded w.castSucc.castSucc (Fin.last m).castSucc a.castSucc.castSucc a.castSucc.castSucc R.castSucc.castSucc).conj (diagonal (Fin.last m).castSucc)) := of_eq (by simp only [G, Formula.raise, Formula.rename, encoded_rename, diagonal_rename]) (under hG H)
   have hH : Derives Δ H := .hyp (Or.inl rfl)

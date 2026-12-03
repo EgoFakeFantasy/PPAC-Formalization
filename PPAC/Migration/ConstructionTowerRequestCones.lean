@@ -5,9 +5,7 @@ import PPAC.Migration.ConstructionConeTransport
 import PPAC.Migration.ConstructionTowerMapSucc
 
 namespace PPAC.Migration.ConstructionTowerRequestCones
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerHistory (Row)
 open ConstructionTowerValidity (Valid row_field)
 open ConstructionTowerTransitions (Before Matrix)
@@ -17,11 +15,7 @@ open ConstructionProbeMappedPath (NodeMap)
 open ConstructionRequestSchedule (ProbeCode MergerCode)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 def At (hM : FirstOrder.Theory.Models M nativeZF)
     (w Q R top D mul e mark H C zero one Schedule history F i j k : M.Carrier .set) : Prop :=
@@ -136,173 +130,5 @@ theorem at_later (hM : FirstOrder.Theory.Models M nativeZF)
     have eqBase := ConstructionRequestMaps.node_map_unique hM hBase' hStageK.2.1.1.1.1 hBC hActual
     subst baseV'
     exact ⟨rootsV,hRootsV,hRC,hFinal⟩
-
-
-
-
-def conesAt {m : Nat} (w Q R top D mul e mark H C zero one Schedule history F i j k : Fin m) : Project.Formula 1 m :=
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE
-  (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.existsE (.conj
-  (ProjectSyntax.encode id (Source.SetLanguage.edge
-  Schedule.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (27 : Fin (m+29)))) (.conj (ConstructionTowerHistory.row
-  history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (26 : Fin (m+29)) (25 : Fin (m+29)) (24 : Fin (m+29)) (23 : Fin (m+29)) (22 : Fin (m+29)) (21 : Fin
-  (m+29)) (20 : Fin (m+29)) (19 : Fin (m+29))
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)
-  (.conj (ConstructionTowerHistory.row
-  history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (18 : Fin (m+29)) (17 : Fin (m+29)) (16 : Fin (m+29)) (15 : Fin (m+29)) (14 : Fin (m+29)) (13 : Fin
-  (m+29)) (12 : Fin (m+29)) (11 : Fin (m+29))
-  j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)
-  (.conj (ConstructionTowerHistory.row
-  history.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  k.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (8 : Fin (m+29)) (7 : Fin (m+29)) (6 : Fin (m+29)) (5 : Fin (m+29)) (4 : Fin (m+29)) (3 : Fin (m+29)) (2 :
-  Fin (m+29)) (1 : Fin (m+29))
-  k.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ)
-  (.conj (ConstructionRoundSelection.picked
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (26 : Fin (m+29)) (25 : Fin (m+29)) (24 : Fin (m+29)) (23 : Fin (m+29)) (22 : Fin (m+29)) (21 : Fin
-  (m+29)) (19 : Fin (m+29)) (27 : Fin (m+29)) (28 : Fin (m+29))) (.conj (ConstructionRoundSelection.pack (18
-  : Fin (m+29)) (17 : Fin (m+29)) (16 : Fin (m+29)) (15 : Fin (m+29)) (14 : Fin (m+29)) (13 : Fin (m+29))
-  (10 : Fin (m+29)) (11 : Fin (m+29)) (9 : Fin (m+29)) (28 : Fin (m+29))) (.conj
-  (ConstructionRoundStepSyntax.step
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  R.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  top.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  e.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mark.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  H.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  C.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (26 : Fin (m+29)) (25 : Fin (m+29)) (24 : Fin (m+29)) (23 : Fin (m+29)) (22 : Fin (m+29)) (21 : Fin
-  (m+29)) (19 : Fin (m+29)) (18 : Fin (m+29)) (17 : Fin (m+29)) (16 : Fin (m+29)) (15 : Fin (m+29)) (14 :
-  Fin (m+29)) (13 : Fin (m+29)) (10 : Fin (m+29)) (11 : Fin (m+29))) (.conj (ConstructionRoundSelection.done
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  D.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  mul.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (27 : Fin (m+29)) (18 : Fin (m+29)) (17 : Fin (m+29)) (15 : Fin (m+29)) (10 : Fin (m+29)) (11 : Fin
-  (m+29)) (9 : Fin (m+29))) (.conj (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (10 : Fin (m+29)))) (.conj (ConstructionRoundSource.provenance
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (27 : Fin (m+29)) (26 : Fin (m+29)) (25 : Fin (m+29)) (24 : Fin (m+29)) (23 : Fin (m+29)) (19 : Fin
-  (m+29)) (18 : Fin (m+29)) (17 : Fin (m+29)) (16 : Fin (m+29)) (10 : Fin (m+29)) (9 : Fin (m+29))) (.conj
-  (ProjectSyntax.encode id (ForcingDiagramOrder.product
-  F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  j.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  k.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (0 : Fin (m+29)))) (.conj (.forallE (.forallE (.forallE (.imp (ConstructionRequestSchedule.probeCode
-  zero.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (2 : Fin (m+32)) (1 : Fin (m+32)) (0 : Fin (m+32)) (27 : Fin (m+29)).succ.succ.succ) (.existsE (.existsE
-  (.conj (ConstructionRoundStepSyntax.mapFields
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  Q.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (26 : Fin (m+29)).succ.succ.succ.succ.succ (8 : Fin (m+29)).succ.succ.succ.succ.succ (25 : Fin
-  (m+29)).succ.succ.succ.succ.succ (7 : Fin (m+29)).succ.succ.succ.succ.succ (24 : Fin
-  (m+29)).succ.succ.succ.succ.succ (6 : Fin (m+29)).succ.succ.succ.succ.succ (23 : Fin
-  (m+29)).succ.succ.succ.succ.succ (5 : Fin (m+29)).succ.succ.succ.succ.succ (22 : Fin
-  (m+29)).succ.succ.succ.succ.succ (21 : Fin (m+29)).succ.succ.succ.succ.succ (4 : Fin
-  (m+29)).succ.succ.succ.succ.succ (3 : Fin (m+29)).succ.succ.succ.succ.succ (1 : Fin (m+34))) (.conj
-  (ConstructionProbeMappedPathSyntax.nodeMap (10 : Fin (m+29)).succ.succ.succ.succ.succ (0 : Fin
-  (m+29)).succ.succ.succ.succ.succ (1 : Fin (m+34))) (.conj (ProjectSyntax.encode id
-  (ForcingDiagramOrder.product
-  F.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  k.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (1 : Fin (m+34)))) (.conj (ProjectSyntax.encode id (Source.SetLanguage.edge (0 : Fin
-  (m+29)).succ.succ.succ.succ.succ (9 : Fin (m+29)).succ.succ.succ.succ.succ (0 : Fin (m+34)))) (.conj
-  (ConstructionProbeIndependent.realized (26 : Fin (m+29)).succ.succ.succ.succ.succ (25 : Fin
-  (m+29)).succ.succ.succ.succ.succ (23 : Fin (m+29)).succ.succ.succ.succ.succ (19 : Fin
-  (m+29)).succ.succ.succ.succ.succ (8 : Fin (m+29)).succ.succ.succ.succ.succ (7 : Fin
-  (m+29)).succ.succ.succ.succ.succ (1 : Fin (m+34)) (0 : Fin (m+34)) (2 : Fin (m+32)).succ.succ (1 : Fin
-  (m+32)).succ.succ (0 : Fin (m+32)).succ.succ) (.conj (ConstructionRoundFresh.probeWitness
-  w.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (8 : Fin (m+29)).succ.succ.succ.succ.succ (7 : Fin (m+29)).succ.succ.succ.succ.succ (5 : Fin
-  (m+29)).succ.succ.succ.succ.succ (1 : Fin (m+29)).succ.succ.succ.succ.succ (2 : Fin (m+32)).succ.succ (1 :
-  Fin (m+32)).succ.succ (0 : Fin (m+32)).succ.succ (0 : Fin (m+34))) (.forallE (.neg (ProjectSyntax.encode
-  id (Source.SetLanguage.edge (1 : Fin (m+34)).succ (0 : Fin (m+35)) (0 : Fin (m+34)).succ))))))))))))))))
-  (.forallE (.forallE (.imp (ConstructionRequestSchedule.mergerCode
-  one.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
-  (1 : Fin (m+31)) (0 : Fin (m+31)) (27 : Fin (m+29)).succ.succ) (.existsE (.conj (ProjectSyntax.encode id
-  (Source.SetLanguage.mapsTo (0 : Fin (m+32)) (1 : Fin (m+31)).succ (8 : Fin (m+29)).succ.succ.succ)) (.conj
-  (ConstructionProbeMappedPathSyntax.nodeMap (9 : Fin (m+29)).succ.succ.succ (0 : Fin (m+29)).succ.succ.succ
-  (0 : Fin (m+32))) (ConstructionMergerRootSystem.rootSystem (1 : Fin (m+31)).succ (0 : Fin (m+31)).succ (8
-  : Fin (m+29)).succ.succ.succ (7 : Fin (m+29)).succ.succ.succ (1 : Fin (m+29)).succ.succ.succ (0 : Fin
-  (m+32))))))))))))))))))))))))))))))))))))))))))))))))))
-
-theorem conesAt_freeClosed {m : Nat} (w Q R top D mul e mark H C zero one Schedule history F i j k : Fin m) :
-    (conesAt w Q R top D mul e mark H C zero one Schedule history F i j k).FreeClosed := by
-  simp -implicitDefEqProofs [conesAt,Definitional.Formula.FreeClosed,ProjectSyntax.freeClosed,ConstructionRoundSelection.picked_freeClosed,ConstructionRoundSelection.pack_freeClosed,ConstructionTowerHistory.row_freeClosed,ConstructionRoundStepSyntax.mapFields_freeClosed,ConstructionRoundFresh.probeWitness_freeClosed,ConstructionRoundStepSyntax.step_freeClosed,ConstructionRoundSelection.done_freeClosed,ConstructionRoundSource.provenance_freeClosed,ConstructionRequestSchedule.probeCode_freeClosed,ConstructionProbeMappedPathSyntax.nodeMap_freeClosed,ConstructionProbeIndependent.realized_freeClosed,ConstructionRequestSchedule.mergerCode_freeClosed,ConstructionMergerRootSystem.rootSystem_freeClosed]
-
-theorem conesAt_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w Q R top D mul e mark H C zero one Schedule history F i j k : Fin m) :
-    Project.Formula.satisfies env (conesAt w Q R top D mul e mark H C zero one Schedule history F i j k) ↔ At hM (env.bound w) (env.bound Q) (env.bound R) (env.bound top) (env.bound D) (env.bound mul) (env.bound e) (env.bound mark) (env.bound H) (env.bound C) (env.bound zero) (env.bound one) (env.bound Schedule) (env.bound history) (env.bound F) (env.bound i) (env.bound j) (env.bound k) := by
-  simp only [conesAt,At,Project.Formula.satisfies_forall_iff,Project.Formula.satisfies_exists_iff,
-    Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_neg_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),KuratowskiZF.source_edge,ConstructionRoundSelection.picked_semantics hM,ConstructionRoundSelection.pack_semantics hM,ConstructionTowerHistory.row_semantics hM,ConstructionRoundStepSyntax.mapFields_semantics hM,ConstructionRoundFresh.probeWitness_semantics hM,ConstructionRoundStepSyntax.step_semantics hM,ConstructionRoundSelection.done_semantics hM,ConstructionRoundSource.provenance_semantics hM,ConstructionRequestSchedule.probeCode_semantics hM,ConstructionProbeMappedPathSyntax.nodeMap_semantics hM,ConstructionProbeIndependent.realized_semantics hM,ConstructionRequestSchedule.mergerCode_semantics hM,ConstructionMergerRootSystem.rootSystem_semantics hM,ForcingDiagramOrder.product_semantics (M := M),ForcingSupportSize.mapsTo_semantics (M := M)]
-  rfl
-
-
-def cutSentence : Project.Sentence where
-  formula := (Project.Formula.forallClosure 21 (.imp (ConstructionTowerIterationCases.context (0 : Fin 21) (1 : Fin 21)
-    (2 : Fin 21) (3 : Fin 21) (4 : Fin 21) (5 : Fin 21) (6 : Fin 21) (7 : Fin 21) (8 : Fin 21) (9 : Fin 21)
-    (10 : Fin 21) (11 : Fin 21) (12 : Fin 21) (13 : Fin 21) (14 : Fin 21)) (.imp
-    (ConstructionTowerIteration.recursive (0 : Fin 21) (1 : Fin 21) (2 : Fin 21) (3 : Fin 21) (4 : Fin 21)
-    (5 : Fin 21) (6 : Fin 21) (7 : Fin 21) (8 : Fin 21) (9 : Fin 21) (10 : Fin 21) (11 : Fin 21) (13 : Fin
-    21) (14 : Fin 21) (13 : Fin 21) (15 : Fin 21)) (.imp (ConstructionTowerTransitions.matrix (13 : Fin 21)
-    (15 : Fin 21) (10 : Fin 21) (16 : Fin 21) (17 : Fin 21)) (.imp (.mem (.bound (18 : Fin 21)) (.bound (13
-    : Fin 21))) (.imp (.mem (.bound (19 : Fin 21)) (.bound (13 : Fin 21))) (.imp (.mem (.bound (20 : Fin
-    21)) (.bound (13 : Fin 21))) (.imp (Project.Formula.isSuccessor (.bound (19 : Fin 21)) (.bound (18 : Fin
-    21))) (.imp (ConstructionTowerTransitions.before (19 : Fin 21) (20 : Fin 21)) (conesAt (0 : Fin 21) (1 :
-    Fin 21) (2 : Fin 21) (3 : Fin 21) (4 : Fin 21) (5 : Fin 21) (6 : Fin 21) (7 : Fin 21) (8 : Fin 21) (9 :
-    Fin 21) (10 : Fin 21) (11 : Fin 21) (14 : Fin 21) (15 : Fin 21) (17 : Fin 21) (18 : Fin 21) (19 : Fin
-    21) (20 : Fin 21)))))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,
-      ConstructionTowerIterationCases.context_freeClosed,ConstructionTowerIteration.recursive_freeClosed,
-      ConstructionTowerTransitions.matrix_freeClosed,Project.Formula.isSuccessor,
-      ConstructionTowerTransitions.before_freeClosed,conesAt_freeClosed]
-
-theorem cut_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence cutSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) cutSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_isSuccessor_iff,Project.Term.eval_bound,
-    ConstructionTowerIterationCases.context_semantics hM,ConstructionTowerIteration.recursive_semantics hM,
-    ConstructionTowerTransitions.matrix_semantics hM,ConstructionTowerTransitions.before_semantics hM,conesAt_semantics hM]
-  exact fun hCtx hRec hF hi hj hk hSucc hBefore => at_later hM hCtx hRec hF hi hj hk hSucc hBefore
-
-theorem cut_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence cutSentence) := ModelTransfer.derives (fun _ hM => cut_models hM)
 
 end PPAC.Migration.ConstructionTowerRequestCones

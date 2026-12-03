@@ -12,8 +12,7 @@ theorem parameter_map {m j} (three : Bool) (P S : Fin m) (ρ : Fin m → Fin j) 
 def modeGuard {m} (three : Bool) (w b c J : Fin m) : Formula m :=
   if three then .equal w w else SyntaxFreeShiftSyntax.shiftCode w b c J
 
-theorem modeGuard_rename {m j} (three : Bool) (w b c J : Fin m) (ρ : Fin m → Fin j) :
-    (modeGuard three w b c J).rename ρ = modeGuard three (ρ w) (ρ b) (ρ c) (ρ J) := by
+derive_rename modeGuard {m j} (three : Bool) (w b c J : Fin m) (ρ : Fin m → Fin j) by
   cases three <;> simp only [modeGuard, Bool.false_eq_true, ↓reduceIte, Formula.rename, SyntaxFreeShiftSyntax.shiftCode_rename]
 
 def frame {m} (three : Bool) (w mode depth P a b c I J R S : Fin m) : Formula m :=
@@ -23,8 +22,7 @@ def frame {m} (three : Bool) (w mode depth P a b c I J R S : Fin m) : Formula m 
         ((SyntaxFreeSubstSyntax.codeConversion w b c S J).conj
           ((IndexTermImageCodeSyntax.converted true w I R a a c).conj (modeGuard three w b c J)))))
 
-theorem frame_rename {m j} (three : Bool) (w mode depth P a b c I J R S : Fin m) (ρ : Fin m → Fin j) :
-    (frame three w mode depth P a b c I J R S).rename ρ = frame three (ρ w) (ρ mode) (ρ depth) (ρ P) (ρ a) (ρ b) (ρ c) (ρ I) (ρ J) (ρ R) (ρ S) := by
+derive_rename frame {m j} (three : Bool) (w mode depth P a b c I J R S : Fin m) (ρ : Fin m → Fin j) by
   simp only [frame, Formula.rename, SyntaxNumeralSyntax.numeral_rename, OriginalTermTraceSyntax.metadata_rename, parameter_map, SyntaxIdentityMapSyntax.identityCode_rename, SyntaxFreeSubstSyntax.codeConversion_rename, IndexTermImageCodeSyntax.converted_rename, modeGuard_rename]
 
 theorem intro_frame {m} {Γ : Context m} (three : Bool) (w mode depth P a b c I J R S : Fin m)
@@ -62,8 +60,7 @@ def liftBody {m} (three : Bool) (w mode _depth P a b c I J _R S A C K H D : Fin 
 def liftedFrame {m} (three : Bool) (w mode depth P a b c I J R S A C K H D : Fin m) : Formula m :=
   .ex (liftBody three w mode depth P a b c I J R S A C K H D)
 
-theorem liftedFrame_rename {m j} (three : Bool) (w mode depth P a b c I J R S A C K H D : Fin m) (ρ : Fin m → Fin j) :
-    (liftedFrame three w mode depth P a b c I J R S A C K H D).rename ρ = liftedFrame three (ρ w) (ρ mode) (ρ depth) (ρ P) (ρ a) (ρ b) (ρ c) (ρ I) (ρ J) (ρ R) (ρ S) (ρ A) (ρ C) (ρ K) (ρ H) (ρ D) := by
+derive_rename liftedFrame {m j} (three : Bool) (w mode depth P a b c I J R S A C K H D : Fin m) (ρ : Fin m → Fin j) by
   simp only [liftedFrame, liftBody, Formula.rename, SyntaxMapLiftSyntax.codedLift_rename, frame_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_liftedFrame {m} {Γ : Context m} (three : Bool) (w mode depth P a b c I J R S A C K H D M : Fin m)

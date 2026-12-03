@@ -9,16 +9,10 @@ import YesMetaZFC.SetTheory.Ord.Arithmetic.Identity
 import YesMetaZFC.SetTheory.Ord.Arithmetic.Comparison
 
 namespace PPAC.Migration.ConstructionBaseMonoid
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ForcingDiagramOrder (Product)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 /-- Graph of addition on all internal naturals, including nonstandard ones. -/
 def AdditionGraph (hM : FirstOrder.Theory.Models M nativeZF) (w mul : M.Carrier .set) : Prop :=
@@ -218,31 +212,6 @@ theorem joins (hM : FirstOrder.Theory.Models M nativeZF) {w mul : M.Carrier .set
     rw [le_iff hM hw hg hx hz,le_iff hM hw hg hy hz]
     exact ⟨And.left,fun hxz => ⟨hxz,ZF.eqOrMem_trans (ord z hz) hyx hxz⟩⟩
 
-def joinsFormula {m : Nat} (w mul : Fin m) : Source.Formula m :=
-  let up : Fin m → Fin (m+4) := fun i => i.castSucc.castSucc.castSucc.castSucc
-  let x := (Fin.last m).castSucc.castSucc.castSucc
-  let y := (Fin.last (m+1)).castSucc.castSucc
-  let j := (Fin.last (m+2)).castSucc
-  let z := Fin.last (m+3)
-  .all (.all ((Source.Formula.mem (Fin.last m).castSucc w.castSucc.castSucc).imp
-    ((Source.Formula.mem (Fin.last (m+1)) w.castSucc.castSucc).imp
-      (.ex ((Source.Formula.mem (Fin.last (m+2)) w.castSucc.castSucc.castSucc).conj
-        (.all ((Source.Formula.mem z (up w)).imp
-          (((divides (up w) (up mul) x z).conj (divides (up w) (up mul) y z)).iff
-            (divides (up w) (up mul) j z)))))))))
-
-theorem joinsFormula_semantics {m : Nat} (env : Fin m → M.Carrier .set) (w mul : Fin m) :
-    Source.Formula.Realize (Project.FirstOrderSemantics.reduct M).mem env (joinsFormula w mul) ↔
-      Joins (env w) (env mul) := by
-  simp only [joinsFormula,Joins,Source.Formula.Realize,Source.Formula.iff,divides_semantics (M := M),
-    Fin.lastCases_last,Fin.lastCases_castSucc]
-  exact ⟨fun h x y hx hy => by
-    obtain ⟨j,hj,h⟩ := h x y hx hy
-    exact ⟨j,hj,fun z hz => ⟨(h z hz).1,(h z hz).2⟩⟩,
-    fun h x y hx hy => by
-    obtain ⟨j,hj,h⟩ := h x y hx hy
-    exact ⟨j,hj,fun z hz => ⟨(h z hz).mp,(h z hz).mpr⟩⟩⟩
-
 /-- Exact internal encoding of the source base multiplication table. -/
 def graph {m : Nat} (w mul : Fin m) : Project.Formula 1 m :=
   .forallE (.forallE (.forallE (.iff
@@ -250,19 +219,6 @@ def graph {m : Nat} (w mul : Fin m) : Project.Formula 1 m :=
     (.conj (.mem (.bound 2) (.bound w.succ.succ.succ))
       (.conj (.mem (.bound 1) (.bound w.succ.succ.succ))
         (Project.Formula.isOrdinalAddition PureKuratowskiProject.convention (.bound 0) (.bound 2) (.bound 1)))))))
-
-theorem graph_freeClosed {m : Nat} (w mul : Fin m) : (graph w mul).FreeClosed := by
-  simp -implicitDefEqProofs [graph, Definitional.Formula.FreeClosed, ProjectSyntax.freeClosed]
-
-theorem graph_semantics (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
-    (env : SetTheory.Env (Project.FirstOrderSemantics.reduct M) m) (w mul : Fin m) :
-    Project.Formula.satisfies env (graph w mul) ↔ AdditionGraph hM (env.bound w) (env.bound mul) := by
-  simp only [graph, Project.Formula.satisfies_forall_iff, Project.Formula.satisfies_iff_iff,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM),
-    ForcingDiagramOrder.product_semantics (M := M), Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_mem_iff, Project.Formula.satisfies_isOrdinalAddition_iff
-      (KuratowskiZF.interpretation hM) (ModelTransfer.extensionality hM), Project.Term.eval_bound]
-  rfl
 
 theorem exists_base (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .set}
     (hw : (Project.FirstOrderSemantics.reduct M).IsOmega w) :
@@ -278,38 +234,5 @@ theorem exists_base (hM : FirstOrder.Theory.Models M nativeZF) {w : M.Carrier .s
   intro he
   have hm := (hone zero).mpr (Or.inr (fun _ => Iff.rfl))
   exact hz zero (he ▸ hm)
-
-/-- Bound variables after the witnesses: one, zero, multiplication, omega. -/
-def algebraBody : Source.Formula 4 :=
-  (ForcingDiagramPoset.leftCancelMonoid 3 2 1).conj
-    ((ForcingDiagramPoset.conical 3 2 1).conj ((Source.Formula.mem 0 3).conj ((Source.Formula.neg (.equal 0 1)).conj (joinsFormula 3 2))))
-
-def constructionSentence : Project.Sentence where
-  formula := Project.Formula.forallClosure 1 (.imp (Project.Formula.isOmega (.bound 0))
-    (.existsE (.existsE (.existsE (.conj (graph (3 : Fin 4) 2)
-      (.conj (Project.Formula.isEmpty (.bound 1))
-        (.conj (Project.Formula.isSuccessor (.bound 0) (.bound 1)) (ProjectSyntax.encode id algebraBody))))))))
-  freeClosed := by
-    simp -implicitDefEqProofs [Definitional.Formula.FreeClosed,graph_freeClosed,ProjectSyntax.freeClosed]
-
-theorem construction_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Project.fo_sentence constructionSentence).TrueIn M := by
-  rw [Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hM) constructionSentence]
-  intro free
-  apply (Project.Formula.satisfies_forallClosure_iff free _).mpr
-  intro bound
-  simp only [Project.Formula.satisfies_imp_iff,Project.Formula.satisfies_isOmega_iff,Project.Term.eval_bound]
-  intro hw
-  obtain ⟨mul,zero,one,hg,hz,hone,hm,hc,how,hne,hj⟩ := exists_base hM hw
-  simp only [Project.Formula.satisfies_exists_iff,Project.Formula.satisfies_conj_iff,
-    graph_semantics hM, Project.Formula.satisfies_isEmpty_iff,
-    Project.Formula.satisfies_isSuccessor_iff,Project.Term.eval_bound,
-    GodelDefRecursion.encode_semantics (ModelTransfer.extensionality hM), algebraBody,
-    Source.Formula.Realize,ForcingDiagramPoset.leftCancelMonoid_semantics (M := M),
-    ForcingDiagramPoset.conical_semantics (M := M),joinsFormula_semantics (M := M)]
-  exact ⟨mul,zero,one,hg,hz,hone,hm,hc,how,hne,hj⟩
-
-theorem construction_kernel_certificate : FirstOrder.Derives nativeZF []
-    (Project.fo_sentence constructionSentence) := ModelTransfer.derives (fun _ hM => construction_models hM)
 
 end PPAC.Migration.ConstructionBaseMonoid

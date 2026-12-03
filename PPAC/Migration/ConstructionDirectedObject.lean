@@ -6,9 +6,7 @@ import PPAC.Migration.ConstructionDirectedMarks
 import PPAC.Migration.ConstructionDirectedCardinality
 
 namespace PPAC.Migration.ConstructionDirectedObject
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionDirectedSystem
 open ConstructionDirectedMonoidData (Family HomLaws ConicalFamily)
 open ConstructionDirectedConservativeData
@@ -19,11 +17,7 @@ open ConstructionRealCuts (Cut CutCarrier)
 open ForcingSupportSize (MapsTo)
 open ForcingDiagramPoset (LeftCancelMonoid Conical)
 open ForcingDiagramOrder (Product)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem exists_system (hM : FirstOrder.Theory.Models M nativeZF)
     (J E Domains F Muls Units w Q R top Heights Costs Marks : M.Carrier .set)

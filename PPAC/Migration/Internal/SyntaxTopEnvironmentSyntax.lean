@@ -32,43 +32,33 @@ def abstractBody {m} (w a b A B f g : Fin m) : Formula (m+3) :=
 
 def abstractEnv {m} (w a b A B f g : Fin m) : Formula m := .ex (.ex (.ex (abstractBody w a b A B f g)))
 
-theorem instantiateInput_rename {m k} (w a b A t : Fin m) (ρ : Fin m → Fin k) :
-    (instantiateInput w a b A t).rename ρ = instantiateInput (ρ w) (ρ a) (ρ b) (ρ A) (ρ t) := by
-  simp only [instantiateInput, Formula.rename, SyntaxTermSyntax.term_rename, successor_rename]
+derive_rename instantiateInput {m k} (w a b A t) with ρ using [Formula.rename, SyntaxTermSyntax.term_rename, successor_rename]
 
-theorem abstractInput_rename {m k} (w a b A B : Fin m) (ρ : Fin m → Fin k) :
-    (abstractInput w a b A B).rename ρ = abstractInput (ρ w) (ρ a) (ρ b) (ρ A) (ρ B) := by
-  simp only [abstractInput, Formula.rename, SyntaxTermSyntax.contexts_rename, successor_rename]
+derive_rename abstractInput {m k} (w a b A B) with ρ using [Formula.rename, SyntaxTermSyntax.contexts_rename, successor_rename]
 
-theorem instantiateData_rename {m k} (w a b A t f g u : Fin m) (ρ : Fin m → Fin k) :
-    (instantiateData w a b A t f g u).rename ρ = instantiateData (ρ w) (ρ a) (ρ b) (ρ A) (ρ t) (ρ f) (ρ g) (ρ u) := by
-  simp only [instantiateData, Formula.rename, identity_rename, prefixed_rename]
+derive_rename instantiateData {m k} (w a b A t f g u) with ρ using [Formula.rename, identity_rename, prefixed_rename]
 
 theorem instantiateEnv_rename {m k} (w a b A t f g : Fin m) (ρ : Fin m → Fin k) :
     (instantiateEnv w a b A t f g).rename ρ = instantiateEnv (ρ w) (ρ a) (ρ b) (ρ A) (ρ t) (ρ f) (ρ g) := by
   simp only [instantiateEnv, instantiateBody, Formula.rename, instantiateData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-theorem abstractData_rename {m k} (w a b A B f g u z n : Fin m) (ρ : Fin m → Fin k) :
-    (abstractData w a b A B f g u z n).rename ρ = abstractData (ρ w) (ρ a) (ρ b) (ρ A) (ρ B) (ρ f) (ρ g) (ρ u) (ρ z) (ρ n) := by
-  simp only [abstractData, Formula.rename, shifted_rename, identity_rename, SyntaxMixedImageHead.head_rename, prefixed_rename]
+derive_rename abstractData {m k} (w a b A B f g u z n) with ρ using
+  [Formula.rename, shifted_rename, identity_rename, SyntaxMixedImageHead.head_rename, prefixed_rename]
 
-theorem abstractEnv_rename {m k} (w a b A B f g : Fin m) (ρ : Fin m → Fin k) :
-    (abstractEnv w a b A B f g).rename ρ = abstractEnv (ρ w) (ρ a) (ρ b) (ρ A) (ρ B) (ρ f) (ρ g) := by
-  simp only [abstractEnv, abstractBody, Formula.rename, abstractData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename abstractEnv {m k} (w a b A B f g) with ρ using
+  [abstractBody, Formula.rename, abstractData_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 def existsInstantiate {m} (w a b A t : Fin m) : Formula m := .ex (.ex
   (instantiateEnv w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc t.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
 
-theorem existsInstantiate_rename {m k} (w a b A t : Fin m) (ρ : Fin m → Fin k) :
-    (existsInstantiate w a b A t).rename ρ = existsInstantiate (ρ w) (ρ a) (ρ b) (ρ A) (ρ t) := by
-  simp only [existsInstantiate, Formula.rename, instantiateEnv_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsInstantiate {m k} (w a b A t) with ρ using
+  [Formula.rename, instantiateEnv_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 def existsAbstract {m} (w a b A B : Fin m) : Formula m := .ex (.ex
   (abstractEnv w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc A.castSucc.castSucc B.castSucc.castSucc (Fin.last m).castSucc (Fin.last (m+1))))
 
-theorem existsAbstract_rename {m k} (w a b A B : Fin m) (ρ : Fin m → Fin k) :
-    (existsAbstract w a b A B).rename ρ = existsAbstract (ρ w) (ρ a) (ρ b) (ρ A) (ρ B) := by
-  simp only [existsAbstract, Formula.rename, abstractEnv_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
+derive_rename existsAbstract {m k} (w a b A B) with ρ using
+  [Formula.rename, abstractEnv_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
 theorem intro_instantiate {m} {Γ : Context m} (w a b A t f g u : Fin m)
     (hh : Derives Γ (instantiateData w a b A t f g u)) : Derives Γ (instantiateEnv w a b A t f g) := by

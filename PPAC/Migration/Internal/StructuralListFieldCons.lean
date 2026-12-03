@@ -14,14 +14,10 @@ theorem zero_value {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n z 
 theorem zero_point {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h t n z y : Fin m)
     (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
     (hc : Derives Γ (consCode w h t n)) (hz : Derives Γ (empty z)) (hy : Derives Γ (field w n z y)) : Derives Γ (.equal y h) := by
-  let T := (iteration false w.castSucc n.castSucc z.castSucc (Fin.last m)).conj (step true w.castSucc (Fin.last m) y.castSucc)
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  change Derives Γ (.ex T) at hy
-  apply Derives.exE (p := T) hy
+  obtain_object [change] T := (iteration false w.castSucc n.castSucc z.castSucc (Fin.last m)).conj (step true w.castSucc (Fin.last m) y.castSucc)
+    from hy in Δ : Γ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ T
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw T
-  have hc1 : Derives Δ (consCode w.castSucc h.castSucc t.castSucc n.castSucc) := by simpa only [Formula.raise, consCode_rename] using under hc T
-  have hz1 : Derives Δ (empty z.castSucc) := by simpa only [Formula.raise, empty_rename] using under hz T
+  move_facts (under · T) with [hw => hw1, hc => hc1, hz => hz1 : empty_rename]
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have heq := StructuralListProjectionRecursion.iteration_zero false _ _ _ _ hz1 (.conjL hT)
   have hst := StructuralListIterationTransport.step_input_subst true _ _ _ _ heq (.conjR hT)
@@ -40,14 +36,10 @@ theorem successor_forward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w h
     (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
     (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hc : Derives Γ (consCode w h t n)) (hy : Derives Γ (field w n s y)) : Derives Γ (field w t r y) := by
-  let T := (iteration false w.castSucc n.castSucc s.castSucc (Fin.last m)).conj (step true w.castSucc (Fin.last m) y.castSucc)
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  change Derives Γ (.ex T) at hy
-  apply Derives.exE (p := T) hy
+  obtain_object [change] T := (iteration false w.castSucc n.castSucc s.castSucc (Fin.last m)).conj (step true w.castSucc (Fin.last m) y.castSucc)
+    from hy in Δ : Γ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ T
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw T
-  have hs1 : Derives Δ (successor s.castSucc r.castSucc) := by simpa only [Formula.raise, successor_rename] using under hs T
-  have hc1 : Derives Δ (consCode w.castSucc h.castSucc t.castSucc n.castSucc) := by simpa only [Formula.raise, consCode_rename] using under hc T
+  move_facts (under · T) with [hw => hw1, hs => hs1 : successor_rename, hc => hc1]
   have hst : Derives Δ (step false w.castSucc n.castSucc t.castSucc) := .disjL (StructuralListProjection.selected_cons false _ _ _ _ (under hh T) (under ht T) hc1)
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have htail := StructuralListShift.shift_forward hZ1 false _ _ _ _ _ _ hw1 (under hr T) hs1 hst (.conjL hT)
@@ -58,14 +50,10 @@ theorem successor_backward {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w 
     (hw : Derives Γ (omega w)) (hh : Derives Γ (.mem h w)) (ht : Derives Γ (.mem t w))
     (hr : Derives Γ (.mem r w)) (hs : Derives Γ (successor s r))
     (hc : Derives Γ (consCode w h t n)) (hy : Derives Γ (field w t r y)) : Derives Γ (field w n s y) := by
-  let T := (iteration false w.castSucc t.castSucc r.castSucc (Fin.last m)).conj (step true w.castSucc (Fin.last m) y.castSucc)
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  change Derives Γ (.ex T) at hy
-  apply Derives.exE (p := T) hy
+  obtain_object [change] T := (iteration false w.castSucc t.castSucc r.castSucc (Fin.last m)).conj (step true w.castSucc (Fin.last m) y.castSucc)
+    from hy in Δ : Γ
   have hZ1 : ZFContext.Evidence Δ := ZFContext.under hZ T
-  have hw1 : Derives Δ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw T
-  have hs1 : Derives Δ (successor s.castSucc r.castSucc) := by simpa only [Formula.raise, successor_rename] using under hs T
-  have hc1 : Derives Δ (consCode w.castSucc h.castSucc t.castSucc n.castSucc) := by simpa only [Formula.raise, consCode_rename] using under hc T
+  move_facts (under · T) with [hw => hw1, hs => hs1 : successor_rename, hc => hc1]
   have hst : Derives Δ (step false w.castSucc n.castSucc t.castSucc) := .disjL (StructuralListProjection.selected_cons false _ _ _ _ (under hh T) (under ht T) hc1)
   have hT : Derives Δ T := .hyp (Or.inl rfl)
   have htail := StructuralListShift.shift_backward hZ1 false _ _ _ _ _ _ hw1 (under hr T) hs1 hst (.conjL hT)

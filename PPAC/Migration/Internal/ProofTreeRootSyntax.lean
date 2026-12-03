@@ -42,20 +42,17 @@ theorem kind_mem (kind : Fin 6) : kind ∈ kinds := by
   · change (5 : Fin 6) ∈ kinds
     decide
 
-theorem matrix_rename {m l} (kind : Fin 6) (w code conclusion : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) (ρ : Fin m → Fin l) :
-    (matrix kind w code conclusion env).rename ρ = matrix kind (ρ w) (ρ code) (ρ conclusion) (fun i => ρ (env i)) := by
+derive_rename matrix {m l} (kind : Fin 6) (w code conclusion : Fin m) (env : Fin ((shape kind).extra+2) → Fin m) (ρ : Fin m → Fin l) by
   simp only [matrix, Formula.rename, environmentNat_rename, SyntaxNodeSyntax.constructor_rename, empty_rename]
 
 theorem body_lift {m l} (kind : Fin 6) (w code conclusion : Fin m) (ρ : Fin m → Fin l) :
     (body kind w code conclusion).rename (lift ((shape kind).extra+2) ρ) = body kind (ρ w) (ρ code) (ρ conclusion) := by
   simp only [body, matrix_rename, lift_old, lift_slot]
 
-theorem branch_rename {m l} (kind : Fin 6) (w code conclusion : Fin m) (ρ : Fin m → Fin l) :
-    (branch kind w code conclusion).rename ρ = branch kind (ρ w) (ρ code) (ρ conclusion) := by
+derive_rename branch {m l} (kind : Fin 6) (w code conclusion : Fin m) (ρ : Fin m → Fin l) by
   simp only [branch, existsMany_rename, body_lift]
 
-theorem closedPayload_rename {m l} (w code conclusion : Fin m) (ρ : Fin m → Fin l) :
-    (closedPayload w code conclusion).rename ρ = closedPayload (ρ w) (ρ code) (ρ conclusion) := by
+derive_rename closedPayload {m l} (w code conclusion : Fin m) (ρ : Fin m → Fin l) by
   unfold closedPayload
   rw [LogicalTableRenaming.disjoin_rename, List.map_map]
   congr 1
@@ -63,8 +60,7 @@ theorem closedPayload_rename {m l} (w code conclusion : Fin m) (ρ : Fin m → F
   intro kind _
   exact branch_rename kind w code conclusion ρ
 
-theorem normalized_rename {m l} (test : Formula 1) (w code conclusion : Fin m) (ρ : Fin m → Fin l) :
-    (normalized test w code conclusion).rename ρ = normalized test (ρ w) (ρ code) (ρ conclusion) := by
+derive_rename normalized {m l} (test : Formula 1) (w code conclusion : Fin m) (ρ : Fin m → Fin l) by
   simp only [normalized, Formula.rename, ProofTreeEntryFacts.node_rename, closedPayload_rename]
 
 theorem disjoin_intro {m} {Γ : Context m} (ps : List (Formula m)) (p : Formula m) (hp : p ∈ ps) (h : Derives Γ p) :

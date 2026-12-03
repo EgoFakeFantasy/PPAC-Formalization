@@ -56,8 +56,7 @@ theorem quotation_graph {n} (t : Template n) (trees : Fin n → Tree)
     let whole := Template.unary tag t
     apply ProjectCompilerQuotation.eliminate_quotations hZ 1 (fun _ => t.plug trees) w hw (graph whole.expr w env F)
     intro l Δ r xs hZ1 lift hx
-    have hw1 := of_eq (omega_rename w r) (lift hw)
-    have hq1 := of_eq (OriginalTreeQuotationSyntax.tree_rename (whole.plug trees) w F r) (lift hq)
+    move_facts lift with [hw => hw1, hq => hq1 : OriginalTreeQuotationSyntax.tree_rename]
     have ht := ih hZ1 (r w) (xs 0) (fun i => r (env i)) hw1
       (fun i hi => of_eq (OriginalTreeQuotationSyntax.tree_rename (trees i) w (env i) r)
         (lift (hs i (unary_member tag t i hi)))) (hx 0)
@@ -71,8 +70,7 @@ theorem quotation_graph {n} (t : Template n) (trees : Fin n → Tree)
     let children : Fin 2 → Tree := Fin.cases (t.plug trees) (fun _ => u.plug trees)
     apply ProjectCompilerQuotation.eliminate_quotations hZ 2 children w hw (graph whole.expr w env F)
     intro l Δ r xs hZ1 lift hx
-    have hw1 := of_eq (omega_rename w r) (lift hw)
-    have hq1 := of_eq (OriginalTreeQuotationSyntax.tree_rename (whole.plug trees) w F r) (lift hq)
+    move_facts lift with [hw => hw1, hq => hq1 : OriginalTreeQuotationSyntax.tree_rename]
     have ht := iht hZ1 (r w) (xs 0) (fun i => r (env i)) hw1
       (fun i hi => of_eq (OriginalTreeQuotationSyntax.tree_rename (trees i) w (env i) r)
         (lift (hs i (binary_left_member tag t u i hi)))) (hx 0)
@@ -118,14 +116,11 @@ theorem template_type {n} (t : Template n) (ht : admissible t) {m} {Γ : Context
     · exact .impE (.conjR (FormulaCodeKnownAtomic.nullary_iff hZ true w z b Q hw hc)) hctx
   | unary tag t ih =>
     obtain ⟨rfl, ht⟩ := ht
-    let X := (Formula.mem (Fin.last m) w.castSucc).conj (graph t.expr w.castSucc (fun i => (env i).castSucc) (Fin.last m))
-    let Δ := Context.add X (Context.image Formula.raise Γ)
-    apply Derives.exE (p := X) (HornExprExistence.exists_value hZ t.expr w env hw hn)
-    have hx : Derives Δ X := .hyp (Or.inl rfl)
+    obtain_object hx : X := (Formula.mem (Fin.last m) w.castSucc).conj (graph t.expr w.castSucc (fun i => (env i).castSucc) (Fin.last m))
+      from (HornExprExistence.exists_value hZ t.expr w env hw hn) in Δ : Γ
     have hZ1 := ZFContext.under hZ X
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw X)
-    have hctx1 := of_eq (SyntaxTermSyntax.contexts_rename w z b Fin.castSucc) (under hctx X)
-    have hn1 := of_eq (environmentNat_rename n w env Fin.castSucc) (under hn X)
+    move_facts (under · X) with [hw => hw1, hctx => hctx1 : SyntaxTermSyntax.contexts_rename,
+      hn => hn1 : environmentNat_rename]
     have hs1 (i) (hi : i ∈ t.expr.variables) := of_eq (formulaCode_rename w (env i) z b Fin.castSucc)
       (under (hs i (unary_member 4 t i hi)) X)
     have htX := ih ht hZ1 w.castSucc z.castSucc b.castSucc (Fin.last m) (fun i => (env i).castSucc) hw1 hctx1 hn1 hs1 (.conjR hx)
@@ -136,14 +131,11 @@ theorem template_type {n} (t : Template n) (ht : admissible t) {m} {Γ : Context
     exact of_eq (formulaCode_rename w Q z b Fin.castSucc).symm out
   | binary tag t u iht ihu =>
     obtain ⟨htag, ht, hu⟩ := ht
-    let X := (Formula.mem (Fin.last m) w.castSucc).conj (graph t.expr w.castSucc (fun i => (env i).castSucc) (Fin.last m))
-    let Δ := Context.add X (Context.image Formula.raise Γ)
-    apply Derives.exE (p := X) (HornExprExistence.exists_value hZ t.expr w env hw hn)
-    have hx : Derives Δ X := .hyp (Or.inl rfl)
+    obtain_object hx : X := (Formula.mem (Fin.last m) w.castSucc).conj (graph t.expr w.castSucc (fun i => (env i).castSucc) (Fin.last m))
+      from (HornExprExistence.exists_value hZ t.expr w env hw hn) in Δ : Γ
     have hZ1 := ZFContext.under hZ X
-    have hw1 := of_eq (omega_rename w Fin.castSucc) (under hw X)
-    have hctx1 := of_eq (SyntaxTermSyntax.contexts_rename w z b Fin.castSucc) (under hctx X)
-    have hn1 := of_eq (environmentNat_rename n w env Fin.castSucc) (under hn X)
+    move_facts (under · X) with [hw => hw1, hctx => hctx1 : SyntaxTermSyntax.contexts_rename,
+      hn => hn1 : environmentNat_rename]
     have hst1 (i) (hi : i ∈ t.expr.variables) := of_eq (formulaCode_rename w (env i) z b Fin.castSucc)
       (under (hs i (binary_left_member tag t u i hi)) X)
     have hXt := iht ht hZ1 w.castSucc z.castSucc b.castSucc (Fin.last m) (fun i => (env i).castSucc) hw1 hctx1 hn1 hst1 (.conjR hx)
@@ -155,9 +147,8 @@ theorem template_type {n} (t : Template n) (ht : admissible t) {m} {Γ : Context
       apply Derives.exE (p := Y) (HornExprExistence.exists_value hZ1 u.expr w.castSucc (fun i => (env i).castSucc) hw1 hn1)
       have hy : Derives Ξ Y := .hyp (Or.inl rfl)
       have hZ2 := ZFContext.under hZ1 Y
-      have hw2 := of_eq (omega_rename w.castSucc Fin.castSucc) (under hw1 Y)
-      have hctx2 := of_eq (SyntaxTermSyntax.contexts_rename w.castSucc z.castSucc b.castSucc Fin.castSucc) (under hctx1 Y)
-      have hn2 := of_eq (environmentNat_rename n w.castSucc (fun i => (env i).castSucc) Fin.castSucc) (under hn1 Y)
+      move_facts (under · Y) with [hw1 => hw2, hctx1 => hctx2 : SyntaxTermSyntax.contexts_rename,
+        hn1 => hn2 : environmentNat_rename]
       have hsu2 (i) (hi : i ∈ u.expr.variables) := of_eq (formulaCode_rename w.castSucc (env i).castSucc z.castSucc b.castSucc Fin.castSucc)
         (under (of_eq (formulaCode_rename w (env i) z b Fin.castSucc) (under (hs i (binary_right_member tag t u i hi)) X)) Y)
       have hYt := ihu hu hZ2 w.castSucc.castSucc z.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))
@@ -185,10 +176,8 @@ or interpreting a logical test as a proof. -/
 theorem logical_proof {m} {Γ : Context m} (test : Formula 1) (w z b F c : Fin m)
     (h : Derives Γ (InternalProofOperations.existsResult test 0 w z (SetLanguage.args3 b F c))) :
     Derives Γ (InternalProofConjunction.proved test w z b F) := by
-  let T := InternalProofOperations.result test 0 w.castSucc z.castSucc (Fin.last m) (fun i => (SetLanguage.args3 b F c i).castSucc)
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  apply Derives.exE (p := T) h
-  have ht : Derives Δ T := .hyp (Or.inl rfl)
+  obtain_object ht : T := InternalProofOperations.result test 0 w.castSucc z.castSucc (Fin.last m) (fun i => (SetLanguage.args3 b F c i).castSucc)
+    from h in Δ : Γ
   have out : Derives Δ (InternalProofConjunction.proved test w.castSucc z.castSucc b.castSucc F.castSucc) := by
     apply Derives.exI (Fin.last m)
     exact of_eq (by simp only [Formula.instantiate, Formula.rename, InternalMPProof.annotated_rename,
@@ -259,8 +248,7 @@ private theorem logical_with_certificate {a n m} {Γ : Context m} (hZ : ZFContex
   let es : Fin 3 → ObjectHorn.Expr a := Fin.cases (.var scope) (Fin.cases cert (fun _ => output))
   have hv : Derives Δ (graph (.var scope) w.castSucc env1 (env scope).castSucc) :=
     .conjI (under hb R) (.eqRefl _)
-  have hc1 := of_eq (graph_rename cert w c env Fin.castSucc) (under hcG R)
-  have hg1 := of_eq (graph_rename output w F env Fin.castSucc) (under hg R)
+  move_facts (under · R) with [hcG => hc1 : graph_rename, hg => hg1 : graph_rename]
   have hrow : Derives Δ (graph (originalShape tag scope args output queries).head w.castSucc env1 (Fin.last m)) :=
     HornExprForest.constructor_graph 3 0 es w.castSucc (Fin.last m) env1 (fun i => (xs i).castSucc)
       (fun i => Fin.cases hv (fun j => Fin.cases hc1 (fun k => Fin.cases hg1 (fun u => Fin.elim0 u) k) j) i) (.conjR hR)
@@ -358,9 +346,7 @@ private theorem quoted_shape {n k m} {Γ : Context m} {free : PureSyntaxQuotatio
   apply ProjectCompilerQuotation.eliminate_quotations hZ n trees w hw (InternalProofConjunction.proved test w z b F)
   intro l Δ r fields hZ1 lift hqs
   let env : Fin (n+1) → Fin l := Fin.cases (r b) fields
-  have hw1 := of_eq (omega_rename w r) (lift hw)
-  have hz1 := of_eq (empty_rename z r) (lift hz)
-  have hb1 := of_eq (SyntaxNumeralSyntax.numeral_rename free.length b r) (lift hb)
+  move_facts lift with [hw => hw1, hz => hz1 : empty_rename, hb => hb1 : SyntaxNumeralSyntax.numeral_rename]
   have range (i : Fin n) := OriginalTreeQuotationProperties.tree_range hZ1 _ (r w) (fields i) hw1 (hqs i)
   have hn := environment_intro (n+1) (r w) env (fun i =>
     Fin.cases (SyntaxNumerals.range hZ1 free.length (r w) (r b) hw1 hb1) (fun j => range j) i)
@@ -508,10 +494,8 @@ private theorem instantiate_quotation {m} {Γ : Context m} {free : PureSyntaxQuo
   apply eliminate_successor hZ1 w z hw1 (SyntaxNumerals.range hZ1 0 w z hw1 hz1) out
   intro l' Δ' r A hZ2 lift hA
   let env2 := fun i => r (env i)
-  have hw2 := of_eq (omega_rename w r) (lift hw1)
-  have hz2 := of_eq (empty_rename z r) (lift hz1)
-  have hb2 := of_eq (SyntaxNumeralSyntax.numeral_rename free.length b r) (lift hb1)
-  have hn2 := of_eq (environmentNat_rename 4 w env r) (lift hn)
+  move_facts lift with [hw1 => hw2, hz1 => hz2 : empty_rename, hb1 => hb2 : SyntaxNumeralSyntax.numeral_rename,
+    hn => hn2 : environmentNat_rename]
   have hs (i : Fin 3) := of_eq (OriginalTreeQuotationSyntax.tree_rename (trees i) w (fields i) r) (lift (hqs i))
   have ha := SyntaxNumeralSyntax.intro_succ 0 A (r z) hz2 hA
   have hBody := PureQuotationFormulaTyping.formula_type hZ2 body (r w) A (r b) (r (fields 0)) hw2 ha hb2 (hs 0)
@@ -587,10 +571,8 @@ private theorem equality_substitution_quotation {m} {Γ : Context m} {free : Pur
   apply eliminate_successor hZ1 w z hw1 (SyntaxNumerals.range hZ1 0 w z hw1 hz1) out
   intro l' Δ' r A hZ2 lift hA
   let env2 := fun i => r (env i)
-  have hw2 := of_eq (omega_rename w r) (lift hw1)
-  have hz2 := of_eq (empty_rename z r) (lift hz1)
-  have hb2 := of_eq (SyntaxNumeralSyntax.numeral_rename free.length b r) (lift hb1)
-  have hn2 := of_eq (environmentNat_rename 6 w env r) (lift hn)
+  move_facts lift with [hw1 => hw2, hz1 => hz2 : empty_rename, hb1 => hb2 : SyntaxNumeralSyntax.numeral_rename,
+    hn => hn2 : environmentNat_rename]
   have hs (i : Fin 5) := of_eq (OriginalTreeQuotationSyntax.tree_rename (trees i) w (fields i) r) (lift (hqs i))
   have ha := SyntaxNumeralSyntax.intro_succ 0 A (r z) hz2 hA
   have hBody := PureQuotationFormulaTyping.formula_type hZ2 body (r w) A (r b) (r (fields 2)) hw2 ha hb2 (hs 2)
@@ -705,10 +687,8 @@ private theorem forall_distribution_quotation {m} {Γ : Context m} {free : PureS
     (SyntaxNumerals.range hZ1 free.length w b hw1 hb1) out
   intro l' Δ' r A B hZ2 lift hA hB
   let env2 := fun i => r (env i)
-  have hw2 := of_eq (omega_rename w r) (lift hw1)
-  have hz2 := of_eq (empty_rename z r) (lift hz1)
-  have hb2 := of_eq (SyntaxNumeralSyntax.numeral_rename free.length b r) (lift hb1)
-  have hn2 := of_eq (environmentNat_rename 5 w env r) (lift hn)
+  move_facts lift with [hw1 => hw2, hz1 => hz2 : empty_rename, hb1 => hb2 : SyntaxNumeralSyntax.numeral_rename,
+    hn => hn2 : environmentNat_rename]
   have hs (i : Fin 4) := of_eq (OriginalTreeQuotationSyntax.tree_rename (trees i) w (fields i) r) (lift (hqs i))
   have absLeft := Derives.conjL (NativeTopQuotationValue.abstract_at_candidate hZ2 left
     (r w) (r z) (r b) A B (r (fields 0)) (r (fields 2)) hw2 hz2 hb2 (hs 0) hA hB (hs 2))
@@ -824,10 +804,8 @@ private theorem exists_elimination_quotation {m} {Γ : Context m} {free : PureSy
       (SyntaxNumerals.range hZ1 free.length w b hw1 hb1) out
     intro l' Δ' r A B hZ2 lift hA hB
     let env2 := fun i => r (env i)
-    have hw2 := of_eq (omega_rename w r) (lift hw1)
-    have hz2 := of_eq (empty_rename z r) (lift hz1)
-    have hb2 := of_eq (SyntaxNumeralSyntax.numeral_rename free.length b r) (lift hb1)
-    have hn2 := of_eq (environmentNat_rename 4 w env r) (lift hn)
+    move_facts lift with [hw1 => hw2, hz1 => hz2 : empty_rename, hb1 => hb2 : SyntaxNumeralSyntax.numeral_rename,
+      hn => hn2 : environmentNat_rename]
     have hs (i : Fin 3) := of_eq (OriginalTreeQuotationSyntax.tree_rename (trees i) w (fields i) r) (lift (hqs i))
     have absBody := Derives.conjL (NativeTopQuotationValue.abstract_at_candidate hZ2 body
       (r w) (r z) (r b) A B (r (fields 0)) (r (fields 2)) hw2 hz2 hb2 (hs 0) hA hB (hs 2))
@@ -944,26 +922,7 @@ theorem from_logical_quotation {m} {Γ : Context m} {free : PureSyntaxQuotation.
     cases sort
     exact reflexivity_quotation hZ test term w z b F hw hz hb hq
 
-theorem logical_quotation_kernel_certificate {m} {free : PureSyntaxQuotation.Ctx}
-    (target : Bool) {φ : PureSyntaxQuotation.Fm [] free}
-    (cert : HilbertBaseAxiom YesMetaZFC.SetTheory.signature φ) (w z b F : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF []
-      (Translation.sentence (((omega w).conj ((empty z).conj
-        ((SyntaxNumeralSyntax.numeral free.length b).conj (PureQuotationSyntax.formula φ w F)))).imp
-        (InternalProofConjunction.proved (OriginalAxiomCodeTest.test target) w z b F)).close) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  let H := (omega w).conj ((empty z).conj
-    ((SyntaxNumeralSyntax.numeral free.length b).conj (PureQuotationSyntax.formula φ w F)))
-  have h : Derives (Context.add H (SetLanguage.ZF.at m)) H := .hyp (Or.inl rfl)
-  exact from_logical_quotation (ZFContext.add (ZFContext.source_ZF m) _) (OriginalAxiomCodeTest.test target) cert
-    w z b F (.conjL h) (.conjL (.conjR h)) (.conjL (.conjR (.conjR h))) (.conjR (.conjR (.conjR h)))
-
 private def selected {α} (right : Bool) (a b : α) : α := if right then b else a
-private theorem selected_map {α β} (right : Bool) (a b : α) (f : α → β) :
-    f (selected right a b) = selected right (f a) (f b) := by cases right <;> rfl
 private def projectionTemplate (right : Bool) : Template 3 :=
   .binary 7 (.binary 5 (.hole 1) (.hole 2)) (.hole (selected right 1 2))
 private theorem projection_admissible (right : Bool) : admissible (projectionTemplate right) := by
@@ -1020,95 +979,5 @@ theorem projection_axiom {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test
   have haxiom := template_axiom hZ test (selected right 12 13) (projectionTemplate right) (projection_admissible right)
     (projection_original right) w z I env hw hz hctx hn htypes hs hiG
   exact haxiom
-
-
-private theorem project_at_implication {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (right : Bool)
-    (w z b A B C I : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hA : Derives Γ (formulaCode w A z b)) (hB : Derives Γ (formulaCode w B z b))
-    (hc : Derives Γ (SyntaxNodeSyntax.constructor 2 5 w (SyntaxAtomSyntax.two A B) C))
-    (hi : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two C (selected right A B)) I))
-    (hp : Derives Γ (InternalProofConjunction.proved test w z b C)) :
-    Derives Γ (InternalProofConjunction.proved test w z b (selected right A B)) := by
-  have ht : Derives Γ (formulaCode w (selected right A B) z b) := by cases right <;> assumption
-  have hctx := Derives.conjR (FormulaCodeProperties.guards w A z b hA)
-  have hCT := Derives.impE (.conjR (FormulaCodeKnownLogical.binary0_iff hZ w z b A B C hw hc)) (.conjI hctx (.conjI hA hB))
-  have haxiom := projection_axiom hZ test right w z b A B C I hw hz hA hB hc hi
-  exact InternalProofConjunction.modus_ponens hZ test w z b C (selected right A B) I hw hz hCT ht hi hp haxiom
-
-/-- Actual original rule12/13 plus one actual MP, for arbitrary internal codes.
-The implication, axiom certificate, complete query and parent proof are built. -/
-theorem project {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1) (right : Bool)
-    (w z b A B C : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hA : Derives Γ (formulaCode w A z b)) (hB : Derives Γ (formulaCode w B z b))
-    (hc : Derives Γ (SyntaxNodeSyntax.constructor 2 5 w (SyntaxAtomSyntax.two A B) C))
-    (hp : Derives Γ (InternalProofConjunction.proved test w z b C)) :
-    Derives Γ (InternalProofConjunction.proved test w z b (selected right A B)) := by
-  have ht : Derives Γ (formulaCode w (selected right A B) z b) := by cases right <;> assumption
-  have hCN := ProofTreeConstructorFacts.range hZ 2 5 w C (SyntaxAtomSyntax.two A B) hw hc
-  have hTN := Derives.conjL (FormulaCodeProperties.guards w (selected right A B) z b ht)
-  have hin := SyntaxForestSyntax.intro_inputs 2 w (SyntaxAtomSyntax.two C (selected right A B))
-    (fun i => Fin.cases hCN (fun i => Fin.cases hTN (fun e => Fin.elim0 e) i) i)
-  let T := (Formula.mem (Fin.last m) w.castSucc).conj
-    (SyntaxNodeSyntax.constructor 2 7 w.castSucc (SyntaxAtomSyntax.two C.castSucc (selected right A.castSucc B.castSucc)) (Fin.last m))
-  let Δ := Context.add T (Context.image Formula.raise Γ)
-  have he : Derives Γ (.ex T) := of_eq (by simp only [T, SyntaxNodeSyntax.existsConstructor, SyntaxAtomSyntax.two_map, selected_map])
-    (SyntaxConstructors.exists_constructor hZ 2 7 w (SyntaxAtomSyntax.two C (selected right A B)) hw hin)
-  apply Derives.exE (p := T) he
-  have hT : Derives Δ T := .hyp (Or.inl rfl)
-  have out := project_at_implication (ZFContext.under hZ T) test right w.castSucc z.castSucc b.castSucc A.castSucc B.castSucc C.castSucc (Fin.last m)
-    (of_eq (omega_rename w Fin.castSucc) (under hw T)) (of_eq (empty_rename z Fin.castSucc) (under hz T))
-    (of_eq (formulaCode_rename w A z b Fin.castSucc) (under hA T)) (of_eq (formulaCode_rename w B z b Fin.castSucc) (under hB T))
-    (of_eq (by simp only [Formula.raise, SyntaxNodeSyntax.constructor_rename, SyntaxAtomSyntax.two_map]) (under hc T)) (.conjR hT)
-    (of_eq (InternalProofConjunction.proved_rename test w z b C Fin.castSucc) (under hp T))
-  have e := (InternalProofConjunction.proved_rename test w z b (selected right A B) Fin.castSucc).trans
-    (congrArg (InternalProofConjunction.proved test w.castSucc z.castSucc b.castSucc) (selected_map right A B Fin.castSucc))
-  exact of_eq e.symm out
-
-/-- Direct backward consumer of the SAME accepted AND compiler output. -/
-theorem project_compiled {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
-    (R : Source.Formula (n+2)) (w z a b j N M Q : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hc : Derives Γ (ForcingLogicalCode.binary 0 R w z a b j N M Q))
-    (hp : Derives Γ (InternalProofConjunction.proved test w z b Q)) :
-    Derives Γ ((InternalProofConjunction.proved test w z b N).conj (InternalProofConjunction.proved test w z b M)) := by
-  have hctor : Derives Γ (SyntaxNodeSyntax.constructor 2 5 w (SyntaxAtomSyntax.two N M) Q) := .conjL hc
-  have htype := ForcingLogicalCode.binary_type 0 R w z a b j N M Q hc
-  have hparts := Derives.impE (.conjL (FormulaCodeKnownLogical.binary0_iff hZ w z b N M Q hw hctor)) htype
-  exact .conjI (project hZ test false w z b N M Q hw hz (.conjL (.conjR hparts)) (.conjR (.conjR hparts)) hctor hp)
-    (project hZ test true w z b N M Q hw hz (.conjL (.conjR hparts)) (.conjR (.conjR hparts)) hctor hp)
-
-/-- Bidirectional actual proof-code composition for the exact literal AND
-output. This is not open closure transport or full forcing rule preservation. -/
-theorem compiled_iff {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test : Formula 1)
-    (R : Source.Formula (n+2)) (w z a b j N M Q : Fin m)
-    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hc : Derives Γ (ForcingLogicalCode.binary 0 R w z a b j N M Q)) :
-    Derives Γ ((InternalProofConjunction.proved test w z b Q).iff
-      ((InternalProofConjunction.proved test w z b N).conj (InternalProofConjunction.proved test w z b M))) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact project_compiled (ZFContext.add hZ _) test R w z a b j N M Q (add hw _) (add hz _) (add hc _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    have h : Derives (Context.add ((InternalProofConjunction.proved test w z b N).conj (InternalProofConjunction.proved test w z b M)) Γ)
-        ((InternalProofConjunction.proved test w z b N).conj (InternalProofConjunction.proved test w z b M)) := .hyp (Or.inl rfl)
-    exact InternalProofConjunction.compiled_conjunction (ZFContext.add hZ _) test R w z a b j N M Q (add hw _) (add hz _) (add hc _) (.conjL h) (.conjR h)
-
-def sentence {n m} (target : Bool) (R : Source.Formula (n+2)) (w z a b j N M Q : Fin m) : Source.Sentence :=
-  ((omega w).imp ((empty z).imp ((ForcingLogicalCode.binary 0 R w z a b j N M Q).imp
-    ((InternalProofConjunction.proved (OriginalAxiomCodeTest.test target) w z b Q).iff
-      ((InternalProofConjunction.proved (OriginalAxiomCodeTest.test target) w z b N).conj
-        (InternalProofConjunction.proved (OriginalAxiomCodeTest.test target) w z b M)))))).close
-
-theorem kernel_certificate {n m} (target : Bool) (R : Source.Formula (n+2)) (w z a b j N M Q : Fin m) :
-    YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (Translation.sentence (sentence target R w z a b j N M Q)) := by
-  apply ZFReplay.replay
-  apply TheoryTransport.sentence
-  apply close_derives
-  apply Derives.impI
-  apply Derives.impI
-  apply Derives.impI
-  exact compiled_iff (ZFContext.add (ZFContext.add (ZFContext.add (ZFContext.source_ZF m) _) _) _)
-    (OriginalAxiomCodeTest.test target) R w z a b j N M Q
-    (.hyp (Or.inr (Or.inr (Or.inl rfl)))) (.hyp (Or.inr (Or.inl rfl))) (.hyp (Or.inl rfl))
 
 end PPAC.Migration.InternalProofTemplates

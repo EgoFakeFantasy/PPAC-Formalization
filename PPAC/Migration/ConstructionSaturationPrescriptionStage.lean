@@ -5,21 +5,14 @@ Reuse existing native graph constructors, cardinal bounds and SAME tower cover. 
 import PPAC.Migration.ConstructionSaturationProbes
 
 namespace PPAC.Migration.ConstructionSaturationPrescriptionStage
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
-open SetTheory.Definitional
+ppac_model M in_universe u
 open ConstructionTowerHistory (Row)
-open ConstructionTowerValidity (Valid row_field)
 open ForcingSupportSize (MapsTo Small)
 open ForcingConditionGraphs (function_input function_unique)
 open ConstructionMergerRelations (Prescription Start)
 open ConstructionRequestCarrier (WellFormed)
 open ConstructionMergerPrescriptionMap (Graph Mapped)
-attribute [local implicit_reducible] SetTheory.signature Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem prescription_small (hM : FirstOrder.Theory.Models M nativeZF)
     {w n N P : M.Carrier .set}

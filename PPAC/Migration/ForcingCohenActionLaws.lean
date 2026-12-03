@@ -4,19 +4,13 @@ images. This is the source Cohen component of ProductNames.actionHom. -/
 import PPAC.Migration.ForcingCohenOrderAction
 
 namespace PPAC.Migration.ForcingCohenActionLaws
-open YesMetaZFC YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder YesMetaZFC.SetTheory
-open Source (Formula)
-open YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC
+ppac_model M in_universe u qualified_project
 open ForcingConditionGraphs
 open ForcingCohenCoordinates (Graph graph graph_semantics)
 open ForcingCohenConditions (Carrier carrier carrier_semantics)
 open ForcingCohenOrderAction (ActionGraph actionGraph actionGraph_semantics)
 open ForcingStabilizerTransport (Image)
-attribute [local implicit_reducible] SetTheory.signature Definitional.Project.FirstOrderSemantics.reduct
-set_option autoImplicit false
 set_option maxRecDepth 8192
-universe u
-variable {M : FirstOrder.Structure.{0,0,0,u} ℒ}
 
 theorem coordinate_identity (hM : FirstOrder.Theory.Models M nativeZF)
     {A S e f : M.Carrier .set} (hf : Endomap S f) (he : IdentityGraph A e)
@@ -139,57 +133,5 @@ theorem permute_mul (hM : FirstOrder.Theory.Models M nativeZF)
   graph_multiplication hM hX ha hb
     (coordinate_multiplication hM hf2 hg2
       (coordinate_multiplication hM hs hf2 hp hf1g hf2g hf3g) hg1g hg2g hg3g) hga hgb hgc
-
-def identitySentence : Source.Sentence :=
-  ((carrier (2 : Fin 9) 3 4).imp ((endomap (1 : Fin 9) 6).imp ((endomap (2 : Fin 9) 7).imp ((endomap (4 : Fin 9) 8).imp ((identityGraph (0 : Fin 9) 5).imp ((graph (1 : Fin 9) 5 6).imp ((graph (2 : Fin 9) 6 7).imp ((actionGraph (4 : Fin 9) 7 8).imp ((identityGraph (4 : Fin 9) 8)))))))))).close
-
-theorem identity_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence identitySentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env h0 h1 h2 h3 h4 h5 h6 h7
-  apply (identityGraph_semantics (M := M) env 4 8).mpr
-  exact permute_one hM
-    ((carrier_semantics (M := M) env 2 3 4).mp h0)
-    ((endomap_semantics (M := M) env 1 6).mp h1)
-    ((endomap_semantics (M := M) env 2 7).mp h2)
-    ((endomap_semantics (M := M) env 4 8).mp h3)
-    ((identityGraph_semantics (M := M) env 0 5).mp h4)
-    ((graph_semantics (M := M) env 1 5 6).mp h5)
-    ((graph_semantics (M := M) env 2 6 7).mp h6)
-    ((actionGraph_semantics (M := M) env 4 7 8).mp h7)
-
-theorem identity_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence identitySentence) :=
-  ModelTransfer.derives (fun _ hM => identity_models hM)
-
-def multiplicationSentence : Source.Sentence :=
-  ((carrier (2 : Fin 17) 3 4).imp ((endomap (0 : Fin 17) 6).imp ((endomap (1 : Fin 17) 9).imp ((endomap (2 : Fin 17) 12).imp ((endomap (4 : Fin 17) 14).imp ((endomap (4 : Fin 17) 15).imp ((compositionGraph (0 : Fin 17) 5 6 7).imp ((graph (1 : Fin 17) 5 8).imp ((graph (1 : Fin 17) 6 9).imp ((graph (1 : Fin 17) 7 10).imp ((graph (2 : Fin 17) 8 11).imp ((graph (2 : Fin 17) 9 12).imp ((graph (2 : Fin 17) 10 13).imp ((actionGraph (4 : Fin 17) 11 14).imp ((actionGraph (4 : Fin 17) 12 15).imp ((actionGraph (4 : Fin 17) 13 16).imp ((compositionGraph (4 : Fin 17) 14 15 16)))))))))))))))))).close
-
-theorem multiplication_models (hM : FirstOrder.Theory.Models M nativeZF) :
-    (Translation.sentence multiplicationSentence).TrueIn M := by
-  apply (Translation.realizes_sentence M _).mpr
-  apply (GodelDefOutput.close_semantics _ _).mpr
-  intro env h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15
-  apply (compositionGraph_semantics (M := M) env 4 14 15 16).mpr
-  exact permute_mul hM
-    ((carrier_semantics (M := M) env 2 3 4).mp h0)
-    ((endomap_semantics (M := M) env 0 6).mp h1)
-    ((endomap_semantics (M := M) env 1 9).mp h2)
-    ((endomap_semantics (M := M) env 2 12).mp h3)
-    ((endomap_semantics (M := M) env 4 14).mp h4)
-    ((endomap_semantics (M := M) env 4 15).mp h5)
-    ((compositionGraph_semantics (M := M) env 0 5 6 7).mp h6)
-    ((graph_semantics (M := M) env 1 5 8).mp h7)
-    ((graph_semantics (M := M) env 1 6 9).mp h8)
-    ((graph_semantics (M := M) env 1 7 10).mp h9)
-    ((graph_semantics (M := M) env 2 8 11).mp h10)
-    ((graph_semantics (M := M) env 2 9 12).mp h11)
-    ((graph_semantics (M := M) env 2 10 13).mp h12)
-    ((actionGraph_semantics (M := M) env 4 11 14).mp h13)
-    ((actionGraph_semantics (M := M) env 4 12 15).mp h14)
-    ((actionGraph_semantics (M := M) env 4 13 16).mp h15)
-
-theorem multiplication_kernel_certificate : FirstOrder.Derives nativeZF [] (Translation.sentence multiplicationSentence) :=
-  ModelTransfer.derives (fun _ hM => multiplication_models hM)
 
 end PPAC.Migration.ForcingCohenActionLaws

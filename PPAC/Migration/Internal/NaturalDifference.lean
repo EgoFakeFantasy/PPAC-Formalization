@@ -48,62 +48,10 @@ theorem exists_of_below {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b
     simpa only [Formula.instantiate, Formula.rename, property_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq] using Derives.allE b hi
   exact .impE (.impE hi' hb) hl
 
-theorem below_of_exists {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hd : Derives Γ (existsDifference w a b)) : Derives Γ (below a b) := by
-  let D := witness w.castSucc a.castSucc b.castSucc (Fin.last m)
-  let Ξ := Context.add D (Context.image Formula.raise Γ)
-  change Derives Γ (.ex D) at hd
-  apply Derives.exE (p := D) hd
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ D
-  have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw D
-  have hD : Derives Ξ D := .hyp (Or.inl rfl)
-  have hlo := NaturalAdditionBounds.lower_bound (ZFContext.arithmetic hZ1) w.castSucc a.castSucc (Fin.last m) b.castSucc (ZFContext.recAdd hZ1)
-    (ZFContext.separation hZ1 NaturalAdditionBounds.matrix) hw1 (under ha D) (.conjL hD) (.conjR hD)
-  simpa only [Formula.raise, below_rename] using hlo
-
-theorem difference_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) :
-    Derives Γ ((below a b).iff (existsDifference w a b)) := by
-  apply Derives.conjI
-  · apply Derives.impI
-    exact exists_of_below (ZFContext.add hZ _) _ _ _ (add hw _) (add ha _) (add hb _) (.hyp (Or.inl rfl))
-  · apply Derives.impI
-    exact below_of_exists (ZFContext.add hZ _) _ _ _ (add hw _) (add ha _) (.hyp (Or.inl rfl))
-
 theorem unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b d e : Fin m)
     (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hd : Derives Γ (.mem d w)) (he : Derives Γ (.mem e w))
     (hs : Derives Γ (sum w a d b)) (ht : Derives Γ (sum w a e b)) : Derives Γ (.equal d e) :=
   NaturalAdditionAlgebraLaws.cancel_left (ZFContext.arithmetic hZ) w d e a b (ZFContext.recAdd hZ)
     (ZFContext.separation hZ NaturalAdditionCancellation.matrix) (ZFContext.separation hZ NaturalAdditionCommutative.matrix)
     (ZFContext.separation hZ NaturalAdditionShift.matrix) (ZFContext.separation hZ NaturalAdditionZero.matrix) hw hd he ha hs ht
-
-theorem exists_unique {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a b : Fin m)
-    (hw : Derives Γ (omega w)) (ha : Derives Γ (.mem a w)) (hb : Derives Γ (.mem b w)) (hl : Derives Γ (below a b)) :
-    Derives Γ (NaturalDifferenceSyntax.fiber w a b) := by
-  have hd := exists_of_below hZ w a b hw ha hb hl
-  let D := witness w.castSucc a.castSucc b.castSucc (Fin.last m)
-  let Ξ := Context.add D (Context.image Formula.raise Γ)
-  change Derives Γ (.ex D) at hd
-  apply Derives.exE (p := D) hd
-  have hD : Derives Ξ D := .hyp (Or.inl rfl)
-  have hZ1 : ZFContext.Evidence Ξ := ZFContext.under hZ D
-  have hw1 : Derives Ξ (omega w.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw D
-  have hu : Derives Ξ (.all ((witness w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))).imp
-      (.equal (Fin.last (m+1)) (Fin.last m).castSucc))) := by
-    apply Derives.allI
-    apply Derives.impI
-    let E := witness w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last (m+1))
-    let Δ := Context.add E (Context.image Formula.raise Ξ)
-    have hZ2 : ZFContext.Evidence Δ := ZFContext.under hZ1 E
-    have hw2 : Derives Δ (omega w.castSucc.castSucc) := by simpa only [Formula.raise, omega_rename] using under hw1 E
-    have hD' : Derives Δ D.raise := under hD E
-    have hOld : Derives Δ (witness w.castSucc.castSucc a.castSucc.castSucc b.castSucc.castSucc (Fin.last m).castSucc) := by
-      simpa only [D, Formula.raise, witness_rename] using hD'
-    have hE : Derives Δ E := .hyp (Or.inl rfl)
-    exact unique hZ2 _ _ _ _ _ hw2 (under (under ha D) E) (.conjL hE) (.conjL hOld) (.conjR hE) (.conjR hOld)
-  have hout : Derives Ξ (NaturalDifferenceSyntax.fiber w.castSucc a.castSucc b.castSucc) := by
-    apply Derives.exI (Fin.last m)
-    simp only [Formula.instantiate, Formula.rename, witness_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]
-    exact .conjI hD hu
-  simpa only [Formula.raise, NaturalDifferenceSyntax.fiber_rename] using hout
 end PPAC.Migration.Internal.NaturalDifference

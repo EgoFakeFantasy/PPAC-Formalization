@@ -20,13 +20,11 @@ theorem construct {m a} {Γ : Context m} (i j k : Fin a) (w p : Fin m) (env : Fi
 theorem checked {m a} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (i j k : Fin a) (w R : Fin m) (env : Fin a → Fin m)
     (hw : Derives Γ (omega w)) (hn : Derives Γ (environmentNat a w env)) (hc : Derives Γ (PureSyntaxTrace.closed w R))
     (hp : Derives Γ (HornRuleSyntax.premise (head i j k) w R env)) : Derives Γ (SyntaxTermSyntax.term w (env i) (env j) (env k)) := by
-  let B := (graph (head i j k) w.castSucc (fun l => (env l).castSucc) (Fin.last m)).conj (.mem (Fin.last m) R.castSucc)
-  let Δ := Context.add B (Context.image Formula.raise Γ)
-  apply Derives.exE (p := B) hp
+  obtain_object B := (graph (head i j k) w.castSucc (fun l => (env l).castSucc) (Fin.last m)).conj (.mem (Fin.last m) R.castSucc)
+    from hp in Δ : Γ
   have hZ1 := ZFContext.under hZ B
-  have hw1 : Derives Δ (omega w.castSucc) := of_eq (omega_rename w Fin.castSucc) (under hw B)
-  have hn1 : Derives Δ (environmentNat a w.castSucc (fun l => (env l).castSucc)) := of_eq (environmentNat_rename a w env Fin.castSucc) (under hn B)
-  have hc1 : Derives Δ (PureSyntaxTrace.closed w.castSucc R.castSucc) := of_eq (PureSyntaxTrace.closed_rename w R Fin.castSucc) (under hc B)
+  move_facts (under · B) with [hw => hw1, hn => hn1 : environmentNat_rename,
+    hc => hc1 : PureSyntaxTrace.closed_rename]
   have hv (l : Fin a) : Derives Δ (graph (.var l) w.castSucc (fun v => (env v).castSucc) (env l).castSucc) := .conjI (environmentNat_at _ _ hn1 l) (.eqRefl _)
   have hB : Derives Δ B := .hyp (Or.inl rfl)
   have hi := HornExprConstructor.constructor_iff hZ1 3 0 (fields i j k) w.castSucc (Fin.last m) (fun l => (env l).castSucc)

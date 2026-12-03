@@ -8,10 +8,6 @@ attribute [local irreducible] NaturalRecursionSyntax.matrix
 def input {m} (w r s a b c d n : Fin m) : Formula m :=
   (SyntaxMixedImageCodeSyntax.termLists w a b c d r s).conj (FormulaCodeSyntax.formulaCode w n a b)
 
-theorem input_rename {m k} (w r s a b c d n : Fin m) (ρ : Fin m → Fin k) :
-    (input w r s a b c d n).rename ρ = input (ρ w) (ρ r) (ρ s) (ρ a) (ρ b) (ρ c) (ρ d) (ρ n) := by
-  simp only [input, Formula.rename, SyntaxMixedImageCodeSyntax.termLists_rename, FormulaCodeSyntax.formulaCode_rename]
-
 theorem source_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c d n q : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (substituted w r s a b c d n q)) :
     Derives Γ (FormulaCodeSyntax.formulaCode w n a b) := by
@@ -38,9 +34,5 @@ theorem source_type {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b
 theorem input_of_substituted {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w r s a b c d n q : Fin m)
     (hw : Derives Γ (omega w)) (hr : Derives Γ (substituted w r s a b c d n q)) : Derives Γ (input w r s a b c d n) :=
   .conjI (.conjL (SyntaxMixedFormulaJudgment.legal w r s a b c d n q hr)) (source_type hZ w r s a b c d n q hw hr)
-
-theorem output_natural {m} {Γ : Context m} (w r s a b c d n q : Fin m)
-    (hr : Derives Γ (substituted w r s a b c d n q)) : Derives Γ (.mem q w) :=
-  .conjL (FormulaCodeProperties.guards w q c d (SyntaxMixedFormulaJudgment.target_type w r s a b c d n q hr))
 
 end PPAC.Migration.Internal.SyntaxMixedFormulaJudgmentTyping

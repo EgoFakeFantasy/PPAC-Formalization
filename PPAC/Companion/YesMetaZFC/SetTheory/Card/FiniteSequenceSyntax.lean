@@ -21,14 +21,6 @@ def fseq_space_m {d} (ω X S : Term d) : Formula 1 d :=
     (Formula.isFunctionFromTo 𝒞 (.bound 1) .newest X.weaken.weaken))))
 derive_free_closed fseq_space_m
 
-theorem fseq_space_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω X S : Term d) :
-    Formula.satisfies ρ (fseq_space_m (𝒞 := 𝒞) ω X S) ↔
-      Fseq_space_d I (ω.eval ρ) (X.eval ρ) (S.eval ρ) := by
-  simp only [fseq_space_m, Fseq_space_d, Formula.satisfies_forall_iff, Formula.satisfies_iff_iff,
-    Formula.satisfies_mem_iff, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
-    Formula.satisfies_isFunctionFromTo_iff I hE, Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
-  rfl
-
 def Fseq_pair_d (Q J L P x z : M.Domain) : Prop :=
   ∃ a b p, M.PairMember I P a L ∧ M.PairMember I x b Q ∧ I.Codes p a b ∧ M.PairMember I p z J
 
