@@ -1799,7 +1799,7 @@ theorem with_opened_name_tables {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ
     (of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ _ s) (up data₁)) data₂)
 
 
-private theorem equal_from_reads {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w width L R : Fin m)
+theorem equal_from_reads {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w width L R : Fin m)
     (hw : Derives Γ (omega w)) (widthNat : Derives Γ (.mem width w))
     (left : Derives Γ (StructuralListLengthSyntax.hasLength w L width))
     (right : Derives Γ (StructuralListLengthSyntax.hasLength w R width))

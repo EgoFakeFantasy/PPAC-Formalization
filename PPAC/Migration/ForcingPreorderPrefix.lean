@@ -14,17 +14,16 @@ set_option maxRecDepth 32768
 set_option maxHeartbeats 1600000
 attribute [local irreducible] NaturalRecursionSyntax.matrix
 
-/-- Consume a parent ALL opening and its SAME actual native instance. No
-lift table or direct-output answer is supplied; both are object-generated.
-The direct table type is derived from the real prefix cons. -/
-theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+/-- Open either original quantifier with its actual native instance. The
+resulting direct substitution uses precisely the prefixed bound column. -/
+theorem quantified_step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (all_ : Bool)
     (w z a f T A C R S P D n x Q F q : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (he : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w a f z T R S))
     (hA : Derives Γ (successor A a))
     (hc : Derives Γ (StructuralListSyntax.consCode w P R D))
-    (hs : Derives Γ (SyntaxLogicalSyntax.singleCode 9 w x n))
-    (ht : Derives Γ (SyntaxLogicalSyntax.singleCode 9 w F Q))
+    (hs : Derives Γ (SyntaxLogicalSyntax.singleCode (SyntaxLogicalSyntax.quantifierTag all_) w x n))
+    (ht : Derives Γ (SyntaxLogicalSyntax.singleCode (SyntaxLogicalSyntax.quantifierTag all_) w F Q))
     (hn : Derives Γ (substituted w R S a f z T n Q))
     (hi : Derives Γ (SyntaxTopFormulaSyntax.instantiated w z T C P F q)) :
     Derives Γ ((SyntaxMixedImageCodeSyntax.termList w A z T D).conj
@@ -35,7 +34,7 @@ theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hD := TypedArgumentListConstruction.cons_list hZ w a A z T P R D hw hP (Derives.conjL he) hc hA
   apply Derives.conjI hD
   have hType := SyntaxMixedFormulaJudgmentTyping.source_type hZ w R S a f z T n Q hw hn
-  have hX := Derives.conjR (Derives.impE (Derives.conjL (FormulaCodeKnownLogical.quantified_iff hZ true w a f x n A hw hs hA)) hType)
+  have hX := Derives.conjR (Derives.impE (Derives.conjL (FormulaCodeKnownLogical.quantified_iff hZ all_ w a f x n A hw hs hA)) hType)
   have hDirect := SyntaxMixedFormulaOutputInduction.actual_exists hZ w D S A f z T x hw
     (Derives.conjI hX (Derives.conjI hD (Derives.conjR he)))
   let E := substituted w.castSucc D.castSucc S.castSucc A.castSucc f.castSucc z.castSucc T.castSucc x.castSucc (Fin.last m)
@@ -49,8 +48,8 @@ theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hA1 := of_eq (successor_rename A a Fin.castSucc) (under hA E)
   have hC1 := of_eq (successor_rename C z Fin.castSucc) (under hC E)
   have hc1 := of_eq (StructuralListSyntax.consCode_rename w P R D Fin.castSucc) (under hc E)
-  have hs1 := of_eq (SyntaxLogicalSyntax.singleCode_rename 9 w x n Fin.castSucc) (under hs E)
-  have ht1 := of_eq (SyntaxLogicalSyntax.singleCode_rename 9 w F Q Fin.castSucc) (under ht E)
+  have hs1 := of_eq (SyntaxLogicalSyntax.singleCode_rename (SyntaxLogicalSyntax.quantifierTag all_) w x n Fin.castSucc) (under hs E)
+  have ht1 := of_eq (SyntaxLogicalSyntax.singleCode_rename (SyntaxLogicalSyntax.quantifierTag all_) w F Q Fin.castSucc) (under ht E)
   have hn1 := of_eq (substituted_rename w R S a f z T n Q Fin.castSucc) (under hn E)
   have hi1 := of_eq (SyntaxTopFormulaSyntax.instantiated_rename w z T C P F q Fin.castSucc) (under hi E)
   have hLift := SyntaxCodedMixedBinderExistence.exists_pair hZ1 w.castSucc R.castSucc S.castSucc a.castSucc f.castSucc z.castSucc T.castSucc A.castSucc C.castSucc
@@ -65,14 +64,15 @@ theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hz3 := of_eq (empty_rename z.castSucc (old 2)) (HornBinderRules.under_body 2 hz1 B)
   have he3 := of_eq (SyntaxMixedImageCodeSyntax.termLists_rename w.castSucc a.castSucc f.castSucc z.castSucc T.castSucc R.castSucc S.castSucc (old 2)) (HornBinderRules.under_body 2 he1 B)
   have hc3 := of_eq (StructuralListSyntax.consCode_rename w.castSucc P.castSucc R.castSucc D.castSucc (old 2)) (HornBinderRules.under_body 2 hc1 B)
-  have hs3 := of_eq (SyntaxLogicalSyntax.singleCode_rename 9 w.castSucc x.castSucc n.castSucc (old 2)) (HornBinderRules.under_body 2 hs1 B)
-  have ht3 := of_eq (SyntaxLogicalSyntax.singleCode_rename 9 w.castSucc F.castSucc Q.castSucc (old 2)) (HornBinderRules.under_body 2 ht1 B)
+  have hs3 := of_eq (SyntaxLogicalSyntax.singleCode_rename (SyntaxLogicalSyntax.quantifierTag all_) w.castSucc x.castSucc n.castSucc (old 2)) (HornBinderRules.under_body 2 hs1 B)
+  have ht3 := of_eq (SyntaxLogicalSyntax.singleCode_rename (SyntaxLogicalSyntax.quantifierTag all_) w.castSucc F.castSucc Q.castSucc (old 2)) (HornBinderRules.under_body 2 ht1 B)
   have hn3 := of_eq (substituted_rename w.castSucc R.castSucc S.castSucc a.castSucc f.castSucc z.castSucc T.castSucc n.castSucc Q.castSucc (old 2)) (HornBinderRules.under_body 2 hn1 B)
   have hi3 := of_eq (SyntaxTopFormulaSyntax.instantiated_rename w.castSucc z.castSucc T.castSucc C.castSucc P.castSucc F.castSucc q.castSucc (old 2)) (HornBinderRules.under_body 2 hi1 B)
   have hDirect3 := of_eq (substituted_rename w.castSucc D.castSucc S.castSucc A.castSucc f.castSucc z.castSucc T.castSucc x.castSucc (Fin.last m) (old 2)) (HornBinderRules.under_body 2 hE B)
   have hType3 := SyntaxMixedFormulaJudgmentTyping.source_type hZ3 (old 2 w.castSucc) (old 2 R.castSucc) (old 2 S.castSucc) (old 2 a.castSucc) (old 2 f.castSucc) (old 2 z.castSucc) (old 2 T.castSucc)
     (old 2 n.castSucc) (old 2 Q.castSucc) hw3 hn3
-  have hAdvance := Derives.impE (Derives.conjL (SyntaxMixedFormulaEndpoints.single_iff hZ3 9 true (Or.inr (Or.inl ⟨rfl,rfl⟩))
+  have hAdvance := Derives.impE (Derives.conjL (SyntaxMixedFormulaEndpoints.single_iff hZ3 (SyntaxLogicalSyntax.quantifierTag all_) true
+    (by cases all_ <;> simp [SyntaxLogicalSyntax.quantifierTag])
     (old 2 w.castSucc) (old 2 R.castSucc) (old 2 S.castSucc) (old 2 a.castSucc) (old 2 f.castSucc) (old 2 z.castSucc) (old 2 T.castSucc)
     (old 2 n.castSucc) (old 2 Q.castSucc) (old 2 x.castSucc) (old 2 F.castSucc) hw3 (Derives.conjI hType3 he3) hs3 ht3)) hn3
   have hOpen := Derives.impE (Derives.conjL (SyntaxMixedFormulaAdvancedOutput.at_lift hZ3
@@ -84,6 +84,22 @@ theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   have hout := SyntaxMixedFormulaJudgmentSubst.subst_q (old 2 w.castSucc) (old 2 D.castSucc) (old 2 S.castSucc) (old 2 A.castSucc) (old 2 f.castSucc) (old 2 z.castSucc) (old 2 T.castSucc)
     (old 2 x.castSucc) (old 2 (Fin.last m)) (old 2 q.castSucc) (eq_symm hEq) hDirect3
   exact of_eq (by simp only [Formula.raise, substituted_rename]) hout
+
+
+/-- The universal case used by the three-binder preorder. -/
+theorem step {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z a f T A C R S P D n x Q F q : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (he : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w a f z T R S))
+    (hA : Derives Γ (successor A a))
+    (hc : Derives Γ (StructuralListSyntax.consCode w P R D))
+    (hs : Derives Γ (SyntaxLogicalSyntax.singleCode 9 w x n))
+    (ht : Derives Γ (SyntaxLogicalSyntax.singleCode 9 w F Q))
+    (hn : Derives Γ (substituted w R S a f z T n Q))
+    (hi : Derives Γ (SyntaxTopFormulaSyntax.instantiated w z T C P F q)) :
+    Derives Γ ((SyntaxMixedImageCodeSyntax.termList w A z T D).conj
+      (substituted w D S A f z T x q)) :=
+  quantified_step hZ true w z a f T A C R S P D n x Q F q hw hz he hA hc hs ht hn hi
 
 
 private structure Inputs {m} (Γ : Context m) (w z f T C : Fin m) (a n q : Fin 4 → Fin m) (F P : Fin 3 → Fin m) : Prop where

@@ -323,13 +323,13 @@ theorem template_axiom {n m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (test
     (of_eq (LogicalStaticQueryList.original_bundle n false w env).symm hqs)
     (template_type t ht hZ w z (env 0) F env hw hctx hn hs hg)
 
-private theorem conjoin_intro {m} {Γ : Context m} (n : Nat) (ps : Fin n → Formula m)
+theorem conjoin_intro {m} {Γ : Context m} (n : Nat) (ps : Fin n → Formula m)
     (hs : ∀ i, Derives Γ (ps i)) : Derives Γ (LogicalStaticQueries.conjoin n ps) := by
   induction n with
   | zero => exact HornRuleSyntax.truth_proved
   | succ n ih => exact .conjI (hs 0) (ih (fun i => ps i.succ) (fun i => hs i.succ))
 
-private theorem environment_intro {m} {Γ : Context m} (n : Nat) (w : Fin m) (env : Fin n → Fin m)
+theorem environment_intro {m} {Γ : Context m} (n : Nat) (w : Fin m) (env : Fin n → Fin m)
     (hs : ∀ i, Derives Γ (.mem (env i) w)) : Derives Γ (environmentNat n w env) := by
   induction n with
   | zero => exact HornRuleSyntax.truth_proved

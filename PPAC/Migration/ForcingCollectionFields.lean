@@ -75,7 +75,7 @@ theorem double_shift {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w n A B 
   have pass {F : Formula m} (pr : Derives Γ F) := of_eq (rename_comp F r s) (up (move pr))
   have ω₂ := of_eq (omega_rename _ e) (pass hw)
   have mid := OmegaStructureAlgebra.successor_member _ _ _ (ZFContext.arithmetic zf₂).base.extensionality ω₂ (up iw) (.conjL steps)
-  simp only [out, Formula.iff, Formula.rename, field_rename]
+  simp only [out, Formula.rename, field_rename]
   exact flip (StructuralListSuffixArithmetic.iff_trans
     (StructuralListFieldCons.successor_iff zf₂ _ _ _ _ _ _ _ ω₂ (pass hi) (pass hb) mid (.conjR steps)
       (of_eq (consCode_rename _ _ _ _ e) (pass ins)))
@@ -115,7 +115,7 @@ theorem lift {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w g a c u v lift
     have jw := StructuralListTraceOrder.member_member zf₂ _ _ _ ω₂ (.conjR (.conjL map))
       (SyntaxIndexMapSyntax.edge_target _ _ _ _ _ _ map (.conjR (.conjL pair)))
     have atTail := at_edge _ _ _ _ (x 0) (x 1) (s y) (of_eq (reads_rename _ _ _ _ e) (pass prior)) (.conjR (.conjL pair))
-    simp only [out, Formula.iff, Formula.rename, field_rename]
+    simp only [out, Formula.rename, field_rename]
     exact StructuralListSuffixArithmetic.iff_trans (StructuralListFieldCons.successor_iff zf₂ _ _ _ _ _ _ _
       ω₂ (pass hh) (pass hs) iw (.conjL (.conjR pair)) (of_eq (consCode_rename _ _ _ _ e) (pass left)))
       (StructuralListSuffixArithmetic.iff_trans atTail (flip (StructuralListFieldCons.successor_iff zf₂ _ _ _ _ _ _ _
@@ -128,7 +128,7 @@ structure Pair {m} (Γ : Context m) (w x y tail head full : Fin m) : Prop where
   first : Derives Γ (consCode w x tail head)
   second : Derives Γ (consCode w y head full)
 
-def Pair.map {m l} {Γ : Context m} {Δ : Context l} {w x y tail head full : Fin m}
+theorem Pair.map {m l} {Γ : Context m} {Δ : Context l} {w x y tail head full : Fin m}
     (p : Pair Γ w x y tail head full) (r : Fin m → Fin l) (move : ∀ {F}, Derives Γ F → Derives Δ (F.rename r)) :
     Pair Δ (r w) (r x) (r y) (r tail) (r head) (r full) :=
   ⟨move p.tailNat, move p.headNat, of_eq (consCode_rename _ _ _ _ r) (move p.first),
@@ -198,7 +198,7 @@ theorem column_eq {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w a A z b g
   have im := StructuralListTraceOrder.member_member zf₂ _ _ _ ω' (pass (.conjL (.conjL idx))) (up inA)
   have jm := StructuralListTraceOrder.member_member zf₂ _ _ _ ω' (pass (.conjR (.conjL idx))) (.conjL point)
   have edgeAt := Derives.conjL (.conjR point)
-  simp only [out, Formula.iff, Formula.rename, field_rename]
+  simp only [out, Formula.rename, field_rename]
   exact StructuralListSuffixArithmetic.iff_trans ((col.map e pass).field_iff zf₂ (s i) (j 0) (s y) ω' im jm edgeAt)
     (flip (at_edge _ _ _ _ (s i) (j 0) (s y) (of_eq (reads_rename _ _ _ _ e) (pass rows)) edgeAt))
 

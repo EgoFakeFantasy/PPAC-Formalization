@@ -26,7 +26,7 @@ private def iffDirection (back : Bool) : Template 3 :=
 
 /-- Original rules 18 and 19 extract the forward and reverse implications
 from the same internally coded biconditional. -/
-private theorem biconditional_direction {m : Nat} {Γ : Context m} (zf : ZFContext.Evidence Γ) (back : Bool)
+theorem biconditional_direction {m : Nat} {Γ : Context m} (zf : ZFContext.Evidence Γ) (back : Bool)
     (w z b A B E I : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (ha : Derives Γ (formulaCode w A z b)) (hb : Derives Γ (formulaCode w B z b))
     (eqn : Derives Γ (binaryCode 3 w A B E))

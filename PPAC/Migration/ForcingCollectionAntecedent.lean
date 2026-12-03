@@ -210,7 +210,7 @@ theorem initialFields_rename {k m l} (R : Formula (k+2)) (H : Formula (k+1))
     (w z f j a a₁ a₂ first second src pinned : Fin m) (v : Fin 11 → Fin m) (r : Fin m → Fin l) :
     (initialFields R H w z f j a a₁ a₂ first second src pinned v).rename r =
       initialFields R H (r w) (r z) (r f) (r j) (r a) (r a₁) (r a₂) (r first) (r second) (r src) (r pinned) (r ∘ v) := by
-  simp only [initialFields, Formula.rename, children_rename, graph_rename, ForcingSchemaSeparation.parentInputs_map,
+  simp only [initialFields, Formula.rename, children_rename, graph_rename,
     SyntaxLogicalSyntax.binaryCode_rename, SyntaxLogicalSyntax.singleCode_rename, ForcingCodeRecursion.compiled_rename, Function.comp_apply]
   rw [← ForcingSchemaSeparation.parentInputs_map first second r]
   rfl

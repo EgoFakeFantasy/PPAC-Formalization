@@ -240,6 +240,33 @@ theorem with_raised_at_same_free {m} {Γ : Context m} (zf : ZFContext.Evidence �
   apply use e (s ∘ v) value zf₂ send _ sub root actual
   simpa only [e, rows, Function.comp_def, ForcingWeakenedImages.withBound_map] using raised
 
+/-- Use the actual index maps and a proof that the local guard implies
+the weakened old guard. This also applies to the condition openings. -/
+theorem with_raised_positive_under_guard {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    {w z a b T S f raw Q G B extra localGuard a' f' T' S' : Fin m} {im : Fin 10 → Fin m}
+    (query : Derives Γ (substituted w T S a f z b raw Q))
+    (positive : Derives Γ (implication check w z b G Q))
+    (prior : Derives Γ (ForcingWeakenedImages.data w a' f' z b B T' S' im))
+    (weak : Derives Γ (SyntaxWeakenFreeSyntax.weakened w z b B G extra))
+    (hz : Derives Γ (empty z)) (typed : Derives Γ (formulaCode w localGuard z B))
+    (support : Derives Γ (implication check w z B localGuard extra))
+    (out : Formula m) (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (images : Fin 10 → Fin l) (q : Fin l),
+      ZFContext.Evidence Δ → (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      images 2 = r (im 2) → images 3 = r (im 3) →
+      Derives Δ (ForcingWeakenedImages.data (r w) (r a) (r f) (r z) (r b) (r B) (r T) (r S) images) →
+      Derives Δ (substituted (r w) (images 8) (images 9) (r a) (r f) (r z) (r B) (r raw) q) →
+      Derives Δ (implication check (r w) (r z) (r B) (r localGuard) q) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  have hω := Derives.conjL (.conjL prior)
+  have extraType := SyntaxWeakenFreeOutput.target_type _ _ _ _ _ _ weak
+  refine with_raised_positive_on_maps zf query positive prior weak hz out ?_
+  intro l Δ r im₁ q zf₁ move bound free shifted sub root
+  have proof := ForcingRelationGuardProof.chain zf₁ check (r w) (r z) (r B) (r localGuard) (r extra) q
+    (of_eq (omega_rename _ r) (move hω)) (of_eq (empty_rename _ r) (move hz)) (of_eq (formulaCode_rename _ _ _ _ r) (move typed))
+    (of_eq (formulaCode_rename _ _ _ _ r) (move extraType)) (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ sub)
+    (of_eq (implication_rename _ _ _ _ _ _ r) (move support)) root
+  exact use r im₁ q zf₁ move bound free shifted sub proof
+
 /-- Keep the same Y-law available when another existential extends the local
 scope. Reuse its two image maps even though the source tables differ. -/
 theorem with_raised_positive_query {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
@@ -259,13 +286,7 @@ theorem with_raised_positive_query {m} {Γ : Context m} (zf : ZFContext.Evidence
   have hω := Derives.conjL (.conjL prior)
   have extra := SyntaxWeakenFreeOutput.target_type _ _ _ _ _ _ g.weakened
   have left := ForcingRelationGuardProof.project zf check false _ _ _ _ _ _ hω hz extra bodyType g.typed g.joined
-  refine with_raised_positive_on_maps zf query positive prior g.weakened hz out ?_
-  intro l Δ r im₁ q zf₁ move bound free shifted sub root
-  have proof := ForcingRelationGuardProof.chain zf₁ check (r w) (r z) (r B) (r g.localGuard) (r g.extra) q
-    (of_eq (omega_rename _ r) (move hω)) (of_eq (empty_rename _ r) (move hz)) (of_eq (formulaCode_rename _ _ _ _ r) (move g.typed))
-    (of_eq (formulaCode_rename _ _ _ _ r) (move extra)) (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ sub)
-    (of_eq (implication_rename _ _ _ _ _ _ r) (move left)) root
-  exact use r im₁ q zf₁ move bound free shifted sub proof
+  exact with_raised_positive_under_guard zf query positive prior g.weakened hz g.typed left out use
 
 theorem FamilyLaw.with_raised {point : Expr 3} {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     {w z a b T S first second raw Q G B body a' f' T' S' : Fin m} {im : Fin 10 → Fin m}
@@ -403,25 +424,29 @@ theorem FamilyLaw.subset_at_query {m} {Γ : Context m} {w z a b T S matrix copy 
     (of_eq (empty_rename _ g) (done_ hz)) (of_eq (environmentNat_rename _ _ _ g) (done_ law.inputs))
     (SyntaxWeakenFreeOutput.target_type _ _ _ _ _ _ weak) pointAt subAtBody queryX queryY positive
 
+/-- Both directions of the actual filter equation at one given term. -/
+def AtFilterPoint {m} (Γ : Context m) (w z b a T S matrix copy G element : Fin m) :=
+    ∀ out : Formula m, (∀ {k} {Θ : Context k} (s : Fin m → Fin k) (next table raw Q : Fin k) (env : Fin 3 → Fin k),
+      ZFContext.Evidence Θ → (∀ {J}, Derives Γ J → Derives Θ (J.rename s)) →
+      env = ForcingSchemaSeparation.ParentInputs (s matrix) (s copy) →
+      Derives Θ (successor next (s a)) →
+      Derives Θ (StructuralListSyntax.consCode (s w) (s element) (s T) table) →
+      ∀ v : Reading Θ 3 ForcingFilterAssignment.pointEquation env (s w) (s z) (s b) next table (s S) raw Q,
+      ∀ p : Reading Θ 0 (rightOf ForcingFilterAssignment.pointEquation) env (s w) (s z) (s b) next table (s S) v.rightRaw v.right,
+      Derives Θ ((formulaCode (s w) Q (s z) (s b)).conj (implication check (s w) (s z) (s b) (s G) Q)) →
+      (∀ H : Fin k, Derives Θ (formulaCode (s w) H (s z) (s b)) →
+        Derives Θ (implication check (s w) (s z) (s b) H (s G)) →
+        (Derives Θ (implication check (s w) (s z) (s b) H v.left) ↔
+         Derives Θ (implication check (s w) (s z) (s b) H p.left) ∧
+         Derives Θ (implication check (s w) (s z) (s b) H p.right))) →
+      Derives Θ (out.rename s)) → Derives Γ out
+
 /-- For an arbitrary element term, retain its actual table and both
 implications from the ground filtered-set equation. -/
 def FilterPointReads {m} (Γ : Context m) (w z b a T S matrix copy G : Fin m) :=
   ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (element : Fin l), ZFContext.Evidence Δ →
     (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) → Derives Δ (SyntaxTermSyntax.term (r w) (r z) (r b) element) →
-    ∀ out : Formula l, (∀ {k} {Θ : Context k} (s : Fin l → Fin k) (next table raw Q : Fin k) (env : Fin 3 → Fin k),
-      ZFContext.Evidence Θ → (∀ {J}, Derives Δ J → Derives Θ (J.rename s)) →
-      env = ForcingSchemaSeparation.ParentInputs (s (r matrix)) (s (r copy)) →
-      Derives Θ (successor next (s (r a))) →
-      Derives Θ (StructuralListSyntax.consCode (s (r w)) (s element) (s (r T)) table) →
-      ∀ v : Reading Θ 3 ForcingFilterAssignment.pointEquation env (s (r w)) (s (r z)) (s (r b)) next table (s (r S)) raw Q,
-      ∀ p : Reading Θ 0 (rightOf ForcingFilterAssignment.pointEquation) env (s (r w)) (s (r z)) (s (r b)) next table (s (r S)) v.rightRaw v.right,
-      Derives Θ (InternalProofCurry.result check (s (r w)) (s (r z)) (s (r b)) (s (r G)) v.left p.left) →
-      (∀ H : Fin k, Derives Θ (formulaCode (s (r w)) H (s (r z)) (s (r b))) →
-        Derives Θ (implication check (s (r w)) (s (r z)) (s (r b)) H (s (r G))) →
-        (Derives Θ (implication check (s (r w)) (s (r z)) (s (r b)) H v.left) ↔
-         Derives Θ (implication check (s (r w)) (s (r z)) (s (r b)) H p.left) ∧
-         Derives Θ (implication check (s (r w)) (s (r z)) (s (r b)) H p.right))) →
-      Derives Θ (out.rename s)) → Derives Δ out
+    AtFilterPoint Δ (r w) (r z) (r b) (r a) (r T) (r S) (r matrix) (r copy) (r G) element
 
 theorem FamilyLaw.filter_point_reads {m} {Γ : Context m} {w z a b T S matrix copy raw Q G : Fin m}
     (law : FamilyLaw Γ w z a b T S matrix copy raw Q G ForcingFilterAssignment.pointEquation)
@@ -446,11 +471,9 @@ theorem FamilyLaw.filter_point_reads {m} {Γ : Context m} {w z a b T S matrix co
   apply of_eq (rename_comp out s t).symm
   refine use u (t v.next) (t v.table) (t v.raw) (t v.Q) (t ∘ env) zf₂ pass
     (ForcingSchemaSeparation.parentInputs_map _ _ t) (of_eq (successor_rename _ _ t) (lift v.succ_))
-    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ t) (lift v.cons)) v' pair ?_ ?_
-  · exact ForcingCollectionPoint.filter_subset_point zf₂ v' pair (of_eq (omega_rename _ e) (send hw))
-      (of_eq (empty_rename _ e) (send hz)) (of_eq (formulaCode_rename _ _ _ _ e) (send hG))
-      (of_eq (formulaCode_rename _ _ _ _ t) (lift (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ v.query)))
-      (of_eq (implication_rename _ _ _ _ _ _ t) (lift v.positive))
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ t) (lift v.cons)) v' pair
+    (.conjI (of_eq (formulaCode_rename _ _ _ _ t) (lift (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ v.query)))
+      (of_eq (implication_rename _ _ _ _ _ _ t) (lift v.positive))) ?_
   intro H tH toG
   have omega' := of_eq (omega_rename _ e) (send hw)
   have zero' := of_eq (empty_rename _ e) (send hz)
@@ -711,6 +734,19 @@ private theorem refute_positive {m} {Γ : Context m} (zf : ZFContext.Evidence Γ
   have pass {F : Formula m} (p : Derives Γ F) := of_eq (rename_comp F r s) (lift (move p))
   exact use e zf₂ pass ⟨s one, s scope, s term, s ∘ images, s ∘ outputs,
     of_eq (ForcingFreshParentOpening.quantifiedData_rename _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ s) (lift opened), guard⟩
+
+-- Separation uses the same positive opening on its ground predicate.
+theorem refute_positive_at_code {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) {w z a next b T S raw body Q G Bot : Fin m}
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (succ_ : Derives Γ (successor next a))
+    (head : Derives Γ (SyntaxLogicalSyntax.singleCode 10 w body raw))
+    (query : Derives Γ (substituted w T S a z z b raw Q)) (hG : Derives Γ (formulaCode w G z b))
+    (pos : Derives Γ (implication check w z b G Q)) (bottom : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      ∀ v : PositiveOpening Δ (r w) (r z) (r a) (r next) (r b) (r T) (r S) (r raw) (r body) (r Q) (r G),
+        Derives Δ (implication check (r w) (r z) v.scope v.guard.localGuard (r Bot))) :
+    Derives Γ (implication check w z b G Bot) :=
+  refute_positive zf hw hz succ_ head query hG pos bottom use
 
 theorem PositiveOpening.head_field {m} {Γ : Context m} {w z a next b T S raw body Q G : Fin m}
     (o : PositiveOpening Γ w z a next b T S raw body Q G) (zf : ZFContext.Evidence Γ) :

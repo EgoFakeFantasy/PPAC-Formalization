@@ -14,7 +14,7 @@ open ObjectTreeTemplate (Template)
 open InternalProofConjunction (proved proved_rename modus_ponens)
 set_option maxRecDepth 16384
 
-private theorem imp_graph {n m} {Γ : Context m} (t u : Template n) (w X Y Q : Fin m) (env : Fin n → Fin m)
+theorem imp_graph {n m} {Γ : Context m} (t u : Template n) (w X Y Q : Fin m) (env : Fin n → Fin m)
     (hx : Derives Γ (graph t.expr w env X)) (hy : Derives Γ (graph u.expr w env Y))
     (hc : Derives Γ (SyntaxNodeSyntax.constructor 2 7 w (SyntaxAtomSyntax.two X Y) Q)) :
     Derives Γ (graph (Template.binary 7 t u).expr w env Q) := by

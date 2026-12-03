@@ -901,6 +901,24 @@ theorem background_after_opening_at_maps {m sourceWidth targetWidth} {Γ : Conte
     (of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ _ r) (move ground)) inside oldField
   exact .impE (.conjL first) (.conjI inside newField)
 
+/-- Matching tables use the same renaming for a bound operand and its
+flattened free slot. -/
+theorem bound_operand_after_opening {m targetWidth} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    {w z b B a f n j T base U S index : Fin m} {u : Nat} (v : Fin targetWidth) {left right : Fin 10 → Fin m}
+    (ground : Derives Γ (ForcingWeakenedImages.data w a f z b B T base left))
+    (orbit : Derives Γ (ForcingWeakenedImages.data w n j z b B U S right))
+    (boundMap : Derives Γ (.equal (left 2) (right 2))) (freeMap : Derives Γ (.equal (left 3) (right 3)))
+    (hj : Derives Γ (SyntaxNumeralSyntax.numeral targetWidth j)) (num : Derives Γ (SyntaxNumeralSyntax.numeral u index))
+    (atIndex : Derives Γ (.mem index a)) (source : Derives Γ (ForcingAtomicMonoImages.route u v.val w T S)) :
+    Derives Γ (ForcingAtomicMonoImages.route u v.val w (left 8) (right 9)) := by
+  refine route_to_open_free_field (v := v) zf orbit boundMap freeMap hj source ?_
+  intro l Δ r zf₁ move i x y hi oldField newField
+  have same := SyntaxNumerals.unique zf₁ u (r index) i (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move num)) hi
+  have inside : Derives Δ (.mem i (r a)) := mem_subst same (move atIndex)
+  have first := ForcingWeakenedImages.bound_field_iff zf₁ _ _ _ _ _ _ _ _ _ _ y (r ∘ left)
+    (of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ _ r) (move ground)) inside oldField
+  exact .impE (.conjL first) (.conjI inside newField)
+
 /-- A named bound operand and the canonical σ parameter undergo the same
 term renaming, even though they occupy different lists. -/
 theorem bound_name_after_opening {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
@@ -910,14 +928,8 @@ theorem bound_name_after_opening {m} {Γ : Context m} (zf : ZFContext.Evidence �
     (boundMap : Derives Γ (.equal (left 2) (right 2))) (freeMap : Derives Γ (.equal (left 3) (right 3)))
     (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 j)) (num : Derives Γ (SyntaxNumeralSyntax.numeral u index))
     (atIndex : Derives Γ (.mem index a)) (source : Derives Γ (ForcingAtomicMonoImages.route u 40 w T S)) :
-    Derives Γ (ForcingAtomicMonoImages.route u 40 w (left 8) (right 9)) := by
-  refine route_to_open_free_field (v := 40) zf orbit boundMap freeMap hj source ?_
-  intro l Δ r zf₁ move i x y hi oldField newField
-  have same := SyntaxNumerals.unique zf₁ u (r index) i (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move num)) hi
-  have inside : Derives Δ (.mem i (r a)) := mem_subst same (move atIndex)
-  have first := ForcingWeakenedImages.bound_field_iff zf₁ _ _ _ _ _ _ _ _ _ _ y (r ∘ left)
-    (of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ _ r) (move ground)) inside oldField
-  exact .impE (.conjL first) (.conjI inside newField)
+    Derives Γ (ForcingAtomicMonoImages.route u 40 w (left 8) (right 9)) :=
+  bound_operand_after_opening zf 40 ground orbit boundMap freeMap hj num atIndex source
 
 private theorem background_after_opening {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     {w z b B a f n j T base U S : Fin m} {left right : Fin 10 → Fin m}
@@ -2489,6 +2501,13 @@ private theorem exBody_quote {n bs fs} (v : Fin n → Syntax.Tm bs fs) (F : Form
 private theorem right_quote {n bs fs} (v : Fin n → Syntax.Tm bs fs) (F : Formula n) :
     impSide (Syntax.formula v F) true = Syntax.formula v (sourceRight F) := by cases F <;> rfl
 
+private def sourceAnte {n} : Formula n → Formula n
+  | .imp p _ => p
+  | _ => .bot
+
+private theorem ante_quote {n bs fs} (v : Fin n → Syntax.Tm bs fs) (F : Formula n) :
+    impSide (Syntax.formula v F) false = Syntax.formula v (sourceAnte F) := by cases F <;> rfl
+
 private theorem side_quote {n bs fs} (v : Fin n → Syntax.Tm bs fs) (F : Formula n) (right : Bool) :
     andSide (Syntax.formula v F) right = Syntax.formula v (sourceSide right F) := by cases F <;> cases right <;> rfl
 
@@ -2531,19 +2550,220 @@ private abbrev separationLayers := andSide productTraceMatrix true
 def separationWitnessBound := andSide separationLayers false
 def separationLayerRules := andSide separationLayers true
 
+abbrev separationCover := quotedMatrix (ForcingSeparationConstructible.coversEntries 40 33 41)
+abbrev separationParent := quotedMatrix ForcingSeparationConstructible.productParent
+abbrev separationCoverWithParent : PureSyntaxQuotation.Fm [.set] (fo_bound_context 41) :=
+  .conj separationCover separationParent
+
 structure SeparationProductFacts {m} (Γ : Context m) (w z j b a T S G : Fin m) where
   inside : IndexQuery Γ (andSide (andSide productMatrix false) false) w z j b a T S G
   entries : IndexQuery Γ (quotedMatrix (ForcingSeparationConstructible.productEntries 33 40 41)) w z j b a T S G
-  covers : IndexQuery Γ (quotedMatrix (ForcingSeparationConstructible.coversEntries 40 33 41)) w z j b a T S G
+  covers : IndexQuery Γ separationCoverWithParent w z j b a T S G
   trace : IndexQuery Γ separationTrace w z j b a T S G
   witnessBound : IndexQuery Γ separationWitnessBound w z j b a T S G
   layerRules : IndexQuery Γ separationLayerRules w z j b a T S G
 
+private abbrev separationCoverage := allBody (allBody (allBody
+  (quotedMatrix (ForcingSeparationConstructible.coversEntries 40 33 41))))
+private abbrev coverageAfterEdge := impSide separationCoverage true
+private abbrev coverageAfterCondition := impSide coverageAfterEdge true
+abbrev separationProductMember := impSide coverageAfterCondition true
+
+def separationProductPremise (i : Fin 3) :
+    PureSyntaxQuotation.Fm (fo_bound_context 4) (fo_bound_context 41) :=
+  Fin.cases (impSide separationCoverage false)
+    (fun j => Fin.cases (impSide coverageAfterEdge false) (fun _ => impSide coverageAfterCondition false) j) i
+
+def productPremiseFormula (i : Fin 3) : Formula 3 :=
+  Fin.cases (GraphSyntax.hasEdge 0 1)
+    (fun j => Fin.cases (.mem 0 1) (fun _ => PairSyntax.ordered 0 1 2) j) i
+
+private def productPremiseSlots (i : Fin 3) : Fin 3 → Fin 45 :=
+  let child := (Fin.last 42).castSucc.castSucc
+  let condition := (Fin.last 43).castSucc
+  let pair := Fin.last 44
+  let freeSlot := fun k : Fin 41 => k.castSucc.castSucc.castSucc.castSucc
+  Fin.cases (fun j => Fin.cases (freeSlot 40) (SyntaxAtomSyntax.two child pair) j)
+    (fun j => Fin.cases (fun k => Fin.cases condition (SyntaxAtomSyntax.two (freeSlot 33) pair) k)
+      (fun _ k => Fin.cases pair (SyntaxAtomSyntax.two child condition) k) j) i
+
+def separationProductPremiseRoles (i : Fin 3) : Fin 3 → Syntax.Tm (fo_bound_context 4) (fo_bound_context 41) :=
+  let child : Syntax.Tm (fo_bound_context 4) (fo_bound_context 41) := .bvar (.there (.there .here))
+  let condition : Syntax.Tm (fo_bound_context 4) (fo_bound_context 41) := .bvar (.there .here)
+  let pair : Syntax.Tm (fo_bound_context 4) (fo_bound_context 41) := .bvar .here
+  let freeSlot (k : Fin 41) : Syntax.Tm (fo_bound_context 4) (fo_bound_context 41) :=
+    .fvar (YesMetaZFC.SetTheory.Definitional.Project.fo_bound_variable k)
+  Fin.cases (fun j => Fin.cases (freeSlot 40) (Source.SetLanguage.args2 child pair) j)
+    (fun j => Fin.cases (fun k => Fin.cases condition (Source.SetLanguage.args2 (freeSlot 33) pair) k)
+      (fun _ k => Fin.cases pair (Source.SetLanguage.args2 child condition) k) j) i
+
+private theorem separation_product_role_eq (i : Fin 3) :
+    entryVariables 41 4 ∘ productPremiseSlots i = separationProductPremiseRoles i := by
+  funext j
+  refine Fin.cases ?_ (fun k => Fin.cases ?_ (fun v => Fin.cases ?_ (fun n => n.elim0) v) k) i <;>
+    refine Fin.cases ?_ (fun k => Fin.cases ?_ (fun v => Fin.cases ?_ (fun n => n.elim0) v) k) j <;>
+    simp only [Function.comp_apply, productPremiseSlots, separationProductPremiseRoles,
+      Fin.cases_zero, Fin.cases_succ, SyntaxAtomSyntax.two, Source.SetLanguage.args2, entryVariables, Syntax.lift,
+      Fin.lastCases_castSucc, Fin.lastCases_last] <;> rfl
+
+theorem separationProductPremise_quotation (i : Fin 3) :
+    separationProductPremise i = Syntax.formula (separationProductPremiseRoles i) (productPremiseFormula i) := by
+  have transport (j : Fin 3) (F : Formula 45)
+      (same : F = (productPremiseFormula j).rename (productPremiseSlots j)) :
+      Syntax.formula (entryVariables 41 4) F =
+        Syntax.formula (separationProductPremiseRoles j) (productPremiseFormula j) :=
+    (congrArg (fun body => Syntax.formula (entryVariables 41 4) body) same).trans
+      ((Syntax.rename (entryVariables 41 4) (productPremiseSlots j) (productPremiseFormula j)).trans
+        (congrArg (fun roles => Syntax.formula roles (productPremiseFormula j)) (separation_product_role_eq j)))
+  refine Fin.cases ?_ (fun j => Fin.cases ?_ (fun k => Fin.cases ?_ (fun v => v.elim0) k) j) i <;>
+    simp only [separationProductPremise, Fin.cases_zero, Fin.cases_succ, coverageAfterEdge,
+      coverageAfterCondition, separationCoverage, quotedMatrix, allBody_quote, right_quote, ante_quote,
+      ForcingSeparationConstructible.coversEntries, sourceAll, sourceRight, sourceAnte]
+  case refine_1 =>
+    apply transport (0 : Fin 3)
+    simp only [productPremiseFormula, productPremiseSlots, Fin.cases_zero, GraphSyntax.hasEdge_rename] <;> rfl
+  case refine_2 =>
+    apply transport ((0 : Fin 2).succ)
+    simp only [productPremiseFormula, productPremiseSlots, Fin.cases_zero, Fin.cases_succ, Source.Formula.rename] <;> rfl
+  case refine_3 =>
+    apply transport ((0 : Fin 1).succ.succ)
+    simp only [productPremiseFormula, productPremiseSlots, Fin.cases_zero, Fin.cases_succ, PairSyntax.ordered_rename] <;> rfl
+
+/-- Discharge the next antecedent on the very table used by the implication. -/
+private theorem IndexQuery.with_consequent {bs fs : PureSyntaxQuotation.Ctx} {L R : PureSyntaxQuotation.Fm bs fs}
+    {m} {Γ : Context m} {w z j b a T S G : Fin m}
+    (q : IndexQuery Γ (.imp L R) w z j b a T S G)
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (typed : Derives Γ (formulaCode w G z b)) (out : Formula m)
+    (premise : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (x X : Fin l), ZFContext.Evidence Δ →
+      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (PureQuotationSyntax.formula L (r w) x) →
+      Derives Δ (substituted (r w) (r T) (r S) (r a) (r j) (r z) (r b) x X) →
+      Derives Δ (implication (OriginalAxiomCodeTest.test false) (r w) (r z) (r b) (r G) X))
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
+      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      IndexQuery Δ R (r w) (r z) (r j) (r b) (r a) (r T) (r S) (r G) → Derives Δ (out.rename r)) :
+    Derives Γ out := by
+  refine ForcingSeparationConstructible.with_quoted_binary_fields zf true L R _ _ _ _ _ _ _ _ _ hw
+    q.quote q.query out ?_
+  intro l Δ r x y X Y zf₁ move left right parts
+  have leftQuery := Derives.conjL (.conjR parts)
+  have rightQuery := Derives.conjR (.conjR parts)
+  have proof := ForcingDensityGuards.apply_under_background zf₁ (r w) (r z) (r b) (r G) X Y (r q.result)
+    (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+    (of_eq (formulaCode_rename _ _ _ _ r) (move typed))
+    (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ leftQuery)
+    (SyntaxMixedFormulaJudgment.target_type _ _ _ _ _ _ _ _ _ rightQuery) (.conjL parts)
+    (premise r x X zf₁ move left leftQuery) (of_eq (implication_rename _ _ _ _ _ _ r) (move q.positive))
+  exact use r zf₁ move ⟨y, Y, right, rightQuery, proof⟩
+
+/-- Read membership of the same pair in the actual candidate product.
+The three premises use the tables from the original universal instances. -/
+theorem IndexQuery.with_separation_member_at_pair {m} {Γ : Context m}
+    {w z j b a T S G child cond pair product sym : Fin m} (cover : IndexQuery Γ separationCover w z j b a T S G)
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (typed : Derives Γ (formulaCode w G z b))
+    (childTerm : Derives Γ (SyntaxTermSyntax.term w z b child))
+    (condTerm : Derives Γ (SyntaxTermSyntax.term w z b cond))
+    (pairTerm : Derives Γ (SyntaxTermSyntax.term w z b pair))
+    (one : Derives Γ (SyntaxNumeralSyntax.numeral 1 a))
+    (symbol : Derives Γ (SyntaxAtomSyntax.zeroScalar w sym))
+    (baseProduct : Derives Γ (StructuralListFieldSyntax.field w T z product))
+    (out : Formula m)
+    (premise : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (A B C D E F : Fin l),
+      ZFContext.Evidence Δ → (∀ {H}, Derives Γ H → Derives Δ (H.rename r)) →
+      Derives Δ (successor A (r a)) → Derives Δ (successor B A) → Derives Δ (successor C B) →
+      Derives Δ (StructuralListSyntax.consCode (r w) (r child) (r T) D) →
+      Derives Δ (StructuralListSyntax.consCode (r w) (r cond) D E) →
+      Derives Δ (StructuralListSyntax.consCode (r w) (r pair) E F) →
+      ∀ (i : Fin 3) (x X : Fin l), Derives Δ (PureQuotationSyntax.formula (separationProductPremise i) (r w) x) →
+      Derives Δ (substituted (r w) F (r S) C (r j) (r z) (r b) x X) →
+      Derives Δ (implication (OriginalAxiomCodeTest.test false) (r w) (r z) (r b) (r G) X))
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (C F : Fin l), ZFContext.Evidence Δ →
+      (∀ {H}, Derives Γ H → Derives Δ (H.rename r)) →
+      ∀ member : IndexQuery Δ separationProductMember (r w) (r z) (r j) (r b) C F (r S) (r G),
+      Derives Δ (SyntaxAtomSyntax.memberCode (r w) (r sym) (r pair) (r product) member.result) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine with_three_guarded_terms (separationProductPremise 0) coverageAfterEdge zf hw hz typed childTerm condTerm
+    pairTerm cover.quote cover.query cover.positive out ?_
+  intro l Δ r A B D E zf₁ move succA succB first second c
+  let C := c.next
+  let F := c.table
+  have discharge : ∀ {k} {Θ : Context k} (s : Fin l → Fin k) (i : Fin 3) (x X : Fin k),
+      ZFContext.Evidence Θ → (∀ {H}, Derives Δ H → Derives Θ (H.rename s)) →
+      Derives Θ (PureQuotationSyntax.formula (separationProductPremise i) (s (r w)) x) →
+      Derives Θ (substituted (s (r w)) (s F) (s (r S)) (s C) (s (r j)) (s (r z)) (s (r b)) x X) →
+      Derives Θ (implication (OriginalAxiomCodeTest.test false) (s (r w)) (s (r z)) (s (r b)) (s (r G)) X) := by
+    intro k Θ s i x X zf₂ up quote query
+    have keep {H : Formula m} (h : Derives Γ H) := of_eq (rename_comp H r s) (up (move h))
+    exact premise (s ∘ r) (s A) (s B) (s C) (s D) (s E) (s F) zf₂ keep
+      (of_eq (successor_rename _ _ s) (up succA)) (of_eq (successor_rename _ _ s) (up succB))
+      (of_eq (successor_rename _ _ s) (up c.succ_))
+      (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (up first))
+      (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (up second))
+      (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (up c.cons)) i x X quote query
+  have wt := of_eq (omega_rename _ r) (move hw)
+  have zt := of_eq (empty_rename _ r) (move hz)
+  have gt := of_eq (formulaCode_rename _ _ _ _ r) (move typed)
+  have edge := discharge id 0 _ _ zf₁ (fun h => of_eq (Reverse.source_rename_id _).symm h) c.left (.conjL (.conjR c.parts))
+  let afterEdge : IndexQuery Δ (.imp (separationProductPremise 1) coverageAfterCondition)
+      (r w) (r z) (r j) (r b) C F (r S) (r G) :=
+    ⟨c.rawB, c.consequent, c.right, .conjR (.conjR c.parts), c.apply_at zf₁ wt zt gt edge⟩
+  refine afterEdge.with_consequent zf₁ wt zt gt (out.rename r) (fun s x X hZ lift => discharge s 1 x X hZ lift) ?_
+  intro k Θ s zf₂ step afterCondition
+  let afterCondition' : IndexQuery Θ (.imp (separationProductPremise 2) separationProductMember)
+      (s (r w)) (s (r z)) (s (r j)) (s (r b)) (s C) (s F) (s (r S)) (s (r G)) := afterCondition
+  let e := s ∘ r
+  have pass {H : Formula m} (pr : Derives Γ H) := of_eq (rename_comp H r s) (step (move pr))
+  apply of_eq (rename_comp out r s).symm
+  refine afterCondition'.with_consequent zf₂ (of_eq (omega_rename _ e) (pass hw))
+    (of_eq (empty_rename _ e) (pass hz)) (of_eq (formulaCode_rename _ _ _ _ e) (pass typed)) (out.rename e) ?_ ?_
+  · intro n Ξ t x X zf₃ lift
+    exact discharge (t ∘ s) 2 x X zf₃ (fun h => of_eq (rename_comp _ s t) (lift (step h)))
+  · intro n Ξ t zf₃ lift member
+    let u := t ∘ s
+    let ρ := u ∘ r
+    have transport {H : Formula l} (h : Derives Δ H) := of_eq (rename_comp H s t) (lift (step h))
+    have keep {H : Formula m} (h : Derives Γ H) := of_eq (rename_comp H r u) (transport (move h))
+    have hw' := of_eq (omega_rename _ ρ) (keep hw)
+    have hz' := of_eq (empty_rename _ ρ) (keep hz)
+    have one' := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ ρ) (keep one)
+    have nextA := of_eq (successor_rename _ _ u) (transport succA)
+    have nextB := of_eq (successor_rename _ _ u) (transport succB)
+    have two := SyntaxNumeralSyntax.intro_succ 1 _ _ one' nextA
+    have three := SyntaxNumeralSyntax.intro_succ 2 _ _ two nextB
+    have consAt {x y z : Fin l} (h : Derives Δ (StructuralListSyntax.consCode (r w) x y z)) :=
+      of_eq (StructuralListSyntax.consCode_rename _ _ _ _ u) (transport h)
+    have first' := consAt first
+    have second' := consAt second
+    have third' := consAt c.cons
+    have baseAt := of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ ρ) (keep baseProduct)
+    have lists := Derives.conjL (SyntaxMixedFormulaJudgment.legal _ _ _ _ _ _ _ _ _ cover.query)
+    have baseNat : Derives Γ (.mem T w) := .conjL (.conjL (.conjR (.conjR (.conjL lists))))
+    have childNat := SyntaxTerms.range zf₃ _ _ _ _ hw' (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ ρ) (keep childTerm))
+    have condNat := SyntaxTerms.range zf₃ _ _ _ _ hw' (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ ρ) (keep condTerm))
+    have pairNat := SyntaxTerms.range zf₃ _ _ _ _ hw' (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ ρ) (keep pairTerm))
+    have dNat := StructuralConsCore.range zf₃ _ _ _ _ hw' first'
+    have eNat := transport c.sourceTableNat
+    have inFirst := StructuralListFieldCons.successor_backward zf₃ _ _ _ _ _ _ _ hw' childNat (keep baseNat)
+      (SyntaxNumerals.range zf₃ 0 _ _ hw' hz') (ForcingCompilerQuotation.numeral_successor zf₃ 0 _ _ hz' one')
+      first' baseAt
+    have inSecond := StructuralListFieldCons.successor_backward zf₃ _ _ _ _ _ _ _ hw' condNat dNat
+      (SyntaxNumerals.range zf₃ 1 _ _ hw' one') nextA second' inFirst
+    have inFinal := StructuralListFieldCons.successor_backward zf₃ _ _ _ _ _ _ _ hw' pairNat eNat
+      (SyntaxNumerals.range zf₃ 2 _ _ hw' two) nextB third' inSecond
+    have atPair := StructuralListFieldCons.zero_value zf₃ _ _ _ _ _ hw' pairNat eNat third' hz'
+    have quoted : Derives Ξ (OriginalTreeQuotationSyntax.tree (ForcingCollectionPoint.boundMemberTree 3)
+        (ρ w) member.raw) := member.quote
+    have atom := ForcingCollectionPoint.quoted_bound_member_at zf₃ 3 hw' hz' three
+      (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ ρ) (keep symbol)) quoted member.query atPair inFinal
+    exact of_eq (rename_comp out e t).symm
+      (use (t ∘ e) (t (s C)) (t (s F)) zf₃ (fun h => of_eq (rename_comp _ e t) (lift (pass h))) member atom)
+
 private abbrev separationProductMatrix : PureSyntaxQuotation.Fm [YesMetaZFC.SetTheory.SetSort.set]
     (YesMetaZFC.SetTheory.Definitional.Project.fo_bound_context 41) := .conj (andSide productMatrix false)
   (.conj (quotedMatrix (ForcingSeparationConstructible.productEntries 33 40 41))
-    (.conj (quotedMatrix (ForcingSeparationConstructible.coversEntries 40 33 41))
-      (quotedMatrix ForcingSeparationConstructible.productTrace)))
+    (.conj separationCoverWithParent (quotedMatrix ForcingSeparationConstructible.productTrace)))
 
 private theorem split_separation_product {m} {Γ : Context m} {w z j b a T S G : Fin m}
     (pair : IndexQuery Γ separationProductMatrix w z j b a T S G) (zf : ZFContext.Evidence Γ)
@@ -2592,8 +2812,72 @@ private theorem split_separation_product {m} {Γ : Context m} {w z j b a T S G :
       ((entries.map v push).map y step).map x lift, (coverage.map y step).map x lift,
       comparison.map x lift, witnessBound, rules⟩)
 
-/-- In the scope of the actual filtered name, the product facts use the
-same raised tables. Their variable maps are those of the filter opening. -/
+def separationProductWithGraph : Formula 42 :=
+  ForcingSeparationConstructible.candidateProductBody.conj
+    (ForcingSeparationConstructible.candidateGraphWitness.conj ForcingSeparationConstructible.candidateRankWitnesses)
+
+abbrev separationGraph := quotedMatrix ForcingSeparationConstructible.candidateGraphWitness
+abbrev separationRanks := quotedMatrix ForcingSeparationConstructible.candidateRankWitnesses
+abbrev separationRankRule := quotedMatrix ForcingSeparationConstructible.candidateRankLayers
+
+private abbrev separationRankSeed := allBody separationRankRule
+abbrev separationRankContainsProduct := impSide separationRankSeed false
+private abbrev separationRankAfterProduct := impSide separationRankSeed true
+abbrev separationRankSeedInL := impSide separationRankAfterProduct false
+abbrev separationRankWitnesses := impSide separationRankAfterProduct true
+
+/-- Instantiate the rank rule at the actual seed term. The two seed premises
+and the resulting rank existential use the same extension of the product table. -/
+theorem IndexQuery.with_separation_rank_witnesses {m} {Γ : Context m}
+    {w z j b a T S G seed : Fin m} (ranks : IndexQuery Γ separationRankRule w z j b a T S G)
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (typed : Derives Γ (formulaCode w G z b)) (seedTerm : Derives Γ (SyntaxTermSyntax.term w z b seed))
+    (out : Formula m)
+    (containsProduct : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (A F x X : Fin l),
+      ZFContext.Evidence Δ → (∀ {H}, Derives Γ H → Derives Δ (H.rename r)) →
+      Derives Δ (successor A (r a)) → Derives Δ (StructuralListSyntax.consCode (r w) (r seed) (r T) F) →
+      Derives Δ (PureQuotationSyntax.formula separationRankContainsProduct (r w) x) →
+      Derives Δ (substituted (r w) F (r S) A (r j) (r z) (r b) x X) →
+      Derives Δ (implication (OriginalAxiomCodeTest.test false) (r w) (r z) (r b) (r G) X))
+    (constructible : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (A F x X : Fin l),
+      ZFContext.Evidence Δ → (∀ {H}, Derives Γ H → Derives Δ (H.rename r)) →
+      Derives Δ (successor A (r a)) → Derives Δ (StructuralListSyntax.consCode (r w) (r seed) (r T) F) →
+      Derives Δ (PureQuotationSyntax.formula separationRankSeedInL (r w) x) →
+      Derives Δ (substituted (r w) F (r S) A (r j) (r z) (r b) x X) →
+      Derives Δ (implication (OriginalAxiomCodeTest.test false) (r w) (r z) (r b) (r G) X))
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (A F : Fin l),
+      ZFContext.Evidence Δ → (∀ {H}, Derives Γ H → Derives Δ (H.rename r)) →
+      Derives Δ (successor A (r a)) → Derives Δ (StructuralListSyntax.consCode (r w) (r seed) (r T) F) →
+      IndexQuery Δ separationRankWitnesses (r w) (r z) (r j) (r b) A F (r S) (r G) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine with_orbit_clause separationRankContainsProduct separationRankAfterProduct zf hw hz typed seedTerm
+    ranks.quote ranks.query ranks.positive out ?_
+  intro l Δ r zf₁ move opened
+  have wt := of_eq (omega_rename _ r) (move hw)
+  have zero := of_eq (empty_rename _ r) (move hz)
+  have guard := of_eq (formulaCode_rename _ _ _ _ r) (move typed)
+  have contains := containsProduct r opened.next opened.table opened.rawA opened.ante zf₁ move
+    opened.succ_ opened.cons opened.left (.conjL (.conjR opened.parts))
+  let afterProduct : IndexQuery Δ (.imp separationRankSeedInL separationRankWitnesses)
+      (r w) (r z) (r j) (r b) opened.next opened.table (r S) (r G) :=
+    ⟨opened.rawB, opened.consequent, opened.right, .conjR (.conjR opened.parts),
+      opened.apply_at zf₁ wt zero guard contains⟩
+  refine afterProduct.with_consequent zf₁ wt zero guard (out.rename r) ?_ ?_
+  · intro k Θ s x X zf₂ up quote query
+    let e := s ∘ r
+    exact constructible e (s opened.next) (s opened.table) x X zf₂
+      (fun pr => of_eq (rename_comp _ r s) (up (move pr)))
+      (of_eq (successor_rename _ _ s) (up opened.succ_))
+      (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (up opened.cons)) quote query
+  · intro k Θ s zf₂ up witnesses
+    exact of_eq (rename_comp out r s).symm
+      (use (s ∘ r) (s opened.next) (s opened.table) zf₂
+        (fun pr => of_eq (rename_comp _ r s) (up (move pr)))
+        (of_eq (successor_rename _ _ s) (up opened.succ_))
+        (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (up opened.cons)) witnesses)
+
+/-- Open the graph and rank rules and the product facts under the same filtered-name
+guard, with the same raised bound and free tables. -/
 structure FilteredProductFacts {m} (Γ : Context m) (w z j b a T S B guard : Fin m)
     (filterImages : Fin 10 → Fin m) where
   images : Fin 10 → Fin m
@@ -2601,9 +2885,14 @@ structure FilteredProductFacts {m} (Γ : Context m) (w z j b a T S B guard : Fin
   free_eq : images 3 = filterImages 3
   shifted : Derives Γ (ForcingWeakenedImages.data w a j z b B T S images)
   facts : SeparationProductFacts Γ w z j B a (images 8) (images 9) guard
+  graph : IndexQuery Γ separationGraph w z j B a (images 8) (images 9) guard
+  ranks : IndexQuery Γ separationRanks w z j B a (images 8) (images 9) guard
 
+attribute [local irreducible] ForcingSeparationConstructible.candidateGraphWitness
+  ForcingSeparationConstructible.candidateRankWitnesses in
 theorem with_separation_product_facts {m} {Γ : Context m} {w z j b nil args raw Q G : Fin m}
-    (p : ProductWitness Γ w z j b nil args raw Q G) {arity next table params parent matrix result : Fin m}
+    (p : ProductWitness Γ w z j b nil args raw Q G (quotedMatrix separationProductWithGraph))
+    {arity next table params parent matrix result : Fin m}
     (o : ForcingCollectionFamilyOpening.PositiveOpening Γ w z arity next p.scope table params
       parent matrix result p.localGuard) (zf : ZFContext.Evidence Γ)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) (out : Formula m)
@@ -2612,17 +2901,37 @@ theorem with_separation_product_facts {m} {Γ : Context m} {w z j b nil args raw
       FilteredProductFacts Δ (r w) (r z) (r j) (r p.scope) (r p.one) (r (p.outputs 7)) (r (p.images 9))
         (r o.scope) (r o.guard.localGuard) (r ∘ o.images) → Derives Δ (out.rename r)) : Derives Γ out := by
   have opened := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ p.opened
-  let q : IndexQuery Γ separationProductMatrix w z j p.scope p.one (p.outputs 7) (p.images 9) p.localGuard :=
+  let q : IndexQuery Γ (.conj separationProductMatrix (.conj separationGraph separationRanks)) w z j p.scope p.one
+      (p.outputs 7) (p.images 9) p.localGuard :=
     ⟨p.matrix, p.outputs 8, p.quoted, opened.query, p.propertyProof⟩
   refine q.with_opening zf o out ?_
   intro l Δ r im zf₁ move heB heF shifted raised
-  refine split_separation_product raised zf₁ (of_eq (omega_rename _ r) (move hw))
-    (of_eq (empty_rename _ r) (move hz)) (of_eq (formulaCode_rename _ _ _ _ r) (move o.guard.typed)) (out.rename r) ?_
-  intro k Θ s zf₂ lift facts
+  have ω := of_eq (omega_rename _ r) (move hw)
+  have zero := of_eq (empty_rename _ r) (move hz)
+  have guard := of_eq (formulaCode_rename _ _ _ _ r) (move o.guard.typed)
+  refine raised.split zf₁ ω zero guard (out.rename r) ?_
+  intro k Θ s zf₂ lift description rules
   let e := s ∘ r
-  exact of_eq (rename_comp out r s).symm (use e zf₂ (fun pr => of_eq (rename_comp _ r s) (lift (move pr)))
-    ⟨s ∘ im, congrArg s heB, congrArg s heF,
-      of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ _ s) (lift shifted), facts⟩)
+  have pass {F : Formula m} (pr : Derives Γ F) := of_eq (rename_comp F r s) (lift (move pr))
+  refine of_eq (rename_comp out r s).symm ?_
+  refine rules.split zf₂ (of_eq (omega_rename _ e) (pass hw))
+    (of_eq (empty_rename _ e) (pass hz)) (of_eq (formulaCode_rename _ _ _ _ e) (pass o.guard.typed))
+    (out.rename e) ?_
+  intro n Ξ t zf₃ keep graph ranks
+  let ρ := t ∘ e
+  have send {F : Formula m} (pr : Derives Γ F) := of_eq (rename_comp F e t) (keep (pass pr))
+  have shifted' := of_eq (rename_comp _ s t) (keep (lift shifted))
+  refine of_eq (rename_comp out e t).symm ?_
+  refine split_separation_product (description.map t keep) zf₃ (of_eq (omega_rename _ ρ) (send hw))
+    (of_eq (empty_rename _ ρ) (send hz)) (of_eq (formulaCode_rename _ _ _ _ ρ) (send o.guard.typed))
+    (out.rename ρ) ?_
+  intro d Φ x zf₄ carry facts
+  let u := x ∘ t ∘ s
+  have actual := of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ _ u)
+    (of_eq (rename_comp _ (t ∘ s) x) (carry shifted'))
+  exact of_eq (rename_comp out ρ x).symm
+    (use (x ∘ ρ) zf₄ (fun pr => of_eq (rename_comp _ ρ x) (carry (send pr)))
+      ⟨u ∘ im, congrArg u heB, congrArg u heF, actual, facts, graph.map x carry, ranks.map x carry⟩)
 
 /-- Split the actual opened index witness once. Product membership, the seed
     guard equivalence, and the returned geometry use the very same index table. -/
@@ -2780,13 +3089,6 @@ private theorem seed_at_returned_slots (H : Formula 41) :
   have idx : slot (m := 42) 4 3 = Fin.last 45 := Fin.ext rfl
   simp only [returnedGuardBody, returnedSourceSlot, initialFreeSlot, Function.comp_def, p, child, eta, idx, old,
     Fin.lastCases_castSucc, Fin.lastCases_last]
-
-private def sourceAnte {n} : Formula n → Formula n
-  | .imp p _ => p
-  | _ => .bot
-
-private theorem ante_quote {n bs fs} (v : Fin n → Syntax.Tm bs fs) (F : Formula n) :
-    impSide (Syntax.formula v F) false = Syntax.formula v (sourceAnte F) := by cases F <;> rfl
 
 private theorem returned_guard_projection (order : Formula 42) (H : Formula 41) :
     let witness := fixedIndexWitness (ForcingCollectionEntry.denseWithInitial order H (ForcingCollectionEntry.initialIndexAt H))
@@ -3396,7 +3698,7 @@ theorem OrbitClause.with_membership {m} {Γ : Context m} {w z j b a T S G p : Fi
   intro l Δ r x y X Y zf₁ move _ right parts _ positive
   exact use r y Y zf₁ move right (.conjR (.conjR parts)) positive
 
-private theorem carrier_route {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) {w f j K D S : Fin m}
+theorem carrier_route {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) {w f j K D S : Fin m}
     (hw : Derives Γ (omega w)) (n40 : Derives Γ (SyntaxNumeralSyntax.numeral 40 K))
     (aligned : Derives Γ (ForcingPPLeaf.carrierAlignment w f j K D))
     (at33 : Derives Γ (ForcingAtomicMonoImages.route 33 33 w D S)) :
@@ -3421,7 +3723,7 @@ private theorem carrier_route {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) 
     (of_eq (ForcingAtomicMonoImages.route_rename _ _ _ _ _ e) (pass at33))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ t) (lift (.conjL fields))) ng source
 
-private theorem OrbitBackground.guard_routes {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+theorem OrbitBackground.guard_routes {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     {w z f j K b S D : Fin m} (bg : OrbitBackground Γ w z f j K b S)
     (hw : Derives Γ (omega w)) (n40 : Derives Γ (SyntaxNumeralSyntax.numeral 40 K))
     (same : Derives Γ (.equal D bg.base)) (i : Fin 42) :
@@ -5302,6 +5604,45 @@ theorem QuotedWitness.refute_next {bs fs : PureSyntaxQuotation.Ctx}
     Derives Γ (implication (OriginalAxiomCodeTest.test false) w z v.scope v.guard.localGuard Bot) := by
   have read := ForcingExistentialTransfer.read_opened false _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ v.opened
   exact with_quoted_witness body zf hw hz v.guard.typed bottom v.quote read.query v.guard.propertyProof use
+
+/-- The original product table, extended by its selected height and two ranks. -/
+structure SeparationRankOpenings {m} (Γ : Context m) (w z j b a T S raw result G : Fin m) where
+  height : QuotedWitness (exBody separationRanks) Γ w z j b a T S raw result G
+  ambient : QuotedWitness (exBody (exBody separationRanks)) Γ w z j height.scope height.next
+    (height.outputs 7) (height.images 9) height.matrix (height.outputs 8) height.guard.localGuard
+  small : QuotedWitness (exBody (exBody (exBody separationRanks))) Γ w z j ambient.scope ambient.next
+    (ambient.outputs 7) (ambient.images 9) ambient.matrix (ambient.outputs 8) ambient.guard.localGuard
+
+abbrev RefuteAtSeparationRanks {m} (Γ : Context m) (w z j b a T S G : Fin m) :=
+  ∀ {Bot : Fin m}, Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot) →
+    (∀ {l} {Δ : Context l} (r : Fin m → Fin l) (raw result : Fin l), ZFContext.Evidence Δ →
+      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      ∀ ranks : SeparationRankOpenings Δ (r w) (r z) (r j) (r b) (r a) (r T) (r S) raw result (r G),
+        Derives Δ (implication (OriginalAxiomCodeTest.test false) (r w) (r z)
+          ranks.small.scope ranks.small.guard.localGuard (r Bot))) →
+    Derives Γ (implication (OriginalAxiomCodeTest.test false) w z b G Bot)
+
+/-- Discharge the three existentials of the rank query under its checked guard. -/
+theorem IndexQuery.refute_at_separation_ranks {m} {Γ : Context m} {w z j b a T S G : Fin m}
+    (q : IndexQuery Γ separationRanks w z j b a T S G)
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (typed : Derives Γ (formulaCode w G z b)) : RefuteAtSeparationRanks Γ w z j b a T S G := by
+  intro Bot bottom use
+  refine with_quoted_witness (exBody separationRanks) zf hw hz typed bottom q.quote q.query q.positive ?_
+  intro l Δ r zf₁ move height
+  refine height.refute_next (body := exBody (exBody separationRanks)) zf₁
+    (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+    (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ r) (move bottom)) ?_
+  intro k Θ s zf₂ lift ambient
+  let e := s ∘ r
+  have pass {F : Formula m} (proof : Derives Γ F) := of_eq (rename_comp F r s) (lift (move proof))
+  refine ambient.refute_next (body := exBody (exBody (exBody separationRanks))) zf₂
+    (of_eq (omega_rename _ e) (pass hw)) (of_eq (empty_rename _ e) (pass hz))
+    (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ e) (pass bottom)) ?_
+  intro n Ξ t zf₃ step small
+  let u := t ∘ e
+  have keep {F : Formula m} (proof : Derives Γ F) := of_eq (rename_comp F e t) (step (pass proof))
+  exact use u (u q.raw) (u q.result) zf₃ keep ⟨(height.map s lift).map t step, ambient.map t step, small⟩
 
 /-- Discharge the admitted density clause by opening its five source
 existentials in order, retaining the scope and substitution of each one. -/
@@ -7513,6 +7854,92 @@ theorem ParameterOpening.parent {m} {Γ : Context m} {w z count b B params next 
   rw [← p.result]
   exact parentTuple_raised zf inc old p.run src
 
+set_option maxHeartbeats 1600000 in
+-- Recover the lifted head and its inherited suffix from the actual
+-- lifted cons list. Rebase the same operation to the old suffix.
+theorem with_raised_cons_table {m} {Γ : Context m}
+    (hZ : ZFContext.Evidence Γ) (w z a A f b d T Prefix S head : Fin m)
+    (v : Fin 10 → Fin m)
+    (hz : Derives Γ (empty z)) (hA : Derives Γ (successor A a))
+    (hT : Derives Γ (SyntaxMixedImageCodeSyntax.termList w a z b T))
+    (hh : Derives Γ (SyntaxTermSyntax.term w z b head))
+    (hc : Derives Γ (StructuralListSyntax.consCode w head T Prefix))
+    (hv : Derives Γ (ForcingWeakenedImages.data w A f z b d Prefix S v))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (H : Fin l) (rows : Fin 10 → Fin l),
+      ZFContext.Evidence Δ → (∀ {F : Formula m}, Derives Γ F → Derives Δ (F.rename r)) →
+      rows 2 = r (v 2) → rows 3 = r (v 3) → rows 9 = r (v 9) →
+      Derives Δ (SyntaxRenameTermSyntax.renamed (r w) (r (v 2)) (r (v 3)) (r z) (r b) (r z) (r d) (r head) H) →
+      Derives Δ (SyntaxTermSyntax.term (r w) (r z) (r d) H) →
+      Derives Δ (StructuralListSyntax.consCode (r w) H (rows 8) (r (v 8))) →
+      Derives Δ (ForcingWeakenedImages.data (r w) (r a) (r f) (r z) (r b) (r d) (r T) (r S) rows) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  have hw := Derives.conjL (.conjL hv)
+  have hZero := SyntaxIndexLiftOrder.zero_member hZ w a A z hw (.conjL hT) hA hz
+  have hOld := StructuralListFieldCons.zero_value hZ w head T Prefix z hw
+    (SyntaxTerms.range hZ w z b head hw hh) (.conjL (.conjL (.conjR (.conjR hT)))) hc hz
+  have hP := Derives.conjL (SyntaxMixedImageCodePairs.term_lists w (v 6) (v 7) A f z d (v 8) (v 9)
+    (.conjR (.conjR (.conjR (.conjR hv)))))
+  refine ForcingExistOrderOpening.with_successor_table hZ w a A z d (v 8) hw hA hP out ?_
+  intro l Δ r H Tail hZ1 lift hH hTail cons ht hList
+  have hData := of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ v r) (lift hv)
+  have hOld1 := of_eq (StructuralListFieldSyntax.field_rename _ _ _ _ r) (lift hOld)
+  have hField := StructuralListFieldCons.zero_value hZ1 (r w) H Tail (r (v 8)) (r z)
+    (of_eq (omega_rename _ r) (lift hw)) hH hTail cons (of_eq (empty_rename _ r) (lift hz))
+  have hRead := ForcingWeakenedImages.bound_field_iff hZ1 (r w) (r A) (r f) (r z) (r b) (r d)
+    (r Prefix) (r S) (r z) (r head) H (r ∘ v) hData (lift hZero) hOld1
+  have hRen := Derives.impE (.conjL hRead) (.conjI (lift hZero) hField)
+  have suffix := ForcingWeakenedImages.rebase_bound hZ1 (r w) (r A) (r a) (r f) (r z)
+    (r b) (r d) (r Prefix) (r S) (r T) (r ∘ v) hData
+    (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ r) (lift hT))
+  refine eliminate_objects hZ1 3 (fun s x => ForcingWeakenedImages.data (s (r w)) (s (r a)) (s (r f))
+    (s (r z)) (s (r b)) (s (r d)) (s (r T)) (s (r S))
+    (ForcingWeakenedImages.withBound (s ∘ r ∘ v) (x 0) (x 1) (x 2))) suffix (out.rename r) ?_
+  intro l1 Δ1 s x hZ2 move hSuffix
+  let e := s ∘ r
+  let cols := ForcingWeakenedImages.withBound (e ∘ v) (x 0) (x 1) (x 2)
+  have carry {F : Formula m} (hf : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (SourceAlgebra.rename_comp F r s) (move (lift hf))
+  have cons1 := of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s) (move cons)
+  have hHead1 := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ s) (move ht)
+  have suffixEq := ForcingWeakenedImages.bound_tail_agrees hZ2 (e w) (e a) (e A) (e f) (e z) (e b) (e d)
+    (e T) (e S) (e Prefix) (e S) (e head) (s H) (s Tail) cols (e ∘ v)
+    (of_eq (successor_rename _ _ e) (carry hA)) (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ e) (carry hh))
+    hHead1 (of_eq (SyntaxMixedImageCodeSyntax.termList_rename _ _ _ _ _ s) (move hList))
+    (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ e) (carry hc)) cons1 hSuffix
+    (of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ v e) (carry hv))
+  exact of_eq (SourceAlgebra.rename_comp out r s).symm (use e (s H) cols hZ2 carry rfl rfl rfl
+    (of_eq (SyntaxRenameTermSyntax.renamed_rename _ _ _ _ _ _ _ _ _ s) (move hRen)) hHead1
+    (StructuralListCodeFields.tail_subst (e w) (s H) (s Tail) (cols 8) (e (v 8)) (eq_symm suffixEq) cons1) hSuffix)
+
+set_option maxHeartbeats 1600000 in
+theorem parentPrefix_raised (k : Nat) {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    {ar : Fin (k+1) → Fin m} {w z count b B params next f names free : Fin m} {images : Fin 10 → Fin m}
+    (hz : Derives Γ (empty z)) (p : ParameterOpening Γ w z count b B params next)
+    (before : Derives Γ (parentPrefix k ar w z b count params names))
+    (run : Derives Γ (ForcingWeakenedImages.data w (ar 0) f z b B names free images)) :
+    Derives Γ (parentPrefix k ar w z B count next (images 8)) := by
+  induction k generalizing m with
+  | zero => exact .conjI (.conjL before) (p.parent zf (.conjL before) (.conjR before) run)
+  | succ k ih =>
+    let out := parentPrefix (k+1) ar w z B count next (images 8)
+    refine eliminate_objects zf 2 (fun r v => (successor (r (ar 0)) (r (ar 1))).conj
+      ((SyntaxTermSyntax.term (r w) (r z) (r b) (v 0)).conj ((SyntaxMixedImageCodeSyntax.termList (r w) (r (ar 1)) (r z) (r b) (v 1)).conj
+      ((StructuralListSyntax.consCode (r w) (v 0) (v 1) (r names)).conj
+      (parentPrefix k (fun i => r (ar i.succ)) (r w) (r z) (r b) (r count) (r params) (v 1)))))) before out ?_
+    intro l Δ r v zf₁ move pair
+    refine with_raised_cons_table zf₁ _ _ _ _ _ _ _ _ _ _ _ (r ∘ images) (of_eq (empty_rename _ r) (move hz))
+      (.conjL pair) (.conjL (.conjR (.conjR pair))) (.conjL (.conjR pair)) (.conjL (.conjR (.conjR (.conjR pair))))
+      (of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ _ r) (move run)) (out.rename r) ?_
+    intro d Θ s H rows zf₂ lift _ _ _ _ headType cell sub
+    let e := s ∘ r
+    have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (lift (move pr))
+    have prior := of_eq (parentPrefix_rename k _ _ _ _ _ _ _ s) (lift (.conjR (.conjR (.conjR (.conjR pair)))))
+    have lower := ih (ar := fun i => e (ar i.succ)) zf₂ (of_eq (empty_rename _ e) (pass hz)) (p.map e pass) prior sub
+    have list := Derives.conjL (SyntaxMixedImageCodePairs.term_lists _ _ _ _ _ _ _ _ _ (.conjR (.conjR (.conjR (.conjR sub)))))
+    exact of_eq (rename_comp out r s).symm (of_eq (parentPrefix_rename (k+1) _ _ _ _ _ _ _ e).symm
+      (parentPrefix_cons (of_eq (successor_rename _ _ s) (lift (.conjL pair))) headType list cell lower))
+
 /-- The original arities and formula codes attached to this collection instance. -/
 structure FamilyCodes (m : Nat) where
   count : Fin m
@@ -9354,8 +9781,9 @@ theorem diagonal_at_bound_name {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
     (of_eq (termList_rename _ _ _ _ _ e) (pass emptyTable)) cons))
 
 theorem LawBackground.at_product {m} {Γ : Context m} {w z f j K b args offset next width names nil raw Q G pred full : Fin m}
-    {gs : Fin 4 → Fin m} (h : LawBackground Γ w z f j K b args offset width names)
-    (p : ProductApplication Γ w z j b nil args raw Q G width pred full names nil gs (quotedMatrix indexProductBody))
+    {gs : Fin 4 → Fin m} {form : PureSyntaxQuotation.Fm [SetSort.set] (fo_bound_context 41)}
+    (h : LawBackground Γ w z f j K b args offset width names)
+    (p : ProductApplication Γ w z j b nil args raw Q G width pred full names nil gs form)
     (zf : ZFContext.Evidence Γ) (ho : Derives Γ (.mem offset w)) (step : Derives Γ (successor next offset))
     (hf : Derives Γ (SyntaxNumeralSyntax.numeral 42 f)) (hj : Derives Γ (SyntaxNumeralSyntax.numeral 41 j)) :
     LawBackground Γ w z f j K p.scope (p.images 9) next p.arity p.table := by

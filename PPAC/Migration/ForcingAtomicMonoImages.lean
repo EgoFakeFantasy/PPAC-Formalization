@@ -260,6 +260,69 @@ private theorem route_tail {m} {Γ : Context m} {w z b f S g L : Fin m} {xs : Li
     of_eq (congrArg (fun n => numeral (j+n) p) (List.length_map r).symm) hp
   exact (pref.map r lift).tail_field hZ1 (of_eq (omega_rename w r) (lift hw)) i p v hi hp' hv
 
+-- Preserve the old term list and expose every supplied head in its
+-- actual position of the new list.
+theorem with_fixed_term_prefix {m n k} {Γ : Context m} {w z b size prior : Fin m}
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (width : Derives Γ (numeral k size))
+    (args : Derives Γ (termList w size z b prior))
+    (head : Fin n → Fin m) (typedHead : ∀ i, Derives Γ (SyntaxTermSyntax.term w z b (head i)))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (a L : Fin l), ZFContext.Evidence Δ →
+      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (numeral (k+n) a) → Derives Δ (termList (r w) a (r z) (r b) L) →
+      (∀ (i : Fin n) (p : Fin l), Derives Δ (numeral i.val p) → Derives Δ (field (r w) L p (r (head i)))) →
+      (∀ i : Fin k, Derives Δ (route i.val (i.val+n) (r w) (r prior) L)) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine with_prefix zf w z b size prior (List.ofFn head) hw args ?_ out ?_
+  · intro h member
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp member
+    exact typedHead i
+  intro l Δ r a L zf₁ move prefix_
+  have wt := of_eq (omega_rename _ r) (move hw)
+  have len : ((List.ofFn head).map r).length = n := by simp only [List.length_map, List.length_ofFn]
+  have sizeAt := prefix_.length_numeral (of_eq (numeral_rename _ _ r) (move width))
+  refine use r a L zf₁ move (len ▸ sizeAt) prefix_.typed ?_ ?_
+  · intro i p numer
+    let j := Fin.cast len.symm i
+    simpa only [j, Fin.val_cast, Fin.getElem_fin, List.getElem_map, List.getElem_ofFn] using
+      prefix_.front zf₁ wt j p numer
+  · intro i
+    simpa only [len] using route_tail zf₁ wt prefix_ i.val
+
+/-- Extend the actual raised challenge table by the same filtered name
+and pair that occur in the membership proof. -/
+theorem with_pair_prefix_assignment {m} {Γ : Context m} {w z b width prior pair filtered one : Fin m}
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (h1 : Derives Γ (SyntaxNumeralSyntax.numeral 1 one))
+    (h48 : Derives Γ (SyntaxNumeralSyntax.numeral 48 width))
+    (args : Derives Γ (SyntaxMixedImageCodeSyntax.termList w width z b prior))
+    (pairType : Derives Γ (SyntaxTermSyntax.term w z b pair))
+    (filterType : Derives Γ (SyntaxTermSyntax.term w z b filtered))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (size flat : Fin l), ZFContext.Evidence Δ →
+      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (SyntaxNumeralSyntax.numeral 50 size) →
+      Derives Δ (SyntaxMixedImageCodeSyntax.termList (r w) size (r z) (r b) flat) →
+      Derives Δ (StructuralListFieldSyntax.field (r w) flat (r z) (r filtered)) →
+      Derives Δ (StructuralListFieldSyntax.field (r w) flat (r one) (r pair)) →
+      (∀ i : Fin 48, Derives Δ (route i.val (i.val+2) (r w) (r prior) flat)) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine with_prefix zf w z b width prior [filtered, pair] hw args ?_ out ?_
+  · intro term atHead
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at atHead
+    rcases atHead with rfl | rfl
+    · exact filterType
+    · exact pairType
+  intro l Δ r size flat zf₁ move pref
+  have omega' := of_eq (omega_rename _ r) (move hw)
+  have zero := of_eq (empty_rename _ r) (move hz)
+  have one' := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move h1)
+  have length := pref.length_numeral (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move h48))
+  exact use r size flat zf₁ move length pref.typed
+    (pref.front zf₁ omega' ⟨0, by simp⟩ (r z) zero)
+    (pref.front zf₁ omega' ⟨1, by simp⟩ (r one) one')
+    (fun i => route_tail zf₁ omega' pref i.val)
+
 private theorem route_head {m} {Γ : Context m} {w z b f S g L : Fin m} {xs : List (Fin m)}
     (hZ : ZFContext.Evidence Γ) (hw : Derives Γ (omega w))
     (pref : Prefix Γ w z b f S xs g L) (j : Nat) (p : Fin xs.length) (D i0 : Fin m)
@@ -1456,6 +1519,28 @@ theorem routed_formula {d n k g} (bd : Fin n → Fin g) (fr : Fin k → Fin g)
       (ForcingRelationSource.mapping (fun t => .fvar (fo_bound_variable (fr t))))) F :=
   Syntax.substitute _ _ _ _
 
+/-- Compare against an actual flat query when the common term list has
+already been built by the caller. -/
+theorem compare_at_flat_assignment {m n k g} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    (bd : Fin n → Fin g) (fr : Fin k → Fin g)
+    (F : PureSyntaxQuotation.Fm (fo_bound_context n) (fo_bound_context k))
+    {w z b a f width emptyArgs flat D S raw code result value : Fin m}
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (ha : Derives Γ (numeral n a)) (hf : Derives Γ (numeral k f)) (hWidth : Derives Γ (numeral g width))
+    (bound : ∀ i, Derives Γ (route i.val (bd i).val w D flat))
+    (free : ∀ i, Derives Γ (route i.val (fr i).val w S flat))
+    (source : Derives Γ (PureQuotationSyntax.formula F w raw))
+    (target : Derives Γ (PureQuotationSyntax.formula (routedQuote bd fr F) w code))
+    (query : Derives Γ (mixed w D S a f z b raw result))
+    (atFlat : Derives Γ (mixed w emptyArgs flat z width z b code value)) :
+    Derives Γ (.equal value result) := by
+  refine align_routed_leaf zf (variableRouting bd fr) F _ _ _ _ _ _ _ _ _ _ _ _ _ _
+    hw ha hf hz hWidth source target ?_ atFlat query
+  intro which i
+  cases which
+  · exact free i
+  · exact bound i
+
 private def prefixRouting (n k : Nat) : SlotRouting :=
   let bd := fun i : Fin n => i.castLE (Nat.le_add_left n k)
   let fr := fun i : Fin k => i.addNat n
@@ -1560,6 +1645,48 @@ private theorem with_first_fields {m} {Γ : Context m} (hZ : ZFContext.Evidence 
       exact of_eq (by simp only [Formula.rename, numeral_rename, field_rename]; rfl)
         (lift (up (previous i)))
 
+/-- Reuse the native field reader when the prefix comes from several checked tables. -/
+theorem with_first_table_fields {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    (n : Nat) (w D : Fin m) (hw : Derives Γ (omega w)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (pos value : Fin n → Fin l),
+      ZFContext.Evidence Δ → (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      (∀ i, Derives Δ ((numeral i.val (pos i)).conj (field (r w) (r D) (pos i) (value i)))) →
+      Derives Δ (out.rename r)) : Derives Γ out :=
+  with_first_fields zf n w D hw out use
+
+/-- Use existing field proofs as the sources of the new prefix routes. -/
+theorem with_routed_term_prefix {m n k} {Γ : Context m} {w z b size prior : Fin m}
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (width : Derives Γ (numeral k size))
+    (args : Derives Γ (termList w size z b prior))
+    (head tables positions : Fin n → Fin m) (indices : Fin n → Nat)
+    (typedHead : ∀ i, Derives Γ (SyntaxTermSyntax.term w z b (head i)))
+    (nums : ∀ i, Derives Γ (numeral (indices i) (positions i)))
+    (fields : ∀ i, Derives Γ (field w (tables i) (positions i) (head i)))
+    (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (a L : Fin l), ZFContext.Evidence Δ →
+      (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (numeral (k+n) a) → Derives Δ (termList (r w) a (r z) (r b) L) →
+      (∀ i : Fin n, Derives Δ (route (indices i) i.val (r w) (r (tables i)) L)) →
+      (∀ i : Fin k, Derives Δ (route i.val (i.val+n) (r w) (r prior) L)) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine with_prefix zf w z b size prior (List.ofFn head) hw args ?_ out ?_
+  · intro value member
+    obtain ⟨i, rfl⟩ := List.mem_ofFn.mp member
+    exact typedHead i
+  intro l Δ r a L zf₁ move prefix_
+  have wt := of_eq (omega_rename _ r) (move hw)
+  have len : ((List.ofFn head).map r).length = n := by simp only [List.length_map, List.length_ofFn]
+  refine use r a L zf₁ move (len ▸ prefix_.length_numeral (of_eq (numeral_rename _ _ r) (move width)))
+    prefix_.typed ?_ ?_
+  · intro i
+    let j : Fin ((List.ofFn head).map r).length := Fin.cast len.symm i
+    apply route_head zf₁ wt prefix_ (indices i) j (r (tables i)) (r (positions i))
+      (of_eq (numeral_rename _ _ r) (move (nums i)))
+    simpa only [j, Fin.getElem_fin, Fin.val_cast, List.getElem_map, List.getElem_ofFn] using
+      (of_eq (field_rename _ _ _ _ r) (move (fields i)))
+  · intro i
+    simpa only [len] using route_tail zf₁ wt prefix_ i.val
+
 /-- Form one actual free assignment from the two checked lists. In the
 filter only the three bound coordinates are read out; the ground list
 is reused as the tail. -/
@@ -1617,6 +1744,40 @@ theorem route_compose {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) {w D E L
   have mid := of_eq (numeral_rename _ _ s) (up (.conjR middle))
   exact use_route _ _ _ _ _ _ _ _ (of_eq (route_rename _ _ _ _ _ e) (pass last)) mid hd
     (use_route _ _ _ _ _ _ _ _ (of_eq (route_rename _ _ _ _ _ e) (pass first)) hs mid read)
+
+/-- Put a specified term ahead of the entire checked mixed assignment.
+Every original slot is carried to the corresponding successor position. -/
+theorem with_prepended_assignment {m n k} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    {w z b a f D S head : Fin m}
+    (hw : Derives Γ (omega w)) (ha : Derives Γ (numeral n a)) (hf : Derives Γ (numeral k f))
+    (args : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w a f z b D S))
+    (term : Derives Γ (SyntaxTermSyntax.term w z b head)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (oldWidth oldTable width flat : Fin l),
+      ZFContext.Evidence Δ → (∀ {F}, Derives Γ F → Derives Δ (F.rename r)) →
+      Derives Δ (numeral (k+n+1) width) → Derives Δ (termList (r w) width (r z) (r b) flat) →
+      Derives Δ (termList (r w) oldWidth (r z) (r b) oldTable) →
+      Derives Δ (StructuralListSyntax.consCode (r w) (r head) oldTable flat) →
+      (∀ i : Fin n, Derives Δ (route i.val (i.val+1) (r w) (r D) flat)) →
+      (∀ i : Fin k, Derives Δ (route i.val (i.val+n+1) (r w) (r S) flat)) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine with_prefix_assignment zf w a f z b D S hw ha hf args out ?_
+  intro l Δ r g L zf₁ move numeral_ typed front tail
+  have wt := of_eq (omega_rename _ r) (move hw)
+  have ht := of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (move term)
+  refine with_cons zf₁ (r w) (r z) (r b) g (r head) L wt ht typed (out.rename r) ?_
+  intro k' Θ s size value zf₂ step successor_ cell expanded
+  let e := s ∘ r
+  have original := of_eq (termList_rename _ _ _ _ _ s) (step typed)
+  have omega' := of_eq (omega_rename _ s) (step wt)
+  let pref : Prefix Θ (e w) (e z) (e b) (s g) (s L) [e head] size value :=
+    .cons (.base original) (of_eq (SyntaxTermSyntax.term_rename _ _ _ _ s) (step ht)) successor_ cell expanded
+  have shift {i j : Nat} {T : Fin l} (routeHere : Derives Δ (route i j (r w) T L)) :
+      Derives Θ (route i (j+1) (e w) (s T) value) :=
+    route_compose zf₂ omega' (of_eq (route_rename _ _ _ _ _ s) (step routeHere)) (route_tail zf₂ omega' pref j)
+  exact of_eq (rename_comp out r s).symm (use e (s g) (s L) size value zf₂
+    (fun h => of_eq (rename_comp _ r s) (step (move h)))
+    (SyntaxNumeralSyntax.intro_succ (k+n) _ _ (of_eq (numeral_rename _ _ s) (step numeral_)) successor_)
+    expanded original cell (fun i => shift (front i)) (fun i => shift (tail i)))
 
 /-- Compare two mixed queries by prefixing the target bound table to its free
 table. Each source slot is read at its specified target position. -/
@@ -1754,21 +1915,18 @@ theorem flatten_atomic_template_query {k m : Nat} {Γ : Context m} (hZ : ZFConte
   · exact routes i
   · exact operands i
 
-/-- The existing free slots follow the two prefixed operands in the actual
-atom table. A query on those slots keeps the same output code. -/
-theorem atomic_suffix_query {k m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (F : Formula (k+2)) (w z f g b B S L N C Q : Fin m)
+theorem reindex_free_query {k width m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (F : Formula (k+2)) (dest : Fin (k+2) → Fin width) (w z f g b B S L N C Q : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
-    (hf : Derives Γ (numeral (k+2) f)) (hg : Derives Γ (numeral (k+4) g))
-    (routes : AtomicSuffix Γ k w S L)
+    (hf : Derives Γ (numeral (k+2) f)) (hg : Derives Γ (numeral width g))
+    (routes : ∀ i, Derives Γ (route i.val (dest i).val w S L))
     (oldQuote : Derives Γ (PureQuotationSyntax.formula (ForcingRelationSource.source F) w N))
-    (newQuote : Derives Γ (PureQuotationSyntax.formula (congruenceQuote (F.rename (fun i => i.addNat 2))) w C))
+    (newQuote : Derives Γ (PureQuotationSyntax.formula (congruenceQuote (F.rename dest)) w C))
     (oldAt : Derives Γ (mixed w B S z f z b N Q))
     (newAt : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w z g z b B L)) :
     Derives Γ (mixed w B L z g z b C Q) := by
-  let dest : Fin (k+2) → Fin (k+4) := fun i => i.addNat 2
-  let terms : Fin (k+2) → Syntax.Tm [] (fo_bound_context (k+4)) := fun i => .fvar (fo_bound_variable (dest i))
-  let s : SlotRouting := ⟨0, k+2, k+4, Fin.elim0, dest, ForcingRelationSource.emptyMap,
+  let terms : Fin (k+2) → Syntax.Tm [] (fo_bound_context width) := fun i => .fvar (fo_bound_variable (dest i))
+  let s : SlotRouting := ⟨0, k+2, width, Fin.elim0, dest, ForcingRelationSource.emptyMap,
     ForcingRelationSource.mapping terms, (fun i => i.elim0), ForcingRelationSource.mapping_at _⟩
   have transport : (ForcingRelationSource.source F).substituteMapped s.boundMap s.freeMap =
       congruenceQuote (F.rename dest) := by
@@ -1781,6 +1939,21 @@ theorem atomic_suffix_query {k m : Nat} {Γ : Context m} (hZ : ZFContext.Evidenc
   cases bound
   · exact routes i
   · exact i.elim0
+
+/-- The existing free slots follow the two prefixed operands in the actual
+atom table. A query on those slots keeps the same output code. -/
+theorem atomic_suffix_query {k m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (F : Formula (k+2)) (w z f g b B S L N C Q : Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hf : Derives Γ (numeral (k+2) f)) (hg : Derives Γ (numeral (k+4) g))
+    (routes : AtomicSuffix Γ k w S L)
+    (oldQuote : Derives Γ (PureQuotationSyntax.formula (ForcingRelationSource.source F) w N))
+    (newQuote : Derives Γ (PureQuotationSyntax.formula (congruenceQuote (F.rename (fun i => i.addNat 2))) w C))
+    (oldAt : Derives Γ (mixed w B S z f z b N Q))
+    (newAt : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w z g z b B L)) :
+    Derives Γ (mixed w B L z g z b C Q) :=
+  reindex_free_query hZ F (fun i => i.addNat 2) w z f g b B S L N C Q
+    hw hz hf hg routes oldQuote newQuote oldAt newAt
 
 /-- Read the two operand images from the actual atom execution and prefix
 them to its unchanged free table. The flat quotation substitutes to the
@@ -1918,6 +2091,79 @@ private theorem congruence_tail_imp {k : Nat} (equality : Bool) (R : Formula (k+
         (congruenceTail equality R i.succ) := by
   exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))) i
 
+/-- Instantiate a four-premise native implication on one actual mixed
+assignment. Each premise and the conclusion use its own original query. -/
+theorem replay_shared_implications {n m k} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (leaves chain : Fin (k+1) → PureSyntaxQuotation.Fm [] (fo_bound_context n))
+    (shape : ∀ i : Fin k, chain i.castSucc = .imp (leaves i.castSucc) (chain i.succ))
+    (last : chain (Fin.last k) = leaves (Fin.last k))
+    (proof : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] (chain 0))
+    (w z g b B L G : Fin m) (N Q : Fin (k+1) → Fin m)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (hg : Derives Γ (numeral n g))
+    (hm : Derives Γ (SyntaxMixedImageCodeSyntax.termLists w z g z b B L))
+    (hG : Derives Γ (FormulaCodeSyntax.formulaCode w G z b))
+    (hq : ∀ i, Derives Γ (PureQuotationSyntax.formula (leaves i) w (N i)))
+    (hr : ∀ i, Derives Γ (mixed w B L z g z b (N i) (Q i)))
+    (pRoot : ∀ i : Fin k, Derives Γ (implication test w z b G (Q i.castSucc))) :
+    Derives Γ (implication test w z b G (Q (Fin.last k))) := by
+  let out := implication test w z b G (Q (Fin.last k))
+  let trees := fun i : Fin k => PureSyntaxQuotation.formulaTree (chain i.castSucc)
+  refine ProjectCompilerQuotation.eliminate_quotations hZ k trees w hw out ?_
+  intro l Δ r values hZ1 lift hTrees
+  let tails : Fin (k+1) → Fin l := Fin.lastCases (r (N (Fin.last k))) values
+  have hw1 := of_eq (omega_rename w r) (lift hw)
+  have hz1 := of_eq (empty_rename z r) (lift hz)
+  have length1 := of_eq (numeral_rename _ _ r) (lift hg)
+  have hm1 := of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ r) (lift hm)
+  have leaf (i : Fin (k+1)) := of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (lift (hq i))
+  have tail (i : Fin (k+1)) : Derives Δ (PureQuotationSyntax.formula (chain i) (r w) (tails i)) := by
+    refine Fin.lastCases ?_ (fun j => ?_) i
+    · simpa only [tails, Fin.lastCases_last] using
+        of_eq (congrArg (fun φ => PureQuotationSyntax.formula φ (r w) (r (N (Fin.last k)))) last.symm)
+          (leaf (Fin.last k))
+    · have quoted : Derives Δ
+          (PureQuotationSyntax.formula (chain j.castSucc) (r w) (values j)) := hTrees j
+      simpa only [tails, Fin.lastCases_castSucc] using quoted
+  have ctor (i : Fin k) : Derives Δ (SyntaxLogicalSyntax.binaryCode 2 (r w)
+      (r (N i.castSucc)) (tails i.succ) (tails i.castSucc)) := by
+    let A := leaves i.castSucc
+    let F := chain i.succ
+    exact OriginalQuotationNodeFields.tree_to_constructor hZ1 7
+      [PureSyntaxQuotation.formulaTree A, PureSyntaxQuotation.formulaTree F] (r w) (tails i.castSucc)
+      (SyntaxAtomSyntax.two (r (N i.castSucc)) (tails i.succ)) hw1
+      (.conjI (leaf i.castSucc) (.conjI (tail i.succ) (.eqRefl _)))
+      (of_eq (congrArg (fun φ => PureQuotationSyntax.formula φ (r w) (tails i.castSucc))
+        (shape i)) (tail i.castSucc))
+  have input (i : Fin k) : Derives Δ (SyntaxMixedFormulaOutputSyntax.input (r w) (r B) (r L)
+      (r z) (r g) (r z) (r b) (tails i.castSucc)) :=
+    .conjI (PureQuotationFormulaTyping.formula_type hZ1 (chain i.castSucc)
+      (r w) (r z) (r g) (tails i.castSucc) hw1 hz1
+      (of_eq (congrArg (numeral · (r g)) (context_length n).symm) length1)
+      (tail i.castSucc)) hm1
+  have endQuery : Derives Δ (mixed (r w) (r B) (r L) (r z) (r g) (r z) (r b)
+      (tails (Fin.last k)) (r (Q (Fin.last k)))) := by
+    simpa only [tails, Fin.lastCases_last] using
+      of_eq (mixed_rename _ _ _ _ _ _ _ _ _ r) (lift (hr (Fin.last k)))
+  refine with_chain hZ1 (r w) (r z) (r g) (r b) (r B) (r L) (r (Q (Fin.last k))) k
+    (fun i => r (N i.castSucc)) (fun i => r (Q i.castSucc)) tails hw1 input ctor
+    (fun i => of_eq (mixed_rename _ _ _ _ _ _ _ _ _ r) (lift (hr i.castSucc)))
+    endQuery (out.rename r) ?_
+  intro l1 Δ1 s vs hZ2 move hEnd hNodes hMix
+  let e := s ∘ r
+  have pass {F : Formula m} (pr : Derives Γ F) : Derives Δ1 (F.rename e) :=
+    of_eq (rename_comp F r s) (move (lift pr))
+  have result := ForcingAtomicMono.at_shared_proof hZ2 proof
+    (e w) (e z) (e g) (e b) (e B) (e L) (s (tails 0)) (e G) (fun i => e (Q i.castSucc)) vs
+    (of_eq (omega_rename w e) (pass hw)) (of_eq (empty_rename z e) (pass hz))
+    (of_eq ((numeral_rename _ _ e).trans (congrArg (numeral · (e g)) (context_length n).symm)) (pass hg))
+    (of_eq (PureQuotationSyntax.formula_rename _ _ _ s) (move (tail 0))) hMix
+    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ e) (pass hG)) hNodes
+    (fun i => of_eq (implication_rename _ _ _ _ _ _ e) (pass (pRoot i)))
+  exact of_eq (rename_comp out r s).symm
+    (of_eq (implication_rename _ _ _ _ _ _ e).symm
+      (of_eq (congrArg (implication test (e w) (e z) (e b) (e G)) hEnd) result))
+
 private theorem replay_congruence {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (equality : Bool) (R : Formula (k+2)) (w z g b B L G : Fin m) (N Q : Fin 5 → Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
@@ -1929,56 +2175,9 @@ private theorem replay_congruence {k m} {Γ : Context m} (hZ : ZFContext.Evidenc
     (hr : ∀ i, Derives Γ (mixed w B L z g z b (N i) (Q i)))
     (pRoot : ∀ i : Fin 4, Derives Γ (implication test w z b G (Q i.castSucc))) :
     Derives Γ (implication test w z b G (Q 4)) := by
-  let out := implication test w z b G (Q 4)
-  let trees := fun i : Fin 4 => PureSyntaxQuotation.formulaTree (congruenceTail equality R i.castSucc)
-  refine ProjectCompilerQuotation.eliminate_quotations hZ 4 trees w hw out ?_
-  intro l Δ r values hZ1 lift hTrees
-  let tails : Fin 5 → Fin l := Fin.lastCases (r (N 4)) values
-  have hw1 := of_eq (omega_rename w r) (lift hw)
-  have hz1 := of_eq (empty_rename z r) (lift hz)
-  have length1 := of_eq (numeral_rename _ _ r) (lift hg)
-  have hm1 := of_eq (SyntaxMixedImageCodeSyntax.termLists_rename _ _ _ _ _ _ _ r) (lift hm)
-  have leaf (i : Fin 5) := of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (lift (hq i))
-  have tail (i : Fin 5) : Derives Δ (PureQuotationSyntax.formula (congruenceTail equality R i) (r w) (tails i)) := by
-    refine Fin.lastCases ?_ (fun j => ?_) i
-    · exact leaf 4
-    · have quoted : Derives Δ
-          (PureQuotationSyntax.formula (congruenceTail equality R j.castSucc) (r w) (values j)) := hTrees j
-      simpa only [tails, Fin.lastCases_castSucc] using quoted
-  have ctor (i : Fin 4) : Derives Δ (SyntaxLogicalSyntax.binaryCode 2 (r w)
-      (r (N i.castSucc)) (tails i.succ) (tails i.castSucc)) := by
-    let A := congruenceQuote (congruenceLeaf equality R i.castSucc)
-    let F := congruenceTail equality R i.succ
-    exact OriginalQuotationNodeFields.tree_to_constructor hZ1 7
-      [PureSyntaxQuotation.formulaTree A, PureSyntaxQuotation.formulaTree F] (r w) (tails i.castSucc)
-      (SyntaxAtomSyntax.two (r (N i.castSucc)) (tails i.succ)) hw1
-      (.conjI (leaf i.castSucc) (.conjI (tail i.succ) (.eqRefl _)))
-      (of_eq (congrArg (fun φ => PureQuotationSyntax.formula φ (r w) (tails i.castSucc))
-        (congruence_tail_imp equality R i)) (tail i.castSucc))
-  have input (i : Fin 4) : Derives Δ (SyntaxMixedFormulaOutputSyntax.input (r w) (r B) (r L)
-      (r z) (r g) (r z) (r b) (tails i.castSucc)) :=
-    .conjI (PureQuotationFormulaTyping.formula_type hZ1 (congruenceTail equality R i.castSucc)
-      (r w) (r z) (r g) (tails i.castSucc) hw1 hz1
-      (of_eq (congrArg (numeral · (r g)) (context_length (k+6)).symm) length1)
-      (tail i.castSucc)) hm1
-  refine with_chain hZ1 (r w) (r z) (r g) (r b) (r B) (r L) (r (Q 4)) 4
-    (fun i => r (N i.castSucc)) (fun i => r (Q i.castSucc)) tails hw1 input ctor
-    (fun i => of_eq (mixed_rename _ _ _ _ _ _ _ _ _ r) (lift (hr i.castSucc)))
-    (of_eq (mixed_rename _ _ _ _ _ _ _ _ _ r) (lift (hr 4))) (out.rename r) ?_
-  intro l1 Δ1 s vs hZ2 move hEnd hNodes hMix
-  let e := s ∘ r
-  have pass {F : Formula m} (pr : Derives Γ F) : Derives Δ1 (F.rename e) :=
-    of_eq (rename_comp F r s) (move (lift pr))
-  have result := ForcingAtomicMono.at_shared_proof hZ2 (congruence_open_proof equality R)
-    (e w) (e z) (e g) (e b) (e B) (e L) (s (tails 0)) (e G) (fun i => e (Q i.castSucc)) vs
-    (of_eq (omega_rename w e) (pass hw)) (of_eq (empty_rename z e) (pass hz))
-    (of_eq ((numeral_rename _ _ e).trans (congrArg (numeral · (e g)) (context_length (k+6)).symm)) (pass hg))
-    (of_eq (PureQuotationSyntax.formula_rename _ _ _ s) (move (tail 0))) hMix
-    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ e) (pass hG)) hNodes
-    (fun i => of_eq (implication_rename _ _ _ _ _ _ e) (pass (pRoot i)))
-  exact of_eq (rename_comp out r s).symm
-    (of_eq (implication_rename _ _ _ _ _ _ e).symm
-      (of_eq (congrArg (implication test (e w) (e z) (e b) (e G)) hEnd) result))
+  exact replay_shared_implications hZ (fun i => congruenceQuote (congruenceLeaf equality R i))
+    (congruenceTail equality R) (congruence_tail_imp equality R) rfl (congruence_open_proof equality R)
+    w z g b B L G N Q hw hz hg hm hG hq hr pRoot
 
 /-- Transfer the original atom's Root across both forced equalities at a
 single selected condition. The five input queries share the actual free

@@ -26,7 +26,7 @@ theorem fields_rename {m l : Nat} (w z count witness sep coll : Fin m) (gs : Fin
     (fields w z count witness sep coll gs v).rename r = fields (r w) (r z) (r count) (r witness) (r sep)
       (r coll) (r ∘ gs) (r ∘ v) := by
   simp only [fields, Formula.rename, SchemaIndexRenameSystem.system_rename, singleCode_rename,
-    SyntaxRenameRecursiveSyntax.advanced_rename, renamed_rename, Function.comp_def]
+    renamed_rename, Function.comp_def]
 
 def projections {m : Nat} (w z count witness sep coll : Fin m) (gs : Fin 4 → Fin m) : Formula m :=
   existsMany 7 (fields (old 7 w) (old 7 z) (old 7 count) (old 7 witness) (old 7 sep) (old 7 coll)

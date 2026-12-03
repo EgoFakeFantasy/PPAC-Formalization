@@ -191,7 +191,7 @@ private theorem at_children {k m} {Γ : Context m} {test : Formula 1}
 
 -- Keep named object predicates opaque while matching the finite frame.
 -- Expanding their proof-checker bodies is irrelevant to these binder steps.
-attribute [local irreducible] atSource ForcingCodeRecursion.compiled
+attribute [local irreducible] atSource ForcingCodeRecursion.compiledFor
 
 private theorem after_left {k m} {Γ : Context m} {test : Formula 1}
     {Reln : Source.Formula (k+2)} {Dom : Source.Formula (k+1)} {p : Frame m}

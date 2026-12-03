@@ -223,7 +223,7 @@ open SyntaxMixedFormulaJudgmentSyntax (substituted substituted_rename)
 
 /-- The existing mixed-formula composition theorem, specialized to a
 bound schema column and an unchanged forcing background. -/
-abbrev DirectQuery := ∀ {m} {Γ : Context m} (zf : ZFContext.Evidence Γ) (w z a A f b g J I free T S raw wide Q : Fin m)
+abbrev DirectQuery := ∀ {m} {Γ : Context m} (_zf : ZFContext.Evidence Γ) (w z a A f b g J I free T S raw wide Q : Fin m)
     (column : ForcingSchemaSeparation.Column Γ w a A z b g T), Derives Γ (omega w) →
     Derives Γ (SyntaxMapCodeSyntax.encoded w g a A J) → Derives Γ (SyntaxMapCodeSyntax.encoded w free f f I) →
     Derives Γ (SyntaxRenameTermIdentity.diagonal free) → Derives Γ (SyntaxRenameJudgmentSyntax.renamed w J I a f A f raw wide) →
@@ -264,7 +264,7 @@ structure NameLists {m} (Γ : Context m) (w z b count : Fin m) (v : Fin 11 → F
   left : ForcingCollectionFields.Pair Γ w (v 1) (v 2) (v 5) (v 7) (v 8)
   right : ForcingCollectionFields.Pair Γ w (v 1) (v 2) (v 6) (v 9) (v 10)
 
-def NameLists.map {m l} {Γ : Context m} {Δ : Context l} {w z b count : Fin m} {v : Fin 11 → Fin m}
+theorem NameLists.map {m l} {Γ : Context m} {Δ : Context l} {w z b count : Fin m} {v : Fin 11 → Fin m}
     (t : NameLists Γ w z b count v) (r : Fin m → Fin l) (move : ∀ {F}, Derives Γ F → Derives Δ (F.rename r)) :
     NameLists Δ (r w) (r z) (r b) (r count) (r ∘ v) :=
   ⟨of_eq (termList_rename _ _ _ _ _ r) (move t.params), of_eq (SyntaxTermSyntax.term_rename _ _ _ _ r) (move t.x),
@@ -376,7 +376,7 @@ structure SiteComparisons {m} (Γ : Context m) (w z f count first second : Fin m
   firstSecond : AtSiteQueries Γ w z f count first second sc
   second : AtSecondSite Γ w z f count second sc
 
-def SiteComparisons.map {m l} {Γ : Context m} {Δ : Context l} {w z f count first G : Fin m} {sc : Fin 4 → Fin m}
+theorem SiteComparisons.map {m l} {Γ : Context m} {Δ : Context l} {w z f count first G : Fin m} {sc : Fin 4 → Fin m}
     (v : SiteComparisons Γ w z f count first G sc) (r : Fin m → Fin l)
     (move : ∀ {F}, Derives Γ F → Derives Δ (F.rename r)) :
     SiteComparisons Δ (r w) (r z) (r f) (r count) (r first) (r G) (r ∘ sc) where

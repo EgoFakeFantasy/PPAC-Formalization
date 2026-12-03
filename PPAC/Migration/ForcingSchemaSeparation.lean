@@ -949,7 +949,7 @@ theorem Column.field_iff {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
   · apply Derives.impI
     exact projected_field (ZFContext.add zf _) _ _ _ _ _ _ _ _ _ _ _ _ _ _ (add data _) (add atEdge _) (.hyp (Or.inl rfl))
 
-private theorem relocation_index_map {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a B z index L : Fin m)
+theorem relocation_index_map {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w a B z index L : Fin m)
     (row : Derives Γ (IndexTermImageCodeSyntax.atGraph true w index L a B z)) :
     Derives Γ (SyntaxIndexMapSyntax.indexMap w index a B) := by
   refine eliminate_objects hZ 1 (fun r g => (SyntaxVariableImageSyntax.mapped true (r w) (r index) (r a)
@@ -1003,7 +1003,7 @@ theorem with_compact_filter_tables {m} {Γ : Context m} (hZ : ZFContext.Evidence
 /-- The source code of a parameter uses the successor of its compact
 index. The same parameter is three places from its index in the opened
 filter. This holds for every internal index below count. -/
-private theorem separation_parameter_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+theorem separation_parameter_edge {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w count graph i one two three : Fin m) (scopes : Fin 4 → Fin m)
     (hw : Derives Γ (omega w)) (schema : Derives Γ (SchemaIndexSyntax.graph 0 w count scopes graph))
     (hi : Derives Γ (.mem i count)) (h1 : Derives Γ (successor one i))

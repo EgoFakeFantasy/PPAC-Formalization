@@ -456,6 +456,295 @@ theorem with_actual_existential_body_query {m} {Γ : Context m} (hZ : ZFContext.
     (use e (s (v 0)) (u 0) hZ2 carry (of_eq (StructuralListSyntax.consCode_rename _ _ _ _ s)
       (move (.conjR hCons))) hQ)
 
+theorem with_placed_quantifier_child {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (universal : Bool) (w R S a b c d source body placed : Fin m)
+    (hw : Derives Γ (omega w))
+    (binder : Derives Γ (singleCode (SyntaxLogicalSyntax.quantifierTag universal) w body source))
+    (placement : Derives Γ (substituted w R S a b c d source placed)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (lifted : Fin 4 → Fin l) (atBody : Fin l),
+      ZFContext.Evidence Δ →
+      (∀ {P : Formula m}, Derives Γ P → Derives Δ (P.rename r)) →
+      Derives Δ (singleCode (SyntaxLogicalSyntax.quantifierTag universal) (r w) atBody (r placed)) →
+      Derives Δ (SyntaxCodedMixedBinderSyntax.lifted (r w) (r R) (r S) (r a) (r b) (r c) (r d)
+        (lifted 0) (lifted 1) (lifted 2) (lifted 3)) →
+      Derives Δ (substituted (r w) (lifted 2) (lifted 3) (lifted 0) (r b) (lifted 1) (r d) (r body) atBody) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  let tag := SyntaxLogicalSyntax.quantifierTag universal
+  have actual := ForcingMixedUnary.single_output hZ tag true
+    (by cases universal <;> decide)
+    w R S a b c d source body placed hw binder placement
+  refine eliminate_objects hZ 1 (fun r v => (singleCode tag (r w) (v 0) (r placed)).conj
+    (SyntaxMixedFormulaRecursiveSyntax.advanced (r w) (r body) (r R) (r S) (r a) (r b) (r c) (r d) (v 0)))
+    actual out ?_
+  intro l Δ r v zf₁ move opened
+  refine eliminate_objects zf₁ 4 (fun s k =>
+    (SyntaxCodedMixedBinderSyntax.lifted (s (r w)) (s (r R)) (s (r S)) (s (r a)) (s (r b)) (s (r c)) (s (r d))
+      (k 0) (k 1) (k 2) (k 3)).conj
+    (substituted (s (r w)) (k 2) (k 3) (k 0) (s (r b)) (k 1) (s (r d)) (s (r body)) (s (v 0))))
+    (.conjR opened) (out.rename r) ?_
+  intro n Θ s k zf₂ up placedChild
+  let e := s ∘ r
+  have carry {P : Formula m} (pr : Derives Γ P) : Derives Θ (P.rename e) :=
+    of_eq (rename_comp P r s) (up (move pr))
+  have atBinder := of_eq (SyntaxLogicalSyntax.singleCode_rename tag (r w) (v 0) (r placed) s)
+    (up (.conjL opened))
+  exact of_eq (rename_comp out r s).symm
+    (use e k (s (v 0)) zf₂ carry atBinder (.conjL placedChild) (.conjR placedChild))
+
+/-- Follow the actual substitution through the original name binder and
+open the two outputs of its guard-and-matrix conjunction. -/
+theorem with_placed_existential_guard {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w R S a b c d source body guard matrix placed : Fin m)
+    (hw : Derives Γ (omega w)) (binder : Derives Γ (singleCode 10 w body source))
+    (pair : Derives Γ (binaryCode 0 w guard matrix body))
+    (placement : Derives Γ (substituted w R S a b c d source placed)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (lifted : Fin 4 → Fin l)
+      (atBody atGuard atMatrix : Fin l), ZFContext.Evidence Δ →
+      (∀ {P : Formula m}, Derives Γ P → Derives Δ (P.rename r)) →
+      Derives Δ (singleCode 10 (r w) atBody (r placed)) →
+      Derives Δ (SyntaxCodedMixedBinderSyntax.lifted (r w) (r R) (r S) (r a) (r b) (r c) (r d)
+        (lifted 0) (lifted 1) (lifted 2) (lifted 3)) →
+      Derives Δ (ForcingFormulaDiagram.binaryData 0 (r w) (lifted 2) (lifted 3)
+        (lifted 0) (r b) (lifted 1) (r d) (r guard) (r matrix) atBody atGuard atMatrix) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  refine with_placed_quantifier_child hZ false w R S a b c d source body placed hw binder placement out ?_
+  intro n Θ e k atBody zf₂ carry atBinder lift child
+  have children := ForcingFormulaDiagram.binary_output zf₂ 0 (e w) (k 2) (k 3)
+    (k 0) (e b) (k 1) (e d) (e body) (e guard) (e matrix) atBody
+    (of_eq (omega_rename w e) (carry hw))
+    (of_eq (SyntaxLogicalSyntax.binaryCode_rename 0 w guard matrix body e) (carry pair)) child
+  refine eliminate_objects zf₂ 2 (fun t u => ForcingFormulaDiagram.binaryData 0
+    (t (e w)) (t (k 2)) (t (k 3)) (t (k 0)) (t (e b)) (t (k 1)) (t (e d))
+    (t (e guard)) (t (e matrix)) (t atBody) (u 0) (u 1)) children (out.rename e) ?_
+  intro p Ξ t u zf₃ step actualPair
+  let f := t ∘ e
+  have pass {P : Formula m} (pr : Derives Γ P) : Derives Ξ (P.rename f) :=
+    of_eq (rename_comp P e t) (step (carry pr))
+  exact of_eq (rename_comp out e t).symm (use f (t ∘ k) (t atBody) (u 0) (u 1) zf₃ pass
+    (of_eq (SyntaxLogicalSyntax.singleCode_rename 10 (e w) atBody (e placed) t) (step atBinder))
+    (of_eq (SyntaxCodedMixedBinderSyntax.lifted_rename _ _ _ _ _ _ _ _ _ _ _ t) (step lift))
+    actualPair)
+
+private theorem with_placed_right_chain {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (kind : Fin 4) (w R S a b c d source near left₁ left₂ far placed : Fin m)
+    (hw : Derives Γ (omega w)) (first : Derives Γ (binaryCode kind w left₁ near source))
+    (second : Derives Γ (binaryCode kind w left₂ far near))
+    (placement : Derives Γ (substituted w R S a b c d source placed)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (actual nearActual firstLeft secondLeft : Fin l),
+      ZFContext.Evidence Δ → (∀ {P : Formula m}, Derives Γ P → Derives Δ (P.rename r)) →
+      Derives Δ (binaryCode kind (r w) firstLeft nearActual (r placed)) →
+      Derives Δ (binaryCode kind (r w) secondLeft actual nearActual) →
+      Derives Δ (substituted (r w) (r R) (r S) (r a) (r b) (r c) (r d) (r far) actual) →
+      Derives Δ (substituted (r w) (r R) (r S) (r a) (r b) (r c) (r d) (r left₁) firstLeft) →
+      Derives Δ (substituted (r w) (r R) (r S) (r a) (r b) (r c) (r d) (r left₂) secondLeft) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  let data := fun {l} (r : Fin m → Fin l) (L M Q X Y : Fin l) =>
+    ForcingFormulaDiagram.binaryData kind (r w) (r R) (r S) (r a) (r b) (r c) (r d) L M Q X Y
+  refine eliminate_objects hZ 2 (fun r v => data r (r left₁) (r near) (r placed) (v 0) (v 1))
+    (ForcingFormulaDiagram.binary_output hZ kind w R S a b c d source left₁ near placed hw first placement)
+    out ?_
+  intro l Δ r v zf move actualNear
+  have inner := ForcingFormulaDiagram.binary_output zf kind (r w) (r R) (r S) (r a) (r b) (r c) (r d)
+    (r near) (r left₂) (r far) (v 1) (of_eq (omega_rename w r) (move hw))
+    (of_eq (SyntaxLogicalSyntax.binaryCode_rename kind w left₂ far near r) (move second))
+    (.conjR (.conjR actualNear))
+  refine eliminate_objects zf 2 (fun s u => data (s ∘ r) (s (r left₂)) (s (r far)) (s (v 1)) (u 0) (u 1))
+    inner (out.rename r) ?_
+  intro p Θ s u zf₁ step actualFar
+  exact of_eq (rename_comp out r s).symm
+    (use (s ∘ r) (u 1) (s (v 1)) (s (v 0)) (u 0) zf₁
+      (fun {P} pr => of_eq (rename_comp P r s) (step (move pr)))
+      (of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ s) (step (.conjL actualNear)))
+      (.conjL actualFar) (.conjR (.conjR actualFar))
+      (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ s) (step (.conjL (.conjR actualNear))))
+      (.conjL (.conjR actualFar)))
+
+/-- Constructor proofs on the right branches of the placed forcing shell. -/
+structure PlacedExistentialSpine {m : Nat} (Γ : Context m) (w root name : Fin m) where
+  qBody : Fin m
+  qMember : Fin m
+  qRest : Fin m
+  qOrder : Fin m
+  rExists : Fin m
+  rBody : Fin m
+  rMember : Fin m
+  rRest : Fin m
+  rOrder : Fin m
+  qHead : Derives Γ (singleCode 9 w qBody root)
+  qMemberHead : Derives Γ (binaryCode 2 w qMember qRest qBody)
+  qOrderHead : Derives Γ (binaryCode 2 w qOrder rExists qRest)
+  rHead : Derives Γ (singleCode 10 w rBody rExists)
+  rMemberHead : Derives Γ (binaryCode 0 w rMember rRest rBody)
+  rOrderHead : Derives Γ (binaryCode 0 w rOrder name rRest)
+
+def PlacedExistentialSpine.map {m l : Nat} {Γ : Context m} {Δ : Context l} {w root name : Fin m}
+    (shell : PlacedExistentialSpine Γ w root name) (r : Fin m → Fin l)
+    (move : ∀ {P}, Derives Γ P → Derives Δ (P.rename r)) :
+    PlacedExistentialSpine Δ (r w) (r root) (r name) where
+  qBody := r shell.qBody
+  qMember := r shell.qMember
+  qRest := r shell.qRest
+  qOrder := r shell.qOrder
+  rExists := r shell.rExists
+  rBody := r shell.rBody
+  rMember := r shell.rMember
+  rRest := r shell.rRest
+  rOrder := r shell.rOrder
+  qHead := of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ r) (move shell.qHead)
+  qMemberHead := of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ r) (move shell.qMemberHead)
+  qOrderHead := of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ r) (move shell.qOrderHead)
+  rHead := of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ r) (move shell.rHead)
+  rMemberHead := of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ r) (move shell.rMemberHead)
+  rOrderHead := of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ r) (move shell.rOrderHead)
+
+/-- Read the original `∀q∃r∃x` forcing shell down to its name guard
+after the actual placement, retaining the three lifted environments. -/
+theorem with_placed_forcing_exist_guard_members {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w R S a A B C f c d qM qO rM rO guard matrix source placed : Fin m) (shell : Fin 7 → Fin m)
+    (hw : Derives Γ (omega w))
+    (shape : Derives Γ (ForcingExistCode.shellData w a A B C f qM qO rM rO guard matrix source shell))
+    (placement : Derives Γ (substituted w R S a f c d source placed)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (atQ atR atX : Fin 4 → Fin l)
+      (exName atBody atGuard atMatrix : Fin l), ZFContext.Evidence Δ →
+      (∀ {P : Formula m}, Derives Γ P → Derives Δ (P.rename r)) →
+      (spine : PlacedExistentialSpine Δ (r w) (r placed) exName) →
+      Derives Δ (SyntaxCodedMixedBinderSyntax.lifted (r w) (r R) (r S) (r a) (r f) (r c) (r d)
+        (atQ 0) (atQ 1) (atQ 2) (atQ 3)) →
+      Derives Δ (SyntaxCodedMixedBinderSyntax.lifted (r w) (atQ 2) (atQ 3) (atQ 0) (r f) (atQ 1) (r d)
+        (atR 0) (atR 1) (atR 2) (atR 3)) →
+      Derives Δ (SyntaxCodedMixedBinderSyntax.lifted (r w) (atR 2) (atR 3) (atR 0) (r f) (atR 1) (r d)
+        (atX 0) (atX 1) (atX 2) (atX 3)) →
+      Derives Δ (singleCode 10 (r w) atBody exName) →
+      Derives Δ (ForcingFormulaDiagram.binaryData 0 (r w) (atX 2) (atX 3)
+        (atX 0) (r f) (atX 1) (r d) (r guard) (r matrix) atBody atGuard atMatrix) →
+      Derives Δ (substituted (r w) (atQ 2) (atQ 3) (atQ 0) (r f) (atQ 1) (r d)
+        (r qM) spine.qMember) →
+      Derives Δ (substituted (r w) (atQ 2) (atQ 3) (atQ 0) (r f) (atQ 1) (r d)
+        (r (shell 4)) spine.rExists) →
+      Derives Δ (substituted (r w) (atR 2) (atR 3) (atR 0) (r f) (atR 1) (r d)
+        (r rM) spine.rMember) →
+      Derives Δ (substituted (r w) (atQ 2) (atQ 3) (atQ 0) (r f) (atQ 1) (r d)
+        (r qO) spine.qOrder) →
+      Derives Δ (substituted (r w) (atR 2) (atR 3) (atR 0) (r f) (atR 1) (r d)
+        (r rO) spine.rOrder) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  have fromName := Derives.conjR shape
+  have fromROrder := Derives.conjR fromName
+  have fromRMember := Derives.conjR fromROrder
+  have fromR := Derives.conjR fromRMember
+  have fromQOrder := Derives.conjR fromR
+  have fromQMember := Derives.conjR fromQOrder
+  have namePair : Derives Γ (binaryCode 0 w guard matrix (shell 0)) := .conjL (.conjL shape)
+  have nameHead : Derives Γ (singleCode 10 w (shell 0) (shell 1)) := .conjL (.conjL fromName)
+  have rOrder : Derives Γ (binaryCode 0 w rO (shell 1) (shell 2)) := .conjL (.conjL fromROrder)
+  have rMember : Derives Γ (binaryCode 0 w rM (shell 2) (shell 3)) := .conjL (.conjL fromRMember)
+  have rHead : Derives Γ (singleCode 10 w (shell 3) (shell 4)) := .conjL (.conjL fromR)
+  have qOrder : Derives Γ (binaryCode 2 w qO (shell 4) (shell 5)) := .conjL (.conjL fromQOrder)
+  have qMember : Derives Γ (binaryCode 2 w qM (shell 5) (shell 6)) := .conjL (.conjL fromQMember)
+  have qHead : Derives Γ (singleCode 9 w (shell 6) source) := .conjL (.conjR fromQMember)
+  refine with_placed_quantifier_child hZ true w R S a f c d source (shell 6) placed hw qHead placement out ?_
+  intro l Δ r atQ qBody zf move qHeadAt qLift qPlaced
+  refine with_placed_right_chain zf 2 (r w) (atQ 2) (atQ 3) (atQ 0) (r f) (atQ 1) (r d)
+    (r (shell 6)) (r (shell 5)) (r qM) (r qO) (r (shell 4)) qBody
+    (of_eq (omega_rename w r) (move hw))
+    (of_eq (SyntaxLogicalSyntax.binaryCode_rename 2 w qM (shell 5) (shell 6) r) (move qMember))
+    (of_eq (SyntaxLogicalSyntax.binaryCode_rename 2 w qO (shell 4) (shell 5) r) (move qOrder))
+    qPlaced (out.rename r) ?_
+  intro k Θ s exR qRest qMemberAt qOrderAt zf₁ step qMemberHead qOrderHead rPlaced qMemberPlaced qOrderPlaced
+  let e := s ∘ r
+  have pass {P : Formula m} (pr : Derives Γ P) : Derives Θ (P.rename e) :=
+    of_eq (rename_comp P r s) (step (move pr))
+  apply of_eq (rename_comp out r s).symm
+  refine with_placed_quantifier_child zf₁ false (e w) (s (atQ 2)) (s (atQ 3)) (s (atQ 0)) (e f) (s (atQ 1)) (e d)
+    (e (shell 4)) (e (shell 3)) exR (of_eq (omega_rename w e) (pass hw))
+    (of_eq (SyntaxLogicalSyntax.singleCode_rename 10 w (shell 3) (shell 4) e) (pass rHead)) rPlaced (out.rename e) ?_
+  intro p Ξ t atR rBody zf₂ extend rHeadAt rLift rChild
+  let g := t ∘ e
+  have carry {P : Formula m} (pr : Derives Γ P) : Derives Ξ (P.rename g) :=
+    of_eq (rename_comp P e t) (extend (pass pr))
+  apply of_eq (rename_comp out e t).symm
+  refine with_placed_right_chain zf₂ 0 (g w) (atR 2) (atR 3) (atR 0) (g f) (atR 1) (g d)
+    (g (shell 3)) (g (shell 2)) (g rM) (g rO) (g (shell 1)) rBody
+    (of_eq (omega_rename w g) (carry hw))
+    (of_eq (SyntaxLogicalSyntax.binaryCode_rename 0 w rM (shell 2) (shell 3) g) (carry rMember))
+    (of_eq (SyntaxLogicalSyntax.binaryCode_rename 0 w rO (shell 1) (shell 2) g) (carry rOrder))
+    rChild (out.rename g) ?_
+  intro n Ω u exName rRest rMemberAt rOrderAt zf₃ lift rMemberHead rOrderHead namePlaced rMemberPlaced rOrderPlaced
+  let h := u ∘ g
+  have renameToName {P : Formula m} (pr : Derives Γ P) : Derives Ω (P.rename h) :=
+    of_eq (rename_comp P g u) (lift (carry pr))
+  apply of_eq (rename_comp out g u).symm
+  refine with_placed_existential_guard zf₃ (h w) (u (atR 2)) (u (atR 3)) (u (atR 0)) (h f) (u (atR 1)) (h d)
+    (h (shell 1)) (h (shell 0)) (h guard) (h matrix) exName (of_eq (omega_rename w h) (renameToName hw))
+    (of_eq (SyntaxLogicalSyntax.singleCode_rename 10 w (shell 0) (shell 1) h) (renameToName nameHead))
+    (of_eq (SyntaxLogicalSyntax.binaryCode_rename 0 w guard matrix (shell 0) h) (renameToName namePair))
+    namePlaced (out.rename h) ?_
+  intro n₁ Λ v atX atBody actualGuard actualMatrix zf₄ finish nameBinder xLift atPair
+  let eFinal := v ∘ h
+  let qMap := v ∘ u ∘ t ∘ s
+  let qTailMap := v ∘ u ∘ t
+  let rMap := v ∘ u
+  have final {P : Formula m} (pr : Derives Γ P) : Derives Λ (P.rename eFinal) :=
+    of_eq (rename_comp P h v) (finish (renameToName pr))
+  have fromQ {P : Formula l} (pr : Derives Δ P) : Derives Λ (P.rename qMap) :=
+    of_eq (by simp only [rename_comp]; rfl) (finish (lift (extend (step pr))))
+  have fromQTail {P : Formula k} (pr : Derives Θ P) : Derives Λ (P.rename qTailMap) :=
+    of_eq (by simp only [rename_comp]; rfl) (finish (lift (extend pr)))
+  have fromR {P : Formula p} (pr : Derives Ξ P) : Derives Λ (P.rename rMap) :=
+    of_eq (rename_comp P u v) (finish (lift pr))
+  let spine : PlacedExistentialSpine Λ (eFinal w) (eFinal placed) (v exName) := {
+    qBody := qMap qBody
+    qMember := qTailMap qMemberAt
+    qRest := qTailMap qRest
+    qOrder := qTailMap qOrderAt
+    rExists := qTailMap exR
+    rBody := rMap rBody
+    rMember := v rMemberAt
+    rRest := v rRest
+    rOrder := v rOrderAt
+    qHead := of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ qMap) (fromQ qHeadAt)
+    qMemberHead := of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ qTailMap) (fromQTail qMemberHead)
+    qOrderHead := of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ qTailMap) (fromQTail qOrderHead)
+    rHead := of_eq (SyntaxLogicalSyntax.singleCode_rename _ _ _ _ rMap) (fromR rHeadAt)
+    rMemberHead := of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ v) (finish rMemberHead)
+    rOrderHead := of_eq (SyntaxLogicalSyntax.binaryCode_rename _ _ _ _ _ v) (finish rOrderHead)
+  }
+  exact of_eq (rename_comp out h v).symm
+    (use eFinal (qMap ∘ atQ) (rMap ∘ atR) atX (v exName) atBody actualGuard actualMatrix zf₄ final spine
+      (of_eq (SyntaxCodedMixedBinderSyntax.lifted_rename _ _ _ _ _ _ _ _ _ _ _ qMap) (fromQ qLift))
+      (of_eq (SyntaxCodedMixedBinderSyntax.lifted_rename _ _ _ _ _ _ _ _ _ _ _ rMap) (fromR rLift))
+      xLift nameBinder atPair
+      (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ qTailMap) (fromQTail qMemberPlaced))
+      (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ qTailMap) (fromQTail rPlaced))
+      (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ v) (finish rMemberPlaced))
+      (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ qTailMap) (fromQTail qOrderPlaced))
+      (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ v) (finish rOrderPlaced)))
+
+/-- Open the same shell for callers that only need the original name guard. -/
+theorem with_placed_forcing_exist_guard {m : Nat} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w R S a A B C f c d qM qO rM rO guard matrix source placed : Fin m) (shell : Fin 7 → Fin m)
+    (hw : Derives Γ (omega w))
+    (shape : Derives Γ (ForcingExistCode.shellData w a A B C f qM qO rM rO guard matrix source shell))
+    (placement : Derives Γ (substituted w R S a f c d source placed)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (atQ atR atX : Fin 4 → Fin l)
+      (exName atBody atGuard atMatrix : Fin l), ZFContext.Evidence Δ →
+      (∀ {P : Formula m}, Derives Γ P → Derives Δ (P.rename r)) →
+      PlacedExistentialSpine Δ (r w) (r placed) exName →
+      Derives Δ (SyntaxCodedMixedBinderSyntax.lifted (r w) (r R) (r S) (r a) (r f) (r c) (r d)
+        (atQ 0) (atQ 1) (atQ 2) (atQ 3)) →
+      Derives Δ (SyntaxCodedMixedBinderSyntax.lifted (r w) (atQ 2) (atQ 3) (atQ 0) (r f) (atQ 1) (r d)
+        (atR 0) (atR 1) (atR 2) (atR 3)) →
+      Derives Δ (SyntaxCodedMixedBinderSyntax.lifted (r w) (atR 2) (atR 3) (atR 0) (r f) (atR 1) (r d)
+        (atX 0) (atX 1) (atX 2) (atX 3)) →
+      Derives Δ (singleCode 10 (r w) atBody exName) →
+      Derives Δ (ForcingFormulaDiagram.binaryData 0 (r w) (atX 2) (atX 3)
+        (atX 0) (r f) (atX 1) (r d) (r guard) (r matrix) atBody atGuard atMatrix) →
+      Derives Δ (out.rename r)) : Derives Γ out  := by
+  refine with_placed_forcing_exist_guard_members hZ w R S a A B C f c d qM qO rM rO guard matrix source placed shell
+    hw shape placement out ?_
+  intro l Δ r atQ atR atX exName atBody atGuard atMatrix zf move spine qLift rLift xLift binder pair _ _ _ _ _
+  exact use r atQ atR atX exName atBody atGuard atMatrix zf move spine qLift rLift xLift binder pair
+
 /-- Evaluate the existential at the named term. The body proof is requested on the
 actual extended table, and its output is used to introduce the original query. -/
 theorem prove_at_witness {m} {Γ : Context m} (zf : ZFContext.Evidence Γ)

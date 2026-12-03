@@ -1204,3 +1204,8 @@ import PPAC.Migration.ForcingFreshOpeningInverse
 import PPAC.Migration.ForcingFreshParentOpening
 import PPAC.Migration.ForcingRawGuardOpening
 import PPAC.Migration.ForcingRawModalBody
+import PPAC.Migration.ForcingModelCertificate
+import PPAC.Migration.CheckerTheoryCertificate
+import PPAC.Migration.CheckerModelSoundness
+import PPAC.Migration.CheckerQuantifiedDistribution
+import PPAC.Migration.CheckerConsistency

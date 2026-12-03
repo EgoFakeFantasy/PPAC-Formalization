@@ -5,6 +5,7 @@ open YesMetaZFC.SetTheory
 example : FirstOrder.Sentence ℒ := PP
 example : FirstOrder.Sentence ℒ := ACwo
 example : FirstOrder.Theory ℒ := nativeZF
+example : FirstOrder.Derives nativeZF [] InternalConsistency.goal := InternalConsistency.ppac_consistency
 example : FirstOrder.Derives targetTheory [] PP := target_derives_PP
 example : FirstOrder.Derives targetTheory [] (.neg AC) := target_derives_notAC
 example : Consistent targetTheory → ¬ FirstOrder.Derives targetTheory [] AC :=

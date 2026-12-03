@@ -534,7 +534,7 @@ private theorem annotate_root {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
       (.conjI (of_eq (RawCodeFieldSyntax.field_rename (r w) (r p) (r z) (r z) s) (move h0))
         (ProofSubstitutionProjectionSyntax.intro_atOne (s (r w)) (s (r p)) (s (r F)) (ns 0) (.conjR hOne) h1)))
 
-private theorem proved_of_root {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+theorem proved_of_root {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     (w z F : Fin m) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (hp : Derives Γ (InternalAxiomProof.provable false w F)) : Derives Γ (proved test w z z F) := by
   apply eliminate_objects hZ 1 (fun r xs =>

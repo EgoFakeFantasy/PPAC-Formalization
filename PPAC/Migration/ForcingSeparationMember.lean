@@ -367,6 +367,61 @@ def Read.map {k m l index : Nat} {Γ : Context m} {Δ : Context l} {R : Formula 
     of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (move c.quoted), of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move c.query),
     ClauseLaw.map c.law r move⟩
 
+/-- Keep the atomic query and its clause on the same tables under a
+different typed guard. The original native equivalence gives both
+directions under that guard. -/
+def Read.at_guard {k m index} {Γ : Context m} {R : Formula (k+2)}
+    {w z b names free nil G H F : Fin m}
+    (c : Read Γ R index w z b names free nil G F)
+    (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (guard : Derives Γ (FormulaCodeSyntax.formulaCode w H z b)) :
+    Read Γ R index w z b names free nil H F := by
+  refine ⟨c.i, c.element, c.container, c.pair, c.width, c.images, c.atom, c.raw, c.result, c.position, c.first,
+    c.selected, c.args, c.size, c.suffix, c.operands, c.atomQuoted, c.atomQuery, c.quoted, c.query, ?_⟩
+  intro l Δ r zf move
+  have wt := of_eq (omega_rename _ r) (move hw)
+  have zero := of_eq (empty_rename _ r) (move hz)
+  have width := of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move c.size)
+  have typed := of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move guard)
+  have atom := of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (move c.atomQuoted)
+  have clause := of_eq (PureQuotationSyntax.formula_rename _ _ _ r) (move c.quoted)
+  have atAtom := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move c.atomQuery)
+  have atClause := of_eq (substituted_rename _ _ _ _ _ _ _ _ _ r) (move c.query)
+  exact ⟨ForcingTargetTheory.selected_at_queries _ _ (FirstOrder.Derives.conj_elim_left (native R)) zf
+      _ _ _ _ _ _ _ _ _ _ _ wt zero width typed atom clause atAtom atClause,
+    ForcingTargetTheory.selected_at_queries _ _ (FirstOrder.Derives.conj_elim_right (native R)) zf
+      _ _ _ _ _ _ _ _ _ _ _ wt zero width typed clause atom atClause atAtom⟩
+
+/-- The element at bound slot zero is the second operand of the actual
+atomic forest, hence slot one in the flattened membership query. -/
+theorem Read.element_route {k m index} {Γ : Context m} {R : Formula (k+2)}
+    {w z b names free nil G F : Fin m} (c : Read Γ R index w z b names free nil G F)
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) :
+    Derives Γ (ForcingAtomicMonoImages.route 0 1 w names c.images) := by
+  refine ForcingAtomicMonoImages.intro_route zf _ _ _ _ _ ?_
+  intro l Δ r i j value zf₁ move zero one atName
+  have wt := of_eq (omega_rename _ r) (move hw)
+  let d := c.map r move
+  have hzero := SyntaxNumerals.unique zf₁ 0 _ _ zero (of_eq (empty_rename _ r) (move hz))
+  have atElement := StructuralListFieldSyntax.index_subst _ _ _ _ _ (eq_symm hzero) d.first
+  have eq := StructuralListFieldValues.unique zf₁ _ _ _ _ _ wt
+    (SyntaxNumerals.range zf₁ 0 _ _ wt zero) atElement atName
+  have atPair : Derives Δ (StructuralListFieldSyntax.field (r w) d.pair j d.element) :=
+    .impE (.conjR (SyntaxForestFieldValues.field_at zf₁ 2 _ _ _ 1 _ _ wt d.args one)) (.eqRefl _)
+  have field := ForcingAtomicMonoImages.use_route 1 1 _ _ _ _ _ _ (d.operands 1) one one atPair
+  exact StructuralListFieldSyntax.output_subst _ _ _ _ _ eq field
+
+
+-- The first flattened operand comes from the actual container slot.
+theorem Read.container_route {k m index} {Γ : Context m} {R : Formula (k+2)}
+    {w z b names free nil G F : Fin m} (c : Read Γ R index w z b names free nil G F)
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z)) :
+    Derives Γ (ForcingAtomicMonoImages.route index 0 w names c.images) := by
+  have atPair : Derives Γ (StructuralListFieldSyntax.field w c.pair z c.container) :=
+    .impE (.conjR (SyntaxForestFieldValues.field_at zf 2 _ _ _ 0 _ _ hw c.args hz)) (.eqRefl _)
+  have atFlat := ForcingAtomicMonoImages.use_route 0 0 _ _ _ _ _ _ (c.operands 0) hz hz atPair
+  exact ForcingCollectionGround.route_known_fields zf hw c.position hz c.selected atFlat
+
 private theorem apply_binary_tail {n m : Nat} {Γ : Context m} {w z b width nil images G inputRaw inputResult : Fin m}
     (inputTemplate premise resultTemplate : PureSyntaxQuotation.Fm [] (Project.fo_bound_context n))
     (certificate : FirstOrder.Derives nativeZF [] (.imp inputTemplate (.imp premise resultTemplate)))
@@ -1147,47 +1202,88 @@ theorem with_preorder_substitution_at_witness {k} {R : Formula (k+2)}
     (matrix.map s step) (fields 2)
     ⟨s p.raw, result, of_eq (PureQuotationSyntax.formula_rename _ _ _ s) (step p.quote), query, positive⟩)
 
+/-- The tested element and the filtered container have separate routes
+from the real matrix name table to the rejected membership. -/
+structure RejectionOperands {m} (Γ : Context m) (w names free : Fin m) where
+  element : Derives Γ (ForcingAtomicMonoImages.route 0 1 w names free)
+  filter : Derives Γ (ForcingAtomicMonoImages.route 1 0 w names free)
+
+def RejectionOperands.map {m l} {Γ : Context m} {Δ : Context l} {w names free : Fin m}
+    (operands : RejectionOperands Γ w names free) (r : Fin m → Fin l)
+    (move : ∀ {F}, Derives Γ F → Derives Δ (F.rename r)) :
+    RejectionOperands Δ (r w) (r names) (r free) :=
+  ⟨of_eq (ForcingAtomicMonoImages.route_rename _ _ _ _ _ r) (move operands.element),
+    of_eq (ForcingAtomicMonoImages.route_rename _ _ _ _ _ r) (move operands.filter)⟩
+
+theorem RejectionOperands.raise {k m} {Γ : Context m} {w z b B a f n j T S D V one : Fin m}
+    {matrix reject : Fin 10 → Fin m} (operands : RejectionOperands Γ w T V)
+    (zf : ZFContext.Evidence Γ)
+    (ground : Derives Γ (ForcingWeakenedImages.data w a f z b B T S matrix))
+    (opened : Derives Γ (ForcingWeakenedImages.data w n j z b B D V reject))
+    (boundMap : Derives Γ (.equal (matrix 2) (reject 2))) (freeMap : Derives Γ (.equal (matrix 3) (reject 3)))
+    (width : Derives Γ (SyntaxNumeralSyntax.numeral (k+4) j))
+    (zero : Derives Γ (empty z)) (atZero : Derives Γ (.mem z a))
+    (atOne : Derives Γ (SyntaxNumeralSyntax.numeral 1 one)) (oneIn : Derives Γ (.mem one a)) :
+    RejectionOperands Γ w (matrix 8) (reject 9) :=
+  ⟨ForcingCollectionGround.bound_operand_after_opening zf (⟨1, by omega⟩ : Fin (k+4)) ground opened
+      boundMap freeMap width zero atZero operands.element,
+    ForcingCollectionGround.bound_operand_after_opening zf (⟨0, by omega⟩ : Fin (k+4)) ground opened
+      boundMap freeMap width atOne oneIn operands.filter⟩
+
 /-- Keep the rejected query, the common challenge term and the original
 condition parameters on the same substitutions while opening a witness. -/
 structure AlignedRejection {k m} (R : Formula (k+2)) (Γ : Context m)
-    (w z j b one sourceNames matrixFree G : Fin m) (offset : Nat) where
+    (w z j b one sourceNames matrixNames matrixFree G : Fin m) (offset : Nat) where
   table : Fin m
   free : Fin m
   clause : IndexQuery Γ (rejectionClause R) w z j b one table free G
   boundRoute : Derives Γ (ForcingAtomicMonoImages.route 0 offset w table sourceNames)
   freeRoutes : ForcingAtomicMonoImages.AtomicSuffix Γ k w matrixFree free
+  operands : RejectionOperands Γ w matrixNames free
 
 def AlignedRejection.map {k m l} {R : Formula (k+2)} {Γ : Context m} {Δ : Context l}
-    {w z j b one N S G : Fin m} {offset : Nat}
-    (view : AlignedRejection R Γ w z j b one N S G offset) (r : Fin m → Fin l)
+    {w z j b one N T S G : Fin m} {offset : Nat}
+    (view : AlignedRejection R Γ w z j b one N T S G offset) (r : Fin m → Fin l)
     (move : ∀ {J}, Derives Γ J → Derives Δ (J.rename r)) :
-    AlignedRejection R Δ (r w) (r z) (r j) (r b) (r one) (r N) (r S) (r G) offset :=
+    AlignedRejection R Δ (r w) (r z) (r j) (r b) (r one) (r N) (r T) (r S) (r G) offset :=
   ⟨r view.table, r view.free, view.clause.map r move,
     of_eq (ForcingAtomicMonoImages.route_rename _ _ _ _ _ r) (move view.boundRoute),
-    ForcingAtomicMonoImages.AtomicSuffix.map view.freeRoutes r move⟩
+    ForcingAtomicMonoImages.AtomicSuffix.map view.freeRoutes r move, view.operands.map r move⟩
 
+set_option maxHeartbeats 1500000 in
 private theorem with_routed_substitution_at_witness {k} {R : Formula (k+2)} {bs fs : PureSyntaxQuotation.Ctx}
     {body : PureSyntaxQuotation.Fm (.set :: bs) fs}
     {m} {Γ : Context m} {w z j j' b a table args raw Q G width depth T S code base one pos : Fin m}
-    {offset : Nat}
+    {offset containerSlot : Nat} {containerIndex : Fin m}
     (entry : QuotedWitness body Γ w z j b a table args raw Q G)
     (row : PositiveSubstitution Γ w z width b depth T S code G)
     (preorder : PreorderAt R Γ w z width b base S G)
-    (rejection : AlignedRejection R Γ w z j' b one table S G offset) (zf : ZFContext.Evidence Γ)
+    (rejection : AlignedRejection R Γ w z j' b one table T S G offset) (zf : ZFContext.Evidence Γ)
     (hz : Derives Γ (empty z)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) width))
     (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+4) j)) (hj' : Derives Γ (SyntaxNumeralSyntax.numeral (k+4) j'))
     (hOne : Derives Γ (SyntaxNumeralSyntax.numeral 1 one))
     (hPos : Derives Γ (SyntaxNumeralSyntax.numeral offset pos))
     (hSize : Derives Γ (SyntaxNumeralSyntax.numeral (offset+1) a))
-    (routes : ForcingAtomicMonoImages.AtomicSuffix Γ k w S args) (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (T' S' : Fin l), ZFContext.Evidence Δ →
+    (routes : ForcingAtomicMonoImages.AtomicSuffix Γ k w S args)
+    (nameIndex : Derives Γ (.mem z depth))
+    (filterIndex : Derives Γ (.mem one depth))
+    (nameRoute : Derives Γ (ForcingAtomicMonoImages.route 0 1 w T args))
+    (containerNum : Derives Γ (SyntaxNumeralSyntax.numeral containerSlot containerIndex))
+    (containerIn : Derives Γ (.mem containerIndex depth))
+    (containerRoute : Derives Γ (ForcingAtomicMonoImages.route containerSlot 0 w T args)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (shifted : Fin 10 → Fin l), ZFContext.Evidence Δ →
       (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      shifted 2 = r (entry.images 2) → shifted 3 = r (entry.images 3) →
+      Derives Δ (ForcingWeakenedImages.data (r w) (r depth) (r width) (r z) (r b) (r entry.scope)
+        (r T) (r S) shifted) →
       PositiveSubstitution Δ (r w) (r z) (r width) (r entry.scope) (r depth)
-        T' S' (r code) (r entry.guard.localGuard) →
-      ForcingAtomicMonoImages.AtomicSuffix Δ k (r w) S' (r (entry.images 9)) →
+        (shifted 8) (shifted 9) (r code) (r entry.guard.localGuard) →
+      ForcingAtomicMonoImages.AtomicSuffix Δ k (r w) (shifted 9) (r (entry.images 9)) →
+      Derives Δ (ForcingAtomicMonoImages.route 0 1 (r w) (shifted 8) (r (entry.images 9))) →
+      Derives Δ (ForcingAtomicMonoImages.route containerSlot 0 (r w) (shifted 8) (r (entry.images 9))) →
       (∀ emptyTable : Fin l, PreorderAt R Δ (r w) (r z) (r width) (r entry.scope)
-        emptyTable S' (r entry.guard.localGuard) →
-      AlignedRejection R Δ (r w) (r z) (r j') (r entry.scope) (r one) (r (entry.outputs 7)) S'
+        emptyTable (shifted 9) (r entry.guard.localGuard) →
+      AlignedRejection R Δ (r w) (r z) (r j') (r entry.scope) (r one) (r (entry.outputs 7)) (shifted 8) (shifted 9)
         (r entry.guard.localGuard) (offset+1) → Derives Δ (out.rename r))) : Derives Γ out := by
   refine with_preorder_substitution_at_witness entry row preorder zf hz out ?_
   intro l Δ r shifted zf₁ move boundMap freeMap raised bodyRow emptyTable pre
@@ -1227,52 +1323,83 @@ private theorem with_routed_substitution_at_witness {k} {R : Formula (k+2)} {bs 
     (SyntaxTerms.range zf₂ _ _ _ _ hw term) read.tailNatural hPos₁ read.prefixed tail
   let rejected := previous.map s step
   have aligned : AlignedRejection R Θ (e w) (e z) (e j') (e entry.scope) (e one)
-      (e (entry.outputs 7)) (bodyMap 9) (e entry.guard.localGuard) (offset+1) :=
+      (e (entry.outputs 7)) (bodyMap 8) (bodyMap 9) (e entry.guard.localGuard) (offset+1) :=
     ⟨rejectMap 8, rejectMap 9, ⟨rejected.clause.raw, rejectRow.result, rejected.clause.quote, rejectRow.query, rejectRow.positive⟩,
       bound, fun i => ForcingCollectionGround.background_after_opening_at_maps zf₂ moved rejectMoved
         ((bodyBound.trans db.symm) ▸ Derives.eqRefl _) ((bodyFree.trans df.symm) ▸ Derives.eqRefl _) hf₁ hj₂ i
-        ⟨i.val+2, Nat.add_lt_add_right i.isLt 2⟩ (rejectBefore i)⟩
+        ⟨i.val+2, Nat.add_lt_add_right i.isLt 2⟩ (rejectBefore i),
+      rejected.operands.raise zf₂ moved rejectMoved ((bodyBound.trans db.symm) ▸ Derives.eqRefl _)
+        ((bodyFree.trans df.symm) ▸ Derives.eqRefl _) hj₂ zero (pass nameIndex) hOne₁ (pass filterIndex)⟩
   have sameBound : Derives Θ (.equal (bodyMap 2) (openingMap 2)) := by rw [bodyBound]; exact .eqRefl _
   have sameFree : Derives Θ (.equal (bodyMap 3) (openingMap 3)) := by rw [bodyFree]; exact .eqRefl _
-  exact of_eq (rename_comp out r s).symm (use e (bodyMap 8) (bodyMap 9) zf₂ pass (bodyRow.map s step)
+  have nameAtOpening : Derives Θ (ForcingAtomicMonoImages.route 0 1 (e w) (bodyMap 8) (openingMap 9)) :=
+    ForcingCollectionGround.bound_operand_after_opening (u := 0) (index := e z)
+      (w := e w) (z := e z) (b := e b) (B := e entry.scope) (a := e depth) (f := e width)
+      (n := e a) (j := e j) (T := e T) (base := e S) (U := e table) (S := e args)
+      (left := bodyMap) (right := openingMap) zf₂ (⟨1, by omega⟩ : Fin (k+4)) moved prior sameBound sameFree
+      hj₁ zero (pass nameIndex) (of_eq (ForcingAtomicMonoImages.route_rename _ _ _ _ _ e) (pass nameRoute))
+  have containerAtOpening : Derives Θ (ForcingAtomicMonoImages.route containerSlot 0 (e w) (bodyMap 8) (openingMap 9)) :=
+    ForcingCollectionGround.bound_operand_after_opening
+      (u := containerSlot) (index := e containerIndex) (left := bodyMap) (right := openingMap)
+      zf₂ (0 : Fin (k+4)) moved prior sameBound sameFree hj₁
+      (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass containerNum)) (pass containerIn)
+      (of_eq (ForcingAtomicMonoImages.route_rename _ _ _ _ _ e) (pass containerRoute))
+  exact of_eq (rename_comp out r s).symm (use e bodyMap zf₂ pass bodyBound bodyFree moved (bodyRow.map s step)
     (fun i => ForcingCollectionGround.background_after_opening_at_maps zf₂ moved prior
       sameBound sameFree hf₁ hj₁ i
-      ⟨i.val+2, Nat.add_lt_add_right i.isLt 2⟩ (before i)) (s emptyTable) (pre.map s step) aligned)
+      ⟨i.val+2, Nat.add_lt_add_right i.isLt 2⟩ (before i))
+    nameAtOpening containerAtOpening (s emptyTable) (pre.map s step) aligned)
 
 /-- Open the same three witnesses for the matrix, its preorder and the
 rejected query, keeping the challenge in the last bound slot. -/
 theorem EntryAt.with_routed_substitution {k} {R : Formula (k+2)} {bs fs : PureSyntaxQuotation.Ctx}
     {body : PureSyntaxQuotation.Fm (.set :: .set :: .set :: bs) fs}
-    {m} {Γ : Context m} {w z j j' b a table images raw Q G width depth T S code base one : Fin m}
+    {m} {Γ : Context m} {w z j j' b a table images raw Q G width depth T S code base one containerIndex : Fin m}
+    {containerSlot : Nat}
     (entry : EntryAt body Γ w z j b a table images raw Q G)
     (row : PositiveSubstitution Γ w z width b depth T S code G)
     (preorder : PreorderAt R Γ w z width b base S G)
-    (rejection : AlignedRejection R Γ w z j' b one table S G 0) (zf : ZFContext.Evidence Γ)
+    (rejection : AlignedRejection R Γ w z j' b one table T S G 0) (zf : ZFContext.Evidence Γ)
     (hz : Derives Γ (empty z)) (hf : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) width))
     (hj : Derives Γ (SyntaxNumeralSyntax.numeral (k+4) j)) (hj' : Derives Γ (SyntaxNumeralSyntax.numeral (k+4) j'))
     (hOne : Derives Γ (SyntaxNumeralSyntax.numeral 1 one)) (hStart : Derives Γ (SyntaxNumeralSyntax.numeral 1 a))
-    (routes : ForcingAtomicMonoImages.AtomicSuffix Γ k w S images) (out : Formula m)
-    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (T' S' : Fin l), ZFContext.Evidence Δ →
+    (routes : ForcingAtomicMonoImages.AtomicSuffix Γ k w S images)
+    (nameIndex : Derives Γ (.mem z depth))
+    (filterIndex : Derives Γ (.mem one depth))
+    (nameRoute : Derives Γ (ForcingAtomicMonoImages.route 0 1 w T images))
+    (containerNum : Derives Γ (SyntaxNumeralSyntax.numeral containerSlot containerIndex))
+    (containerIn : Derives Γ (.mem containerIndex depth))
+    (containerRoute : Derives Γ (ForcingAtomicMonoImages.route containerSlot 0 w T images)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
       (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      ∀ trace : ForcingCollectionGround.ProductTableTrace Δ (r w) (r z) (r width) (r b)
+        (r entry.stronger.scope) (r entry.child.scope) (r entry.label.scope) (r depth) (r T) (r S)
+        (r (entry.stronger.images 2)) (r (entry.stronger.images 3))
+        (r (entry.child.images 2)) (r (entry.child.images 3)) (r (entry.label.images 2)) (r (entry.label.images 3)),
       PositiveSubstitution Δ (r w) (r z) (r width) (r entry.label.scope) (r depth)
-        T' S' (r code) (r entry.label.guard.localGuard) →
-      ForcingAtomicMonoImages.AtomicSuffix Δ k (r w) S' (r (entry.label.images 9)) →
+        (trace.i 8) (trace.i 9) (r code) (r entry.label.guard.localGuard) →
+      ForcingAtomicMonoImages.AtomicSuffix Δ k (r w) (trace.i 9) (r (entry.label.images 9)) →
+      Derives Δ (ForcingAtomicMonoImages.route 0 1 (r w) (trace.i 8) (r (entry.label.images 9))) →
+      Derives Δ (ForcingAtomicMonoImages.route containerSlot 0 (r w) (trace.i 8) (r (entry.label.images 9))) →
       (∀ emptyTable : Fin l, PreorderAt R Δ (r w) (r z) (r width) (r entry.label.scope)
-        emptyTable S' (r entry.label.guard.localGuard) →
-      AlignedRejection R Δ (r w) (r z) (r j') (r entry.label.scope) (r one) (r (entry.label.outputs 7)) S'
+        emptyTable (trace.i 9) (r entry.label.guard.localGuard) →
+      AlignedRejection R Δ (r w) (r z) (r j') (r entry.label.scope) (r one) (r (entry.label.outputs 7)) (trace.i 8) (trace.i 9)
         (r entry.label.guard.localGuard) 3 → Derives Δ (out.rename r))) : Derives Γ out := by
   have hSecond := SyntaxNumeralSyntax.intro_succ 1 _ _ hStart entry.stronger.nextAt
   have hThird := SyntaxNumeralSyntax.intro_succ 2 _ _ hSecond entry.child.nextAt
-  refine with_routed_substitution_at_witness entry.stronger row preorder rejection zf hz hf hj hj' hOne hz hStart routes out ?_
-  intro l Δ r _ _ zf₁ move atStronger firstRoutes _ preStronger rejected₁
+  refine with_routed_substitution_at_witness entry.stronger row preorder rejection zf hz hf hj hj' hOne hz hStart routes nameIndex filterIndex nameRoute
+    containerNum containerIn containerRoute out ?_
+  intro l Δ r V zf₁ move vb vf vData atStronger firstRoutes firstName firstContainer _ preStronger rejected₁
   refine with_routed_substitution_at_witness (entry.child.map r move) atStronger preStronger rejected₁ zf₁
     (of_eq (empty_rename _ r) (move hz)) (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hf))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hj))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hj'))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hOne))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hStart))
-    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hSecond)) firstRoutes (out.rename r) ?_
-  intro n Θ s _ _ zf₂ lift atChild nextRoutes _ preChild rejected₂
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move hSecond)) firstRoutes (move nameIndex) (move filterIndex) firstName
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ r) (move containerNum))
+    (move containerIn) firstContainer (out.rename r) ?_
+  intro n Θ s Y zf₂ lift yb yf yData atChild nextRoutes nextName nextContainer _ preChild rejected₂
   let e := s ∘ r
   have pass {J : Formula m} (pr : Derives Γ J) := of_eq (rename_comp J r s) (lift (move pr))
   apply of_eq (rename_comp out r s).symm
@@ -1282,10 +1409,19 @@ theorem EntryAt.with_routed_substitution {k} {R : Formula (k+2)} {bs fs : PureSy
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hj'))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hOne))
     (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hSecond))
-    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hThird)) nextRoutes (out.rename e) ?_
-  intro h Ξ t T' S' zf₃ step atLabel finalRoutes emptyTable finalPre rejected₃
-  exact of_eq (rename_comp out e t).symm (use (t ∘ e) T' S' zf₃
-    (fun pr => of_eq (rename_comp _ e t) (step (pass pr))) atLabel finalRoutes emptyTable finalPre rejected₃)
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass hThird)) nextRoutes (pass nameIndex) (pass filterIndex) nextName
+    (of_eq (SyntaxNumeralSyntax.numeral_rename _ _ e) (pass containerNum))
+    (pass containerIn) nextContainer (out.rename e) ?_
+  intro h Ξ t I zf₃ step ib jf iData atLabel finalRoutes finalName finalContainer emptyTable finalPre rejected₃
+  let f := t ∘ e
+  let g := t ∘ s
+  have send {F : Formula l} (pr : Derives Δ F) := of_eq (rename_comp F s t) (step (lift pr))
+  exact of_eq (rename_comp out e t).symm (use f zf₃
+    (fun pr => of_eq (rename_comp _ e t) (step (pass pr)))
+    ⟨g ∘ V, t ∘ Y, I, congrArg g vb, congrArg g vf, congrArg t yb, congrArg t yf, ib, jf,
+      of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ V g) (send vData),
+      of_eq (ForcingWeakenedImages.data_rename _ _ _ _ _ _ _ _ Y t) (step yData), iData⟩
+    atLabel finalRoutes finalName finalContainer emptyTable finalPre rejected₃)
 
 theorem EntryAt.with_raised_query {bs fs bs' fs' : PureSyntaxQuotation.Ctx}
     {body : PureSyntaxQuotation.Fm (.set :: .set :: .set :: bs) fs} {F : PureSyntaxQuotation.Fm bs' fs'}
@@ -1344,6 +1480,33 @@ theorem refute_challenge {k m} {R : Formula (k+2)} {Γ : Context m}
     Derives Γ (implication test w z b G Bot) :=
   refute_entries (challengeMatrix R) zf hw hz gt bot witness use
 
+-- Use the current condition of the actual member query. Its reflexivity
+-- proof follows the same free table as the three opened witnesses.
+theorem Read.refute_from_preorder {k m index : Nat} {Γ : Context m} {R : Formula (k+2)}
+    {w z b names free nil G F Bot width : Fin m} (c : Read Γ R index w z b names free nil G F)
+    (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
+    (size : Derives Γ (SyntaxNumeralSyntax.numeral (k+2) width))
+    (guard : Derives Γ (FormulaCodeSyntax.formulaCode w G z b)) (bot : Derives Γ (SyntaxAtomSyntax.zeroScalar w Bot))
+    (pre : IndexQuery Γ (ForcingRelationSource.source (ForcingPreorderCode.source R))
+      w z width b z nil free G)
+    (member : Derives Γ (implication test w z b G c.result))
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (raw Q : Fin l), ZFContext.Evidence Δ →
+      (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
+      ∀ v : Entry R Δ (r w) (r z) (r c.width) (r b) (r nil) (r c.images) raw Q (r G),
+        Derives Δ (implication test (r w) (r z) v.label.scope v.label.guard.localGuard (r Bot))) :
+    Derives Γ (implication test w z b G Bot) := by
+  let out := implication test w z b G Bot
+  refine c.with_witness_from_preorder zf hw hz size guard pre member out ?_
+  intro l Δ r zf₁ move checked
+  apply of_eq (implication_rename _ _ _ _ _ _ r).symm
+  refine refute_entries (exBody (exBody (exBody (witnessQuote R)))) zf₁
+    (of_eq (omega_rename _ r) (move hw)) (of_eq (empty_rename _ r) (move hz))
+    (of_eq (FormulaCodeSyntax.formulaCode_rename _ _ _ _ r) (move guard))
+    (of_eq (SyntaxAtomSyntax.zeroScalar_rename _ _ r) (move bot)) checked ?_
+  intro n Θ s zf₂ lift opened
+  exact use (s ∘ r) (s checked.raw) (s checked.result) zf₂
+    (fun pr => of_eq (rename_comp _ r s) (lift (move pr))) opened
+
 theorem Read.refute_at_diagonal {k m index : Nat} {Γ : Context m} {R : Formula (k+2)}
     {w z b names free nil G F Bot : Fin m} (c : Read Γ R index w z b names free nil G F)
     (zf : ZFContext.Evidence Γ) (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
@@ -1382,8 +1545,8 @@ theorem at_program {k m index : Nat} {Γ : Context m} (zf : ZFContext.Evidence �
     (query : Derives Γ (substituted w names free a f z b C F)) (out : Formula m)
     (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l), ZFContext.Evidence Δ →
       (∀ {J}, Derives Γ J → Derives Δ (J.rename r)) →
-      Read Δ R index (r w) (r z) (r b) (r names) (r free) (r nil) (r G) (r F) →
-      Derives Δ (out.rename r)) : Derives Γ out := by
+      ∀ read : Read Δ R index (r w) (r z) (r b) (r names) (r free) (r nil) (r G) (r F),
+      Derives Δ (.mem (r z) (r a)) → Derives Δ (.mem read.i (r a)) → Derives Δ (out.rename r)) : Derives Γ out := by
   refine NativeProofQuotation.eliminate_objects zf 3 (fun r v => ForcingCollectionFamilyCompiler.memberOperands R
     (r w) (r z) (r a) (r C) v index) program out ?_
   intro l Δ r v zf₁ move fields
@@ -1402,13 +1565,13 @@ theorem at_program {k m index : Nat} {Γ : Context m} (zf : ZFContext.Evidence �
     (of_eq (substituted_rename _ _ _ _ _ _ _ _ _ e) (pass query)))
   have read {i src value : Fin n} (varCode : Derives Θ (SyntaxVariableSyntax.code true (e w) i src))
       (sub : Derives Θ (SyntaxCodedMixedTermSyntax.substituted (e w) (e names) (e free) (e a) (e f) (e z) (e b) src value)) :=
-    Derives.conjR (.impE (.conjL (SyntaxCodedMixedTermFields.at_field zf₂ true _ _ _ _ _ _ _ src value i om lists varCode)) sub)
+    Derives.impE (.conjL (SyntaxCodedMixedTermFields.at_field zf₂ true _ _ _ _ _ _ _ src value i om lists varCode)) sub
   have x := read (of_eq (SyntaxVariableSyntax.code_rename _ _ _ _ s) (step (.conjL (.conjR fields)))) (.conjL (.conjR (.conjR entry)))
   have y := read (of_eq (SyntaxVariableSyntax.code_rename _ _ _ _ s) (step (.conjL (.conjR (.conjR fields)))))
     (.conjL (.conjR (.conjR (.conjR entry))))
   apply of_eq (rename_comp out r s).symm
   exact use e zf₂ pass ⟨s (v 0), row 2, row 3, row 4, width, L, atom, raw, Q,
-    of_eq (SyntaxNumeralSyntax.numeral_rename _ _ s) (step (.conjL fields)), x, y,
-    .conjL (.conjR (.conjR (.conjR (.conjR entry)))), size, suffix, operands, atomQuote, atomAt, bare, atQ, law⟩
+    of_eq (SyntaxNumeralSyntax.numeral_rename _ _ s) (step (.conjL fields)), .conjR x, .conjR y,
+    .conjL (.conjR (.conjR (.conjR (.conjR entry)))), size, suffix, operands, atomQuote, atomAt, bare, atQ, law⟩ (.conjL x) (.conjL y)
 
 end PPAC.Migration.ForcingSeparationMember

@@ -250,6 +250,37 @@ private theorem omega_in_constructible_model {S : SetTheory.Structure.{u}}
   exact ⟨omega, rfl, (inductive_iff omega).mpr hw.1,
     fun a ha x hx => hw.2 a.val ((inductive_iff a).mp ha) x.val hx⟩
 
+private theorem root_on_core {N : FirstOrder.Structure.{0,0,0,u} ℒ}
+    (hN : FirstOrder.Theory.Models N nativeZF) (b : Fin 40 → (ConstructibleSource.model hN).Carrier .set)
+    (core : ForcingConcreteSystem.Core (ConstructibleSource.model_zf hN) b)
+    (free : FreeVarId → (ConstructibleSource.model hN).Carrier .set) :
+    Project.Formula.satisfies (⟨b,free⟩ : Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hN)) 40) rootGround := by
+  let raw := Project.FirstOrderSemantics.reduct (ConstructibleSource.model hN)
+  let hL := ConstructibleSource.model_zf hN
+  have legal : raw.mem (b 1) (b 33) := by
+    obtain ⟨_,_,_,pres,_,_,_,_,_,_,_,_,_,ht,_⟩ := core
+    exact (pres.2.2.2.2.2 (b 1)).mpr (Or.inl ht)
+  let env : Env raw 40 := ⟨b, free⟩
+  apply (Project.Formula.satisfies_conj_iff _ _ _).mpr
+  have topMem : Project.Formula.satisfies env (.mem (.bound 1) (.bound 33)) := by
+    simpa only [Project.Formula.satisfies_mem_iff, Project.Term.eval_bound, env] using legal
+  refine ⟨?_, topMem⟩
+  apply (Project.Formula.satisfies_conj_iff _ _ _).mpr
+  refine ⟨(ForcingConcreteSystem.coreFormula_semantics hL env).mpr core, ?_⟩
+  apply (Project.Formula.satisfies_conj_iff _ _ _).mpr
+  constructor
+  · rw [Project.Formula.satisfies_rename]
+    apply (Project.Formula.closed_env_l _ InnerModel.js_universe_s.freeClosed
+      (funext fun i => Fin.elim0 i)).mp
+    exact (Structure.satisfiesSentence_iff raw InnerModel.js_universe_s).mp
+      (InnerModel.js_l_model_l (ZF.models_kpi_l (ModelTransfer.project_models_iff.mp hN))) free
+  · change Project.Formula.satisfies env (Axioms.choice.formula.rename Fin.elim0)
+    rw [Project.Formula.satisfies_rename]
+    apply (Project.Formula.closed_env_l _ Axioms.choice.freeClosed
+      (funext fun i => Fin.elim0 i)).mp
+    exact (Project.FirstOrderSemantics.sentence_correct (ModelTransfer.extensionality hL) Axioms.choice).mp
+      (ConstructibleSource.model_choice hN) free
+
 private theorem concrete_root_at_omega (N : FirstOrder.Structure.{0,0,0,u} ℒ)
     (hN : FirstOrder.Theory.Models N nativeZF) (w : (ConstructibleSource.model hN).Carrier .set)
     (hw : (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hN)).IsOmega w)
@@ -273,24 +304,7 @@ private theorem concrete_root_at_omega (N : FirstOrder.Structure.{0,0,0,u} ℒ)
       ForcingConcreteSystem.construct_core hL (ConstructionRoundSelection.l_order hN) choice hw
     exact ⟨_, rfl, hc⟩
   obtain ⟨b, hb, core⟩ := system
-  have legal : raw.mem (b 1) (b 33) := by
-    obtain ⟨_,_,_,pres,_,_,_,_,_,_,_,_,_,ht,_⟩ := core
-    exact (pres.2.2.2.2.2 (b 1)).mpr (Or.inl ht)
-  let env : Env raw 40 := ⟨b, free⟩
-  refine ⟨b, hb, ?_⟩
-  apply (Project.Formula.satisfies_conj_iff _ _ _).mpr
-  have topMem : Project.Formula.satisfies env (.mem (.bound 1) (.bound 33)) := by
-    simpa only [Project.Formula.satisfies_mem_iff, Project.Term.eval_bound, env] using legal
-  refine ⟨?_, topMem⟩
-  apply (Project.Formula.satisfies_conj_iff _ _ _).mpr
-  refine ⟨(ForcingConcreteSystem.coreFormula_semantics hL env).mpr core, ?_⟩
-  apply (Project.Formula.satisfies_conj_iff _ _ _).mpr
-  refine ⟨?_, (ConstructionDirectedCardinality.choice_semantics hL env).mpr choice⟩
-  rw [Project.Formula.satisfies_rename]
-  apply (Project.Formula.closed_env_l _ InnerModel.js_universe_s.freeClosed
-    (funext fun i => Fin.elim0 i)).mp
-  exact (Structure.satisfiesSentence_iff raw InnerModel.js_universe_s).mp
-    (InnerModel.js_l_model_l (ZF.models_kpi_l (ModelTransfer.project_models_iff.mp hN))) free
+  exact ⟨b,hb,root_on_core hN b core free⟩
 
 theorem root_ground_kernel_certificate : FirstOrder.Derives nativeZF []
     (Project.fo_sentence (ConstructibleGround.relative rootGroundExists)) := by
@@ -1648,6 +1662,26 @@ private theorem name_domain_at_root {N : FirstOrder.Structure.{0,0,0,0} ℒ}
   · rintro ⟨y, rfl, legal⟩
     exact ⟨guard, lGuard.mpr y.property,
       (ForcingConstructible.predicate_in_l hN (domain forcingRho 34 35) b y).mpr legal⟩
+
+/-- The compiler's name predicate at any HS input of the same concrete
+system.  The forty parameters are those of the supplied construction. -/
+theorem name_domain_on_core {N : FirstOrder.Structure.{0,0,0,0} ℒ}
+    (hN : FirstOrder.Theory.Models N nativeZF) (b : Fin 40 → (ConstructibleSource.model hN).Carrier .set)
+    (core : ForcingConcreteSystem.Core (ConstructibleSource.model_zf hN) b) (x : (ConstructibleSource.model hN).Carrier .set) :
+    ForcingClassEvaluation.Predicate (M := N) constructibleNameDomain (fun i => (b i).val) x.val ↔
+      ForcingClassEvaluation.Predicate (M := ConstructibleSource.model hN) (domain forcingRho 34 35) b x := by
+  let inner : Env (Project.FirstOrderSemantics.reduct (ConstructibleSource.model hN)) 40 := ⟨b,fun _ => x⟩
+  let env := SetTheory.image_env_l Subtype.val inner
+  have ground := (InnerModel.l_rel_sat_l (ZF.models_kpi_l (ModelTransfer.project_models_iff.mp hN)) rootGround inner).mp
+    (root_on_core hN b core (fun _ => x))
+  have named := name_domain_at_root hN env (fun i => (b i).property) ground x.val
+  constructor
+  · intro h
+    obtain ⟨y,same,valid⟩ := named.mp h
+    obtain rfl : y = x := Subtype.ext same
+    exact valid
+  · intro valid
+    exact named.mpr ⟨x,rfl,valid⟩
 
 /-- The actual constructible name-domain query at the initial term in slot 1,
 with both extra forcing slots eliminated. -/

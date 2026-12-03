@@ -41,40 +41,47 @@ theorem lift_proved {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
     SyntaxAtomSyntax.two_map, proved_rename, Fin.lastCases_last, Fin.lastCases_castSucc, id_eq]; rfl)
     (.conjI (.conjR hE) h)
 
-private theorem discharge_chain {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
-    (w z b G : Fin m) (heads : Fin 4 → Fin m) (tails : Fin 5 → Fin m)
+private theorem discharge_chain {m k} {Γ : Context m} (hZ : ZFContext.Evidence Γ)
+    (w z b G : Fin m) (heads : Fin k → Fin m) (tails : Fin (k+1) → Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (hG : Derives Γ (formulaCode w G z b)) (ht : Derives Γ (formulaCode w (tails 0) z b))
-    (hCtor : ∀ i : Fin 4, Derives Γ (SyntaxLogicalSyntax.binaryCode 2 w (heads i) (tails i.succ) (tails i.castSucc)))
-    (hGuards : ∀ i : Fin 4, Derives Γ (implication test w z b G (heads i)))
+    (hCtor : ∀ i : Fin k, Derives Γ (SyntaxLogicalSyntax.binaryCode 2 w (heads i) (tails i.succ) (tails i.castSucc)))
+    (hGuards : ∀ i : Fin k, Derives Γ (implication test w z b G (heads i)))
     (hp : Derives Γ (proved test w z b (tails 0))) :
-    Derives Γ (implication test w z b G (tails 4)) := by
-  have step (i : Fin 4) (hT : Derives Γ (formulaCode w (tails i.castSucc) z b))
-      (hP : Derives Γ (implication test w z b G (tails i.castSucc))) :
-      Derives Γ (formulaCode w (tails i.succ) z b) ∧ Derives Γ (implication test w z b G (tails i.succ)) :=
-    ⟨.conjR (.conjR (.impE (.conjL (FormulaCodeKnownLogical.binary2_iff hZ w z b
-      (heads i) (tails i.succ) (tails i.castSucc) hw (hCtor i))) hT)),
-      ForcingNegMemberProof.discharge hZ test w z b G (heads i) (tails i.succ) (tails i.castSucc)
-        hw hz hG hT (hCtor i) (hGuards i) hP⟩
-  have h0 := lift_proved hZ w z b G (tails 0) hw hz hG ht hp
-  have h1 := step 0 ht h0
-  have h2 := step 1 h1.1 h1.2
-  have h3 := step 2 h2.1 h2.2
-  exact (step 3 h3.1 h3.2).2
+    Derives Γ (implication test w z b G (tails (Fin.last k))) := by
+  have replay (n : Nat) (left : Fin n → Fin m) (right : Fin (n+1) → Fin m)
+      (typed : Derives Γ (formulaCode w (right 0) z b))
+      (proof : Derives Γ (implication test w z b G (right 0)))
+      (nodes : ∀ i : Fin n, Derives Γ (SyntaxLogicalSyntax.binaryCode 2 w (left i) (right i.succ) (right i.castSucc)))
+      (premises : ∀ i, Derives Γ (implication test w z b G (left i))) :
+      Derives Γ (implication test w z b G (right (Fin.last n))) := by
+    induction n with
+    | zero => exact proof
+    | succ n ih =>
+      have node := nodes 0
+      have next : Derives Γ (formulaCode w (right (0 : Fin (n+1)).succ) z b) := .conjR (.conjR (.impE (.conjL (FormulaCodeKnownLogical.binary2_iff hZ w z b
+        (left 0) (right (0 : Fin (n+1)).succ) (right 0) hw node)) typed))
+      have provedNext := ForcingNegMemberProof.discharge hZ test w z b G
+        (left 0) (right (0 : Fin (n+1)).succ) (right 0) hw hz hG typed node (premises 0) proof
+      have last : (Fin.last n).succ = Fin.last (n+1) := Fin.ext rfl
+      simpa only [last] using
+        ih (fun i => left i.succ) (fun i => right i.succ) next provedNext
+          (fun i => nodes i.succ) (fun i => premises i.succ)
+  exact replay k heads tails ht (lift_proved hZ w z b G (tails 0) hw hz hG ht hp) hCtor hGuards
 
 /-- Replay a quoted native proof whose instantiated implication chain uses
-the four actual premise queries in the supplied background. -/
-theorem at_shared_proof {m} {Γ : Context m} {free : PureSyntaxQuotation.Ctx} {φ : PureSyntaxQuotation.Fm [] free}
+the actual premise queries in the supplied background. -/
+theorem at_shared_proof {m k} {Γ : Context m} {free : PureSyntaxQuotation.Ctx} {φ : PureSyntaxQuotation.Fm [] free}
     (hZ : ZFContext.Evidence Γ) (hProof : YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] φ)
-    (w z a b B L N G : Fin m) (heads : Fin 4 → Fin m) (tails : Fin 5 → Fin m)
+    (w z a b B L N G : Fin m) (heads : Fin k → Fin m) (tails : Fin (k+1) → Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (ha : Derives Γ (SyntaxNumeralSyntax.numeral free.length a))
     (hN : Derives Γ (PureQuotationSyntax.formula φ w N))
     (hF : Derives Γ (SyntaxMixedFormulaJudgmentSyntax.substituted w B L z a z b N (tails 0)))
     (hG : Derives Γ (formulaCode w G z b))
-    (hCtor : ∀ i : Fin 4, Derives Γ (SyntaxLogicalSyntax.binaryCode 2 w (heads i) (tails i.succ) (tails i.castSucc)))
-    (hGuards : ∀ i : Fin 4, Derives Γ (implication test w z b G (heads i))) :
-    Derives Γ (implication test w z b G (tails 4)) := by
+    (hCtor : ∀ i : Fin k, Derives Γ (SyntaxLogicalSyntax.binaryCode 2 w (heads i) (tails i.succ) (tails i.castSucc)))
+    (hGuards : ∀ i : Fin k, Derives Γ (implication test w z b G (heads i))) :
+    Derives Γ (implication test w z b G (tails (Fin.last k))) := by
   have typed := SyntaxMixedFormulaJudgment.target_type w B L z a z b N (tails 0) hF
   have proven := NativeProofQuotation.instantiate_derives hZ hProof w z a b B L N (tails 0) hw hz ha hN hF
   exact discharge_chain hZ w z b G heads tails hw hz hG typed hCtor hGuards proven

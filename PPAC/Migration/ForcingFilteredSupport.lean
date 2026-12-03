@@ -1,5 +1,6 @@
 import PPAC.Migration.ForcingSeparation
 import PPAC.Migration.ForcingInternalTupleStabilizer
+import PPAC.Migration.ForcingSeparationParameters
 
 /-! The support step of OpenAI's separation construction, on an already
 specified name. The pointwise premise talks about its literal pair entries,
@@ -53,6 +54,82 @@ def Stable (v : Fin 7 → M.Carrier .set) (H P name : M.Carrier .set) : Prop :=
   ∀ g, (Project.FirstOrderSemantics.reduct M).mem g H → ∀ a, MapRel actionFormula v g a →
     ∀ x p y q, PureKuratowski.PairMember M x p name → Action P a x y →
       PureKuratowski.PairMember M p q a → PureKuratowski.PairMember M y q name
+
+/-- The stabilizer for the source Separation test fixes both the original
+parent and the actual internally finite tuple of parameters. -/
+theorem supported_from_parent_and_parameters (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
+    (u : Fin m → M.Carrier .set) (rho : Fin 7 → Fin m) (w G F mul parent name : Fin m)
+    {I K B d tuple U : M.Carrier .set} (body : M.Carrier .set → M.Carrier .set → Prop)
+    (presentation : Presentation (u (rho 0)) I K B (u w) (u (rho 1))
+      (u (rho 2)) (u (rho 3)) (u (rho 4)) (u (rho 5)) (u (rho 6)))
+    (group : ForcingLabelPermutations.Carrier I (u G)) (normal : ForcingNormalFilter.Normal I (u G) (u F))
+    (omega : (Project.FirstOrderSemantics.reduct M).IsOmega (u w))
+    (finite : (Project.FirstOrderSemantics.reduct M).mem d (u w))
+    (parameters : (Project.FirstOrderSemantics.reduct M).IsSetFunctionFromTo
+      (KuratowskiZF.interpretation hM) tuple d U)
+    (parentIn : (Project.FirstOrderSemantics.reduct M).mem (u parent) U)
+    (parentHS : ForcingHS.HS actionFormula (u ∘ rho) (u G) (u (rho 6)) (u F) (u parent))
+    (parametersHS : ∀ i x, (Project.FirstOrderSemantics.reduct M).mem i d → PureKuratowski.PairMember M i x tuple →
+      ForcingHS.HS actionFormula (u ∘ rho) (u G) (u (rho 6)) (u F) x)
+    (equation : ∀ x p, PureKuratowski.PairMember M x p (u name) ↔
+      (∃ c, PureKuratowski.PairMember M x c (u parent)) ∧
+        (Project.FirstOrderSemantics.reduct M).mem p (u (rho 6)) ∧
+        ForcingAtomicRelations.Forces false (ForcingProductSymmetry.orderFormula (rho 0) mul)
+          u (u (rho 6)) x (u parent) p ∧ body x p)
+    (mapBody : ∀ g, (Project.FirstOrderSemantics.reduct M).mem g (u G) →
+      ∀ a, MapRel actionFormula (u ∘ rho) g a →
+      (∀ i x, (Project.FirstOrderSemantics.reduct M).mem i d → PureKuratowski.PairMember M i x tuple →
+        Action (u (rho 6)) a x x) →
+      ∀ x p y q, Action (u (rho 6)) a x y → (Project.FirstOrderSemantics.reduct M).mem p (u (rho 6)) →
+        PureKuratowski.PairMember M p q a → body x p → body y q) :
+    Formula.Realize (Project.FirstOrderSemantics.reduct M).mem u (supported rho w G F name) := by
+  let N := Project.FirstOrderSemantics.reduct M
+  let pair := KuratowskiZF.interpretation hM
+  have zf := ModelTransfer.project_models_iff.mp hM
+  obtain ⟨next, succ, nextIn⟩ := omega.1.2 d finite
+  obtain ⟨extended, fn, edges⟩ := ForcingSeparationParameters.extend_tuple pair zf (w := u w) parentIn parameters
+  have keep i x (hi : N.mem i d) (hx : PureKuratowski.PairMember M i x tuple) :
+      PureKuratowski.PairMember M i x extended :=
+    (edges i x (omega.transitive zf d finite i hi)).mpr (.inl hx)
+  have parentEdge : PureKuratowski.PairMember M d (u parent) extended :=
+    (edges d (u parent) finite).mpr (.inr ⟨KP.mem_irrefl_d (ZF.modelsKP zf) d, rfl⟩)
+  have admitted : ForcingInternalTupleStabilizer.Admitted (u ∘ rho) (u G) (u F) extended next := by
+    intro i hi
+    rcases (succ i).mp hi with old | same
+    · obtain ⟨x, _, hx⟩ := parameters.2.2 i old
+      have edge := keep i x old hx
+      exact ⟨x, ⟨edge, fun _ h => fn.1.2 i _ x h edge⟩, parametersHS i x old hx⟩
+    · have eq := (ModelTransfer.extensionality hM).eq_of_same_members i d same
+      subst i
+      exact ⟨u parent, ⟨parentEdge, fun _ h => fn.1.2 d _ _ h parentEdge⟩, parentHS⟩
+  simp only [supported, covariant, mapEntries, ForcingInternalTupleStabilizer.fixesAtAction,
+    Formula.Realize, ForcingInternalTupleStabilizer.admitted_semantics (M := M),
+    ForcingMapConditions.rel_semantics (M := M), ForcingStabilizer.action_semantics (M := M),
+    KuratowskiZF.source_edge (M := M), paramsUp, Fin.lastCases_castSucc, Fin.lastCases_last]
+  refine ⟨extended, next, nextIn, admitted, ?_⟩
+  intro g inGroup a action fixes x p y q selected moved condition
+  obtain ⟨⟨old, byParent⟩, hp, membership, tested⟩ := (equation x p).mp selected
+  have parentFixed := fixes d (u parent) ⟨succ.predecessor_mem, parentEdge⟩
+  have parametersFixed i t (hi : N.mem i d) (ht : PureKuratowski.PairMember M i t tuple) :=
+    fixes i t ⟨(succ i).mpr (.inl hi), keep i t hi ht⟩
+  have endomap := (ForcingProductFamily.action_permutation
+    ((ForcingProductFamily.mapRel_action (u ∘ rho) g a).mp action)).1
+  obtain ⟨y', c', transformed, actionChild, _⟩ := ForcingSeparation.entry_permute hM endomap
+    (ForcingHS.isName parentHS) parentFixed byParent
+  have sameChild := ForcingNameConjugacy.unique hM endomap actionChild moved
+  subst y'
+  have values : ∀ i, Action (u (rho 6)) a (Source.SetLanguage.args2 x (u parent) i)
+      (Source.SetLanguage.args2 y (u parent) i) := by
+    intro i
+    refine Fin.cases moved (fun j => ?_) i
+    have first : j = 0 := Subsingleton.elim _ _
+    subst j
+    exact parentFixed
+  have membership' := (ForcingSeparation.symmetry hM u rho G F mul presentation group normal
+    ((group g).mp inGroup) action (.mem (0 : Fin 2) 1) (Source.SetLanguage.args2 x (u parent))
+      (Source.SetLanguage.args2 y (u parent)) values hp condition).mp membership
+  exact (equation y q).mpr ⟨⟨c', transformed⟩, endomap.2 p q condition, membership',
+    mapBody g inGroup a action parametersFixed x p y q moved hp condition tested⟩
 
 theorem common_support (hM : FirstOrder.Theory.Models M nativeZF) {m : Nat}
     (u : Fin m → M.Carrier .set) (rho : Fin 7 → Fin m) (I K B w G F name : Fin m)

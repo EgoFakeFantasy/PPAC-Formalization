@@ -83,6 +83,40 @@ def compiled {n m} (R : Source.Formula (n+2)) (w A B f j Q : Fin m) : Formula m 
 theorem compiled_rename {n m l} (R : Source.Formula (n+2)) (w A B f j Q : Fin m) (r : Fin m → Fin l) :
     (compiled R w A B f j Q).rename r = compiled R (r w) (r A) (r B) (r f) (r j) (r Q) := by
   simp only [compiled, Formula.rename, SyntaxNumeralSyntax.numeral_rename, existsMany_rename, body, data_rename, lift_old, lift_slot]
+open SyntaxMixedFormulaJudgmentSyntax (substituted) in
+set_option maxHeartbeats 1800000 in
+/-- Read the exact reverse-order compilation and the condition substitution
+which followed it in the original existential guard. -/
+theorem with_compiled_rebind {n m} {Γ : Context m} (zf : ZFContext.Evidence Γ)
+    (R : Source.Formula (n+2)) (w A B f j Q : Fin m)
+    (compiledGuard : Derives Γ (compiled R w A B f j Q)) (out : Formula m)
+    (use : ∀ {l} {Δ : Context l} (r : Fin m → Fin l) (head native boundTerms freeTerms : Fin l),
+      ZFContext.Evidence Δ → (∀ {P}, Derives Γ P → Derives Δ (P.rename r)) →
+      Derives Δ (ForcingGuardCode.compiled true (reverseOrder R) (r w) (r A) (r f) head native) →
+      Derives Δ (substituted (r w) boundTerms freeTerms (r A) (r f) (r B) (r f) native (r Q)) →
+      Derives Δ (out.rename r)) : Derives Γ out := by
+  let r : Fin m → Fin (m+3) := old 3
+  let row := slot (m := m) 3
+  let C := data R (r w) (r A) (r B) (r f) (r j) (r Q) row
+  let Δ := Context.add C (raisedContext 3 Γ)
+  apply HornBinderRules.eliminate_many 3 C out (.conjR compiledGuard)
+  have atRow : Derives Δ C := .hyp (Or.inl rfl)
+  let s : Fin (m+3) → Fin ((m+3)+6) := old 6
+  let cells := slot (m := m+3) 6
+  let D := ForcingConditionRebind.data (s (r w)) (s (r A)) (s (r f)) (s (r B)) (s (r j))
+    (s (row 2)) (s (r Q)) cells
+  let Θ := Context.add D (raisedContext 6 Δ)
+  apply HornBinderRules.eliminate_many 6 D (out.rename r) (.conjR (.conjR atRow))
+  have atRebind : Derives Θ D := .hyp (Or.inl rfl)
+  let path := s ∘ r
+  have send {P : Formula m} (proof : Derives Γ P) : Derives Θ (P.rename path) :=
+    of_eq (rename_comp P r s) (HornBinderRules.under_body 6 (HornBinderRules.under_body 3 proof C) D)
+  have zfHere : ZFContext.Evidence Θ := HornBinderRules.zf_body 6 (HornBinderRules.zf_body 3 zf C) D
+  refine of_eq (rename_comp out r s).symm ?_
+  exact @use _ Θ path (s (row 1)) (s (row 2)) (cells 3) (cells 5) zfHere send
+    (of_eq (ForcingGuardCode.compiled_rename true (reverseOrder R) _ _ _ _ _ s)
+      (HornBinderRules.under_body 6 (.conjL (.conjR atRow)) D)) (.conjR (.conjR (.conjR atRebind)))
+
 def existsCompiled {n m} (R : Source.Formula (n+2)) (w A B f j : Fin m) : Formula m := .ex
   (compiled R w.castSucc A.castSucc B.castSucc f.castSucc j.castSucc (Fin.last m))
 private theorem existsCompiled_rename {n m l} (R : Source.Formula (n+2)) (w A B f j : Fin m) (r : Fin m → Fin l) :

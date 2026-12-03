@@ -159,7 +159,7 @@ private theorem input_at (h : FirstOrder.Theory.Models N nativeZF) (env : Fin 4 
   apply (ForcingCodeSelection.decode_realizes h Fin.rev given given_closed env (fun _ => env 0)).trans
   simp only [given, Formula.satisfies_conj_iff, Formula.satisfies_isOmega_iff, Formula.satisfies_mem_iff,
     Formula.satisfies_isFunctionFromTo_iff (KuratowskiZF.interpretation h) (ModelTransfer.extensionality h),
-    Term.eval_bound, Definitional.Term.eval_newest]
+    Term.eval_bound]
   rfl
 
 theorem ready_at (h : FirstOrder.Theory.Models N nativeZF) (U : (ConstructibleSource.model h).Carrier .set) :

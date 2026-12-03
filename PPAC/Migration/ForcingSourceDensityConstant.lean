@@ -49,7 +49,7 @@ theorem output_code {k m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (truth :
   have hq := SyntaxMixedFormulaNullary.unique hZ truth w L S a f b d N Q hw hConst hQ
   exact .conjI hEq (eq_trans hq hEq)
 
-private theorem truth_proof {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z b F : Fin m)
+theorem truth_proof {m} {Γ : Context m} (hZ : ZFContext.Evidence Γ) (w z b F : Fin m)
     (hw : Derives Γ (omega w)) (hz : Derives Γ (empty z))
     (hF : Derives Γ (formulaCode w F z b)) (hc : Derives Γ (constant true w F)) :
     Derives Γ (InternalProofConjunction.proved test w z b F) := by

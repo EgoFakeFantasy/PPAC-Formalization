@@ -42,7 +42,7 @@ private theorem contradiction_rename {m n} (target : Bool) (w p : Fin m) (r : Fi
   simp only [contradiction, Formula.rename, PureQuotationSyntax.formula_rename,
     ProofTreeEntryFacts.root_rename, Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
 
-private theorem inconsistentAt_rename {m n} (target : Bool) (w : Fin m) (r : Fin m → Fin n) :
+theorem inconsistentAt_rename {m n} (target : Bool) (w : Fin m) (r : Fin m → Fin n) :
     (inconsistentAt target w).rename r = inconsistentAt target (r w) := by
   simp only [inconsistentAt, Formula.rename, contradiction_rename,
     Formula.liftRen, Fin.lastCases_last, Fin.lastCases_castSucc]
@@ -51,6 +51,10 @@ private theorem inconsistent_rename {m n} (target : Bool) (r : Fin m → Fin n) 
     (inconsistent (m := m) target).rename r = inconsistent (m := n) target := by
   simp only [inconsistent, Formula.rename, omega_rename, inconsistentAt_rename,
     Formula.liftRen, Fin.lastCases_last]
+
+theorem con_rename {m n} (target : Bool) (r : Fin m → Fin n) :
+    (con (m := m) target).rename r = con target := by
+  simp only [con, Formula.neg, Formula.rename, inconsistent_rename]
 
 private theorem pointReduction_rename {m} (w p : Fin 2) (r : Fin 2 → Fin m) :
     (pointReduction w p).rename r = (omega (r w)).imp ((Formula.mem (r p) (r w)).imp

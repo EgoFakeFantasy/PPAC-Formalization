@@ -15,11 +15,10 @@ private def parameterValue {𝒞 : OrderedPairConvention} : BinarySchema 3 where
     (.conj (.neg (.mem (.bound 1) (.bound 3))) (Formula.extensionalEq .newest (.bound 4)))
   freeClosed := by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed, Formula.orderedPairMem, Formula.extensionalEq]
 
-private theorem extend_tuple (zf : M.Models ZF) {X U w n tuple : M.Domain}
-    (hX : M.mem X U) (omegaSet : M.IsOmega w) (len : M.mem n w)
-    (fn : M.IsSetFunctionFromTo I tuple n U) :
-    ∃ f, M.IsSetFunctionFromTo I f w U ∧ ∀ i y, M.mem i n →
-      (M.PairMember I i y f ↔ M.PairMember I i y tuple) := by
+theorem extend_tuple (zf : M.Models ZF) {X U w n tuple : M.Domain}
+    (hX : M.mem X U) (fn : M.IsSetFunctionFromTo I tuple n U) :
+    ∃ f, M.IsSetFunctionFromTo I f w U ∧ ∀ i y, M.mem i w →
+      (M.PairMember I i y f ↔ M.PairMember I i y tuple ∨ (¬M.mem i n ∧ y = X)) := by
   let env : SetTheory.Env M 3 := { free := fun _ => X, bound := Fin.cases tuple (Fin.cases n (fun _ => X)) }
   let rule := parameterValue (𝒞 := 𝒞)
   have atValue (i y : M.Domain) : rule.denote env i y ↔ M.PairMember I i y tuple ∨ (¬M.mem i n ∧ y = X) := by
@@ -42,10 +41,7 @@ private theorem extend_tuple (zf : M.Models ZF) {X U w n tuple : M.Domain}
   obtain ⟨f, valid, edges⟩ := ZF.exists_setFunctionFromTo_of_denote zf I rule env total
     (fun i _ y v hy hv => unique i y v hy hv) (fun i y _ hy => ((atValue i y).mp hy).elim
       (fun h => fn.output_mem_of_pairMember h) (fun h => h.2.symm ▸ hX))
-  refine ⟨f, valid, fun i y hi => (edges i y).trans ?_⟩
-  rw [atValue]
-  exact ⟨fun h => h.2.elim id (fun h => (h.1 hi).elim),
-    fun h => ⟨omegaSet.transitive zf n len i hi, .inl h⟩⟩
+  exact ⟨f, valid, fun i y hi => ((edges i y).trans (and_iff_right hi)).trans (atValue i y)⟩
 
 /-- Inputs are the parameter graph on n, its internally finite length,
 and omega. Return the entire assignment space, an extension of the actual
@@ -80,7 +76,10 @@ theorem law_at (zf : M.Models ZF) (env : SetTheory.Env M 2) (hX : M.mem (env.bou
   obtain ⟨ip, sp, hp⟩ := h.1.1.2 n h.2.1
   obtain ⟨ic, sc, hc⟩ := h.1.1.2 ip hp
   obtain ⟨E, space⟩ := ZF.exists_functionSpace zf I w (env.bound 0)
-  obtain ⟨base, fn, keep⟩ := extend_tuple I zf hX h.1 h.2.1 h.2.2
-  exact ⟨E, base, ip, ic, space, (space base).mpr fn, sp, sc, hp, hc, keep⟩
+  obtain ⟨base, fn, edges⟩ := extend_tuple I zf (w := w) hX h.2.2
+  refine ⟨E, base, ip, ic, space, (space base).mpr fn, sp, sc, hp, hc, ?_⟩
+  intro i x hi
+  exact (edges i x (h.1.transitive zf n h.2.1 i hi)).trans
+    ⟨fun hit => hit.resolve_right (fun off => off.1 hi), Or.inl⟩
 
 end PPAC.Migration.ForcingSeparationParameters
