@@ -1,55 +1,43 @@
-# PPAC → YesMetaZFC
+# PPAC on YesMetaZFC
 
-迁移固定 OpenAI PPAC 证明到 YesMetaZFC 原推导核。最终目标始终是：
+本项目将 OpenAI 关于分割原理（PP）与选择公理（AC）的对称力迫证明迁移到 YesMetaZFC。形式化使用纯隶属语言，背景理论为 ZF，目标理论为 $U = \mathrm{ZF} + \mathrm{PP} + \mathrm{AC}_{\mathrm{wo}} + \neg\mathrm{AC}$。对象理论与原推导核的上游是 [YesMetaZFC](https://github.com/EgoFakeFantasy/YesMetaZFC)。力迫构造来自 [OpenAI 的 PartitionConsistency](https://github.com/openai/math/tree/1581d4cbdd69a0faf34b2089614fe2a814316a6a/lean/OAI/SetTheory/PartitionConsistency)。
 
-```text
-FirstOrder.Derives nativeZF [] (Con_ZF → Con_(ZF+PP+ACwo+¬AC))
+## 目标与当前状态
+
+最终验收要求以下类型具有无额外前提的证明项。
+
+```lean
+YesMetaZFC.Logic.FirstOrder.Derives nativeZF [] InternalConsistency.goal
 ```
 
-当前为原第10阶段；第1–9阶段已完成，第11终验未开始。**最终对象Con未证明。**
+`goal` 表示内部相对一致性 `Con(ZF) → Con(U)`。两边都使用同一内部自然数对象上的原证明检查器。迁移沿用上游模型构造：从内部一致性取得可数编码基模型，在其可构造宇宙中建立对称力迫系统，构造同一个泛滤子与商模型，最后在该模型上证明原检查器的可靠性。
 
-原 `force_mono` 的全部内部公式码归纳已验收。原 `force_of_dense` 的成员、相等、合取和常元分支已接入同一对象归纳谓词。成员与相等从实际运行记录读取原编译输出，利用完整前提码的等式传递内部证明，闭句已在普通 nativeZF 原核中重放。下一步完成原否定和存在量化分支。[本地验收](verification/forcing-atomic-density-source-acceptance.json)
+### 从一致性假设到证明根
 
-- [原 1–11 阶段与验收门](docs/AGENT_WORKFLOW.zh-CN.md)
-- [当前已验收／未完成项](docs/STATUS.zh-CN.md)
-- [内部 Con 固定规格](docs/OBJECT_TARGET.zh-CN.md)
-- [已有接口及复用边界](docs/REUSE_CONTRACTS.zh-CN.md)
-- [固定源码、哈希及逐声明依赖](docs/SOURCE_LOCK.json)
+1. `HenkinGroundTruth.countable_ZF` 从内部一致性假设得到可数编码的 ZF 基模型。迁移在该基模型的可构造宇宙中沿用 OpenAI 的偏序、群作用与正常滤子，再从同一个泛滤子构造遗传对称名字的商。[基模型](PPAC/Migration/HenkinGroundTruth.lean) · [对称力迫模型](PPAC/Migration/HenkinForcingModel.lean)
+2. `CheckerTheoryModel.kernel` 给出原核推导，从内部 `Con(ZF)` 得到一个编码结构。该结构满足原检查器接受的所有目标理论公理码，包括以任意内部公式码为参数的分离与收集实例。[对象层模型定理](PPAC/Migration/CheckerTheoryCertificate.lean)
+3. 对内部 $\omega$ 中任意证明码，按原检查器的六类节点归纳，在同一模型及其赋值空间中传递真值。若根为空作用域下的矛盾式，则与该式在模型中的判读矛盾。[证明树归纳](PPAC/Migration/CheckerTreeInduction.lean) · [闭根判据](PPAC/Migration/CheckerClosedRoot.lean) · [六类节点的组合](PPAC/Migration/CheckerModelSoundness.lean)
 
-## 从干净检出复现
+**原核定理**　`InternalConsistency.ppac_consistency` 已在 Lean 4.33.1 中编译，精确类型通过 `--trust=0` 定向检查。原检查器的 27 条逻辑规则均已接入，最后三条共用原项替换和同一赋值更新。该声明的公理依赖与 `ForcingTargetTheory.on_core_kernel_certificate` 的既有记录一致，包括三个 Lean 标准依赖和 38 项 YesMetaZFC 原生证书依赖。第 11 阶段的全仓集成验收进行中。[最终推导](PPAC/Migration/CheckerConsistency.lean) · [量词实例](PPAC/Migration/CheckerInstanceRows.lean) · [等项替换](PPAC/Migration/CheckerInstanceEquality.lean)
 
-本仓使用 Lean 4.33.1；由 elan 按 lean-toolchain 安装。YesMetaZFC 依赖固定于 039c8e132cc19671d73a3933c66b4799d2599dd6。验证器还会核对固定供体的原始证明正文，不能仅依赖本机缓存。
+## 复现
 
-在本仓父目录中准备两个相邻的源仓库，然后进入本仓：
+工具链为 Lean 4.33.1。Lake 在 [lakefile.toml](lakefile.toml) 中固定了 YesMetaZFC 的原核版本。验证器另需下面两个相邻检出，用于核对移植的数学模块与 OpenAI 原证明。假设三个目录同处一个父目录，主项目目录名为 `PPAC-Formalization`。
 
-```text
+```sh
 git clone https://github.com/EgoFakeFantasy/YesMetaZFC.git yesmetazfc-analytic-comprehension
 git -C yesmetazfc-analytic-comprehension checkout --detach 79793365c2145c53db37eaf8ab23a64826bd9738
 git clone https://github.com/openai/math.git openai-math-ppac-source
 git -C openai-math-ppac-source checkout --detach 1581d4cbdd69a0faf34b2089614fe2a814316a6a
-cd ppac-yesmeta-migration
+cd PPAC-Formalization
 lake update
 python scripts/check_ci_inputs.py
 python -m unittest discover -s scripts -p test_ci_compatibility.py
 python scripts/verify.py
 ```
 
-GitHub Actions 执行同样的固定检出和依赖引导，再运行完整构建与五项 trust=0 检查。入口为 import PPAC；宿主辅助独立为 PPAC.Auxiliary。Lean/Lake 串行；原 OpenAI 4.34.1 的 Comparator 验收另行记录。
+Lean 的对象层入口为 `import PPAC`，宿主辅助工具的入口为 `import PPAC.Auxiliary`。源码预检可单独运行 `python scripts/verify.py --source-check-only`。既有模块的分批验收记录见 [verification](verification)，原迁移阶段及其验收条件见[工程流程](docs/AGENT_WORKFLOW.zh-CN.md)。
 
-文本源码锁采用 sha256/text-crlf-to-lf/v1：仅将 CRLF 转为 LF，保留正文、其它空白、孤立 CR、BOM 及其它全部字节。二进制归档保持原始字节哈希。此规则消除 Windows Git 与 Linux Git 的检出换行差异，不放宽证明正文或公理依赖检查。
+## 许可证与上游归属
 
-```text
-python scripts/verify.py --source-check-only
-```
-
-上述命令只运行源码／依赖预检，不进行 Lean 构建或声明公理审计，不能当成完整验收。完整验收使用不带该选项的命令；本地通过和远端 CI 通过分开记录。
-
-NatPacket／字节兼容、泛滤真值支线及独立 L 重建均已退出开发。已批准的 358 模块冻结闭包已退役，恢复依据见 [清理记录](docs/CLEANUP.zh-CN.md)；不按旧历史待办重建现成基础。
-
-其余原生逻辑的局部操作现由ForcingLogicalCode接通，复用原NEG／EX并保持固定源的规范化。完整原始递归解释及最终对象Con仍未证明；验收见`verification/forcing-logical-code-acceptance.json`。
-
-全11构造子的原始码单步调度现由ForcingCodeStep接通，原单步闭包的对象层历史可用性前提现已由ForcingCodeTotal对实际历史消去；全局公式输出唯一性及最终内部Con仍未证明。实际验收见`verification/forcing-code-step-acceptance.json`。
-
-实际forcing码历史现由ForcingCodeRecursion调用原内部序数递归产生，并证明父历史读取与真实递归解释的对应；合法行的带类型输出存在性现已由ForcingCodeTotal证明；全局公式输出唯一性及最终Con仍未证明。实际验收见`verification/forcing-code-recursion-acceptance.json`。
-
-原第10全内部码实际总性：ForcingCodeTotal复用原成员归纳，在同一ForcingCodeRecursion.compiled关系上为每个合法源码构造带类型输出，并为实际父历史消去ForcingCodeStep.available前提。历史／值集合、三个后继作用域、状态及输出均在对象EX内生成，没有给定输出或外部标准性。源free范围为内部空零，任意内部／非标准绑定范围及码均覆盖；目标f/j为固定R/H的对象numeral。两个普通nativeZF原核端点及完整九项验收均已通过，五项trust=0、零警告；旧证明正文和全部38381项既有足迹不变。此项不再列为缺口；公式输出唯一性、统一内部公理／Proof正确性、全部开放六规则证明与最终Con仍未完成。完整验收见verification/forcing-code-total-acceptance.json。
+本仓库采用 [Apache License 2.0](LICENSE)。[NOTICE](NOTICE) 记录 YesMetaZFC、OpenAI 及其他移植代码的来源与改动；对应的许可证随源文件保存在 [PPAC/Companion](PPAC/Companion/LICENSE) 和 [third_party](third_party)。

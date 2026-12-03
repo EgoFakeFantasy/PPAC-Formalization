@@ -1,8 +1,8 @@
-# 原 1–11 阶段迁移流程（2026-11-21）
+# 原 1–11 阶段迁移流程
 
-当前为原第10阶段。最终目标是普通 nativeZF 原推导核中的对象句
-`Con_ZF → Con_(ZF+PP+ACwo+¬AC)`；Con覆盖全部内部及非标准证明码。
-本流程不新增阶段；历史批次及旧状态由Git和逐批验收报告保留。
+原第 10 阶段的最终声明已通过定向核查，现处于原第 11 阶段。最终交付是普通 `nativeZF` 原推导核中的对象句
+`Con_ZF → Con_(ZF+PP+ACwo+¬AC)`。两个 `Con` 均覆盖全部内部证明码，包括非标准码。
+第 1–9 阶段沿用既有验收。第 10 阶段的模型存在定理与最终相对一致性定理均已编译。
 
 | 阶段 | 原任务与输入 | 已有实际成果 | 真正还需要完成／验收门 |
 |---|---|---|---|
@@ -15,29 +15,29 @@
 | 7 | 源强迫前端 | 原子／公式／固定证明保真、实际作用／正规滤子、全秩 HS、七条固定公理与完整 Separation／Replacement 已验收；已接通原 forces_ZF，逐源公理／模式有原核证书 | 前端合同已闭合，保留原单子／呈现／正规滤子前提；第 8 的原核存在句现已提供实际具体构造；第 9 消费这些父输入。全部内部公式／证明码归约仍属 10；不能把此逐实例证书说成最终内部 Con |
 | 8 | 源代数／构造核心 | 同一 Base/T、完整实际饱和历史／转移／最终行、理想／基数、纤维／粘合、标签／传输、完整选择器／轨道／记录族和 Assigned 图已验收；具体商双射及完整 nonwellorderable_quotient_bijection 已验收；ForcingConcreteSystem 的无参数原核存在句实际构造全部 37 原始条件／40 内部集合，并在同一见证上消费全称商结论 | 本阶段所列全局装配门已完成；第 9 阶段消费同一具体系统，不重建原基础 |
 | 9 | 源模型应用 | 同一实际Core、ACwo、¬AC、ordinal_presentation、完整切片／候选族／assemble及presentation_reverse_injection均已接通；全集合reverse_injection_dense及实际forces_PP有普通nativeZF原核L相对化端点 | 本阶段模型应用链完成；PP前没有给定稠密性、满射或HS名字前提；保留全部内部量词 |
-| 10 | 原 Main 全局装配与对象内部化 | 全部 27 个逻辑叶、十条固定理论公理、原六规则归纳和初始运行均已有实现。当前工作树的 `RemainingTheoryRows` 只要求分离。 | 收集分派器已在 84be1bf 编过。构造分离实参，再用现有归约与封闭定理得到主句。 |
-| 11 | 终验与发布评审 | 现有审计工具可复用；最终验收未开始 | 核对源到目标对应、命题量词、依赖及原核主句；发布另按用户授权，不把辅助构建通过当最终通过 |
+| 10 | 原 Main 全局装配与对象内部化 | `CheckerTheoryModel.kernel` 覆盖所有内部公理码。六种证明树节点、27 条逻辑规则及闭根判读共同给出 `InternalConsistency.ppac_consistency`。 | Lean 4.33.1 已以 `--trust=0` 定向检查精确的无额外前提原核类型；41 项依赖与原模型证书的既有记录一致。 |
+| 11 | 目标仓库终验 | 原 Comparator 已通过，目标仓库的现有验收入口可复用 | 对含最终原核定理的提交候选运行一次固定版本全量终验，记录声明类型、依赖和构建结果 |
 
 ## 剩余执行顺序
 
-固定源是 OpenAI `1581d4c`，底座是 YesMetaZFC `039c8e1`。按原 `Main.main_consistency → consistent_target → forces_target → forces_ZF` 调用链收尾。十条固定公理已经接进实际分派。原六规则归纳、初始运行、同一内部 ω 的反证封闭及 L 相对化证书都直接复用。
+| 原阶段 | 输入与实际工作 | 验收条件 |
+|---|---|---|
+| 10 · 从内部一致性进入原模型构造 | `HenkinGroundTruth.countable_ZF` 提供可数编码 ZF 基模型。`HenkinForcingModel.from_con` 接入该基模型的 L、原力迫系统、同一泛滤子与对称商。 | 已通过 Lean 4.33.1。`ForcingModelCertificate.kernel` 在原核中导出任意指定有限清单的共同编码模型存在句。 |
+| 10 · 原检查器的矩阵与赋值 | `CheckerInduction.all_readings_kernel` 给出原核中的正反判读相容性。`CheckerQuotient.matrix_at_conditions` 保留原矩阵的检查记录、同一递归历史及根行。对每个条件可读取具体指令的真值方程，取同一泛滤子得到商中全部代表赋值的真值。 | 已通过 Lean 4.33.1。 |
+| 10 · 商中的分离与收集 | `CheckerGroundCollection.from_con` 在同一商中为任意内部矩阵产生分离名字和收集界，并给出一对初始代表赋值。 | Lean 4.33.1 已通过。 |
+| 10 · 原公理码的解释 | `CheckerOriginalSchemas.from_con` 通过原检查器的两个模式分支，实际消费编译、三个重命名位置、外层模板和内部长度的全称闭包。 | Lean 4.33.1 已通过。 |
+| 10 · 内部一致性主句 | `CheckerModelSoundness.from_con` 对同一模型及赋值空间回放任意内部证明码。第 20、23、25 条规则使用同一项替换构造和赋值更新。 | 用三条已验收的规则消去最后的规则前提，在同一内部 ω 上排除 U 的矛盾证明码。 |
+| 11 · 终验 | 从普通 `import PPAC` 验证最终声明、依赖与全量构建。 | 保存清理前的实际验收记录与本地提交。 |
 
-### 接手位置与执行顺序
+### 阶段 11 的验收
 
-第 1–9 阶段沿用既有验收。第 10 阶段唯一剩余的理论公理行是分离，收集已由 `84be1bf9` 消去。第 11 阶段在无条件主句出现后启动。以下是原阶段的交付顺序。
+使用固定工具链的 `lake --no-cache --wfail build` 全仓构建。随后在 `Check.lean` 通过普通 `import PPAC` 核查最终定理的类型，在 `Audit.lean` 核查其依赖，并完成本仓 CI 的既有检查。
 
-| 原阶段 | 执行顺序与复用入口 | 交付判据 | 有效工程小时 |
-|---|---|---|---|
-| 10 · 同一过滤名字的 L 与 HS 资格 | 第一优先处理实际 `pred` 的任意内部存在子码。用原 `SeparationPredicate` 及候选边赋值检验 `checked_schema true`、`with_ground_proof true` 和 `with_collection_instance` 能否收集满足相同子式的可构造见证。将见证交给 `ForcingSeparationTrace.layers_at`。复用 `ForcingSeparationParameters`、`ForcingSeparationAssignments.graphLaw`、`ForcingSeparationBinders` 及底座 TarskiTruth，证明在同一候选乘积上集合满足与源过滤谓词逐点等价。实际消费 `agreesOnProduct`、L 内分离、外延性和已有参数稳定子，取得这一个名字的域资格。 | 实际父调用产生同一过滤名字的 `ForcingFilteredDomain.AtName`，保留任意内部正文码和参数长度。 | 6–10 |
-| 10 · 分离的双向强迫 | 沿原版 `SymmetricNames.mem_separate` 和现有 `ForcingSeparationAxiom.mem_separate`。反向在已有同赋值的 `s ≤ q`、`q ≤ p` 上实例化原预序传递，将实际正文经 `with_witness_monotonicity` 送到 `s`，用现有名字相等传输送到原边的子名，再用过滤成员方程得到反例所拒绝的见证。正向从同一方程取出原边和正文，沿原论证用稠密性回收两项强迫结论。可在等名字资格的编译时推进，汇合在同一父调用。 | 实际分派器构造 `FilteredSeparationPositive` 和 `SeparationNameCase` 的实参，消去 `RemainingTheoryRows` 的唯一分离分支。 | 6–8 |
-| 10 · 主句 | 调用 `reduction_from_theory_leaves`，再以蕴涵消去应用 `InternalConsistency.closing_kernel_certificate`。 | 编出无附加前提的 `FirstOrder.Derives nativeZF [] InternalConsistency.goal`，内部 Con 覆盖全部内部及非标准 ω 证明码。 | 1–2 |
-| 11 · 最终验收 | 对含最终声明的同一提交运行固定 Lean 4.33.1 全仓构建、现有 `scripts/verify.py` 和该声明的原核类型及依赖验证。 | 记录提交、声明类型、依赖与退出结果。发布按用户授权。 | 3–4 |
+### 终验后的本地清理
 
-### 工期与编译安排
-
-**剩余约 16–24 个有效工程小时，按每天 8 个有效小时约 2–3 个工作日。** 这是复用成立时的排期，尤其取决于既有收集分支能否给出实际存在子码所需的见证界。第一轮先在实际父调用上检验该接口，计入第一行预算。若要补证明，范围锁在现有收集结论与该子码所需原核命题之间的差异。若这个差异需要新的内部归纳，再用具体命题重估工期。
-
-实现保持 OpenAI `1581d4c`、YesMetaZFC `039c8e1` 和原对象规格。已有 L/ZFC、全公理模式、证明码归约和退役前的历史记录直接沿用。实施期跳过额外仓库审计、历史材料复核和新增兼容支线。编译使用固定 WSL Lean 4.33.1，串行编本批改动的模块并沿用成功产物。闭合名字资格、双向成员或主句时编实际消费入口。从失败模块重试。全仓构建和最终声明验收集中到第 11 阶段。供体入口见 [REUSE_CONTRACTS](REUSE_CONTRACTS.zh-CN.md)，对象规格见 [OBJECT_TARGET](OBJECT_TARGET.zh-CN.md)，最新验收见 [CURRENT_STATUS](CURRENT_STATUS.zh-CN.md)。
+1. 以 `InternalConsistency.ppac_consistency` 与已验收的对称模型证书为入口，追踪源码导入、证明项依赖和编译所需的辅助声明。
+2. 删除与证明无关的历史报告、临时工程产物、无用实现和已合并的本地阶段分支。同步精简 `Audit.lean`、验收脚本及其数据，保留上游来源、许可证、定理类型和信任基线。
+3. 在清理后的本地版本重新全仓构建，检查同一定理、模型证书及其依赖，记录净减少的文件和行数。GitHub 发布暂缓。
 
 <details>
 <summary>已完成的历史效率分析（留作记录）</summary>

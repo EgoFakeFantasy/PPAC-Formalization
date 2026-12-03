@@ -2,7 +2,7 @@
 Use the original YesMetaZFC pure-set signature and FirstOrder.Derives; no new proof kernel.
 Read docs/FEASIBILITY.zh-CN.md and docs/AGENT_WORKFLOW.zh-CN.md before continuing.
 User correction: read docs/REUSE_CONTRACTS.zh-CN.md first. Reuse the pinned YesMetaZFC interfaces and completed companion-project closing methods before adding any foundation, syntax checker, satisfaction recursion, support-elimination or completeness implementation. An object-level requirement does not justify duplicating existing definitions and proofs.
-Active scope is governed by docs/SCOPE_REASSESSMENT.zh-CN.md. Historical next-step tables do not justify restarting the frozen NatPacket/reader compatibility route. First audit the missing ZF-internal relative-consistency mathematics; do not add lower-level infrastructure without a concrete dependency on a necessary object theorem.
+Follow the remaining execution order in docs/AGENT_WORKFLOW.zh-CN.md and the scope exclusions in docs/SCOPE_REASSESSMENT.zh-CN.md. Start from the two actual Separation arguments in ForcingSourceDensity.lean. Keep the NatPacket/reader route frozen and add supporting code only for a specific missing object derivation consumed by the active call.
 Final goal is an object derivation in native ZF: Derives B [] (Con_ZF → Con_target). Read docs/OBJECT_TARGET.zh-CN.md. External consistency transfer is intermediate only; neither it nor ExternalConsistencyGoal is the final deliverable.
 Step 1 truth preservation is an intermediate language result and must not be presented as the main theorem.
 Keep SourceStatements graph definitions, arbitrary schema parameters, binder order and all-set quantifiers exact.
